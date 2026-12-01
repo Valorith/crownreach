@@ -117,3 +117,7 @@
 .march-tally span{display:flex;gap:3px;align-items:center;border-radius:8px;padding:2px 6px;background:#e4d5b3;color:#514c3d}
 #march-slip .march-tally svg,#march-ledger .march-tally svg{width:16px;height:16px}
 .march-tally b{font:600 11px/1.1 system-ui,sans-serif}
+
+.march-factor{margin-top:5px;padding-top:5px;border-top:1px solid #ae997a}
+.march-factor small{display:block;color:#574b3e;font:11px/1.28 system-ui,sans-serif}
+#march-slip .march-factor button,#march-ledger .march-factor button{width:100%;margin-top:3px;min-height:44px;border:1px solid #a48a61;border-radius:5px;color:#594c39;background:#efe1bf;font-size:12px}

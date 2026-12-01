@@ -148,7 +148,7 @@ export function setOrders(world, seat, change) {
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
-  const regional=['regional-load','trade-draw'].includes(order?.type)
+  const regional=['regional-load','trade-draw','regional-factor'].includes(order?.type)
   const service=regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')

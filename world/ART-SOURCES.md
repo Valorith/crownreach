@@ -4,11 +4,11 @@ The local Git revision identifies the art. The terrain, animation, models and sy
 
 | Versioned source | What to preserve |
 |---|---|
-| `world/coast-mesh.js` | Original coastal terrain, vegetation, buildings, ferry, cutters, ochre freighter, cart, wharves, rigged pannier train, canopied salt lighter, sling bales, dock shear legs, mesas, salt pans, canopies, palms and smokehouse. Contains their material colours and dimensions. |
+| `world/coast-mesh.js` | Original coastal terrain, vegetation, buildings, ferry, cutters, ochre freighter, cart, wharves, rigged pannier train, canopied salt lighter, sling bales, dock shear legs, mesas, salt pans, the local factor’s bronze beam balance, canopies, palms and smokehouse. Contains their material colours and dimensions. |
 | `world/coast-camera.js` | Lighting, shadows, sea shader, baked shoal field, regional dust, scene composition, picking and movement along filed routes. |
 | `public/great-chart.js` and `world/regional-catalog.js` | The authored coast coordinates, inland footprint, stations, wet waypoints and land roads used to place models. |
 | `world/deck.js`, `world/chart.html` and `world/deck.css` | Object nameplates, interface artwork, camera controls and touch layout. |
-| `world/packet-instrument.js` and `world/regional-instrument.js` | Hand-drawn SVG pictograms, trade slips, cargo stamps and receipt treatments. |
+| `world/packet-instrument.js` and `world/regional-instrument.js` | Hand-drawn SVG pictograms, trade slips, factor controls, cargo stamps and receipt treatments. |
 | `world/packet-view.js` and `public/miniatures.js` | The shared quay names and engraved pieces used by the existing manifest. |
 | `world/assets.mjs`, `package.json` and `package-lock.json` | Module paths and exact renderer dependency. Three.js 0.180.0 is MIT licensed. Its license is served by the local app at `/three-license.txt`. |
 

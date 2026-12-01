@@ -2,6 +2,7 @@ import {regionalCatalog,producers,arrival,dustAt,passageClosed} from './regional
 
 const capacity=8
 const buyCost=2
+const mandateLength=6
 const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
 export function openRegionalRoads(w){
   if(!w.relief||w.interregions)return false
@@ -14,6 +15,11 @@ export function openRegionalRoads(w){
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
   if(!m||!cfg||Object.keys(cmd).some(key=>!['type','region','source','course'].includes(key)))throw Error('Unknown regional contract.')
+  if(cmd.type==='regional-factor'){
+    if(Object.keys(cmd).length!==3||!producers(cfg).includes(cmd.source))throw Error('Choose a salt pan for the factor.')
+    if(!trader||trader.credit<1||trader.cargo||k.cargo||trader.factor)throw Error('Hire one factor with earned trade credit between voyages.')
+    return {type:'regional-factor',region:cmd.region,source:cmd.source}
+  }
   if(cmd.type==='trade-draw'){
     if(Object.keys(cmd).length!==2||!(trader?.credit>0)||k.stores>=limit)throw Error('Drawing a balance needs trading credit and treasury space.')
     return {type:cmd.type,region:cmd.region}
@@ -32,6 +38,13 @@ export function regionalView(w,k,limit){
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
 }
+function loadLot(cfg,m,k,trader,cmd,tide,usedFactor=false){
+  const credit=Math.min(buyCost,trader.credit)
+  trader.credit-=credit;k.stores-=buyCost-credit
+  m.supply[cmd.source]--;m.lastCarrier=k.seat
+  trader.cargo={region:cmd.region,good:cfg.nodes[cmd.source].good,source:cmd.source,at:cmd.source,course:cmd.course,step:0}
+  trader.receipt={result:'loaded',tide,at:cmd.source,...(usedFactor?{factor:true}:{})}
+}
 export function moveRegionalCargo(w,crowns,tide,limit){
   const atlas=w.interregions
   if(!atlas)return
@@ -47,12 +60,17 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     // Rotate the first claim after the last completed loading. Private orders are
     // never published. All arrivals this tide clear at the same opening price.
     const sorted=[...crowns].sort((a,b)=>((a.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length)-((b.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length))
-    const price=bid(cfg,m)
+    const price=bid(cfg,m),missed=[]
     for(const k of sorted){
-      const cmd=k.order,ours=['regional-load','trade-draw'].includes(cmd?.type)&&cmd.region===key
+      const cmd=k.order,ours=['regional-load','trade-draw','regional-factor'].includes(cmd?.type)&&cmd.region===key
       if(ours)k.order=null
       const trader=atlas.traders[k.seat]??(ours?(atlas.traders[k.seat]={credit:0,cargo:null,receipt:null}):null)
       if(!trader)continue
+      if(trader.factor&&tide>trader.factor.until)delete trader.factor
+      if(ours&&cmd.type==='regional-factor'&&!trader.factor&&!trader.cargo&&!k.cargo&&trader.credit>=1){
+        trader.credit--;trader.factor={region:key,source:cmd.source,until:tide+mandateLength}
+        trader.receipt={result:'retained',at:cmd.source,tide}
+      }
       if(ours&&cmd.type==='trade-draw'){
         const drawn=Math.max(0,Math.min(limit(k),trader.credit+k.stores)-k.stores)
         k.stores+=drawn;trader.credit-=drawn;trader.receipt={result:'drawn',tide,amount:drawn}
@@ -73,12 +91,18 @@ export function moveRegionalCargo(w,crowns,tide,limit){
       }
       if(!ours||cmd.type!=='regional-load')continue
       if(load||k.cargo||!m.supply[cmd.source]||k.stores+trader.credit<buyCost){
-        trader.receipt={result:'unfilled',tide,at:cmd.source};continue
+        trader.receipt={result:'unfilled',tide,at:cmd.source}
+        const factor=trader.factor
+        if(!load&&!k.cargo&&!m.supply[cmd.source]&&factor?.region===key&&factor.source!==cmd.source&&k.stores+trader.credit>=buyCost)
+          missed.push({k,trader,cmd:{...cmd,source:factor.source}})
+        continue
       }
-      const credit=Math.min(buyCost,trader.credit);trader.credit-=credit;k.stores-=buyCost-credit
-      m.supply[cmd.source]--;m.lastCarrier=k.seat
-      trader.cargo={region:key,good:cfg.nodes[cmd.source].good,source:cmd.source,at:cmd.source,course:cmd.course,step:0}
-      trader.receipt={result:'loaded',tide,at:cmd.source}
+      loadLot(cfg,m,k,trader,cmd,tide)
+    }
+    // A standing agent can buy only surplus left by every ordinary tender at its own pan.
+    for(const {k,trader,cmd} of missed){
+      if(!m.supply[cmd.source])continue
+      loadLot(cfg,m,k,trader,cmd,tide,true);delete trader.factor
     }
   }
 }

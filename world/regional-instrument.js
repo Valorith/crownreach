@@ -1,5 +1,6 @@
 import {ochre,producers} from '/regional-catalog.js'
 const draw={
+ scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
  wind:'<path d="M2 9h13q6 0 5-4-1-3-4-1M3 13h13m-12 4h7q4 0 3 3"/><path fill="#cd9877" d="m16 19 3-3 3 3z"/>',
  well:'<path fill="#92ac90" d="M4 12 12 5l8 7z"/><path d="M7 11v7m10-7v7"/><path fill="#cab18a" d="M4 16h16v5H4z"/>',
@@ -17,6 +18,10 @@ export function regionalDesk(el,{file,pick,plot}){
   chain.className='march-chain';chain.setAttribute('role','group');chain.setAttribute('aria-label','Voyage stops')
   tally.className='march-tally';tally.innerHTML='<span>'+sign('coin')+'<b></b></span><span>'+sign('wind')+'<b></b></span>'
   el.insertBefore(chain,terms);el.insertBefore(tally,terms)
+  const factorBox=document.createElement('div');factorBox.className='march-factor'
+  factorBox.innerHTML='<small></small><button type="button">'+sign('scales')+'<span>Hire factor · 1 credit</span></button>'
+  el.append(factorBox)
+  const factorButton=factorBox.lastChild
   let route='ridge',order=null,running=false,chainKey=''
   const add=(parent,name,symbol,fn)=>{
     const b=document.createElement('button');b.type='button';b.innerHTML=sign(symbol)+'<span></span>';b.lastChild.textContent=name;b.title=name;b.onclick=fn;parent.append(b);return b
@@ -24,15 +29,21 @@ export function regionalDesk(el,{file,pick,plot}){
   let lastView,lastKey
   const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
   const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>{route=id;update(lastView,lastKey)})])
-  button.onclick=async()=>{if(running||button.disabled)return;running=true;button.disabled=true
+  async function send(cmd){if(running)return;running=true;button.disabled=true;factorButton.disabled=true
     let failure
-    try{await file(order)}catch(e){failure=e.message}finally{running=false;button.disabled=false;if(lastView)update(lastView,lastKey);if(failure)moving.textContent=failure}}
+    try{await file(cmd)}catch(e){failure=e.message}finally{running=false;button.disabled=false;if(lastView)update(lastView,lastKey);if(failure)moving.textContent=failure}}
+  button.onclick=()=>send(order)
+  factorButton.onclick=()=>send({type:'regional-factor',region:ochre.id,source:lastKey})
   function update(v,id){
     lastView=v;lastKey=id
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     const {own}=v.interregions,load=own?.cargo,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
-    const pending=v.me?.order,regional=pending?.type==='regional-load' || pending?.type==='trade-draw'
+    const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor'].includes(pending?.type)
     stations.hidden=Boolean(load);chain.hidden=!load
+    const factor=own?.factor,canHire=home&&!pending&&!load&&!v.me?.cargo&&!factor&&own?.credit>=1
+    factorBox.hidden=!factor&&!canHire;factorButton.hidden=!canHire;factorButton.disabled=running||!canHire
+    factorBox.firstChild.textContent=factor?'Factor at '+ochre.nodes[factor.source].name+' · through T'+factor.until:
+      'One spare load here if your other pan sells out. Local bids go first. Six tides.'
     const stops=load?[load.source,...ochre.courses[load.course].stops]:[]
     const key=stops.join('/')
     if(key!==chainKey){
@@ -58,8 +69,8 @@ export function regionalDesk(el,{file,pick,plot}){
     plot(load?.source??(regional?pending.source:home?id:null),now)
     const eta=m.courses[route]
     terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · 2 to load':selected.role==='buyer'?m.stock+'/4 racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
-    moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.result==='held'?'Dust hold · ':'Cargo at ')+ochre.nodes[load.at].name):
-      regional?'Filed for tide '+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
+    moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?'Dust hold · ':'Cargo at ')+ochre.nodes[load.at].name):
+      regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':
       home?(route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
     button.hidden=false;button.disabled=running||!v.me

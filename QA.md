@@ -6,7 +6,13 @@ The gameplay close-up was compared at the same camera position on tide 5 with `9
 
 The salt pans now have broken chalk rims, exposed crystals and a rake. Mesas carry asymmetric ledges and dunes have a bright crest and a steeper lee face. A walking diagonal gait distinguishes the pannier train from the shallow canopied salt lighter. A legal well-route load reaches Sirocco on tide 7. Two models share the scene while twin sacks lift to the lighter, then the loaded lighter sails the charted wet path and discharges at Galehaven on tide 8. The private receipt and public yard stock agree after the handoff. The inset stays on the landward side. Its four pictorial stops can be tapped or focused before the next tide. Reduced motion and a cold reopen go directly to the settled pose.
 
-Run `npm.cmd run world:regions:browser -- --film` for the actual viewport movie, desktop close and strategic views, transfer still and phone receipt under `outputs/ochre-voyage/`. The matched earlier captures remain in `outputs/ochre-march/`. This run observes the visual walking, transfer, sailing and unloading phases and the authoritative five-credit settlement. The ordinary Worker/D1 run closes both profiles before the sale.
+Run `npm.cmd run world:regions:browser -- --film` for the actual viewport movie, desktop close and strategic views, transfer still and phone receipt under `outputs/ochre-voyage/`. The matched earlier captures remain in `outputs/ochre-march/`. This run observes the visual walking, transfer, sailing and unloading phases and the authoritative five-credit settlement. A separate Chrome player decoded the 1000 × 613 WebM, reported 11.067 seconds and sought to second 8. The ordinary Worker/D1 run closes both profiles before the sale.
+
+## The salt factor and direct market access
+
+Three independent Chrome profiles filed at Rose Steps for tide 10. Two ordinary tenders received its two salt loads. The third trader had used its tide-9 order and one of five earned credits to retain a Fennec factor. After both the SQLite server and the trader’s browser restarted, it bought the surplus Fennec load for the usual two. The matched deterministic control without a factor missed tide 10 and loaded on tide 11 by refiling manually. A separate exact-rule case sent a fifth charter directly to Fennec. That newcomer took its last load, the factor’s client kept four trade credits, and the unused six-tide mandate expired without another charge.
+
+Run `npm.cmd run world:regions:browser -- --factor` for the three-profile playthrough, or add `--worker` for a separate local D1 cold-start case. In the Worker case a returning fixture account recovered its paid mandate, another account saw its own orders alone, and an ordinary Rose win left the fallback available. The scenarios establish order priority and recoverability. How often a human will spend an order to insure the following sailings remains a playtest question.
 
 ## Ochre March and the persistent coast
 

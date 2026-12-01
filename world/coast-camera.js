@@ -109,10 +109,11 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   let liftSalt=null
   function clearShift(){clearGroup(transfer);liftSalt=null}
   function setYardLoads(m){
-    const signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured)])
+    const factor=view?.interregions?.own?.factor?.source
+    const signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured),factor])
     if(signature===loadSignature)return
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
-    yardLoads=marketLoads(m);scene.add(yardLoads);loadSignature=signature
+    yardLoads=marketLoads(m,factor);scene.add(yardLoads);loadSignature=signature
   }
   const nodePoint=id=>{const p=regionalPosition(ochre.nodes[id]);return new T.Vector3(p.x,p.y+.045,p.z)}
   const seaStep=([col,row])=>{const p=regionalPosition({col,row});return new T.Vector3(p.x,.09,p.z)}

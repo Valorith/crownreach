@@ -643,7 +643,7 @@ export function saltTrain(boat,laden=true){
   root.add(b.mesh());root.userData.walk=walk;return root
 }
 
-export function marketLoads(m){
+export function marketLoads(m,factorSite){
   const b=new Surface()
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
@@ -651,6 +651,16 @@ export function marketLoads(m){
       const x=p.x-.31+(i%2)*.13,z=p.z-.15+Math.floor(i/2)*.15
       rings(b,x,p.y,z,[[.079,0,.058],[.087,.082,.063],[.061,.13,.049],[.045,.145,.035,0,0,'#ebc2b3']],7,'#b38b66',i)
       beam(b,[x-.065,p.y+.095,z],[x+.065,p.y+.095,z],.014,'#d7b080')
+    }
+  }
+  if(factorSite){
+    b.id=factorSite
+    const {x,y,z}=regionalPosition(ochre.nodes[factorSite]),u=x+.57,v=z-.05
+    beam(b,[u,y,v],[u,y+.54,v],.024,'#79593f')
+    beam(b,[u-.16,y+.45,v],[u+.16,y+.49,v],.019,'#b59352')
+    for(const side of [-1,1]){
+      const a=u+side*.14;beam(b,[a,y+.46,v],[a,y+.30,v],.007,'#715a44')
+      rings(b,a,y+.27,v,[[.022,0],[.068,.04,.05]],7,'#d4ac63')
     }
   }
   const p=regionalPosition(ochre.nodes.market);b.id='market'

@@ -96,3 +96,41 @@ test('a waiting consignee pays once when its yard frees and trade credit draws o
   assert.equal(state(w,a).own.credit,0);assert.equal(state(w,a).own.receipt.amount,credit)
   assert.throws(()=>put(w,a,{type:'trade-draw',region:'ochre'}),/credit/)
 })
+
+test('a prepaid local factor buys a spare lot only after every ordinary bid, without displacing newcomers',()=>{
+  const {w,a,b}=coast(),c=found(w,'North',8,'merchant')
+  openRegionalRoads(w);put(w,a,load('rose','barge'))
+  while(w.tide<8)tick(w)
+  const ordinary=structuredClone(w),contract={type:'regional-factor',region:'ochre',source:'fennec'}
+  assert.throws(()=>put(w,b,contract),/earned/)
+  const publicBefore=state(w,b);put(w,a,contract);assert.deepEqual(state(w,b),publicBefore)
+  tick(w);tick(ordinary)
+  assert.equal(state(w,a).own.credit,4);assert.deepEqual(state(w,a).own.factor,{region:'ochre',source:'fennec',until:15})
+  assert.throws(()=>put(w,a,contract),/one factor/)
+  const recovered=JSON.parse(JSON.stringify(w))
+  for(const world of [w,ordinary,recovered]){
+    for(const seat of [a,b,c])put(world,seat,load('rose','barge'))
+    tick(world)
+    for(const seat of [b,c])assert.equal(state(world,seat).own.cargo.source,'rose')
+  }
+  assert.deepEqual(w,recovered)
+  assert.equal(state(ordinary,a).own.receipt.result,'unfilled')
+  assert.equal(state(w,a).own.cargo.source,'fennec');assert.equal(state(w,a).own.receipt.factor,true)
+  assert.equal(state(w,a).own.credit,2);assert.equal(state(w,a).own.factor,undefined)
+  put(ordinary,a,load('fennec','barge'));tick(ordinary);assert.equal(state(ordinary,a).own.receipt.tide,11)
+  while(w.tide<13)tick(w)
+  assert.equal(state(w,a).own.cargo?.at??state(w,a).own.receipt.at,'market')
+})
+test('an ordinary bidder takes the last alternative lot first; unused mandates expire without a charge on failure',()=>{
+  const {w,a:b,b:c}=coast(),a=found(w,'North',8,'merchant'),d=found(w,'South',undefined,'merchant')
+  openRegionalRoads(w);put(w,a,load('rose','barge'));while(w.tide<8)tick(w)
+  put(w,a,{type:'regional-factor',region:'ochre',source:'fennec'})
+  put(w,d,load('fennec','ridge'));tick(w)
+  // Issue a direct counterbid with a fifth independent charter.
+  const newcomer=found(w,'East',undefined,'merchant');put(w,newcomer,load('fennec','ridge'))
+  for(const s of [a,b,c])put(w,s,load('rose','barge'))
+  tick(w)
+  assert.equal(state(w,newcomer).own.cargo.source,'fennec');assert.equal(state(w,a).own.receipt.result,'unfilled')
+  assert.equal(state(w,a).own.credit,4);assert.equal(state(w,a).own.factor.source,'fennec')
+  while(w.tide<16)tick(w);assert.equal(state(w,a).own.factor,undefined);assert.equal(state(w,a).own.credit,4)
+})
