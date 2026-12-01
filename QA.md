@@ -108,6 +108,35 @@ At `d57ee02`, a new captain saw the two-order allowance, March and the first-exp
 - In a separate fresh practice game, the captain opened Market from the first-season prompt and shipped two Indigo. The receipt matched the quoted six-coin net. The game continued to a rival’s Three Lanterns victory. Both hosted chart matches finished at council after a booking, a contested landing and a round-two refresh. All 33 engine and server regressions passed. The local Sites Worker passed its D1 concurrency, restart, deadline and desktop check.
 - For the human session, give a first-time captain an untouched profile. Before explaining the game, ask what would win it, how many orders they can give and how they would change one. Record the first control they choose and any prompt they need. Human discoverability, a physical phone and independent Gecko and WebKit runs remain open.
 
+## Release candidate on local Windows
+
+Run `npm.cmd run test:session` with the local development dependencies installed. It starts the normal loopback Node server with temporary rooms and six independent browser profiles. The six captains equip their ships, meet at a common port, compete for finite stock, deliver the cargo and reach the season-12 council on Needle Straits. For the Edge run in PowerShell, set `$env:CHROME_PATH = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'` before the command. The two browser runs below were sequential.
+
+| Browser and measured seat | Fresh navigation to usable chart table | Reload to usable season-one orders | Open Orders | Select a province | Open Market |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chrome 158.0.8127.37, desktop | 169 ms | 51 ms | 21 / 31 ms | 27 / 27 ms | 27 / 27 ms |
+| Chrome, 360 × 800 and 4× CPU slowdown | 397 ms | 206 ms | 63 / 73 ms | 55 / 63 ms | 72 / 80 ms |
+| Edge 158.0.4370.45, desktop | 142 ms | 50 ms | 22 / 30 ms | 27 / 28 ms | 27 / 28 ms |
+| Edge, 360 × 800 and 4× CPU slowdown | 405 ms | 216 ms | 56 / 76 ms | 52 / 77 ms | 68 / 78 ms |
+
+The first two columns are single navigation samples per seat. The last three show median / slowest over twelve real keyboard inputs, one per season. The test measures from the browser input event through the second animation-frame callback. This includes a frame boundary and rendering opportunity. It does not measure physical input or display latency. The desktop seat was 1440 × 900 with motion enabled. Only the phone-width renderer was throttled, with touch and reduced motion enabled. Browser and server ran on the same PC.
+
+From initiating the six seal clicks to every profile displaying the next season or verdict, median / slowest was 1.89 / 2.49 seconds in Chrome and 1.89 / 2.40 seconds in Edge. These times include browser automation, server resolution and polling by the other five clients. Chrome's last three seasons took 1.90, 1.89 and 2.39 seconds. Edge's took 1.38, 1.38 and 1.89 seconds.
+
+At seasons 1, 6 and 11, the test watched the open Market for 3.25 seconds per measured seat. Each sample saw two or three state polls, no atlas replacements and at most one in-flight state request per measured seat throughout the match. The live board held 1,151–1,158 elements depending on cargo and weather. The browser’s animation list for the atlas settled from three entries to one in each desktop sample. The reduced-motion seat had zero. These measurements cover twelve seasons of visible work and leave longer-term heap retention unmeasured.
+
+A third match used `npm.cmd run test:session -- --paced` on the fixed build. Six Chrome seats played for **4 minutes 30 seconds**, including 20 seconds of planning each season. Desktop Market opening took 27 ms median / 28 ms maximum. The throttled phone took 73 / 94 ms. Across all twelve planning windows the desktop made 15–20 polls per window and the phone made 9–12. Both preserved the atlas node every time, with peak concurrency of one state request. The desktop animation count settled to one and the phone count to zero every season. The last three six-seat resolutions took 1.96, 1.91 and 1.90 seconds. The final ledger reconciled ten contested lots with the captains’ actual receipts.
+
+### Connection loss and the season deadline
+
+Run `npm.cmd run test:intermittent` for a fresh host and guest on the local Node server. One guest uses a temporary native Chromium profile so that switching to a sibling tab produces a genuine hidden document. In the baseline run there were zero new state requests during 4.26 seconds of confirmed background visibility. The next request began 4 ms after the restore check. An already-started request can finish after hiding.
+
+The test forwards a real Banking order to the server, receives the successful response in the browser network interceptor, and drops that acknowledgement before the page receives it. The host resolves the season. On reconnect, the same guest has Banking once and five coins. A second cut happens before a drafted market order can reach the server. The test waits out the normal 100-second deadline. The guest returns to season three with nine coins, an empty book and no market.
+
+On the baseline build the second return had an empty chronicle entry and no notice explaining the missing order. The room now identifies human seats whose books it passed at expiry. The resolver records a private deadline entry for each of those seats. The browser check reads the entry through Chronicle and checks that the host who sealed an empty book does not see it. In the fixed build, the foreground guest sent two polls in 1.99 seconds, sent zero during the next 4.27 seconds hidden, and started its next request 4 ms after the restore check. All 33 engine and server regressions passed, along with the local Worker/D1 test and all four Node/Worker browser reconnect scenarios.
+
+**Readiness verdict.** This build is a local playtest candidate. Run `npm.cmd start` from the project directory and open `http://127.0.0.1:4173`. Six-human usability, a physical phone, Firefox and WebKit remain external playtest gates. Hosted Sites latency and live Google identity require separate verification. All performance figures above came from loopback.
+
 ## Six-human table and physical phone gate
 
 Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.

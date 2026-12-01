@@ -48,11 +48,17 @@ export function snapshot(r, p) {
 export function advanceRoom(r, expired = false, seasonMs = SEASON_MS, now = Date.now()) {
   const g = r.game
   if (!g || g.finished) return
+  const missedDeadline = []
   g.players.forEach((h, p) => {
-    if (h.plan === null && (expired || h.bot)) seal(g, p, h.bot ? botPlan(g, p) : [])
+    if (h.plan !== null) return
+    if (h.bot) seal(g, p, botPlan(g, p))
+    else if (expired) {
+      seal(g, p, [])
+      missedDeadline.push(p)
+    }
   })
   if (g.players.every((h) => h.plan !== null)) {
-    resolve(g)
+    resolve(g, missedDeadline)
     r.deadline = r.practice || g.finished ? null : now + seasonMs
   }
 }

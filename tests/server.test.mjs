@@ -78,6 +78,9 @@ test('Independent credentials, private state, stale submissions, timeout and res
     await new Promise((r) => setTimeout(r, 1100))
     const [, next] = await get(code, b.key)
     assert.equal(next.game.round, 2)
+    assert.match(next.game.chronicle[0].events.join(' '), /no sealed orders reached the table/)
+    const [, accepted] = await get(code, a.key)
+    assert(!accepted.game.chronicle[0].events.some((e) => e.includes('deadline')))
     assert(
       next.game.trade.ports.every(
         (port) => port.flows.reduce((sum, f) => sum + f.produced, 0) === 1,

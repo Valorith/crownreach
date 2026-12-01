@@ -123,6 +123,11 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal(expired.game.round, 3)
     assert.equal(expired.rev, advanced.rev + 1)
     assert.equal(expired.game.chronicle.length, 2)
+    assert.equal(
+      expired.game.chronicle[1].events.filter((e) => e.includes('no sealed orders')).length,
+      1,
+    )
+    assert(!expired.game.chronicle[0].events.some((e) => e.includes('no sealed orders')))
     const { wind } = regionalFront(4, expired.game.trade.phase)
     const trader = wind[0]
     const seat = (await Promise.all([0, 1, 2, 3, 4, 5].map(state))).findIndex(

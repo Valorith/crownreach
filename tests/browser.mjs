@@ -10,6 +10,8 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
+const measureSession = process.argv.includes('--session-metrics')
+const metrics = measureSession ? await import('./session-metrics.mjs') : null
 const root = fileURLToPath(new URL('../', import.meta.url))
 const out = process.env.CROWNREACH_QA_OUTPUT || path.join(root, 'output', 'playwright')
 const chrome =
@@ -57,6 +59,7 @@ async function pageFor(i, store, touch = false) {
     storageState: store,
   })
   const p = await context.newPage()
+  if (metrics) await metrics.instrument(p, i)
   p.setDefaultTimeout(6000)
   p.on('pageerror', (e) => errors.push(e.message))
   await p.goto(url)
@@ -707,10 +710,18 @@ async function merchantTable() {
   const ps = await lobby(6, false, process.argv.includes('--straits') ? 'straits' : undefined),
     hub = (await home(ps[0])) / 4
   let round = 1
+  if (metrics) await metrics.measureStart()
   const next = async () => {
-    await sealAll(ps)
-    round++
-    await season(ps, round)
+    if (metrics) {
+      await metrics.sampleSeason(round)
+      await metrics.timeResolution(
+        () => sealAll(ps),
+        () => season(ps, ++round),
+      )
+    } else {
+      await sealAll(ps)
+      await season(ps, ++round)
+    }
   }
   await Promise.all(
     ps.map(async (p, i) => {
@@ -800,8 +811,17 @@ async function merchantTable() {
     priceRows[good].stock,
   )
   while (round < 12) await next()
-  await sealAll(ps)
-  await ended(ps, 'Council of Renown')
+  if (metrics) {
+    await metrics.sampleSeason(round)
+    await metrics.timeResolution(
+      () => sealAll(ps),
+      () => ended(ps, 'Council of Renown'),
+    )
+    metrics.printMetrics(browser.version())
+  } else {
+    await sealAll(ps)
+    await ended(ps, 'Council of Renown')
+  }
   await close(ps)
   console.log(
     'Six independent merchants equipped all six builds, met at one haven, bid for ' +
@@ -935,12 +955,15 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  if (process.argv.includes('--intermittent')) {
+    const { intermittent } = await import('./intermittent.mjs')
+    await intermittent({ chrome, work, url, host: await pageFor(0) })
+  } else if (process.argv.includes('--supply')) await tacticalRoutes(true)
   else if (process.argv.includes('--first-watch')) await firstWatch()
   else if (process.argv.includes('--charts')) await chartMatches()
   else if (process.argv.includes('--fronts')) await seasonalVoyage()
   else if (process.argv.includes('--merchant-practice')) await merchantPractice()
-  else if (process.argv.includes('--merchants')) await merchantTable()
+  else if (measureSession || process.argv.includes('--merchants')) await merchantTable()
   else await fullSuite()
   assert.deepEqual(errors, [])
   console.log('No uncaught page errors. Screenshots saved in ' + out + '.')

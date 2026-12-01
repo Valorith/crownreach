@@ -232,7 +232,7 @@ export function botPlan(g, p) {
   }
   return plan
 }
-export function resolve(g) {
+export function resolve(g, missedDeadline = []) {
   if (g.finished || g.players.some((h) => h.plan === null)) throw Error('Wait for all houses.')
   const previousOwners = g.cells.map((c) => c.owner)
   const before = g.players.map((_, p) => vision(g, p)),
@@ -246,6 +246,12 @@ export function resolve(g) {
   function note(text, id, p) {
     log.push({ text, id, p })
   }
+  for (const p of missedDeadline)
+    note(
+      'Your house passed because no sealed orders reached the table before the deadline.',
+      null,
+      p,
+    )
   g.players.forEach((h, p) => {
     for (const o of h.plan) {
       if (tradeTypes.includes(o.type)) continue
