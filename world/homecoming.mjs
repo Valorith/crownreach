@@ -1,0 +1,57 @@
+// Compact checkpoints belong to one charter. Opening a chart never consumes its report.
+export function checkpoint(v) {
+  return {tide:v.tide, holdings:v.owners.flatMap((p,i)=>p===v.me.seat?[i]:[]),
+    linked:v.me.supplied, seals:v.me.seals}
+}
+export function homecoming(v, before, recent) {
+  const at=checkpoint(v)
+  const lost=before.holdings.filter(id=>!at.holdings.includes(id))
+  const gained=at.holdings.filter(id=>!before.holdings.includes(id))
+  const isolated=before.linked.filter(id=>at.holdings.includes(id)&&!at.linked.includes(id))
+  const restored=at.linked.filter(id=>before.holdings.includes(id)&&!before.linked.includes(id))
+  const battles=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='raid'&&(e.defender===v.me.seat || e.seat===v.me.seat))
+    .map(e=>({tide:entry.tide,tile:e.tile,raider:e.seat,
+      winner:entry.events.find(x=>x.kind==='claim'&&x.tile===e.tile)?.seat??e.defender})))
+  return {since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+    seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
+}
+export function nextMoves(v,log) {
+  const actions=[], options=v.routes.filter(r=>v.me.stores>=r.fee+(r.holding===null?2:3))
+  if(v.queue && v.me.order){
+    actions.push({kind:'inspect',tile:v.me.order.to,goal:'Inspect filed landing'})
+    const other=options.find(r=>r.to!==v.me.order.to && r.holding===null)
+    if(other){
+      actions.push({kind:'sail',tile:other.to,effort:2,goal:'Replot landing'})
+      return actions
+    }
+  }
+  const sail=(id,goal)=>{
+    const r=options.find(o=>o.to===id)
+    if(r && !actions.some(a=>a.tile===id))actions.push({kind:'sail',tile:id,effort:r.holding===null?2:3,goal})
+  }
+  if(v.ferry && v.me.seat===0 && !v.me.supplied.includes(58)){
+    if(v.owners[58]!==0)sail(58,'Recover the depot')
+    sail(35,'Open the ferry')
+    sail(52,'Reopen the main route')
+  }
+  if(v.me.mooring!=null && !options.some(r=>r.holding===null) && v.me.shifted!==v.tide && v.me.stores>=1) {
+    const port=v.moorings.find(p=>p.home!==v.me.home && p.open>0)
+    if(port)actions.push({kind:'moor',tile:port.home,goal:'Find an open coast'})
+  }
+  for(const id of log?.lost??[])sail(id,'Recover holding')
+  for(const c of v.contacts){
+    if(v.me.supplied.includes(c.tile) && (v.me.policy!=='watch'||v.watchPost!==c.tile)){
+      actions.push({kind:'watch',tile:c.tile,goal:'Guard the approach'});break
+    }
+  }
+  for(const r of options.filter(r=>r.holding===null))sail(r.to,'Chart a landing')
+  if(actions.length<2 && v.me.policy!=='harvest' && v.me.supplied.length>0)actions.push({kind:'policy',policy:'harvest',tile:v.me.home,goal:'Gather stores'})
+  if(actions.length<2 && v.me.policy!=='shelter')actions.push({kind:'policy',policy:'shelter',tile:v.me.home,goal:'Shelter the coast'})
+  if(actions.length<2){
+    const port=v.moorings.find(p=>p.home!==v.me.home && p.open>0)
+    if(port && !actions.some(a=>a.kind==='moor') && v.me.shifted!==v.tide && v.me.stores>0)
+      actions.push({kind:'moor',tile:port.home,goal:'Change your landing coast'})
+  }
+  if(actions.length<2)actions.push({kind:'inspect',tile:v.me.home,goal:'Inspect home waters'})
+  return actions.slice(0,2)
+}

@@ -8,12 +8,13 @@ import { serve } from './server.mjs'
 import { openSea } from './store.mjs'
 import { PERIOD } from './engine.mjs'
 
-const coast=process.argv.includes('--coast')
+const returning=process.argv.includes('--return')
+const coast=returning || process.argv.includes('--coast')
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser.')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-world-browser-'))
 const file=path.join(dir,'world.sqlite')
-const output=path.resolve('outputs',coast ? 'pearl-narrows' : 'world-pilot')
+const output=path.resolve('outputs',returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
 await mkdir(output,{recursive:true})
 const epoch=Date.UTC(2026,11,1)
 let time=epoch+1, app, browser
@@ -23,7 +24,7 @@ try {
   const port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
   if(coast){
-    const {playBlockade}=await import('./coast-browser.mjs')
+    const voyage=returning ? (await import('./return-browser.mjs')).playReturn : (await import('./coast-browser.mjs')).playBlockade
     const clock=openSea(file,()=>time)
     try {
       const advance=n=>{
@@ -32,8 +33,8 @@ try {
         assert.equal(clock.advance().ticks,0)
       }
       assert.deepEqual(clock.history(),[1,2,3,4])
-      await playBlockade({browser,url:app.url,advance,output,errors})
-      assert.deepEqual(clock.history(),Array.from({length:12},(_,i)=>i+1))
+      await voyage({browser,url:app.url,advance,elapse:n=>{time+=n*PERIOD},output,errors})
+      assert.deepEqual(clock.history(),Array.from({length:returning?48:12},(_,i)=>i+1))
       assert.deepEqual(errors,[])
     } finally {clock.close()}
   }else{

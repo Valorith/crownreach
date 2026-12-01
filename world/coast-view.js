@@ -37,7 +37,9 @@ export function coastPanel(state) {
   document.body.classList.toggle('narrows',on)
   if(!on)return
   document.querySelector('h1').textContent=state.coast.name
-  $('map').setAttribute('viewBox',close?'82 84 470 355':'0 0 1000 640')
+  const home=me && tiles[me.home]
+  const frame=me?.mooring!=null ? [Math.max(0,Math.min(700,home.xy[0]-150)),Math.max(0,Math.min(420,home.xy[1]-115)),300,230].join(' ') : '82 84 470 355'
+  $('map').setAttribute('viewBox',close?frame:'0 0 1000 640')
   $('scope').setAttribute('aria-pressed',String(close))
   $('scope').textContent=close?'Show whole sea':'Focus Pearl coast'
   const supplied=new Set(me?.supplied)
@@ -51,7 +53,7 @@ export function coastPanel(state) {
     const pressure=state.contacts.find(c=>c.cut.includes(58))??state.contacts.find(c=>c.tile===58)??state.contacts[0]
     if(pressure){
       const a=pressure.approaches[0]
-      detail+=' '+state.kingdoms[a.seat].name+' can reach '+short(pressure.tile)+' from tide '+a.earliest+'.'
+      detail+=' '+(a.port!=null?'A charter at '+short(a.port):state.kingdoms[a.seat].name)+' can reach '+short(pressure.tile)+' from tide '+a.earliest+'.'
     }
   }
   const recent=state.journal.flatMap(entry=>entry.events.filter(e=>e.kind==='raid' && (e.defender===me?.seat || e.seat===me?.seat)).map(e=>{

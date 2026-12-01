@@ -81,7 +81,9 @@ test('settlement, empty profiles and attempted transfers cannot move stores or t
   assert(!routes(w,b).some(r=>r.holding===a))
   const aStores=w.kingdoms[a].stores
   found(w,'Third');found(w,'Fourth')
-  assert.throws(()=>found(w,'Fifth'),/held/)
+  const newcomer=found(w,'Fifth')
+  assert.equal(w.kingdoms[newcomer].stores,4)
+  assert(!w.owners.includes(newcomer))
   assert.equal(w.kingdoms[a].stores,aStores)
 })
 

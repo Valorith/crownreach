@@ -12,6 +12,7 @@ const assets = new Map([
   ['/', ['world/chart.html','text/html']],
   ['/pieces.js',['public/miniatures.js','text/javascript']],
   ['/coast.js',['world/coast-view.js','text/javascript']],
+  ['/return.js',['world/return-view.js','text/javascript']],
   ['/pilot.js',['world/pilot.js','text/javascript']],
   ['/style.css',['world/style.css','text/css']],
   ['/geography.js',['public/great-chart.js','text/javascript']]
@@ -33,8 +34,13 @@ export async function serve({ coast = false, port = coast ? 4187 : 4186, file, n
         const [file,type] = assets.get(req.url)
         return send(200,await readFile(path.join(root,file)),type)
       }
-      if (req.method === 'GET' && req.url === '/state') return send(200,sea.read(token))
-      if (req.method !== 'POST' || !['/found','/orders'].includes(req.url)) return send(404,{error:'Unknown chart route.'})
+      const identityCookie=key=>res.setHeader('Set-Cookie',cookie+'='+key+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
+      if (req.method === 'GET' && ['/state','/state?visit=1'].includes(req.url)) {
+        if (!sea.knownIdentity(token)) identityCookie(sea.issueGuest())
+        const view=sea.read(token,req.url.endsWith('?visit=1'))
+        return send(view.settling ? 202 : 200,view)
+      }
+      if (req.method !== 'POST' || !['/found','/orders','/ack','/moor'].includes(req.url)) return send(404,{error:'Unknown chart route.'})
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/json')
         return send(403,{error:'Use the local chart to send orders.'})
       let body=''
@@ -44,9 +50,12 @@ export async function serve({ coast = false, port = coast ? 4187 : 4186, file, n
       }
       const input=JSON.parse(body)
       if (req.url === '/orders') return send(200,sea.order(token,input))
-      const result=sea.found(token,input.name)
-      res.setHeader('Set-Cookie',cookie+'='+result.token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
-      send(201,result.chart)
+      if (req.url === '/moor') return send(200,sea.shift(token,input.home,input.tide))
+      if (req.url === '/ack') return send(200,sea.acknowledge(token,input.tide))
+      if (!sea.knownIdentity(token)) return send(409,{error:'Refresh the chart before founding.'})
+      const result=sea.found(token,input.name,input.mooring)
+      identityCookie(result.token)
+      send(result.created ? 201 : 200,result.chart)
     } catch (error) { send(400,{error:error.message}) }
   })
   await new Promise((resolve,reject) => { server.once('error',reject); server.listen(port,'127.0.0.1',resolve) })

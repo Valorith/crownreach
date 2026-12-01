@@ -216,3 +216,23 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .narrows #map { height:clamp(300px,55vh,550px); }
 #coast-raid { display:block; color:#704331; font-weight:600; }
 @media (max-width:780px) { .narrows #map { height:auto; min-height:0; } }
+
+#return-panel[hidden],#landfall-field[hidden],#relocate[hidden],#ack-return[hidden] {display:none}
+.return-dispatch { margin:.65rem 0; padding:.7rem 1rem; background:#23484b; color:#faeccd; border:1px solid #ad945e; border-left:4px solid #cfaa64; }
+.return-dispatch>div {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.return-dispatch h2 {margin:0;font-size:1.35rem}
+.return-dispatch p {margin:.2rem 0}
+.return-dispatch small {color:#ded3b6}
+.return-dispatch nav {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
+.return-dispatch button {background:#f2e3bd;color:#263f3f;font-size:.85rem}
+#ack-return {background:transparent;color:#fff2d8}
+.return-pin {cursor:pointer;fill:#263c43;stroke:#ffe4a3;stroke-width:1.4}
+.return-pin text {pointer-events:none;stroke:none;fill:#fff1be;font:bold 11px Georgia,serif;text-anchor:middle}
+.return-pin:focus circle {stroke:#fff;stroke-width:3}
+#relocate small {display:block;margin:.3rem 0}
+
+.has-return #coast-raid {display:none}
+.has-return #coast-report {padding:.4rem .8rem;margin-bottom:.35rem}
+.has-return #coast-report h2 {font-size:1.1rem}
+
+.return-pin .pin-hit,.return-pin:focus .pin-hit {fill:transparent;stroke:none;pointer-events:all}

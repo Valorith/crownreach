@@ -1,4 +1,5 @@
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
+import {showDispatch,returnPins,ports} from '/return.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
 const $ = id => document.getElementById(id)
@@ -9,7 +10,7 @@ const policyNotes = {
   harvest:'Gain one extra store per tide when at least one linked producer is working.',
   shelter:'Surging estates keep producing and voyages keep their full strength in the storm.'
 }
-let state, selected=0
+let state, selected=0, refreshPending=false, rendered=0
 async function call(url,body) {
   const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
   const data=await result.json()
@@ -25,7 +26,7 @@ function readTile(id) {
   const coast=tile.port>=0 || [3,6].includes(tile.kind) || (state.coast && tile.id===65)
   $('tile-reading').textContent=[owner ? owner.name : 'Unclaimed', state.regions[tile.isle],
     state.ferry && id===58 ? 'Harbour depot · produces when linked' : state.coast && id===65 ? 'Pilot station · produces when linked' : tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
-    (state.me?.supplied.includes(id) ? 'Linked to your capital' : ''),
+    (state.me?.mooring===id?'Your shared home quay':state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
     route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
   for (const t of $('map').querySelectorAll('[data-id]')) {
@@ -51,8 +52,9 @@ function renderMap() {
       const symbol=state.capitals.includes(t.id)?'♜':t.estate?'◇':t.kind===5?'♧':t.kind===1?'⌃':owner==null?'·':''
       const piece=state.ferry && (state.capitals.includes(t.id)||t.id===58||t.kind===2) ? '<use class="coast-piece" href="#'+(t.kind===2&&!state.capitals.includes(t.id)?'tower':'port')+'" transform="scale(.82)"/>' : '<text class="symbol" y="5">'+symbol+'</text>'
       const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind) || (state.coast && t.id===65))
-      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(colours[owner]??'#b1b69c')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
+      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
     }).join('')+(state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
+  $('map').insertAdjacentHTML('beforeend',returnPins(state))
   readTile(selected)
   if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
 }
@@ -71,8 +73,9 @@ function quote() {
   $('policy-note').textContent=state.ferry && $('policy').value==='watch' ? 'One linked post gains one guard. Moving the watch leaves its former station at ordinary strength.' : policyNotes[$('policy').value]
 }
 function render(next,reset=true) {
-  const prior=state;state=next
+  const prior=state;state=next;rendered++
   coastPanel(state)
+  showDispatch(state);ports(state)
   $('clock').textContent='Tide '+state.tide+' · next '+new Date(state.due).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
   $('front').textContent=state.forecast.map(({tide,region})=>'Tide '+tide+' · surge in '+state.regions[region]).join('   /   ')
   $('join').hidden=!!state.me; $('realm').hidden=!state.me
@@ -86,18 +89,22 @@ function render(next,reset=true) {
     const k=state.me
     $('title').textContent=k.name
     $('filed').textContent=k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
-    $('ledger').textContent=k.stores+'/12 stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
+    if(k.mooring!=null){
+      if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
+      else if(k.portNotice?.result==='replot' && !k.order)$('filed').textContent='The previous sailing lost its route. No stores spent. Choose another landing.'
+    }
+    $('ledger').textContent=k.stores+'/'+(k.mooring!=null && !k.supplied.length?6:12)+' stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
     if (reset || prior?.tide!==state.tide || !prior?.me) {
       if(state.ferry){
-        const choices=k.supplied.filter(i=>i!==state.capitals[k.seat])
+        const choices=k.supplied.filter(i=>i!==k.home)
         $('watch-at').replaceChildren(...choices.map(id=>option(id,tiles[id].name)))
         if(choices.includes(state.watchPost))$('watch-at').value=String(state.watchPost)
         $('policy').querySelector('[value="watch"]').textContent='Post a coastal watch'
       }
       $('policy').value=k.policy
-      $('target').replaceChildren(option('','Hold position'),...state.routes.map(r=>option(r.to,tiles[r.to].name+' · fee '+r.fee)))
+      $('target').replaceChildren(option('','Hold position'),...state.routes.map(r=>option(r.to,tiles[r.to].name+' · fee '+r.fee+(r.viaQuay?' · public quay':''))))
       $('target').value=String(k.order?.to??'');$('effort').value=String(k.order?.effort??2)
-      selected=k.order?.to??state.capitals[k.seat]
+      selected=k.order?.to??k.home
     }
     quote()
   }
@@ -115,14 +122,65 @@ $('map').addEventListener('keydown',e=>{
   if(d){e.preventDefault();readTile((selected+d+tiles.length)%tiles.length);$('map').querySelector('[tabindex="0"]').focus()}
 })
 for(const id of ['policy','target','effort'])$(id).addEventListener('change',()=>{if($('target').value!=='')readTile(Number($('target').value));quote()})
-$('found').onsubmit=async e=>{e.preventDefault();try{render(await call('/found',{name:$('name').value}));$('message').textContent='Charter granted.'}catch(err){showError(err)}}
+$('found').onsubmit=async e=>{e.preventDefault();try{render(await call('/found',{name:$('name').value,...($('landfall-field').hidden?{}:{mooring:Number($('landfall').value)})}));$('message').textContent='Charter granted.'}catch(err){showError(err)}}
 $('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try{
   render(await call('/orders',{tide:state.tide,policy:$('policy').value,...(state.ferry && $('policy').value==='watch' && $('watch-at').value!=='' ? {watchAt:Number($('watch-at').value)} : {}),order:id===''?null:{to:Number(id),effort:Number($('effort').value)}}))
   $('message').textContent='Orders saved for tide '+(state.tide+1)+'.'
 }catch(err){showError(err);await refresh()}}
-async function refresh(){try{const next=await call('/state');if(JSON.stringify(next)!==JSON.stringify(state))render(next,false)}catch(err){showError(err)}}
-$('scope').onclick=()=>{switchCoast();coastPanel(state);renderMap()}
-$('refresh').onclick=refresh
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+async function refresh(visit=false) {
+  if(refreshPending)return
+  refreshPending=true
+  const generation=rendered
+  let catchingUp=false
+  try{
+    do {
+      const next=await call(visit?'/state?visit=1':'/state')
+      if(generation!==rendered)return
+      if(!next.settling){
+        if(JSON.stringify(next)!==JSON.stringify(state))render(next,false)
+        if(catchingUp)$('message').textContent=''
+        return
+      }
+      catchingUp=true
+      $('clock').textContent='Updating the almanac · tide '+next.tide
+      $('message').textContent='Settling missed tides. Your charter and filed orders are saved.'
+      if(document.hidden)return
+      await new Promise(resolve=>setTimeout(resolve,150))
+    }while(!document.hidden)
+  }catch(err){showError(err)}finally{refreshPending=false}
+}
+function suggest(i) {
+  const action=state.nextMoves?.[i]
+  if(!action)return
+  readTile(action.tile)
+  if(action.kind==='sail'){
+    $('target').value=String(action.tile)
+    $('effort').value=String(action.effort)
+  }else if(action.kind==='watch'){
+    $('policy').value='watch';$('watch-at').value=String(action.tile)
+  }else if(action.kind==='policy'){
+    $('policy').value=action.policy
+  }else if(action.kind==='moor'){
+    $('shift-port').value=String(action.tile);$('confirm-moor').focus();return
+  }else{
+    $('map').querySelector('[data-id="'+action.tile+'"]').focus();
+    $('message').textContent='Inspecting '+tiles[action.tile].name+'.';return
+  }
+  quote();$('send').focus()
+  $('message').textContent='Draft ready. Save to file it for the next tide.'
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-return-index]')
+  if(el)suggest(Number(el.dataset.returnIndex))
+})
+$('map').addEventListener('keydown',e=>{
+  const el=e.target.closest('[data-return-index]')
+  if(el && ['Enter',' '].includes(e.key)){e.preventDefault();suggest(Number(el.dataset.returnIndex))}
+})
+$('confirm-moor').onclick=async()=>{try{render(await call('/moor',{tide:state.tide,home:Number($('shift-port').value)}))}catch(e){showError(e)}}
+$('ack-return').onclick=async()=>{try{render(await call('/ack',{tide:state.tide}))}catch(e){showError(e)}}
+$('scope').onclick=()=>{switchCoast();coastPanel(state);showDispatch(state);renderMap()}
+$('refresh').onclick=()=>refresh(true)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)})
 setInterval(()=>{if(!document.hidden)refresh()},30000)
-refresh()
+refresh(true)

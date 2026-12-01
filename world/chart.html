@@ -38,6 +38,11 @@
           <p id="coast-detail"></p>
           <small id="coast-raid"></small>
         </section>
+        <section id="return-panel" class="return-dispatch" hidden aria-label="Charter dispatch">
+          <div><h2 id="return-title"></h2><button type="button" id="ack-return">Mark read</button></div>
+          <p id="return-summary"></p><small id="return-battle"></small>
+          <nav id="return-actions" aria-label="Suggested chart actions"></nav>
+        </section>
         <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
         </svg>
         <p class="key">
@@ -60,6 +65,10 @@
             Your capital, charter and record of service stay with this browser.
           </p>
           <form id="found">
+            <label id="landfall-field" hidden>Free-port mooring
+              <select id="landfall"></select>
+              <small>Keep your own charter and treasury. This port already has a crown. Choose a nearby landing to establish your first holding.</small>
+            </label>
             <label>
               Kingdom name
               <input id="name" required maxlength="32" autocomplete="off">
@@ -76,6 +85,11 @@
           </p>
           <p id="filed">
           </p>
+          <div id="relocate" hidden>
+            <label>Change free port<select id="shift-port"></select></label>
+            <button type="button" id="confirm-moor">Move mooring · 1 store</button>
+            <small>Once per tide while landless. Moving cancels a queued sailing.</small>
+          </div>
           <form id="orders">
             <label>
               Standing policy
