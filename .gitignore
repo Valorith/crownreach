@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.sites-runtime/
+.wrangler/
+.dev.vars*
+outputs/
+.crownreach/
+.env
+.env.*
+!.env.example
+*.log
+output/playwright/profiles/
+.playwright-cli/

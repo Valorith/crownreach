@@ -1,0 +1,905 @@
+import { atlas } from './atlas.js'
+import { sites, neighbors, houses, kinds, isles } from './map.js'
+const $ = (s) => document.querySelector(s)
+const esc = (x) =>
+  String(x ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const fees = { march: 0, muster: 2, market: 3, research: 4, expedition: 7 }
+const disciplines = {
+  banking: 'Earn two extra coin each season.',
+  shipwrights: 'Muster four companies instead of three.',
+  cartography: 'Gain one attack strength when sailing from supply.',
+}
+const title = (s) => s[0].toUpperCase() + s.slice(1)
+const swatch = (i) => '<i class="swatch" style="--h:' + houses[i][1] + '"></i>'
+const button = (action, label, cls = 'soft', disabled = false, extra = '') =>
+  '<button class="' +
+  cls +
+  '" data-action="' +
+  action +
+  '" ' +
+  (disabled ? 'disabled ' : '') +
+  extra +
+  '>' +
+  label +
+  '</button>'
+const primary = (a, t, d = false) => button(a, t, 'primary', d)
+const order = (a, t, c, d = false) => button(a, t + '<small>' + c + ' coin</small>', 'order', d)
+const divider = '<div class="divider"></div>'
+const art =
+  '<svg class="emblem" viewBox="0 0 100 76" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 57q20-4 33 0t37 0m-66 5q11-4 22 0m8 4q13-5 31-1M17 50q30 6 67-1L71 59H31z" fill="#b4ac86"/><path d="M47 51V8m0 1 19 3-7 4-12-2m11 35V21M44 17Q39 37 21 46l22-1Zm7 0q9 11 17 26l-18 2Zm10 8q8 8 17 18l-14 1Z" fill="#ded4b2"/><path d="m42 22-4 16m15-12 5 13m-31 13 41 2m9 10 7-1m-73-28 9-2m58-10h7m-56-8 4-1"/></svg>'
+function read(key, fallback = null) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback
+  } catch {
+    return fallback
+  }
+}
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* Storage may be disabled in private profiles. */
+  }
+}
+let profile = null
+let ticket = read('cr.seat'),
+  state = null,
+  selected = null,
+  dest = null,
+  mode = '',
+  draft = [],
+  tab = 'orders',
+  zoom = false,
+  busy = false,
+  polling = false
+let name = read('cr.name', 'Captain'),
+  joinCode = '',
+  tipTimer,
+  flashTimer
+const draftKey = () => (state ? 'cr.draft.' + state.code + '.' + state.you : '')
+function saveDraft() {
+  if (state?.game) write(draftKey(), { round: state.game.round, orders: draft })
+}
+function tell(message) {
+  const t = $('#toast')
+  t.textContent = message
+  t.hidden = false
+  clearTimeout(tipTimer)
+  tipTimer = setTimeout(() => (t.hidden = true), 3500)
+}
+function status(online) {
+  $('#connection').classList.toggle('off', !online)
+  $('#connection').innerHTML =
+    '<b></b>' +
+    (online
+      ? state
+        ? 'Table ' + state.code
+        : profile?.mode === 'google'
+          ? 'Google accounts'
+          : profile?.mode === 'sites'
+            ? 'ChatGPT Site'
+            : 'Local playtest'
+      : 'Reconnecting…')
+}
+async function api(action, data = {}, auth = ticket) {
+  const get = action === 'state',
+    url =
+      '/api/' +
+      action +
+      (get
+        ? '?code=' +
+          encodeURIComponent(auth.code) +
+          (state?.code === auth.code ? '&rev=' + state.rev : '')
+        : '')
+  const res = await fetch(url, {
+    method: get ? 'GET' : 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth?.key ? { Authorization: 'Bearer ' + auth.key } : {}),
+    },
+    body: get ? undefined : JSON.stringify({ ...data, code: data.code ?? auth?.code }),
+    cache: 'no-store',
+  })
+  if (res.status === 204) return null
+  const result = await res.json()
+  if (!res.ok) {
+    const error = Error(result.error)
+    error.status = res.status
+    throw error
+  }
+  return result
+}
+function newState(next) {
+  if (state && state.code === next.code && next.rev <= state.rev) return
+  const prior = state,
+    changed =
+      prior?.game &&
+      (next.game.round !== prior.game.round || (!prior.game.finished && next.game.finished))
+  const onlyReadiness =
+    prior?.code === next.code &&
+    prior.game &&
+    next.game &&
+    !changed &&
+    JSON.stringify(prior.game.plan) === JSON.stringify(next.game.plan)
+  state = next
+  if (onlyReadiness) {
+    if (tab === 'houses' || next.game.plan !== null) panel()
+    status(true)
+    return
+  }
+  if (next.game && (!prior?.game || prior.code !== next.code)) {
+    selected = next.game.home
+    zoom = matchMedia('(max-width:700px)').matches
+    const saved = read(draftKey())
+    draft = saved?.round === next.game.round ? saved.orders : []
+    tab = 'orders'
+    mode = ''
+    dest = null
+  }
+  if (changed) {
+    draft = []
+    saveDraft()
+    dest = null
+    mode = ''
+    if (next.game.cells[selected]?.owner !== next.you) selected = next.game.home
+  }
+  if (next.game?.plan) draft = next.game.plan
+  render()
+  status(true)
+  if (changed) reveal(next.game, prior.game.round)
+}
+function reveal(g, round) {
+  const el = $('#reveal')
+  el.innerHTML = '<div class="report-flash">Season ' + round + ' resolved</div>'
+  const svg = $('#chart')
+  let art = ''
+  for (const m of matchMedia('(prefers-reduced-motion:reduce)').matches ? [] : g.voyages || []) {
+    const [x, y] = sites[m.at].xy,
+      [u, v] = sites[m.to].xy
+    art +=
+      '<path class="voyage" pathLength="100" d="M' +
+      x +
+      ' ' +
+      y +
+      ' Q' +
+      ((x + u) / 2 + (v - y) * 0.1) +
+      ' ' +
+      ((y + v) / 2 - (u - x) * 0.1) +
+      ' ' +
+      u +
+      ' ' +
+      v +
+      '"/>'
+    art +=
+      '<g class="sailing-piece"><use href="#ship" transform="scale(.48)"/><animateMotion dur="1s" path="M' +
+      x +
+      ' ' +
+      y +
+      ' Q' +
+      ((x + u) / 2 + (v - y) * 0.1) +
+      ' ' +
+      ((y + v) / 2 - (u - x) * 0.1) +
+      ' ' +
+      u +
+      ' ' +
+      v +
+      '" fill="freeze"/></g>'
+  }
+  for (const i of g.clashes || []) {
+    const [x, y] = sites[i].xy
+    art += '<circle class="battle-ring" cx="' + x + '" cy="' + y + '" r="22"/>'
+  }
+  svg.insertAdjacentHTML('beforeend', '<g pointer-events="none">' + art + '</g>')
+  clearTimeout(flashTimer)
+  flashTimer = setTimeout(() => el.replaceChildren(), 2350)
+}
+function board() {
+  const focus = document.activeElement?.dataset?.site
+  $('#board').innerHTML = atlas(state?.game, selected, dest, zoom, draft)
+  $('#zoom').textContent = zoom ? '−' : '＋'
+  $('#zoom').setAttribute('aria-label', zoom ? 'Zoom out of chart' : 'Zoom in on chart')
+  if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
+  $('#tip').hidden = true
+}
+function welcome() {
+  if (profile?.mode === 'sites' && !profile.name)
+    return (
+      art +
+      '<div class="eyebrow">Port authority</div><h2>The chart table</h2><p>Sign in to enter this Crownreach Site.</p>' +
+      divider +
+      '<a class="primary login" target="_top" href="/signin-with-chatgpt?return_to=%2F">Sign in with ChatGPT</a>'
+    )
+  if (profile?.mode === 'sites' && !profile.eligible)
+    return (
+      art +
+      '<div class="eyebrow">Port authority</div><h2>Account link required</h2><p>You are signed in to this Site. Hosted matches require a verified Google account link. Google linking is currently unavailable here.</p>'
+    )
+  if (profile?.mode === 'google' && !profile.name)
+    return (
+      art +
+      '<div class="eyebrow">Port authority</div><h2>The chart table</h2><p>Sign in to command a house. Your Google account holds your seat between voyages.</p>' +
+      divider +
+      '<a class="primary login" href="/auth/google">Sign in with Google</a>'
+    )
+  return (
+    '<div class="prelude">' +
+    art +
+    '<div class="eyebrow">' +
+    (profile?.mode !== 'playtest' ? 'Signed in · ' + esc(profile.name) : 'Local playtest') +
+    '</div><h2>The chart table</h2><p>Raise a banner, command your fleet, and chart a course to the crown.</p>' +
+    divider +
+    '<label class="field" for="captain">Captain’s name</label><input class="text-input" id="captain" maxlength="22" autocomplete="off" value="' +
+    esc(name) +
+    '"><div class="topgap">' +
+    primary('host', 'Host a table') +
+    '</div>' +
+    '<label class="field" for="joincode">Join a friend’s table</label><div class="joinrow"><input class="text-input" id="joincode" maxlength="5" placeholder="Table code" autocomplete="off" value="' +
+    esc(joinCode) +
+    '">' +
+    button('join', 'Join') +
+    '</div>' +
+    divider +
+    '<div class="practice"><h3>Solo voyage</h3><p class="small">Learn the waters against two rival captains, at your own pace.</p>' +
+    button('practice', 'Practice voyage', 'secondary') +
+    '</div></div>'
+  )
+}
+function roster(seats, me) {
+  return (
+    '<ul class="roster">' +
+    seats
+      .map(
+        (h, i) =>
+          '<li>' +
+          swatch(i) +
+          esc(h.name) +
+          '<small>' +
+          (i === me ? 'You' : h.bot ? 'Automa' : h.ready ? 'Sealed' : 'Captain') +
+          '</small></li>',
+      )
+      .join('') +
+    '</ul>'
+  )
+}
+function lobby() {
+  return (
+    '<div class="eyebrow">Harbour muster</div><h2>Chart table</h2><p>Share the table code with your captains before setting sail.</p>' +
+    divider +
+    '<div class="hrow"><span class="code" id="table-code">' +
+    state.code +
+    '</span>' +
+    button('copy', 'Copy code') +
+    '</div>' +
+    divider +
+    '<div class="hrow"><h3>Houses aboard</h3><span class="chip">' +
+    state.roster.length +
+    ' / 6</span></div>' +
+    roster(state.roster, state.you) +
+    (state.you === 0
+      ? button('bot', 'Seat an automa', 'secondary', state.roster.length >= 6) +
+        '<div class="topgap">' +
+        primary('start', 'Set sail', state.roster.length < 2) +
+        '</div>'
+      : '<p class="notice">The host will set sail when everyone is aboard.</p>')
+  )
+}
+function orderText(o) {
+  if (o.type === 'march')
+    return 'March ' + o.amount + ' · ' + sites[o.at].name + ' → ' + sites[o.to].name
+  if (o.type === 'research') return 'Discover ' + title(o.tech)
+  if (o.type === 'expedition') return 'Grand expedition'
+  return title(o.type) + ' · ' + sites[o.at].name
+}
+function finish(g) {
+  const winners = g.finished.winners,
+    win = winners.some((w) => w.p === g.you)
+  return (
+    art +
+    '<div class="eyebrow">The final charter</div><h2>' +
+    (win ? 'The crown is yours' : 'The council has spoken') +
+    '</h2><p>' +
+    winners.map((w) => esc(g.players[w.p].name) + ' · ' + w.reason).join('<br>') +
+    '</p>' +
+    divider +
+    '<h3>Final standings</h3><ul class="report">' +
+    [...g.finished.scores]
+      .sort((a, b) => b.renown - a.renown || b.land - a.land || b.coin - a.coin)
+      .map(
+        (s) =>
+          '<li>' +
+          swatch(s.p) +
+          ' <b>' +
+          esc(g.players[s.p].name) +
+          '</b><br>' +
+          s.renown +
+          ' renown · ' +
+          s.land +
+          ' supplied lands · ' +
+          s.coin +
+          ' coin</li>',
+      )
+      .join('') +
+    '</ul>' +
+    primary('again', 'Return to chart table')
+  )
+}
+function research(g, remaining, full) {
+  return (
+    '<div class="hrow"><h3>Discoveries</h3>' +
+    button('back', 'Back') +
+    '</div>' +
+    Object.entries(disciplines)
+      .map(([t, desc]) => {
+        const known = g.tech.includes(t),
+          queued = draft.some((o) => o.tech === t)
+        return (
+          '<div class="block">' +
+          button(
+            'learn',
+            title(t) +
+              '<small>' +
+              (known ? 'Discovered' : queued ? 'Planned' : '4 coin') +
+              '</small>',
+            'order wide',
+            known || queued || full || remaining < 4,
+            'data-tech="' + t + '"',
+          ) +
+          '<p class="small">' +
+          desc +
+          '</p></div>'
+        )
+      })
+      .join('')
+  )
+}
+function forecast(g, from, to, amount) {
+  const c = g.cells[to],
+    reserve = g.cells[from].force - amount
+  if (c.owner === g.you)
+    return (
+      'Reinforce with ' + amount + ' companies. Leave ' + reserve + ' at ' + sites[from].name + '.'
+    )
+  const attack = amount + Number(g.cells[from].supplied && g.tech.includes('cartography')),
+    defence = c.force + Number(sites[to].kind === 1)
+  return (
+    'Strength ' +
+    attack +
+    ' against ' +
+    defence +
+    '. ' +
+    (attack > defence
+      ? 'Capture expected'
+      : attack === defence
+        ? 'A tie favours the defender'
+        : 'Defender favoured') +
+    ' before other orders. ' +
+    reserve +
+    ' remain at home.'
+  )
+}
+function province(g, remaining, full) {
+  const s = sites[selected] || sites[g.home],
+    c = g.cells[s.id],
+    own = c?.owner === g.you,
+    used = draft.some((o) => o.at === s.id)
+  if (mode === 'research') return research(g, remaining, full)
+  if (mode === 'march' && own) {
+    const max = c.force - 1
+    return (
+      '<div class="hrow"><h3>Plot a march</h3>' +
+      button('back', 'Back') +
+      '</div><p class="small">From ' +
+      s.name +
+      ' · choose a connected province.</p><div class="routes-list">' +
+      neighbors[s.id]
+        .map((n) => button('dest', sites[n].name, 'soft', n === dest, 'data-id="' + n + '"'))
+        .join('') +
+      '</div>' +
+      (dest !== null
+        ? '<label class="field" for="amount">Companies sailing to ' +
+          sites[dest].name +
+          ' · <output id="qty">' +
+          max +
+          '</output></label><input id="amount" class="range" type="range" min="1" max="' +
+          max +
+          '" value="' +
+          max +
+          '"><p class="small" id="forecast">' +
+          forecast(g, s.id, dest, max) +
+          '</p><div class="topgap">' +
+          primary('queue-march', 'Add march') +
+          '</div>'
+        : '')
+    )
+  }
+  return (
+    '<div class="eyebrow">' +
+    kinds[s.kind] +
+    ' · ' +
+    isles[s.isle][0] +
+    '</div><h3>' +
+    s.name +
+    '</h3><div class="pick">' +
+    (!c
+      ? 'Beyond scouting range'
+      : (own
+          ? 'Your province'
+          : c.owner === null
+            ? 'Free province'
+            : esc(g.players[c.owner].name)) +
+        ' · ' +
+        c.force +
+        ' companies' +
+        (own ? ' · ' + (c.supplied ? 'Supplied' : 'Isolated') : '') +
+        (c.market ? ' · Market' : '')) +
+    '</div>' +
+    (own
+      ? '<div class="orders">' +
+        order('march', 'March', 0, full || used || c.force < 2) +
+        order('muster', 'Muster', 2, full || used || !c.supplied || remaining < 2) +
+        order('market', 'Market', 3, full || used || !c.supplied || remaining < 3 || c.market) +
+        button(
+          'research',
+          'Discover <small>4 coin</small>',
+          'order',
+          full || g.tech.length === 3 || remaining < 4,
+        ) +
+        '</div>'
+      : '<p class="small">' +
+        (c
+          ? 'Select one of your provinces to issue a local order.'
+          : 'Only terrain is charted here. Advance to scout its garrison.') +
+        '</p>' +
+        button('homeport', 'Select home harbour', 'soft topgap') +
+        ' ' +
+        button('research', 'Discover', 'soft topgap', full || remaining < 4)) +
+    (g.tech.length === 3
+      ? '<div class="topgap">' +
+        button(
+          'expedition',
+          'Launch expedition <small>7 coin · roadstead</small>',
+          'order',
+          full ||
+            remaining < 7 ||
+            !g.cells.some((c, i) => c?.supplied && sites[i].kind === 3) ||
+            draft.some((o) => o.type === 'expedition'),
+        ) +
+        '</div>'
+      : '')
+  )
+}
+function game(g) {
+  if (g.finished) return finish(g)
+  const remaining = g.coin - draft.reduce((v, o) => v + fees[o.type], 0),
+    locked = g.plan !== null,
+    full = draft.length >= 2
+  const header =
+    '<div class="hrow"><span class="eyebrow">' +
+    swatch(g.you) +
+    houses[g.you][0] +
+    '</span><span class="timer" id="timer"></span></div><h2>Season ' +
+    String(g.round).padStart(2, '0') +
+    '</h2><div class="stats"><span><b>' +
+    g.coin +
+    '</b> coin</span><span><b>+' +
+    g.income +
+    '</b> income</span><span><b>' +
+    g.renown +
+    '</b> renown</span></div>'
+  const tabs =
+    '<div class="tabs">' +
+    [
+      ['orders', 'Orders'],
+      ['report', 'Chronicle'],
+      ['houses', 'Houses'],
+    ]
+      .map(([k, v]) =>
+        button(
+          'tab',
+          v,
+          'tabbtn ' + (tab === k ? 'on' : ''),
+          false,
+          'data-tab="' + k + '" aria-pressed="' + (tab === k) + '"',
+        ),
+      )
+      .join('') +
+    '</div>'
+  if (tab === 'houses')
+    return (
+      header +
+      tabs +
+      '<h3>Your charter</h3><ul class="report"><li>' +
+      g.cells.filter((c, i) => c?.supplied && sites[i].kind === 2).length +
+      ' / 3 supplied beacons</li><li>' +
+      g.tech.length +
+      ' / 3 discoveries · ' +
+      (g.cells.some((c, i) => c?.supplied && sites[i].kind === 3)
+        ? 'roadstead supplied'
+        : 'roadstead needed') +
+      '</li><li>' +
+      g.renown +
+      ' renown · council in season 12</li></ul><h3>Houses at sea</h3>' +
+      roster(g.players, g.you) +
+      '<p class="small">Chart table ' +
+      state.code +
+      ' · season ' +
+      g.round +
+      ' of ' +
+      g.limit +
+      '</p>'
+    )
+  if (tab === 'report')
+    return (
+      header +
+      tabs +
+      '<h3>Season chronicle</h3>' +
+      (g.round > 1
+        ? button('replay', 'Replay last tide', 'soft topgap')
+        : '<p class="small topgap">Your first orders have yet to resolve.</p>') +
+      [...(g.chronicle || [])]
+        .reverse()
+        .map(
+          (entry, i) =>
+            '<details ' +
+            (i === 0 ? 'open' : '') +
+            '><summary>Season ' +
+            entry.round +
+            '</summary><ul class="report">' +
+            (entry.events.map((t) => '<li>' + esc(t) + '</li>').join('') ||
+              '<li>No activity sighted in your waters.</li>') +
+            '</ul></details>',
+        )
+        .join('')
+    )
+  const hint =
+    g.round === 1 && !draft.length
+      ? '<p class="notice">Choose March at your harbour, then a highlighted neighbour. You may issue two orders this season.</p>'
+      : ''
+  const ledger =
+    '<div class="hrow"><h3>Order book</h3><span class="chip">' +
+    draft.length +
+    ' / 2</span></div><ul class="ledger">' +
+    draft
+      .map(
+        (o, i) =>
+          '<li>' +
+          esc(orderText(o)) +
+          (locked
+            ? ''
+            : button(
+                'remove',
+                '×',
+                'iconbtn',
+                false,
+                'data-id="' + i + '" aria-label="Remove order ' + (i + 1) + '"',
+              )) +
+          '</li>',
+      )
+      .join('') +
+    '</ul>'
+  if (locked)
+    return (
+      header +
+      tabs +
+      ledger +
+      '<p class="notice">Orders sealed. Waiting for the other houses.</p>' +
+      roster(g.players, g.you)
+    )
+  return (
+    header +
+    tabs +
+    hint +
+    province(g, remaining, full) +
+    divider +
+    ledger +
+    primary('seal', draft.length ? 'Seal orders' : 'Pass season') +
+    (g.round > 1 && g.events.length
+      ? '<p class="small topgap"><b>Last season</b> · ' + esc(g.events[0]) + '</p>'
+      : '')
+  )
+}
+function time() {
+  const t = $('#timer')
+  if (!t) return
+  if (!state.deadline) {
+    t.textContent = 'Practice'
+    return
+  }
+  const sec = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))
+  t.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' to seal'
+  t.classList.toggle('time-low', sec < 15)
+}
+function panel() {
+  const active = document.activeElement?.dataset || {}
+  const a = active.action,
+    sub = active.tech || active.tab || active.id
+  $('#desk').innerHTML = !state ? welcome() : state.game ? game(state.game) : lobby()
+  if (a) {
+    const next = [...$('#desk').querySelectorAll('button:not(:disabled)')].find(
+      (b) =>
+        b.dataset.action === a &&
+        (!sub || [b.dataset.tech, b.dataset.tab, b.dataset.id].includes(sub)),
+    )
+    next?.focus({ preventScroll: true })
+  }
+  time()
+}
+function render() {
+  board()
+  panel()
+  $('#foot-status').textContent = state
+    ? (state.practice ? 'Practice voyage' : 'Chart table ' + state.code) +
+      ' · ' +
+      state.roster.length +
+      ' houses'
+    : '2–6 houses · simultaneous orders'
+}
+function choose(id) {
+  if (mode === 'march') {
+    if (!neighbors[selected]?.includes(id)) {
+      tell('Choose a highlighted neighbour or go back.')
+      return
+    }
+    dest = id
+  } else {
+    selected = id
+    dest = null
+    mode = ''
+  }
+  board()
+  if (state?.game) panel()
+  else tell(sites[id].name + ' · ' + kinds[sites[id].kind])
+}
+function queue(o) {
+  draft.push(o)
+  saveDraft()
+  dest = null
+  mode = ''
+  board()
+  panel()
+}
+async function act(a, el) {
+  if (a === 'guide') {
+    if (!$('#guide').open) $('#guide').showModal()
+    return
+  }
+  if (a === 'close-guide') {
+    $('#guide').close()
+    return
+  }
+  if (a === 'zoom') {
+    zoom = !zoom
+    board()
+    return
+  }
+  if (a === 'homeport') {
+    mode = ''
+    dest = null
+    selected = state?.game?.home ?? 0
+    board()
+    if (state?.game) panel()
+    return
+  }
+  if (a === 'copy') {
+    try {
+      await navigator.clipboard.writeText(state.code)
+      tell('Table code copied.')
+    } catch {
+      tell('Table code ' + state.code)
+    }
+    return
+  }
+  if (a === 'logout') {
+    if (state?.game) write(draftKey(), null)
+    await fetch('/auth/logout', { method: 'POST' })
+    write('cr.seat', null)
+    location.reload()
+    return
+  }
+  if (busy) return
+  const g = state?.game
+  if (a === 'replay') {
+    board()
+    reveal(g, g.round - 1)
+    return
+  }
+  if (a === 'tab') {
+    tab = el.dataset.tab
+    panel()
+    return
+  }
+  if (['research', 'march', 'back'].includes(a)) {
+    mode = a === 'back' ? '' : a
+    dest = null
+    board()
+    panel()
+    return
+  }
+  if (a === 'dest') {
+    choose(Number(el.dataset.id))
+    return
+  }
+  if (a === 'learn') {
+    queue({ type: 'research', tech: el.dataset.tech })
+    return
+  }
+  if (['muster', 'market'].includes(a)) {
+    queue({ type: a, at: selected })
+    return
+  }
+  if (a === 'expedition') {
+    queue({ type: a })
+    return
+  }
+  if (a === 'queue-march') {
+    queue({ type: 'march', at: selected, to: dest, amount: Number($('#amount').value) })
+    return
+  }
+  if (a === 'remove') {
+    draft.splice(Number(el.dataset.id), 1)
+    saveDraft()
+    panel()
+    return
+  }
+  if (a === 'again') {
+    ticket = null
+    state = null
+    write('cr.seat', null)
+    selected = null
+    dest = null
+    draft = []
+    mode = ''
+    zoom = false
+    render()
+    status(true)
+    return
+  }
+  busy = true
+  el.disabled = true
+  try {
+    if (['host', 'practice', 'join'].includes(a)) {
+      const result = await api(
+        a === 'join' ? 'join' : 'create',
+        { name, practice: a === 'practice', code: joinCode.trim().toUpperCase() },
+        null,
+      )
+      ticket = { code: result.state.code, key: result.key }
+      write('cr.seat', ticket)
+      write('cr.name', name)
+      newState(result.state)
+    } else if (a === 'start' || a === 'bot') {
+      newState(await api(a))
+    } else if (a === 'seal') {
+      newState(await api('seal', { round: g.round, orders: draft }))
+    }
+  } catch (e) {
+    tell(e.message)
+    if (ticket) await refresh()
+  } finally {
+    busy = false
+    if (el.isConnected) el.disabled = false
+  }
+}
+async function refresh() {
+  if (!ticket || polling) return
+  polling = true
+  const current = ticket
+  try {
+    const snap = await api('state', {}, current)
+    if (current === ticket) {
+      if (snap) newState(snap)
+      status(true)
+    }
+  } catch (e) {
+    if (current !== ticket) return
+    if ([401, 403, 404].includes(e.status)) {
+      ticket = null
+      state = null
+      write('cr.seat', null)
+      render()
+      tell(e.message)
+    } else status(false)
+    if (e.status === 401) await accountStatus()
+  } finally {
+    polling = false
+  }
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]')
+  if (el) {
+    act(el.dataset.action, el)
+    return
+  }
+  const s = e.target.closest('[data-site]')
+  if (s) choose(Number(s.dataset.site))
+})
+document.addEventListener('keydown', (e) => {
+  const s = e.target.closest('[data-site]')
+  if (s && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault()
+    const current = sites[Number(s.dataset.site)]
+    const [dx, dy] = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[e.key]
+    const candidates = sites
+      .map((v) => {
+        const x = v.xy[0] - current.xy[0],
+          y = v.xy[1] - current.xy[1],
+          along = x * dx + y * dy,
+          across = Math.abs(y * dx - x * dy)
+        return { v, score: along > 0 ? along + across * 3 : Infinity }
+      })
+      .sort((a, b) => a.score - b.score)
+    if (Number.isFinite(candidates[0].score))
+      $('#board [data-site="' + candidates[0].v.id + '"]').focus()
+    return
+  }
+  if (s && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault()
+    choose(Number(s.dataset.site))
+  }
+  if (e.key === 'Enter' && e.target.id === 'joincode') $('[data-action=join]').click()
+})
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'captain') name = e.target.value
+  if (e.target.id === 'joincode') joinCode = e.target.value
+  if (e.target.id === 'amount') {
+    $('#qty').textContent = e.target.value
+    $('#forecast').textContent = forecast(state.game, selected, dest, Number(e.target.value))
+  }
+})
+$('#board').addEventListener('pointermove', (e) => {
+  const s = e.target.closest('[data-site]'),
+    tip = $('#tip')
+  if (!s || e.pointerType === 'touch') {
+    tip.hidden = true
+    return
+  }
+  const id = Number(s.dataset.site),
+    c = state?.game?.cells[id],
+    rect = $('.chart-stage').getBoundingClientRect()
+  tip.textContent = sites[id].name + ' · ' + (c ? c.force + ' companies' : kinds[sites[id].kind])
+  tip.hidden = false
+  tip.style.left =
+    Math.max(2, Math.min(rect.width - tip.offsetWidth - 2, e.clientX - rect.left + 15)) + 'px'
+  tip.style.top = Math.max(0, e.clientY - rect.top - 32) + 'px'
+})
+$('#board').addEventListener('pointerleave', () => ($('#tip').hidden = true))
+async function accountStatus() {
+  const res = await fetch('/auth/me', { cache: 'no-store' })
+  if (!res.ok) throw Error('Account service unavailable.')
+  profile = await res.json()
+  $('#signout').hidden = !(profile.mode === 'google' && profile.name)
+  $('#sites-signout').hidden = !(profile.mode === 'sites' && profile.name)
+  if (!read('cr.name') && profile.name) name = profile.name.slice(0, 22)
+  status(true)
+  render()
+}
+try {
+  await accountStatus()
+  if (profile.mode === 'playtest' || profile.name) await refresh()
+  if (location.search === '?signin=failed') {
+    tell('Sign-in expired or was declined. Please try again.')
+    history.replaceState(null, '', '/')
+  }
+} catch {
+  tell('Could not reach the harbour. Reload to reconnect.')
+}
+let lastPoll = 0
+setInterval(() => {
+  const cadence = profile?.mode === 'sites' ? 2500 : 1000
+  if (!busy && !document.hidden && !state?.game?.finished && Date.now() - lastPoll >= cadence) {
+    lastPoll = Date.now()
+    refresh()
+  }
+  time()
+}, 1000)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refresh()
+})

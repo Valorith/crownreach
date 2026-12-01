@@ -1,0 +1,67 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { host } from '../server.mjs'
+test('Independent credentials, private state, stale submissions, timeout and restart recovery', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'crownreach-test-'))
+  let server, base
+  async function listen(ms) {
+    server = host({ dataDir: dir, seasonMs: ms })
+    await new Promise((r) => server.listen(0, '127.0.0.1', r))
+    base = 'http://127.0.0.1:' + server.address().port
+  }
+  const close = () => new Promise((r) => server.close(r))
+  async function post(act, body, key) {
+    const r = await fetch(base + '/api/' + act, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(key ? { Authorization: 'Bearer ' + key } : {}),
+      },
+      body: JSON.stringify(body),
+    })
+    return [r.status, await r.json()]
+  }
+  async function get(code, key) {
+    const r = await fetch(base + '/api/state?code=' + code, {
+      headers: { Authorization: 'Bearer ' + key },
+    })
+    return [r.status, await r.json()]
+  }
+  try {
+    await listen(30000)
+    const [, a] = await post('create', { name: 'A' }),
+      code = a.state.code
+    const [, b] = await post('join', { code, name: 'B' })
+    assert.notEqual(a.key, b.key)
+    assert.equal((await get(code, 'wrong'))[0], 403)
+    assert.equal((await post('start', { code }, b.key))[0], 400)
+    await post('start', { code }, a.key)
+    assert.equal((await post('join', { code, name: 'C' }))[0], 400)
+    const results = await Promise.all(
+      [1, 2].map(() =>
+        post('seal', { code, round: 1, orders: [{ type: 'research', tech: 'banking' }] }, a.key),
+      ),
+    )
+    assert.deepEqual(results.map((x) => x[0]).sort(), [200, 400])
+    const [, seen] = await get(code, b.key)
+    assert.equal(seen.game.players[0].ready, true)
+    assert.equal(seen.game.plan, null)
+    assert(!JSON.stringify(seen).includes(a.key))
+    assert(!JSON.stringify(seen).includes('banking'))
+    await close()
+    await listen(120)
+    const [, back] = await get(code, a.key)
+    assert.equal(back.game.plan[0].tech, 'banking')
+    await new Promise((r) => setTimeout(r, 1100))
+    const [, next] = await get(code, b.key)
+    assert.equal(next.game.round, 2)
+    assert.equal((await post('seal', { code, round: 1, orders: [] }, a.key))[0], 400)
+    assert.equal((await fetch(base + '/.crownreach/' + code + '.json')).status, 404)
+  } finally {
+    if (server?.listening) await close()
+    await rm(dir, { recursive: true, force: true })
+  }
+})

@@ -1,0 +1,331 @@
+import { sites, neighbors } from './public/map.js'
+export const LIMIT = 12
+export const techs = { shipwrights: 4, cartography: 4, banking: 4 }
+export const prices = { muster: 2, market: 3, research: 4, expedition: 7, march: 0 }
+const starts = {
+  2: [0, 3],
+  3: [0, 2, 4],
+  4: [0, 2, 3, 5],
+  5: [0, 1, 2, 3, 4],
+  6: [0, 1, 2, 3, 4, 5],
+}
+export function createGame(roster, rotation = 0, seating = roster.map((_, i) => i)) {
+  if (!starts[roster.length]) throw Error('Seat two to six houses.')
+  const cells = sites.map((s) => ({ owner: null, force: s.kind === 1 ? 2 : 1, market: false }))
+  const players = roster.map((r, i) => {
+    const slots = starts[roster.length],
+      slot = slots[seating[i]]
+    const home = 4 * ((slot + rotation) % 6)
+    cells[home] = { owner: i, force: 6, market: false }
+    const flanked =
+      roster.length === 5 && slots.includes((slot + 5) % 6) && slots.includes((slot + 1) % 6)
+    return {
+      name: r.name,
+      bot: !!r.bot,
+      home,
+      coin: flanked ? 6 : 5,
+      renown: 0,
+      tech: [],
+      plan: null,
+    }
+  })
+  return { round: 1, players, cells, events: [], chronicle: players.map(() => []), finished: null }
+}
+export function supply(g, p) {
+  const home = g.players[p].home
+  const seen = new Set(),
+    todo = g.cells[home].owner === p ? [home] : []
+  while (todo.length) {
+    const id = todo.pop()
+    if (seen.has(id)) continue
+    seen.add(id)
+    for (const n of neighbors[id]) if (g.cells[n].owner === p) todo.push(n)
+  }
+  return seen
+}
+function vision(g, p) {
+  const v = new Set()
+  g.cells.forEach((c, i) => {
+    if (c.owner === p) {
+      v.add(i)
+      neighbors[i].forEach((n) => v.add(n))
+    }
+  })
+  return v
+}
+function income(g, p, connected) {
+  return (
+    2 +
+    Number(g.players[p].tech.includes('banking')) * 2 +
+    [...connected].filter((i) => g.cells[i].market).length
+  )
+}
+export function view(g, p) {
+  const visible = vision(g, p),
+    connected = supply(g, p),
+    me = g.players[p]
+  return {
+    round: g.round,
+    limit: LIMIT,
+    you: p,
+    home: me.home,
+    coin: me.coin,
+    income: income(g, p, connected),
+    tech: me.tech,
+    renown: me.renown,
+    plan: me.plan,
+    players: g.players.map((h) => ({ name: h.name, bot: h.bot, ready: h.plan !== null })),
+    cells: g.cells.map((c, i) =>
+      visible.has(i) ? { ...c, supplied: c.owner === p ? connected.has(i) : undefined } : null,
+    ),
+    voyages: (g.voyages || [])
+      .filter((m) => m.audience.includes(p))
+      .map(({ at, to }) => ({ at, to })),
+    clashes: (g.clashes || []).filter((m) => m.audience.includes(p)).map((m) => m.id),
+    chronicle: g.chronicle?.[p] || [],
+    events: g.events.filter((e) => e.audience.includes(p)).map((e) => e.text),
+    finished: g.finished,
+  }
+}
+export function validate(g, p, orders) {
+  const h = g.players[p]
+  if (g.finished || !h || h.plan !== null) throw Error('This house cannot seal orders now.')
+  if (!Array.isArray(orders) || orders.length > 2) throw Error('Choose up to two orders.')
+  const used = new Set(),
+    studies = new Set(h.tech),
+    connected = supply(g, p)
+  let cost = 0
+  return orders.map((o) => {
+    if (!o || typeof o.type !== 'string' || !Object.hasOwn(prices, o.type))
+      throw Error('Unknown order.')
+    cost += prices[o.type]
+    if (cost > h.coin) throw Error('Your treasury cannot fund these orders.')
+    if (o.type === 'research') {
+      if (typeof o.tech !== 'string' || !Object.hasOwn(techs, o.tech) || studies.has(o.tech))
+        throw Error('Choose an undiscovered discipline.')
+      studies.add(o.tech)
+      return { type: o.type, tech: o.tech }
+    }
+    if (o.type === 'expedition') {
+      if (h.tech.length < 3 || ![...connected].some((i) => sites[i].kind === 3) || used.has('sail'))
+        throw Error('An expedition needs three discoveries and a supplied roadstead.')
+      used.add('sail')
+      return { type: o.type }
+    }
+    if (!Number.isInteger(o.at) || g.cells[o.at]?.owner !== p || used.has(o.at))
+      throw Error('Each province can issue one local order.')
+    used.add(o.at)
+    if (o.type === 'march') {
+      if (
+        !neighbors[o.at].includes(o.to) ||
+        !Number.isInteger(o.amount) ||
+        o.amount < 1 ||
+        o.amount >= g.cells[o.at].force
+      )
+        throw Error('Sail one route and leave a guard behind.')
+      return { type: o.type, at: o.at, to: o.to, amount: o.amount }
+    }
+    if (!connected.has(o.at)) throw Error('Connect this province to your home harbour.')
+    if (o.type === 'market' && g.cells[o.at].market)
+      throw Error('This province already has a market.')
+    return { type: o.type, at: o.at }
+  })
+}
+export function seal(g, p, orders) {
+  g.players[p].plan = validate(g, p, orders)
+}
+export function botPlan(g, p) {
+  const v = view(g, p),
+    h = g.players[p],
+    plan = []
+  function add(o) {
+    try {
+      validate(g, p, [...plan, o])
+      plan.push(o)
+      return true
+    } catch {
+      return false
+    }
+  }
+  if (h.tech.length === 3 && add({ type: 'expedition' })) return plan
+  const owned = sites
+    .filter((s) => v.cells[s.id]?.owner === p)
+    .sort((a, b) => ((a.id - h.home + 24) % 24) - ((b.id - h.home + 24) % 24))
+  const moves = owned
+    .flatMap((s) =>
+      neighbors[s.id]
+        .filter((n) => v.cells[n]?.owner !== p)
+        .map((to) => {
+          const a = v.cells[s.id].force - 1,
+            d = v.cells[to].force + Number(sites[to].kind === 1)
+          return {
+            at: s.id,
+            to,
+            a,
+            value:
+              (a > d ? 20 : 0) +
+              (sites[to].kind === 2 ? 6 : 0) +
+              (v.cells[to].owner !== null ? 3 : 0) -
+              d,
+          }
+        }),
+    )
+    .filter((m) => m.a > 0)
+    .sort((a, b) => b.value - a.value || ((a.to - h.home + 24) % 24) - ((b.to - h.home + 24) % 24))
+  if (moves[0]?.value >= 16) {
+    const m = moves[0]
+    add({ type: 'march', at: m.at, to: m.to, amount: m.a })
+  }
+  const unseen = Object.keys(techs).filter((t) => !h.tech.includes(t))
+  if (unseen.length && (p % 3 === 1 || g.round % 2 === 0 || !moves.length))
+    add({ type: 'research', tech: unseen[(p + g.round) % unseen.length] })
+  for (const s of [...owned].sort(
+    (a, b) =>
+      neighbors[b.id].filter((n) => v.cells[n]?.owner !== p).length -
+      neighbors[a.id].filter((n) => v.cells[n]?.owner !== p).length,
+  )) {
+    if (plan.length === 2) break
+    if (
+      (h.tech.length < 3 || !owned.some((s) => s.kind === 3 && v.cells[s.id].supplied)) &&
+      v.cells[s.id].force < 7
+    )
+      add({ type: 'muster', at: s.id })
+  }
+  return plan
+}
+export function resolve(g) {
+  if (g.finished || g.players.some((h) => h.plan === null)) throw Error('Wait for all houses.')
+  const before = g.players.map((_, p) => vision(g, p)),
+    linked = g.players.map((_, p) => supply(g, p))
+  const log = [],
+    arrivals = new Map(),
+    sailed = new Set(),
+    voyages = [],
+    clashes = []
+  const priorTech = g.players.map((h) => new Set(h.tech))
+  function note(text, id, p) {
+    log.push({ text, id, p })
+  }
+  g.players.forEach((h, p) => {
+    for (const o of h.plan) {
+      h.coin -= prices[o.type]
+      if (o.type === 'research') {
+        h.tech.push(o.tech)
+        note('Completed ' + o.tech + '.', null, p)
+      }
+      if (o.type === 'expedition') sailed.add(p)
+      if (o.type === 'muster') {
+        const n = 3 + Number(priorTech[p].has('shipwrights'))
+        g.cells[o.at].force += n
+        note(sites[o.at].name + ' mustered ' + n + ' companies.', o.at, p)
+      }
+      if (o.type === 'market') {
+        g.cells[o.at].market = true
+        note('A market opened at ' + sites[o.at].name + '.', o.at, p)
+      }
+    }
+  })
+  g.players.forEach((h, p) => {
+    for (const o of h.plan.filter((o) => o.type === 'march')) {
+      g.cells[o.at].force -= o.amount
+      voyages.push({ at: o.at, to: o.to, p })
+      if (!arrivals.has(o.to)) arrivals.set(o.to, new Map())
+      const a = arrivals.get(o.to)
+      const old = a.get(p) || { units: 0, bonus: 0 }
+      old.units += o.amount
+      old.bonus = Math.max(
+        old.bonus,
+        Number(linked[p].has(o.at) && priorTech[p].has('cartography')),
+      )
+      a.set(p, old)
+    }
+  })
+  for (const [id, groups] of arrivals) {
+    const c = g.cells[id],
+      def = c.owner ?? -1,
+      prior = groups.get(def) || { units: 0, bonus: 0 }
+    groups.set(def, { units: prior.units + c.force, bonus: Number(sites[id].kind === 1) })
+    const powers = [...groups]
+      .map(([p, f]) => ({ p, ...f, power: f.units + f.bonus }))
+      .sort((a, b) => b.power - a.power || Number(b.p === def) - Number(a.p === def) || a.p - b.p)
+    const top = powers[0],
+      second = powers[1]
+    if (!second) {
+      c.force = top.units
+      note(sites[id].name + ' received reinforcements.', id, top.p)
+      continue
+    }
+    clashes.push(id)
+    const tied = top.power === second.power,
+      win = tied ? def : top.p
+    c.owner = win === -1 ? null : win
+    c.force = tied ? 1 : Math.max(1, top.units - Math.ceil(second.power / 2))
+    const title = win === -1 ? 'The free cities' : g.players[win].name
+    note(
+      title +
+        (win === def ? ' held ' : ' took ') +
+        sites[id].name +
+        ' (' +
+        powers
+          .map((x) => (x.p === -1 ? 'Free guard' : g.players[x.p].name) + ' ' + x.power)
+          .join(' / ') +
+        (tied ? ', tied forces withdraw' : '') +
+        ').',
+      id,
+      null,
+    )
+  }
+  const wins = []
+  g.players.forEach((h, p) => {
+    const con = supply(g, p),
+      beacons = [...con].filter((i) => sites[i].kind === 2).length,
+      markets = [...con].filter((i) => g.cells[i].market).length
+    h.coin += income(g, p, con)
+    h.renown += beacons * 2 + markets
+    g.cells.forEach((c, i) => {
+      if (c.owner === p && !con.has(i)) c.force = Math.max(1, c.force - 1)
+    })
+    if (beacons >= 3) wins.push({ p, reason: 'Three Lanterns' })
+    else if (sailed.has(p) && [...con].some((i) => sites[i].kind === 3))
+      wins.push({ p, reason: 'Grand Expedition' })
+    h.plan = null
+  })
+  const after = g.players.map((_, p) => vision(g, p))
+  const observers = (check) => g.players.map((_, p) => p).filter(check)
+  g.voyages = voyages.map((m) => ({
+    at: m.at,
+    to: m.to,
+    audience: observers((p) => p === m.p || (before[p].has(m.at) && before[p].has(m.to))),
+  }))
+  g.clashes = clashes.map((id) => ({
+    id,
+    audience: observers((p) => before[p].has(id) || after[p].has(id)),
+  }))
+  g.events = log.map((e) => ({
+    text: e.text,
+    audience: g.players
+      .map((_, p) => p)
+      .filter((p) => e.p === p || (e.id !== null && (before[p].has(e.id) || after[p].has(e.id)))),
+  }))
+  g.chronicle ??= g.players.map(() => [])
+  g.players.forEach((_, p) =>
+    g.chronicle[p].push({
+      round: g.round,
+      events: g.events.filter((e) => e.audience.includes(p)).map((e) => e.text),
+    }),
+  )
+  if (!wins.length && g.round === LIMIT)
+    g.players.forEach((_, p) => wins.push({ p, reason: 'Council of Renown' }))
+  if (wins.length) {
+    const scores = g.players.map((h, p) => ({
+      p,
+      renown: h.renown,
+      land: supply(g, p).size,
+      coin: h.coin,
+    }))
+    const cmp = (a, b) => b.renown - a.renown || b.land - a.land || b.coin - a.coin
+    wins.sort((a, b) => cmp(scores[a.p], scores[b.p]))
+    const best = scores[wins[0].p]
+    g.finished = { winners: wins.filter((w) => cmp(scores[w.p], best) === 0), scores }
+  } else g.round++
+}

@@ -1,0 +1,68 @@
+# Crownreach
+
+Crownreach is a simultaneous-turn strategy game for two to six browser players. Six island chains surround the Lantern Sea. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
+
+## Run on Windows
+
+Install Node.js 22.12 or newer. In PowerShell, from the project directory, run:
+
+```powershell
+npm.cmd ci
+npm.cmd start
+```
+
+For a play-only installation, `npm.cmd ci --omit=dev` installs just the account library and its runtime dependencies. Use the full install above to run the development suites.
+
+Open **http://127.0.0.1:4173**. The default server binds to loopback in **Local playtest** mode. Select **Practice voyage** to learn against two automa without a deadline. To play a shared match on the same computer, select **Host a table**, open the address in another browser profile or private window, enter the five-character code, and select **Join**. The host selects **Set sail**. Multiple tabs of the same profile share a seat.
+
+In Google mode, multiple devices can use the same configured Crownreach address. An authenticated captain can rejoin by entering the table code from a new device. Local playtest seats use a random browser-held ticket. Returning to the same origin and browser profile restores that seat. Google tables and playtest tables have separate storage directories.
+
+## Playing
+
+- **Plan together.** Choose up to two orders. Each province can issue one local order. Select a harbour, choose **March**, pick a highlighted neighbour, set the size of your force, and seal the order book. An unsealed book passes at the 100-second deadline.
+- **Read the atlas.** Solid gold links connect supplied holdings. Selecting a province highlights its routes. A plotted march has a gold dashed line. Banners identify houses, numbers are companies, and crossed blades mark the last tide’s battles. Only nearby garrisons and relevant battle reports reach your browser.
+- **Build or fight.** Muster recruits, build a market, or invest in banking, shipwrights and cartography. All departures happen before arrivals. Friendly arrivals combine, highlands add defence, and equal top strengths preserve the prior owner with one guard. Battle outcomes are deterministic. Open **Chronicle** for strengths, participants and a replay of the last tide.
+- **Choose a crown.** Keep three beacons supplied, or complete all discoveries and launch a seven-coin expedition from a supplied roadstead. The expedition still needs a supplied roadstead after combat. If neither wins by season 12, the council chooses the house with the highest renown. See **Field guide** for costs, income and tiebreaks.
+- **Navigate by keyboard.** Tab to the map, use arrow keys to move between province markers, and Enter or Space to select. The province panel also provides destination buttons. Escape closes the handbook. Mobile matches begin zoomed to the home harbour. Use the minus control for the full sea.
+
+The six island graphs have matching adjacencies, home forces and neutral garrisons. The server rotates the chart and shuffles house assignments. In a five-house game the three houses flanked by occupied islands start with one extra coin.
+
+## ChatGPT Sites target
+
+The local build also produces a server-backed Sites Worker. Run `npm.cmd run test:sites` to build it and test it against local D1. Hosted identity linking is an open release gate. See [Sites architecture and release status](SITES.md).
+
+## Google accounts
+
+Use a dedicated Crownreach OAuth client. Complete the setup in your own Google Cloud project.
+
+1. In **Google Auth Platform**, configure Branding and Audience for Crownreach. For an external app in Testing, add the Google accounts that will test it. Select only **openid**, **email**, and **profile** under Data Access.
+2. Under **Clients**, create an OAuth client of type **Web application**. Register the exact local redirect URI **http://localhost:4173/auth/google/callback**. For a future hosted origin, register **https://YOUR-CROWNREACH-HOST/auth/google/callback**, replacing the host with the final name. This server flow uses a redirect URI and requires no JavaScript origin registration.
+3. Copy `.env.example` to `.env`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for this app and set `CROWNREACH_ORIGIN` to the exact origin without a path. Keep the credentials on the server.
+4. For a local real-account check, run `node --env-file=.env server.mjs` and open **http://localhost:4173**. Choose **Sign in with Google**. Create a match, sign out, then sign in from a second profile with the same Google account and enter the same code. Separate Google accounts occupy separate seats.
+5. A hosted instance requires `NODE_ENV=production`, `CROWNREACH_MODE=google`, an HTTPS `CROWNREACH_ORIGIN`, and a TLS endpoint routing requests to this Node process. Keep the backend loopback-bound behind a same-host reverse proxy, or set `HOST` to the interface the deployment needs. Set `CROWNREACH_DATA` to a private persistent directory. Production startup rejects playtest mode or missing credentials.
+
+The server uses the authorization code grant with S256 PKCE, state and an OIDC nonce. The library verifies the ID token, including its signature against provider keys. The Google subject identifies the captain. The server stores hashed session identifiers, a display name and expiry. It discards provider tokens. The browser receives an HttpOnly, SameSite=Lax session cookie, marked Secure for HTTPS. Signing out invalidates it. The invite code locates a table. The authenticated account determines the seat.
+
+See [Google’s OpenID Connect documentation](https://developers.google.com/identity/openid-connect/openid-connect) and the [openid-client project](https://github.com/panva/openid-client).
+
+## Verification
+
+```powershell
+npm.cmd test
+npm.cmd run test:browser
+```
+
+The browser suite uses a locally installed Chrome or Edge. If autodetection misses your installation, set `$env:CHROME_PATH` to its executable. It starts a temporary loopback server, plays complete matches in independent browser contexts, exercises account rejoin against a simulated issuer, and writes PNG evidence under [output/playwright](output/playwright). It closes its browser and servers on exit. See [the release checklist and results](QA.md).
+
+## Structure and storage
+
+| File | Responsibility |
+| --- | --- |
+| `engine.mjs` | Deterministic planning, supply, movement, battles, scoring, filtered views and automa |
+| `server.mjs` | HTTP entry point, room membership, deadlines, persistence and public asset allowlist |
+| `auth.mjs` | Google discovery, authorization transactions, cookie sessions and sign-out |
+| `public/map.js` | Public geography, names, coordinates and routes |
+| `public/atlas.js` | Original vector coastlines, terrain, ships, heraldry and selectable provinces |
+| `public/app.js` | The chart table, order book, chronicle and reconnecting client |
+
+The Windows runtime is a single-process Node server with no database setup or frontend build step. Atomic JSON replacements preserve local tables and sealed orders on restart. After restarting, live tables receive a fresh planning window. Tables expire after seven days without an update. Credentials, room data, caches and dependencies are excluded from Git. All game artwork is generated from the original local atlas code, and fonts use local system fallbacks. No external asset service is required.

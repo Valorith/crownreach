@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152d32" />
+    <title>Crownreach · The Lantern Sea</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Crownreach home"
+        ><img src="/mark.svg" alt="" />Crownreach</a
+      ><span class="mast">A maritime strategy game</span>
+      <nav>
+        <a
+          class="guide-btn"
+          id="sites-signout"
+          href="/signout-with-chatgpt?return_to=%2F"
+          target="_top"
+          hidden
+          >Sign out</a
+        >
+        <button class="guide-btn" id="signout" data-action="logout" hidden>Sign out</button
+        ><button class="guide-btn" data-action="guide">
+          <span aria-hidden="true">▤</span> Field guide</button
+        ><i></i><span id="connection"><b></b> Local table</span>
+      </nav>
+    </header>
+    <main>
+      <section class="atlas-section" aria-label="Game board">
+        <div class="chart-head">
+          <div>
+            <div class="eyebrow"><span class="goldline"></span> Nautical atlas</div>
+            <h1>The Lantern Sea</h1>
+          </div>
+          <div class="tools">
+            <button
+              id="zoom"
+              data-action="zoom"
+              aria-label="Zoom in on chart"
+              title="Toggle chart zoom"
+            >
+              ＋</button
+            ><button
+              data-action="homeport"
+              title="Center home harbour"
+              aria-label="Center home harbour"
+            >
+              ⌖
+            </button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <div id="board"></div>
+          <div id="reveal" aria-live="polite"></div>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="chart-foot">
+          <span><i class="beacon-key">♜</i> Beacon</span
+          ><span><i class="route-key"></i> Sea lane</span
+          ><span><i class="flag-key"></i> House banner</span><small>Mercator’s Guild</small>
+        </div>
+      </section>
+      <aside id="desk" aria-label="Chart table"></aside>
+    </main>
+    <footer>
+      <span><i></i> Crownreach <em>/</em> The Lantern Sea</span
+      ><span id="foot-status">2–6 houses <em>·</em> simultaneous orders</span>
+    </footer>
+    <dialog id="guide">
+      <div class="dialog-top">
+        <span class="eyebrow">Captain’s handbook</span
+        ><button data-action="close-guide" aria-label="Close field guide">×</button>
+      </div>
+      <h2>Field guide</h2>
+      <details open>
+        <summary>Your first season</summary>
+        <p>
+          Select your home harbour. Choose <b>March</b>, then a highlighted neighbour. Four
+          companies can capture a free highland. Leave one guard behind. Add a discovery or a
+          market, then seal your orders.
+        </p>
+      </details>
+      <details>
+        <summary>Orders, coin &amp; supply</summary>
+        <p>
+          Issue up to two orders per season. A province can issue one local order. March is free.
+          Muster costs 2 coin and adds three companies. A market costs 3, earns one coin and one
+          renown each season, and stays on the land when captured. Your house earns two base coin.
+          In five-house games, a house flanked on both sides starts with one extra coin.
+        </p>
+        <p>
+          Supply follows friendly provinces along charted routes from your home harbour. Only
+          supplied provinces can muster or build. Each isolated garrison loses one company per
+          season, down to one. Markets and beacons need supply to score.
+        </p>
+      </details>
+      <details>
+        <summary>How battles resolve</summary>
+        <p>
+          New recruits defend immediately. All marches depart before any arrive. Friendly arrivals
+          combine. Highlands add one defence. The strongest force wins and loses half the runner-up
+          strength, rounded up, with at least one survivor. A tie at the top leaves the previous
+          owner with one guard. Reports list strengths from highest to lowest.
+        </p>
+      </details>
+      <details>
+        <summary>Discoveries &amp; expeditions</summary>
+        <p>
+          Each discovery costs 4 coin. <b>Banking</b> adds two income. <b>Shipwrights</b> add one
+          company per muster. <b>Cartography</b> adds one strength to an attacking group with a
+          supplied departure. New shipwright and cartography bonuses apply from the following
+          season. Complete all three, then pay 7 coin to launch an expedition from a supplied
+          roadstead.
+        </p>
+      </details>
+      <details>
+        <summary>Three ways to win</summary>
+        <p>
+          <b>Three Lanterns.</b> Hold three supplied beacons after resolution.
+          <b>Grand Expedition.</b> Launch the expedition and retain a supplied roadstead through
+          resolution. <b>Council of Renown.</b> After season 12, highest renown wins. Supplied
+          beacons earn two renown each season.
+        </p>
+        <p>
+          Simultaneous claims and council ties use renown, then supplied land, then coin. A perfect
+          tie shares the crown.
+        </p>
+      </details>
+      <details>
+        <summary>Fog, timing &amp; reconnecting</summary>
+        <p>
+          You see garrisons in your lands and immediate neighbours. Unscouted provinces show public
+          terrain. Shared planning closes after 100 seconds. Unsealed orders pass. Practice has no
+          clock. Reopen the same address in the same browser profile to reclaim a playtest seat.
+          With Google accounts, sign in and enter the same table code to rejoin from a new device. A
+          table is kept for seven days after its last update.
+        </p>
+      </details>
+      <button class="primary" data-action="close-guide">Return to the atlas</button>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

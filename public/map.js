@@ -1,0 +1,66 @@
+// Public geography is identical in every match. Ownership and garrisons live on the server.
+export const houses = [
+  ['House Solmere', '#e5a94f', 'Sun'],
+  ['House Marrow', '#d77a76', 'Rose'],
+  ['House Thistle', '#a394cb', 'Star'],
+  ['House Viridian', '#86b76d', 'Leaf'],
+  ['House Azure', '#75b7d9', 'Wave'],
+  ['House Argent', '#d3cacf', 'Moon'],
+]
+export const isles = [
+  ['Westmere', 194, 202, 1.07, 0],
+  ['Aurelia', 485, 153, 1.02, 12],
+  ['Stormholt', 788, 209, 0.99, -13],
+  ['Caerwyn', 807, 458, 1.02, 9],
+  ['Isle of Vesper', 496, 501, 1.08, -6],
+  ['Thornwake', 187, 455, 0.96, 12],
+]
+const names = [
+  ['Hearth Quay', 'Ashen Fell', 'Dawnwatch', 'Brinecourt'],
+  ['Sunport', 'Gilder Ridge', 'High Lantern', 'Saffron Sound'],
+  ['Galehaven', 'Cinder Tor', 'Stormglass', 'Osprey Reach'],
+  ['Kingsport', 'Cairn Heights', 'Sable Light', 'Mirror Bay'],
+  ['Evensong', 'Duskwood', 'Starfall', 'Velvet Strand'],
+  ['Briar Quay', 'Foxglove', 'Whitewick', 'Mosswater'],
+]
+export const kinds = ['Harbour', 'Highlands', 'Beacon', 'Roadstead']
+export const offsets = [
+  [-68, 17],
+  [-18, -40],
+  [45, -16],
+  [24, 38],
+]
+export function point(isle, x, y) {
+  const [, cx, cy, s, deg] = isles[isle],
+    a = (deg * Math.PI) / 180
+  return [
+    cx + s * (x * Math.cos(a) - y * Math.sin(a)),
+    cy + s * (x * Math.sin(a) + y * Math.cos(a)),
+  ]
+}
+export const sites = isles.flatMap((_, i) =>
+  offsets.map(([x, y], j) => ({
+    id: i * 4 + j,
+    name: names[i][j],
+    isle: i,
+    kind: j,
+    xy: point(i, x, y),
+  })),
+)
+export const edges = []
+for (let i = 0; i < 6; i++) {
+  const a = i * 4,
+    b = ((i + 1) % 6) * 4
+  for (const [x, y] of [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+    [3, 0],
+    [1, 3],
+  ])
+    edges.push([a + x, a + y])
+  edges.push([a + 2, b], [a + 3, b + 1])
+}
+export const neighbors = sites.map((s) =>
+  edges.filter((e) => e.includes(s.id)).map((e) => (e[0] === s.id ? e[1] : e[0])),
+)

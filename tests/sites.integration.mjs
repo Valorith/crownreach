@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { fileURLToPath } from 'node:url'
+import { Miniflare } from 'miniflare'
+import { chromium } from 'playwright-core'
+const root = fileURLToPath(new URL('../', import.meta.url))
+test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop play', async () => {
+  const persist = await mkdtemp(path.join(os.tmpdir(), 'crownreach-d1-'))
+  const options = {
+    host: '127.0.0.1',
+    port: 0,
+    modules: true,
+    scriptPath: path.join(root, 'dist/server/index.js'),
+    compatibilityDate: '2026-05-15',
+    d1Databases: { DB: '00000000-0000-4000-8000-000000000001' },
+    d1Persist: persist,
+    cf: false,
+  }
+  let mf = new Miniflare(options),
+    db = await mf.getD1Database('DB'),
+    browser
+  const headers = (i) =>
+    i === null
+      ? {}
+      : {
+          'oai-authenticated-user-id': 'fixture-' + i,
+          'oai-authenticated-user-email': 'same@example.invalid',
+        }
+  const send = (route, i, body) =>
+    mf.dispatchFetch('http://crownreach.test' + route, {
+      method: body ? 'POST' : 'GET',
+      headers: { ...headers(i), 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  try {
+    const folder = path.join(root, 'dist/.openai/drizzle')
+    for (const f of (await readdir(folder)).filter((f) => f.endsWith('.sql')).sort()) {
+      const sql = await readFile(path.join(folder, f), 'utf8')
+      await db.batch(sql.split('--> statement-breakpoint').map((s) => db.prepare(s.trim())))
+    }
+    assert.equal((await send('/api/create', null, { name: 'Unseated' })).status, 401)
+    assert.equal(
+      (await send('/api/create', 88, { name: 'Unverified', googleSubject: 'client claim' })).status,
+      403,
+    )
+    assert.equal((await send('/auth/me', 88).then((r) => r.json())).eligible, false)
+    assert.equal((await send('/auth/google', 1)).status, 404)
+    assert.equal((await send('/callback', 1)).status, 404)
+    // Trusted fixture setup on this disposable D1 emulator only. No enrollment endpoint exists.
+    await db.batch(
+      Array.from({ length: 8 }, (_, i) =>
+        db
+          .prepare('INSERT INTO account_links(site_user_id,google_subject) VALUES (?,?)')
+          .bind('fixture-' + i, 'fixture-subject-' + i),
+      ),
+    )
+    const first = await send('/api/create', 0, { name: 'Captain 0' })
+    assert.equal(first.status, 201)
+    const {
+      state: { code },
+    } = await first.json()
+    async function post(action, i, data = {}) {
+      return send('/api/' + action, i, { code, ...data })
+    }
+    const state = async (i) => (await send('/api/state?code=' + code, i)).json()
+    assert.deepEqual(
+      await Promise.all(
+        [1, 2, 3, 4, 5].map(async (i) => (await post('join', i, { name: 'Captain ' + i })).status),
+      ),
+      [201, 201, 201, 201, 201],
+    )
+    assert.equal((await post('start', 0)).status, 200)
+    assert.equal((await state(0)).roster.length, 6)
+    assert.equal(
+      (await post('seal', 0, { round: 1, orders: [{ type: 'research', tech: 'banking' }] })).status,
+      200,
+    )
+    const peer = await state(1)
+    assert.equal(peer.game.plan, null)
+    assert(!JSON.stringify(peer).includes('banking'))
+    assert(peer.game.cells.some((c) => c === null))
+    await mf.dispose()
+    mf = new Miniflare(options)
+    db = await mf.getD1Database('DB')
+    assert.equal((await state(0)).game.plan[0].tech, 'banking')
+    assert.equal((await post('join', 0, { name: 'Return' })).status, 200)
+    const sends = [1, 2, 3, 4, 5].flatMap((i) => [i, i])
+    const results = await Promise.all(
+      sends.map(async (i) => (await post('seal', i, { round: 1, orders: [] })).status),
+    )
+    assert.equal(results.filter((s) => s === 200).length, 5)
+    const advanced = await state(0)
+    assert.equal(advanced.game.round, 2)
+    assert.equal(advanced.game.coin, 5)
+    assert.equal(advanced.game.chronicle.length, 1)
+    assert.equal((await send('/api/state?code=' + code + '&rev=' + advanced.rev, 0)).status, 204)
+    const row = await db
+      .prepare('SELECT snapshot,revision FROM rooms WHERE code=?')
+      .bind(code)
+      .first()
+    const room = JSON.parse(row.snapshot)
+    room.deadline = Date.now() - 20
+    await db
+      .prepare('UPDATE rooms SET snapshot=? WHERE code=? AND revision=?')
+      .bind(JSON.stringify(room), code, row.revision)
+      .run()
+    await Promise.all(Array.from({ length: 10 }, (_, i) => state(i % 6)))
+    const expired = await state(0)
+    assert.equal(expired.game.round, 3)
+    assert.equal(expired.rev, advanced.rev + 1)
+    assert.equal(expired.game.chronicle.length, 2)
+    for (let season = 3; season <= 12; season++) {
+      const rs = await Promise.all(
+        [0, 1, 2, 3, 4, 5].map((i) => post('seal', i, { round: season, orders: [] })),
+      )
+      assert(rs.every((r) => r.status === 200))
+    }
+    const final = await state(0)
+    assert.equal(final.game.finished.winners[0].reason, 'Council of Renown')
+    assert.equal(final.game.chronicle.length, 12)
+    assert.equal((await send('/api/state?code=' + code, 7)).status, 403)
+    const chrome =
+      process.env.CHROME_PATH ||
+      [
+        'C:/Program Files/Google/Chrome/Application/chrome.exe',
+        'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+        '/usr/bin/chromium',
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      ].find(existsSync)
+    if (!chrome) throw Error('Set CHROME_PATH to finish the Worker browser smoke test.')
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: chrome,
+      args: ['--disable-background-networking', '--no-proxy-server'],
+    })
+    const address = (await mf.ready).href
+    const empty = await browser.newPage()
+    await empty.goto(address)
+    const anchor = empty.getByRole('link', { name: 'Sign in with ChatGPT' })
+    assert.equal(await anchor.getAttribute('target'), '_top')
+    await empty.close()
+    const clients = await Promise.all(
+      [6, 7].map(async (i) => {
+        const ctx = await browser.newContext({ extraHTTPHeaders: headers(i) }),
+          page = await ctx.newPage()
+        page.setDefaultTimeout(8000)
+        await page.goto(address)
+        return page
+      }),
+    )
+    const [host, guest] = clients
+    await host.locator('[data-action=host]').click()
+    const invite = await host.locator('#table-code').innerText()
+    await guest.locator('#joincode').fill(invite)
+    await guest.locator('[data-action=join]').click()
+    await host.locator('.roster li').nth(1).waitFor()
+    await host.locator('[data-action=start]').click()
+    await guest.getByRole('heading', { name: 'Season 01' }).waitFor()
+    await host.locator('[data-action=muster]').click()
+    await host.locator('[data-action=seal]').click()
+    await host.getByText('Orders sealed.', { exact: false }).waitFor()
+    await host.reload()
+    await host.getByText('Orders sealed.', { exact: false }).waitFor()
+    await guest.locator('[data-action=seal]').click()
+    await host.getByRole('heading', { name: 'Season 02' }).waitFor()
+  } finally {
+    await browser?.close()
+    await mf.dispose()
+    await rm(persist, { recursive: true, force: true })
+  }
+})
