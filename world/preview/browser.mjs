@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs'
 import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import {playFlood} from '../flood-browser.mjs'
 import {playArticles} from '../roadstead-browser.mjs'
 import {playAtlas} from '../atlas-browser.mjs'
 import {playFirstSession} from '../first-session-browser.mjs'
@@ -65,7 +66,7 @@ try{
     console.log('Real-clock release Worker: founded Clockwater, closed the profile, restarted workerd, reopened the same charter.')
   }else{
     const advance=n=>{time+=n*PERIOD}
-    const scenario=process.argv.includes('--articles')?playArticles:process.argv.includes('--atlas')?playAtlas:playFirstSession
+    const scenario=process.argv.includes('--flood')?playFlood:process.argv.includes('--articles')?playArticles:process.argv.includes('--atlas')?playAtlas:playFirstSession
     const tide=await scenario({browser,url:app.url,advance,signIn,captureReturn,rebootWhileAway:async n=>{advance(n);await app.restart()},output:dir,errors})
     assert.deepEqual(errors,[])
     const rows=await app.database().prepare('SELECT tide FROM preview_tides ORDER BY tide').all()

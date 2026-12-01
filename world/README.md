@@ -2,6 +2,16 @@
 
 The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Flood season on the Alder
+
+Fresh revision 4 relief coasts forecast the spring flood three tides before the crest. The first warning appears at tide 12. The surge at tide 15 washes out the Pearl Roads landing used by the Alder supply ferry and by sheltered packets on the Pearl ferry stretch. Other sheltered stretches continue operating. The next spring crest is tide 51. The map and voyage quote use the crossing available for the next settlement.
+
+* **Hold or reroute.** Keep the depot supplied overland through Cairn Roads if you can hold the road. A captain can keep a crate safely at its waypoint, choose an unaffected origin, or use the normal once-per-voyage diversion onto outer waters where available. The manifest accounts for the crossing, swell and already accepted repairs.
+* **Rebuild.** Any charter can tender one timber load for two stores and its tide order. The yard needs two loads total, from one charter on successive tides or different charters together. Completion reopens the crossing on the next settlement after the work and never on the crest itself. Surplus tenders cost nothing. The work pays no bounty or seals and the schedule assumes only accepted loads.
+* **Wait it out.** Without timber the ferry reopens five tides after the crest. A single accepted load is spent and expires with that flood without moving the reopening date. A title survives the flood itself, but losing supply can leave a remote holding open to a rival. Ordinary relief commerce still requires an actual crate and an NPC-funded commission.
+
+Run `npm.cmd run world:browser -- --flood` for a self-contained two-profile scenario with disposable SQLite, or `npm.cmd run world:preview:browser -- --flood` to play through a local Worker/D1 restart. Persisted earlier worlds keep their original ferry and shipping rules.
+
 ## Earn passage beyond a blockade
 
 On a newly founded Pearl Narrows relief coast, the **Pearl Company** can supply Alder Roads (C10) from Pearl Light. The **Heather League** can supply Heather Weald (I13) from Reed Yards. Each issuer posts relief commissions when its producers flood. Choose a sailing, deliver its crate, then decide whether to spend a second tide order and two stores on the harbour articles. The chart shows the closing tide before you sign. You can keep the relief pay and pass.

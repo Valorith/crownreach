@@ -1,5 +1,6 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
+import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
 import {forecast} from './weather.mjs'
 import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
@@ -21,7 +22,7 @@ const capitals = world => homes.map((_, i) => capital(world,i))
 const narrows = world => world.coast?.revision >= 2
 const ferry = [35,58]
 function neighbors(world, id) {
-  if (!narrows(world) || !ferry.includes(id)) return graph[id]
+  if (!narrows(world) || !ferry.includes(id) || ferryClosed(world,world.tide+1)) return graph[id]
   return [...graph[id], (id === ferry[0] ? ferry[1] : ferry[0])]
 }
 function watchPost(world, seat) {
@@ -141,7 +142,7 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  const service=order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -177,7 +178,7 @@ export function createCoast(now, relief=false) {
 }
 export function createReliefCoast(now){
   const world=createCoast(now,true)
-  world.coast.revision=3
+  world.coast.revision=4
   return world
 }
 function coastBook(world,k) {
@@ -217,6 +218,7 @@ export function tick(world) {
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
   if(world.relief)movePackets(world,crowns,tide,events)
+  settleFerry(world,crowns,tide,events)
   const workOrders=crowns.filter(k=>['build','articles'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
     return {k,cmd}
@@ -341,8 +343,9 @@ export function chart(world, seat) {
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
   const seatAvailable=world.kingdoms.indexOf(null)
   const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:openMoorings(world,true)}:null
+  const freshet=freshetView(world)
   const diplomacy=roadsteadView(world,me)
-  return { ...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { ...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],

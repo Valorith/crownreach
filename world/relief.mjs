@@ -1,3 +1,4 @@
+import {ferryClosed} from './freshet.mjs'
 import { forecast } from './weather.mjs'
 
 // Each stretch costs one tide. Its points follow consecutive playable Great Soundings edges.
@@ -71,14 +72,15 @@ function path(from,to,course){
   }
   throw Error('The packet line does not reach this port.')
 }
-export function pilotage(from,to,course,firstTide,pilots=[]) {
+export function pilotage(from,to,course,firstTide,pilots=[],w=null) {
   let at=from,tide=firstTide
   const legs=path(from,to,course).map(index=>{
     const leg=stretches[index],start=tide
-    while(rough(leg,tide,pilots))tide++
+    const washout=leg.name==='Pearl ferry' && ferryClosed(w,tide)
+    while(rough(leg,tide,pilots) || leg.name==='Pearl ferry' && ferryClosed(w,tide))tide++
     const points=leg.points[0]===at?leg.points:[...leg.points].reverse()
     at=other(leg,at)
-    return {name:leg.name,points,sea:leg.sea??null,from:points[0],to:at,wait:tide-start,tide:tide++}
+    return {...(washout?{washout:true}:{}),name:leg.name,points,sea:leg.sea??null,from:points[0],to:at,wait:tide-start,tide:tide++}
   })
   return {legs,arrival:tide-1,wait:legs.reduce((n,l)=>n+l.wait,0)}
 }
@@ -117,7 +119,7 @@ export function packetQuotes(w,k) {
       for(const course of ['outside','sheltered']){
         const cmd={type:'packet',from,course,call:c.id}
         if(active(w,k,cmd)){
-          const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2),w.relief.pilots)
+          const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2),w.relief.pilots,w)
           quotes.push({...cmd,port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
         }
       }
@@ -184,6 +186,7 @@ export function movePackets(w,crowns,tide,events) {
     if(!ship || ship.loaded===tide)continue
     const call=r.calls.find(c=>c.id===ship.call)
     const leg=stretches[path(ship.at,call.port,ship.course)[0]]
+    if(leg.name==='Pearl ferry' && ferryClosed(w,tide)){receipt(k,tide,'washout',{tile:ship.at,leg:leg.name});continue}
     if(rough(leg,tide,r.pilots)){receipt(k,tide,'swell',{tile:ship.at,leg:leg.name});continue}
     if(r.pilots?.some(p=>p.leg===leg.name && p.tide===tide))k.pilotPass={tide,leg:leg.name}
     ship.at=other(leg,ship.at)
@@ -239,7 +242,7 @@ export function reliefView(w,k) {
   const ship=k?.cargo,call=ship && r.calls.find(c=>c.id===ship.call)
   const last=k?.packetReceipt
   const leg=last?.leg && stretches.find(s=>s.name===last.leg && (s.points[0]===last.tile || s.points.at(-1)===last.tile))
-  const track=leg && last.result!=='swell' ? (leg.points.at(-1)===last.tile?leg.points:[...leg.points].reverse()) : null
+  const track=leg && !['swell','washout'].includes(last.result) ? (leg.points.at(-1)===last.tile?leg.points:[...leg.points].reverse()) : null
   const fronts=sponsors.map(({seat,port})=>{
     const region=port===65?5:4
     let tide=w.tide+1
@@ -248,6 +251,6 @@ export function reliefView(w,k) {
   })
   return {...(r.berths?{berths:{...r.berths}}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
     calls:r.calls.map(({carrier,contested,...c})=>({...c,booked:carrier!=null})),
-    cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots)}:null,
+    cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots,w)}:null,
     receipt:k?.packetReceipt??null,delivery:k?.lastDelivery??null,standing:k?.reliefStanding??0,quotes:packetQuotes(w,k)}
 }

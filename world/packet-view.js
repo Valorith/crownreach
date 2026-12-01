@@ -30,6 +30,7 @@ function deliveryText(r,v){
   if(r.result==='delivered')return t+v.kingdoms[r.sponsor].name+' received the crate. +'+r.credited+' stores · +'+r.standing+' service seals.'+(r.returned?' '+r.returned+' unclaimed stores returned to the issuer.':'')+(v.me?.mooring!=null && v.relief.standing===2 && r.standing===2?' Bonded warehouse open · capacity 12.':'')
   if(r.result==='unfilled')return t+'Another sailing secured the cargo or commission. No stores spent.'
   if(r.result==='loaded')return t+'One crate aboard at '+quay[r.tile]+'.'
+  if(r.result==='washout')return t+'The Pearl landing is flooded. Your crate is safe at '+tiles[r.tile].name+'.'
   if(r.result==='swell')return t+'Holding for swell at '+tiles[r.tile].name+'.'
   return t+'Made '+tiles[r.tile].name+' via '+r.leg+'.'
 }
@@ -156,7 +157,7 @@ export function packetPanel(v){
     btn.textContent=courseName[btn.dataset.course]+'\n'+(opt?'Tide '+opt.arrival+' · '+(opt.wait?opt.wait+' held':'clear'):'Unavailable')
   }
   const delayed=chosen.legs.filter(l=>l.wait)
-  $('packet-weather').textContent=delayed.length?delayed.map(l=>l.name+' holds '+l.wait+' tide'+(l.wait===1?'':'s')+' for swell in '+v.regions[l.sea]+'.').join(' '):
+  $('packet-weather').textContent=delayed.length?delayed.map(l=>l.name+' holds '+l.wait+' tide'+(l.wait===1?'':'s')+(l.washout?' for the Alder flood.':' for swell in '+v.regions[l.sea]+'.')).join(' '):
     chosen.legs.some(l=>l.sea!=null)?'Open crossings are clear when your packet reaches them.':'Sheltered stretches run through the surge.'
   const avoided=!delayed.length && pair.find(q=>q.course!==chosen.course)?.legs.find(l=>l.wait)
   if(avoided)$('packet-weather').textContent+=' The other course waits '+avoided.wait+' tide'+(avoided.wait===1?'':'s')+' at '+(quay[avoided.from]??tiles[avoided.from].name.split(' · ')[0])+'.'
@@ -225,6 +226,8 @@ export function packetInk(v){
   const left=Math.min(...xs)-49,top=Math.min(...ys)-47
   $('map').setAttribute('viewBox',[left,top,Math.max(...xs)-left+50,Math.max(...ys)-top+38].join(' '))
   const swell=swellPlate(v,chosen,alt)
+  const flood=v.freshet
+  const floodMark=flood && v.tide<flood.opens?'<g class="ferry-gauge packet-gauge" transform="translate('+tiles[58].xy+')"><circle r="13"/><path d="M-7 3q3-3 7 0t7 0M-7 7q3-3 7 0t7 0M0 0v-9m0 3h4m-4 3h3"/><text x="17" y="4">'+(v.tide<flood.crest?'Flood T'+flood.crest:'Reopens T'+flood.opens)+'</text></g>':''
   const nextFront=[...v.relief.fronts].sort((a,b)=>a.tide-b.tide)[0]
   const depots=Object.entries(quay).map(([id,name])=>{
     const [x,y]=tiles[id].xy
@@ -241,5 +244,5 @@ export function packetInk(v){
     (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+pilots.map(p=>{
       const [x,y]=tiles[p.points[Math.floor(p.points.length/2)]].xy
       return '<g class="pilot-mark" transform="translate('+x+' '+y+')"><path d="M0 3v-18h29l-4 5 4 5H1"/><text x="13" y="-8">P '+p.tide+'</text></g>'
-    }).join('')+depots+ship+'</g>'+swell.mark
+    }).join('')+floodMark+depots+ship+'</g>'+swell.mark
 }

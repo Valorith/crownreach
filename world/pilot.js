@@ -98,6 +98,10 @@ function quote() {
   const tile=route && tiles[route.to]
   const surge=surgeNext(tile)
   $('quote').textContent=route ? 'Fee '+route.fee+' + '+effort+' committed = '+cost+' stores. Strength '+(effort-Number(surge && $('policy').value!=='shelter'))+(surge?' in the forecast surge.':'.') : 'No voyage. Your standing policy still applies.'
+  if(route && state.freshet && [35,52,58].includes(route.to) && state.tide<state.freshet.opens){
+    const f=state.freshet
+    $('quote').textContent+=' Alder Ferry closes on tide '+f.crest+' and takes orders across again on tide '+f.opens+'. Cairn Roads is the overland approach.'
+  }
   $('send').disabled=cost>me.stores
   $('watch-at').disabled=$('policy').value!=='watch'
   $('policy-note').textContent=state.ferry && $('policy').value==='watch' ? 'One linked post gains one guard. Moving the watch leaves its former station at ordinary strength.' : policyNotes[$('policy').value]
@@ -133,7 +137,7 @@ function render(next,reset=true) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -154,7 +158,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  packetPanel(state);roadsteadPanel(state);bearings(state);renderMap()
+  floodPanel(state);packetPanel(state);roadsteadPanel(state);bearings(state);renderMap()
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return
@@ -184,6 +188,7 @@ $('bearing-act').onclick=async()=>{
   const action=bearingAction(state);if(!action)return
   const item=action.file??action.plot??action.review
   try{
+    if(action.review && item.order?.type==='timber'){$('flood-works').focus();return}
     if(action.review && item.order?.type==='articles'){$('roadstead').focus();return}
     if(action.file){
       const saved=await call('/orders',{tide:state.tide,policy:item.policy,order:item.order})
@@ -282,6 +287,27 @@ $('works-site').onchange=e=>readTile(Number(e.target.value))
 $('works-file').onclick=async()=>{
   try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'build',tile:selected}}));$('message').textContent='Building charter filed.'}
   catch(error){showError(error);await refresh()}
+}
+function floodPanel(v){
+  const f=v.freshet,box=$('flood-works')
+  box.hidden=!f
+  if(!f)return
+  const standing=v.tide>=f.opens,warning=v.tide<f.crest
+  $('flood-title').textContent=standing?'Alder Ferry reopened':warning?'High water at Alder Ferry · tide '+f.crest:!f.closed?'Ferry ready for tide '+f.opens:'The Pearl landing is washed out'
+  $('flood-reading').textContent=standing?'The cable ferry carries supply again. Sheltered packets can cross Pearl Roads.':
+    'Flood tide '+f.crest+' closes ferry supply and sheltered packets at Pearl Roads. Cross from tide '+f.opens+'. Cairn Roads stays open overland. Outer waters follow their own forecast.'
+  const filed=v.me?.order?.type==='timber'
+  const receipt=v.me?.ferryReceipt
+  const note=receipt?.tide===v.tide?(receipt.accepted?'Your load was accepted. ':'The yard was filled. Your stores were kept. '):''
+  $('flood-tender').textContent=note+f.loads+'/'+f.required+' timber loads.'+(f.canFile?' Two stores and one order per load. Two loads reopen it from tide '+f.earliest+' if completed now. A lone load is spent.':f.loads===2?' The yard is full.':' The river will clear without more timber.')
+  const button=$('file-timber')
+  button.hidden=!v.me || !f.canFile
+  button.textContent=filed?'Timber filed':v.me?.order?'Replace order · send timber':'Send timber · 2 stores'
+  button.disabled=filed || (v.me?.stores??0)<f.price
+}
+$('file-timber').onclick=async()=>{
+  try{forgetDraft();render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'timber',crest:state.freshet.crest}}))}
+  catch(e){showError(e);await refresh()}
 }
 $('roadstead-act').onclick=async()=>{
   const d=state.diplomacy

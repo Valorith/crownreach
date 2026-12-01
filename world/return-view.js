@@ -20,6 +20,7 @@ export function showDispatch(v) {
     if(report.restored.length)lines.push('Supply restored to '+list(report.restored)+'.')
     if(!report.lost.length&&!report.gained.length&&!report.isolated.length&&!report.restored.length)
       lines.push('Your holdings and supply links are as you left them.')
+    if(report.ferry)lines.push('Alder Ferry '+(report.ferry.kind==='ferry-open'?'reopened':'washed out')+' on tide '+report.ferry.tide+'.')
     lines.push(report.seals+' service seals earned.')
     const event=report.battles.at(-1)
     $('return-battle').textContent=event?'Tide '+event.tide+' · '+v.kingdoms[event.raider].name+' raided '+name(event.tile)+'. '+v.kingdoms[event.winner].name+' held it at settlement.':''

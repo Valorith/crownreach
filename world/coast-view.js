@@ -7,8 +7,12 @@ export function switchCoast(){close=!close}
 export const crossing = 'M158.5 169 Q97 225 181 286'
 export function coastInk(state) {
   const supplied = new Set(state.me?.supplied)
-  const working = supplied.has(35) && supplied.has(58)
+  const working = !state.freshet?.closed && supplied.has(35) && supplied.has(58)
   const markers = []
+  if(state.freshet && state.tide<state.freshet.opens){
+    const closed=state.freshet.closed
+    markers.push('<g class="ferry-gauge" transform="translate(134 222)"><circle r="12"/><path d="M-6 3q3-3 6 0t6 0M-6 7q3-3 6 0t6 0M0 0v-9m0 3h4m-4 3h3"/><title>'+ (closed?'Flooded crossing':'River rising')+'</title></g>')
+  }
   for (const c of state.contacts) {
     const [x,y]=tiles[c.tile].xy
     markers.push('<path class="raid-ring" transform="translate('+x+' '+y+')" d="M-19 -12 0 -23 19 -12 19 12 0 23 -19 12Z"/>')
@@ -30,7 +34,7 @@ export function coastInk(state) {
   return '<g class="coast-ink" aria-hidden="true">'+
     supply.join('')+
     '<path class="ferry-border" d="'+crossing+'"/><path class="ferry-line '+(working?'running':'')+'" d="'+crossing+'"/>'+
-    '<text class="ferry-name" x="106" y="238">ALDER FERRY</text>'+markers.join('')+'</g>'
+    '<text class="ferry-name" x="106" y="238">'+(state.freshet?.closed?'FERRY WASHOUT':state.freshet && state.tide===state.freshet.opens-1?'REOPENS T'+state.freshet.opens:'ALDER FERRY')+'</text>'+markers.join('')+'</g>'
 }
 export function coastPanel(state) {
   const on=Boolean(state.ferry), me=state.me
@@ -53,6 +57,12 @@ export function coastPanel(state) {
       else if(supplied.has(35)&&!supplied.has(52)){title='Alder Ferry is supplying Pearl Roads';detail='Stores are reaching your capital around the blockade at Cairn Roads.'}
       else{title='Pearl Roads is supplied';detail=supplied.has(35)?'Both the ferry and Cairn Roads link the depot to your capital.':'The depot relies on Cairn Roads. A holding at Alder Weald opens a second supply route.'}
     }else if(state.owners[58]!==null){title='Pearl Roads is occupied';detail='Recover the depot from a linked holding at Cairn Roads or Alder Weald.'}
+    if(state.freshet?.closed){
+      if(state.owners[58]===me.seat){
+        title=supplied.has(58)?'Pearl Roads has overland supply':'Pearl Roads is cut off'
+        detail='Alder Ferry is closed. Cairn Roads can keep the depot supplied overland.'
+      }else if(state.owners[58]!==null)detail='The washed-out ferry cannot reach the depot. Approach by Cairn Roads or wait for repairs.'
+    }
     const pressure=state.contacts.find(c=>c.cut.includes(58))??state.contacts.find(c=>c.tile===58)??state.contacts[0]
     if(pressure){
       const a=pressure.approaches[0]

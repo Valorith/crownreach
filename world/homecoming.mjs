@@ -19,7 +19,8 @@ export function homecoming(v, before, recent) {
   const grant=grain.filter(e=>e.kind==='grain-issued').at(-1)
   const change=grain.filter(e=>e.kind==='house-built'||e.kind==='house-closed').at(-1)
   const purchases=grain.filter(e=>e.kind==='grain-bought').length
-  return {grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+  const ferry=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='ferry-flood'||e.kind==='ferry-open')).at(-1)
+  return {...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
     seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
 }
 export function nextMoves(v,log) {
@@ -38,7 +39,7 @@ export function nextMoves(v,log) {
   }
   if(v.ferry && v.me.seat===0 && !v.me.supplied.includes(58)){
     if(v.owners[58]!==0)sail(58,'Recover the depot')
-    sail(35,'Open the ferry')
+    if(!v.freshet?.closed)sail(35,'Open the ferry')
     sail(52,'Reopen the main route')
   }
   if(v.me.mooring!=null && !options.some(r=>r.holding===null) && v.me.shifted!==v.tide && v.me.stores>=1) {

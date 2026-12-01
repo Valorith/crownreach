@@ -1,5 +1,23 @@
 # Crownreach release checklist
 
+## Alder flood and the two-station blockade
+
+Revision 4 uses a warned five-settlement closure shared by the territorial ferry and one sheltered packet stretch. `node --test world/freshet.test.mjs` exercises the following fixed, deterministic scenarios. The two issuing NPCs retain their ordinary legal decisions.
+
+| Choice from the same tide 5 crown and merchant opening | Measured consequence |
+| --- | --- |
+| Wait; keep the crown's usual orders | Lost remote supply for the tide 15 settlement, lost Pearl Roads on 18 and retook it on 21. Home remained held. |
+| Prioritize Cairn Roads | The overland link supplied the depot on the crest. Another kingdom took the road on 16 and the depot fell on 19. |
+| Landless merchant funds both loads | Paid four stores and used two orders. The ferry reopened on 16 instead of 20. With the same crown orders as the waiting case, the depot stayed held through 21. |
+| Crown and merchant split the loads | Same reopening and closing title. The crown spent its tide 13 sortie on timber and delayed its capture of the depot until 14. |
+| One actual crate, Spice Gardens to Pearl Light, filed on 16 | Outer waters delivered on 19. A repaired sheltered crossing delivered on 20. The unrepaired sheltered crossing held the crate at its waypoint on 19 and delivered on 21. Each ship settled the same three-store commission once. |
+
+Three competing tenders on one crest consumed exactly four stores and filled two slots. The losing filer retained its stores. Replaying the same order produced one load, no standing or stock. With no later work, the crests on 51 and 87 cleared naturally for 56 and 92. Both original revision 2 and saved revision 3 reject the works order and preserve the old ferry.
+
+**Prepared bloc.** An incumbent blocked the four Hearth landings. Its allies supplied and defended both article anchorages (68 and 107). Two merchants delivered to different issuers and obtained articles. Both watches held on 22 and 23. Each merchant had three of the six stores needed for a full-strength third attempt. When the same bloc instead seized the issuing quays (65 and 108) on 18 and posted watches there, both stations stayed closed for all 78 observed tides through 95. Existing calls cleared by 23 and no new ones appeared. One merchant relocated on 51 and established a supplied holding on 52. Geographic escape worked; a viable *pure relief-trading* response to indefinite occupation remains unproven. This scenario is a reason to test a third independent source of finite commerce before inviting a long-running competitive group.
+
+**Actual UI.** Desktop crown and 390 px reduced-motion Chrome merchant used separate profiles on both SQLite and local Worker/D1. The warning was visible on 12; a private filing survived refresh; the two loads settled on 13 and 14. Both profiles closed before the second load settled. A cold restart returned the players on 15 with the correct flood dispatch, then the ferry reopened on 16. The returning merchant filed a sheltered sailing and received the three-store payout on the quoted tide 20. D1 recorded each tide 1–20 once. Local captures: `outputs/ferry-flood/timber-choice-phone.png` and `outputs/ferry-flood/alder-flood-desktop.png`. No hosted tests or clock changes.
+
 ## Local NPC pilotage and blockade comparison
 
 `node --test world/roadsteads.test.mjs` replays the same Hearth Quay build from tide 4 to tide 26. At tide 17 the incumbent owns all four neighbouring landings (9, 24, 35, 36). Each new merchant has zero neutral home landings and keeps its original mooring throughout. The previous rules, and the new rules with the offer declined, leave both remote anchorages out of reach after the same relief deliveries.

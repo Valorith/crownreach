@@ -43,7 +43,7 @@ function voyage(v,r,effort,reason){
   const policy=storm?'shelter':v.me.policy
   const cost=r.fee+effort
   return {kind:'sail',tile:r.to,cost,policy,order:{to:r.to,effort},title:reason||'Establish a holding',button:reason?.includes('lost')||reason?.includes('cut off')?'Plot recovery':'Plot a landing',
-    note:place(r.to)+' · '+cost+' stores. '+(r.to===52?'This is the land approach to Pearl Roads.':r.to===35?'Alder Ferry gives the depot a second approach.':r.holding==null?'A successful landing adds a linked holding.':'Its current guard can hold the coast.'),
+    note:place(r.to)+' · '+cost+' stores. '+(r.to===52?'This is the land approach to Pearl Roads.':r.to===35?(v.freshet?.closed?'The landing is flooded. It can supply the depot again from tide '+v.freshet.opens+'.':'Alder Ferry gives the depot a second approach.'):r.holding==null?'A successful landing adds a linked holding.':'Its current guard can hold the coast.'),
     preview:'At tide '+(v.tide+1)+', spend '+cost+' stores to attempt '+place(r.to)+'. '+(storm?'Shelter keeps your landing at full strength.':'Other captains can contest the landing.')}
 }
 function packet(v,q,reason){
@@ -61,6 +61,7 @@ function advice(v){
       tile=o.from;kind='packet';port=v.relief.calls.find(c=>c.id===o.call)?.port
       preview=me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'
     }else if(o.type==='build'){tile=o.tile;preview='Your crew checks title, supply and funds at '+place(tile)+' before building.'}
+    else if(o.type==='timber'){tile=58;preview='Offer two stores for one timber load. Only accepted loads are charged.'}
     else if(o.type==='articles'){tile=v.diplomacy.offer?.tile??me.home;preview='The station checks your delivery and two stores before granting three tides of pilotage.'}
     else if(o.type==='pilot'){preview='Your charter bids for pilots on '+o.leg+' for tide '+o.tide+'.'}
     else{tile=o.to;kind='sail';const route=v.routes.find(r=>r.to===tile)
@@ -69,7 +70,7 @@ function advice(v){
   }
   if(me.cargo){
     const c=v.relief.cargo,l=c.legs[0]
-    return {kind:'packet',tile:c.at,port:c.port,saved:true,title:'Crate aboard at '+quayName(c.at),note:l.wait?'Hold for swell at tide '+next+'. Expected delivery on tide '+c.arrival+'.':'Next tide cross '+l.name+' toward '+quayName(c.port)+'. Expected delivery on tide '+c.arrival+'.',button:'Inspect passage'}
+    return {kind:'packet',tile:c.at,port:c.port,saved:true,title:'Crate aboard at '+quayName(c.at),note:l.wait?'Hold for '+(l.washout?'the flooded landing':'swell')+' at tide '+next+'. Expected delivery on tide '+c.arrival+'.':'Next tide cross '+l.name+' toward '+quayName(c.port)+'. Expected delivery on tide '+c.arrival+'.',button:'Inspect passage'}
   }
   const lost=log?.lost?.at(-1)??log?.isolated?.at(-1)
   const last=v.relief.delivery,delivered=last&&log&&last.tide>log.since
@@ -147,7 +148,7 @@ export function bearingInk(v,packetMode,houseMode){
   let trail=''
   if(kind==='sail'){
     const near=[...graph[tile]]
-    if(v.ferry?.includes(tile))near.push(...v.ferry.filter(id=>id!==tile))
+    if(!v.freshet?.closed && v.ferry?.includes(tile))near.push(...v.ferry.filter(id=>id!==tile))
     const from=v.me.supplied.find(id=>near.includes(id))??(near.includes(v.me.home)?v.me.home:null)
     if(from!=null){
       const [x,y]=tiles[from].xy,[u,z]=dest.xy
