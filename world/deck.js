@@ -1,4 +1,6 @@
 import {greatSites as tiles} from '/geography.js'
+import {rainward} from '/jungle-catalog.js'
+import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
 import {ochre,dustAt} from '/regional-catalog.js'
@@ -30,13 +32,18 @@ export function deck({submit,found,reload}){
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
   const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
-  let station='rose',winterStation='frost'
-  const allStops={...ochre.nodes,...whiteReach.nodes}
+  let station='rose',winterStation='frost',jungleStation='loom'
+  const allStops={...ochre.nodes,...whiteReach.nodes,...rainward.nodes}
   const regionPins=new Map()
   const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
+  const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{jungleStation=id;paint()},plot:()=>{}})
+  $('deck-jungle').innerHTML=reedSign('plait')+'<span>Rainward</span>'
+  $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?'winch':'loom'))}
+  $('deck-rig').onclick=()=>pickMarch('winch')
   $('deck-winter').innerHTML=iceSign('gate')+'<span>White Reach</span>'
   $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?'loft':'frost')}
   $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
@@ -58,6 +65,13 @@ export function deck({submit,found,reload}){
     if(v.interregions?.winter&&!regionPins.has('frost')){
       for(const id of ['frost','drift','loft']){
         const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=iceSign(id)
+        b.title='Inspect '+allStops[id].name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
+        $('march-pennants').append(b);regionPins.set(id,b)
+      }
+    }
+    if(v.interregions?.jungle&&!regionPins.has('loom')){
+      for(const id of ['loom','plait','winch']){
+        const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=reedSign(id)
         b.title='Inspect '+allStops[id].name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
         $('march-pennants').append(b);regionPins.set(id,b)
       }
@@ -121,7 +135,7 @@ export function deck({submit,found,reload}){
     const useLeft=dock&&dock.x>pt.x&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&station==='loft'&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
@@ -145,13 +159,20 @@ export function deck({submit,found,reload}){
     if(!state)return
     const v=state,k=v.me
     const polar=Boolean(whiteReach.nodes[station]),winterM=v.interregions?.winter
+    const verdant=Boolean(rainward.nodes[station]),jm=v.interregions?.jungle
+    el.classList.toggle('four-regions',Boolean(jm))
+    $('deck-jungle').hidden=!jm
+    $('jungle-ledger').hidden=!(disabled&&jm)
+    if(!$('jungle-ledger').hidden){$('jungle-ledger').querySelector('h3').textContent=rainward.nodes[jungleStation].name;jungleLedger.update(v,jungleStation)}
+    $('deck-rig').hidden=!(jm&&mode==='tile'&&unit==='Alder ferry')
+    $('jungle-slip').hidden=mode!=='march'||!verdant
     $('deck-winter').hidden=!winterM
     $('winter-ledger').hidden=!(disabled&&winterM)
     if(!$('winter-ledger').hidden){$('winter-ledger').querySelector('h3').textContent=whiteReach.nodes[winterStation].name;winterLedger.update(v,winterStation)}
     $('deck-march').hidden=!v.interregions
     $('march-ledger').hidden=!(disabled&&v.interregions)
-    if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[polar?'rose':station].name;ledgerDesk.update(v,polar?'rose':station)}
-    $('march-slip').hidden=mode!=='march'||polar
+    if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[polar||verdant?'rose':station].name;ledgerDesk.update(v,polar||verdant?'rose':station)}
+    $('march-slip').hidden=mode!=='march'||polar||verdant
     $('winter-slip').hidden=mode!=='march'||!polar
     ctx.classList.toggle('march-desk',mode==='march')
     $('deck-age').textContent='Tide '+v.tide
@@ -159,6 +180,7 @@ export function deck({submit,found,reload}){
     const marchWeather=mode==='march'&&station!=='market'&&v.interregions
     if(marchWeather)$('deck-forecast').textContent=dustAt(ochre,v.tide)?'Dust at Red Notch':'Red Notch dust · T'+v.interregions.regions[0].nextDust
     if(mode==='march'&&polar&&winterM)$('deck-forecast').textContent=(winterM.hard?'Breakup T':'Freeze T')+winterM.changes
+    if(mode==='march'&&verdant&&jm)$('deck-forecast').textContent=jm.high?'Heron Sill flooded':'Flood T'+jm.nextFlood
     $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
@@ -173,9 +195,9 @@ export function deck({submit,found,reload}){
       if($('deck-crown').disabled)$('deck-merchant').checked=true
       action('',null,null)
     }else if(mode==='march'){
-      $('deck-caption').textContent=['market','loft'].includes(station)?'Pearl Narrows':polar?whiteReach.name:ochre.name
+      $('deck-caption').textContent=['market','loft','winch'].includes(station)?'Pearl Narrows':verdant?rainward.name:polar?whiteReach.name:ochre.name
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
-      const selectedDesk=polar?winter:desk
+      const selectedDesk=verdant?jungle:polar?winter:desk
       selectedDesk.update(v,station);action('',null,null)
     }else if(mode==='tile' && choice!=null){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
@@ -268,7 +290,7 @@ export function deck({submit,found,reload}){
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
-  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,.winter-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
+  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,.winter-stations button,.jungle-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
   $('deck-wide').onclick=()=>{folded=!wide;if(wide)coast?.close();else coast?.overview()}
   $('deck-refresh').onclick=busyRun(()=>reload())
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}

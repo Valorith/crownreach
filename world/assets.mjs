@@ -1,5 +1,8 @@
 export const assets = new Map([
   ['/', ['world/chart.html','text/html']],
+  ['/jungle-catalog.js',['world/jungle-catalog.js','text/javascript']],
+  ['/jungle-mesh.js',['world/jungle-mesh.js','text/javascript']],
+  ['/jungle-instrument.js',['world/jungle-instrument.js','text/javascript']],
   ['/winter-mesh.js',['world/winter-mesh.js','text/javascript']],
   ['/winter-catalog.js',['world/winter-catalog.js','text/javascript']],
   ['/winter-instrument.js',['world/winter-instrument.js','text/javascript']],

@@ -2,6 +2,16 @@
 
 The local flagship is one continuing world. The Pearl Narrows are its first region, and the Ochre March opens directly east of Galehaven. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Commissioning raincord in the Rainward Weald
+
+`npm.cmd run world:jungle` opens the western watershed on the same local save. After outstanding tides settle, the operator adds Crownleaf Loomhouse, Sedge House, the Heron Sill gauge, Kingfisher Bend and the rope stage beside the existing Alder ferry.
+
+At either house, commission a **hand lay** for one store and one bast bundle, or a **paired lay** for two of each. The jobs take one or two additional tides and yield one or two hawsers. Each house has one working loom and staging for two charters. A finished job can wait six more tides. Uncollected fibre returns to the local stock up to its capacity. Filing a commission and dispatching its cargo use separate orders. Another carrier can contest the loom or the two spaces at Alder. Accepted cargo reserves its receiving space.
+
+**Flood chute** opens only when high water covers the gravel sill at boarding. Its canoe arrives the following tide. **Reed ferries** take two stages, via Kingfisher Bend, at any water level. Each delivered coil earns two trade credits and remains on the physical rack. At a forecast Alder flood, **Rig twin lift** uses one delivered hawser and three stores to lift both timbers. With two conventional orders, captains can reopen the ferry for two stores per timber. If another tender lifts the first timber, a twin tender spends only the ordinary two stores for the remaining timber and preserves the cord. The natural reopening still happens if nobody repairs the crossing.
+
+Run `npm.cmd run world:jungle:browser -- --film` for the real workshop-to-ferry playthrough, or use `--worker` for an isolated local D1 restart.
+
 ## Winter work in the White Reach
 
 Start the local three-region world with `npm.cmd run world:arctic`. The north fills 26 new land hexes across the strait from Marsh Fell. Cairnwick renders rimepine pitch from its snow-pine yard every four tides. Amber Strand salvages pitchwood on two breakup tides in nine. Each depot holds at most two kegs. Select **White Reach**, tap a yard and compare the two arrival tides before filing.

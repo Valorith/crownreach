@@ -56,7 +56,8 @@ function advice(v){
   const me=v.me, log=v.homecoming, o=me.order, next=v.tide+1
   if(o){
     let tile=me.home,kind='filed',port,preview
-    if(o.type==='winter-run'){preview='Take rimepine pitch to the coastal net loft.'}
+    if(o.type==='braid'||o.type==='braid-ship'){preview=o.type==='braid'?'Commission raincord at the upland loom.':'Dispatch the finished hawser to the Alder ferry.'}
+    else if(o.type==='winter-run'){preview='Take rimepine pitch to the coastal net loft.'}
     else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
     else if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}
     else if(o.type==='trade-draw'){preview='Transfer trading credit to the space in your treasury.'}
@@ -65,7 +66,7 @@ function advice(v){
       tile=o.from;kind='packet';port=v.relief.calls.find(c=>c.id===o.call)?.port
       preview=o.warrant?'If awarded, the sealed packet spends your warrant and two stores. Its destination and course are fixed.':me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'
     }else if(o.type==='build'){tile=o.tile;preview='Your crew checks title, supply and funds at '+place(tile)+' before building.'}
-    else if(o.type==='timber'){tile=58;preview='Offer two stores for one timber load. Only accepted loads are charged.'}
+    else if(o.type==='timber'){tile=58;preview=o.rig?'Rig the twin lift. Three stores and one hawser raise both loads.':'Offer two stores for one timber load. Only accepted loads are charged.'}
     else if(o.type==='articles'){tile=v.diplomacy.offer?.tile??me.home;preview='The station checks your delivery and two stores before granting three tides of pilotage.'}
     else if(o.type==='pilot'){preview='Your charter bids for pilots on '+o.leg+' for tide '+o.tide+'.'}
     else{tile=o.to;kind='sail';const route=v.routes.find(r=>r.to===tile)

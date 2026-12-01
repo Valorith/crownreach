@@ -5,9 +5,11 @@ The local Git revision identifies the art. The terrain, animation, models and sy
 | Versioned source | What to preserve |
 |---|---|
 | `world/coast-mesh.js` | Original coastal terrain, vegetation, buildings, ferry, cutters, ochre freighter, cart, wharves, rigged pannier train, canopied salt lighter, sling bales, dock shear legs, mesas, salt pans, the local factor’s bronze beam balance, canopies, palms and smokehouse. Contains their material colours and dimensions. |
+| `world/jungle-mesh.js` | Original Rainward relief, canopy crowns, buttressed trunks, ferns, stilted loomhouses, warp, finished rope coils, gauge shoal, paddler, canoe and working capstan. Requires `world/coast-mesh.js` for the shared coloured geometry. |
+| `world/jungle-catalog.js` and `world/jungle-instrument.js` | Authored watershed footprint and routes, original loom, plait, channel, vessel and rigging icons, and the contextual work slip. `world/jungle-economy.mjs` and `world/freshet.mjs` drive workshop and rig states. |
 | `world/winter-mesh.js` | Original White Reach skyline, layered snow firs, timber pitch station, ice and flags, winter sled and cutter with crew, shoreline net loft, drying nets and source kegs. The shared mesh primitives come from `world/coast-mesh.js`. |
 | `world/winter-catalog.js` and `world/winter-instrument.js` | The northern footprint, waypoints and original six station, ice, trade and vessel pictograms. The instrument reads the production and load states from `world/winter-economy.mjs`. |
-| `world/coast-camera.js` | Lighting, shadows, sea shader, baked shoal field, regional dust, seasonal ice crossing and cutter movement, scene composition, picking and movement along filed routes. |
+| `world/coast-camera.js` | Lighting, shadows, sea shader, baked shoal field, regional dust, seasonal ice crossing, flood gauge and freight movement, scene composition, picking and movement along filed routes. |
 | `public/great-chart.js` and `world/regional-catalog.js` | The authored coast coordinates, inland footprint, stations, wet waypoints and land roads used to place models. |
 | `world/deck.js`, `world/chart.html` and `world/deck.css` | Object nameplates, interface artwork, camera controls and touch layout. |
 | `world/packet-instrument.js` and `world/regional-instrument.js` | Hand-drawn SVG pictograms, trade slips, factor controls, cargo stamps and receipt treatments. |

@@ -1,9 +1,19 @@
 import {regionalCatalog,producers,arrival,dustAt,passageClosed} from './regional-catalog.js'
 
+import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
 import {extendWinter,winterView,settleWinter} from './winter-economy.mjs'
 export function openWinterRoads(w){
   const opened=openRegionalRoads(w)
   return extendWinter(w)||opened
+}
+export function openJungleRoads(w){
+  const opened=openWinterRoads(w)
+  return extendRainward(w)||opened
+}
+export function regionalExtension(preset){
+  if(preset==='rainward')return openJungleRoads
+  if(preset==='winter')return openWinterRoads
+  return preset?openRegionalRoads:null
 }
 const capacity=8
 const buyCost=2
@@ -36,7 +46,7 @@ export function regionalOrder(w,k,cmd,limit){
 export function regionalView(w,k,limit){
   const atlas=w.interregions
   if(!atlas)return null
-  return {...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
+  return {...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
     return {id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2)])),
@@ -111,4 +121,5 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     }
   }
   settleWinter(w,crowns,tide)
+  settleJungle(w,crowns,tide)
 }

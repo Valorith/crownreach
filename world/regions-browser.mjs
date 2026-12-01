@@ -8,9 +8,10 @@ import {serve} from './server.mjs'
 import {recordViewport} from './viewport-recording.mjs'
 import {localPreview} from './preview/local.mjs'
 import {PERIOD} from './engine.mjs'
+const rain=process.argv.includes('--jungle')
 const north=process.argv.includes('--winter')
 const factor=process.argv.includes('--factor'),film=process.argv.includes('--film'),worker=process.argv.includes('--worker'),capture=film||process.argv.includes('--capture')
-const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-ochre-')),out=path.resolve(north?'outputs/white-reach':film?'outputs/ochre-voyage':'outputs/ochre-march')
+const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-ochre-')),out=path.resolve(rain?'outputs/rainward':north?'outputs/white-reach':film?'outputs/ochre-voyage':'outputs/ochre-march')
 const exe=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 let time=Date.UTC(2026,11,1)+1,app,browser,stopFilm
 const profile=[],pages=[],saved=[],errors=[]
@@ -29,7 +30,7 @@ async function step(p,tide){time+=PERIOD;await p.locator('#deck-refresh').click(
 async function image(p,name){if(capture){await p.waitForTimeout(750);await p.screenshot({path:path.join(out,name+'.png')})}}
 try{
   if(capture)await mkdir(out,{recursive:true})
-  app=await start(north);browser=await chromium.launch({executablePath:exe,headless:true})
+  app=await start(rain?'winter':north);browser=await chromium.launch({executablePath:exe,headless:true})
   for(const [i,name] of ['Saffron Caravan','Harbour Watch'].entries()){
     const p=await open(i);await p.locator('#deck-found').click();await p.locator('#deck-charter-name').fill(name)
     if(!i)await p.locator('#deck-merchant').check()
@@ -37,7 +38,7 @@ try{
   }
   await pages[1].locator('#deck-nav').click();await pages[1].locator('#deck-action').getByText(/^Land /).click()
   await pages[1].getByRole('button',{name:'Withdraw order'}).waitFor()
-  if(north){await playNorth();assert.deepEqual(errors,[])}else{
+  if(rain){await playWeald();assert.deepEqual(errors,[])}else if(north){await playNorth();assert.deepEqual(errors,[])}else{
   const old=await Promise.all([state(0),state(1)]);assert.ok(old[1].me.order);assert.equal(old[0].interregions,undefined)
   await close();await app.close();app=await start(true)
   let p=await open(0);await open(1,true)
@@ -221,4 +222,71 @@ async function playNorth(){
   assert.equal(collision,false)
   const end=await state(0);assert.equal(end.interregions.own.credit,6);assert.equal(end.interregions.winter.extraCatch,1)
   console.log((worker?'Local D1':'SQLite')+' preserved two existing charters and pending orders. Sled T5→T8, both profiles closed before payment; cutter T8→T12 for one credit without provisioning. T13 tarred net + Galehaven salt made one additional catch. Close view '+frameRate+' fps; 390px reduced motion passed.')
+}
+
+async function playWeald(){
+  const btn=(p,name)=>p.getByRole('button',{name,exact:true})
+  const refresh=async(p,t)=>{await p.locator('#deck-refresh').click();await p.locator('#deck-age').getByText('Tide '+t,{exact:true}).waitFor()}
+  const first=pages[0];await first.locator('#deck-winter').click();await btn(first,'Haul pitch · 1 provision').click()
+  await btn(first,'Withdraw pitch run').waitFor()
+  const old=await Promise.all([state(0),state(1)]);assert.ok(old[0].me.order&&old[1].me.order)
+  await close();await app.close();app=await start('rainward')
+  let a=await open(0,true),b=await open(1)
+  for(const i of [0,1]){
+    const v=await state(i),{jungle,...previous}=v.interregions
+    assert.ok(jungle);assert.deepEqual(previous,old[i].interregions)
+    for(const k of ['owners','due','me','journal','relief'])assert.deepEqual(v[k],old[i][k])
+  }
+  await step(b,5);assert.equal((await state(0)).interregions.own.cargo.region,'white')
+  assert.equal((await state(1)).owners[old[1].me.order.to],old[1].me.seat)
+  await b.locator('#deck-jungle').click();await btn(b,'Paired lay').click()
+  await b.locator('#jungle-slip .reed-status').getByText(/2 hawsers ready T8/).waitFor()
+  await btn(b,'Hand lay').focus();await b.keyboard.press('Space')
+  const control=await state(0);await btn(b,'Commission · 1 store').click();await btn(b,'Withdraw order').waitFor()
+  assert.deepEqual(await state(0),control)
+  await step(b,6);await b.locator('#jungle-slip .reed-status').getByText(/On loom until T7/).waitFor()
+  await image(b,'crownleaf-loom')
+  const fps=await b.locator('#coast-canvas').evaluate(async el=>{const t=performance.now(),draws=+el.dataset.draws;await new Promise(r=>setTimeout(r,1000));return Math.round((+el.dataset.draws-draws)*1000/(performance.now()-t))})
+  if(film)stopFilm=await recordViewport(profile[1],b,path.join(out,'heron-sill-voyage.webm'),{everyNthFrame:3,frameLimit:290})
+  if(film)await b.waitForTimeout(1050)
+  await step(b,7);await b.locator('#coast-canvas[data-loom-state=coiled]').waitFor();await b.locator('#jungle-slip .reed-status').getByText(/Coiled on the landing/).waitFor()
+  if(film)await b.waitForTimeout(1000)
+  await btn(b,'Flood chute · T9').click();await btn(b,'Dispatch · 1 hawser').click();await btn(b,'Withdraw order').waitFor()
+  await step(b,8);assert.equal((await state(1)).interregions.own.cargo.course,'chute')
+  if(film){await b.waitForTimeout(720);await btn(b,'Visit The Heron Sill').click();await b.waitForTimeout(700)}
+  await refresh(a,8);await a.locator('#deck-jungle').tap();await btn(a,'Visit Sedge House').tap();await btn(a,'Commission · 1 store').tap()
+  await btn(a,'Withdraw order').waitFor();await step(b,9)
+  await b.locator('#coast-canvas[data-jungle-travel=canoe][data-sill=flood]').waitFor()
+  await b.locator('#coast-canvas[data-jungle-travel=settled][data-sill=shoal]').waitFor();await b.locator('#deck-jungle').click()
+  await b.locator('#jungle-slip .reed-terms').getByText(/1\/2 hawsers/).waitFor()
+  if(film){await b.waitForTimeout(1250);const finish=stopFilm;stopFilm=null;await finish()}
+  assert.equal((await state(1)).interregions.own.credit,2)
+  await refresh(a,9);await a.locator('#deck-jungle').tap()
+  assert.ok(await a.getByRole('button',{name:/Chute opens T/}).isDisabled());await btn(a,'Reed ferries · T12').tap()
+  await btn(a,'Dispatch · 1 hawser').tap();await btn(a,'Withdraw order').waitFor()
+  const other=await state(1);assert.equal(other.interregions.own.braid,undefined)
+  await close();await app.close();time+=PERIOD;app=await start('rainward')
+  a=await open(0,true);b=await open(1)
+  await a.locator('#deck-jungle').tap();assert.equal((await state(0)).interregions.own.cargo.course,'meander')
+  await step(a,11);assert.equal((await state(0)).interregions.own.cargo.at,'bend')
+  assert.equal(await a.locator('#coast-canvas').getAttribute('data-jungle-travel'),'settled')
+  await step(a,12);await a.locator('#deck-jungle').tap();await a.locator('#jungle-slip .reed-terms').getByText(/2\/2 hawsers/).waitFor()
+  assert.equal((await state(0)).interregions.own.credit,4)
+  const opponent=await state(1)
+  await btn(a,'Rig twin lift · 3 stores').tap();await btn(a,'Withdraw order').waitFor();assert.deepEqual(await state(1),opponent)
+  await step(a,13);await a.locator('#jungle-slip .reed-status').getByText('Both timber loads raised · ferry opens T16').waitFor()
+  assert.equal((await state(0)).freshet.loads,2);assert.equal((await state(0)).interregions.jungle.used,1)
+  await image(a,'alder-twin-lift-phone')
+  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const reg=await a.locator('.deck-regions button:visible').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().right))
+  assert.equal(reg.length,3);assert.ok(Math.max(...reg)<340)
+  await refresh(b,13);await b.locator('#deck-jungle').click();await b.locator('#deck-wide').click();await b.locator('#voyage[data-wide=true]').waitFor()
+  for(let t=14;t<=16;t++)await step(a,t)
+  const v=await state(0);assert.equal(v.freshet.opens,16);assert.equal(v.freshet.closed,false);assert.equal(v.interregions.jungle.rack,1)
+  const ledger=await profile[0].newPage()
+  await ledger.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args)}})
+  await ledger.goto(app.url);await ledger.locator('#jungle-ledger').waitFor()
+  await ledger.locator('#jungle-ledger').getByRole('button',{name:'Visit Alder Rope Stage'}).click()
+  await ledger.locator('#jungle-ledger .reed-terms').getByText(/1 used at the ferry/).waitFor();await ledger.close()
+  console.log((worker?'Local D1':'SQLite')+' kept the two old orders. T6 loom, T7 coil, T8 high-water dispatch, T9 Alder. Sedge commission reopened with its low-water dispatch at T10; cargo reached the bend T11 and Alder T12. T13 one hawser raised both timber loads for the T16 reopening. Private filing, 390px touch, reduced motion, keyboard and fallback ledger passed. Loom sample '+fps+' fps.')
 }

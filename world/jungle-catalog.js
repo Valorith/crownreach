@@ -1,0 +1,17 @@
+export const rainward={
+  id:'rainward',name:'The Rainward Weald',
+  // Broad upland ridge, with the tidal cut left open between its two banks.
+  rows:[{row:4,col:-6,shape:'HHf'},{row:5,col:-7,shape:'fHHff'},
+    {row:6,col:-7,shape:'fHHu'},{row:7,col:-7,shape:'ffuf'},{row:7,col:-1,shape:'s'},
+    {row:8,col:-6,shape:'fff'},{row:8,col:-2,shape:'ss'},{row:9,col:-6,shape:'fsfsu'},
+    {row:10,col:-5,shape:'ffss'},{row:11,col:-4,shape:'ss'}],
+  nodes:{loom:{name:'Crownleaf Loomhouse',col:-4,row:6,role:'loom',cycle:3,phase:0},
+    plait:{name:'Sedge House',col:-2,row:9,role:'loom',cycle:4,phase:1},
+    sill:{name:'The Heron Sill',col:-3,row:7,role:'gauge'},
+    bend:{name:'Kingfisher Bend',col:-1,row:7,role:'relay'},
+    winch:{name:'Alder Rope Stage',tile:58,offset:[-1.21,.62],elevation:.20,role:'works'}},
+  courses:{chute:{name:'Flood chute',stops:['winch'],via:[[[-3,7],[-2,7],[-1,6],[0,6],[1,6],[2,6]]]},
+    meander:{name:'Reed ferries',stops:['bend','winch'],via:[[[-3,8],[-2,7]],[[0,7],[1,7],[2,7],[2,6]]]}}
+}
+export const highWater=tide=>[6,7,0].includes(tide%8)
+export const braidOrders={quick:{name:'Hand lay',cost:1,coils:1,tides:1},double:{name:'Paired lay',cost:2,coils:2,tides:2}}

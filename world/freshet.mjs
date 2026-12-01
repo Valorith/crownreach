@@ -16,15 +16,16 @@ export function freshetView(w){
   if(crest<firstCrest || w.tide>crest+closure)return null
   const works=account(w,crest),loads=works?.loads??0,opens=works?.opens??crest+closure
   if(w.tide>opens)return null
-  return {crest,opens,loads,required,price,closed:ferryClosed(w,w.tide+1),
+  return {...(w.interregions?.jungle?{rigReady:loads===0&&w.interregions.jungle.rack>0}:{}),crest,opens,loads,required,price,closed:ferryClosed(w,w.tide+1),
     canFile:loads<required && w.tide+2<opens,
     earliest:Math.max(crest+1,w.tide+2)}
 }
 export function worksOrder(w,k,cmd){
   const view=freshetView(w)
+  if(Object.hasOwn(cmd,'rig')&&(cmd.rig!==true||!view?.rigReady||k.stores<price+1))throw Error('A twin lift needs a delivered hawser, two open timber positions and three stores.')
   if(!view?.canFile || cmd.crest!==view.crest || k.stores<price ||
-      Object.keys(cmd).some(key=>!['type','crest'].includes(key)))throw Error('Choose the current ferry works with two stores before the water recedes.')
-  return {type:'timber',crest:view.crest}
+      Object.keys(cmd).some(key=>!['type','crest','rig'].includes(key)))throw Error('Choose the current ferry works with two stores before the water recedes.')
+  return {type:'timber',crest:view.crest,...(cmd.rig?{rig:true}:{})}
 }
 export function settleFerry(w,seats,tide,events){
   if(!enabled(w))return
@@ -41,8 +42,10 @@ export function settleFerry(w,seats,tide,events){
     const accepted=current.canFile && cmd.crest===current.crest && k.stores>=price
     k.ferryReceipt={tide,crest:view.crest,accepted}
     if(!accepted)continue
-    k.stores-=price
-    const loads=current.loads+1
+    const twin=cmd.rig&&current.rigReady&&k.stores>=price+1
+    if(twin){w.interregions.jungle.rack--;w.interregions.jungle.used++;k.ferryReceipt.rig=true}
+    k.stores-=twin?price+1:price
+    const loads=current.loads+(twin?2:1)
     w.ferryWorks={crest:view.crest,loads,opens:loads===required?current.earliest:view.opens}
     events.push({kind:'ferry-timber',tile:58,seat:k.seat,loads,opens:w.ferryWorks.opens})
   }

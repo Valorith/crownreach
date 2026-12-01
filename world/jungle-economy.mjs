@@ -1,0 +1,71 @@
+import {rainward as cfg,highWater,braidOrders} from './jungle-catalog.js'
+export function extendRainward(w){
+  if(!w.interregions?.winter||w.interregions.jungle)return false
+  w.interregions.jungle={fiber:{loom:2,plait:2},rack:0,delivered:0,used:0,last:-1}
+  return true
+}
+const traders=a=>Object.values(a.traders)
+const space=a=>2-a.jungle.rack-traders(a).reduce((n,t)=>n+(t.cargo?.region===cfg.id?t.cargo.coils:0),0)
+const busy=(a,site,tide)=>traders(a).some(t=>t.braid?.site===site&&t.braid.ready>tide)
+function canWeave(a,k,job,cutoff){
+  const t=a.traders[k.seat],spec=braidOrders[job.pattern]
+  return !t?.braid&&k.stores>=spec.cost&&a.jungle.fiber[job.site]>=spec.coils&&!busy(a,job.site,cutoff)&&
+    traders(a).filter(x=>x.braid?.site===job.site).length<2
+}
+function canShip(a,k,t,cmd,cutoff){
+  const j=t?.braid
+  return j&&j.ready<=cutoff&&j.expires>=cutoff&&!k.cargo&&!t.cargo&&space(a)>=j.coils&&
+    t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))
+}
+export function jungleOrder(w,k,cmd){
+  const a=w.interregions
+  if(!a?.jungle||cmd.region!==cfg.id)throw Error('The Rainward watershed is unavailable.')
+  if(cmd.type==='braid'){
+    if(Object.keys(cmd).length!==4||cfg.nodes[cmd.site]?.role!=='loom'||!Object.hasOwn(braidOrders,cmd.pattern)||!canWeave(a,k,cmd,w.tide+1))
+      throw Error('Choose an available loom with enough bast and stores.')
+    return {type:'braid',region:cfg.id,site:cmd.site,pattern:cmd.pattern}
+  }
+  if(Object.keys(cmd).length!==3||!Object.hasOwn(cfg.courses,cmd.course)||!canShip(a,k,a.traders[k.seat],cmd,w.tide+1))
+    throw Error('Check the finished braid, ferry rack space, freight hold, credit space and sailing water.')
+  return {type:'braid-ship',region:cfg.id,course:cmd.course}
+}
+export function jungleView(w){
+  const a=w.interregions,m=a.jungle,cutoff=w.tide+1
+  return {fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+    rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
+    nextFlood:Array.from({length:8},(_,i)=>cutoff+i).find(highWater)}
+}
+export function settleJungle(w,crowns,tide){
+  const a=w.interregions,m=a?.jungle;if(!m)return
+  for(const id of Object.keys(m.fiber)){const n=cfg.nodes[id];if(tide%n.cycle===n.phase)m.fiber[id]=Math.min(3,m.fiber[id]+1)}
+  for(const t of traders(a))if(t.braid&&tide>t.braid.expires){
+    const j=t.braid;m.fiber[j.site]=Math.min(3,m.fiber[j.site]+j.coils)
+    t.reedReceipt={result:'reclaimed',tide};delete t.braid
+  }
+  const rank=k=>(k.seat-m.last-1+w.kingdoms.length)%w.kingdoms.length
+  const seats=[...crowns].sort((x,y)=>rank(x)-rank(y))
+  for(const k of seats){
+    const cmd=k.order,filed=cmd?.type==='braid'||cmd?.type==='braid-ship'
+    if(filed)k.order=null
+    let t=a.traders[k.seat]
+    const load=t?.cargo
+    if(load?.region===cfg.id){
+      const route=cfg.courses[load.course]
+      load.at=route.stops[load.step++]
+      if(load.step===route.stops.length){
+        m.rack+=load.coils;m.delivered+=load.coils;t.credit+=2*load.coils;t.cargo=null
+        t.reedReceipt={result:'delivered',tide,course:load.course,source:load.source,coils:load.coils}
+      }
+    }
+    if(!filed)continue
+    t??=(a.traders[k.seat]={credit:0,cargo:null,receipt:null})
+    if(cmd.type==='braid'&&canWeave(a,k,cmd,tide)){
+      const spec=braidOrders[cmd.pattern],ready=tide+spec.tides
+      k.stores-=spec.cost;m.fiber[cmd.site]-=spec.coils;m.last=k.seat
+      t.braid={site:cmd.site,pattern:cmd.pattern,coils:spec.coils,ready,expires:ready+6};t.reedReceipt={result:'commissioned',tide}
+    }else if(cmd.type==='braid-ship'&&canShip(a,k,t,cmd,tide)){
+      const j=t.braid;t.cargo={region:cfg.id,good:'raincord',source:j.site,course:cmd.course,coils:j.coils,at:j.site,step:0}
+      delete t.braid;t.reedReceipt={result:'loaded',tide};m.last=k.seat
+    }else t.reedReceipt={result:'missed',tide}
+  }
+}
