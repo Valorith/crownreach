@@ -24,12 +24,19 @@ const names = [
   ['Briar Quay', 'Foxglove', 'Whitewick', 'Mosswater'],
 ]
 export const kinds = ['Harbour', 'Highlands', 'Beacon', 'Roadstead']
-export const offsets = [
-  [-68, 17],
-  [-18, -40],
-  [45, -16],
-  [24, 38],
+// Four point-up hexes per island. Axial edge contact matches the five land routes.
+export const tileRadius = 43
+const islandLetters = ['W', 'A', 'S', 'C', 'V', 'T']
+const axial = [
+  [-1, 0],
+  [0, -1],
+  [1, -1],
+  [0, 0],
 ]
+export const offsets = axial.map(([q, r]) => [
+  Math.sqrt(3) * tileRadius * (q + r / 2 + 0.25),
+  tileRadius * 1.5 * (r + 0.5),
+])
 export function point(isle, x, y) {
   const [, cx, cy, s, deg] = isles[isle],
     a = (deg * Math.PI) / 180
@@ -44,6 +51,8 @@ export const sites = isles.flatMap((_, i) =>
     name: names[i][j],
     isle: i,
     kind: j,
+    address: islandLetters[i] + (j + 1),
+    axial: axial[j],
     xy: point(i, x, y),
   })),
 )

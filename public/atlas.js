@@ -1,8 +1,10 @@
-import { harbourPieces, cutter } from './miniatures.js'
+import { sealDie } from './icons.js'
+import { harbourPieces, companyPiece, cutter } from './miniatures.js'
 import {
   isles,
   sites,
   offsets,
+  tileRadius,
   reliefProvinces,
   point,
   chartEdges,
@@ -51,30 +53,27 @@ function coastline(i) {
   }
   return rough(rough(shape, 0.52), 0.64)
 }
-function clip(poly, p, q) {
-  const side = ([x, y]) =>
-    (x - (p[0] + q[0]) / 2) * (q[0] - p[0]) + (y - (p[1] + q[1]) / 2) * (q[1] - p[1])
-  const out = []
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i],
-      b = poly[(i + 1) % poly.length],
-      da = side(a),
-      db = side(b)
-    if (da <= 0) out.push(a)
-    if (da <= 0 !== db <= 0) {
-      const t = da / (da - db)
-      out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])])
-    }
-  }
-  return out
-}
 const coasts = isles.map((_, i) => coastline(i))
 const outline = (i) => path(coasts[i].map(([x, y]) => point(i, x, y)))
-const provinces = sites.map((s) => {
-  let poly = coasts[s.isle]
-  for (let k = 0; k < 4; k++) if (k !== s.kind) poly = clip(poly, offsets[s.kind], offsets[k])
-  return path(poly.map(([x, y]) => point(s.isle, x, y)))
-})
+function tileFace(site, radius) {
+  const [ox, oy] = offsets[site.kind]
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = ((i * 60 - 90) * Math.PI) / 180
+    return point(site.isle, ox + Math.cos(a) * radius, oy + Math.sin(a) * radius)
+  })
+}
+const topRings = sites.map((s) => tileFace(s, tileRadius - 1.6))
+const provinces = topRings.map(path)
+const tileBeds = topRings.map((ring, id) => {
+  const sides = ring.map(([x, y], i) => {
+    const [nx, ny] = ring[(i + 1) % 6]
+    if (nx >= x) return ''
+    const d = path([[x, y], [nx, ny], [nx, ny + 6], [x, y + 6]])
+    const pigment = ny > y ? '#96794f' : '#705d45'
+    return '<path d="' + d + '" fill="' + pigment + '" stroke="#594f3c" stroke-width=".65"/>'
+  }).join('')
+  return '<path d="' + provinces[id] + '" transform="translate(3 8)" fill="#173b3d" opacity=".58"/>' + sides
+}).join('')
 export function route(a, b) {
   const [x, y] = sites[a].xy,
     [u, v] = sites[b].xy
@@ -129,13 +128,15 @@ export function route(a, b) {
 }
 const defs = `<defs>
  <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#c0d3b3" stroke-opacity=".12" stroke-width=".7"/><path d="M30 32h4m-2-2v4" stroke="#bfd2b6" opacity=".18" stroke-width=".8"/></pattern>
- <pattern id="surf" width="35" height="23" patternUnits="userSpaceOnUse"><path d="M3 11q2 1 4 0t4 0m12 7h3" fill="none" stroke="#9fbfa7" opacity=".16" stroke-width="1"/></pattern>
+ <pattern id="surf" width="68" height="46" patternUnits="userSpaceOnUse"><path d="M3 11q4-2 8 0t8 0m31 15q3-2 6-1t6 0M17 40q3-1 5 0m1-23 4 0" fill="none" stroke="#a5ccc1" opacity=".24" stroke-width=".95"/></pattern>
  <pattern id="paper" width="8" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".65" fill="#655c44" opacity=".23"/><path d="m5 6 1-1" stroke="#fff3be" opacity=".42"/></pattern>
  <linearGradient id="land" x2=".8" y2="1"><stop stop-color="#e3d5a2"/><stop offset=".55" stop-color="#bec397"/><stop offset="1" stop-color="#91a887"/></linearGradient>
  <radialGradient id="sea" gradientUnits="userSpaceOnUse" cx="525" cy="280" r="800"><stop stop-color="#407579"/><stop offset=".65" stop-color="#2b575e"/><stop offset="1" stop-color="#183a44"/></radialGradient>
  <g id="mount" stroke-linejoin="round"><path d="m-19 7 12-17 4 4 7-12L21 6 7 9Z" fill="#abb396" stroke="#5f7366" stroke-width=".85"/><path d="m4-18 3 12 3-1 11 13-14 3-5-11-4 4Z" fill="#758b79"/><path d="m-7-10 3 6 2-2-2 8-4 5-2-1 3-10-6 7Z" fill="#93a18a"/><path d="m4-18 4 12-4-4-3 4 1-5-4 6Z" fill="#e9e4c9"/><path d="m4-4 4 8m0-8 6 8m-20-2-2 4" fill="none" stroke="#566f61" stroke-width=".75"/></g>
  <g id="pine"><path d="m0-11-4 7h2l-4 7 5-1v3h2V2l5 1-4-7h2z" fill="#5d7964" stroke="#465f55" stroke-width=".75"/><path d="m0-9-2 5h2z" fill="#a6b28b"/></g>
  ${harbourPieces}
+ ${companyPiece}
+ ${houses.map((h,i) => '<g id="sigil-'+i+'">'+sealDie(h[2].toLowerCase())+'</g>').join('')}
  <g id="road" stroke-linejoin="round"><path d="m-19 6 24-5 14 5-24 6Z" fill="#3a5c55" opacity=".29"/><path d="m-18 5 17-5 6 3-17 6Z" fill="#c6a078" stroke="#63594c" stroke-width=".8"/><path d="M-16 6v5m10-8v5m8-7v5" stroke="#605747" stroke-width="1.4"/><path d="M-6 3Q4 6 18-1l-5 8Q4 10-3 7Z" fill="#78503a" stroke="#4e5144"/><path d="M-3 4q8 2 18-2" fill="none" stroke="#ddb677"/><path d="M3 3v-22l1 1" fill="none" stroke="#584e3f" stroke-width="1.1"/><path d="m1-16-9 4 1 12Q-4-1 1 1Z" fill="#b87652" stroke="#725b47" stroke-width=".6"/><path d="m4-17 10 14-9 3q2-8-1-17Z" fill="#f5e4bd" stroke="#78765e" stroke-width=".7"/><path d="m5-14 2 12-2 2q1-7 0-14Z" fill="#ceb78a"/></g>
  ${cutter}
  </defs>`
@@ -168,101 +169,36 @@ function rose(cx, cy, r) {
     '" text-anchor="middle" fill="#ddd1a6" font-size="11">N</text></g>'
   )
 }
-function landmarks(i, rand) {
-  const [, cx, cy, scale, deg] = isles[i]
-  let str =
-    '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + deg + ') scale(' + scale + ')">'
-  const streams = [
-    'M-19-28Q-22-9-38-5T-54 13Q-56 27-76 33T-115 57',
-    'M14-46Q3-34 12-24T4-3Q-10 11-1 25T-9 60L-2 84',
-    'M-26-51Q-42-39-30-26T-39-8Q-53 0-61 12L-91 28',
-    'M19-37Q10-20 19-12T13 13Q0 26 9 39T-12 77',
-    'M-32-41Q-24-21-39-7T-34 20Q-23 33-41 48T-63 73',
-    'M-13-38Q-20-25-14-16T-25 5Q-39 13-31 29T-41 49L-40 78',
-  ]
-  str +=
-    '<path d="' +
-    streams[i] +
-    '" fill="none" stroke="#e7d7ab" stroke-width="4"/><path d="' +
-    streams[i] +
-    '" fill="none" stroke="#739b92" stroke-width="1.9"/>'
-  // Terraces, dry-stone field walls and etched contours follow the slopes.
-  for (let j = 0; j < 9; j++) {
-    const x = -58 + (j % 3) * 8,
-      y = 33 + Math.floor(j / 3) * 5
-    str +=
-      '<path d="m' +
-      x +
-      ' ' +
-      y +
-      ' 7 1 2 3-7-1Z" fill="' +
-      (j % 2 ? '#c5af79' : '#a6ad77') +
-      '" stroke="#889471" stroke-width=".55"/>'
+// Engraved terrain scenes are cut to the same six edges as the selectable tile.
+function tileLandscape(s) {
+  const [x,y] = s.xy, [, , , scale, angle] = isles[s.isle]
+  const random = rng(137+s.id*2351), marks = []
+  const pine = (x,y,k) => '<use href="#pine" transform="translate('+f(x)+' '+f(y)+') scale('+f(k)+')"/>'
+  if (s.kind === 0 || s.kind === 3) {
+    const coastal = s.kind === 0 ? 'M-46-7Q-29-11-25 1T-8 15Q4 14 8 25T43 35' : 'M-43 18Q-32 14-24 19t20 1Q8 12 16 12t28-21'
+    marks.push('<path d="'+coastal+'V52H-49Z" fill="#75a69a" stroke="#f2deb0" stroke-width="2.4"/>',
+      '<path d="'+coastal+'" transform="translate(0 3)" fill="none" stroke="#467e79" stroke-width="1.6"/>',
+      '<path d="'+coastal+'" transform="translate(0 7)" fill="none" stroke="#c5d7b9" stroke-width=".85" stroke-dasharray="9 3 3 4"/>')
+    for(let i=0;i<4;i++) {
+      const y=-26+i*4
+      marks.push(s.kind === 0
+        ? '<path d="m5 '+y+' 12-4 8 3-12 4Z" fill="'+(i%2?'#aeaa70':'#cfb67d')+'" stroke="#7d865f" stroke-width=".55"/>'
+        : '<path d="M-35 '+y+'q11-6 20-2t13-3" fill="none" stroke="#9a8767" stroke-width=".75"/>')
+    }
+  } else if (s.kind === 1) {
+    marks.push('<path d="M-38 10-25-15-16-9-2-35 8-21 20-29 36-3 14 7-4 3-17 15Z" fill="#9aa985"/>',
+      '<use href="#mount" transform="translate(-17 -12) scale(.87)"/>',
+      '<use href="#mount" transform="translate(10 -18) scale(.78)"/>',
+      '<path d="M-32 19q19-9 30-5t32-8m-58 18q18-9 29-6t23-5" fill="none" stroke="#829272" stroke-width=".9"/>')
+  } else {
+    for(let i=0;i<6;i++) marks.push('<path d="M-40 '+(-4+i*4)+'q11-14 28-11t25-10 24-8" fill="none" stroke="#a39c71" stroke-width=".9"/>')
   }
-  for (let j = 0; j < 7; j++) {
-    const x = 41 + j * 3,
-      y = -45 + j * 3
-    str +=
-      '<path d="m' +
-      x +
-      ' ' +
-      y +
-      'q12-6 23 0t19-1" fill="none" stroke="#82977b" opacity=".55" stroke-width=".8"/>'
+  // The clearing leaves the landmark, counter and engraved address uncovered.
+  for(let i=0;i<(s.kind===2?13:6);i++) {
+    const x=(i%2?-1:1)*(16+random()*17), y=-26+random()*(s.kind===3?37:43)
+    marks.push(pine(x,y,.43+random()*.38))
   }
-  for (let j = 0; j < 6; j++) {
-    const x = -46 + j * 8,
-      y = -42 + Math.sin(j + i) * 6
-    str +=
-      '<use href="#mount" transform="translate(' +
-      f(x) +
-      ' ' +
-      f(y) +
-      ') scale(' +
-      f(0.45 + rand() * 0.36) +
-      ')"/>'
-  }
-  str +=
-    '<path d="M-70 21l-10 7-9-2m8 1-2 5m-1-6-2 4" fill="none" stroke="#817c5e" stroke-width="2"/>'
-  return str + '</g>'
-}
-function art(i) {
-  const rand = rng(833 + i * 211),
-    coast = outline(i)
-  let s = '<g clip-path="url(#isle' + i + ')">'
-  s += landmarks(i, rand)
-  for (let k = 0; k < (i === 5 ? 94 : 58); k++) {
-    const x = rand() * 255 - 127,
-      y = rand() * 170 - 85
-    const [u, v] = point(i, x, y)
-    if (offsets.some(([a, b]) => Math.hypot(a - x, b - y) < 16)) continue
-    const scale = 0.36 + rand() * 0.42
-    if (k % (i === 2 ? 4 : 11) === 0 || (y < -28 && k % 3 === 0))
-      s +=
-        '<use href="#mount" transform="translate(' +
-        f(u) +
-        ' ' +
-        f(v) +
-        ') scale(' +
-        f(scale) +
-        ')"/>'
-    else if (k % 3 !== 1)
-      s +=
-        '<use href="#pine" transform="translate(' +
-        f(u) +
-        ' ' +
-        f(v) +
-        ') scale(' +
-        f(scale) +
-        ')"/>'
-    else
-      s +=
-        '<path d="m' +
-        f(u) +
-        ' ' +
-        f(v) +
-        'q4-3 9-1m-6 3 4-1" fill="none" stroke="#85967a" opacity=".7"/>'
-  }
-  return '<clipPath id="isle' + i + '"><path d="' + coast + '"/></clipPath>' + s + '</g>'
+  return '<clipPath id="landcut-'+s.id+'"><path d="'+provinces[s.id]+'"/></clipPath><g clip-path="url(#landcut-'+s.id+')"><g transform="translate('+f(x)+' '+f(y)+') rotate('+angle+') scale('+scale+')">'+marks.join('')+'</g></g>'
 }
 function shoals() {
   const rand = rng(4921)
@@ -315,13 +251,13 @@ function background() {
         return (
           '<g fill="none" stroke-linejoin="round"><path d="' +
           d +
-          '" stroke="#a6cabb" stroke-width="20" opacity=".12"/><path d="' +
+          '" stroke="#a6cabb" stroke-width="12" opacity=".035"/><path d="' +
           d +
-          '" stroke="#a2cabe" stroke-width="11" opacity=".26"/><path d="' +
+          '" stroke="#a2cabe" stroke-width="5.5" opacity=".08"/><path d="' +
           d +
-          '" stroke="#bed6bd" stroke-width="5" opacity=".6"/><path d="' +
+          '" stroke="#a9c9b5" stroke-width="1.3" opacity=".31"/><path d="' +
           d +
-          '" transform="translate(0 4)" stroke="#203e40" stroke-width="4" fill="#435e57"/></g>'
+          '" transform="translate(0 4)" stroke="#93c4b5" stroke-width=".7" stroke-dasharray="2 5" fill="#5b8c86" fill-opacity=".14"/></g>'
         )
       })
       .join('') +
@@ -332,16 +268,16 @@ function background() {
 const plate = background(),
   baseArt = plate.replace('{sea-caption}', 'T H E　 L A N T E R N　 S E A'),
   straitsArt = plate.replace('{sea-caption}', 'T H E　 N E E D L E　 S T R A I T S'),
-  details = isles.map((_, i) => art(i)).join('')
+  details = sites.map(tileLandscape).join('')
 // Immutable engravings live once in the document; each view paints its own tactical layers.
 export const atlasLibrary =
   '<svg class="atlas-library" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
   defs +
-  '<defs><g id="atlas-terrain">' +
+  '<defs><g id="tile-beds">' + tileBeds + '</g><g id="atlas-terrain">' +
   details +
   '</g></defs></svg>'
 const glyph = ['port', 'mount', 'tower', 'road']
-export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, preview = false) {
+export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, preview = false, compact = false) {
   const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
     anchor = sites[selected]?.xy || [500, 330]
   const relief = reliefProvinces(g, selected)
@@ -349,7 +285,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
     markers = '',
     routes = '',
     labels = ''
-  const washes = ['#adc292', '#ddbe7a', '#a6b9b6', '#caa981', '#b5b1b0', '#86aa89']
+  const washes = ['#82bdaf','#98a671','#d8bd7d','#c99c6c']
   for (const s of sites) {
     const c = g?.cells[s.id],
       owner = c?.owner,
@@ -361,14 +297,14 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
     land +=
       '<g><path d="' +
       d +
-      '" fill="url(#land)" stroke="#818e75" stroke-width="1"/><path d="' +
+      '" fill="url(#land)" stroke="#e6d7b3" stroke-width="1.7"/><path d="' +
       d +
       '" fill="' +
-      washes[s.isle] +
-      '" opacity=".26"/><path d="' +
+      washes[s.kind] +
+      '" opacity=".47"/><path d="' +
       d +
       '" fill="url(#paper)"/>' +
-      (color ? '<path d="' + d + '" fill="' + color + '" opacity=".48"/>' : '') +
+      (color ? '<path d="' + d + '" fill="' + color + '" opacity=".22"/>' : '') +
       (g && !c ? '<path d="' + d + '" fill="#526f6d" opacity=".4"/>' : '') +
       '</g>'
     const [x, y] = s.xy
@@ -379,16 +315,18 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
       f(y) +
       ')"><use href="#' +
       glyph[s.kind] +
-      '" transform="translate(-2 -2) scale(.89)"/>'
+      '" transform="translate(-4 -2) scale(1.03)"/>'
+    markers += '<text class="tile-address" x="-13" y="24">' + s.address + '</text>'
     if (color) {
       markers +=
-        '<path d="M9-4v-24" stroke="#3a4840" stroke-width="2"/><path d="m10-28 16 2-4 4 3 4-15-2Z" fill="' +
+        '<path d="M9-4v-24" stroke="#3a4840" stroke-width="2"/><path d="m10-29 19 1-3 5 3 5-19-1Z" fill="' +
         color +
-        '" stroke="#465049"/>'
+        '" stroke="#465049"/><use href="#sigil-' + owner + '" transform="translate(12 -28) scale(.37)" color="#34443b"/>'
     }
     if (c) {
       markers +=
-        '<g transform="translate(10 10)"><rect x="-8" y="-7" width="17" height="14" rx="5" fill="' +
+        (c.force ? '<use class="company-piece" href="#company" transform="translate(14 9) scale(1.04)"/>' : '') +
+        '<g transform="translate(24 17)"><rect x="-8" y="-7" width="17" height="14" rx="5" fill="' +
         (color || '#d8cfaa') +
         '" stroke="#374e49"/><text class="force" y="3.5" text-anchor="middle">' +
         c.force +
@@ -398,6 +336,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
       markers +=
         '<g transform="translate(-14 8)"><circle r="6" fill="#794f3f" stroke="#f1dbab"/><path d="m-3-3 6 6m0-6-6 6" stroke="#f8e9bd" stroke-width="1.4"/></g>'
     markers += '</g>'
+    if (!g && chart?.trade && !preview) continue
     labels +=
       '<path class="province' +
       (active ? ' active' : '') +
@@ -406,7 +345,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
       (relief.includes(s.id) ? ' relief' : '') +
       '" data-site="' +
       s.id +
-      '" d="' +
+      '" data-hex="' + s.address + '" d="' +
       d +
       '" tabindex="' +
       (s.id === (selected ?? 0) ? 0 : -1) +
@@ -414,7 +353,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
       active +
       '" aria-label="' +
       s.name +
-      ', ' +
+      ', tile ' + s.address + ', ' +
       (g
         ? c
           ? (owner === g.you
@@ -477,12 +416,16 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
       isles[i][0] +
       '</text>'
   }
+  const width = compact ? 296 : 410
+  const height = compact ? 196 : 270
+  // On a phone frame the selected island so its four local destinations stay within reach.
+  const centre = compact && sites[selected] ? isles[sites[selected].isle].slice(1, 3) : anchor
   const vb = zoom
     ? [
-        Math.max(0, Math.min(590, anchor[0] - 205)),
-        Math.max(0, Math.min(390, anchor[1] - 135)),
-        410,
-        270,
+        Math.max(0, Math.min(1000 - width, centre[0] - width / 2)),
+        Math.max(0, Math.min(660 - height, centre[1] - height / 2)),
+        width,
+        height,
       ].join(' ')
     : '0 0 1000 660'
   return (
@@ -492,7 +435,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
     charts[chart?.chart ?? 'lantern'].name +
     '">' +
     (chart?.chart === 'straits' ? straitsArt : baseArt) +
-    land +
+    '<use href="#tile-beds"/>' + land +
     '<g class="nohit">' +
     '<use href="#atlas-terrain"/>' +
     routes +

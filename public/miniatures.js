@@ -139,18 +139,45 @@ const beacon =
   '<path d="M-1.7 1v-4q1-2 2 0v4Z" fill="#49534c"/>'
 export const harbourPieces = '<g id="port">' + port + '</g><g id="tower">' + beacon + '</g>'
 
-// The cutter is hand-inked in profile. Its rig stays upright for both bearings.
-export const cutter = `<g id="ship" stroke-linejoin="round" stroke-linecap="round">
- <path d="M-23 11q10 4 25 1t24-4q-7 8-24 8-18 0-25-5Z" fill="#163d44" opacity=".38"/>
- <path d="m-17 7-5-4 5-1q16 3 33-2l7-5" stroke="#624e38" stroke-width="1.5" fill="none"/>
- <path d="M-20 3q14 5 38-1l-6 8q-13 4-25 0Z" fill="#744e39" stroke="#263f40" stroke-width="1.1"/>
- <path d="M-17 5q14 5 33-1l-2 2q-17 5-29 1Z" fill="#e1b16a"/>
- <path d="M-14 9q13 3 26-1" fill="none" stroke="#4d4135"/>
- <path d="M-6 4v-30M8 3v-19M-7-24l-12 27m14-25L15 2M8-15l12 13" fill="none" stroke="#544d39" stroke-width=".85"/>
- <path d="m-6-26 10 1-4 2-6-.5" fill="var(--ensign,#bd6a46)"/>
- <path d="M-12-20l14-1q-3 5-1 8l-15 1q4-4 2-8Z" fill="#f6e5b9" stroke="#696752" stroke-width=".65"/>
- <path d="M-14-10l17-2Q0-5 4 0q-9-2-19 1 4-6 1-11Z" fill="#efdeb0" stroke="#66644e" stroke-width=".8"/>
- <path d="m-12-20 3 .1q1 4-1 7l-4 1q4-4 2-8Zm-2 10 4-.4q2 5-1 10l-4 1q4-6 1-11Z" fill="#c4b489"/>
- <path d="M9-15q2 8 10 14L8 0q3-6 1-15Z" fill="#e1c899" stroke="#6b674f" stroke-width=".7"/>
- <path d="m-15-20 18-2m-18 12 19-2" stroke="#574d3c" stroke-width="1"/>
- </g>`
+// The painted company has a turned base, jacket and hat. The numeral gives its strength.
+const uniform = [84, 115, 110]
+const ochre = [217, 170, 98]
+const wood = [115, 78, 55]
+const company = tiers(octagon, [[0, 1.12], [1.8, 1.3, wood], [3, 1.12, ochre], [4, 1.04, slate]]) +
+  tiers(octagon, [[4, .65], [8, .47, slate], [12, .82, uniform], [14, .65, uniform], [15, .43, chalk]]) +
+  tiers(octagon, [[15, .35], [17, .52, ochre], [19, .48, ochre], [19.5, .92, slate], [21, .55, slate]]) +
+  '<path d="M-4-6l5 4m4-2 2-12" fill="none" stroke="#dbc189" stroke-width="1.2"/>'
+export const companyPiece =
+  '<g id="company"><ellipse cx="2" cy="7" rx="10" ry="3" fill="#233d37" opacity=".35"/>' + company + '</g>'
+
+// Spars, hull rings and sail cloth share the camera of the quayside miniatures.
+const hull = [[-18, -4], [-12, -7], [6, -7], [18, -3], [24, 0], [11, 6], [-11, 6], [-18, 3]]
+const canvas = ['#f5e4b4', '#c5a878', '#e1cc9e', '#f7ebc9']
+function spar(from, to, colour, width) {
+  return '<path d="M' + project(from) + 'L' + project(to) + '" stroke="' + colour +
+    '" stroke-width="' + width + '" fill="none"/>'
+}
+function sail(x, z, width, height) {
+  const upperLeft = [x - width / 2, 0, z]
+  const upperRight = [x + width / 2, 0, z + 1]
+  const ring = [
+    upperLeft, upperRight,
+    [x + width * .45, -2, z - height],
+    [x - width * .55, -2, z - height - 1],
+  ]
+  const belly = [x, -4, z - height * .55]
+  const cloth = ring.map((corner, i) => {
+    const facet = path([corner, ring[(i + 1) % ring.length], belly])
+    return '<path d="' + facet + '" fill="' + canvas[i] + '"/>'
+  }).join('')
+  return cloth + '<path d="' + path(ring) + '" fill="none" stroke="#75664c" stroke-width=".6"/>' +
+    spar(upperLeft, upperRight, '#504a37', 1.1)
+}
+export const cutter = '<g id="ship" stroke-linejoin="round" stroke-linecap="round">'+
+  '<path d="M-20 7q22 9 46-2-11 12-33 9Z" fill="#173c3d" opacity=".36"/>'+
+  tiers(hull, [[0,.62],[3,.83,wood],[6,1,wood],[7,1.04,ochre],[8,.98,[203,176,119]]])+
+  spar([-5,0,7],[-5,0,36],'#544a39',1.6)+spar([11,0,7],[11,0,26],'#554b38',1.15)+
+  spar([-18,-4,7],[-5,0,34],'#6e6550',.65)+spar([23,0,8],[11,0,24],'#726751',.65)+
+  sail(11,23,10,11)+sail(-5,31,15,8)+sail(-5,21,19,11)+
+  '<path d="'+path([[-5,0,36],[6,1,34],[-4,0,32]])+'" fill="var(--ensign,#ac6445)" stroke="#715b40" stroke-width=".5"/>'+
+  '</g>'

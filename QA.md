@@ -137,9 +137,9 @@ On the baseline build the second return had an empty chronicle entry and no noti
 
 **Readiness verdict.** This build is a local playtest candidate. Run `npm.cmd start` from the project directory and open `http://127.0.0.1:4173`. Six-human usability, a physical phone, Firefox and WebKit remain external playtest gates. Hosted Sites latency and live Google identity require separate verification. All performance figures above came from loopback.
 
-## Harbour miniatures and voyage replay
+## Harbour miniatures and voyage replay at `31ff894`
 
-At `d90c50a` the atlas, ships, terrain and landmarks were SVG illustrations. CSS and SVG motion paths supplied the animation. The new harbour warehouses, stone quay and octagonal beacon have original XYZ geometry, lit faces and a fixed orthographic projection. The client projects them into reusable SVG paths once at load. The cutter, roadstead, mountains, waves, rain and pennants are vector engravings. The shared drawing uses the same light direction at both chart scales.
+At `d90c50a` the atlas, ships, terrain and landmarks were SVG illustrations. CSS and SVG motion paths supplied the animation. At `31ff894` the harbour warehouses, stone quay and octagonal beacon gained original XYZ geometry, lit faces and a fixed orthographic projection. The client projects them into reusable SVG paths once at load. At that revision, the cutter, roadstead, mountains, waves, rain and pennants were vector engravings. The shared drawing uses the same light direction at both chart scales.
 
 Run `node tests/browser.mjs --art-pair` from the checkout with the local dependencies installed. The test opens Practice on the normal Node entry point, orders a march and a two-lot coastal shipment, and seals two seasons. For each comparison it reopens the same saved table and seat with identical viewport and motion settings. Only the four frontend artwork, interaction and style files are served from Git for the before view. Both views use the real server, captured roadstead, private ship register and clearing price. To also produce the replay, set `$env:CROWNREACH_FFMPEG` to an existing FFmpeg executable with MJPEG decoding and VP8 encoding. The 3.70-second capture uses browser compositor frames at 960 × 600, encoded at 20 fps.
 
@@ -170,6 +170,40 @@ Both installed browsers completed a twelve-season Needle Straits match through c
 An initial version rebuilt all fixed engraving nodes on each selection. Reusing the fixed definitions brought median phone province selection from 75 to 66 ms in Chrome and 69 to 62 ms in Edge in successive runs. The finished art still costs about 10–11 ms per phone-width selection or Market opening against the original atlas. Fixed geometry now lives outside the replaced chart. The measured dynamic Market subtree held 569–576 elements. This count excludes the shared library and browser-generated instances.
 
 At seasons 1, 6 and 11 idle polling produced zero atlas replacements, with at most one state request in flight per measured profile. Both desktops settled to one atlas animation and both reduced-motion seats had zero. Median time from six seals to all six profiles displaying the outcome was 1.39 seconds in Chrome and 1.89 in Edge (previously 1.89 in each). The slowest seasons were 2.39 and 2.41 seconds respectively. Poll timing accounts for part of the variation. No physical phone, GPU frame-time trace, Firefox, WebKit or hosted network measurement was available in this comparison.
+
+## Playable hex board
+
+Each raised hex maps to the existing province ID. The axial layout has exactly five shared edges per island. Two ships can still cross on the existing chart-specific sea lanes. Selecting a tile lights the neighbours supplied by the same graph the resolver uses. Screen readers announce its address, name and visible garrison. Named quays are the selectable targets in Market. The sea texture, reefs and bathymetric contours carry no movement rules. Saved rooms keep their original chart, terrain roles and turn state.
+
+The harbour, lighthouse and company counters are solids with lit faces, projected once through a fixed orthographic camera. The cutter uses projected hull rings, deck, spars and faceted sail cloth. Hex tops, bevels, cast shadows, shorelines, field terraces, contours and alpine engravings are SVG. One set of shared symbols paints the board at both zoom levels. The ship follows the recorded voyage and the marching company precedes the battle pennant. A static sailed track and immediate verdict remain available with reduced motion.
+
+To reproduce the paired comparison, run `node tests/browser.mjs --tile-pair`. The before client loads the HTML, artwork, map, scripts and CSS from `31ff894`; the after client loads the working tree. Both clients reopen one practice seat on the same server with the same resolved orders. The captures show season two after a march and booking, plus the arrival the following season. Set `CROWNREACH_FFMPEG` to a local MJPEG/VP8-capable FFmpeg to record a replay. This pass captured 3.70 seconds at 960 × 600. The compositor delivered 202 changed frames with a median interval of 17 ms, a 95th percentile of 30 ms and a maximum of 32 ms, including the zoom and still periods. The saved file resamples that stream at 20 fps.
+
+| Inspector | Desktop, 1440 × 900 | Touch, 360 × 800 and reduced motion |
+| --- | --- | --- |
+| Orders | [Before](output/playwright/tile-planning-desktop-before.png) · [After](output/playwright/tile-planning-desktop-after.png) | [Before](output/playwright/tile-planning-phone-before.png) · [After](output/playwright/tile-planning-phone-after.png) |
+| Market | [Before](output/playwright/tile-market-desktop-before.png) · [After](output/playwright/tile-market-desktop-after.png) | [Before](output/playwright/tile-market-phone-before.png) · [After](output/playwright/tile-market-phone-after.png) |
+
+[Docked cutter at phone zoom](output/playwright/tile-phone-berth.png) · [Real sailing replay](output/playwright/tile-freight-replay.webm)
+
+In those paired captures the Orders inspector went from 59 to 43 words at both widths. Market went from 148 to 105 on desktop and 152 to 109 on the phone. These counts use the full inspector's rendered inner text with optional details closed, including content below the fold. The house crest, treasury, seasonal income, renown and orders now have named brass stamps. Resource popovers open on tap or Enter and preserve focus on dismissal. The quote breakdown, last dispatch and field guide preserve the longer explanations.
+
+The hex regression exhaustively compares axial adjacency, highlighted tile IDs and chart passages for all 24 origins on Lantern Sea, Needle Straits and a legacy coastal save. It checks that an entirely fogged view contains no force numerals or company pieces. `node tests/browser.mjs --first-watch --software-board` ran the normal practice entry point in Chrome with GPU acceleration and WebGL disabled. In two runs the selected tile measured 100 × 106 and 103 × 112 CSS pixels on the 360-wide viewport. The paired phone check also verified a 44 × 44 CSS-pixel minimum for a Market quay on the full-board overview and hit-tested its outer corner. The captain recovered an invalid order, refreshed a revised book, resolved the march and saw the roadstead capture.
+
+All 34 engine, server and board regressions passed. The full Edge browser suite completed practice, the Grand Expedition and Three Lanterns duel victories, and three- through six-seat councils. It also restored a sealed seat through a simulated identity provider. The Node and local Sites Worker each passed both the private freight/reconnect and three-profile offline-resolution tests. The returning client received the correct visible forces, voyages, chronicle and single receipt. The local Worker build and durable D1 restart/concurrent-seal test passed. The normal Chrome and Edge runs cover Chromium rendering. Six human captains, physical phones and non-Chromium engines remain separate checks.
+
+### Performance of the tile board
+
+Same local PC, browser versions and twelve-season six-seat harness as the `31ff894` comparison above. The table gives median input-to-second-animation-frame time across twelve actions per measured seat, in milliseconds. The final column is one cold navigation sample.
+
+| Browser and viewport | Select tile, previous → current | Open Market, previous → current | Initial chart table, previous → current |
+| --- | ---: | ---: | ---: |
+| Chrome desktop | 27 → 26 | 27 → 27 | 185 → 186 |
+| Chrome 360px, 4× CPU, reduced motion | 66 → 63 | 82 → 77 | 487 → 445 |
+| Edge desktop | 27 → 27 | 27 → 27 | 113 → 192 |
+| Edge 360px, 4× CPU, reduced motion | 62 → 61 | 79 → 70 | 439 → 451 |
+
+The slowest sampled tile selection / Market opening was 27 / 28 ms on Chrome desktop, 88 / 91 ms on throttled Chrome, 28 / 27 ms on Edge desktop and 76 / 85 ms on throttled Edge. All seats reached council, competing for seven lots in Chrome and ten in Edge. Six seals to all seats displaying the next season took a median of 1.38 seconds in Chrome and 1.88 seconds in Edge, with maxima of 1.90 and 2.39 seconds. Idle polls at seasons 1, 6 and 11 preserved the board, with at most one state request in flight per measured seat. The reduced-motion atlas had zero active animations in these samples. Cold startup varied more than selection and remains a single-sample observation. These session timings precede the final keyboard tooltip and six enlarged transparent quay hit surfaces. The final paired browser run exercised those controls.
 
 ## Six-human table and physical phone gate
 

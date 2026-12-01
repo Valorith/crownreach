@@ -1,3 +1,4 @@
+import { stamp } from './icons.js'
 import { isles, sites, houses, seaPassages } from './map.js'
 import {
   goods,
@@ -270,16 +271,8 @@ export function exchangePanel(g, c, remaining, draft, button) {
       )
     })
     .join('')
-  const readout =
-    '<div class="exchange-mast"><span>Mercator’s Exchange</span><h3>Market &amp; Routes</h3><p>' +
-    portName(s.port) +
-    ' <b>→</b> ' +
-    portName(c.to) +
-    '</p><small>Local export · ' +
-    goods[exportGood(s.port, m.chart)] +
-    '　 Destination seeks · ' +
-    goods[demandGood(c.to, m.chart)] +
-    '</small></div>'
+  const local = exportGood(s.port, m.chart), wanted = demandGood(c.to, m.chart)
+  const readout = '<div class="exchange-mast cargo-heading">'+stamp('trade')+'<div><h3>'+portName(s.port)+'</h3><small>Exports '+icon(local)+goods[local]+' · '+portName(c.to)+' seeks '+icon(wanted)+goods[wanted]+'</small></div></div>'
   const toOptions = isles
     .map((_, i) =>
       i === s.port || (v?.amount && v.origin === i)
@@ -300,7 +293,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
   const choosePort =
     '<label class="trade-field">Destination<select id="trade-to">' + toOptions + '</select></label>'
   const prices =
-    '<table class="price-board"><caption>Quayside prices · coin per lot</caption><thead><tr><th>Goods</th><th>Stock</th><th>Buy here</th><th>Bid there</th></tr></thead><tbody>' +
+    '<table class="price-board"><caption>Coin per lot</caption><thead><tr><th>Goods</th><th>Stock</th><th>Buy here</th><th>Bid there</th></tr></thead><tbody>' +
     rows +
     '</tbody></table>'
   const controls =
@@ -342,7 +335,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
             : 'Sheltered waters'
       return button(
         'trade-route',
-        '<b>' +
+        stamp(style === 'passage' ? 'course' : 'trade') + '<b>' +
           (style === 'passage' ? 'Open passage' : 'Coastal relay') +
           '</b><span>' +
           meta +
@@ -387,9 +380,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
         'data-type="' + action + '"',
       )
   const margin =
-    '<div class="margin-slip"><div><small>Estimated net</small><b>' +
+    '<details class="margin-slip quote-fold"><summary>' + stamp('coin') + '<span>Estimated net</span><b>' +
     signed(q.net) +
-    ' coin</b></div><p>' +
+    ' coin</b></summary><p>' +
     q.gross +
     ' estimated proceeds − ' +
     price +
@@ -400,7 +393,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
         q.bid +
         ' per lot after local supply and use. Other fleets can change it.'
       : '. Bids clear when fleets arrive.') +
-    '</p></div>'
+    '</p></details>'
   const quote =
     (v
       ? '<p class="cargo-notice">Aboard · ' +
@@ -461,7 +454,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     : ''
   const training = s.specialty
     ? '<p class="small">Vessel charter · ' + specialties[s.specialty] + '</p>'
-    : '<details class="shipyard"><summary>Shipyard · choose a specialty</summary><p>Spend 3 coin and this tide’s ship order. You can commission only one. The ship keeps its course. New bookings and diversions must wait until next season.</p>' +
+    : '<details class="shipyard"><summary>Shipyard · specialties</summary><p>Spend 3 coin and this tide’s ship order. You can commission only one. The ship keeps its course. New bookings and diversions must wait until next season.</p>' +
       Object.entries(specialties)
         .map(([k, name]) =>
           button(
@@ -482,7 +475,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
       ' · ' +
       (m.licensed ? 'supplied' : 'idle without supply') +
       '</p>'
-    : '<details class="shipyard"><summary>Quayside · establish a concession</summary><p>One home for your business. Dock at a supplied harbour or roadstead. Spend 3 coin and one order.</p>' +
+    : '<details class="shipyard"><summary>Quayside concessions</summary><p>One home for your business. Dock at a supplied harbour or roadstead. Spend 3 coin and one order.</p>' +
       Object.entries(concessions)
         .map(([kind, name]) =>
           button(
@@ -517,7 +510,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     button('show-course', 'Locate destination on atlas', 'market-jump soft') +
     dispatch +
     (queued && draft.length === 1 && g.plan === null
-      ? button('house-order', 'Plan your second order on land', 'soft topgap')
+      ? button('house-order', 'Plan land order', 'soft topgap')
       : '') +
     (g.plan
       ? '<p class="small">Orders sealed.</p>'
@@ -673,7 +666,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       x +
       ' ' +
       y +
-      ')"><rect x="-57" y="-15" width="114" height="44" rx="5"/><circle cx="-45" cy="1" r="4" fill="' +
+      ')"><path class="quay-hit" d="M-64-57h128V71H-64Z"/><rect x="-57" y="-15" width="114" height="44" rx="5"/><circle cx="-45" cy="1" r="4" fill="' +
       inks[product] +
       '"/><text x="5" y="5">' +
       portName(i) +

@@ -509,6 +509,13 @@ main {
 .market-chart .quay {
   cursor: pointer;
 }
+.quay-hit { fill: none; pointer-events: none; }
+@media (pointer: coarse) {
+  .quay-hit { fill: transparent; pointer-events: fill; }
+}
+@media (max-width: 400px) {
+  .chart-head:has(#market-tools:not([hidden])) h1 { font-size: clamp(20px, 6.7vw, 26px); }
+}
 .quay rect {
   fill: #183d40;
   stroke: #c8ad75;
@@ -1376,6 +1383,247 @@ p {
   font: normal 11px var(--sans);
   color: #55624c;
 }
+
+/* Brass dies and end-grain edges on the captain's board. */
+.cut-icon {
+  display: inline-block;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  vertical-align: middle;
+}
+.tile-address {
+  font: bold 7.3px Georgia, serif;
+  fill: #534e3c;
+  stroke: #eadcb6;
+  stroke-width: 1.6px;
+  paint-order: stroke;
+  letter-spacing: .65px;
+}
+.chart-stage {
+  border-block: 1px solid #8b8b68;
+}
+.chart-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 6px 14px -10px #1d2b29,inset 0 -6px 14px -10px #1d2b29;
+}
+.chart-head {
+  padding-block: 12px;
+  background: #25484b;
+}
+.chart-head h1 {
+  margin: 0;
+  font-size: clamp(28px,2.8vw,44px);
+}
+.tools button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+}
+.chart-foot {
+  background: #1e4245;
+}
+.tile-address,.company-piece {
+  pointer-events: none;
+}
+.province.active {
+  stroke: #ffe098;
+  stroke-width: 3.4;
+}
+.province.target {
+  stroke: #fff5d4;
+  stroke-width: 3.4;
+  stroke-dasharray: 9 3;
+}
+.house-seal {
+  width: 30px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  clip-path: polygon(0 0,100% 0,100% 71%,50% 100%,0 71%);
+  background: var(--livery);
+  color: #263d36;
+}
+.house-seal .cut-icon {
+  width: 21px;
+  margin-top: -4px;
+}
+.hrow:has(.house-seal) .eyebrow {
+  color: #66532c;
+}
+.stats {
+  gap: 8px;
+  padding: 3px 0;
+  margin: 8px 0;
+}
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 1px 8px;
+  border: 0;
+  background: transparent;
+  color: #6b5934;
+  cursor: help;
+}
+.tally {
+  position: relative;
+}
+.tally:focus-visible::after {
+  content: attr(title);
+  position: absolute;
+  inset: auto auto calc(100% + 3px) 0;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1px solid #b69c64;
+  border-radius: 2px;
+  color: #f5e6bf;
+  background: #244747;
+  font: 12px var(--sans);
+  pointer-events: none;
+}
+.tally-help {
+  background: #183b3e;
+  color: #f4e5bd;
+  padding: 14px 18px;
+  border: 1px solid #be9c64;
+  max-width: 260px;
+  font: 14px/1.4 var(--sans);
+}
+.tally-help strong {
+  display: block;
+  font: 20px var(--serif);
+  margin-bottom: 4px;
+}
+.tabs {
+  margin: 6px 0 13px;
+  gap: 0;
+  justify-content: space-between;
+}
+.tabbtn {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  min-width: 46px;
+  min-height: 48px;
+  flex: 1;
+  font-size: 11px;
+}
+.tabbtn.on {
+  background: #bcb58a24;
+}
+.die-order {
+  min-height: 46px;
+  border: 1px solid #938c70;
+  border-bottom: 2px solid #7f795f;
+  border-radius: 4px;
+  background: linear-gradient(140deg,#f6edcf,#ded8b6);
+  color: #304e43;
+}
+.die-order>.cut-icon {
+  width: 25px;
+  height: 25px;
+  color: #886836;
+}
+.die-order b {
+  margin-right: auto;
+  font-weight: 650;
+}
+.die-order small {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.die-order small .cut-icon {
+  width: 13px;
+  height: 13px;
+}
+button:focus-visible,summary:focus-visible {
+  outline: 2px solid #ae7132;
+  outline-offset: 2px;
+}
+.primary>.cut-icon {
+  margin-right: 7px;
+}
+.exchange-mast.cargo-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  background: #244947;
+  border-inline-start: 3px solid #b69c64;
+}
+.cargo-heading>.cut-icon {
+  width: 38px;
+  height: 38px;
+  color: #ddbd7b;
+}
+.cargo-heading small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.cargo-heading small svg {
+  width: 15px;
+  height: 15px;
+}
+.trade-route>.cut-icon {
+  float: right;
+  width: 19px;
+  height: 19px;
+  color: #77653c;
+}
+.margin-slip.quote-fold {
+  display: block;
+  margin: 10px 0;
+  border-block: 1px solid #a4a385;
+  padding: 0;
+  background: transparent;
+}
+.quote-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.quote-fold summary::after {
+  content: '▾';
+  color: #785f34;
+}
+.quote-fold[open] summary::after {
+  transform: rotate(180deg);
+}
+.quote-fold summary b {
+  margin-left: auto;
+  font-size: 20px;
+}
+.quote-fold p {
+  padding: 0 4px 10px;
+}
+@media(max-width:700px) {
+  .chart-head {
+    padding: 5px 10px 5px 16px;
+  }
+  .chart-head h1 {
+    font-size: 27px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tabs .cut-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .ledger button,
 .iconbtn {
   border: 0;

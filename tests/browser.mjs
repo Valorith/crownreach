@@ -551,6 +551,13 @@ async function firstWatch() {
   await action(p, 'practice').press('Enter')
   await season([p], 1)
   assert.equal(await p.locator('dialog[open]').count(), 0)
+  if (process.argv.includes('--software-board')) {
+    assert.equal(await p.evaluate(() => document.createElement('canvas').getContext('webgl')), null)
+    assert.equal(await p.locator('.province[data-hex]').count(), 24)
+    const route = await p.locator('.province.active').boundingBox()
+    assert(route.width >= 44 && route.height >= 44)
+    console.log('Software-only Chrome: rendered 24 SVG tiles, selected touch tile '+Math.round(route.width)+' × '+Math.round(route.height)+' CSS px.')
+  }
   assert.match(await p.locator('.notice').innerText(), /two orders/)
   assert(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
   await action(p, 'charter').press('Enter')
@@ -614,6 +621,7 @@ async function merchantPractice() {
   await season([p], 1)
   await click(p, 'first-export')
   await p.locator('#trade-amount').selectOption('2')
+  await p.locator('.margin-slip summary').press('Enter')
   assert.match(await p.locator('.margin-slip').innerText(), /estimated proceeds/i)
   assert.equal(await p.locator('.trade-route strong').count(), 2)
   assert(
@@ -903,7 +911,10 @@ try {
   browser = await chromium.launch({
     headless: true,
     executablePath: chrome,
-    args: ['--no-first-run', '--disable-background-networking', '--no-proxy-server'],
+    args: [
+      '--no-first-run', '--disable-background-networking', '--no-proxy-server',
+      ...(process.argv.includes('--software-board') ? ['--disable-gpu', '--disable-webgl'] : []),
+    ],
   })
   async function fullSuite() {
     const intro = await pageFor(0)
@@ -955,7 +966,7 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.includes('--art-baseline') || process.argv.includes('--art-pair')) {
+  if (process.argv.some(arg => ['--art-baseline','--art-pair','--tile-pair'].includes(arg))) {
     const { artPass } = await import('./art-pass.mjs')
     await artPass({ root, url, browser, out, pageFor, season, march, home })
   } else if (process.argv.includes('--intermittent')) {

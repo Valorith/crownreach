@@ -3,7 +3,9 @@ import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const base = 'd90c50a'
+const tiles = process.argv.includes('--tile-pair')
+const base = tiles ? '31ff894' : 'd90c50a'
+const prefix = tiles ? 'tile' : 'art'
 const button = (p, a) => p.locator('[data-action="' + a + '"]')
 const tab = (p, name) => p.locator('[data-tab="' + name + '"]')
 export async function artPass({ root, url, browser, out, pageFor, season, march, home }) {
@@ -20,12 +22,12 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
   await button(captain, 'seal').click()
   await season([captain], 2)
   const state = await captain.context().storageState()
-  const labels = process.argv.includes('--art-pair') ? ['before', 'after'] : ['before']
+  const labels = (tiles || process.argv.includes('--art-pair')) ? ['before', 'after'] : ['before']
   const oldAssets = new Map()
   if (labels.length === 2) {
-    for (const file of ['atlas.js', 'exchange.js', 'app.js', 'style.css']) {
+    for (const file of ['index.html', 'map.js', 'atlas.js', 'exchange.js', 'app.js', 'style.css', ...(tiles ? ['miniatures.js'] : [])]) {
       oldAssets.set(
-        '/' + file,
+        file === 'index.html' ? '/' : '/' + file,
         execFileSync('git', ['show', base + ':public/' + file], { cwd: root }),
       )
     }
@@ -45,13 +47,41 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
           if (!oldAssets.has(file)) return route.continue()
           await route.fulfill({
             body: oldAssets.get(file),
-            contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript',
+            contentType: file === '/' ? 'text/html' : file.endsWith('.css') ? 'text/css' : 'text/javascript',
           })
         })
       const p = await ctx.newPage()
       await p.goto(url)
-      await season([p], scene === 'battle' ? 2 : 3)
-      if (scene === 'battle') {
+      await season([p], scene === 'delivery' ? 3 : 2)
+      if (scene === 'planning' || scene === 'market') {
+        if (scene === 'market') {
+          await tab(p, 'exchange').click()
+          if (phone && label === 'after') {
+            const target = p.locator('.quay.arrival .quay-hit')
+            const bounds = await target.boundingBox()
+            assert(bounds.width >= 44 && bounds.height >= 44)
+            const id = await target.evaluate(n => n.parentNode.dataset.id)
+            assert.equal(await p.evaluate(({x,y}) => document.elementFromPoint(x,y)?.closest('.quay')?.dataset.id,
+              {x:bounds.x+5,y:bounds.y+5}), id)
+          }
+        }
+        const words = await p.locator('#desk').evaluate(el => el.innerText.trim().split(/\s+/).length)
+        console.log([scene,label,phone?'phone':'desktop',words+' visible inspector words'].join(' · '))
+        if (scene === 'planning' && label === 'after') {
+          const tiles = p.locator('path.province[data-hex]')
+          assert.equal(await tiles.count(),24)
+          assert.equal(new Set(await tiles.evaluateAll(ns => ns.map(n=>n.dataset.hex))).size,24)
+          assert.equal(await tiles.evaluateAll(ns=>ns.every(n=>n.getAttribute('d').split('L').length===6)),true)
+          const money = p.locator('[popovertarget="help-coin"]')
+          if(phone) await money.tap()
+          else await money.press('Enter')
+          await p.locator('#help-coin:popover-open').waitFor()
+          await p.keyboard.press('Escape')
+          assert(await money.evaluate(e=>e===document.activeElement))
+          if (!phone) assert.equal(await money.evaluate(e=>getComputedStyle(e, "::after").content), '"Treasury"')
+          await money.evaluate(e=>e.blur())
+        }
+      } else if (scene === 'battle') {
         await p.locator('[data-site="' + (h + 3) + '"]').press('Enter')
         if (!phone) await button(p, 'zoom').click()
         await tab(p, 'report').click()
@@ -59,7 +89,7 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
         assert.match(await p.locator('.battle-dispatch').first().innerText(), /Captured by/)
         if (label === 'after' && !phone) {
           assert((await p.locator('.sailing-piece path').count()) > 0)
-          assert.equal(await p.locator('.sailing-piece use').count(), 0)
+          assert.equal(await p.locator('.sailing-piece use[href="#company"]').count(), 1)
         }
       } else {
         await tab(p, 'exchange').click()
@@ -81,14 +111,16 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
       }
       await p.evaluate(() => window.scrollTo(0, 0))
       await delay(1500)
-      await p.screenshot({
-        path: path.join(out, `art-${scene}-${phone ? 'phone' : 'desktop'}-${label}.png`),
-      })
+      if (!tiles || scene === 'planning' || scene === 'market') {
+        await p.screenshot({
+          path: path.join(out, `${prefix}-${scene}-${phone ? 'phone' : 'desktop'}-${label}.png`),
+        })
+      }
       if (scene === 'delivery' && label === 'after' && phone) {
         await button(p, 'zoom').tap()
         assert.equal(await p.locator('#chart').evaluate((e) => e.viewBox.baseVal.width), 420)
         await p.locator('#reveal .report-flash').waitFor({ state: 'hidden', timeout: 8500 })
-        await p.screenshot({ path: path.join(out, 'art-phone-berth.png') })
+        await p.screenshot({ path: path.join(out, prefix+'-phone-berth.png') })
         const quay = p.locator('.quay.arrival')
         await quay.press('Enter')
         assert(await p.locator('.quay.arrival').evaluate((e) => document.activeElement === e))
@@ -107,7 +139,8 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
       await ctx.close()
     }
   }
-  for (const label of labels) for (const phone of [false, true]) await view('battle', label, phone)
+  const scenes = tiles ? ['planning','market','battle'] : ['battle']
+  for(const scene of scenes) for (const label of labels) for (const phone of [false, true]) await view(scene, label, phone)
   await button(captain, 'seal').click()
   await season([captain], 3)
   for (const label of labels)
@@ -139,6 +172,11 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
     }
     assert(frames.length >= 8)
     assert.equal(frames[0].jpeg.readUInt16BE(), 0xffd8)
+    const intervals = frames.slice(1).map((f,i)=>(f.time-frames[i].time)*1000).sort((a,b)=>a-b)
+    const percentile = (fraction) => Math.round(intervals[Math.ceil(intervals.length * fraction) - 1])
+    console.log('Compositor delivery · ' + frames.length + ' changed frames · median ' +
+      percentile(.5) + ' ms · p95 ' + percentile(.95) + ' ms · longest ' +
+      percentile(1) + ' ms (includes still and zoom).')
     const images = []
     let frame = 0
     // Preserve the time spent on a still image when Chrome emits no new frames.
@@ -167,7 +205,7 @@ export async function artPass({ root, url, browser, out, pageFor, season, march,
         'libvpx',
         '-b:v',
         '1000k',
-        path.join(out, 'art-freight-replay.webm'),
+        path.join(out, prefix+'-freight-replay.webm'),
       ],
       { input: Buffer.concat(images), windowsHide: true },
     )

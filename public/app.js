@@ -1,3 +1,4 @@
+import { stamp } from './icons.js'
 import { atlas, atlasLibrary, route } from './atlas.js'
 import {
   charts,
@@ -72,7 +73,23 @@ const button = (action, label, cls = 'soft', disabled = false, extra = '') =>
   label +
   '</button>'
 const primary = (a, t, d = false) => button(a, t, 'primary', d)
-const order = (a, t, c, d = false) => button(a, t + '<small>' + c + ' coin</small>', 'order', d)
+function order(action, label, cost, disabled = false) {
+  const price = cost ? stamp('coin') + cost : 'Free'
+  return button(
+    action,
+    stamp(action) + '<b>' + label + '</b><small>' + price + '</small>',
+    'order die-order',
+    disabled,
+    'aria-label="' + label + ', ' + cost + ' coin"',
+  )
+}
+function tally(key, value, label, detail) {
+  const id = 'help-' + key
+  return '<button class="tally" type="button" popovertarget="' + id +
+    '" aria-label="' + label + ' ' + value + '" title="' + label + '">' +
+    stamp(key) + '<b>' + value + '</b></button><div class="tally-help" id="' +
+    id + '" popover><strong>' + label + '</strong> ' + detail + '</div>'
+}
 const divider = '<div class="divider"></div>'
 const art =
   '<svg class="emblem" viewBox="0 0 100 76" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M9 57q20-4 33 0t37 0m-66 5q11-4 22 0m8 4q13-5 31-1M17 50q30 6 67-1L71 59H31z" fill="#b4ac86"/><path d="M47 51V8m0 1 19 3-7 4-12-2m11 35V21M44 17Q39 37 21 46l22-1Zm7 0q9 11 17 26l-18 2Zm10 8q8 8 17 18l-14 1Z" fill="#ded4b2"/><path d="m42 22-4 16m15-12 5 13m-31 13 41 2m9 10 7-1m-73-28 9-2m58-10h7m-56-8 4-1"/></svg>'
@@ -345,7 +362,7 @@ function reveal(g, round) {
       drawing +=
         '<g class="sailing-piece">' +
         (sites[m.at].isle === sites[m.to].isle
-          ? '<path d="m-7 0 3-3 3 3-3 3Zm7-1 3-3 3 3-3 3Z" fill="#f2d38e" stroke="#424d43" stroke-width="1"/>'
+          ? '<use href="#company" transform="translate(0 -1) scale(.72)"/><path d="m-7 0 3-3 3 3-3 3Zm7-1 3-3 3 3-3 3Z" fill="#f2d38e" stroke="#424d43" stroke-width="1"/>'
           : '<use href="#ship" transform="scale(' +
             (sites[m.to].xy[0] < sites[m.at].xy[0] ? '-.49 .49' : '.49') +
             ')"/>') +
@@ -401,7 +418,8 @@ function board() {
   sheet.innerHTML = sheet.hidden ? '' : forecastSheet(g, merchant(g))
   $('#market-legend').hidden = !market
   $('.chart-foot').classList.toggle('trading', market)
-  $('#chart-folio').textContent = market ? 'Mercantile atlas' : 'Nautical atlas'
+  $('#weather-switch').innerHTML = stamp('weather') + ' Forecast'
+  $('.tools [data-action=homeport]').innerHTML = stamp('home')
   if (market) {
     const c = merchant(g),
       sailing = g.round + (g.trade.ship.voyage ? 0 : 1)
@@ -420,7 +438,7 @@ function board() {
   $('#board').classList.toggle('preview-chart', !g)
   $('#board').innerHTML = market
     ? atlas(null, null, null, false, [], chart)
-    : atlas(g, selected, dest, zoom, draft, chart, !g)
+    : atlas(g, selected, dest, zoom, draft, chart, !g, matchMedia('(max-width:700px)').matches)
   if (market) {
     const c = merchant(g),
       leg = g.trade.ship.lastLeg,
@@ -745,7 +763,7 @@ function province(g, remaining, full) {
     kinds[s.kind] +
     ' · ' +
     isles[s.isle][0] +
-    '</div><h3>' +
+    ' · ' + s.address + '</div><h3>' +
     s.name +
     '</h3><div class="pick">' +
     (!c
@@ -785,12 +803,7 @@ function province(g, remaining, full) {
           3,
           full || used || !c.supplied || remaining < 3 || c.market,
         ) +
-        button(
-          'research',
-          'Discover <small>4 coin</small>',
-          'order',
-          full || g.tech.length === 3 || remaining < 4,
-        ) +
+        order('research', 'Discover', 4, full || g.tech.length === 3 || remaining < 4) +
         '</div>'
       : '<p class="small">' +
         (c
@@ -842,17 +855,14 @@ function game(g) {
     full = draft.length >= 2
   const header =
     '<div class="hrow"><span class="eyebrow">' +
-    swatch(g.you) +
+    '<span class="house-seal" style="--livery:'+houses[g.you][1]+'">'+stamp(houses[g.you][2].toLowerCase())+'</span>' +
     houses[g.you][0] +
     '</span><span class="timer" id="timer"></span></div><h2>Season ' +
     String(g.round).padStart(2, '0') +
-    '</h2><div class="stats"><span><b>' +
-    g.coin +
-    '</b> coin</span><span><b>+' +
-    g.income +
-    '</b> income</span><span><b>' +
-    g.renown +
-    '</b> renown</span></div>'
+    '</h2><div class="stats">' +
+    tally('coin',g.coin,'Treasury','Coin available for orders and cargo.') +
+    tally('income','+'+g.income,'Income','Coin collected at the end of the season.') +
+    tally('renown',g.renown,'Renown','Highest renown wins at the season-twelve council.') + '</div>'
   const tabs =
     '<div class="tabs">' +
     [
@@ -864,7 +874,7 @@ function game(g) {
       .map(([k, v]) =>
         button(
           'tab',
-          v,
+          stamp(k === 'exchange' ? 'trade' : k) + v,
           'tabbtn ' + (tab === k ? 'on' : ''),
           false,
           'data-tab="' + k + '" aria-pressed="' + (tab === k) + '"',
@@ -916,13 +926,13 @@ function game(g) {
     )
   const hint =
     g.round === 1 && !draft.length
-      ? '<p class="notice">Choose March at your harbour, then a highlighted neighbour.' +
+      ? '<p class="notice">Plan up to two orders. March to a lit neighbour.' +
         (g.trade
           ? ' Or ' +
             button('first-export', 'open Market', 'inline-market') +
-            ' to carry your first export.'
+            ' to ship cargo.'
           : '') +
-        ' You may issue two orders this season.' +
+        ' ' +
         (state.practice ? ' ' + button('charter', 'How to win', 'inline-market') : '') +
         '</p>'
       : ''
@@ -963,9 +973,9 @@ function game(g) {
     province(g, remaining, full) +
     divider +
     ledger +
-    primary('seal', draft.length ? 'Seal orders' : 'Pass season') +
+    primary('seal', stamp('seal') + (draft.length ? 'Seal orders' : 'Pass season')) +
     (g.round > 1 && g.events.length
-      ? '<p class="small topgap"><b>Last season</b> · ' + esc(g.events[0]) + '</p>'
+      ? '<details class="last-dispatch"><summary>Last dispatch</summary><p>' + esc(g.events[0]) + '</p></details>'
       : '')
   )
 }
