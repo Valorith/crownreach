@@ -2,25 +2,13 @@ import http from 'node:http'
 import path from 'node:path'
 import { readFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { assets } from './assets.mjs'
 import { openSea } from './store.mjs'
 import { createCoast, createWorld } from './engine.mjs'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
 const data = path.join(root,'.crownreach','world-lab')
-const assets = new Map([
-  ['/', ['world/chart.html','text/html']],
-  ['/pieces.js',['public/miniatures.js','text/javascript']],
-  ['/coast.js',['world/coast-view.js','text/javascript']],
-  ['/coastal-art.js',['world/coastal-art.js','text/javascript']],
-  ['/bearings.js',['world/bearings.js','text/javascript']],
-  ['/house-view.js',['world/house-view.js','text/javascript']],
-  ['/packet-view.js',['world/packet-view.js','text/javascript']],
-  ['/return.js',['world/return-view.js','text/javascript']],
-  ['/pilot.js',['world/pilot.js','text/javascript']],
-  ['/style.css',['world/style.css','text/css']],
-  ['/geography.js',['public/great-chart.js','text/javascript']]
-])
 function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
 export async function serve({ relief = false, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now } = {}) {
   if (!file) await mkdir(data,{recursive:true})

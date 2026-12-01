@@ -2,6 +2,10 @@
 
 The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Play the private-preview Worker locally
+
+Run `npm.cmd run world:preview` and open `http://127.0.0.1:4190`. This plays the full Pearl Narrows chart on the candidate Worker with its own local D1. Two browser profiles can hold a crown and a merchant under the emulated owner gate. Preserve their cookies when returning. See the [private preview guide](preview/README.md) for the separate database, restart checks and remaining hosted gate.
+
 ## Start a kingdom in the Pearl Narrows
 
 Run `npm.cmd run world:relief` with Node 24 on Windows and open `http://127.0.0.1:4188`. A founding crown opens with a capital, a producing estate and six stores. A free merchant can open at the same time with four stores, a shared quay and access to freight. This leaves the founding capital and its estate available. A merchant can acquire land later, and a crown can sail relief cargo.
