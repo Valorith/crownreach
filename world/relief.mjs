@@ -18,7 +18,7 @@ const purseCap=12, bounty=3
 export function liquidLimit(w,seat){
   return w.relief?.calls.some(c=>c.sponsor===seat)?purseCap-bounty:purseCap
 }
-export const emptyRelief=()=>({stock:{36:0,65:0,108:0},calls:[],reserve:{},lastLoss:{},pilots:[]})
+export const emptyRelief=()=>({stock:{36:0,65:0,108:0},calls:[],reserve:{},lastLoss:{},pilots:[],berths:{}})
 function other(leg,at){return leg.points[0]===at?leg.points.at(-1):leg.points[0]}
 const recovering=(region,tide)=>tide>1 && forecast(tide-1).region===region && forecast(tide).region!==region
 function rough(leg,tide,pilots=[]){
@@ -132,6 +132,26 @@ export function rivalPacket(w,k,book) {
   const best=quotes[0]
   return best?{...book,order:{type:'packet',from:best.from,call:best.call,course:best.course}}:book
 }
+// Preserve the order of competing origins across calls. Within a returning station's
+// contested slots, continue in charter order after its last contested delivery.
+function berthOrder(w,books){
+  if(!w.relief.berths)return books
+  const calls=new Map()
+  for(const k of books){
+    const id=k.order.call
+    if(!calls.has(id))calls.set(id,{filers:[],next:0})
+    calls.get(id).filers.push(k)
+  }
+  for(const [id,{filers}] of calls){
+    const call=w.relief.calls.find(c=>c.id===id)
+    const last=w.relief.berths[call?.port]
+    if(last && filers.length>1)filers.sort((a,b)=>Number(a.seat<=last.seat)-Number(b.seat<=last.seat)||a.seat-b.seat)
+  }
+  return books.map(k=>{
+    const group=calls.get(k.order.call)
+    return group.filers[group.next++]
+  })
+}
 export function movePackets(w,crowns,tide,events) {
   const r=w.relief
   commissionPilots(w,crowns,tide,events)
@@ -141,15 +161,18 @@ export function movePackets(w,crowns,tide,events) {
     const cmd=k.order,call=active(w,k,cmd);k.order=null
     if(!call){receipt(k,tide,'unfilled');continue}
     const previous=r.calls.find(c=>c.id===k.cargo.call)
+    if(previous!==call)delete previous.contested
     previous.carrier=null;call.carrier=k.seat
     Object.assign(k.cargo,{call:call.id,course:cmd.course,diverted:true})
     receipt(k,tide,'diverted',{port:call.port})
   }
   const loading=books.filter(k=>k.order && !k.cargo)
   const offset=loading.length?tide%loading.length:0
-  for(const k of [...loading.slice(offset),...loading.slice(0,offset)]){
+  const queue=berthOrder(w,[...loading.slice(offset),...loading.slice(0,offset)])
+  for(const k of queue){
     const cmd=k.order,call=active(w,k,cmd);k.order=null
     if(!call){receipt(k,tide,'unfilled');continue}
+    if(r.berths && queue.some(peer=>peer.order?.call===cmd.call && active(w,peer,peer.order)))call.contested=true
     r.stock[cmd.from]--;k.stores--;call.carrier=k.seat
     k.cargo={origin:cmd.from,at:cmd.from,call:call.id,course:cmd.course,loaded:tide,diverted:false}
     receipt(k,tide,'loaded',{tile:cmd.from,port:call.port})
@@ -165,6 +188,7 @@ export function movePackets(w,crowns,tide,events) {
     if(r.pilots?.some(p=>p.leg===leg.name && p.tide===tide))k.pilotPass={tide,leg:leg.name}
     ship.at=other(leg,ship.at)
     if(ship.at!==call.port){receipt(k,tide,'arrived at waypoint',{tile:ship.at,leg:leg.name});continue}
+    if(r.berths && call.contested)r.berths[call.port]={seat:k.seat,tide}
     const standing=reward(k,call.sponsor,tide)
     k.seals+=standing
     k.reliefStanding=(k.reliefStanding??0)+standing
@@ -222,8 +246,8 @@ export function reliefView(w,k) {
     while(forecast(tide).region!==region)tide++
     return {seat,port,region,tide}
   })
-  return {pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
-    calls:r.calls.map(({carrier,...c})=>({...c,booked:carrier!=null})),
+  return {...(r.berths?{berths:{...r.berths}}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
+    calls:r.calls.map(({carrier,contested,...c})=>({...c,booked:carrier!=null})),
     cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots)}:null,
     receipt:k?.packetReceipt??null,delivery:k?.lastDelivery??null,standing:k?.reliefStanding??0,quotes:packetQuotes(w,k)}
 }

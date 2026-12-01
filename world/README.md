@@ -109,6 +109,14 @@ From the tide after opening, each third tide can buy one barrel for one store. T
 
 On return, **Harvest dispatch → Inspect holding** shows whose crop was saved and what your crew spent. Other captains can see a house and who operates it. Stored grain and purchases belong to its keeper. Both participants see a grant. Relief worlds saved before this addition start with no houses, using existing titles and treasuries.
 
+### The shared berth register
+
+New relief coasts give each issuing quay a small public register. If several carriers can fill one commission, loading starts with the first filing charter number after the last contested delivery there, wrapping to the lowest filing number. The first tie follows tide order. A solo carrier can load immediately. Only delivery of the contested crate advances the register. Changing course to the same destination preserves the claim. Diverting it to another issuer leaves the original register in place. Stock, voyages, escrow and service pay use the same rules as before.
+
+On the relief chart, the lantern identifies Pearl Light and the reeds identify Reed Yards. An open station has a gold seal. Brackets mark your destination. Select a station beneath the map to compare its available sailing. The strip shows the filing deadline and whose shared delivery was last. Only the successful delivery enters the public berth register. Sealed bids and the carrier underway retain their existing visibility. Existing saved coasts continue to use their original tide-order system.
+
+Run `npm.cmd run world:campaign` and `npm.cmd run world:campaign -- --holdout` for the matched campaigns. The two-profile, cold-restart replay is `npm.cmd run world:browser -- --berths`.
+
 ### Evidence and remaining questions
 
 | Actual scenario | Outcome |

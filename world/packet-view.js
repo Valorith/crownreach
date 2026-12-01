@@ -32,6 +32,46 @@ function deliveryText(r,v){
   if(r.result==='swell')return t+'Holding for swell at '+tiles[r.tile].name+'.'
   return t+'Made '+tiles[r.tile].name+' via '+r.leg+'.'
 }
+const stations=[65,108]
+function quaySeal(port){
+  const icon=port===65?'<path d="M-7 7H7M-4 7l1-11h6L4 7M-5-4l5-5 5 5zM0-3v5"/>':'<path d="M-7 7q7-2 14 0M-4 5l-1-10m1 6-3-3M0 5v-13m0 7 3-4M4 5l2-9"/>'
+  return '<circle r="11"/>'+icon
+}
+function berthRegister(v,selected){
+  const info=v.relief, box=$('berth-register')
+  $('berth-article').hidden=!info?.berths
+  box.hidden=!info?.berths||!packetMode(v)
+  if(box.hidden)return
+  const list=box.querySelector('.berth-list')
+  if(!list.children.length){
+    for(const port of stations){
+      const b=document.createElement('button')
+      b.type='button';b.dataset.quay=String(port)
+      b.innerHTML='<svg aria-hidden="true" viewBox="-13 -13 26 26">'+quaySeal(port)+'</svg><span><strong>'+quay[port]+'</strong><small></small></span>'
+      list.append(b)
+    }
+  }
+  for(const b of list.children){
+    const port=Number(b.dataset.quay),c=info.calls.find(c=>c.port===port),last=info.berths[port]
+    const available=c && options.some(q=>q.call===c.id)
+    b.disabled=!available
+    b.dataset.call=available?c.id:''
+    b.setAttribute('aria-pressed',String(Boolean(c && selected?.id===c.id)))
+    const status=c?(c.booked?'At sea':'File before tide '+c.expires):'No commission'
+    b.querySelector('small').textContent=status+(last?' · last shared berth №'+(last.seat+1)+' at T'+last.tide:'')
+  }
+  const last=selected&&info.berths[selected.port]
+  const infoLine=$('berth-rule')
+  let reading
+  if(last && last.seat===v.me?.seat){
+    reading='You made the last shared delivery to '+quay[selected.port]+'. Other filers have first call here. An unopposed bid can still sail.'
+  }else if(last){
+    reading=quay[selected.port]+' takes tied bids after №'+(last.seat+1)+' '+v.kingdoms[last.seat].name+', wrapping to №1.'+(v.me?' You are №'+(v.me.seat+1)+'.':'')
+  }else{
+    reading='Each quay rotates tied bids after its last contested delivery.'+(v.me?' Your charter is №'+(v.me.seat+1)+'.':'')
+  }
+  if(infoLine.textContent!==reading)infoLine.textContent=reading
+}
 export function packetPanel(v){
   const info=v.relief,on=packetMode(v)
   $('packet-mode').hidden=!info
@@ -39,7 +79,7 @@ export function packetPanel(v){
   $('packet-mode').textContent=on?'Coastal orders':'Relief chart'
   $('packet-banner').hidden=!on;$('packet-desk').hidden=!on
   document.body.classList.toggle('relief-atlas',on)
-  if(!on)return
+  if(!on){$('berth-register').hidden=true;return}
   $('scope').hidden=true
   const {cargo,quotes,receipt,calls,stock}=info
   options=cargo?[{...cargo,from:cargo.at,keep:true},...quotes]:quotes
@@ -54,6 +94,7 @@ export function packetPanel(v){
   chosen=pair.find(q=>q.course===course)??pair[0]
   if(chosen)course=chosen.course
   const call=calls.find(c=>c.id===callId)??calls.find(c=>!c.booked)??calls[0]
+  berthRegister(v,call)
   const front=[...info.fronts].sort((a,b)=>a.tide-b.tide)[0]
   $('packet-head').textContent=call?'Provisions for '+v.kingdoms[call.sponsor].name:'The relief stations'
   $('packet-dispatch').textContent=(call?'Tide '+call.issued+' flooded '+quay[call.port]+'. Three stores pledged for one crate. ':'All commissions are covered. ')+
@@ -113,7 +154,8 @@ function drawLine(plan,cls){
 export function packetInk(v){
   if(!packetMode(v))return ''
   const {stock,cargo,receipt,track}=v.relief
-  const animate=lastTide===v.tide-1 && receipt?.tide===v.tide && track && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const justSettled=lastTide===v.tide-1
+  const animate=justSettled && receipt?.tide===v.tide && track && !matchMedia('(prefers-reduced-motion: reduce)').matches
   lastTide=v.tide
   const alt=chosen && options.find(q=>q.call===chosen.call&&q.from===chosen.from&&q.course!==chosen.course)
   const pilots=v.relief.pilots??[]
@@ -125,7 +167,10 @@ export function packetInk(v){
   const depots=Object.entries(quay).map(([id,name])=>{
     const [x,y]=tiles[id].xy
     const warning=Number(id)===nextFront.port?'<g class="packet-front" transform="translate(5 -8)"><path d="M0 0V-18h32l-4 6 4 6H1"/><text x="15" y="-9">≈ '+nextFront.tide+'</text></g>':''
-    return '<g transform="translate('+x+' '+y+')"><circle class="packet-port" r="10"/><text class="packet-count" y="4">'+stock[id]+'</text>'+warning+'<text class="packet-label" y="20">'+name+'</text></g>'
+    const port=Number(id),register=v.relief.berths,pledge=v.relief.calls.find(c=>c.port===port)
+    const ink=register&&stations.includes(port)?'<g class="quay-seal'+(pledge&&!pledge.booked?' available':'')+(justSettled&&register[port]?.tide===v.tide?' struck':'')+'" transform="translate(-21 -6)">'+quaySeal(port)+'</g>':''
+    const destination=register && chosen?.port===port?'<path class="packet-destination" d="M-15-7v-7h7m16 0h7v7m0 14v7H8m-16 0h-7V7"/>':''
+    return '<g transform="translate('+x+' '+y+')">'+destination+ink+'<circle class="packet-port" r="10"/><text class="packet-count" y="4">'+stock[id]+'</text>'+warning+'<text class="packet-label" y="20">'+name+'</text></g>'
   }).join('')
   const at=cargo?.at??(receipt?.result==='delivered' && receipt.tide===v.tide?receipt.tile:null)
   const piece='<use href="#ship" transform="translate(12 -9) scale(.85)"/>'

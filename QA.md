@@ -12,6 +12,26 @@ The relief pilot adds a seven-test economic and recovery suite in `world/relief.
 
 The separate owner-private [clock trial and restore evidence](world/clock-trial/EVIDENCE.md) records the actual scheduled receipt, missed deadline, replay, both reopened fixture briefings and confirmed pause. Run `node --test world/clock-trial/trial.test.mjs` for reproducible Worker and D1 checks. `npm.cmd run world:browser -- --pilots` exercises a bonded landless charter spending six stores on a public crossing and a second charter using it by touch.
 
+### 120-tide campaign and relief berths
+
+Across 60 integrated campaigns, three policies rotated through the same three starting crowns. A fourth active charter arrived 16 tides later, starting landless. The rush policy buys affordable territory with a preference for producers. The compact policy watches threatened holdings, stops at three linked sites and invests in a granary. The merchant bids on service seals and travel time. The late charter competes for freight and seeks one landing. The two established companies either keep raiding together or hold their four-tide staging positions and continue trading. Each comparison runs 120 tides, with both freight rules. Fixed arrival offsets were 0, 5 and 13. Offsets 7 and 19 were held back until the berth rule was fixed. The coast and weather are deterministic.
+
+| Held-out result | Calendar order | Shared berth register |
+| --- | --- | --- |
+| Worst consecutive head-to-head lost bids, offset 7 / 19, equal guilds over 144 tides | 16 / 18 | 2 / 2 |
+| Head-to-head wins by charter at offset 19 | 19 / 1 | 9 / 8 |
+| Delivered crates, established merchant / late charter, six blockaded tables | 84 / 14 | 58 / 40 |
+| Real routes used by late charters across those tables | 2 | 3, including the sheltered Spice Gardens–Reed Yards passage |
+| Elapsed tides without cargo or an affordable commission, worst late charter | 13 | 14 |
+
+Under blockade, the rush averaged 5.67 holdings at the end versus 6.67 with the companies only staging. It regained 63 lost titles across the six held-out blockaded tables, with an eight-tide maximum completed recovery. Fourteen titles remained lost at the end, the oldest for 115 tides. Losses include arrears. Compact realms ended with three holdings, built six granaries and lost no titles. Their sampled sites funded no foreign harvests. The coalition peaked at 11 of 120 hexes. At least 96 hexes remained neutral, with 8–9 distinct vacant hexes immediately reachable at an affordable filing price across the four active player policies at the end.
+
+A second siege scenario kept the depot as the defender’s objective while a merchant and compact crown played elsewhere. Across the two held-out phases the direct route supplied Pearl Roads for 31 and 29 of 120 tides. Using the ferry and moving the watch supplied it for 65 and 87 tides despite 91 and 99 raids. Its longest interruption was seven tides, versus 18 on the direct approach. The ferry was the only supply route for 28 and 39 tides.
+
+In the fixed equal-guild trials the longest losing streak fell from 15–17 contested commissions to two. In a separate six-applicant run from phase zero, the same 23 crates funded a distribution of 6/1/4/2/7/3 under the old rule and 3/4/4/4/4/4 under the new one. The narrower spread measures access to finite work. Extra accounts can still gain additional places in a queue, and long quiet periods without a funded commission remain. The scripts cover a sparse coast, two issuing stations and defined policies. They do not establish human preferences, a saturated world or resistance to coordinated account creation.
+
+Two independent Chrome captains used the map seals and filed twice for Reed Yards. The first delivered on tide 7 across a browser and SQLite restart. The other delivered on tide 21. The 390 px reduced-motion view told the previous carrier that other filers had first call. Actual captures are in `outputs/berth-register/01-station-register.png` and `02-station-register-phone.png`. A serialized `719ffad` relief save with rival bids pending matched the old engine state and journal for 144 further tides. The local pass recorded 39 passing world tests and 48 passing legacy match tests. The older relief diversion and offline-delivery browser scenario also passed. Reproduce using the commands in the [world rules](world/README.md#the-shared-berth-register).
+
 ### Granary charters
 
 Run `npm.cmd run world:relief` to play, `npm.cmd run world:test` for the deterministic comparisons and `npm.cmd run world:browser -- --houses` for the two-captain browser replay.

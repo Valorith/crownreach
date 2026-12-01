@@ -52,6 +52,10 @@
         </section>
         <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
         </svg>
+        <section id="berth-register" hidden aria-label="Commission berths">
+          <div class="berth-list"></div>
+          <p id="berth-rule" role="status"></p>
+        </section>
         <p class="key">
           ♜ Capital　◇ Estate　 ≋ Forecast surge　 · Free coast
         </p>
@@ -121,7 +125,7 @@
                 <small>Pay six stores and use your tide order. Every packet may cross during the named post-storm swell. The surge itself still closes the water.</small>
                 <button id="pilot-file">Retain harbour pilots · 6 stores</button></form>
             </section>
-            <details><summary>Articles of relief</summary><p>One berth carries one crate. A linked, working depot adds one lot on alternate tides, up to two. A flooded issuer can pledge three of its own stores for one delivery. Those stores occupy three treasury spaces until settlement. Delivered provisions cover its next lost harvest. Pay above the carrier’s capacity goes back to the issuer if its treasury has room. An unclaimed pledge returns after eight tides.</p><p>Loading costs one store and your tide order. A packet then travels one charted stretch each tide. Open crossings wait through their region’s surge and the following tide. Sheltered ferries keep sailing. You can redirect a crate once using a tide order.</p><p>Within twelve tides the same sponsor credits two, then one, then zero service seals. A free charter’s first credited delivery opens a twelve-store bonded warehouse.</p></details>
+            <details><summary>Articles of relief</summary><p>One berth carries one crate. A linked, working depot adds one lot on alternate tides, up to two. A flooded issuer can pledge three of its own stores for one delivery. Those stores occupy three treasury spaces until settlement. Delivered provisions cover its next lost harvest. Pay above the carrier’s capacity goes back to the issuer if its treasury has room. An unclaimed pledge returns after eight tides.</p><p>Loading costs one store and your tide order. A packet then travels one charted stretch each tide. Open crossings wait through their region’s surge and the following tide. Sheltered ferries keep sailing. You can redirect a crate once using a tide order.</p><p id="berth-article" hidden>When several charters file for the same commission, the quay starts after the last charter to complete a contested delivery. Read charter numbers upward, wrapping to the lowest eligible bidder. The first tie uses tide order. A solo sailing or a crate diverted to a different issuer leaves the register in place.</p><p>Within twelve tides the same sponsor credits two, then one, then zero service seals. A free charter’s first credited delivery opens a twelve-store bonded warehouse.</p></details>
           </section>
           <form id="orders">
             <label>

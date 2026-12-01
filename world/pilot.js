@@ -206,6 +206,10 @@ $('packet-mode').onclick=()=>{togglePacket();render(state,false)}
 for(const [id,key] of [['packet-call','call'],['packet-origin','origin']]){
   $(id).onchange=e=>{pickPacket(key,e.target.value);packetPanel(state);renderMap()}
 }
+$('berth-register').onclick=e=>{
+  const b=e.target.closest('button[data-call]')
+  if(b?.dataset.call){pickPacket('call',b.dataset.call);packetPanel(state);renderMap()}
+}
 $('packet-courses').onclick=e=>{
   const button=e.target.closest('button[data-course]')
   if(button){pickPacket('course',button.dataset.course);packetPanel(state);renderMap()}
