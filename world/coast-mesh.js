@@ -1,0 +1,370 @@
+import * as T from '/three.module.min.js'
+import {greatSites as sites} from '/geography.js'
+
+export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
+const tau=Math.PI*2
+function noise(n){const x=Math.sin(n*123.73+5.81)*45728.31;return x-Math.floor(x)}
+const centers=sites.map(s=>[(s.col+(s.row%2)/2-10.5)*Math.sqrt(3),(s.row-6.5)*1.5])
+const colors=new Map()
+function pigment(value){if(!colors.has(value))colors.set(value,new T.Color(value));return colors.get(value)}
+const color=(s,f)=>pigment(s).clone().multiplyScalar(f)
+export const geography=sites.map((s,i)=>({x:centers[i][0],z:centers[i][1],y:[.32,.73,.52,.36,.44,.49,.35][s.kind]+noise(i+2)*.12}))
+const shores=new Map()
+const cornerKey=(x,z)=>Math.round(x*1000)+','+Math.round(z*1000)
+const corner=(p,j,r=1)=>[p.x+Math.sin(j*tau/6)*r,p.z+Math.cos(j*tau/6)*r]
+for(const s of sites)for(let j=0;j<6;j++){const [x,z]=corner(geography[s.id],j),k=cornerKey(x,z);if(!shores.has(k))shores.set(k,[]);shores.get(k).push(s.id)}
+
+// Each triangle carries its source hex, including roof, tree and cliff faces.
+class Surface{
+  positions=[];colors=[];tiles=[];id=-1
+  tri(a,b,c,tint){
+    this.positions.push(...a,...b,...c)
+    const col=typeof tint==='string'?pigment(tint):tint
+    for(let i=0;i<3;i++)this.colors.push(col.r,col.g,col.b)
+    this.tiles.push(this.id)
+  }
+  quad(a,b,c,d,t){this.tri(a,b,c,t);this.tri(a,c,d,t)}
+  mesh(){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3))
+    g.computeVertexNormals()
+    const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide}))
+    m.userData.tiles=this.tiles;m.castShadow=true;m.receiveShadow=true
+    return m
+  }
+}
+// Rings are useful for cut stone, bell towers, trees, spars and carved hulls.
+function rings(b,x,y,z,levels,n,col,rot=0,irregular=0,seed=0){
+  let old
+  for(let j=0;j<levels.length;j++){
+    const [rx,h,rz=rx,dx=0,dz=0,tint=col]=levels[j]
+    const ring=Array.from({length:n},(_,i)=>{
+      const a=rot+i*tau/n,v=1+irregular*(noise(seed+i)-.5)
+      return [x+dx+Math.cos(a)*rx*v,y+h,z+dz+Math.sin(a)*rz*v]
+    })
+    if(old)for(let i=0;i<n;i++){const k=(i+1)%n;b.quad(old[i],ring[i],ring[k],old[k],color(tint,.94+.1*noise(seed+i+j)))}
+    if(j===levels.length-1 && rx>0)for(let i=0;i<n;i++)b.tri(ring[(i+1)%n],ring[i],[x+dx,y+h,z+dz],tint)
+    old=ring
+  }
+}
+function beam(b,a,c,r,col){
+  const p=new T.Vector3(...a),q=new T.Vector3(...c),d=q.clone().sub(p).normalize()
+  const n=d.clone().cross(Math.abs(d.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0)).normalize().multiplyScalar(r)
+  const m=d.clone().cross(n).normalize().multiplyScalar(r)
+  const point=(v,i)=>v.clone().addScaledVector(n,Math.cos(i*tau/4)).addScaledVector(m,Math.sin(i*tau/4)).toArray()
+  for(let i=0;i<4;i++)b.quad(point(p,i),point(q,i),point(q,i+1),point(p,i+1),col)
+}
+function home(b,x,y,z,size,rot,roof,wall='#f0d7a4'){
+  const pt=(u,h,v)=>[x+size*(u*Math.cos(rot)-v*Math.sin(rot)),y+h*size,z+size*(u*Math.sin(rot)+v*Math.cos(rot))]
+  const w=.52,d=.39,h=.8
+  for(const [a,c] of [[[-w,-d],[w,-d]],[[w,-d],[w,d]],[[w,d],[-w,d]],[[-w,d],[-w,-d]]])
+    b.quad(pt(...[a[0],0,a[1]]),pt(a[0],h,a[1]),pt(c[0],h,c[1]),pt(c[0],0,c[1]),wall)
+  // Bright plaster reveals and a recessed wooden threshold are visible at close zoom.
+  b.quad(pt(-.098,0,d+.009),pt(.098,0,d+.009),pt(.098,.46,d+.009),pt(-.098,.46,d+.009),'#976748')
+  for(const side of [-1,1]){
+    b.quad(pt(-w-.09,h,side*(d+.09)),pt(w+.09,h,side*(d+.09)),pt(w+.09,1.19,0),pt(-w-.09,1.19,0),roof)
+    b.tri(pt(side*w,h,d),pt(side*w,h,-d),pt(side*w,1.17,0),wall)
+    for(const arm of [-.26,.26])b.quad(pt(arm-.066,.32,side*(d+.012)),pt(arm+.066,.32,side*(d+.012)),pt(arm+.066,.57,side*(d+.012)),pt(arm-.066,.57,side*(d+.012)),'#385359')
+  }
+}
+function pine(b,x,y,z,h,seed){
+  rings(b,x,y,z,[[h*.037,0],[h*.031,h*.38]],5,'#745843')
+  const palette=['#376e57','#478562','#639262','#74a56d']
+  for(let i=0;i<3;i++){const yy=h*(.17+.22*i),r=h*(.26-.05*i)
+    rings(b,x,y+yy,z,[[r,0],[r*.74,h*.15],[0,h*(.45-.052*i)]],6,palette[(seed+i)%4],seed+.35*i,.2,seed)}
+}
+function orchard(b,x,y,z,h,seed){
+  rings(b,x,y,z,[[.025,0],[.021,h*.6]],5,'#806141')
+  const paint=['#9db457','#92ae58','#9dba67','#d3ae5b'][seed%4]
+  for(let i=0;i<3;i++){
+    const t=seed*.7+i*2.1,r=i===0?.33:.23
+    const u=x+(i?Math.cos(t)*h*.20:0),v=z+(i?Math.sin(t)*h*.17:0)
+    const base=y+h*(i===0?.43:.36)
+    rings(b,u,base,v,[[h*.09,0],[h*r,h*.14],[h*r*.92,h*.32],[h*.12,h*.46],[0,h*.48]],7,paint,t,.09,seed+i)
+  }
+}
+function field(b,x,y,z,i){
+  for(let n=-2;n<=2;n++){
+    const u=x+n*.105,col=n%2?'#daba67':'#b9ac65'
+    b.quad([u-.033,y+.025,z-.26],[u-.033,y+.031,z+.23],[u+.033,y+.031,z+.23],[u+.033,y+.025,z-.26],col)
+    for(let m=0;m<3;m++)beam(b,[u,y+.03,z-.16+m*.14],[u+.018,y+.094,z-.16+m*.14],.011,'#cfb269')
+  }
+  home(b,x+.33,y,z-.1,.22,i,'#aa6347')
+}
+function beacon(b,x,y,z,h){
+  const r=.17*h
+  rings(b,x,y,z,[[r*1.35,0],[r*1.32,.13*h],[r,.16*h],[r*.72,.49*h],[r*.65,.68*h,undefined,0,0,'#a65d43'],[r*.6,.88*h],[r*.96,.91*h]],8,'#ebdfbb')
+  rings(b,x,y+h*.90,z,[[r*.95,0],[r*.95,.045*h],[r*.72,.05*h],[r*.72,.19*h,undefined,0,0,'#ffda80'],[r*1.08,.2*h],[0,.34*h]],8,'#395c59')
+  for(let i=0;i<4;i++){const a=i*tau/4;beam(b,[x+r*.65*Math.cos(a),y+.95*h,z+r*.65*Math.sin(a)],[x+r*.65*Math.cos(a),y+1.09*h,z+r*.65*Math.sin(a)],.012,'#4c5a50')}
+}
+function stoneWall(b,x,y,z,scale){
+  const r=.34*scale
+  rings(b,x,y,z,[[r,0],[r,.16*scale],[r*1.05,.18*scale],[r,.21*scale]],8,'#c8b48e',Math.PI/8)
+  for(let j=0;j<14;j++){const a=j*tau/14
+    rings(b,x+Math.cos(a)*r,y+.19*scale,z+Math.sin(a)*r,[[.036*scale,0],[.036*scale,.064*scale]],4,'#e7d5aa',a)
+  }
+}
+function slit(b,x,y,z,dx,dz,w,h,tint){
+  const a=[x-dx*w,y,z-dz*w],c=[x+dx*w,y,z+dz*w]
+  b.quad(a,c,[c[0],y+h,c[2]],[a[0],y+h,a[2]],tint)
+  b.tri([a[0],y+h,a[2]],[c[0],y+h,c[2]],[x,y+h*1.23,z],tint)
+}
+function longgrass(b,x,y,z,salt){
+  const palette=['#acc283','#909e60','#d3bb7a','#76955f']
+  for(let j=0;j<9;j++){
+    const a=noise(salt+j*3)*tau,d=noise(salt+j*17)*.52
+    const u=x+Math.sin(a)*d,v=z+Math.cos(a)*d,t=.035+noise(salt*j+2)*.044
+    for(let k=0;k<3;k++)b.tri([u+k*.021-.010,y+.009,v],[u+k*.021+.010,y+.009,v],[u+.012+k*.025,y+t,v-.014],palette[(salt+j)%4])
+  }
+}
+function inlet(b,x,y,z,id,j,a,c){
+  const t=.25+noise(id*5+j)*.45,u=a[0]*(1-t)+c[0]*t,v=a[2]*(1-t)+c[2]*t
+  const dx=u-x,dz=v-z
+  for(let n=0;n<3;n++){
+    const f=1.15+noise(id*j+7*n)*.27,xx=x+dx*f+n*.04,zz=z+dz*f-n*.055
+    const size=.046+.065*noise(id+j+n)
+    rings(b,xx,-.015,zz,[[size,0,size*.7],[size*.75,size*.59,size*.58],[.012,size*.87,.014]],5,'#8f9b8b',j,.3,n)
+  }
+}
+function tower(b,x,y,z,scale){
+  rings(b,x,y,z,[[.21*scale,0],[.21*scale,.09*scale],[.169*scale,.13*scale],[.153*scale,.47*scale],[.177*scale,.49*scale],[.17*scale,.52*scale],[.16*scale,.57*scale],[.2*scale,.59*scale],[.2*scale,.64*scale],[.155*scale,.69*scale,undefined,0,0,'#426f6a'],[.105*scale,.82*scale,undefined,0,0,'#568e7a'],[.025*scale,.96*scale,undefined,0,0,'#5a9889']],8,'#efdbb4',.16)
+  for(let i=0;i<8;i++){const a=(i+.5)*tau/8+.16
+    slit(b,x+Math.cos(a)*.154*scale,y+.33*scale,z+Math.sin(a)*.154*scale,-Math.sin(a),Math.cos(a),.019*scale,.090*scale,'#425a54')
+  }
+  beam(b,[x,y+.93*scale,z],[x,y+1.12*scale,z],.01*scale,'#b69555')
+  b.tri([x,y+1.11*scale,z],[x+.14*scale,y+1.07*scale,z+.015],[x,y+1.02*scale,z],'#b35a40')
+}
+function pier(b,x,y,z,dx,dz){
+  const len=Math.hypot(dx,dz),a=dx/len,c=dz/len
+  for(let i=0;i<6;i++){
+    const u=x+a*i*.074,v=z+c*i*.074
+    beam(b,[u-c*.105,y,v+a*.105],[u+c*.105,y,v-a*.105],.04,i%2?'#a77b4f':'#bd8d58')
+    if(i%3===0)for(const side of [-1,1])beam(b,[u-c*.1*side,-.08,v+a*.1*side],[u-c*.1*side,y+.055,v+a*.1*side],.024,'#64503d')
+  }
+}
+function marketHall(b,x,y,z,id){
+  home(b,x,y,z,.48,.08,'#987750')
+  for(let i=0;i<4;i++){
+    const u=x-.31+i*.15,cloth=i%2?'#e7cb90':'#a45742'
+    b.quad([u,y+.26,z+.16],[u+.15,y+.26,z+.16],[u+.15,y+.16,z+.34],[u,y+.16,z+.34],cloth)
+    beam(b,[u,y,z+.34],[u,y+.17,z+.34],.009,'#76654a')
+  }
+  for(let i=0;i<4;i++)rings(b,x+.21+i%2*.09,y,z+.31+Math.floor(i/2)*.08,[[.042,0],[.053,.04],[.041,.10]],7,'#997a4b',id)
+}
+function saltHouse(b,x,y,z){
+  home(b,x,y,z,.43,-.17,'#bd825e');home(b,x+.20,y,z-.1,.29,-.17,'#a96b50')
+  rings(b,x-.29,y,z-.07,[[.12,0],[.096,.40],[.14,.42],[0,.59]],8,'#d9c693')
+  for(let j=0;j<4;j++){const a=j*tau/4+.42
+    const pt=(r,wide)=>[x-.29+r*Math.cos(a)-wide*Math.sin(a),y+.36+r*Math.sin(a)+wide*Math.cos(a),z+.053]
+    b.quad(pt(.04,0),pt(.28,0),pt(.28,.068),pt(.13,.052),'#d6b883')
+  }
+}
+function harbour(b,s,p){
+  const {x,y,z}=p,id=s.id,port=s.port
+  if(port===0||port===3){
+    stoneWall(b,x,y,z-.10,1.05);tower(b,x-.14,y+.17,z-.14,1.1);tower(b,x+.21,y+.15,z-.14,.70)
+    home(b,x+.025,y+.18,z-.12,.34,.1,'#497e74')
+  }else if(port===1||port===6||port===9){
+    marketHall(b,x,y,z,id);if(port===1)tower(b,x+.25,y,z-.2,.62)
+  }else if(port===4||port===7||port===10){
+    saltHouse(b,x,y,z)
+    for(let j=0;j<5;j++)beam(b,[x+.21,y+.04+.025*(j%2),z+.20+j*.045],[x+.48,y+.04+.025*(j%2),z+.20+j*.045],.032,'#a88662')
+  }else{
+    beacon(b,x-.13,y,z-.10,port===11?.80:1.04)
+    home(b,x+.13,y,z-.07,.28,-.6,'#5b7972')
+  }
+}
+const land=['#aebe74','#a1a58a','#afbd83','#b7ba83','#a4bb76','#7ea474','#c1b56b']
+function perimeter(p,j){
+  const [x,z]=corner(p,j),group=shores.get(cornerKey(x,z))
+  const coastal=group.length<3
+  const v=noise(x*19+z*29)
+  return [x+(v-.5)*.12,coastal?.11+v*.15:group.reduce((a,id)=>a+geography[id].y,0)/3,z+(noise(x*37-z*17)-.5)*.12]
+}
+export function shoreSide(id){
+  const p=geography[id]
+  for(let j=0;j<6;j++){
+    const [x,z]=corner(p,j),[u,v]=corner(p,j+1)
+    const a=shores.get(cornerKey(x,z)),b=shores.get(cornerKey(u,v))
+    if(!a.some(n=>n!==id && b.includes(n)))return [(x+u)/2-p.x,(z+v)/2-p.z]
+  }
+  return null
+}
+function chalkTexture(mat){
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 chalkPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nchalkPoint=position;')
+    shader.fragmentShader='varying vec3 chalkPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 grain=chalkPoint.xz*65.+vec2(chalkPoint.y*37.,chalkPoint.y*25.);
+      float ink=fract(sin(dot(floor(grain),vec2(41.73,84.31)))*4375.13);
+      float fade=1.-smoothstep(.45,1.8,length(fwidth(grain)));
+      diffuseColor.rgb*=1.+(ink-.5)*.045*fade;
+    `)
+  }
+}
+export function buildLand(){
+  const b=new Surface(),reef=new Surface()
+  for(const s of sites){
+    const id=s.id,p=geography[id],{x,y,z}=p; b.id=reef.id=id
+    const edge=Array.from({length:6},(_,i)=>perimeter(p,i))
+    const mid=edge.map(([u,h,v])=>[x+(u-x)*.60,y+(h-y)*.12,z+(v-z)*.60])
+    for(let j=0;j<6;j++){
+      const k=(j+1)%6,tone=color(land[s.kind],.94+.085*noise(id*9+j))
+      b.tri([x,y,z],mid[j],mid[k],tone);b.quad(mid[j],edge[j],edge[k],mid[k],tone)
+      const [a,c]=[edge[j],edge[k]],joins=shores.get(cornerKey(...corner(p,j))).some(i=>i!==id&&shores.get(cornerKey(...corner(p,k))).includes(i))
+      if(joins)continue
+      const expand=(v,r,h)=>[x+(v[0]-x)*r,h,z+(v[2]-z)*r]
+      const stone=s.kind===1||s.kind===2
+      let last=a,lower=expand(a,1.05,.06)
+      for(let n=1;n<=4;n++){
+        const t=n/4,bend=n===4?0:(noise(id*17+j*4+n)-.4)*(stone?.16:.095)
+        const lip=a.map((v,i)=>v*(1-t)+c[i]*t)
+        const foot=expand(lip,1.05+bend,.06)
+        const ledge=expand(lip,1+bend*.25,lip[1]*.78)
+        b.quad(last,ledge,foot,lower,color(stone?'#aca58e':'#c3b795',.88+.12*noise(id+n+j)))
+        const crown=expand(last,1,last[1]*.78)
+        b.tri(last,lip,ledge,'#c6c0a0');b.tri(last,ledge,crown,'#b5ad93')
+        b.quad(lower,foot,expand(foot,1.08,-.045),expand(lower,1.08,-.045),'#dbcb9e')
+        last=lip;lower=foot
+      }
+      // Soft sea-green shelves and ivory surf break only at actual coastlines.
+      const v0=expand(a,1.12,.009),v1=expand(c,1.12,.009)
+      const lerp=(p,q,t)=>p.map((v,i)=>v*(1-t)+q[i]*t)
+      const lo=.12+noise(id+j)*.22,hi=.57+noise(id*j+3)*.27
+      reef.quad(lerp(v0,v1,lo),lerp(v0,v1,hi),lerp(expand(a,1.151,.013),expand(c,1.151,.013),hi-.08),lerp(expand(a,1.144,.013),expand(c,1.144,.013),lo+.03),'#d9e7c6')
+      if((id+j)%3===0)inlet(b,x,y,z,id,j,a,c)
+    }
+    if(s.kind!==1)longgrass(b,x,y,z,id+4)
+    if(s.kind===1){
+      for(let n=0;n<3;n++){
+        const u=x+(n-1)*.29,v=z+(noise(id+n)-.5)*.3,h=(n===1?.92:.57)+noise(id*3+n)*.32
+        rings(b,u,y-.045,v,[[.42,0,.34],[.30,h*.38,.26,.04],[.14,h*.76,.13,-.02,0,'#a39f8b'],[.065,h*.93,.07,.015,0,'#ded8c2'],[0,h,0,.04,0,'#ece4ce']],6,'#868a78',id+n,.40,id+n)
+      }
+    }else if(s.port>=0){
+      const a=shoreSide(id)??[.75,.38]
+      harbour(b,s,p)
+      for(let n=0;n<6;n++){const t=n*tau/6;home(b,x+Math.cos(t)*.39,y-.022,z+Math.sin(t)*.35,.17+.07*noise(id+n),t*.65,n%2?'#ab684c':'#648a78')}
+      if(shoreSide(id)){
+        pier(b,x+a[0]*.86,.175,z+a[1]*.86,...a)
+        const u=x+a[0]*.62,v=z+a[1]*.62
+        for(let n=0;n<5;n++){
+          const f=n*.055
+          beam(b,[u+a[0]*f-a[1]*.105,y-.025-n*.026,v+a[1]*f+a[0]*.105],[u+a[0]*f+a[1]*.105,y-.025-n*.026,v+a[1]*f-a[0]*.105],.042,'#d3be98')
+        }
+      }
+    }else if(s.kind===2){
+      beacon(b,x,y,z,.85+noise(id)*.30);home(b,x+.27,y,z+.04,.22,.7,'#9a5e44')
+    }else if(s.estate){field(b,x,y,z,id);for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)}
+    else if(s.kind===3){
+      home(b,x-.18,y,z,.23,id,'#97684e');home(b,x+.12,y,z-.16,.18,id+.9,'#9f7556')
+      for(let i=0;i<3;i++)pine(b,x+.22+i*.07,y,z+.2-.1*i,.37+i*.048,id+i)
+    }else{
+      const count=s.kind===5?11:5
+      for(let i=0;i<count;i++){const a=noise(id*41+i)*tau,d=Math.sqrt(noise(id*23+i+18))*.53
+        const u=x+Math.cos(a)*d,v=z+Math.sin(a)*d,h=.27+noise(id*37+i)*.39
+        if(s.kind===5 || (i+id)%4===0)pine(b,u,y-.015,v,h,id+i);else orchard(b,u,y-.015,v,h,id+i)
+      }
+    }
+  }
+  const ground=b.mesh(),shallows=reef.mesh();shallows.castShadow=false;chalkTexture(ground.material)
+  return {ground,shallows}
+}
+export function picket(id,ink){
+  const b=new Surface();b.id=id
+  rings(b,0,0,0,[[.096,0],[.085,.05]],8,'#6a5f46')
+  beam(b,[0,.035,0],[0,.69,0],.016,'#644d32')
+  b.quad([.013,.66,0],[.23,.63,.038],[.20,.49,.026],[.013,.54,0],ink)
+  rings(b,0,.687,0,[[.026,0],[0,.045]],5,'#e4bd6c')
+  return b.mesh()
+}
+export function shipMesh(ink){
+  const b=new Surface()
+  const levels=[[-.40,.012],[-.27,.1],[-.10,.14],[.15,.13],[.32,.075],[.44,0]]
+  for(let i=1;i<levels.length;i++){
+    const [u,a]=levels[i-1],[v,c]=levels[i]
+    for(const side of [-1,1]){
+      b.quad([u,.0,side*a*.50],[u,.12,side*a],[v,.12,side*c],[v,.0,side*c*.50],'#593f32')
+      b.quad([u,.095,side*a],[u,.114,side*(a+.004)],[v,.114,side*(c+.004)],[v,.095,side*c],'#e5b065')
+    }
+    b.quad([u,.12,-a],[u,.12,a],[v,.12,c],[v,.12,-c],'#ae895b')
+  }
+  for(const [u,h] of [[-.14,.57],[.08,.75]]){
+    beam(b,[u,.105,0],[u,h+.03,0],.014,'#6a4b2b')
+    beam(b,[u-.22,h-.036,.02],[u+.06,h-.036,.02],.012,'#7c593c')
+    // Three curved canvas panels give each square sail a lit belly and an exposed leech.
+    for(let i=0;i<3;i++){
+      const a=i/3,c=(i+1)/3
+      const pt=(s,t)=>[u-.21+s*.29-.075*(1-t),h-.055-(1-t)*.27,.016+Math.sin(s*Math.PI)*.055+Math.sin(t*Math.PI)*.055]
+      b.quad(pt(a,0),pt(c,0),pt(c,1),pt(a,1),i===1?'#f7e3b0':'#ead1a0')
+    }
+    b.tri([u,h+.035,0],[u-.14,h+.02,.018],[u,h-.025,0],ink)
+    beam(b,[u,h,0],[u-.20,.12,-.09],.0045,'#68624a')
+  }
+  for(const side of [-1,1]){
+    for(let j=0;j<4;j++){
+      const u=-.20+j*.095
+      beam(b,[u,.12,side*.12],[u,.18,side*.12],.008,'#a27c49')
+      rings(b,u,.069,side*.119,[[.013,0],[.013,.018]],6,'#deb564')
+    }
+    beam(b,[-.23,.18,side*.12],[.10,.18,side*.12],.008,'#d6ae67')
+  }
+  home(b,-.245,.115,0,.11,0,'#a8664c','#c89a62')
+  b.tri([.1,.70,0],[.39,.18,0],[.17,.25,.035],'#f7dfaa')
+  beam(b,[.3,.13,0],[.51,.18,0],.012,'#735338')
+  return b.mesh()
+}
+export function companyMesh(ink){
+  const b=new Surface()
+  for(const [x,z] of [[0,0],[-.13,.12],[.11,.13]]){
+    rings(b,x,0,z,[[.08,0],[.06,.07],[.075,.20],[.04,.23]],6,ink)
+    rings(b,x,.21,z,[[.046,0],[.053,.055],[.04,.095]],6,'#cfa97c')
+    rings(b,x,.295,z,[[.07,0],[.05,.052],[.008,.08]],7,'#6d7269')
+    beam(b,[x+.07,.02,z],[x+.08,.41,z],.009,'#7b6346')
+  }
+  return b.mesh()
+}
+
+// A timber cable ferry with a working winch, loading ramp and finite repair stock.
+export function ferryPiece(closed,loads){
+  const b=new Surface()
+  const log=(x,z,xx,zz,y,r,col)=>beam(b,[x,y,z],[xx,y,zz],r,col)
+  for(const side of [-1,1]){
+    rings(b,side*.3,-.08,-.26,[[.05,0],[.049,.48],[.036,.53]],7,'#73563c')
+    rings(b,side*.3,-.08,.20,[[.05,0],[.05,.47],[.036,.50]],7,'#815e3e')
+  }
+  for(let i=0;i<8;i++)log(-.33,-.25+.062*i,.33,-.25+.062*i,.19,.046,i%2?'#c28d55':'#b28351')
+  // Scarves on the posts mark the crossing even when the ramp is down.
+  for(const side of [-1,1]){
+    rings(b,side*.3,.36,-.26,[[.052,0],[.052,.065]],7,'#e1c58a')
+    beam(b,[side*.30,.42,-.26],[side*.31,.71,-.26],.018,'#795c40')
+  }
+  log(-.32,-.26,.32,-.26,.69,.027,'#8c7051')
+  b.quad([-.11,.67,-.26],[.12,.67,-.26],[.12,.52,-.242],[-.11,.52,-.242],closed?'#bf654b':'#f1cf7c')
+  // Instead of replacing the settlement, visibly break the boardwalk and strand the punt.
+  const off=closed?.60:.06
+  for(let j=0;j<4;j++){
+    if(closed && j===1)continue
+    const z=.25+j*.09,y=.17-j*(closed?.036:.019)
+    log(-.21,z,.21,z+(closed&&j===2?.07:0),y,.051,!closed && loads===2?'#e1bd7f':'#c29b67')
+  }
+  for(let i=0;i<(closed?loads:0);i++)for(let j=0;j<3;j++)log(-.24,-.23+j*.070,.02,-.23+j*.070,.25+i*.060,.031,'#bf925b')
+  const boat=new Surface()
+  rings(boat,0,0,0,[[.18,0,.32],[.26,.08,.43],[.27,.13,.45,0,0,'#457a72'],[.272,.153,.45,0,0,'#dab27a']],10,'#8d5a3e')
+  rings(boat,0,.152,0,[[.231,0,.401],[.231,.006,.401]],10,'#a57951')
+  for(let i=-2;i<=2;i++)beam(boat,[i*.059,.163,-.32],[i*.059,.163,.31],.008,'#bc9164')
+  for(const side of [-1,1])beam(boat,[-.19,.22,side*.18],[.19,.22,side*.18],.029,'#e2bd83')
+  // Ferryman in an indigo coat, ochre cap, and two hands on the sweep.
+  const u=-.054,v=.105
+  rings(boat,u,.164,v,[[.044,0],[.049,.075],[.070,.105],[.045,.18]],7,'#426c79')
+  rings(boat,u,.336,v,[[.044,0],[.049,.053],[.030,.075]],7,'#c38b61')
+  rings(boat,u,.394,v,[[.066,0],[.057,.025],[.042,.051]],8,'#d5a45c')
+  beam(boat,[u+.035,.31,v],[.095,.27,-.022],.018,'#547b82')
+  beam(boat,[-.18,.11,-.29],[.24,.35,.14],.014,'#8d6845')
+  beam(boat,[-.18,.11,-.29],[-.25,.074,-.37],.029,'#c9a068')
+  rings(boat,.115,.17,-.16,[[.058,0],[.068,.035],[.062,.105]],8,'#a97944')
+  rings(boat,.115,.23,-.16,[[.07,0],[.07,.014]],8,'#536e67')
+  const punt=boat.mesh(),dock=b.mesh(),group=new T.Group()
+  for(const m of [punt,dock]){m.userData.tile=58;m.userData.unit='Alder ferry'}
+  punt.position.set(0,.012,.82+off);group.add(dock,punt);group.userData.punt=punt
+  return group
+}

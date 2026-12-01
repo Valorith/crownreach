@@ -1,4 +1,5 @@
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
+import {deck} from '/deck.js'
 import {showDispatch,returnPins,ports} from '/return.js'
 import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket,setPacket} from '/packet-view.js'
 import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
@@ -17,6 +18,11 @@ const policyNotes = {
 }
 let marks
 let state, selected=0, refreshPending=false, rendered=0
+const updateDeck=deck({
+  submit:async order=>render(await call('/orders',{tide:state.tide,policy:state.me.policy,order})),
+  found:async input=>render(await call('/found',input)),
+  reload:()=>refresh()
+})
 async function call(url,body) {
   const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
   if(result.status===401 && $('account-charter')){location.replace('/');throw Error('Your sign-in has expired.')}
@@ -158,7 +164,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  floodPanel(state);packetPanel(state);roadsteadPanel(state);bearings(state);renderMap()
+  floodPanel(state);packetPanel(state);roadsteadPanel(state);bearings(state);renderMap();updateDeck(state)
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return

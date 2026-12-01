@@ -1,0 +1,298 @@
+import * as T from '/three.module.min.js'
+import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
+import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece} from '/coast-mesh.js'
+
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+const white='#ffe5a5',mint='#a5e9d2'
+// Bake a small distance field from the real land centres once. No per-tile shader loops.
+function depthChart(){
+  const width=256,height=160,bytes=new Uint8Array(width*height)
+  for(const p of geography){
+    const cx=(p.x/48+.5)*width,cy=(p.z/30+.5)*height,r=width/48*2
+    for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(height,cy+r+1);y++)
+      for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(width,cx+r+1);x++){
+        const d=Math.hypot((x+.5-cx)*48/width,(y+.5-cy)*30/height)
+        const val=Math.round(255*clamp((2.0-d)/1.2,0,1))
+        bytes[y*width+x]=Math.max(bytes[y*width+x],val)
+      }
+  }
+  const tex=new T.DataTexture(bytes,width,height,T.RedFormat);tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex
+}
+const waterVertex=`
+varying vec3 wp;
+void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}
+`
+const waterFragment=`
+varying vec3 wp;
+uniform sampler2D shoals;uniform float clock;uniform vec2 front;uniform float strength;
+float hash(vec2 p){return fract(sin(dot(p,vec2(57.2,119.1)))*4375.17);}
+float noise(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 i=floor(p);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+void main(){
+ vec2 p=wp.xz;float current=noise(p*.26)+.4*noise(p*.75);
+ vec3 sea=mix(vec3(.084,.296,.325),vec3(.216,.526,.525),smoothstep(.10,1.37,current+.16*sin(p.y*.23)));
+ float shallow=texture2D(shoals,p/vec2(48.,30.)+.5).r;
+ sea=mix(sea,vec3(.37,.68,.60),smoothstep(.08,.91,shallow)*.88);
+ float wash=sin(shallow*24.-clock*1.2+noise(p*2.8)*3.);
+ sea+=vec3(.075,.095,.075)*smoothstep(.78,.99,wash)*smoothstep(.12,.82,shallow);
+ float squall=(1.-smoothstep(1.7,6.5,length((p-front)*vec2(.79,1.))))*strength;
+ sea=mix(sea,vec3(.18,.33,.40),squall*.78);
+ float row=p.y*8.+p.x*1.8+noise(p*.8)*2.8+clock*(.55+squall);
+ float crest=smoothstep(.72,1.,sin(row))*smoothstep(.57,.89,noise(vec2(p.x*1.6+clock*.08,p.y*5.)));
+ float fleck=smoothstep(.65,.95,noise(p*vec2(7.,3.)))*smoothstep(.44,.76,current);
+ sea+=vec3(.29,.27,.20)*crest*(.36+.52*fleck+squall*.2);
+ gl_FragColor=vec4(sea,1.);
+}`
+function line(points,tint,alpha=1){
+  return new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:tint,transparent:alpha<1,opacity:alpha,depthWrite:false}))
+}
+function ring(id,radius,tint){
+  const {x,y,z}=geography[id],pts=[]
+  for(let j=0;j<=6;j++){const a=j*Math.PI/3;pts.push(new T.Vector3(x+Math.sin(a)*radius,y+.035,z+Math.cos(a)*radius))}
+  return line(pts,tint,.95)
+}
+function disposeObject(o){o.traverse(k=>{k.geometry?.dispose();if(k.material)k.material.dispose()})}
+function clearGroup(g){for(const o of [...g.children]){g.remove(o);disposeObject(o)}}
+function sailingLane(a,b,exposed){
+  const from=geography[a],to=geography[b],len=Math.hypot(to.x-from.x,to.z-from.z)
+  const points=[]
+  const bend=a===35 && b===58?1.65:Math.min(.80,len*.12)*(exposed?-1:1)
+  for(let j=0;j<=24;j++){const t=j/24,n=Math.sin(t*Math.PI)*bend
+    points.push(new T.Vector3(from.x+(to.x-from.x)*t-(to.z-from.z)*n/len,.034,from.z+(to.z-from.z)*t+(to.x-from.x)*n/len))
+  }
+  const m=new T.LineDashedMaterial({color:exposed?'#f6d59b':'#c5e5d8',dashSize:exposed?.34:.14,gapSize:exposed?.28:.15,transparent:true,opacity:exposed?.68:.51,depthWrite:false})
+  const path=new T.Line(new T.BufferGeometry().setFromPoints(points),m);path.computeLineDistances();return path
+}
+function weatherStrokes(){
+  const pos=[]
+  for(let i=0;i<64;i++){
+    const a=i*2.399963,r=Math.sqrt(i/64)*3.6,x=Math.sin(a)*r,z=Math.cos(a)*r,h=.35+(i%7)*.18
+    pos.push(x,h,z,x-.065,h-.13,z+.023)
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  return new T.LineSegments(g,new T.LineBasicMaterial({color:'#cfdddd',transparent:true,opacity:.33,depthWrite:false}))
+}
+export function makeCoast(canvas,{select,onCamera,onLost}){
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'})
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
+  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.35:1.55))
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
+  const scene=new T.Scene();scene.background=new T.Color('#67a2a2')
+  scene.add(new T.HemisphereLight('#fff3d2','#97b8af',1.65))
+  const sun=new T.DirectionalLight('#ffeece',2.05);sun.position.set(-17,25,10);scene.add(sun)
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+  Object.assign(sun.shadow.camera,{left:-25,right:25,top:23,bottom:-23,near:.1,far:76})
+  sun.shadow.bias=-.00035;sun.shadow.normalBias=.013;scene.add(sun.target)
+  const built=buildLand();scene.add(built.ground,built.shallows)
+  const waterMat=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,
+    uniforms:{shoals:{value:depthChart()},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
+  const water=new T.Mesh(new T.PlaneGeometry(500,500),waterMat);water.rotation.x=-Math.PI/2;scene.add(water)
+  const borders=new T.Group(),markers=new T.Group(),motion=new T.Group(),selection=new T.Group()
+  const lanes=new T.Group()
+  for(const [a,b] of ferryEdges)lanes.add(sailingLane(a,b,false))
+  for(const [a,b] of openEdges)lanes.add(sailingLane(a,b,true))
+  const ferry=sailingLane(35,58,false);lanes.add(ferry);lanes.visible=false
+  const rain=weatherStrokes()
+  scene.add(borders,markers,motion,selection,lanes,rain)
+  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,190),ray=new T.Raycaster(),sea=new T.Plane(new T.Vector3(0,1,0),0)
+  let view,sel=null,w=1,h=1,span=8,targetSpan=8,time=0,lastDraw=0,raf=0,dirty=true,seen=true,initialized=false,markKey,outlineKey,anim=null,packet=null,packetId=null,crew=null
+  // The historic ferry bends west into clear water before rounding Pearl Roads.
+  const delta=new T.Vector2(-1,.24).normalize()
+  const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
+  let landing=null,landingKey='',pickedUnit=null
+  let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
+  function wide(){return Math.max(28,45*h/w)}
+  const isWide=()=>span>wide()*.77
+  function recamera(){
+    const t=clamp((span-6)/(wide()-6),0,1),el=.64+t*.60,az=.46-t*.27
+    camera.position.set(focus.x+67*Math.sin(az)*Math.cos(el),67*Math.sin(el),focus.y+67*Math.cos(az)*Math.cos(el))
+    camera.lookAt(focus.x,0,focus.y);camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();lanes.visible=isWide();onCamera?.(isWide())
+  }
+  function local(x,y){const box=canvas.getBoundingClientRect();return new T.Vector2((x-box.left)/w*2-1,1-(y-box.top)/h*2)}
+  function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
+  function pick(x,y){
+    ray.setFromCamera(local(x,y),camera)
+    const hits=ray.intersectObjects([built.ground,...markers.children,...motion.children.filter(o=>o.visible)],true)
+    for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
+      if(id>=0)return {id,unit:o.userData.unit}}
+    return null
+  }
+  function indicate(id,kind){
+    pickedUnit=kind
+    clearGroup(selection);sel=id
+    if(kind==='Alder ferry'){
+      const pts=Array.from({length:41},(_,i)=>new T.Vector3(crossing.x+.53*Math.cos(i*Math.PI/20),.025,crossing.z+.53*Math.sin(i*Math.PI/20)))
+      selection.add(line(pts,white))
+    }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
+    dirty=true
+  }
+  function zoom(factor){targetSpan=clamp(targetSpan*factor,3.2,wide());dirty=true}
+  function go(id,close=true){const p=pickedUnit==='Alder ferry'&&id===58?crossing:geography[id];goal.set(p.x,p.z)
+    const inlet=id===view?.me?.home && pickedUnit!=='Alder ferry' && shoreSide(id)
+    if(inlet && w<620){goal.x+=inlet[0]*.57;goal.y+=inlet[1]*.57}
+    if(pickedUnit==='Alder ferry' && w<620){goal.x+=delta.x*.47;goal.y+=delta.y*.47}
+    if(close)targetSpan=pickedUnit==='Alder ferry'?(w<620?5.3:4.1):w<600?5.25:5.85;dirty=true}
+  function overview(){
+    if(sel!=null){go(sel,false);targetSpan=wide()*1.32}
+    else{targetSpan=wide();goal.set(0,0)}
+    dirty=true
+  }
+  function project(id,height=0){
+    const p=geography[id],v=new T.Vector3(p.x,p.y+height,p.z).project(camera)
+    return {x:(v.x+1)*w*.5,y:(1-v.y)*h*.5}
+  }
+  function ferryPin(height=.56){
+    if(!landing)return null
+    const pt=crossing.clone();pt.y=height;pt.project(camera)
+    return {x:(pt.x+1)*w*.5,y:(1-pt.y)*h*.5}
+  }
+  function unitPin(){
+    const obj=packet?.visible?packet:crew
+    if(!obj || obj.userData.tile==null)return null
+    const pt=obj.position.clone();pt.y+=obj===packet ? .34 : .13;pt.project(camera)
+    return {x:(pt.x+1)*w*.5,y:(1-pt.y)*h*.5,id:obj.userData.tile,unit:obj.userData.unit}
+  }
+  function update(v){
+    const prior=view;view=v
+    const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
+    const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
+    if(keyLanding!==landingKey){
+      if(anim?.model===landing?.userData.punt)anim=null
+      landingKey=keyLanding
+      if(landing){motion.remove(landing);disposeObject(landing);landing=null}
+      if(v.ferry){
+        landing=ferryPiece(closed,loads);landing.position.copy(crossing);landing.rotation.y=Math.atan2(delta.x,delta.y)
+        motion.add(landing)
+        const reopened=prior?.tide+1===v.tide && v.journal.at(-1)?.events.some(e=>e.kind==='ferry-open')
+        if(reopened && !reduced.matches && seen){
+          const punt=landing.userData.punt,end=punt.position.clone(),from=end.clone()
+          from.z+=.54;punt.position.copy(from)
+          anim={model:punt,from,end,start:performance.now(),duration:650}
+        }
+      }
+      renderer.shadowMap.needsUpdate=true
+    }
+    if(!initialized || (!prior?.me&&v.me)){
+      go(v.me?.home??v.entrance?.capital??0);focus.copy(goal);span=targetSpan;recamera();initialized=true
+    }
+    const nextKey=v.owners.join(',')+'|'+v.kingdoms.map(k=>k?.home).join(',')
+    if(markKey!==nextKey){
+      markKey=nextKey;clearGroup(markers)
+      for(const s of sites){
+        const seat=v.owners[s.id];if(seat==null)continue
+        const p=geography[s.id],m=picket(s.id,seatInks[seat%seatInks.length])
+        m.position.set(p.x+.37,p.y,p.z+.14);m.userData.tile=s.id;markers.add(m)
+      }
+      renderer.shadowMap.needsUpdate=true
+    }
+    const key=v.routes.map(r=>r.to).join(',')+'|'+v.me?.order?.to
+    if(outlineKey!==key){outlineKey=key;clearGroup(borders)
+      for(const r of v.routes)borders.add(ring(r.to,.64,r.to===v.me?.order?.to?white:mint))
+    }
+    ferry.visible=Boolean(v.ferry) && !v.freshet?.closed
+    const weather=v.forecast[0],centre=geography[sites.find(s=>s.port===weather.region)?.id??0]
+    waterMat.uniforms.front.value.set(centre.x,centre.z);waterMat.uniforms.strength.value=1
+    rain.position.set(centre.x,0,centre.z+.7);rain.userData.base=centre.z+.7
+    const ship=v.relief?.cargo
+    const shipAt=ship?.at??v.me?.mooring??(v.me&&shoreSide(v.me.home)?v.me.home:null)
+    if(anim?.model===packet && shipAt==null)anim=null
+    if(packet && shipAt==null){motion.remove(packet);disposeObject(packet);packet=null;packetId=null}
+    if(shipAt!=null){
+      if(!packet){packet=shipMesh(seatInks[v.me.seat%6]);packet.scale.setScalar(1.18);motion.add(packet)}
+      const p=geography[shipAt],shore=shoreSide(shipAt),off=shore?1.49:0
+      const end=new T.Vector3(p.x+(shore?.[0]??0)*off,shore ? .022 : p.y+.015,p.z+(shore?.[1]??0)*off)
+      // Inland packet stops use the company miniature instead of a ship on land.
+      packet.visible=Boolean(shore);packet.userData.tile=shipAt;packet.userData.unit=ship?'Relief packet':'Harbour cutter'
+      if(packetId!=null && packetId!==shipAt && prior?.tide+1===v.tide && prior?.relief?.cargo && ship && v.relief.track?.length && !reduced.matches && seen){
+        const path=v.relief.track.slice(1,-1).map(id=>{const p=geography[id];return new T.Vector3(p.x,.025,p.z)})
+        const trip=new T.CurvePath()
+        const stops=[packet.position.clone(),...path,end]
+        for(let i=1;i<stops.length;i++)trip.add(new T.LineCurve3(stops[i-1],stops[i]))
+        anim={model:packet,trip,end,start:performance.now(),duration:1050}
+      }
+      else if(!anim || packetId!==shipAt)packet.position.copy(end)
+      packetId=shipAt
+    }
+    const resolved=prior?.me?.order?.to
+    const won=resolved!=null && v.tide>prior.tide && v.journal.some(j=>j.tide===prior.tide+1 && j.events.some(e=>e.kind==='claim'&&e.seat===v.me?.seat&&e.tile===resolved))
+    if(v.me){
+      // The private order describes a destination only. Show the landing party on the confirmed holding.
+      const ownClaim=v.journal.flatMap(j=>j.events).filter(e=>e.kind==='claim'&&e.seat===v.me.seat&&v.owners[e.tile]===v.me.seat).at(-1)
+      const tile=ship && !shoreSide(ship.at)?ship.at:ownClaim?.tile??v.me.estate??v.me.home
+      if(!crew){crew=companyMesh(seatInks[v.me.seat%6]);crew.scale.setScalar(.72);motion.add(crew)}
+      const p=geography[tile],end=new T.Vector3(p.x-.28,p.y+.025,p.z+.20)
+      if(won && resolved===tile && !reduced.matches && seen){
+        const from=end.clone().add(new T.Vector3(.45,0,.25))
+        anim={model:crew,from,end,start:performance.now(),duration:900};crew.position.copy(from)
+      }else if(!anim || anim.model!==crew)crew.position.copy(end)
+      crew.userData.tile=tile;crew.userData.unit=ship && !shoreSide(ship.at)?'Packet caravan':'Shore company'
+    }
+    dirty=true
+  }
+  function resize(){w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);recamera();dirty=true}
+  function tick(now){
+    raf=0;if(!seen||document.hidden||!active)return
+    const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004
+    if((dirty||move||anim||!reduced.matches)&&since>=1000/31){
+      const k=reduced.matches?1:1-Math.exp(-Math.min(since,70)/90)
+      if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
+      time+=Math.min(since,80)/1000
+      if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(anim){
+        const t=reduced.matches?1:clamp((now-anim.start)/anim.duration,0,1)
+        if(anim.trip)anim.model.position.copy(anim.trip.getPoint(t))
+        else anim.model.position.lerpVectors(anim.from,anim.end,t)
+        if(anim.model===crew)anim.model.position.y+=Math.sin(t*Math.PI*8)**2*.035*(1-t)
+        if(t===1)anim=null
+      }
+      renderer.render(scene,camera);lastDraw=now;dirty=false
+      canvas.dataset.draws=String(renderer.info.render.frame)
+    }
+    if(!reduced.matches||move||anim||dirty)raf=requestAnimationFrame(tick)
+  }
+  function wake(){dirty=true;if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
+  const ro=new ResizeObserver(()=>{resize();wake()});ro.observe(canvas)
+  const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
+  document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;onLost()})
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.0028));wake()},{passive:false})
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
+    if(pointer.size===1)gesture=false
+    else{gesture=true;const [a,b]=[...pointer.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}
+  })
+  canvas.addEventListener('pointermove',e=>{
+    const a=pointer.get(e.pointerId);if(!a)return
+    const x=e.clientX,y=e.clientY
+    if(pointer.size===2){
+      const b=[...pointer.values()].find(b=>b!==a),d=Math.hypot(x-b.x,y-b.y);if(d>8&&pinch>8)zoom(pinch/d);pinch=d
+    }else{
+      if(Math.hypot(x-a.sx,y-a.sy)>5)gesture=true
+      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,-22,22);goal.y=clamp(goal.y+p.z-q.z,-12,12);focus.copy(goal);recamera()}}
+    }
+    a.x=x;a.y=y;wake()
+  })
+  canvas.addEventListener('pointerup',e=>{
+    if(!gesture){const v=pick(e.clientX,e.clientY);if(v){indicate(v.id);select(v.id,v.unit);canvas.focus({preventScroll:true})}}
+    pointer.delete(e.pointerId);wake()
+  })
+  canvas.addEventListener('pointercancel',e=>pointer.delete(e.pointerId))
+  canvas.addEventListener('keydown',e=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+    if(d){
+      const origin=project(sel??view?.me?.home??0)
+      const best=sites.map(s=>{const p=project(s.id),dx=p.x-origin.x,dy=p.y-origin.y,along=dx*d[0]+dy*d[1]
+        return {id:s.id,score:along>.1?Math.hypot(dx,dy)+2*Math.abs(dx*d[1]-dy*d[0]):Infinity}}).sort((a,b)=>a.score-b.score)[0]
+      if(Number.isFinite(best.score)){indicate(best.id);go(best.id,false);select(best.id)}
+    }else if(e.key==='+'||e.key==='=')zoom(.76)
+    else if(e.key==='-')zoom(1.3)
+    else if(e.key==='Home')go(view?.me?.home??0)
+    else if(e.key==='Escape'){indicate(null);select(null)}
+    else return
+    e.preventDefault();wake()
+  })
+  resize();wake()
+  return {update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
+    overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
+    close:()=>{go(sel??view?.me?.home??0);wake()},
+    zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin}
+}

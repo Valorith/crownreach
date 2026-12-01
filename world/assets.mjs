@@ -1,5 +1,12 @@
 export const assets = new Map([
   ['/', ['world/chart.html','text/html']],
+  ['/coast-mesh.js',['world/coast-mesh.js','text/javascript']],
+  ['/coast-camera.js',['world/coast-camera.js','text/javascript']],
+  ['/deck.js',['world/deck.js','text/javascript']],
+  ['/deck.css',['world/deck.css','text/css']],
+  ['/three-license.txt',['node_modules/three/LICENSE','text/plain']],
+  ['/three.module.min.js',['node_modules/three/build/three.module.min.js','text/javascript']],
+  ['/three.core.min.js',['node_modules/three/build/three.core.min.js','text/javascript']],
   ['/pieces.js',['public/miniatures.js','text/javascript']],
   ['/roadstead-view.js',['world/roadstead-view.js','text/javascript']],
   ['/coast.js',['world/coast-view.js','text/javascript']],

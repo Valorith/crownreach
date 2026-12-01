@@ -64,6 +64,49 @@ try{
     assert.equal((await app.database().prepare('SELECT COUNT(*) AS n FROM preview_charters WHERE seat IS NOT NULL').first()).n,1)
     await returning.close()
     console.log('Real-clock release Worker: founded Clockwater, closed the profile, restarted workerd, reopened the same charter.')
+  }else if(process.argv.includes('--bridge')){
+    const profiles=[],pages=[]
+    const open=async i=>{
+      profiles[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1160,height:720},hasTouch:Boolean(i),reducedMotion:'reduce'})
+      pages[i]=await profiles[i].newPage();pages[i].on('pageerror',e=>errors.push(e.message))
+      await signIn(pages[i],i)
+      await pages[i].locator('.bridge-ready').waitFor()
+    }
+    const read=async i=>(await (await profiles[i].request.get(app.url+'/state')).json())
+    try{
+      for(const [i,name] of ['Cairn Wharf','Lantern Packet'].entries()){
+        await open(i)
+        const p=pages[i];await p.locator('#deck-found').click();await p.locator('#deck-charter-name').fill(name)
+        if(i)await p.locator('#deck-merchant').check()
+        await p.locator('#deck-founder button[type=submit]').click()
+        await p.locator('#deck-place').getByText(name).waitFor()
+      }
+      const v=await read(0);time+=(15-v.tide)*PERIOD
+      for(const p of pages){
+        await p.locator('#deck-refresh').click();await p.locator('#deck-age').getByText('Tide 15',{exact:true}).waitFor()
+        await p.locator('#deck-flood').click()
+      }
+      const before=await read(1)
+      await pages[0].locator('#deck-action').getByText(/Send timber/).click()
+      await pages[0].locator('#deck-action').getByText('Withdraw timber').waitFor()
+      assert.deepEqual(await read(1),before)
+      await pages[1].locator('#deck-action').getByText(/Send timber/).click()
+      await pages[1].locator('#deck-action').getByText('Withdraw timber').waitFor()
+      for(const c of profiles)await c.close()
+      profiles.length=0;time+=2*PERIOD;await app.restart()
+      for(const i of [0,1]){
+        await open(i);await pages[i].locator('#deck-flood').click()
+        await pages[i].locator('#deck-detail').getByText(/Open to traffic.*2\/2 timber/).waitFor()
+        const v=await read(i);assert.ok(v.me.ferryReceipt.accepted && v.me.ferryReceipt.tide===16)
+        assert.equal(v.freshet.opens,17)
+      }
+      const entries=await app.database().prepare('SELECT record FROM preview_tides WHERE tide IN (16,17) ORDER BY tide').all()
+      const events=entries.results.flatMap(row=>JSON.parse(row.record).events)
+      assert.equal(events.filter(e=>e.kind==='ferry-timber').length,2)
+      assert.equal(events.filter(e=>e.kind==='ferry-open').length,1)
+      assert.deepEqual(errors,[])
+      console.log('Two fresh 3D charters funded the same ferry on local D1. Pending books private, both profiles closed, cold restart, two loads at T16 and one reopening at T17.')
+    }finally{for(const c of profiles)await c.close()}
   }else if((process.argv.includes('--camp') || process.argv.includes('--exchange'))){
     const {playCamp}=await import('../camp-browser.mjs')
     await playCamp({app,browser,signIn,time,advance:n=>{time+=n*PERIOD},capture:process.argv.includes('--capture-camp') || process.argv.includes('--capture-exchange'),exchange:process.argv.includes('--exchange')})

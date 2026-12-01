@@ -2,6 +2,16 @@
 
 The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Sailing the 3D coast
+
+Run `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Choose **Found a kingdom** and select a crown or free merchant. The full-bleed view reads the same private chart used by the logbook. Select an outlined landing, choose one to three crew and file. A completed claim brings the shore company onto the confirmed holding. Find relief sailings at receiving ports. Detailed manifests, route comparisons, standing policies and exchange warrants are available through the book button.
+
+Drag or pinch the sea, use the zoom controls, or use the telescope to pull back while keeping your selected object. On the canvas, arrow keys move selection, plus/minus zoom, Home returns to the harbour and Escape clears selection. The harbour medallion selects your vessel or company. The surge icon beside the tide locates Alder's works during flood season. The ferry receipt shows the timber already accepted and when a fully funded crossing can reopen. Two loads are needed. A captain can send one each tide, or two charters can coordinate.
+
+Original CPU-generated terrain and miniature meshes render in Three.js with an orthographic WebGL2 camera, real depth, directional shadows and ray picking. The terrain surface and props carry authoritative hex IDs. The shader builds its shoals from those same coordinates. Reduced motion snaps the camera, keeps weather and ship poses still, and displays the new unit or ferry state immediately. If WebGL cannot start, the engraved chart remains playable.
+
+Run `npm.cmd run world:bridge -- --capture` for the two camera scales, physical timber repair, recorded viewport, cold restart and phone flow on disposable SQLite. Recording uses an existing Playwright FFmpeg binary or `FFMPEG_PATH`; omit `--capture` to run without an encoder. Run `npm.cmd run world:preview:browser -- --bridge` to play the two-charter repair against isolated local D1.
+
 ## Sailing under exchange warrant
 
 On a new revision 6 coast, deliver two ordinary relief crates to earn the permanent packet licence. Your latest ordinary delivery then endorses one warrant for the other company. Open the relief manifest and choose an ordinary sailing for one store, or spend the warrant and two stores to seal the crate to the selected course and destination. Both draw on the same three-store pledge. A sealed crate cannot divert or renew the warrant. Losing or cancelling a tender costs nothing.

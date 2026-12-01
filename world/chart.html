@@ -8,9 +8,29 @@
       The Shared Soundings · Crownreach
     </title>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/deck.css">
   </head>
   <body>
+    <div id="voyage" aria-label="The Shared Soundings in 3D">
+      <canvas id="coast-canvas" tabindex="0" aria-label="Playable three-dimensional coast. Select a tile or unit. Arrow keys explore, plus and minus zoom."></canvas>
+      <button id="deck-ferry" type="button" hidden></button>
+      <button id="deck-unit" type="button" hidden></button>
+      <div class="sea-shade" aria-hidden="true"></div>
+      <div class="deck-mast"><span id="deck-badge"></span><div><b>Crownreach</b><span id="deck-place">The Shared Soundings</span></div></div>
+      <div class="deck-tide"><button id="deck-flood" type="button" hidden></button><button id="deck-refresh" type="button"></button><div><b id="deck-age">Reading tide</b><span id="deck-weather"><i id="deck-weather-icon"></i><span id="deck-forecast"></span></span></div></div>
+      <div class="deck-port"><span id="deck-balance" hidden><i id="deck-balance-icon"></i><b id="deck-stores"></b></span><button id="deck-found" type="button" hidden></button><button id="deck-nav" type="button" hidden></button><button id="deck-ledger" type="button"></button></div>
+      <div class="deck-lens"><button id="deck-home" type="button"></button><button id="deck-wide" type="button"></button><span></span><button id="deck-minus" type="button"></button><button id="deck-plus" type="button"></button></div>
+      <div id="deck-context" role="region" aria-label="Selected coastal object" hidden>
+        <button type="button" id="deck-close"></button><small id="deck-caption"></small><h2 id="deck-name" aria-live="polite"></h2><p id="deck-detail"></p>
+        <div id="deck-effort" role="group" aria-label="Crew committed" hidden><span>Crew</span><button type="button" aria-label="Commit one crew" value="1">I</button><button type="button" aria-label="Commit two crew" value="2">II</button><button type="button" aria-label="Commit three crew" value="3">III</button></div>
+        <button type="button" id="deck-action" hidden></button>
+        <form id="deck-founder" hidden><label for="deck-charter-name">Charter name</label><input id="deck-charter-name" maxlength="32" required autocomplete="off">
+        <div class="charter-types"><label><input id="deck-crown" name="sea-path" type="radio" checked> Founding crown</label><label><input id="deck-merchant" name="sea-path" type="radio"> Free merchant</label></div>
+        <button type="submit">Found charter</button></form>
+      </div><output id="deck-notice" aria-live="polite"></output>
+    </div>
     <header>
+      <button type="button" id="back-bridge" hidden>Return to 3D coast</button>
       <span class="seal" aria-hidden="true">
         ♜
       </span>
@@ -96,7 +116,7 @@
         </div>
       </article>
       <aside>
-        <section id="join">
+        <section id="join" hidden>
           <h2>
             Found a kingdom
           </h2>

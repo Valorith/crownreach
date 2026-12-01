@@ -18,6 +18,7 @@ export async function playCamp({app,browser,signIn,advance,time,capture,exchange
     ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
     p=await ctx.newPage();p.setDefaultTimeout(6500);p.on('pageerror',e=>errors.push(e.message))
     await signIn(p,1)
+    await p.locator('#deck-ledger').click()
   }
   const read=async()=>(await (await ctx.request.get(app.url+'/state')).json())
   async function at(t){
@@ -26,6 +27,7 @@ export async function playCamp({app,browser,signIn,advance,time,capture,exchange
   }
   try{
     await enter()
+    await p.locator('#charter-paths label').filter({hasText:'Free merchant'}).click()
     await p.getByLabel('Kingdom name').fill('Saltglass Packet')
     await p.getByRole('button',{name:'Take a charter'}).tap()
     await p.locator('#packet-dispatch').getByText(/displaced company/i).waitFor()
@@ -75,6 +77,7 @@ export async function playCamp({app,browser,signIn,advance,time,capture,exchange
       rival=await browser.newContext({viewport:{width:1280,height:800}})
       const fresh=await rival.newPage();fresh.on('pageerror',e=>errors.push(e.message))
       await signIn(fresh,0)
+      await fresh.locator('#deck-ledger').click()
       await fresh.getByLabel('Kingdom name').fill('First Tide Post')
       await fresh.getByRole('button',{name:'Take a charter'}).click()
       await fresh.locator('button[data-quay="81"]').click()
