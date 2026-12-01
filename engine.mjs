@@ -1,4 +1,6 @@
 import { sites, connections } from './public/map.js'
+import { createTrade, tradeView, validateTrade, settleTrade } from './trade.mjs'
+import { tradeTypes, exportsByPort, ask } from './public/trade.js'
 export const LIMIT = 12
 export const techs = { shipwrights: 4, cartography: 4, banking: 4 }
 export const prices = { muster: 2, market: 3, research: 4, expedition: 7, march: 0 }
@@ -32,6 +34,7 @@ export function createGame(roster, rotation = 0, seating = roster.map((_, i) => 
   return {
     round: 1,
     chartVersion: 2,
+    trade: createTrade(players, rotation),
     players,
     cells,
     events: [],
@@ -79,6 +82,7 @@ export function view(g, p) {
     limit: LIMIT,
     chartVersion: g.chartVersion ?? 1,
     you: p,
+    trade: tradeView(g, p, visible, connected),
     home: me.home,
     coin: me.coin,
     income: income(g, p, connected),
@@ -111,6 +115,14 @@ export function validate(g, p, orders) {
     connected = supply(g, p)
   let cost = 0
   return orders.map((o) => {
+    if (tradeTypes.includes(o?.type)) {
+      if (used.has('ship')) throw Error('Your vessel can receive one order per season.')
+      used.add('ship')
+      const result = validateTrade(g, p, o, connected, LIMIT)
+      cost += result.cost
+      if (cost > h.coin) throw Error('Your treasury cannot fund these orders.')
+      return result.order
+    }
     if (!o || typeof o.type !== 'string' || !Object.hasOwn(prices, o.type))
       throw Error('Unknown order.')
     cost += prices[o.type]
@@ -164,6 +176,13 @@ export function botPlan(g, p) {
     }
   }
   if (h.tech.length === 3 && add({ type: 'expedition' })) return plan
+  if (h.bot && p % 2 === 1 && v.trade && !v.trade.ship.voyage && g.round % 3 === 2) {
+    const port = v.trade.ship.port,
+      good = exportsByPort[port],
+      stock = v.trade.ports[port].stock[good]
+    const amount = Math.min(2, stock, Math.floor(h.coin / ask(stock)))
+    if (amount) add({ type: 'freight', good, amount, to: (port + 3) % 6, course: 'passage' })
+  }
   const owned = sites
     .filter((s) => v.cells[s.id]?.owner === p)
     .sort((a, b) => ((a.id - h.home + 24) % 24) - ((b.id - h.home + 24) % 24))
@@ -225,6 +244,7 @@ export function resolve(g) {
   }
   g.players.forEach((h, p) => {
     for (const o of h.plan) {
+      if (tradeTypes.includes(o.type)) continue
       h.coin -= prices[o.type]
       if (o.type === 'research') {
         h.tech.push(o.tech)
@@ -301,6 +321,7 @@ export function resolve(g) {
       null,
     )
   }
+  settleTrade(g, note, linked)
   const wins = []
   g.players.forEach((h, p) => {
     const con = supply(g, p),

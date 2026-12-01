@@ -351,6 +351,111 @@ async function tacticalRoutes(flank) {
   }
   await close(ps)
 }
+async function merchantTable() {
+  const ps = await lobby(6),
+    hub = (await home(ps[0])) / 4
+  let round = 1
+  const next = async () => {
+    await sealAll(ps)
+    round++
+    await season(ps, round)
+  }
+  await Promise.all(
+    ps.map(async (p, i) => {
+      await p.locator('[data-tab=exchange]').click()
+      await p.locator('summary').filter({ hasText: 'Shipyard' }).click()
+      await p.locator('[data-spec="' + ['pilotage', 'hold', 'factor'][i % 3] + '"]').click()
+    }),
+  )
+  await next()
+  await Promise.all(
+    ps.map(async (p, i) => {
+      await p.locator('summary').filter({ hasText: 'Quayside' }).click()
+      await p.locator('[data-kind="' + (i < 3 ? 'cooperage' : 'auction') + '"]').click()
+    }),
+  )
+  await next()
+  await Promise.all(
+    ps.slice(1).map(async (p) => {
+      await p.locator('#trade-to').selectOption(String(hub))
+      await p.locator('[data-style=coast]').click()
+      await click(p, 'trade-order')
+    }),
+  )
+  await next()
+  while (round < 7) await next()
+  await Promise.all(
+    ps.map((p) =>
+      p
+        .locator('.fleet-company')
+        .filter({ hasText: /5 other merchant ships/ })
+        .waitFor(),
+    ),
+  )
+  const priceRows = await ps[0]
+    .locator('.price-board tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((tr) => ({
+        stock: Number(tr.cells[1].textContent),
+        ask: Number(tr.cells[2].textContent),
+      })),
+    )
+  const wallets = await Promise.all(
+    ps.map(async (p) => Number(await p.locator('.stats b').first().innerText())),
+  )
+  const bids = priceRows.map((row) =>
+    wallets.map((coin) => Math.min(2, row.stock, Math.floor(coin / row.ask))),
+  )
+  const good = priceRows.findIndex(
+    (row, i) =>
+      row.stock > 0 &&
+      bids[i].every((n) => n > 0) &&
+      bids[i].reduce((a, b) => a + b, 0) > row.stock,
+  )
+  assert(good >= 0)
+  await Promise.all(
+    ps.map(async (p, i) => {
+      await p.locator('#trade-to').selectOption(String((hub + 1) % 6))
+      await p.locator('#trade-good').selectOption(String(good))
+      await p.locator('#trade-amount').selectOption(String(bids[good][i]))
+      await click(p, 'trade-order')
+    }),
+  )
+  await next()
+  const actual = await Promise.all(
+    ps.map(async (p) =>
+      Number((await p.locator('#desk').innerText()).match(/Aboard\s*·\s*(\d+)/)?.[1] || 0),
+    ),
+  )
+  assert.equal(
+    actual.reduce((a, b) => a + b, 0),
+    priceRows[good].stock,
+  )
+  assert(actual.some((n, i) => n < bids[good][i]))
+  await next()
+  const receipts = await Promise.all(
+    ps.map(async (p, i) => {
+      if (!actual[i]) return 0
+      const bill = await p.locator('.waybill').innerText()
+      assert(bill.includes('Season 8'))
+      assert(bill.includes('Delivered ' + actual[i] + ' '))
+      return actual[i]
+    }),
+  )
+  assert.equal(
+    receipts.reduce((a, b) => a + b, 0),
+    priceRows[good].stock,
+  )
+  while (round < 12) await next()
+  await sealAll(ps)
+  await ended(ps, 'Council of Renown')
+  await close(ps)
+  console.log(
+    'Six independent merchants equipped all six builds, met at one haven, bid for ' +
+      priceRows[good].stock +
+      ' lots, settled them, and reached council.',
+  )
+}
 async function council(n) {
   const ps = await lobby(n)
   const homes = await Promise.all(ps.map(home))
@@ -478,6 +583,7 @@ try {
     await googleSeats(browser, work)
   }
   if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else if (process.argv.includes('--merchants')) await merchantTable()
   else await fullSuite()
   assert.deepEqual(errors, [])
   console.log('No uncaught page errors. Screenshots saved in ' + out + '.')

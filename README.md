@@ -29,6 +29,10 @@ Older saved tables retain the original coastal chart. See [strategy, route compa
 
 The six island graphs have matching adjacencies, home forces and neutral garrisons. The server rotates the chart and shuffles house assignments. In a five-house game the three houses flanked by occupied islands start with one extra coin.
 
+## Merchant voyages
+
+Open **Market** on a new table or practice voyage. Choose among six havens, compare commodity bids and forecast sea conditions, and book a finite cargo. Your ship advances across seasons as military orders resolve. A specialty and a supplied quayside concession can shape your trading house independently. [Market rules and worked voyage](TRADE.md)
+
 ## ChatGPT Sites target
 
 The local build also produces a server-backed Sites Worker. Run `npm.cmd run test:sites` to build it and test it against local D1. Hosted identity linking is an open release gate. See [Sites architecture and release status](SITES.md).
@@ -54,6 +58,9 @@ npm.cmd test
 npm.cmd run test:browser
 npm.cmd run test:sites
 npm.cmd run test:reconnect
+npm.cmd run test:freight
+npm.cmd run test:merchants
+npm.cmd run audit:freight
 npm.cmd run audit:balance -- 24
 ```
 

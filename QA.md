@@ -54,6 +54,15 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - Actual capture review exposed an inherited sidebar height on the new note. The focused browser check now measures its height and page width at desktop and phone sizes. Use `npm.cmd run test:browser -- --supply` to replay this match through the season-twelve verdict. Set `$env:CROWNREACH_CAPTURE_SUPPLY='1'` to refresh the supply screenshot.
 - Production identity remains covered by the account and Worker tests. No live Google credentials or hosted environment were used.
 
+## Mercantile exchange verification · December 1, 2026
+
+- The shared deterministic engine covers finite loads, price movement after buying and unloading, first-lot rotation, empty sailings, grants of local supply, one-ship order limits, combined affordability, forecast delays, safe diversion, specialty effects and old saves. A factor’s guaranteed bid is fixed at booking before opponents' simultaneous purchases.
+- The compiled Sites integration restarts the isolate with paid cargo still on board. The next tide settles one receipt and repeated reads preserve the credited balance. Hosted authorization still requires Site identity and a verified provider link.
+- On Node and local Sites, separate desktop and touch-sized browser profiles compare a forecast squall with the sheltered route. The buyer loads two lots, the other captain commissions a pilot and establishes a cooperage. The buyer diverts, sails three legs and closes the page before settlement. Reopening restores one sale and the exact wallet. The captains then bid on the same remaining lot. One loads it and the other pays zero. Private cargo and receipts are checked on both clients.
+- Six isolated browser profiles equipped all three ship commissions and both shore concessions in different combinations. Five ships sailed to the sixth captain's quay. All six observed the five other ships alongside, bid simultaneously for four available lots and cleared exactly four. They sailed to delivery and reached the season-twelve council. Reproduce with `npm.cmd run test:merchants`.
+- All 25 rules, account, server and strategy tests passed. The full-match browser regression completed practice, all three victory paths and each supported player count. The freight browser checks also exercised keyboard selection of a charted haven, animated movement on a completed leg, and a static ship position on the next leg under reduced motion.
+- [Freight rules, comparison results and scope](TRADE.md). Regenerate the two representative captures with `$env:CROWNREACH_CAPTURE_FREIGHT='1'` and `npm.cmd run test:freight`. Chromium exercises phone dimensions and reduced motion. Physical handsets and live hosted accounts remain unverified.
+
 ## Evidence to inspect
 
 - [Chart table](output/playwright/01-chart-table.png)
@@ -66,3 +75,5 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - [Touch-sized reduced-motion dispatch](output/playwright/08-mobile-dispatch.png)
 - [Recapturing the expedition port](output/playwright/09-roadstead-recovery.png)
 - [Cut-off highlands and possible supply repairs](output/playwright/10-cut-supply.png)
+- [Regional bids and a forecast squall](output/playwright/11-merchant-sea.png)
+- [Mobile delivery receipt after reconnecting](output/playwright/12-freight-receipt.png)

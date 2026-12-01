@@ -235,6 +235,306 @@ main {
   );
   color: #e0bf82;
 }
+.chart-foot.trading > :not(#market-legend) {
+  display: none;
+}
+.tools button.weather-switch {
+  width: auto;
+  border-radius: 18px;
+  padding: 0 11px;
+  font:
+    600 0.72rem Georgia,
+    serif;
+}
+.weather-switch[aria-pressed='false'] {
+  opacity: 0.62;
+}
+.market-chart .province {
+  display: none;
+}
+.market-chart .lane,
+.market-chart .isle-name {
+  opacity: 0.22;
+}
+.market-chart .quay {
+  cursor: pointer;
+}
+.quay rect {
+  fill: #183d40;
+  stroke: #c8ad75;
+  stroke-width: 1.3;
+}
+.quay text,
+.front-seal text {
+  fill: #faf0cf;
+  text-anchor: middle;
+  font:
+    bold 13px Georgia,
+    serif;
+}
+.quay.arrival rect,
+.quay:is(:focus, :hover) rect {
+  stroke: #ffe4a3;
+  stroke-width: 3;
+  fill: #46605a;
+}
+.pilot-lane,
+.course-ink {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.pilot-lane {
+  stroke: #ced8b3;
+  stroke-width: 2;
+  stroke-dasharray: 4 7;
+  opacity: 0.65;
+}
+.pilot-lane.offshore {
+  stroke: #bcd6d2;
+  stroke-dasharray: 10 4 2 4;
+}
+.pilot-lane.front {
+  stroke: #e8aa87;
+  stroke-width: 7;
+  stroke-dasharray: 2 9;
+}
+.course-ink {
+  stroke: #ffda8c;
+  stroke-width: 4;
+  stroke-dasharray: 12 5;
+  animation: freight-flow 9s linear infinite;
+}
+.quay .quay-bid {
+  font: 600 10px system-ui;
+  fill: #dfca94;
+}
+.squall-lines {
+  fill: none;
+  stroke: #edbe94;
+  stroke-width: 2;
+  stroke-dasharray: 12 4;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.front-seal rect {
+  fill: #663e38;
+  stroke: #ecc3a0;
+}
+.front-seal text {
+  font: 700 10px system-ui;
+  letter-spacing: 1px;
+}
+@keyframes freight-flow {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+.exchange-mast {
+  margin: 8px 0 12px;
+  padding: 11px 14px;
+  background: linear-gradient(112deg, #183c3c, #33564c);
+  border: 1px solid #ad996d;
+  color: #f2ecd5;
+}
+.exchange-mast > span,
+.price-board caption {
+  font: 700 0.66rem system-ui;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.exchange-mast > span {
+  color: #dabe83;
+}
+.exchange-mast h3 {
+  margin: 3px 0;
+  color: #f6ebd6;
+  font-size: 1.55rem;
+}
+.exchange-mast p {
+  margin: 0;
+  color: #e3dec4;
+  font-size: 0.83rem;
+}
+.exchange-mast small {
+  display: block;
+  font-size: 0.72rem;
+  color: #d2d5bf;
+  margin-top: 3px;
+}
+.exchange-mast b {
+  margin: 0 3px;
+  color: #d7b77b;
+}
+.price-board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  margin: 9px 0;
+}
+.price-board caption {
+  text-align: left;
+  color: #65593d;
+  margin-bottom: 4px;
+}
+.price-board th,
+.price-board td {
+  text-align: right;
+  padding: 4px 3px;
+  border-bottom: 1px solid #bdb69d;
+}
+.price-board th:first-child {
+  text-align: left;
+}
+.price-board thead {
+  font-size: 0.67rem;
+  color: #655d46;
+}
+.price-board tr.chosen {
+  background: #d6dac9;
+}
+.goods-mark {
+  width: 21px;
+  height: 21px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.cargo-controls,
+.route-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.trade-field {
+  display: grid;
+  gap: 3px;
+  font: 600 0.71rem system-ui;
+  color: #4e5547;
+}
+.trade-field select {
+  min-height: 33px;
+  width: 100%;
+  background: #f4eedb;
+  color: #263d37;
+  border: 1px solid #ada58e;
+  border-radius: 3px;
+  padding: 3px 6px;
+}
+.route-pair {
+  margin: 8px 0;
+}
+.trade-route,
+.specialty {
+  background: #e8e4d2;
+  border: 1px solid #ada58e;
+  border-radius: 3px;
+  color: #30463f;
+  text-align: left;
+  padding: 7px;
+}
+.trade-route span,
+.specialty span,
+.delivery-note small {
+  display: block;
+  font-size: 0.72rem;
+}
+.trade-route strong {
+  font-size: 0.76rem;
+}
+.trade-route.picked {
+  background: #d6dfcc;
+  box-shadow: inset 3px 0 #507563;
+}
+.quote,
+.cargo-notice,
+.delivery-note,
+.shipyard p {
+  font-size: 0.8rem;
+  line-height: 1.38;
+  margin: 7px 0;
+}
+.cargo-notice,
+.delivery-note {
+  padding: 7px 9px;
+  background: #d6ddc9;
+  border-left: 3px solid #55745e;
+}
+.shipyard {
+  margin-top: 8px;
+}
+.specialty {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-ink {
+    animation: none;
+  }
+  .freighter-underway {
+    display: none;
+  }
+}
+.waybill {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  margin: 9px 0;
+  padding: 9px 8px;
+  background: linear-gradient(115deg, #e6e8d6, #efe9ce);
+  border-block: 1px dashed #9c9974;
+  color: #354b3e;
+}
+.waybill strong,
+.waybill span,
+.waybill small {
+  display: block;
+}
+.waybill strong {
+  font:
+    600 1rem Georgia,
+    serif;
+}
+.waybill span {
+  font-size: 0.72rem;
+}
+.waybill small {
+  font: 600 0.6rem system-ui;
+  letter-spacing: 0.04em;
+}
+.waybill > b {
+  font:
+    600 1.35rem Georgia,
+    serif;
+  color: #406f50;
+  text-align: center;
+}
+.bill-stamp {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 3px double #85906e;
+  border-radius: 50%;
+  transform: rotate(-9deg);
+}
+.bill-stamp svg {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .trade-field select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .trade-route {
+    min-height: 54px;
+  }
+  .shipyard summary {
+    min-height: 40px;
+    line-height: 1.5;
+  }
+}
 .supply-advice {
   border-left: 3px solid #976232;
   background: #e8dec6;

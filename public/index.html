@@ -33,10 +33,22 @@
       <section class="atlas-section" aria-label="Game board">
         <div class="chart-head">
           <div>
-            <div class="eyebrow"><span class="goldline"></span> Nautical atlas</div>
+            <div class="eyebrow">
+              <span class="goldline"></span> <span id="chart-folio">Nautical atlas</span>
+            </div>
             <h1>The Lantern Sea</h1>
           </div>
           <div class="tools">
+            <span id="market-tools" hidden
+              ><button
+                id="weather-switch"
+                class="weather-switch"
+                data-action="trade-weather"
+                aria-pressed="true"
+              >
+                ≈ Forecast
+              </button></span
+            >
             <button
               id="zoom"
               data-action="zoom"
@@ -60,6 +72,9 @@
           <div id="tip" hidden></div>
         </div>
         <div class="chart-foot">
+          <span id="market-legend" hidden
+            >● Trading haven　 ━ Planned course　 ≈ Weather front</span
+          >
           <span><i class="beacon-key">♜</i> Beacon</span
           ><span><i class="route-key"></i> Sea lane</span
           ><span id="passage-key"><i class="passage-key"></i> Open water</span
@@ -78,6 +93,28 @@
         ><button data-action="close-guide" aria-label="Close field guide">×</button>
       </div>
       <h2>Field guide</h2>
+      <details>
+        <summary>Merchant voyages &amp; weather</summary>
+        <p>
+          Open Market to outfit your civilian ship. Each haven grows one export and consumes an
+          import. Stock sets a sale bid from 1 to 5 coin. Buying costs one coin above the bid.
+          Rivals can compete for the same lots. Short loads cost only what you receive.
+        </p>
+        <p>
+          Book cargo now and move one leg on each following tide. Coastal routes are sheltered. An
+          open passage can save two legs. A forecast squall holds an unpiloted ship one tide and
+          deducts up to two coin from its delivery. While under way you may wait, or divert to
+          another haven. Sell away from your loading port. Arrivals clear together, so a full quay
+          lowers the payout. Ships still at sea when the game ends earn no delivery proceeds.
+        </p>
+        <p>
+          One ship order uses one of your two season orders. The shipyard offers one permanent
+          specialty for three coin. A separate concession at a friendly supplied quay can reduce
+          loading costs or earn a premium on incoming cargo. Losing that port's supply pauses the
+          benefit. Markets and forecasts are public. Cargo manifests and receipts belong to the
+          captain.
+        </p>
+      </details>
       <details open>
         <summary>Your first season</summary>
         <p>

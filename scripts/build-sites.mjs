@@ -9,6 +9,8 @@ const files = {
   '/app.js': 'app.js',
   '/atlas.js': 'atlas.js',
   '/map.js': 'map.js',
+  '/trade.js': 'trade.js',
+  '/exchange.js': 'exchange.js',
   '/style.css': 'style.css',
   '/mark.svg': 'mark.svg',
 }

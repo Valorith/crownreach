@@ -11,6 +11,7 @@ import { chromium } from 'playwright-core'
 import { Miniflare } from 'miniflare'
 import { host } from '../server.mjs'
 import { sites } from '../public/map.js'
+import { offer } from '../public/trade.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const chrome =
@@ -103,6 +104,171 @@ async function screenshot(p, name) {
     fullPage: true,
   })
 }
+for (const label of ['Node', 'Sites'])
+  test(
+    label + ' · merchant exchange, forecast diversion, shared auction and offline settlement',
+    async () => {
+      const work = await mkdtemp(path.join(os.tmpdir(), 'crownreach-freight-'))
+      let app, browser
+      try {
+        app = await runtime(label, work)
+        browser = await chromium.launch({
+          headless: true,
+          executablePath: chrome,
+          args: ['--disable-background-networking', '--no-proxy-server'],
+        })
+        const seats = []
+        for (let i = 0; i < 2; i++) {
+          const ctx = await browser.newContext({
+            extraHTTPHeaders: app.headers(i),
+            viewport: i ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+            hasTouch: !!i,
+            isMobile: !!i,
+            reducedMotion: i ? 'reduce' : 'no-preference',
+          })
+          const p = await ctx.newPage(),
+            s = { ctx, p, submissions: 0, errors: [], latest: null }
+          seats.push(s)
+          observe(p, s)
+          await p.goto(app.url)
+          await p.locator('#captain').fill(names[i])
+        }
+        const [a, b] = seats
+        await btn(a.p, 'host').click()
+        await b.p.locator('#joincode').fill(await a.p.locator('#table-code').innerText())
+        await btn(b.p, 'join').click()
+        await a.p.locator('.roster li').nth(1).waitFor()
+        await btn(a.p, 'start').click()
+        let round = 1
+        const wait = () => Promise.all(seats.map((s) => season(s.p, round)))
+        const closeBooks = async () => {
+          await Promise.all(seats.map((s) => btn(s.p, 'seal').click()))
+          round++
+          await wait()
+        }
+        const enter = (s) => s.p.locator('[data-tab=exchange]').click()
+        await wait()
+        await Promise.all(seats.map(enter))
+        const openingBids = a.latest.game.trade.ports.map((port) => port.stock.map(offer))
+        const origin = a.latest.game.trade.ship.port,
+          far = (origin + 3) % 6,
+          good = Number(await a.p.locator('#trade-good').inputValue())
+        assert.equal(b.latest.game.trade.ship.port, far)
+        const nearby = (origin + 1) % 6
+        await a.p.locator('#merchant-layer [data-id="' + nearby + '"]').focus()
+        await a.p.keyboard.press('Enter')
+        assert.equal(await a.p.locator('#trade-to').inputValue(), String(nearby))
+        await a.p.locator('#trade-to').selectOption(String(far))
+        await a.p.locator('[data-style=passage]').click()
+        const lane = () => a.p.locator('[data-style=passage]')
+        while (!(await lane().innerText()).includes('Squall')) {
+          assert(round < 4)
+          await closeBooks()
+        }
+        await a.p.locator('#trade-amount').selectOption('2')
+        await a.p.locator('#weather-switch').click()
+        assert.equal(await a.p.locator('.front-seal').count(), 0)
+        await a.p.locator('#weather-switch').click()
+        assert((await a.p.locator('.front-seal').count()) > 0)
+        if (label === 'Node' && process.env.CROWNREACH_CAPTURE_FREIGHT)
+          await a.p.screenshot({
+            path: path.join(root, 'output/playwright/11-merchant-sea.png'),
+            animations: 'disabled',
+          })
+        await btn(a.p, 'trade-order').click()
+        await b.p.locator('summary').filter({ hasText: 'Shipyard' }).click()
+        await b.p.locator('[data-spec=pilotage]').click()
+        await closeBooks()
+        assert.equal(a.latest.game.trade.ship.voyage.amount, 2)
+        assert.equal(b.latest.game.trade.ship.specialty, 'pilotage')
+        assert.equal(b.latest.game.trade.ship.voyage, null)
+        assert(!Object.hasOwn(b.latest.game.trade, 'ships'))
+        await a.p.locator('[data-style=coast]').click()
+        assert.equal(await btn(a.p, 'trade-order').innerText(), 'Queue new course')
+        await btn(a.p, 'trade-order').click()
+        await b.p.locator('summary').filter({ hasText: 'Quayside' }).click()
+        await b.p.locator('[data-kind=cooperage]').click()
+        await closeBooks()
+        assert.equal(b.latest.game.trade.ship.quay.kind, 'cooperage')
+        assert.equal(a.latest.game.trade.ship.port, (origin + 1) % 6)
+        assert.equal(a.latest.game.trade.ship.voyage.legs.length, 2)
+        assert.equal(await a.p.locator('.freighter-underway animateMotion').count(), 1)
+        await a.p.emulateMedia({ reducedMotion: 'reduce' })
+        await closeBooks()
+        assert(a.latest.game.trade.ship.lastLeg)
+        assert.equal(await a.p.locator('.freighter-underway').count(), 0)
+        assert.equal(await a.p.locator('.merchant-vessel').count(), 1)
+        const before = a.latest.game.coin
+        await btn(a.p, 'seal').click()
+        await a.p.getByText('Orders sealed.', { exact: true }).waitFor()
+        await a.ctx.setOffline(true)
+        await a.p.close()
+        await btn(b.p, 'seal').click()
+        round++
+        await season(b.p, round)
+        await a.ctx.setOffline(false)
+        a.p = await a.ctx.newPage()
+        observe(a.p, a)
+        await a.p.goto(app.url)
+        await season(a.p, round)
+        await enter(a)
+        assert.notDeepEqual(
+          a.latest.game.trade.ports.map((port) => port.stock.map(offer)),
+          openingBids,
+        )
+        assert.deepEqual(a.latest.game.trade.ports, b.latest.game.trade.ports)
+        const landed = a.latest.game.trade.ship
+        assert.equal(landed.voyage, null)
+        assert.equal(landed.receipt.port, far)
+        assert.equal(landed.receipt.amount, 2)
+        assert.equal(landed.receipt.handling, 0)
+        assert.match(await a.p.locator('.waybill').innerText(), /Paid 4 · received 10/)
+        assert.equal(a.latest.game.coin, before + a.latest.game.income + landed.receipt.gross)
+        assert.equal(a.latest.game.events.filter((t) => t.startsWith('Delivered')).length, 1)
+        assert.equal(b.latest.game.trade.ship.receipt, null)
+        assert(!b.latest.game.events.some((t) => t.startsWith('Delivered')))
+        await a.p.reload()
+        await season(a.p, round)
+        await enter(a)
+        assert.deepEqual(a.latest.game.trade.ship.receipt, landed.receipt)
+        assert.equal(a.latest.game.trade.ports[far].stock[good], 1)
+        assert.equal(a.latest.game.trade.ports[far].previous[good], 5)
+        await a.p.setViewportSize({ width: 390, height: 844 })
+        assert(await a.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        if (label === 'Node' && process.env.CROWNREACH_CAPTURE_FREIGHT)
+          await a.p.screenshot({
+            path: path.join(root, 'output/playwright/12-freight-receipt.png'),
+            animations: 'disabled',
+            fullPage: true,
+          })
+        for (const s of seats) {
+          await s.p.locator('#trade-good').selectOption(String(good))
+          await s.p.locator('#trade-amount').selectOption('1')
+          await btn(s.p, 'trade-order').click()
+        }
+        await closeBooks()
+        assert.equal(seats.filter((s) => s.latest.game.trade.ship.voyage?.amount === 1).length, 1)
+        assert.equal(
+          seats.filter((s) => s.latest.game.events.some((e) => e.includes('No coin spent'))).length,
+          1,
+        )
+        assert.equal(await b.p.locator('.freighter-underway').count(), 0)
+        assert.deepEqual(
+          seats.flatMap((s) => s.errors),
+          [],
+        )
+        console.log(
+          label +
+            ' · two real ports, private cargo, three coastal legs, one reconnection receipt and a contested last lot verified.',
+        )
+      } finally {
+        await browser?.close()
+        await app?.close()
+        await rm(work, { recursive: true, force: true })
+      }
+    },
+  )
+
 for (const label of ['Node', 'Sites'])
   test(label + ' · three browser profiles, offline resolution and cold rejoin', async () => {
     const work = await mkdtemp(path.join(os.tmpdir(), 'crownreach-offline-'))

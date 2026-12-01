@@ -1,5 +1,28 @@
 import { atlas, route } from './atlas.js'
 import { sites, connections, isPassage, reliefProvinces, houses, kinds, isles } from './map.js'
+import { tradeTypes, freightCost, goods } from './trade.js'
+import { exchangePanel, exchangeOverlay, defaultChoice, freightLabel } from './exchange.js'
+let merchantChoice = null,
+  merchantKey = '',
+  animatedLeg = ''
+function merchant(g) {
+  const key = state.code + '-' + g.you + '-' + g.round
+  if (key !== merchantKey) {
+    merchantKey = key
+    merchantChoice = defaultChoice(g)
+  }
+  return merchantChoice
+}
+function setPort(id) {
+  const g = state.game,
+    s = g.trade.ship,
+    c = merchant(g)
+  if (id === s.port || (s.voyage?.amount && id === s.voyage.origin)) return
+  c.to = id
+  if (Math.abs(id - s.port) === 1 || Math.abs(id - s.port) === 5) c.style = 'coast'
+  board()
+  panel()
+}
 const $ = (s) => document.querySelector(s)
 const esc = (x) =>
   String(x ?? '').replace(
@@ -230,6 +253,22 @@ function battleDispatch(g, battle, round, compact) {
 }
 function reveal(g, round) {
   const el = $('#reveal')
+  if (tab === 'exchange' && g.trade) {
+    const message = g.events.find((t) =>
+      /^(Loaded|Delivered|Ballast voyage|Squall|Auction empty|Sailing in ballast|Held in haven|Altered course|Chartered)/.test(
+        t,
+      ),
+    )
+    el.innerHTML =
+      '<div class="report-flash"><span class="dispatch-kicker">Season ' +
+      round +
+      ' · Shipping register</span><strong>' +
+      esc(message || 'Harbour quotes updated') +
+      '</strong></div>'
+    clearTimeout(flashTimer)
+    flashTimer = setTimeout(() => el.replaceChildren(), 5000)
+    return
+  }
   const battle =
     g.battles?.find((b) => b.strengths.some((s) => s.house === g.you)) || g.battles?.[0]
   el.innerHTML = battle
@@ -284,7 +323,39 @@ function reveal(g, round) {
 }
 function board() {
   const focus = document.activeElement?.dataset?.site
-  $('#board').innerHTML = atlas(state?.game, selected, dest, zoom, draft)
+  const g = state?.game,
+    market = !!(tab === 'exchange' && g?.trade && !g.finished)
+  $('#board').classList.toggle('market-chart', market)
+  $('#market-tools').hidden = !market
+  $('#zoom').hidden = market
+  $('.tools [data-action=homeport]').hidden = market
+  $('#market-legend').hidden = !market
+  $('.chart-foot').classList.toggle('trading', market)
+  $('#chart-folio').textContent = market ? 'Mercantile atlas' : 'Nautical atlas'
+  if (market)
+    $('#market-legend').textContent =
+      'Bids per lot · ' +
+      goods[merchant(g).good] +
+      '　 ━ Course　 ≈ Front · S' +
+      String(g.round + (g.trade.ship.voyage ? 0 : 1)).padStart(2, '0')
+  $('#board').innerHTML = market
+    ? atlas(null, null, null, false, [])
+    : atlas(g, selected, dest, zoom, draft)
+  if (market) {
+    const c = merchant(g),
+      leg = g.trade.ship.lastLeg,
+      key = state.code + '-' + g.you + '-' + leg?.round
+    $('#board #chart').insertAdjacentHTML(
+      'beforeend',
+      exchangeOverlay(
+        g,
+        c,
+        matchMedia('(prefers-reduced-motion:reduce)').matches || key === animatedLeg,
+      ),
+    )
+    if (leg) animatedLeg = key
+    $('#weather-switch').setAttribute('aria-pressed', String(c.weather))
+  }
   $('#zoom').textContent = zoom ? '−' : '＋'
   $('#zoom').setAttribute('aria-label', zoom ? 'Zoom out of chart' : 'Zoom in on chart')
   if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
@@ -374,6 +445,7 @@ function lobby() {
   )
 }
 function orderText(o) {
+  if (tradeTypes.includes(o.type)) return freightLabel(o)
   if (o.type === 'march')
     return 'March ' + o.amount + ' · ' + sites[o.at].name + ' → ' + sites[o.to].name
   if (o.type === 'research') return 'Discover ' + title(o.tech)
@@ -600,7 +672,12 @@ function province(g, remaining, full) {
 }
 function game(g) {
   if (g.finished) return finish(g)
-  const remaining = g.coin - draft.reduce((v, o) => v + fees[o.type], 0),
+  const remaining =
+      g.coin -
+      draft.reduce(
+        (v, o) => v + (tradeTypes.includes(o.type) ? freightCost(g.trade, o) : fees[o.type]),
+        0,
+      ),
     locked = g.plan !== null,
     full = draft.length >= 2
   const header =
@@ -620,6 +697,7 @@ function game(g) {
     '<div class="tabs">' +
     [
       ['orders', 'Orders'],
+      ...(g.trade ? [['exchange', 'Market']] : []),
       ['report', 'Chronicle'],
       ['houses', 'Houses'],
     ]
@@ -634,6 +712,8 @@ function game(g) {
       )
       .join('') +
     '</div>'
+  if (tab === 'exchange' && g.trade)
+    return header + tabs + exchangePanel(g, merchant(g), remaining, draft, button)
   if (tab === 'houses')
     return (
       header +
@@ -745,13 +825,21 @@ function panel() {
     $('#desk').contains(document.activeElement) && document.activeElement.matches(':focus-visible')
   const active = document.activeElement?.dataset || {}
   const a = active.action,
-    sub = active.tech || active.tab || active.id
+    sub = active.tech || active.tab || active.id || active.style || active.spec || active.kind
   $('#desk').innerHTML = !state ? welcome() : state.game ? game(state.game) : lobby()
   if (a) {
     const next = [...$('#desk').querySelectorAll('button:not(:disabled)')].find(
       (b) =>
         b.dataset.action === a &&
-        (!sub || [b.dataset.tech, b.dataset.tab, b.dataset.id].includes(sub)),
+        (!sub ||
+          [
+            b.dataset.tech,
+            b.dataset.tab,
+            b.dataset.id,
+            b.dataset.style,
+            b.dataset.spec,
+            b.dataset.kind,
+          ].includes(sub)),
     )
     const continuation = {
       march: '[data-action=dest]:not(:disabled)',
@@ -852,7 +940,43 @@ async function act(a, el) {
   }
   if (a === 'tab') {
     tab = el.dataset.tab
+    board()
     panel()
+    return
+  }
+  if (a === 'trade-port') {
+    setPort(Number(el.dataset.id))
+    return
+  }
+  if (a === 'trade-weather') {
+    merchant(g).weather = !merchant(g).weather
+    board()
+    return
+  }
+  if (a === 'trade-route') {
+    merchant(g).style = el.dataset.style
+    board()
+    panel()
+    return
+  }
+  if (a === 'trade-quay') {
+    queue({ type: 'concession', kind: el.dataset.kind })
+    return
+  }
+  if (a === 'trade-specialty') {
+    queue({ type: 'specialize', specialty: el.dataset.spec })
+    return
+  }
+  if (a === 'trade-order') {
+    const c = merchant(g),
+      type = el.dataset.type
+    queue(
+      type === 'layover'
+        ? { type }
+        : type === 'divert'
+          ? { type, to: c.to, course: c.style }
+          : { type, to: c.to, course: c.style, good: c.good, amount: c.amount },
+    )
     return
   }
   if (['research', 'march', 'back'].includes(a)) {
@@ -961,6 +1085,13 @@ document.addEventListener('click', (e) => {
   if (s) choose(Number(s.dataset.site))
 })
 document.addEventListener('keydown', (e) => {
+  const port = e.target.closest('.quay')
+  if (port && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault()
+    setPort(Number(port.dataset.id))
+    $('#board .quay[data-id="' + port.dataset.id + '"]')?.focus()
+    return
+  }
   const s = e.target.closest('[data-site]')
   if (s && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault()
@@ -989,6 +1120,18 @@ document.addEventListener('keydown', (e) => {
     choose(Number(s.dataset.site))
   }
   if (e.key === 'Enter' && e.target.id === 'joincode') $('[data-action=join]').click()
+})
+document.addEventListener('change', (e) => {
+  const ctl = e.target
+  if (!['trade-to', 'trade-good', 'trade-amount'].includes(ctl.id)) return
+  const c = merchant(state.game)
+  if (ctl.id === 'trade-to') setPort(Number(ctl.value))
+  else {
+    c[ctl.id === 'trade-good' ? 'good' : 'amount'] = Number(ctl.value)
+    board()
+    panel()
+  }
+  document.getElementById(ctl.id)?.focus({ preventScroll: true })
 })
 document.addEventListener('input', (e) => {
   if (e.target.id === 'captain') name = e.target.value
