@@ -1,4 +1,5 @@
 import assets from 'crownreach:assets'
+import { googleEnabled, googleConfig, linkGoogle } from './google.js'
 import {
   captain,
   roomCode,
@@ -111,8 +112,11 @@ async function commit(db, r, expected) {
     .run()
   return result.meta.changes === 1
 }
-async function operate(db, identity, action, data, url, capability) {
-  if (action === 'create') return create(db, identity, data, capability)
+async function operate(db, identity, action, data, url, capability, linked) {
+  if (action === 'create') {
+    if (!linked && data.practice !== true) throw new Problem(403, 'Link Google to open a human table.')
+    return create(db, identity, data, capability)
+  }
   const code = String(data.code ?? url.searchParams.get('code') ?? '').toUpperCase()
   if (!/^[A-Z2-9]{5}$/.test(code)) throw new Problem(404, 'No chart table has that code.')
   // A failed CAS discards the proposal, reloads the authoritative revision and revalidates.
@@ -126,6 +130,9 @@ async function operate(db, identity, action, data, url, capability) {
     if (!row) throw new Problem(404, 'No chart table has that code.')
     const r = JSON.parse(row.snapshot)
     let p = r.seats.findIndex((s) => s.account === identity)
+    // Solo access is derived from the saved membership and game, never the request body.
+    if (!linked && !(r.practice && r.game && p >= 0 && r.seats.filter(s => !s.bot).length === 1))
+      throw new Problem(403, 'Link Google to enter a human table.')
     if (action === 'join' || p >= 0) rules(() => requireChartClient(r, capability))
     if (action === 'join' && p < 0) {
       if (r.game || r.seats.length >= 6)
@@ -182,22 +189,27 @@ export default {
         })
       }
       const action = route.match(/^\/api\/(create|join|state|start|bot|unseat-bot|seal|chart)$/)?.[1]
-      if (!action && route !== '/auth/me') throw new Problem(404, 'Unknown route.')
+      const googleRoute = route === '/auth/google' || route === '/auth/google/callback'
+      if (!action && route !== '/auth/me' && !googleRoute) throw new Problem(404, 'Unknown route.')
       if (request.method !== (action && action !== 'state' ? 'POST' : 'GET'))
         throw new Problem(405, 'Wrong method.')
       if (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin)
         throw new Problem(403, 'Open this atlas directly.')
       const user = idFromDispatch(request)
-      // No token, email match, browser claim or local-mode fallback establishes a Google link.
+      const googleAvailable = googleEnabled(env, url.origin)
+      if (googleRoute) {
+        if (!user) throw new Problem(401, 'Sign in to the Site first.')
+        if (!googleAvailable) throw new Problem(503, 'Google linking is awaiting Site configuration.')
+        return await linkGoogle(request, env.DB, user.id, await googleConfig(env))
+      }
       const linked =
         user &&
         (await env.DB.prepare('SELECT 1 AS verified FROM account_links WHERE site_user_id=?')
           .bind(user.id)
           .first())
       if (route === '/auth/me')
-        return json({ mode: 'sites', name: user?.name || null, eligible: !!linked })
+        return json({ mode: 'sites', name: user?.name || null, eligible: !!linked, googleAvailable })
       if (!user) throw new Problem(401, 'Sign in with ChatGPT to enter the Site.')
-      if (!linked) throw new Problem(403, 'Hosted matches require a verified Google account link.')
       const data = request.method === 'POST' ? await body(request) : {}
       return await operate(
         env.DB,
@@ -206,6 +218,7 @@ export default {
         data,
         url,
         request.headers.get('x-crownreach-atlas'),
+        !!linked,
       )
     } catch (e) {
       return json(

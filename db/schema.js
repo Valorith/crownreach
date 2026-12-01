@@ -11,8 +11,18 @@ export const rooms = sqliteTable(
   },
   (table) => [index('rooms_expiry').on(table.expires)],
 )
-// Reserved for a future platform-approved identity linkage. The Worker has no enrollment route.
+// Only a verified OIDC callback can bind a Site account to a Google subject.
 export const accountLinks = sqliteTable('account_links', {
   siteUserId: text('site_user_id').primaryKey(),
   googleSubject: text('google_subject').notNull().unique(),
+})
+
+// One short-lived challenge per signed-in Site visitor. A second tab supersedes the first.
+export const linkRequests = sqliteTable('link_requests', {
+  siteUserId: text('site_user_id').primaryKey(),
+  browserKey: text('browser_key').notNull(),
+  verifier: text('verifier').notNull(),
+  state: text('state').notNull(),
+  nonce: text('nonce').notNull(),
+  expires: integer('expires').notNull(),
 })

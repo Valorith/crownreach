@@ -561,11 +561,6 @@ function welcome() {
       divider +
       '<a class="primary login" target="_top" href="/signin-with-chatgpt?return_to=%2F">Sign in with ChatGPT</a>'
     )
-  if (profile?.mode === 'sites' && !profile.eligible)
-    return (
-      art +
-      '<div class="eyebrow">Port authority</div><h2>Account link required</h2><p>You are signed in to this Site. Hosted matches require a verified Google account link. Google linking is currently unavailable here.</p>'
-    )
   if (profile?.mode === 'google' && !profile.name)
     return (
       art +
@@ -583,14 +578,19 @@ function welcome() {
     chartPicker(selectedChart) +
     '<label class="field" for="captain">Captain’s name</label><input class="text-input" id="captain" maxlength="22" autocomplete="off" value="' +
     esc(name) +
-    '">' + soloSetup() + divider + '<h3>Multiplayer</h3><div class="topgap">' +
+    '">' + soloSetup() + divider + '<h3>Multiplayer</h3>' +
+    (profile?.mode === 'sites' && !profile.eligible
+      ? (profile.googleAvailable
+        ? '<p>Link your Google account to host or join a human table.</p><a class="primary login" target="_top" href="/auth/google">Link Google account</a>'
+        : '<p>Solo voyages are open. Human tables open once Google sign-in is configured.</p>') + '</div>'
+      : '<div class="topgap">' +
     primary('host', 'Host a table') +
     '</div>' +
     '<label class="field" for="joincode">Join a friend’s table</label><div class="joinrow"><input class="text-input" id="joincode" maxlength="5" placeholder="Table code" autocomplete="off" value="' +
     esc(joinCode) +
     '">' +
     button('join', 'Join') +
-    '</div></div>'
+    '</div></div>')
   )
 }
 function roster(seats, me, editable = false) {

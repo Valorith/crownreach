@@ -2,6 +2,8 @@
 
 Crownreach is a simultaneous-turn strategy game for two to six human and computer captains. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
 
+[Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). The private Site supports solo voyages under the owner’s Sites account. Human tables also require a linked Google account. [Hosted setup and access](SITES.md).
+
 ## Run on Windows
 
 Install Node.js 22.12 or newer. In PowerShell, from the project directory, run:

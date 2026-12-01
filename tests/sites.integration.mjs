@@ -7,6 +7,8 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { exportGood, regionalFront } from '../public/trade.js'
 import { Miniflare } from 'miniflare'
+import { issuerFixture } from './fixtures/issuer.mjs'
+import { linkGoogle, googleEnabled } from '../worker/google.js'
 import { chromium } from 'playwright-core'
 const root = fileURLToPath(new URL('../', import.meta.url))
 test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop play', async () => {
@@ -49,9 +51,34 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
       403,
     )
     assert.equal((await send('/auth/me', 88).then((r) => r.json())).eligible, false)
-    assert.equal((await send('/auth/google', 1)).status, 404)
+    assert.equal((await send('/auth/google', 1)).status, 503)
     assert.equal((await send('/callback', 1)).status, 404)
-    // Trusted fixture setup on this disposable D1 emulator only. No enrollment endpoint exists.
+    const origin = 'https://crownreach.test'
+    assert.equal(googleEnabled({ GOOGLE_CLIENT_ID: 'dummy', GOOGLE_CLIENT_SECRET: 'dummy', CROWNREACH_ORIGIN: origin }, origin), true)
+    assert.equal(googleEnabled({ GOOGLE_CLIENT_ID: 'dummy', GOOGLE_CLIENT_SECRET: 'dummy', CROWNREACH_ORIGIN: origin }, 'https://other.test'), false)
+    const issuer = issuerFixture()
+    async function proveLink(siteId, subject, alteration = '', callbackId = siteId) {
+      const start = await linkGoogle(new Request(origin + '/auth/google'), db, siteId, issuer.config)
+      const params = new URL(start.headers.get('location')).searchParams
+      assert.equal(params.get('redirect_uri'),origin + '/auth/google/callback')
+      const cookie = start.headers.get('set-cookie')
+      assert.match(cookie,/Secure; HttpOnly; SameSite=Lax/)
+      const callback = issuer.issue(params, subject, 'Captain', alteration)
+      const req = new Request(callback, {headers:{Cookie:cookie.split(';')[0]}})
+      const response = await linkGoogle(req, db, callbackId, issuer.config)
+      assert.equal((await linkGoogle(req, db, callbackId, issuer.config)).headers.get('location'),'/?signin=failed')
+      return response.headers.get('location')
+    }
+    assert.equal(await proveLink('fixture-90','one','state'),'/?signin=failed')
+    assert.equal(await proveLink('fixture-90','one','nonce'),'/?signin=failed')
+    assert.equal(await proveLink('fixture-90','one','','fixture-91'),'/?signin=failed')
+    assert.equal(await proveLink('fixture-90','one'),'/')
+    assert.equal(await proveLink('fixture-91','one'),'/?signin=failed')
+    assert.equal(await proveLink('fixture-90','two'),'/?signin=failed')
+    assert.equal(await proveLink('fixture-91','two'),'/')
+    assert.equal((await send('/auth/me',90).then(r=>r.json())).eligible,true)
+    assert(issuer.stats.pkce >= 4 && issuer.stats.jwks > 0)
+    // Fixtures represent previously verified links in this disposable D1 database.
     await db.batch(
       Array.from({ length: 8 }, (_, i) =>
         db
@@ -251,10 +278,12 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal(saved.trade.ports.length, 12)
     assert.equal(saved.chronicle.length, 1)
     assert(saved.cells.some(c => c === null))
-    const soloContext=await browser.newContext({extraHTTPHeaders:headers(6)})
+    const soloContext=await browser.newContext({extraHTTPHeaders:headers(88)})
     try {
       const solo=await soloContext.newPage()
       await solo.goto(address)
+      assert.equal(await solo.locator('[data-action=host]').count(),0)
+      assert.equal((await send('/api/join',88,{code:invite,practice:true,name:'Claim'})).status,403)
       await solo.locator('#solo-count').selectOption('1')
       await solo.locator('#solo-styles summary').click()
       await solo.locator('[data-solo-style="0"]').selectOption('discovery')
