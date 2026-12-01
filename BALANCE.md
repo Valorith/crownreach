@@ -107,7 +107,26 @@ The early roadstead-to-roadstead triangle variant produced 48 expeditions in its
 
 `node scripts/chart-audit.mjs --seat-check` gives every captain the same policy and the same decision seed. It rotates the table through all six physical harbours for eight seeds, and divides shared crowns. The initial Straits prototype reused Lantern exports. The six-captain merchant field then ranged from zero to 24 crown shares by harbour. Regularly spaced exports give each captain a sheltered and an exposed buyer; a common fourth-season market day removes the remaining secondary-demand timing skew in this experiment. The final Straits gave each harbour eight shares in both the Pilot and Merchant fields at both seat counts.
 
-Lantern Sea’s unchanged merchant mirror ranged from zero to 16 by harbour in duels and 1.5 to 14 at six seats. That geographical skew is the clearest remaining balance question from this pass. These are deterministic policy comparisons. They do not establish human preference or the best possible play.
+Lantern Sea’s unchanged merchant mirror ranged from zero to 16 by harbour in duels and 1.5 to 14 at six seats. The six-seat follow-up below isolates the sources of that difference. These are deterministic policy comparisons. They do not establish human preference or the best possible play.
+
+## Six-captain starting harbours
+
+For six captains who want comparable trade openings, choose **the Needle Straits**. Every captain has one sheltered principal buyer and a second principal buyer across a cut. The Lantern Sea keeps its opposite-roadstead crossings and its uneven regional markets. Four harbours have an adjacent sheltered principal buyer for their home export. The two Saffron harbours, Hearth Quay and Briar Quay, need two coastal legs to their second principal buyer. Other ports still accept Saffron at their prevailing bids.
+
+Run `node scripts/harbour-audit.mjs`. Each row plays eight seeds through six rotations of a full table, splitting shared crowns. Reference seeds start at 87383 with step 977. The held-out block starts at 291217 with step 1879. Each pair shares homes, policies and decision seed unless the named control specifically changes one of them. The candidate puts equal goods in adjacent pairs around the coast and keeps the opposite island as a principal buyer. That gives every home a two-leg coastal route to its other principal buyer.
+
+| Six-seat policy | Published Lantern, held-out crown shares by harbour | Paired exports, same games | Published Straits |
+| --- | --- | --- | --- |
+| Repeated freight with a quartermaster's land orders | 8 / 3 / 11.5 / 4 / 11.5 / 10 | 10 / 4 / 7.67 / 9 / 7.67 / 9.67 | 8 each |
+| One delivery, then a territorial Pilot | 6 / 18 / 10 / 8 / 2 / 4 | 8.5 / 9.5 / 7 / 7.5 / 6.5 / 9 | 8 each |
+| Territorial Pilots throughout | 8 each | 8 each | 8 each |
+| Two merchants, two Pilots, a Surveyor and a Scholar | 8 each | 8 each | 8 each |
+
+Harbour order is Hearth Quay, Sunport, Galehaven, Kingsport, Evensong and Briar Quay. Rounded shares may sum slightly above 48. In the repeated-freight mirror, reversing captain indices preserved the winning harbour set in all 48 held-out pairs. Shifting the opening weather by three phases changed the winning harbours in 28 pairs but left the aggregate shares unchanged across the six phases. Rotating the same export pattern one island while holding weather and physical routes fixed changed 42 verdicts. Cycling the goods' identities in place changed six. The latter control also changes the timing of secondary demand and which tied cargo the merchant policy considers first. It cannot distinguish those two effects.
+
+Equal buyer distance improved the one-delivery policy on both blocks. For repeated freight, the reference crown spread fell from 12.5 to 9 shares and the held-out spread from 8.5 to 6. Sunport nevertheless earned only 4 shares against Hearth Quay's 10 on the held-out candidate. Converting four existing short coastal alternatives to two-leg trips would sacrifice a chart choice while leaving a material difference. The candidate remains an offline experiment. The chart picker now explains that choice before a captain commits to a table.
+
+The mixed held-out Lantern field awarded 24 crowns each to Surveyor and Scholar under both setups. On Straits it awarded 12 to Merchant, 6 to Pilot, 12 to Surveyor and 18 to Scholar. Those fields produced 162 two-house clashes on each Lantern setup and 408 on Straits. The armed Lantern field produced 1,812 such clashes on the published chart and 1,236 on the candidate. These counts exclude attacks on neutral garrisons. Equal physical harbour shares do not establish equal strategy strength or human win rates. Even the Saffron homes earned 8 and 10 shares in the repeated-freight holdout. A longer second route alone is a poor predictor of the winner. The next human six-seat test should record the first buyer and the decision to sail, wait or contest a landing at each Saffron home, then rotate captains through an Indigo or Cedar start.
 
 ## Regional weather pressure
 

@@ -93,6 +93,12 @@ async function lobby(n, touch = false, chart) {
     )
     await pages[1].reload()
     await pages[1].getByRole('heading', { name: title, exact: true }).waitFor()
+    const guidance =
+      chart === 'straits'
+        ? /recommended for six captains/i
+        : /saffron captains need two coastal legs/i
+    for (const p of [host, pages[1]])
+      assert.match(await p.locator('.chart-picker').innerText(), guidance)
     assert.equal(await pages[1].locator('[data-chart]').count(), 0)
     assert.equal(await host.locator('.lane.passage').count(), chart === 'straits' ? 6 : 3)
     if (chart === 'straits' && process.env.CROWNREACH_CAPTURE_CHART)

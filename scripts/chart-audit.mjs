@@ -1,65 +1,10 @@
-import { createGame, view, validate, resolve, seal } from '../engine.mjs'
-import { pilot, quartermaster, surveyor, seededOrder } from './adaptive-policies.mjs'
-import { merchantOrder } from '../trade.mjs'
+import { runChart } from './chart-match.mjs'
+import { seededOrder } from './adaptive-policies.mjs'
 const seatCheck = process.argv.includes('--seat-check')
-function run(seed, rotation, seats, roles, chart) {
-  const g = createGame(
-      roles.map((name) => ({ name })),
-      rotation,
-      seats,
-      chart,
-    ),
-    openings = []
-  let net = 0,
-    deliveries = 0
-  while (!g.finished) {
-    const r = g.round
-    g.players.forEach((_, p) => {
-      const v = view(g, p),
-        role = roles[p],
-        salt = seatCheck ? seed : seed + p * 701
-      let orders = {
-        Pilot: pilot,
-        Surveyor: surveyor,
-        Scholar: quartermaster,
-        Merchant: process.argv.includes('--armed') ? pilot : quartermaster,
-      }[role](v, salt)
-      if (
-        role === 'Merchant' &&
-        (!process.argv.includes('--one-voyage') || !v.trade.ship.receipt) &&
-        !orders.some((o) => o.type === 'expedition')
-      ) {
-        const ship = merchantOrder(v)
-        if (ship) {
-          const second = orders.find((o) => {
-            try {
-              validate(g, p, [ship, o])
-              return true
-            } catch {
-              return false
-            }
-          })
-          orders = second ? [ship, second] : [ship]
-        }
-      }
-      if (r <= 3) openings.push(JSON.stringify(orders))
-      seal(g, p, orders)
-    })
-    resolve(g)
-    for (const s of g.trade.ships)
-      if (s.receipt?.round === r) {
-        net += s.receipt.gross - s.receipt.paid
-        deliveries++
-      }
-  }
-  return {
-    winningHarbours: g.finished.winners.map((w) => g.players[w.p].home / 4),
-    winners: g.finished.winners.map((w) => roles[w.p]),
-    path: g.finished.winners[0].reason,
-    openings,
-    net,
-    deliveries,
-  }
+const options = {
+  mirror: seatCheck,
+  armed: process.argv.includes('--armed'),
+  oneVoyage: process.argv.includes('--one-voyage'),
 }
 for (const n of [2, 6]) {
   if (seatCheck) {
@@ -70,7 +15,7 @@ for (const n of [2, 6]) {
           for (let rotation = 0; rotation < 6; rotation++) {
             const roles = Array(n).fill(role),
               seed = 87383 + 977 * sample
-            const r = run(
+            const r = runChart(
               seed,
               rotation,
               seededOrder(
@@ -79,6 +24,7 @@ for (const n of [2, 6]) {
               ),
               roles,
               chart,
+              options,
             )
             for (const h of r.winningHarbours) shares[h] += 1 / r.winningHarbours.length
           }
@@ -108,7 +54,7 @@ for (const n of [2, 6]) {
       seed,
     )
     const both = Object.keys(result).map((chart) => {
-      const r = run(seed, i % 6, seats, roles, chart),
+      const r = runChart(seed, i % 6, seats, roles, chart, options),
         t = result[chart]
       for (const role of r.winners) t.crowns[role] = (t.crowns[role] || 0) + 1 / r.winners.length
       t.paths[r.path] = (t.paths[r.path] || 0) + 1

@@ -79,12 +79,12 @@ export const charts = {
   lantern: {
     name: 'The Lantern Sea',
     brief:
-      'Three open passages connect opposite roadsteads. Reach a far buyer or rival in one crossing.',
+      'Three passages reach opposite roadsteads. Saffron captains need two coastal legs to reach their second main buyer. For even trade openings with six captains, choose the Needle Straits.',
   },
   straits: {
     name: 'The Needle Straits',
     brief:
-      'Six cuts connect roadsteads to beacons two islands away. Sell your export along the sheltered coast or across a cut. Opposite harbours need a relay.',
+      'Recommended for six captains. Every home export has a sheltered buyer one island away and a buyer across an open cut. Six cuts reach distant beacons. Opposite harbours take a relay.',
   },
 }
 export function chartId(id = 'lantern') {

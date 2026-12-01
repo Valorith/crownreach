@@ -26,6 +26,8 @@ Use the chart selector before **Host a table** or **Practice voyage**. In a host
 | The Lantern Sea | Three passages link opposite roadsteads. | The opposite island imports the home export and can be reached in one offshore leg. |
 | The Needle Straits | Six cuts connect each roadstead to a beacon two islands clockwise. The cuts carry forces and supply in either direction. | One buyer is a sheltered leg counterclockwise and another is one offshore cut two islands clockwise. An opposite harbour needs a relay. |
 
+For a six-captain table, choose **the Needle Straits** for even access to export buyers. On the Lantern Sea, Indigo and Cedar have an adjacent sheltered buyer. Saffron's second buyer is two coastal legs away. Captains who prefer asymmetrical merchant openings can choose the Lantern Sea.
+
 Both charts use the same islands, coastal roads, land garrisons, order limits, weather and victory conditions. Older saved tables retain their original routes and markets.
 
 ## Playing
