@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Salt on the water
+
+The gameplay close-up was compared at the same camera position on tide 5 with `9329657`. In the original the pack animals glided stiffly, salt pools resembled identical ponds, and the caravan disappeared into a loaded boat. ThinMatrix's [official first Steam gameplay screenshot](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1894560/570cc596f81262cc7aaed5775a9a57e1fe53c8eb/ss_570cc596f81262cc7aaed5775a9a57e1fe53c8eb.600x338.jpg) shows short directional shadows, rounded foreground objects, and a compact anchored readout. We also used the coordinating reviewer's verified devlog observations at 5:08, 8:34 and 13:43. Direct video replay was throttled here.
+
+The salt pans now have broken chalk rims, exposed crystals and a rake. Mesas carry asymmetric ledges and dunes have a bright crest and a steeper lee face. A walking diagonal gait distinguishes the pannier train from the shallow canopied salt lighter. A legal well-route load reaches Sirocco on tide 7. Two models share the scene while twin sacks lift to the lighter, then the loaded lighter sails the charted wet path and discharges at Galehaven on tide 8. The private receipt and public yard stock agree after the handoff. The inset stays on the landward side. Its four pictorial stops can be tapped or focused before the next tide. Reduced motion and a cold reopen go directly to the settled pose.
+
+Run `npm.cmd run world:regions:browser -- --film` for the actual viewport movie, desktop close and strategic views, transfer still and phone receipt under `outputs/ochre-voyage/`. The matched earlier captures remain in `outputs/ochre-march/`. This run observes the visual walking, transfer, sailing and unloading phases and the authoritative five-credit settlement. The ordinary Worker/D1 run closes both profiles before the sale.
+
 ## Ochre March and the persistent coast
 
 Two independent browser profiles first played a relief coast with inland trade absent. They founded a merchant and a crown and filed a coastal landing. After restart with the region enabled, both profiles recovered the same private kingdom, coast owners, due time, journal and relief state. The saved landing subsequently secured its target. The same sequence passed on Chrome/SQLite, installed Edge/SQLite and Chrome/local Worker/D1 with independent local fixture accounts. Closing both profiles and rebuilding the Worker emulator preserved the loaded cargo and each account's privacy.

@@ -103,8 +103,10 @@ export function deck({submit,found,reload}){
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
     const phone=cw<620,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?Math.min(115,cw*.082):27
+    const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
+    const useLeft=dock&&dock.x>pt.x&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
-      pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
+      !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
     const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+((actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
@@ -220,6 +222,7 @@ export function deck({submit,found,reload}){
   // Activate a stationary button tap once and discard its later compatibility click.
   let tap=null,activated=null
   el.addEventListener('pointerdown',e=>{
+    activated=null
     const button=e.target.closest('button')
     tap=e.pointerType==='touch'&&e.isPrimary&&button&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
   })
@@ -228,11 +231,11 @@ export function deck({submit,found,reload}){
     if(!tap||tap.id!==e.pointerId)return
     const {button,x,y}=tap;tap=null
     if(button!==e.target.closest('button')||Math.hypot(e.clientX-x,e.clientY-y)>8||button.disabled)return
-    activated={button,at:performance.now()};button.click()
+    activated={button,x,y,at:performance.now()};button.click()
   })
   el.addEventListener('click',e=>{
     if(activated && e.isTrusted && e.detail>0 && (e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents) &&
-        e.target.closest('button')===activated.button && performance.now()-activated.at<750){
+        (e.target.closest('button')===activated.button || Math.hypot(e.clientX-activated.x,e.clientY-activated.y)<12) && performance.now()-activated.at<750){
       e.preventDefault();e.stopImmediatePropagation()
     }
   },true)

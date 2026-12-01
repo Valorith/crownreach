@@ -1,7 +1,7 @@
 import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,marketLoads} from '/coast-mesh.js'
+import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -105,7 +105,15 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
   let yardLoads=null,loadSignature='',dustStream=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
-  const trail=new T.Group();scene.add(trail)
+  const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
+  let liftSalt=null
+  function clearShift(){clearGroup(transfer);liftSalt=null}
+  function setYardLoads(m){
+    const signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured)])
+    if(signature===loadSignature)return
+    if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
+    yardLoads=marketLoads(m);scene.add(yardLoads);loadSignature=signature
+  }
   const nodePoint=id=>{const p=regionalPosition(ochre.nodes[id]);return new T.Vector3(p.x,p.y+.045,p.z)}
   const seaStep=([col,row])=>{const p=regionalPosition({col,row});return new T.Vector3(p.x,.09,p.z)}
   function relayPoint(id,water=false){
@@ -134,11 +142,15 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   }
   function marchFocus(id,travel=true){
     marchSelection=id
-    if(travel){const p=nodePoint(id);goal.set(p.x,p.z);targetSpan=w<620?5.3:6.2}
+    if(travel){
+      const p=nodePoint(id),quay=['slip','market'].includes(id)
+      if(quay)p.lerp(relayPoint(id,true),.32)
+      goal.set(p.x,p.z);targetSpan=quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
+    }
     dirty=true;wake()
   }
-  function marchPin(id){
-    const p=nodePoint(id);p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
+  function marchPin(id,water=false){
+    const p=water?relayPoint(id,true):nodePoint(id);p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
   }
   function updateMarch(v,prior){
     if(!v.interregions)return
@@ -147,8 +159,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points],72)
       waterMat.uniforms.chartWidth.value=72
     }
-    const m=v.interregions.regions[0],signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured)])
-    if(loadSignature!==signature){if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}yardLoads=marketLoads(m);scene.add(yardLoads);loadSignature=signature}
+    const m=v.interregions.regions[0]
     if(!dustStream){
       const pts=[]
       for(let i=0;i<18;i++){
@@ -162,8 +173,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     dustStream.visible=dustAt(ochre,v.tide)||m.nextDust===v.tide+1
     dustStream.position.copy(nodePoint('pass'));dustStream.userData.origin=dustStream.position.x
     const own=v.interregions.own,c=own?.cargo,landed=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide
+    if((marchTravel||liftSalt)&&prior?.tide===v.tide)return
+    clearShift();canvas.dataset.relay='settled'
+    setYardLoads(landed&&prior?.tide+1===v.tide&&prior?.interregions?.own?.cargo&&!reduced.matches&&seen?{...m,stock:Math.max(0,m.stock-1)}:m)
     if(!c&&!landed){if(caravan){scene.remove(caravan);disposeObject(caravan);caravan=null}marchTravel=null;return}
-    if(marchTravel&&prior?.tide===v.tide)return
     const previous=caravan?.position.clone(),last=prior?.interregions?.own?.cargo,key=c?.course??own.receipt.course
     const route=ochre.courses[key],at=c?.at??'market'
     const docked=(landed?route.legs.at(-1):route.legs[c.step])==='barge'
@@ -174,7 +187,14 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       for(let i=1;i<ps.length;i++)if(ps[i].distanceTo(ps[i-1])>.001)curve.add(new T.LineCurve3(ps[i-1],ps[i]))
       if(curve.getLength()>.001){
         showTrain(route.legs[last.step]==='barge',at,previous)
-        marchTravel={curve,to:p,boat:docked,laden:!landed,at,start:performance.now()};return
+        const incomingBoat=route.legs[last.step]==='barge'
+        const exchange=landed?'sale':!incomingBoat&&docked?'lighter':null
+        if(exchange==='lighter'){
+          const empty=saltTrain(true,false);empty.position.copy(p);transfer.add(empty)
+        }
+        canvas.dataset.relay=incomingBoat?'sailing':'walking'
+        marchTravel={curve,to:p,boat:docked,laden:!landed,at,start:performance.now(),duration:incomingBoat?1520:1160,
+          incomingBoat,exchange,market:m};return
       }
     }
     marchTravel=null;showTrain(docked,at,p,!landed)
@@ -185,7 +205,25 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(caravan){scene.remove(caravan);disposeObject(caravan)}
       caravan=saltTrain(boat,laden);caravanMode=key;scene.add(caravan)
     }
-    caravan.userData.regionNode=at;caravan.position.copy(p)
+    caravan.traverse(o=>{o.userData.regionNode=at});caravan.position.copy(p)
+    for(const {rig} of caravan.userData.walk??[])rig.rotation.z=0
+  }
+  function finishMarch(trip,now){
+    marchTravel=null
+    if(!trip.exchange){
+      showTrain(trip.boat,trip.at,trip.to,trip.laden);canvas.dataset.relay='settled';return
+    }
+    const from=caravan.position.clone(),facing=caravan.rotation.y
+    showTrain(trip.incomingBoat,trip.at,from,false);caravan.rotation.y=facing
+    const sack=hoistedSalt(),end=trip.exchange==='sale'?nodePoint('market').add(new T.Vector3(-.32,.015,-.10)):trip.to.clone().add(new T.Vector3(.12,.175,0))
+    from.y+=trip.incomingBoat?.19:.34
+    transfer.add(sack);sack.position.copy(from)
+    liftSalt={sack,from,end,trip,start:now};canvas.dataset.relay=trip.exchange==='sale'?'unloading':'transferring'
+  }
+  function finishShift(){
+    const {trip}=liftSalt
+    clearShift();showTrain(trip.boat,trip.at,trip.to,trip.laden);setYardLoads(trip.market)
+    canvas.dataset.relay='settled'
   }
   let chart={x:0,z:0,span:28,az:.19}
   function fitChart(){
@@ -380,17 +418,25 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function tick(now){
     raf=0;if(!seen||document.hidden||!active)return
     const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004
-    if((dirty||move||anim||marchTravel||!reduced.matches)&&(since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift)))){
+    if((dirty||move||anim||marchTravel||liftSalt||!reduced.matches)&&(since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift||marchTravel||liftSalt)))){
       const k=reduced.matches?1:1-Math.exp(-Math.min(since,70)/90)
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
       if(dustStream?.visible&&!reduced.matches)dustStream.position.x=dustStream.userData.origin+Math.sin(time*.9)*.24
       if(marchTravel){
-        const t=reduced.matches?1:clamp((now-marchTravel.start)/950,0,1)
+        const t=reduced.matches?1:clamp((now-marchTravel.start)/marchTravel.duration,0,1)
         const trip=marchTravel,dir=trip.curve.getTangent(Math.min(.999,t))
         caravan.position.copy(trip.curve.getPoint(t));caravan.rotation.y=-Math.atan2(dir.z,dir.x)
-        if(t===1){showTrain(trip.boat,trip.at,trip.to,trip.laden);marchTravel=null}
+        for(const {rig,phase} of caravan.userData.walk??[])rig.rotation.z=Math.sin(t*Math.PI*12+phase)*.31
+        if(trip.incomingBoat)caravan.rotation.z=Math.sin(t*Math.PI*5)*.025
+        if(t===1){caravan.rotation.z=0;finishMarch(trip,now)}
+      }
+      if(liftSalt){
+        const t=reduced.matches?1:clamp((now-liftSalt.start)/780,0,1),k=t*t*(3-2*t)
+        liftSalt.sack.position.lerpVectors(liftSalt.from,liftSalt.end,k)
+        liftSalt.sack.position.y+=Math.sin(t*Math.PI)*.45
+        if(t===1)finishShift()
       }
       const movingPin=Boolean(lift || (packet&&anim?.model===packet))
       if(anim){
@@ -420,7 +466,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       renderer.render(scene,camera);lastDraw=now;dirty=false
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
-    if(!reduced.matches||move||anim||lift||marchTravel||dirty)raf=requestAnimationFrame(tick)
+    if(!reduced.matches||move||anim||lift||marchTravel||liftSalt||dirty)raf=requestAnimationFrame(tick)
   }
   function wake(){dirty=true;if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   const ro=new ResizeObserver(()=>{resize();wake()});ro.observe(canvas)

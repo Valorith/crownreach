@@ -10,6 +10,8 @@ Select **Ochre March** or a stamped station on the 3D chart. The two salt pans r
 
 Galehaven's smokehouse buys salt from a finite till. Empty racks pay up to five. Each load in stock reduces the next bid. Every third tide the smokehouse can cure a fish lot using one salt, freeing rack space and recovering three till coins. Local brine adds a substitute load every tenth tide. The yard can hold four loads, the till twelve, and your trading account eight. A full yard, empty till or full account can delay settlement. Partial credit at the account ceiling is shown on the receipt. Trade credit can finance another voyage or be drawn by order into free treasury space. Coastal landing and relief orders continue on the same clock.
 
+In the 3D view, choose a stop on a loaded caravan’s route strip to watch the next tide there. Sirocco Slip shows the lighter taking the panniers. Galehaven shows the cargo coming ashore. Run `npm.cmd run world:regions:browser -- --film` to record the complete voyage with the test clock.
+
 The March adds 54 sculpted terrain cells and five inland/transfer stations serving an existing coastal buyer. Territorial holdings and conquest still use the 120 coast hexes. The region catalogue supplies site identities, routes, goods, production periods, market parameters and weather windows. New biomes need authored geography, art and tested economics. Arctic and jungle regions have yet to be built.
 
 ## Sailing the 3D coast

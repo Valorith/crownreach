@@ -497,13 +497,13 @@ function shadeCanopy(b,x,y,z,canvas='#a26156'){
 function sandRidge(b,x,y,z,seed){
   const angle=-.50+.26*noise(seed),radius=.47+.30*noise(seed+13),ridge=[]
   for(let i=0;i<7;i++){
-    const s=i/3-1,h=(1-s*s)*(.12+.12*noise(seed+3)),bend=s*s*.25
+    const s=i/3-1,h=(1-s*s)*(.15+.19*noise(seed+3)),bend=s*s*.38+s*.08
     const pt=(d,lift)=>[x+s*radius*Math.cos(angle)-(d+bend)*Math.sin(angle),y-.06+lift,z+s*radius*Math.sin(angle)+(d+bend)*Math.cos(angle)]
-    ridge.push([pt(-.26*(1-s*s),0),pt(0,h),pt(.18*(1-s*s),0)])
+    ridge.push([pt(-.46*(1-s*s),0),pt(-.095*(1-s*s),h*.89),pt(0,h),pt(.25*(1-s*s),0)])
   }
   for(let i=1;i<ridge.length;i++){
-    const [a,m,c]=ridge[i-1],[aa,mm,cc]=ridge[i]
-    b.quad(a,m,mm,aa,'#e4b47f');b.quad(m,c,cc,mm,'#d29a71')
+    const [a,l,m,c]=ridge[i-1],[aa,ll,mm,cc]=ridge[i]
+    b.quad(a,l,ll,aa,'#e1b689');b.quad(l,m,mm,ll,'#efcb9a');b.quad(m,c,cc,mm,'#c18b6a')
   }
 }
 export function buildMarch(){
@@ -530,11 +530,14 @@ export function buildMarch(){
     }
     if(k==='X'&&!node){
       const h=.65+noise(seed)*.62
-      rings(b,x,y-.12,z,[[.70,0,.54],[.57,h*.45,.43,.03],[.48,h*.49,.37,.02,0,'#e1bb92'],[.43,h*.71,.34,.06,0,'#ae725e'],[.30,h,.25,.06,0,'#d19a74']],6,'#bc7c61',seed,.19,seed)
+      const width=.68+.19*noise(seed+4),lean=.23*(noise(seed+2)-.4)
+      rings(b,x,y-.12,z,[[width,0,.52],[width*.75,h*.26,.40,lean,0,'#aa796b'],[width*.67,h*.34,.38,lean,0,'#d2a487'],[width*.57,h*.59,.31,lean,.02,'#a96f58'],[width*.58,h*.66,.34,lean+.03,.02,'#d59e76'],[width*.42,h*.88,.25,lean+.06,.025,'#bc8567'],[width*.31,h,.23,lean+.09,.025,'#e1b58a']],7,'#b27e65',seed,.23,seed)
+      if(noise(seed+1)>.45)rings(b,x-.46,y-.09,z+.21,[[.20,0,.18],[.19,.17,.15],[.13,.24,.11,.03,0,'#ddb791']],5,'#b28269',seed)
     }else if(k==='s'||node&&ochre.nodes[node].role==='producer'){
       for(let n=0;n<(noise(seed+7)>.46?2:1);n++){
         const u=x+(noise(seed+n*17)-.5)*.65,v=z+(noise(seed+n*23+1)-.5)*.65
-        rings(b,u,y-.035,v,[[.40,0,.24],[.36,.045,.20,0,0,'#f0d5bb'],[.29,.05,.16,0,0,'#b9cec3']],9,'#e7cfb6',seed,.36,seed+n)
+        const brine=node?'#b8c8b9':noise(seed+n)<.4?'#cfaaa0':'#e4c5b8'
+        rings(b,u,y-.035,v,[[.43,0,.27],[.406,.041,.251,0,0,'#d5a492'],[.37,.060,.218,0,0,'#fff0ce'],[.33,.053,.186,0,0,'#e5c6b2'],[.27,.052,.15,.022,0,brine]],10,'#ebcfb5',seed,.31,seed+n)
         for(let j=0;j<3;j++)rings(b,u+.16+j*.056,y+.02,v+.10,[[.055,0],[.025,.065+j*.018]],4,'#edc6bd',j)
       }
     }else if(k==='o'){
@@ -546,10 +549,23 @@ export function buildMarch(){
     }
     if(node){
       const role=ochre.nodes[node].role
-      if(role==='producer')shadeCanopy(b,x+.27,y,z-.25,node==='fennec'?'#698682':'#a26156')
+      if(role==='producer'){
+        shadeCanopy(b,x+.27,y,z-.25,node==='fennec'?'#698682':'#a26156')
+        for(const [dx,dz,h] of [[-.24,-.29,.18],[-.10,-.36,.25],[.01,-.28,.13]])
+          rings(b,x+dx,y-.005,z+dz,[[h*.88,0,h*.67],[h*.61,h*.40,h*.50,.015,0,'#edcebb'],[.030,h,.021,.025,0,'#fff2dc']],6,'#d6ac9b',seed+dx)
+        beam(b,[x-.13,y+.02,z-.06],[x+.02,y+.42,z-.26],.014,'#a3774c')
+        beam(b,[x-.24,y+.03,z-.08],[x-.04,y+.03,z-.05],.017,'#ba9261')
+      }
       if(role==='well'){saltPalm(b,x-.28,y,z+.18,.84,3);rings(b,x+.14,y,z,[[.18,0],[.18,.17],[.11,.175,undefined,0,0,'#78a99a']],8,'#cdaf80')}
       if(role==='pass')for(const side of [-1,1])rings(b,x+side*.38,y,z,[[.26,0,.22],[.18,.50,.16],[.12,.63,.13]],5,'#af7559',seed)
-      if(role==='landing'){shadeCanopy(b,x,y,z);pier(b,x+.28,.18,z-.72,.48,-.86)}
+      if(role==='landing'){
+        shadeCanopy(b,x-.23,y,z+.13,'#577e79');pier(b,x+.28,.18,z-.72,.48,-.86)
+        // Timber shear legs straddle the slip. The sling carries the load beneath the crossbeam.
+        beam(b,[x-.16,y-.04,z-.52],[x+.32,y+.75,z-.74],.048,'#976a44')
+        beam(b,[x+.54,.16,z-.97],[x+.32,y+.75,z-.74],.045,'#a27b4f')
+        beam(b,[x+.32,y+.71,z-.76],[x+.68,y+.62,z-1.11],.033,'#bc9159')
+        rings(b,x+.63,y+.54,z-1.06,[[.047,0],[.050,.08]],7,'#9b793f')
+      }
     }
   }
   const yard=regionalPosition(ochre.nodes.market);b.id='market'
@@ -565,19 +581,66 @@ export function buildMarch(){
   const mesh=b.mesh();mesh.userData.march=true
   return {mesh,points:all}
 }
-export function saltTrain(boat,laden=true){
-  if(boat)return freightMiniature('#b25e55',false,laden)
-  const b=new Surface()
-  // Two pack animals, pale panniers and a lead rope make this an inland transport.
-  for(const x of [-.30,.27]){
-    const tint=x<0?'#a77a52':'#bd926e'
-    rings(b,x,.14,0,[[.13,0,.082],[.147,.10,.094],[.11,.16,.077]],7,tint)
-    for(const dx of [-.09,.08])for(const dz of [-.055,.055])beam(b,[x+dx,.19,dz],[x+dx-.025,.012,dz],.017,'#87664c')
-    beam(b,[x+.10,.25,0],[x+.15,.40,0],.039,tint);rings(b,x+.18,.36,0,[[.054,0,.04],[.053,.07,.038]],6,tint)
-    for(const dz of [-.025,.025])beam(b,[x+.16,.41,dz],[x+.135,.49,dz*1.4],.011,'#785844')
-    if(laden)for(const side of [-1,1])rings(b,x,.16,side*.088,[[.068,0,.05],[.079,.063,.045],[.037,.105,.032]],6,'#e4caa3')
+function saltBales(b,x,y,z,size=1){
+  for(const sign of [-1,1]){
+    const u=x+sign*.075*size
+    rings(b,u,y,z,[[.082*size,0,.089*size],[.091*size,.09*size,.085*size],[.066*size,.16*size,.062*size],[.032*size,.169*size,.027*size,0,0,'#d09b82']],8,'#ead1a5',.22)
+    beam(b,[u-.078*size,y+.09*size,z],[u+.078*size,y+.09*size,z],.017*size,'#966446')
   }
-  beam(b,[-.12,.36,.008],[.17,.25,.017],.007,'#8b7057');return b.mesh()
+}
+export function hoistedSalt(){
+  const b=new Surface();saltBales(b,0,0,0,1.18)
+  for(const x of [-.17,.17])for(const z of [-.065,.065])
+    beam(b,[x,.075,z],[0,.37,0],.010,'#826648')
+  return b.mesh()
+}
+function saltLighter(laden){
+  const b=new Surface(),sections=[[-.61,.025,.20],[-.44,.19,.16],[-.18,.21,.13],[.20,.21,.13],[.43,.14,.17],[.59,.035,.25]]
+  for(let i=1;i<sections.length;i++){
+    const [x,a,h]=sections[i-1],[u,c,t]=sections[i]
+    for(const d of [-1,1]){
+      b.quad([x,.013,d*a*.62],[x,h,d*a],[u,t,d*c],[u,.013,d*c*.62],'#577c77')
+      b.quad([x,h-.028,d*a],[x,h+.014,d*a],[u,t+.014,d*c],[u,t-.028,d*c],'#d1a36b')
+    }
+    b.quad([x,h,-a],[x,h,a],[u,t,c],[u,t,-c],'#b18352')
+  }
+  for(const x of [-.43,-.13])for(const z of [-.145,.145])beam(b,[x,.16,z],[x,.43,z],.014,'#7f6042')
+  for(let i=0;i<4;i++){
+    const x=-.48+i*.105,c=i%2?'#bd7656':'#f0cd93'
+    b.quad([x,.43,-.18],[x+.105,.43,-.18],[x+.105,.49,0],[x,.49,0],c)
+    b.quad([x,.49,0],[x+.105,.49,0],[x+.105,.43,.18],[x,.43,.18],c)
+  }
+  beam(b,[.37,.18,-.085],[.39,.73,-.085],.014,'#866747')
+  b.quad([.39,.72,-.085],[.19,.69,-.064],[.19,.60,-.05],[.39,.63,-.085],'#a85e4b')
+  if(laden)saltBales(b,.12,.148,.025,1.18)
+  return b.mesh()
+}
+export function saltTrain(boat,laden=true){
+  if(boat)return saltLighter(laden)
+  const b=new Surface(),root=new T.Group(),walk=[]
+  for(const [a,x] of [-.38,.32].entries()){
+    const tint=a?'#b98960':'#a57852',blanket=a?'#547d78':'#b76849'
+    rings(b,x,.18,0,[[.17,0,.090],[.199,.11,.11],[.155,.20,.09]],8,tint,.18)
+    rings(b,x-.035,.34,0,[[.111,0,.079],[.083,.080,.061],[.037,.102,.045]],7,tint)
+    rings(b,x+.125,.28,0,[[.083,0,.068],[.063,.105,.05,.017],[.046,.21,.042,.058]],7,tint)
+    rings(b,x+.215,.463,0,[[.079,0,.04],[.078,.053,.047],[.047,.091,.038,-.022]],7,tint)
+    for(const z of [-.028,.028])beam(b,[x+.172,.53,z],[x+.143,.589,z*1.45],.012,'#775744')
+    b.quad([x-.12,.35,.06],[x+.085,.36,.06],[x+.09,.247,.12],[x-.13,.24,.12],blanket)
+    b.quad([x-.12,.35,-.06],[x+.085,.36,-.06],[x+.09,.247,-.12],[x-.13,.24,-.12],blanket)
+    if(laden)for(const side of [-1,1])rings(b,x-.027,.205,side*.105,[[.092,0,.052],[.107,.078,.056],[.061,.137,.039]],7,'#e9cfa3')
+    for(const phase of [0,1]){
+      const legs=new Surface()
+      for(const side of [-1,1]){
+        const dx=(phase===0?side:-side)*.113,dz=side*.059
+        beam(legs,[dx,0,dz],[dx+.015,-.105,dz],.024,'#9e7856')
+        beam(legs,[dx+.015,-.105,dz],[dx-.015,-.195,dz],.017,'#896c50')
+        rings(legs,dx-.002,-.200,dz,[[.030,0,.017],[.027,.026,.017]],5,'#785f47')
+      }
+      const rig=legs.mesh();rig.position.set(x,.205,0);root.add(rig);walk.push({rig,phase:(phase+a)*Math.PI})
+    }
+  }
+  beam(b,[-.15,.49,.012],[.17,.30,.018],.008,'#806a4e')
+  root.add(b.mesh());root.userData.walk=walk;return root
 }
 
 export function marketLoads(m){

@@ -107,3 +107,13 @@
 #deck-context .march-terms,#deck-context .march-moving{font-size:12px;margin:5px 0;line-height:1.25}
 #voyage .march-file{width:100%;background:#67483d;color:#fff0ce;border-radius:5px;font-weight:650}
 @media(max-width:620px){#voyage #deck-march{left:8px;top:81px}#deck-context.march-desk{width:min(224px,calc(100% - 16px))}}
+
+.march-chain,.march-tally{display:flex;align-items:center}
+#march-slip .march-chain button,#march-ledger .march-chain button{position:relative;flex:1;flex-direction:column;gap:2px;padding:4px 2px;min-height:48px;min-width:0;font:600 10px/1.06 system-ui,sans-serif;border:0;background:transparent;color:#6d6451;border-bottom:2px solid #c2ae83}
+#march-slip .march-chain button[aria-current=step],#march-ledger .march-chain button[aria-current=step]{color:#2f534c;border-color:#47746a;background:#e0e0bd}
+.march-chain button[data-passed=true]::after{content:'✓';position:absolute;top:2px;right:1px;color:#45674d}
+.march-chain button[aria-pressed=true]{outline:1px solid #9d825a;outline-offset:-1px}
+.march-tally{gap:6px;margin:5px 0 1px}
+.march-tally span{display:flex;gap:3px;align-items:center;border-radius:8px;padding:2px 6px;background:#e4d5b3;color:#514c3d}
+#march-slip .march-tally svg,#march-ledger .march-tally svg{width:16px;height:16px}
+.march-tally b{font:600 11px/1.1 system-ui,sans-serif}
