@@ -36,6 +36,7 @@ function booking(v) {
         }
   return options.sort((a, b) => b.rank - a.rank)[0]?.order
 }
+import { merchantOrder } from '../trade.mjs'
 function run(n, seed, freight, role) {
   const roles = [
     role,
@@ -54,7 +55,19 @@ function run(n, seed, freight, role) {
   while (!g.finished) {
     const books = roles.map((r, p) => plan(view(g, p), r, seed + p * 173))
     if (freight && !books[0].some((o) => o.type === 'expedition')) {
-      const o = booking(view(g, 0))
+      const specialty = typeof freight === 'string' && freight !== 'uncommissioned'
+      const afterDelivery = specialty && freight.startsWith('earned-')
+      const commission =
+        specialty &&
+        !g.trade.ships[0].specialty &&
+        (afterDelivery
+          ? g.trade.ships[0].receipt && g.players[0].coin >= 3 && g.round < 11
+          : g.round === 1)
+      const o = commission
+        ? { type: 'specialize', specialty: freight.replace('earned-', '') }
+        : typeof freight === 'string'
+          ? merchantOrder(view(g, 0))
+          : booking(view(g, 0))
       if (o) {
         const first = books[0].find((other) => {
           try {
@@ -84,7 +97,19 @@ function run(n, seed, freight, role) {
 }
 for (const n of [2, 6])
   for (const role of ['Maneuver', 'Exchange', 'Expansion']) {
-    const raw = [false, true].map((freight) => {
+    const variants = process.argv.includes('--commissions')
+      ? [
+          false,
+          'uncommissioned',
+          'pilotage',
+          'hold',
+          'factor',
+          'earned-pilotage',
+          'earned-hold',
+          'earned-factor',
+        ]
+      : [false, true]
+    const raw = variants.map((freight) => {
       let wins = 0,
         deliveries = 0,
         net = 0,

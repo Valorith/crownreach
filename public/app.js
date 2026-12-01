@@ -1,7 +1,13 @@
 import { atlas, route } from './atlas.js'
 import { sites, connections, isPassage, reliefProvinces, houses, kinds, isles } from './map.js'
-import { tradeTypes, freightCost, goods } from './trade.js'
-import { exchangePanel, exchangeOverlay, defaultChoice, freightLabel } from './exchange.js'
+import { tradeTypes, freightCost, goods, portName } from './trade.js'
+import {
+  exchangePanel,
+  exchangeOverlay,
+  defaultChoice,
+  freightLabel,
+  freightLedger,
+} from './exchange.js'
 let merchantChoice = null,
   merchantKey = '',
   animatedLeg = ''
@@ -160,7 +166,7 @@ function newState(next) {
     JSON.stringify(prior.game.plan) === JSON.stringify(next.game.plan)
   state = next
   if (onlyReadiness) {
-    if (tab === 'houses' || next.game.plan !== null) panel()
+    if (tab === 'houses' || (tab !== 'exchange' && next.game.plan !== null)) panel()
     status(true)
     return
   }
@@ -254,11 +260,33 @@ function battleDispatch(g, battle, round, compact) {
 function reveal(g, round) {
   const el = $('#reveal')
   if (tab === 'exchange' && g.trade) {
-    const message = g.events.find((t) =>
-      /^(Loaded|Delivered|Ballast voyage|Squall|Auction empty|Sailing in ballast|Held in haven|Altered course|Chartered)/.test(
-        t,
-      ),
-    )
+    const ship = g.trade.ship,
+      pulse = ship.pulse
+    const sailing =
+      pulse && ship.lastLeg && ['progress', 'diversion'].includes(pulse.type)
+        ? (pulse.type === 'diversion' ? 'Changed course' : 'Sailed') +
+          ' from ' +
+          portName(ship.lastLeg.from) +
+          ' to ' +
+          portName(ship.lastLeg.to) +
+          ' · ' +
+          ship.voyage.legs.length +
+          (ship.voyage.legs.length === 1 ? ' leg to destination' : ' legs to destination')
+        : null
+    const reportEvent = {
+      arrival: /^(Delivered|Ballast voyage)/,
+      departure: /^(Loaded|Sailing in ballast)/,
+      shelter: /^Squall/,
+      hold: /^Held in haven/,
+    }[pulse?.type]
+    const message =
+      sailing ||
+      (reportEvent && g.events.find((t) => reportEvent.test(t))) ||
+      g.events.find((t) =>
+        /^(Loaded|Delivered|Ballast voyage|Squall|Auction empty|Sailing in ballast|Held in haven|Altered course|Chartered)/.test(
+          t,
+        ),
+      )
     el.innerHTML =
       '<div class="report-flash"><span class="dispatch-kicker">Season ' +
       round +
@@ -344,7 +372,8 @@ function board() {
   if (market) {
     const c = merchant(g),
       leg = g.trade.ship.lastLeg,
-      key = state.code + '-' + g.you + '-' + leg?.round
+      stamp = g.trade.ship.pulse?.round ?? leg?.round,
+      key = state.code + '-' + g.you + '-' + stamp
     $('#board #chart').insertAdjacentHTML(
       'beforeend',
       exchangeOverlay(
@@ -353,7 +382,7 @@ function board() {
         matchMedia('(prefers-reduced-motion:reduce)').matches || key === animatedLeg,
       ),
     )
-    if (leg) animatedLeg = key
+    if (stamp) animatedLeg = key
     $('#weather-switch').setAttribute('aria-pressed', String(c.weather))
   }
   $('#zoom').textContent = zoom ? '−' : '＋'
@@ -482,6 +511,7 @@ function finish(g) {
       )
       .join('') +
     '</ul>' +
+    freightLedger(g.trade?.ship) +
     primary('again', 'Return to chart table')
   )
 }
@@ -764,7 +794,13 @@ function game(g) {
     )
   const hint =
     g.round === 1 && !draft.length
-      ? '<p class="notice">Choose March at your harbour, then a highlighted neighbour. You may issue two orders this season.</p>'
+      ? '<p class="notice">Choose March at your harbour, then a highlighted neighbour.' +
+        (g.trade
+          ? ' Or ' +
+            button('first-export', 'open Market', 'inline-market') +
+            ' to carry your first export.'
+          : '') +
+        ' You may issue two orders this season.</p>'
       : ''
   const ledger =
     '<div class="hrow"><h3>Order book</h3><span class="chip">' +
@@ -938,10 +974,28 @@ async function act(a, el) {
     reveal(g, g.chronicle?.at(-1)?.round ?? g.round - 1)
     return
   }
-  if (a === 'tab') {
-    tab = el.dataset.tab
+  if (a === 'tab' || a === 'first-export' || a === 'house-order') {
+    tab = a === 'first-export' ? 'exchange' : a === 'house-order' ? 'orders' : el.dataset.tab
     board()
     panel()
+    return
+  }
+  if (a === 'show-course') {
+    const target = $('#merchant-layer .quay.arrival')
+    target?.scrollIntoView({ block: 'center' })
+    target?.focus({ preventScroll: true })
+    return
+  }
+  if (a === 'cargo-controls') {
+    const target = $('#trade-to')
+    target?.scrollIntoView({ block: 'center' })
+    target?.focus({ preventScroll: true })
+    return
+  }
+  if (a === 'trade-replay') {
+    animatedLeg = ''
+    board()
+    reveal(g, g.trade.ship.pulse.round)
     return
   }
   if (a === 'trade-port') {

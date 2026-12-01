@@ -235,7 +235,7 @@ main {
   );
   color: #e0bf82;
 }
-.chart-foot.trading > :not(#market-legend) {
+.chart-foot.trading > :where(:not(#market-legend, .market-jump)) {
   display: none;
 }
 .tools button.weather-switch {
@@ -533,6 +533,150 @@ main {
   .shipyard summary {
     min-height: 40px;
     line-height: 1.5;
+  }
+}
+.inline-market {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.margin-slip {
+  border-block: 1px solid #b0ab90;
+  margin: 8px 0;
+  padding: 7px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.margin-slip div {
+  flex: 0 0 auto;
+}
+.margin-slip small,
+.margin-slip b {
+  display: block;
+}
+.margin-slip b {
+  font:
+    600 1.25rem Georgia,
+    serif;
+  color: #31513e;
+}
+.margin-slip small {
+  font-size: 0.65rem;
+}
+.margin-slip p,
+.market-bulletin p {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.35;
+}
+.market-bulletin {
+  margin: 4px 0 8px;
+}
+.market-bulletin summary {
+  font-size: 0.78rem;
+  color: #405c49;
+}
+.market-bulletin p {
+  margin: 5px 0;
+}
+.ship-status rect {
+  fill: #23453c;
+  stroke: #beae7a;
+}
+.ship-status text {
+  fill: #f5e7bd;
+  font: 700 9px system-ui;
+  letter-spacing: 0.7px;
+  text-anchor: middle;
+}
+.ink-fresh {
+  animation: ink-report 0.45s ease-out both;
+}
+.casting-off use {
+  animation: cast-off 0.7s ease-out;
+}
+.sailing-in {
+  animation: berth 1.1s step-end both;
+}
+.freighter-underway {
+  animation: underway 1.1s step-end forwards;
+  pointer-events: none;
+}
+@keyframes ink-report {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cast-off {
+  50% {
+    translate: 3px -3px;
+  }
+}
+@keyframes berth {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes underway {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-fresh,
+  .casting-off use,
+  .sailing-in,
+  .freighter-underway {
+    animation: none;
+  }
+}
+.market-jump {
+  display: none;
+}
+.chart-foot .market-jump {
+  color: #f2ebcf;
+  border-color: #aabfa9;
+}
+.chart-foot .market-jump:hover:enabled {
+  background: #33594f;
+}
+.freight-ledger p {
+  font-size: 0.78rem;
+  margin: 4px 0;
+}
+.freight-ledger b {
+  float: right;
+}
+@media (max-width: 700px) {
+  .market-jump,
+  .chart-foot.trading > .market-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+  .chart-foot:not(.trading) > .market-jump {
+    display: none;
+  }
+  .chart-foot.trading {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .market-jump {
+    margin: 3px 3px 5px 0;
   }
 }
 .supply-advice {

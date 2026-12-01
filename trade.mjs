@@ -11,6 +11,7 @@ import {
   course,
   squall,
   tradeTypes,
+  voyageQuote,
 } from './public/trade.js'
 export function createTrade(players, rotation) {
   const ports = Array.from({ length: 6 }, (_, p) => {
@@ -133,6 +134,43 @@ function makeVoyage(ship, o, units, paid, m) {
     floor: ship.specialty === 'factor' ? Math.max(1, m.ports[o.to].previous[o.good] - 1) : 0,
   }
 }
+// The practice captain has exactly the public bulletin, its own fleet and its seat's fog.
+export function merchantOrder(v) {
+  const m = v.trade
+  if (!m || v.round >= v.limit) return null
+  const s = m.ship
+  if (s.voyage) {
+    const cargo = s.voyage,
+      q = voyageQuote(m, { to: cargo.to, style: cargo.course }, v.round)
+    // Use a ship order to avoid a handling charge when waiting still meets the same arrival date.
+    if (q.legs[0]?.delay && !cargo.handling && cargo.amount && q.eta <= v.limit)
+      return { type: 'layover' }
+    return null
+  }
+  if (v.tech.length === 3 && v.cells.some((c, id) => c?.supplied && id % 4 === 3)) return null
+  let best = null,
+    bestRate = 0
+  for (let distance = 1; distance < 6; distance++) {
+    const to = (s.port + distance) % 6
+    for (let good = 0; good < goods.length; good++)
+      for (const style of ['coast', 'passage']) {
+        for (
+          let amount = 1;
+          amount <= Math.min(capacity(s), m.ports[s.port].stock[good]);
+          amount++
+        ) {
+          const q = voyageQuote(m, { to, good, style, amount }, v.round)
+          if (q.paid > v.coin || q.eta > v.limit) continue
+          const rate = q.net / (q.eta - v.round + 1)
+          if (rate > bestRate) {
+            bestRate = rate
+            best = { type: 'freight', good, to, course: style, amount }
+          }
+        }
+      }
+  }
+  return best
+}
 export function settleTrade(g, note, linked) {
   const m = g.trade
   if (!m) return
@@ -140,7 +178,11 @@ export function settleTrade(g, note, linked) {
   const sales = [],
     funded = orders.map(() => 0),
     paid = orders.map(() => 0)
-  for (const s of m.ships) s.lastLeg = null
+  const opening = m.ports.map((port) => ({ stock: [...port.stock] }))
+  for (const s of m.ships) {
+    s.lastLeg = null
+    s.pulse = null
+  }
   for (const port of m.ports) port.previous = port.stock.map(offer)
   // Each unit is allocated in circular harbour order. The opening bidder rotates by season
   // and market; indexing by home harbour keeps submission and seat ID order irrelevant.
@@ -192,7 +234,29 @@ export function settleTrade(g, note, linked) {
       )
         paid[p]--
       h.coin -= paid[p]
+      const market = {
+        ship,
+        ports: opening,
+        phase: m.phase,
+        licensed: !!ship.quay && licensed(linked[p], ship.quay.port),
+      }
+      const q = voyageQuote(
+        market,
+        { to: o.to, good: o.good, amount: o.amount, style: o.course },
+        g.round,
+      )
       ship.voyage = makeVoyage(ship, o, funded[p], paid[p], m)
+      ship.voyage.booked = {
+        round: g.round,
+        to: o.to,
+        requested: o.amount,
+        net: q.net,
+        bid: q.bid,
+        eta: q.eta,
+        handling: q.handling,
+        premium: q.premium,
+      }
+      ship.pulse = { round: g.round, type: 'departure', port: ship.port, to: o.to }
       note(
         funded[p]
           ? 'Loaded ' +
@@ -214,6 +278,7 @@ export function settleTrade(g, note, linked) {
     }
     const v = ship.voyage
     if (!v || o?.type === 'layover') {
+      if (v) ship.pulse = { round: g.round, type: 'hold', port: ship.port }
       if (v) note('Held in haven at ' + portName(ship.port) + '.', null, p)
       return
     }
@@ -232,6 +297,7 @@ export function settleTrade(g, note, linked) {
       ship.specialty !== 'pilotage' &&
       v.cleared !== next
     ) {
+      ship.pulse = { round: g.round, type: 'shelter', port: ship.port, to: next }
       v.cleared = next
       if (v.amount) v.handling = 2
       note(
@@ -242,6 +308,11 @@ export function settleTrade(g, note, linked) {
       return
     }
     ship.lastLeg = { from: ship.port, to: next, round: g.round }
+    ship.pulse = {
+      round: g.round,
+      type: o?.type === 'divert' ? 'diversion' : 'progress',
+      port: next,
+    }
     ship.port = next
     v.legs.shift()
     v.cleared = false
@@ -265,7 +336,11 @@ export function settleTrade(g, note, linked) {
           ),
           gross = Math.max(0, v.amount * Math.max(bid, v.floor) - handling) + premium
         g.players[p].coin += gross
+        ship.pulse = { round: g.round, type: 'arrival', port }
+        ship.ledger ??= ship.receipt ? [ship.receipt] : []
         ship.receipt = {
+          booked: v.booked,
+          bid: Math.max(bid, v.floor),
           round: g.round,
           port,
           good,
@@ -275,6 +350,7 @@ export function settleTrade(g, note, linked) {
           handling,
           premium,
         }
+        ship.ledger.push(ship.receipt)
         ship.voyage = null
         note(
           v.amount
@@ -299,6 +375,19 @@ export function settleTrade(g, note, linked) {
           good === demandGood(port) ||
             (good !== exportsByPort[port] && (port + good + g.round) % 4 === 0),
         )
-      stock[good] = Math.min(10, Math.max(0, stock[good] + total + production - consumption))
+      const before = opening[port].stock[good],
+        loaded = before - stock[good]
+      const consumed = Math.min(consumption, stock[good] + total + production)
+      const closing = Math.min(10, stock[good] + total + production - consumed)
+      m.ports[port].flows ??= []
+      m.ports[port].flows[good] = {
+        before,
+        loaded,
+        landed: total,
+        produced: production,
+        consumed,
+        overflow: Math.max(0, stock[good] + total + production - consumed - closing),
+      }
+      stock[good] = closing
     }
 }

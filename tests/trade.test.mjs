@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createGame, seal, resolve, validate, view } from '../engine.mjs'
-import { ask, offer, course, schedule } from '../public/trade.js'
+import { createGame, seal, resolve, validate, view, botPlan } from '../engine.mjs'
+import { merchantOrder } from '../trade.mjs'
+import { ask, offer, course, schedule, voyageQuote } from '../public/trade.js'
 const create = () => createGame([{ name: 'Rowan' }, { name: 'Mira' }])
 const load = (to, good = 0, amount = 2, style = 'passage') => ({
   type: 'freight',
@@ -20,6 +21,11 @@ test('Scarce lots clear fairly in one batch at the posted quote; arrival bids re
   for (const ship of m.ships) ship.port = 0
   m.ports[0].stock[0] = 3
   g.players.forEach((h) => (h.coin = 20))
+  const openingQuote = voyageQuote(
+    view(g, 0).trade,
+    { to: 3, good: 0, amount: 2, style: 'passage' },
+    g.round,
+  )
   const reverse = structuredClone(g)
   tide(g, [load(3)], [load(3)])
   seal(reverse, 1, [load(3)])
@@ -38,6 +44,7 @@ test('Scarce lots clear fairly in one batch at the posted quote; arrival bids re
   m.ports[3].stock[0] = 1
   tide(g)
   const receipts = m.ships.map((s) => s.receipt)
+  assert(receipts.every((r) => r.booked.net === openingQuote.net && r.booked.requested === 2))
   assert(receipts.every((r) => r && r.gross / r.amount === offer(1 + Math.floor(3 / 2))))
   assert.equal(m.ports[3].stock[0], 3)
   const money = g.players.map((h) => h.coin)
@@ -48,6 +55,61 @@ test('Scarce lots clear fairly in one batch at the posted quote; arrival bids re
     receipts,
   )
   g.players.forEach((h, i) => assert.equal(h.coin, money[i] + 2))
+})
+test('Practice skipper competes for real margins, obeys weather and avoids unprofitable cargo', () => {
+  const g = create()
+  g.players[1].bot = true
+  g.trade.ships[1].port = 0
+  g.trade.ports.forEach((port) => {
+    port.stock = [10, 10, 10]
+  })
+  g.trade.ports[3].stock[0] = 0
+  const order = botPlan(g, 1).find((o) => o.type === 'freight')
+  assert.deepEqual(order, load(3))
+  const alone = structuredClone(g)
+  tide(alone, [load(3)])
+  tide(alone)
+  tide(g, [load(3)], [order])
+  tide(g)
+  assert(g.trade.ships[0].receipt.gross < alone.trade.ships[0].receipt.gross)
+  assert.equal(g.trade.ships[1].receipt.amount, 2)
+  g.trade.ports.forEach((p) => {
+    p.stock = [10, 10, 10]
+  })
+  assert.equal(merchantOrder(view(g, 1)), null)
+  const storm = create()
+  storm.trade.phase = 1
+  tide(storm, [load(3)])
+  assert.deepEqual(merchantOrder(view(storm, 0)), { type: 'layover' })
+})
+test('Public price bulletin reconciles inventory and the private slip preserves the opening estimate', () => {
+  const g = create()
+  g.trade.phase = 1
+  const q = voyageQuote(view(g, 0).trade, { to: 3, amount: 2, good: 0, style: 'passage' }, 1)
+  tide(g, [load(3)])
+  const v = g.trade.ships[0].voyage
+  assert.equal(v.booked.net, q.net)
+  assert.equal(v.booked.eta, q.eta)
+  tide(g, [{ type: 'divert', to: 3, course: 'coast' }])
+  tide(g)
+  tide(g)
+  const s = g.trade.ships[0]
+  assert.equal(s.receipt.booked.net, q.net)
+  assert.equal(s.receipt.handling, 0)
+  assert.equal(s.ledger.length, 1)
+  const peer = view(g, 1).trade
+  assert.equal(peer.ship.receipt, null)
+  assert.equal(peer.ports[3].flows[0].landed, 2)
+  for (const p of peer.ports)
+    p.flows.forEach((f, i) =>
+      assert.equal(
+        f.before - f.loaded + f.landed + f.produced - f.consumed - f.overflow,
+        p.stock[i],
+      ),
+    )
+  assert(!JSON.stringify(peer.ports).includes('booked'))
+  tide(g)
+  assert.equal(s.ledger.length, 1)
 })
 test('A fixed pair of bidders splits first priority across successive seasons', () => {
   const recipients = []
@@ -81,9 +143,17 @@ test('Forecast, sheltered relay, diversion, idle ballast and legacy charts use t
   tide(g)
   tide(g)
   assert.equal(g.trade.ships[0].receipt.port, 3)
+  const oldReceipt = structuredClone(g.trade.ships[0].receipt)
+  delete oldReceipt.booked
+  g.trade.ships[0].receipt = oldReceipt
+  delete g.trade.ships[0].ledger
   tide(g, [load(4, 1, 0, 'coast')])
+  delete g.trade.ships[0].voyage.booked
   tide(g)
   assert.equal(g.trade.ships[0].receipt.gross, 0)
+  assert.deepEqual(g.trade.ships[0].ledger[0], oldReceipt)
+  assert.equal(g.trade.ships[0].ledger.length, 2)
+  assert.equal(g.trade.ships[0].receipt.booked, undefined)
   delete g.trade
   assert.equal(view(g, 0).trade, null)
   assert.throws(() => validate(g, 0, [load(3)]))

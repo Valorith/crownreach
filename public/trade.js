@@ -23,6 +23,48 @@ export function freightCost(m, o) {
         )
       : 0
 }
+// Current-stock estimate used by the exchange, the server's booking slip and the practice captain.
+export function voyageQuote(m, c, round) {
+  const s = m.ship,
+    v = s.voyage,
+    unchanged = v && c.to === v.to && c.style === v.course
+  const path = unchanged ? v.legs : course(s.port, c.to, c.style)
+  const legs = schedule(
+    s.port,
+    path,
+    round + (v ? 0 : 1),
+    m.phase,
+    s.specialty,
+    v?.cleared === path[0],
+  )
+  const amount = v?.amount ?? c.amount,
+    good = v?.good ?? c.good
+  const paid = v?.paid ?? freightCost(m, { type: 'freight', amount, good })
+  const stock = m.ports[c.to].stock[good]
+  const floor = v
+    ? unchanged
+      ? v.floor
+      : 0
+    : s.specialty === 'factor'
+      ? Math.max(1, offer(stock) - 1)
+      : 0
+  const bid = Math.max(floor, offer(stock + Math.floor(amount / 2)))
+  const handling = amount && (v?.handling || legs.some((l) => l.delay)) ? 2 : 0
+  const premium = Number(
+    amount >= 2 && m.licensed && s.quay?.kind === 'auction' && s.quay.port === c.to,
+  )
+  const gross = Math.max(0, amount * bid - handling) + premium
+  return {
+    legs,
+    eta: legs.at(-1)?.arrive ?? round,
+    bid,
+    paid,
+    handling,
+    premium,
+    gross,
+    net: gross - paid,
+  }
+}
 export function course(from, to, style) {
   if (from === to) return []
   const diff = (to - from + 6) % 6

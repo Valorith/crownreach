@@ -63,6 +63,29 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - All 25 rules, account, server and strategy tests passed. The full-match browser regression completed practice, all three victory paths and each supported player count. The freight browser checks also exercised keyboard selection of a charted haven, animated movement on a completed leg, and a static ship position on the next leg under reduced motion.
 - [Freight rules, comparison results and scope](TRADE.md). Regenerate the two representative captures with `$env:CROWNREACH_CAPTURE_FREIGHT='1'` and `npm.cmd run test:freight`. Chromium exercises phone dimensions and reduced motion. Physical handsets and live hosted accounts remain unverified.
 
+## Merchant playthrough and receipts
+
+- The original desktop booking showed paid and estimated sale. The original phone receipt showed payment and proceeds, with no saved opening estimate. Wren did trade in the baseline game, but chose a fixed opposite-port export on a three-season schedule. The original captures remain in the evidence list below.
+- In the captured practice match, the desktop atlas offered two real routes for two cedar. The passage showed a forecast squall, two coin handling and **+2 net in season three**. The sheltered relay showed **+4 in season four**. The player took the passage. At Sunport the bid rose from four to five. The 360-pixel touch view showed four paid, eight received after handling, **+4 realized** and the **+2 booked** estimate.
+- The player used the first sale to commission a deep hold and queue banking in the same order book. A later three-lot shipment earned nine net. Wren completed three independently chosen deliveries and earned sixteen freight coin net. The third house won Three Lanterns. The verdict ledger distinguished two settled player loads from a third still aboard.
+- `npm.cmd run test:merchant-practice` opens the actual UI at 1440 and 360 pixels and plays to the verdict. It checks keyboard disclosure and commissioning, focus transfers between atlas and controls, bidding estimates and the final private ledger. Set `$env:CROWNREACH_CAPTURE_ONBOARDING='1'` to regenerate the two captures. Practice draws a new table, so routes, prices and victor may vary.
+- `npm.cmd run test:reconnect` exercises offline settlement, refresh, both motion settings, replay and unrelated readiness polling on Node and the local Sites Worker. The test keeps the actual atlas DOM node and an open price disclosure across another captain's seal. Private receipts and cash are checked after a cold rejoin. `npm.cmd run test:sites` separately restarts the Worker with a paid ship underway.
+- `npm.cmd run test:merchants` plays six isolated browser seats to the final council, including six simultaneous bids against five available lots in this run (stock varies with table position). The price-flow test reconciles each good’s opening and closing inventory. A partial fill retains the estimate for the captain’s original request. The old-save regression settles cargo that predates saved quotes while preserving its previous receipt.
+- The full regression passed all 27 engine, strategy, authentication and server tests. Automated browser tables completed all three victories, practice and all supported counts from two to six. Four Node/Worker reconnect scenarios and the D1 restart scenario passed. The desktop chart sample recorded 106,767 local resource bytes, zero external requests and 18–50 ms from selection to two rendered frames in this run.
+- For the 24-seed matched commission comparisons and their limits, see [the timing experiment](TRADE.md#commission-timing-experiment).
+
+## Six-human table and physical phone gate
+
+Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.
+
+1. Give one new captain no instruction beyond “Make your first profitable delivery.” Record the time to find Market and book. Before sealing, ask what the cargo is for, who consumes it, and the expected net and arrival on each course. Note which prompts required help.
+2. Send two houses to one quay, then bid for more of one good than its available stock. A third house tracks that port’s bulletin. Compare fills, opening estimates and delivered margins. Ask which changes each captain can explain.
+3. Give one pilot, one deep hold and one factor to volunteers who choose those paths. Others may ignore shipping or wait to specialize. On a forecast storm, record the choice to wait, divert or cross and the competing house order they gave up. Play to a crown or the season-twelve council.
+4. After a captain seals once, have them close and reopen the browser after the others advance. Compare seat, private ledger and cash. On a physical phone use the **Cargo controls** and **Locate destination on atlas** shortcuts; repeat one voyage with the device’s reduced-motion setting. Have a keyboard player select a destination, open the price bulletin and commission a ship.
+5. Record winner and path, commission timing, completed and stranded loads, total freight net, one meaningful diversion, unreadable labels or missed turns, and whether a losing merchant could identify a better use of one order. Keep results by device and note any moderator help.
+
+This is a future moderated playtest. The local Chromium checks use independent profiles, phone-sized viewports, emulated touch and automated input.
+
 ## Evidence to inspect
 
 - [Chart table](output/playwright/01-chart-table.png)
@@ -77,3 +100,5 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - [Cut-off highlands and possible supply repairs](output/playwright/10-cut-supply.png)
 - [Regional bids and a forecast squall](output/playwright/11-merchant-sea.png)
 - [Mobile delivery receipt after reconnecting](output/playwright/12-freight-receipt.png)
+- [Desktop booking with the two courses and their forecast margins](output/playwright/13-first-booking.png)
+- [Phone-sized settlement with the original quote and clearing price](output/playwright/14-practice-settlement.png)

@@ -36,6 +36,29 @@ Choose up to one permanent ship commission and one independent quay concession, 
 
 A **cooperage** saves one coin per nonempty booking from its quay, including a partially filled booking. An **auction hall** earns one extra coin for a delivery there of at least two lots. Establish a concession with a docked ship at an island where the house has a supplied harbour or roadstead. Its benefits require that supply at the start of the dealing tide. Losing the local supply line can idle an investment until the captain reconnects it.
 
+## Deciding whether to sail
+
+Select a cargo, load and destination in **Market**. The destination bulletin explains the use for each commodity and the previous tide’s stock changes. Ports buy for kitchens, dye houses and shipyards. Production and consumption run even when no house sends a ship. Loaded and delivered lots are aggregate public counts. Open passage and coastal relay each show their own arrival season and expected net. A newly booked ship loads this tide and can move on the next.
+
+The booking saves the estimate for the requested load at the quoted stocks. Every ship arriving at the same haven with the same good shares the volume-adjusted clearing bid, subject to its own factor guarantee. A competing buyer can leave you a partial load. The receipt compares the original estimate with the actual payment, bid, charges and filled quantity. The private freight ledger follows the house into the verdict and lists unsettled cargo separately. On an older merchant table the server can retain its last known receipt. Earlier forecasts and receipts cannot be reconstructed.
+
+A ship order uses one of two orders available to the house. After booking, use **Plan your second order on land** to spend available coin on the territorial or research plan. A three-coin commission competes with another booking, a military order and saving for the seven-coin expedition. Under way, ordinary movement continues even if the house spends the ship order on a commission. The practice merchant ranks affordable cargo by estimated net per tide, considers the forecast, and saves for a ready expedition. It uses the same private view and validation as a human captain.
+
+## Commission timing experiment
+
+Run `npm.cmd run audit:freight -- --commissions`. The experiment pairs 24 seeds per policy and seat count, preserving seat placement, opponents and the ordinary planner. Each commercial variant can replace one order. The early variants commission in season one. The later variants wait until their first paid delivery and buy when affordable before season eleven. Net figures below deduct cargo and handling. They exclude the one-time commission fee.
+
+| Six-seat Exchange plan | Crowns / 24 | Settled voyages | Total freight net |
+| --- | ---: | ---: | ---: |
+| No freight | 6 | 0 | 0 |
+| Trade without a commission | 5 | 61 | 366 |
+| Immediate deep hold | 0 | 58 | 450 |
+| Deep hold after first sale | 6 | 48 | 360 |
+| Pilot after first sale | 5 | 48 | 288 |
+| Factor after first sale | 5 | 48 | 288 |
+
+The highest income in this group came from an opening that never won. Delayed specialization left time to secure a port and advance research. In the Maneuver versus Exchange duel, Maneuver won all 24 without freight, eight with the uncommissioned ship and two with each delayed commission. Six-seat Expansion won once with uncommissioned freight and zero times without it. These are particular scripted matchups. The results support commerce as financing for a crown, especially in a mixed six-seat table. They leave the strength of a primarily merchant duel opening and the value of specialization against other human traders open.
+
 ## What the server shares
 
 Quotes, stock and weather are public. Each captain receives their own orders, cargo, destination, concession and settlement receipt. A rival can see ships at a scouted haven and count the other merchants alongside at its own quay. The rival’s manifest, destination, price guarantee, private dispatch and receipt stay private. Market stock changes are public information and can suggest that other captains traded.

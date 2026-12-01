@@ -5,7 +5,7 @@ import { sites } from '../public/map.js'
 import { googleSeats } from './account-browser.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, mkdir, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -351,6 +351,106 @@ async function tacticalRoutes(flank) {
   }
   await close(ps)
 }
+async function merchantPractice() {
+  const p = await pageFor(5)
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await menu(p)
+  await click(p, 'practice')
+  await season([p], 1)
+  await click(p, 'first-export')
+  await p.locator('#trade-amount').selectOption('2')
+  assert.match(await p.locator('.margin-slip').innerText(), /estimated proceeds/i)
+  assert.equal(await p.locator('.trade-route strong').count(), 2)
+  assert(
+    (await p.locator('.trade-route strong').allTextContents()).every((t) => /net.*S\d+/.test(t)),
+  )
+  const bulletin = p.locator('.market-bulletin')
+  await bulletin.locator('summary').focus()
+  await p.keyboard.press('Enter')
+  assert.match(await bulletin.innerText(), /use one lot|add one lot|every fourth season/)
+  console.log('Opening quote:', await p.locator('.margin-slip').innerText())
+  const code =
+    (await p.locator('#foot-status').innerText()).match(/[A-Z2-9]{5}/)?.[0] ??
+    (await p.evaluate(() => JSON.parse(localStorage.getItem('cr.seat')).code))
+  let voyages = 0,
+    commission = false
+  for (let n = 1; n <= 12; n++) {
+    await season([p], n)
+    if (n === 1 && process.env.CROWNREACH_CAPTURE_ONBOARDING) {
+      await action(p, 'trade-order').scrollIntoViewIfNeeded()
+      await shot(p, '13-first-booking')
+    }
+    await p.setViewportSize({ width: 360, height: 800 })
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (n === 1) {
+      await click(p, 'cargo-controls')
+      assert(await p.locator('#trade-to').evaluate((e) => e === document.activeElement))
+      await click(p, 'show-course')
+      assert(await p.locator('.quay.arrival').evaluate((e) => e === document.activeElement))
+    }
+    const docked = await p.locator('#trade-amount').count()
+    if (docked) {
+      if (!commission && voyages && (await p.locator('.waybill').count())) {
+        if (process.env.CROWNREACH_CAPTURE_ONBOARDING) await shot(p, '14-practice-settlement')
+        assert.match(await p.locator('.receipt-compare').innerText(), /Booked .* net/)
+        console.log('First receipt:', await p.locator('.waybill').innerText())
+        await p
+          .locator('summary')
+          .filter({ hasText: /^Shipyard ·/ })
+          .click()
+        await p.locator('[data-spec=hold]').focus()
+        await p.keyboard.press('Enter')
+        commission = true
+        await click(p, 'house-order')
+        await home(p)
+        await learn(p, 'banking')
+        await p.locator('[data-tab=exchange]').click()
+      } else {
+        const capacity = (await p.locator('#trade-amount option').count()) - 1
+        for (let lots = capacity; lots > 0; lots--) {
+          await p.locator('#trade-amount').selectOption(String(lots))
+          if (await action(p, 'trade-order').isEnabled()) {
+            await click(p, 'trade-order')
+            voyages++
+            break
+          }
+        }
+      }
+    }
+    await click(p, 'seal')
+    await p.waitForFunction(
+      (n) =>
+        document.querySelector('[data-action=again]') ||
+        document.querySelector('#desk h2')?.textContent ===
+          'Season ' + String(n + 1).padStart(2, '0'),
+      n,
+    )
+    if (await action(p, 'again').count()) break
+  }
+  await action(p, 'again').waitFor()
+  const { game } = JSON.parse(await readFile(path.join(work, 'playtest', code + '.json'), 'utf8'))
+  const manifests = game.chronicle.map((entries) =>
+    entries.flatMap((e) =>
+      e.events.filter((t) => t.startsWith('Loaded ') || t.startsWith('Delivered ')),
+    ),
+  )
+  assert(voyages >= 1 && commission)
+  assert(manifests[0].some((t) => t.startsWith('Delivered ')))
+  assert(manifests[1].some((t) => t.startsWith('Delivered ')))
+  const ledger = game.trade.ships[0].ledger,
+    settled = ledger.reduce((sum, r) => sum + r.gross - r.paid, 0)
+  assert.equal(
+    await p.locator('.freight-ledger summary').innerText(),
+    'Freight ledger · ' + (settled >= 0 ? '+' : '') + settled + ' settled coin',
+  )
+  console.log(
+    'Practice verdict:',
+    game.finished.winners,
+    '; executed merchant orders by seat:',
+    JSON.stringify(manifests),
+  )
+  await p.context().close()
+}
 async function merchantTable() {
   const ps = await lobby(6),
     hub = (await home(ps[0])) / 4
@@ -363,7 +463,10 @@ async function merchantTable() {
   await Promise.all(
     ps.map(async (p, i) => {
       await p.locator('[data-tab=exchange]').click()
-      await p.locator('summary').filter({ hasText: 'Shipyard' }).click()
+      await p
+        .locator('summary')
+        .filter({ hasText: /^Shipyard ·/ })
+        .click()
       await p.locator('[data-spec="' + ['pilotage', 'hold', 'factor'][i % 3] + '"]').click()
     }),
   )
@@ -392,14 +495,12 @@ async function merchantTable() {
         .waitFor(),
     ),
   )
-  const priceRows = await ps[0]
-    .locator('.price-board tbody tr')
-    .evaluateAll((rows) =>
-      rows.map((tr) => ({
-        stock: Number(tr.cells[1].textContent),
-        ask: Number(tr.cells[2].textContent),
-      })),
-    )
+  const priceRows = await ps[0].locator('.price-board tbody tr').evaluateAll((rows) =>
+    rows.map((tr) => ({
+      stock: Number(tr.cells[1].textContent),
+      ask: Number(tr.cells[2].textContent),
+    })),
+  )
   const wallets = await Promise.all(
     ps.map(async (p) => Number(await p.locator('.stats b').first().innerText())),
   )
@@ -583,6 +684,7 @@ try {
     await googleSeats(browser, work)
   }
   if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else if (process.argv.includes('--merchant-practice')) await merchantPractice()
   else if (process.argv.includes('--merchants')) await merchantTable()
   else await fullSuite()
   assert.deepEqual(errors, [])

@@ -176,7 +176,10 @@ for (const label of ['Node', 'Sites'])
             animations: 'disabled',
           })
         await btn(a.p, 'trade-order').click()
-        await b.p.locator('summary').filter({ hasText: 'Shipyard' }).click()
+        await b.p
+          .locator('summary')
+          .filter({ hasText: /^Shipyard ·/ })
+          .click()
         await b.p.locator('[data-spec=pilotage]').click()
         await closeBooks()
         assert.equal(a.latest.game.trade.ship.voyage.amount, 2)
@@ -193,8 +196,31 @@ for (const label of ['Node', 'Sites'])
         assert.equal(a.latest.game.trade.ship.port, (origin + 1) % 6)
         assert.equal(a.latest.game.trade.ship.voyage.legs.length, 2)
         assert.equal(await a.p.locator('.freighter-underway animateMotion').count(), 1)
+        const ledgerBefore = structuredClone(a.latest.game.trade.ship)
+        await btn(a.p, 'trade-replay').click()
+        await a.p.locator('.market-bulletin summary').click()
+        const chart = await a.p.locator('#merchant-layer').elementHandle()
+        const ready = a.p.waitForResponse(
+          async (r) => {
+            if (!r.url().includes('/api/state') || r.status() !== 200) return false
+            try {
+              const s = await r.json()
+              return (s.state ?? s).game?.players?.[1]?.ready
+            } catch {
+              return false
+            }
+          },
+          { timeout: 9000 },
+        )
+        await btn(b.p, 'seal').click()
+        await ready
+        assert(await chart.evaluate((el) => el.isConnected))
+        assert(await a.p.locator('.market-bulletin').evaluate((el) => el.open))
+        assert.deepEqual(a.latest.game.trade.ship, ledgerBefore)
         await a.p.emulateMedia({ reducedMotion: 'reduce' })
-        await closeBooks()
+        await btn(a.p, 'seal').click()
+        round++
+        await wait()
         assert(a.latest.game.trade.ship.lastLeg)
         assert.equal(await a.p.locator('.freighter-underway').count(), 0)
         assert.equal(await a.p.locator('.merchant-vessel').count(), 1)
@@ -231,6 +257,15 @@ for (const label of ['Node', 'Sites'])
         await season(a.p, round)
         await enter(a)
         assert.deepEqual(a.latest.game.trade.ship.receipt, landed.receipt)
+        assert.equal(a.latest.game.trade.ship.ledger.length, 1)
+        await a.p.emulateMedia({ reducedMotion: 'no-preference' })
+        await btn(a.p, 'trade-replay').click()
+        assert.equal(await a.p.locator('.freighter-underway animateMotion').count(), 1)
+        await a.p.emulateMedia({ reducedMotion: 'reduce' })
+        await btn(a.p, 'trade-replay').click()
+        assert.equal(await a.p.locator('.freighter-underway').count(), 0)
+        assert.match(await a.p.locator('.waybill').innerText(), /Booked .*net/)
+        assert.equal(a.latest.game.trade.ship.ledger.length, 1)
         assert.equal(a.latest.game.trade.ports[far].stock[good], 1)
         assert.equal(a.latest.game.trade.ports[far].previous[good], 5)
         await a.p.setViewportSize({ width: 390, height: 844 })

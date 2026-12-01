@@ -146,6 +146,9 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
           delivered.coin,
           loadedCoin + delivered.income + delivered.trade.ship.receipt.gross,
         )
+        assert.equal(delivered.trade.ship.ledger.length, 1)
+        assert.equal(delivered.trade.ship.ledger[0].booked.round, 3)
+        assert.deepEqual((await state(1)).game.trade.ship.ledger, delivered.trade.ship.ledger)
         assert.equal((await state(1)).game.coin, delivered.coin)
       }
     }

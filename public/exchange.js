@@ -3,7 +3,7 @@ import {
   goods,
   specialties,
   concessions,
-  freightCost,
+  voyageQuote,
   portName,
   exportsByPort,
   demandGood,
@@ -11,7 +11,6 @@ import {
   ask,
   offer,
   course,
-  schedule,
   squall,
   tradeTypes,
 } from './trade.js'
@@ -31,8 +30,8 @@ function icon(i) {
   )
 }
 const specText = {
-  pilotage: 'Avoid the squall delay and its two-coin handling charge.',
-  hold: 'Carry three lots on each voyage instead of two.',
+  pilotage: 'Sail storm passages on time. Save up to 2 coin on each rough crossing.',
+  hold: 'Add a third lot. Earn more on wide price gaps, while a large delivery can lower its own bid.',
   factor: 'Guarantee a bid one below today’s destination bid. Diverting cancels the guarantee.',
 }
 export function freightLabel(o) {
@@ -59,18 +58,93 @@ export function defaultChoice(g) {
     weather: true,
   }
 }
+const signed = (n) => (n >= 0 ? '+' : '') + n
+const uses = [
+  'Harbour kitchens buy saffron for provisions.',
+  'Dye houses buy indigo for cloth.',
+  'Shipyards buy cedar for hulls and spars.',
+]
+function marketBulletin(m, to, good) {
+  const port = m.ports[to],
+    f = port.flows?.[good],
+    here = portName(to)
+  const demand =
+    good === demandGood(to)
+      ? 'Local buyers use one lot each season.'
+      : good === exportsByPort[to]
+        ? 'Local producers add one lot each season.'
+        : 'Local buyers use one lot every fourth season.'
+  let line = 'Opening stock ' + port.stock[good] + ' lots.'
+  if (f) {
+    const flows = [
+      [f.loaded, 'loaded'],
+      [f.landed, 'delivered'],
+      [f.produced, 'produced'],
+      [f.consumed, 'consumed'],
+      [f.overflow, 'over capacity'],
+    ]
+      .filter(([n]) => n)
+      .map(([n, word]) => n + ' ' + word)
+    line =
+      'Last tide · ' +
+      (flows.join(', ') || 'no stock movement') +
+      '. Stock ' +
+      f.before +
+      ' → ' +
+      port.stock[good] +
+      '. Bid ' +
+      port.previous[good] +
+      ' → ' +
+      offer(port.stock[good]) +
+      ' coin.'
+  }
+  return (
+    '<details class="market-bulletin"><summary>' +
+    ['Saffron for kitchens', 'Indigo for dye houses', 'Cedar for shipyards'][good] +
+    ' · Why ' +
+    offer(port.stock[good]) +
+    ' coin?</summary><p>' +
+    uses[good] +
+    ' ' +
+    here +
+    ' · ' +
+    demand +
+    '</p><p>' +
+    line +
+    ' Scarcer lots fetch a higher bid.</p></details>'
+  )
+}
 function legs(g, c, style) {
-  const s = g.trade.ship,
-    v = s.voyage
-  const unchanged = v && c.to === v.to && style === v.course
-  const path = unchanged ? v.legs : course(s.port, c.to, style)
-  return schedule(
-    s.port,
-    path,
-    g.round + (v ? 0 : 1),
-    g.trade.phase,
-    s.specialty,
-    v?.cleared === path[0],
+  return voyageQuote(g.trade, { ...c, style }, g.round).legs
+}
+
+export function freightLedger(s) {
+  if (!s) return ''
+  const log = s.ledger ?? (s.receipt ? [s.receipt] : [])
+  if (!log.length && !s.voyage) return ''
+  const net = log.reduce((n, r) => n + r.gross - r.paid, 0)
+  return (
+    '<details class="freight-ledger"><summary>Freight ledger · ' +
+    signed(net) +
+    ' settled coin</summary>' +
+    log
+      .map(
+        (r) =>
+          '<p>S' +
+          r.round +
+          ' · ' +
+          portName(r.port) +
+          ' · ' +
+          (r.amount ? r.amount + ' ' + goods[r.good] : 'Ballast') +
+          ' <b>' +
+          signed(r.gross - r.paid) +
+          '</b></p>',
+      )
+      .join('') +
+    (s.voyage
+      ? '<p>Still aboard · ' + s.voyage.amount + ' lots · ' + s.voyage.paid + ' coin invested.</p>'
+      : '') +
+    '</details>'
   )
 }
 export function exchangePanel(g, c, remaining, draft, button) {
@@ -163,8 +237,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
     '</select></label></div>'
   const routes = ['passage', 'coast']
     .map((style) => {
-      const steps = legs(g, c, style),
-        eta = steps.at(-1)?.arrive
+      const routeQuote = voyageQuote(m, { ...c, style }, g.round),
+        steps = routeQuote.legs,
+        eta = routeQuote.eta
       const open = steps.some((l) => Math.abs(l.from - l.to) === 3)
       if (style === 'passage' && !open && !(v && v.course === 'passage' && c.to === v.to)) return ''
       const rough = steps.find((l) => l.rough)
@@ -181,7 +256,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
           (style === 'passage' ? 'Open passage' : 'Coastal relay') +
           '</b><span>' +
           meta +
-          '</span><strong>S' +
+          '</span><strong>' +
+          signed(routeQuote.net) +
+          ' net · S' +
           String(eta).padStart(2, '0') +
           (eta > g.limit ? ' · after council' : '') +
           '</strong>',
@@ -192,14 +269,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
     })
     .join('')
   const action = change ? 'divert' : v ? 'layover' : 'freight'
-  const price = freightCost(m, { type: 'freight', amount: c.amount, good: c.good }),
-    handling = c.amount && (v?.handling || legs(g, c, c.style).some((l) => l.delay)) ? 2 : 0,
-    premium = Number(
-      c.amount >= 2 && m.licensed && s.quay?.kind === 'auction' && s.quay.port === c.to,
-    ),
-    estimated =
-      Math.max(0, c.amount * offer(dest.stock[c.good] + Math.floor(c.amount / 2)) - handling) +
-      premium
+  const q = voyageQuote(m, c, g.round),
+    price = q.paid
+
   const queued = draft.find((o) => tradeTypes.includes(o.type))
   const dispatch = queued
     ? '<p class="cargo-notice">' +
@@ -224,21 +296,29 @@ export function exchangePanel(g, c, remaining, draft, button) {
           (!v && (price > remaining || c.amount > port.stock[c.good] || g.round >= g.limit)),
         'data-type="' + action + '"',
       )
-  const quote = v
-    ? '<p class="cargo-notice">Aboard · ' +
-      v.amount +
-      ' ' +
-      goods[v.good] +
-      ' · paid ' +
-      v.paid +
-      ' coin' +
-      (v.floor ? ' · guaranteed bid ' + v.floor : '') +
-      '</p>'
-    : '<p class="quote">At today’s stock · pay ' +
-      price +
-      ' / estimated sale ' +
-      estimated +
-      '. Bids settle on arrival.</p>'
+  const margin =
+    '<div class="margin-slip"><div><small>Estimated net</small><b>' +
+    signed(q.net) +
+    ' coin</b></div><p>' +
+    q.gross +
+    ' estimated proceeds − ' +
+    price +
+    ' cargo cost' +
+    (q.handling ? ' · includes 2 coin storm handling' : '') +
+    '. Bids clear when fleets arrive.</p></div>'
+  const quote =
+    (v
+      ? '<p class="cargo-notice">Aboard · ' +
+        v.amount +
+        ' ' +
+        goods[v.good] +
+        ' · paid ' +
+        v.paid +
+        ' coin' +
+        (v.floor ? ' · guaranteed bid ' + v.floor : '') +
+        '</p>'
+      : '') + margin
+
   const fresh = receipt && receipt.round === g.round - 1
   const log = receipt
     ? '<article class="waybill"><div class="bill-stamp" aria-hidden="true">' +
@@ -257,14 +337,33 @@ export function exchangePanel(g, c, remaining, draft, button) {
       receipt.gross +
       (receipt.handling ? ' · handling ' + receipt.handling : '') +
       (receipt.premium ? ' · quay premium ' + receipt.premium : '') +
-      '</span></div><b>' +
+      '</span>' +
+      (receipt.booked
+        ? '<span class="receipt-compare">Booked ' +
+          signed(receipt.booked.net) +
+          ' net · ' +
+          (receipt.booked.bid === receipt.bid
+            ? 'bid held at ' + receipt.bid
+            : 'bid ' + receipt.booked.bid + ' → ' + receipt.bid) +
+          ' per lot' +
+          (receipt.booked.to !== receipt.port ? ' · diverted' : '') +
+          (receipt.booked.handling !== receipt.handling
+            ? ' · handling ' + receipt.booked.handling + ' → ' + receipt.handling
+            : '') +
+          (receipt.booked.premium !== receipt.premium ? ' · quay premium changed' : '') +
+          (receipt.booked.requested !== receipt.amount
+            ? ' · filled ' + receipt.amount + '/' + receipt.booked.requested
+            : '') +
+          '</span>'
+        : '') +
+      '</div><b>' +
       (receiptNet >= 0 ? '+' : '') +
       receiptNet +
       '<small>net coin</small></b></article>'
     : ''
   const training = s.specialty
     ? '<p class="small">Vessel charter · ' + specialties[s.specialty] + '</p>'
-    : '<details class="shipyard"><summary>Shipyard · choose a specialty</summary><p>One permanent commission per ship. Costs 3 coin and one order.</p>' +
+    : '<details class="shipyard"><summary>Shipyard · choose a specialty</summary><p>Spend 3 coin and this tide’s ship order. You can commission only one. The ship keeps its course. New bookings and diversions must wait until next season.</p>' +
       Object.entries(specialties)
         .map(([k, name]) =>
           button(
@@ -309,13 +408,18 @@ export function exchangePanel(g, c, remaining, draft, button) {
     (fresh ? log : '') +
     choosePort +
     prices +
+    marketBulletin(m, c.to, c.good) +
     alongside +
     (v ? '' : controls) +
     '<div class="route-pair">' +
     routes +
     '</div>' +
     quote +
+    button('show-course', 'Locate destination on atlas', 'market-jump soft') +
     dispatch +
+    (queued && draft.length === 1 && g.plan === null
+      ? button('house-order', 'Plan your second order on land', 'soft topgap')
+      : '') +
     (g.plan
       ? '<p class="small">Orders sealed.</p>'
       : button(
@@ -328,6 +432,8 @@ export function exchangePanel(g, c, remaining, draft, button) {
           'soft topgap',
         )) +
     (fresh ? '' : log) +
+    (s.pulse ? button('trade-replay', 'Replay last ship report', 'soft topgap') : '') +
+    freightLedger(s) +
     training +
     quay
   )
@@ -415,16 +521,43 @@ export function exchangeOverlay(g, c, still) {
       '</text></g>'
     if (origin)
       art +=
-        '<g class="merchant-vessel" transform="translate(' +
+        '<g class="merchant-vessel ' +
+        (!still && s.lastLeg
+          ? 'sailing-in'
+          : !still && s.pulse?.type === 'departure'
+            ? 'casting-off'
+            : '') +
+        '" transform="translate(' +
         (x - 48) +
         ' ' +
         (y - 26) +
         ')"><ellipse rx="21" ry="7" cy="10" fill="#305652" stroke="#d6bc76"/><use href="#ship" transform="scale(.92)"/></g>'
   })
+  if (s.pulse) {
+    const [x, y] = anchors[s.port],
+      word = {
+        arrival: 'DELIVERED',
+        departure: 'OUTFITTED',
+        shelter: 'SHELTERED',
+        hold: 'HOLDING',
+        diversion: 'DIVERTED',
+        progress: 'UNDER WAY',
+      }[s.pulse.type]
+    art +=
+      '<g class="ship-status ' +
+      (!still ? 'ink-fresh' : '') +
+      '" transform="translate(' +
+      x +
+      ' ' +
+      (y + 39) +
+      ')"><rect x="-40" y="-8" width="80" height="16" rx="5"/><text y="3">' +
+      word +
+      '</text></g>'
+  }
   if (s.lastLeg && !still) {
     const d = segment(s.lastLeg.from, s.lastLeg.to)
     art +=
-      '<g class="freighter-underway"><use href="#ship" transform="translate(-48 -26) scale(.92)"/><animateMotion dur="1.4s" path="' +
+      '<g class="freighter-underway"><use href="#ship" transform="translate(-48 -26) scale(.92)"/><animateMotion dur="1.1s" path="' +
       d +
       '" fill="freeze"/></g>'
   }

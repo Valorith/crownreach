@@ -1,6 +1,6 @@
 import { sites, connections } from './public/map.js'
-import { createTrade, tradeView, validateTrade, settleTrade } from './trade.mjs'
-import { tradeTypes, exportsByPort, ask } from './public/trade.js'
+import { createTrade, tradeView, validateTrade, settleTrade, merchantOrder } from './trade.mjs'
+import { tradeTypes } from './public/trade.js'
 export const LIMIT = 12
 export const techs = { shipwrights: 4, cartography: 4, banking: 4 }
 export const prices = { muster: 2, market: 3, research: 4, expedition: 7, march: 0 }
@@ -176,12 +176,9 @@ export function botPlan(g, p) {
     }
   }
   if (h.tech.length === 3 && add({ type: 'expedition' })) return plan
-  if (h.bot && p % 2 === 1 && v.trade && !v.trade.ship.voyage && g.round % 3 === 2) {
-    const port = v.trade.ship.port,
-      good = exportsByPort[port],
-      stock = v.trade.ports[port].stock[good]
-    const amount = Math.min(2, stock, Math.floor(h.coin / ask(stock)))
-    if (amount) add({ type: 'freight', good, amount, to: (port + 3) % 6, course: 'passage' })
+  if (h.bot && p % 2 === 1) {
+    const booking = merchantOrder(v)
+    if (booking) add(booking)
   }
   const owned = sites
     .filter((s) => v.cells[s.id]?.owner === p)
