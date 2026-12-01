@@ -148,26 +148,30 @@ export function isPassage(a, b, chart) {
 }
 
 // The same seat-filtered view feeds the plotting desk and the practice admiral.
-export function charterApproach(view, draft = [], house = null) {
-  if (!view.charters?.length || draft.length >= 2 || view.plan) return null
+export function charterApproaches(view, draft = [], house = null) {
+  if (!view.charters?.length || draft.length >= 2 || view.plan) return []
   const rivals = new Set(view.charters.map(c => c.house).filter(p => p !== view.you && (house === null || p === house)))
-  if (!rivals.size) return null
+  if (!rivals.size) return []
   const used = new Set(draft.map(order => order.at))
   const terrain = boardSites(view)
-  let best = null
+  const candidates = []
   for (const [at, cell] of view.cells.entries()) {
     if (cell?.owner !== view.you || cell.force < 2 || used.has(at)) continue
     const amount = cell.force - 1
     for (const to of connections(view)[at]) {
       const target = view.cells[to]
       if (!target || !rivals.has(target.owner)) continue
-      const margin = amount + Number(cell.supplied && view.tech.includes('cartography'))
-        - target.force - Number(terrain[to].kind === 1)
+      const power = amount + Number(cell.supplied && view.tech.includes('cartography'))
+      const guard = target.force + Number(terrain[to].kind === 1)
+      const margin = power - guard
       const roadstead = terrain[to].kind === 3
       const rank = Number(margin > 0) * 2 + Number(roadstead)
-      if (!best || rank > best.rank || (rank === best.rank && margin > best.margin))
-        best = { at, to, amount, margin, rank }
+      candidates.push({ at, to, amount, power, guard, margin, rank })
     }
   }
-  return best
+  return candidates.sort((a, b) => b.rank - a.rank || b.margin - a.margin)
+}
+
+export function charterApproach(view, draft = [], house = null) {
+  return charterApproaches(view, draft, house)[0] ?? null
 }

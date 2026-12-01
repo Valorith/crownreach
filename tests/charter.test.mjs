@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { seal, resolve, validate, view } from '../engine.mjs'
-import { charterApproach } from '../public/map.js'
+import { charterApproach, charterApproaches, connections } from '../public/map.js'
 import { issueRoomAction, requireChartClient } from '../room.mjs'
 import { charterPosition, claimant, defender, observer } from './charter-position.mjs'
 
@@ -89,4 +89,45 @@ test('old flagship and lobby keep immediate rules; a new declaration must leave 
   assert.equal(last.charters[0].due, 18)
   finishSeason(last)
   assert.equal(last.finished.winners[0].reason, 'Grand Expedition')
+})
+
+test('two rivals can independently interrupt the same declaration using only sighted legal marches', () => {
+  const position = charterPosition()
+  finishSeason(position, { 0: [{ type: 'muster', at: 36 }], [claimant]: [declare] })
+  const orders = {}
+  for (const seat of [0, defender]) {
+    const intel = view(position, seat)
+    const routes = charterApproaches(intel, [], claimant)
+    const expected = []
+    for (const [at, source] of intel.cells.entries()) {
+      if (source?.owner !== seat || source.force < 2) continue
+      for (const to of connections(intel)[at]) {
+        if (intel.cells[to]?.owner === claimant) expected.push(at + '/' + to)
+      }
+    }
+    assert.deepEqual(routes.map(r => r.at + '/' + r.to).sort(), expected.sort())
+    for (const {at, to, amount} of routes) {
+      const march = {type:'march', at, to, amount}
+      assert.deepEqual(validate(position, seat, [march]), [march])
+      assert(!charterApproaches(intel, [march]).some(r => r.at === at))
+    }
+    const r = routes.find(r => r.to === 52 && r.margin > 0)
+    assert(r)
+    orders[seat] = [{type:'march', at:r.at, to:r.to, amount:r.amount}]
+    const alone = structuredClone(position)
+    finishSeason(alone, { [seat]: orders[seat] })
+    assert.equal(alone.cells[52].owner, seat)
+    assert.deepEqual(alone.charters, [])
+    assert.equal(alone.finished, null)
+  }
+  const before = charterApproaches(view(position, defender))
+  seal(position, 0, orders[0])
+  assert.deepEqual(charterApproaches(view(position, defender)), before)
+  assert.deepEqual(charterApproaches(view(position, 0)), [])
+  assert.deepEqual(charterApproaches(view(position, observer)), [])
+  finishSeason(position, { [defender]: orders[defender] })
+  assert.equal(position.cells[52].owner, 0)
+  assert.deepEqual(position.charters, [])
+  assert.equal(view(position, observer).cells[52], null)
+  assert.equal(view(position, observer).battles.length, 0)
 })

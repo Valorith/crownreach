@@ -1,5 +1,15 @@
 # Crownreach release checklist
 
+## Expedition interception
+
+Run `node tests/browser.mjs --charter-window` from this checkout. The six-seat setup replays ten seasons of legal orders. In season eleven House Azure seals its petition privately. One opponent musters four additional companies at Tern Spice Gardens. When the declaration becomes public, two independent opponents can reach the same Cairn Roads roadstead from different directions. The desktop captain can follow the chart warning with the keyboard. The 390 px, reduced-motion captain can plot from the notice, adjust companies and submit by touch.
+
+- Tern Spice Gardens sends six against three standing guard. Rowan Roads sends four, with a Cartography bonus, against the same three. The roadstead changes hands when both march. The charter lapses and season thirteen opens. Each march also interrupts the charter independently in the exact-rule regression. With both opponents idle, Azure wins after season twelve.
+- Refreshing after one opponent seals preserves the other captain’s own marked approach. It exposes neither the sealed order nor its source. An out-of-range seat gets the public house and deadline, with no suggested route, roadstead location or battle detail.
+- The inspector lists legal marches against *visible* charter holdings, ranked by standing strength and roadstead terrain. The seat cannot know whether everyone else will stand still or which enemy holdings are linked. Launch conditions and combat rules are unchanged.
+- The desktop capture exposed an inherited sidebar height that left roughly half the inspector empty under the charter. The declaration now sizes to its contents, with a browser height regression for this fixture.
+- Remaining human playtest question: can a first-time captain choose between countering a charter and pursuing their own victory under the season deadline?
+
 ## Definition of done
 
 A local release candidate must install from its lockfile on Windows and play from the normal server entry. Independent browser profiles must be able to create, join, plan simultaneously, reconnect, resolve contested provinces and finish matches. Every victory route needs a full browser match. The server must enforce orders, accounts, visibility and deadlines. Desktop and touch layouts need visual inspection. The board must support distinct approaches to a contested objective and a played recovery after territorial loss. Check opening policies from rotated seats at two and six players, then verify the strategic choices in independent browser profiles. A sealed seat must survive offline resolution on both Node and the local Sites Worker, including a closed phone, with fog and a readable return report. Production Google verification requires dedicated credentials and the intended origin.

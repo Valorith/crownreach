@@ -2220,3 +2220,17 @@ dialog .primary {
 #course-reader { width:100%; box-sizing:border-box; margin:0; }
 .reading-crossing .course-ink { stroke:#ddd4a9; stroke-width:2.8; opacity:.62; animation:none; }
 .rain-leader { fill:none; stroke:#ddeddb; stroke-width:1.6; stroke-dasharray:2 3; }
+
+.charter-watch { position:absolute; top:.45rem; left:.45rem; z-index:1; min-height:44px; text-align:left; display:flex; align-items:center; gap:.45rem; max-width:85%; padding:.38rem .65rem; line-height:1.24; color:#fff2ce; background:#3e3530; border:1px solid #e6ba71; border-radius:2px; box-shadow:0 2px 4px #153c4080; font:600 .85rem/1.25 Georgia,serif; }
+.charter-watch svg { width:1.4rem; height:1.4rem; flex:none; }
+.charter-watch small { display:block; font:normal .72rem/1.3 var(--sans,sans-serif); }
+.charter-track { pointer-events:none; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.charter-watch:focus-visible { outline:3px solid #fff4ce; outline-offset:2px; }
+.charter-track .track-shadow { stroke:#653125; stroke-width:8; opacity:.94; }
+.charter-track .track-ink { stroke:#ffdf98; stroke-width:3.5; stroke-dasharray:7 7; }
+.charter-track .watch-origin-dot { fill:#ffdf98; stroke:#653125; stroke-width:2; stroke-dasharray:none; }
+.charter-track circle { stroke:#fff0b3; stroke-width:2; stroke-dasharray:3 4; }
+.charter-track .watch-flag { stroke:#502e29; stroke-width:2; fill:#ffc76e; }
+.watch-select { display:grid; gap:.25rem; margin:.55rem 0; color:#fff2c8; }
+.watch-select select { width:100%; min-height:44px; padding:.25rem; font:inherit; color:#233f3f; background:#f4e5bd; }
+.expedition-notice .watch-origin { padding-top:.35rem; border-top:1px solid #ab9561; }

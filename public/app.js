@@ -11,7 +11,7 @@ import {
   connections,
   isPassage,
   reliefProvinces,
-  charterApproach,
+  charterApproaches,
   houses,
   kinds,
   isles,
@@ -28,6 +28,7 @@ import {
   freightLabel,
   freightLedger,
 } from './exchange.js'
+const interceptChoices = new Map()
 let selectedChart = 'soundings'
 let sites = boardSites({chart:selectedChart})
 let quickPractice = 'lantern'
@@ -222,6 +223,7 @@ function newState(next) {
     next.game &&
     !changed &&
     JSON.stringify(prior.game.plan) === JSON.stringify(next.game.plan)
+  if (prior?.code !== next.code || changed || prior?.you !== next.you) interceptChoices.clear()
   state = next
   if (onlyReadiness) {
     if (tab === 'houses' || (tab !== 'exchange' && next.game.plan !== null)) panel()
@@ -506,6 +508,7 @@ function board() {
     if (stamp) animatedLeg = key
     $('#weather-switch').setAttribute('aria-pressed', String(c.weather))
   }
+  if (!market) drawCharterWatch(g)
   const close = market ? marketClose || !!leg : zoom
   $('#zoom').textContent = close ? '−' : '+'
   $('#zoom').setAttribute(
@@ -907,16 +910,57 @@ function charter(g) {
     </dl>
   </section>`
 }
+function pickedApproach(house, approaches) {
+  const key = interceptChoices.get(house)
+  return approaches.find(r => r.at + '/' + r.to === key) ?? approaches[0]
+}
+function drawCharterWatch(g) {
+  if (!g?.charters?.length || g.finished) return
+  const marks = []
+  for (const { house } of g.charters) {
+    const r = pickedApproach(house, charterApproaches(g, draft, house))
+    if (!r) continue
+    const [x,y] = sites[r.to].xy
+    const [originX,originY] = sites[r.at].xy
+    const path = route(r.at, r.to, g)
+    marks.push(`<g class="charter-track" data-approach="${r.at}/${r.to}" aria-hidden="true">
+      <path class="track-shadow" d="${path}"/><path class="track-ink" d="${path}"/>
+      <circle class="watch-origin-dot" cx="${originX}" cy="${originY}" r="5"/>
+      <g transform="translate(${x} ${y})"><circle r="17"/><path class="watch-flag" d="M10 -13v-23l17 4-6 4 6 4-17-3"/></g></g>`)
+  }
+  $('#chart').insertAdjacentHTML('beforeend', marks.join(''))
+  if (zoom && mode === 'march' && dest !== null) {
+    const track = $('#chart [data-approach="' + selected + '/' + dest + '"]')
+    if (track) {
+      const {x, y, width, height} = track.getBBox()
+      const w = Math.max(220, width + 80, (height + 75) * 1.5)
+      const h = w / 1.5
+      $('#chart').setAttribute('viewBox', [x + (width - w)/2, y + (height - h)/2, w, h].join(' '))
+    }
+  }
+  $('#board').insertAdjacentHTML('afterbegin', '<button class="charter-watch" data-action="review-charter">' + stamp('course') +
+    '<span>' + g.charters.map(c => houses[c.house][0] + ' · may sail after S' + c.due + ' combat').join(' / ') +
+    (marks.length ? '<small>Dashed line · inspect your approach ›</small>' : '<small>Review the declaration ›</small>') + '</span></button>')
+}
 function expeditionNotices(g) {
   return (g.charters || []).map(({house,due}) => {
-    const own = house === g.you
-    const route = charterApproach(g, draft, house)
-    const action = route ? button('intercept', 'Plot march to ' + sites[route.to].name,
-      'soft', false, 'data-house="' + house + '"') : ''
-    return '<aside class="expedition-notice" aria-label="Expedition declaration"><strong>' +
+    const approaches = charterApproaches(g, draft, house)
+    const r = pickedApproach(house, approaches)
+    let action = ''
+    if (r) {
+      const options = approaches.map(p => `<option value="${p.at}/${p.to}" ${p === r ? 'selected' : ''}>${sites[p.at].name} → ${sites[p.to].name}</option>`).join('')
+      const itinerary = approaches.length > 1
+        ? `<label class="watch-select">Your approaches (${approaches.length})<select data-watch-house="${house}">${options}</select></label>`
+        : `<p class="watch-origin">From ${sites[r.at].name}</p>`
+      action = itinerary + `<p><b>${r.power} march strength · ${r.guard} standing guard</b><br>Other orders can change the battle.</p>` +
+        button('intercept', 'Plot march to ' + sites[r.to].name, 'soft', false, 'data-house="' + house + '"')
+    } else if (house !== g.you && !g.plan && draft.length < 2) {
+      action = '<p class="watch-origin">No free garrison can reach a visible charter holding.</p>'
+    }
+    return '<section class="expedition-notice" tabindex="-1" aria-label="Expedition declaration"><strong>' +
       stamp('course') + houses[house][0] + ' · Expedition charter</strong><p>Departure after season ' +
-      due + ' combat. ' + (own ? 'Keep twelve provinces and roadsteads in two regions supplied. Departure is automatic.'
-      : 'Cut their supply below twelve provinces or deny their second roadstead region.') + '</p>' + action + '</aside>'
+      due + ' combat. ' + (house === g.you ? 'Keep twelve provinces and roadsteads in two regions supplied. Departure is automatic.'
+      : 'Cut their supply below twelve provinces or deny their second roadstead region.') + '</p>' + action + '</section>'
   }).join('')
 }
 function game(g) {
@@ -1331,8 +1375,15 @@ async function act(a, el) {
     queue({ type: a, at: selected })
     return
   }
+  if (a === 'review-charter') {
+    const target = $('#desk [data-watch-house], #desk [data-action=intercept]') || $('#desk .expedition-notice')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    return
+  }
   if (a === 'intercept') {
-    const route = charterApproach(g, draft, Number(el.dataset.house))
+    const house = Number(el.dataset.house)
+    const route = pickedApproach(house, charterApproaches(g, draft, house))
     if (!route) return
     tab = 'orders'
     selected = route.at
@@ -1495,6 +1546,14 @@ document.addEventListener('keydown', (e) => {
 })
 document.addEventListener('change', (e) => {
   const ctl = e.target
+  if (ctl.matches('select[data-watch-house]')) {
+    const house = Number(ctl.dataset.watchHouse)
+    interceptChoices.set(house, ctl.value)
+    board()
+    panel()
+    $('#desk select[data-watch-house="' + house + '"]')?.focus({ preventScroll: true })
+    return
+  }
   if (ctl.id === 'solo-count') {
     soloCount = Number(ctl.value)
     soloExpanded = $('#solo-styles').open
