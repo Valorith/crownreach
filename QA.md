@@ -47,6 +47,14 @@ Run `npm.cmd test`, `node tests/browser.mjs --computers` and `npm.cmd run test:s
 - The separate three-human flagship regression reached the season 18 council with 54 sealed order books, 14 marches, six freight bookings and a cold rejoin. The touch practice opening, first-watch guide and merchant practice playthrough also passed. No physical-phone or human playtest was part of this pass.
 - [Solo strategy controls](output/playwright/computer-solo-setup.png) and [mixed lobby before setting sail](output/playwright/computer-mixed-lobby.png) are captures of the local game. The browser and D1 runs cover local runtimes only.
 
+## Owner-private Sites deployment, 2026-12-01
+
+Sites published version 1 at [Crownreach](https://crownreach.rgagnier06.chatgpt.site). Its access policy listed the owner alone and no groups. The deployed source commit `01b07e66abaea361ef949e906d8fc89cd6b4ecfb` and local commit `5a10ce6` have the same Git tree. The deployed Worker uses environment revision 1.
+
+In a signed-in desktop Chrome session the owner opened Great Soundings, selected the default Trade and Expansion opponents, mustered three companies at Sunport and sealed the order. Reloading restored season two, both computer captains and the season-one muster entry in Chronicle. The hosted D1 inspector showed the rooms, account_links and link_requests tables, and one room at revision two. A separate browser without a session encountered the native ChatGPT access gate.
+
+All 44 game/Node tests and the built-Worker/D1 suite passed. The latter exercised signed OIDC fixture responses, PKCE, state, nonce, single-use callbacks, Site-user binding, unique Google subjects, unlinked solo and two linked humans, including restart. The dedicated Google Web client is pending. Real Google consent and a second live human seat remain unverified.
+
 ## Running record
 
 | Gate | Evidence |
