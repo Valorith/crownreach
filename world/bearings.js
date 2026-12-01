@@ -61,6 +61,7 @@ function advice(v){
       tile=o.from;kind='packet';port=v.relief.calls.find(c=>c.id===o.call)?.port
       preview=me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'
     }else if(o.type==='build'){tile=o.tile;preview='Your crew checks title, supply and funds at '+place(tile)+' before building.'}
+    else if(o.type==='articles'){tile=v.diplomacy.offer?.tile??me.home;preview='The station checks your delivery and two stores before granting three tides of pilotage.'}
     else if(o.type==='pilot'){preview='Your charter bids for pilots on '+o.leg+' for tide '+o.tide+'.'}
     else{tile=o.to;kind='sail';const route=v.routes.find(r=>r.to===tile)
       preview=(v.queue?'Shared quay position '+v.queue+'. When cleared, attempt ':'Attempt ')+place(tile)+(route?' with '+(route.fee+o.effort)+' stores at stake.':'.')+' Rival orders resolve together.'}

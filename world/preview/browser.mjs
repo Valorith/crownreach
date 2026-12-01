@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs'
 import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import {playArticles} from '../roadstead-browser.mjs'
 import {playAtlas} from '../atlas-browser.mjs'
 import {playFirstSession} from '../first-session-browser.mjs'
 import {PERIOD} from '../engine.mjs'
@@ -64,11 +65,11 @@ try{
     console.log('Real-clock release Worker: founded Clockwater, closed the profile, restarted workerd, reopened the same charter.')
   }else{
     const advance=n=>{time+=n*PERIOD}
-    const scenario=process.argv.includes('--atlas')?playAtlas:playFirstSession
+    const scenario=process.argv.includes('--articles')?playArticles:process.argv.includes('--atlas')?playAtlas:playFirstSession
     const tide=await scenario({browser,url:app.url,advance,signIn,captureReturn,rebootWhileAway:async n=>{advance(n);await app.restart()},output:dir,errors})
     assert.deepEqual(errors,[])
     const rows=await app.database().prepare('SELECT tide FROM preview_tides ORDER BY tide').all()
     assert.deepEqual(rows.results.map(r=>r.tide),Array.from({length:tide},(_,i)=>i+1))
-    console.log('Private-world Worker/D1 browser pass. Two charter profiles and one journal entry for every tide 1–'+tide+'.')
+    console.log('Private-world Worker/D1 browser pass. One journal entry for every tide 1–'+tide+'.')
   }
 }finally{await browser?.close();await app?.close();await rm(dir,{recursive:true,force:true})}

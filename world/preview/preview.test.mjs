@@ -10,7 +10,7 @@ import {emulator,localPreview,origin,owner} from './local.mjs'
 import {issuerFixture} from '../../tests/fixtures/issuer.mjs'
 import {fixtureLogin} from '../../tests/fixtures/google-session.mjs'
 import {openSea} from '../store.mjs'
-import {createCoast,chart,found,setOrders,PERIOD} from '../engine.mjs'
+import {createCoast,createReliefCoast,chart,found,setOrders,PERIOD} from '../engine.mjs'
 
 const temp=()=>mkdtemp(path.join(os.tmpdir(),'soundings-private-d1-'))
 const request=(mf,route,headers={},input)=>mf.dispatchFetch(origin+route,{
@@ -66,7 +66,7 @@ test('concurrent books and visit-driven D1 tides match SQLite including private 
   const dir=await temp()
   let time=Date.UTC(2026,11,1)+1,a
   const now=()=>time
-  const local=openSea(':memory:',now,t=>createCoast(t,true))
+  const local=openSea(':memory:',now,createReliefCoast)
   const localView=token=>JSON.parse(JSON.stringify(local.read(token)))
   try{
     a=await emulator(dir,{now})

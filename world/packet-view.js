@@ -168,6 +168,8 @@ export function packetPanel(v){
   }
   $('packet-terms').textContent=cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
     'Spend 1 store and your tide order to load. Three stores pledged · '+chosen.standing+' service seals on arrival.'+(v.me.stores===12?' Your treasury is full. Unclaimed pay returns to the issuer up to its capacity.':'')
+  const station=v.diplomacy?.stations.find(p=>p.sponsor===chosen.sponsor && p.open && v.owners[p.tile]!==p.sponsor)
+  if(station && !cargo)$('packet-terms').textContent+=' Deliver to earn a three-tide right to land and draw supply at '+tiles[station.tile].name.split(' · ')[0]+'. File within two tides of delivery for two stores and one order.'
   const saved=filed && filed.call===chosen.call && filed.from===chosen.from && filed.course===chosen.course
   $('packet-submit').textContent=saved?'Sailing filed':cargo?(chosen.keep?'On course':'File diversion'):'File relief sailing'
   $('packet-submit').disabled=Boolean(chosen.keep || saved)

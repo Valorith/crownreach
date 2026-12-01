@@ -1,4 +1,4 @@
-import {createCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
+import {createReliefCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
 import {checkpoint,homecoming,nextMoves} from '../homecoming.mjs'
 
 export class ChartError extends Error {
@@ -8,7 +8,7 @@ const retryLimit=8
 const revisionGuard='EXISTS (SELECT 1 FROM preview_sea WHERE id=1 AND revision=?)'
 
 async function initialize(db,time){
-  const world=createCoast(time,true)
+  const world=createReliefCoast(time)
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO preview_sea (id,revision,state) VALUES(1,0,?)').bind(JSON.stringify(world)),
     ...world.journal.map(e=>db.prepare('INSERT OR IGNORE INTO preview_tides(tide,record) VALUES(?,?)').bind(e.tide,JSON.stringify(e)))

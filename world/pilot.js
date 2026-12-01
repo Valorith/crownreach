@@ -3,6 +3,7 @@ import {showDispatch,returnPins,ports} from '/return.js'
 import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket,setPacket} from '/packet-view.js'
 import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
 import {entrance,bearings,bearingAction,bearingInk,fold,forgetDraft} from '/bearings.js'
+import {roadsteadPanel,roadsteadInk} from '/roadstead-view.js'
 import {coastalDefs,seabed,foreshore,surgeCrest,groundColors,parcelMarks,parcelNote,parcelPiece} from '/coastal-art.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
@@ -38,6 +39,7 @@ function readTile(id) {
     state.ferry && id===58 ? 'Harbour depot · produces when linked' : state.coast && id===65 ? 'Pilot station · produces when linked' : tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
     (state.me?.mooring===id?'Your shared home quay':!state.ferry && state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
     state.ferry ? parcelNote(state,id,marks) : '',
+    ...(state.diplomacy?.public??[]).filter(a=>a.tile===id).map(a=>state.kingdoms[a.seat].name+' holds pilotage through tide '+a.until),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
     route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
   housePanel(state,id)
@@ -75,12 +77,16 @@ function renderMap() {
     }).join('')+(houseMode(state)?'':packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
   $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
   $('map').insertAdjacentHTML('beforeend',bearingInk(state,packetMode(state),houseMode(state)))
+  if(!houseMode(state))$('map').insertAdjacentHTML('beforeend',roadsteadInk(state))
   readTile(selected)
   if(mapFocused) {
     const focus=swellFocused && $('map').querySelector('[data-compare-swell]')
     const target=focus||$('map').querySelector('.tile[tabindex="0"]')
     target.focus({preventScroll:true})
   }
+}
+function surgeNext(tile){
+  return tile && tile.isle===state.forecast[0].region && (tile.port>=0 || [3,6].includes(tile.kind) || (state.coast && tile.id===65))
 }
 function quote() {
   const me=state.me
@@ -90,7 +96,7 @@ function quote() {
   const effort=Number($('effort').value), cost=route?route.fee+effort:0
   $('effort').disabled=!route
   const tile=route && tiles[route.to]
-  const surge=tile && tile.isle===state.forecast[0].region && (tile.port>=0 || [3,6].includes(tile.kind) || (state.coast && tile.id===65))
+  const surge=surgeNext(tile)
   $('quote').textContent=route ? 'Fee '+route.fee+' + '+effort+' committed = '+cost+' stores. Strength '+(effort-Number(surge && $('policy').value!=='shelter'))+(surge?' in the forecast surge.':'.') : 'No voyage. Your standing policy still applies.'
   $('send').disabled=cost>me.stores
   $('watch-at').disabled=$('policy').value!=='watch'
@@ -127,7 +133,7 @@ function render(next,reset=true) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -148,7 +154,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  packetPanel(state);bearings(state);renderMap()
+  packetPanel(state);roadsteadPanel(state);bearings(state);renderMap()
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return
@@ -178,6 +184,7 @@ $('bearing-act').onclick=async()=>{
   const action=bearingAction(state);if(!action)return
   const item=action.file??action.plot??action.review
   try{
+    if(action.review && item.order?.type==='articles'){$('roadstead').focus();return}
     if(action.file){
       const saved=await call('/orders',{tide:state.tide,policy:item.policy,order:item.order})
       render(saved);return
@@ -275,6 +282,29 @@ $('works-site').onchange=e=>readTile(Number(e.target.value))
 $('works-file').onclick=async()=>{
   try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'build',tile:selected}}));$('message').textContent='Building charter filed.'}
   catch(error){showError(error);await refresh()}
+}
+$('roadstead-act').onclick=async()=>{
+  const d=state.diplomacy
+  if(d?.active){
+    const p=d.active,route=state.routes.find(r=>r.to===p.tile)
+    if(houseMode(state))toggleHouses()
+    chooseChart(state.me,false);forgetDraft();render(state,false)
+    readTile(p.tile)
+    const [x,y]=tiles[p.port].xy,[u,z]=tiles[p.tile].xy
+    $('map').setAttribute('viewBox',[Math.min(x,u)-90,Math.min(y,z)-60,Math.abs(u-x)+180,Math.abs(z-y)+120].join(' '))
+    if(route){
+      const surgePenalty=surgeNext(tiles[p.tile]) && $('policy').value!=='shelter'
+      $('target').value=String(p.tile)
+      $('effort').value=String(route.holding==null?1+Number(surgePenalty):3)
+      quote()
+      $('send').focus()
+    }else $('map').querySelector('[data-id="'+p.tile+'"]').focus()
+    return
+  }
+  const q=d?.offer
+  if(!q)return
+  try{forgetDraft();render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'articles',service:q.service,sponsor:q.sponsor}}))}
+  catch(e){showError(e);await refresh()}
 }
 $('packet-mode').onclick=()=>{
   if(state.me)chooseChart(state.me,!packetMode(state))

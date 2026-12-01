@@ -1,5 +1,6 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
+import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
 import {forecast} from './weather.mjs'
 import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
 import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
@@ -81,6 +82,8 @@ export function shiftMooring(world,seat,home,tide) {
 }
 function linked(world, seat, cut = null) {
   const group = new Set([capital(world,seat)])
+  const berth=warrant(world,world.kingdoms[seat])
+  if(berth?.open && berth.tile!==cut && berth.port!==cut && world.owners[berth.tile]===seat)group.add(berth.tile)
   for (const tile of group) {
     for (const next of neighbors(world,tile)) if (next !== cut && world.owners[next] === seat) group.add(next)
   }
@@ -112,14 +115,20 @@ export function routes(world, seat) {
   const targets = new Set()
   const supplied = linked(world,seat)
   for (const id of supplied) for (const to of neighbors(world,id)) targets.add(to)
+  const berth=warrant(world,world.kingdoms[seat])
+  const stationOnly=berth?.open && !targets.has(berth.tile)?berth.tile:null
+  if(stationOnly!=null)targets.add(stationOnly)
   const load = burden(world, seat)
   return [...targets].filter(id => {
     const other = world.owners[id]
+    const partner=other!=null && world.kingdoms[seat]?.npc?warrant(world,world.kingdoms[other]):null
+    if((berth?.tile===id && other===berth.sponsor) || (partner?.tile===id && partner.sponsor===seat))return false
     return other !== seat && !capitals(world).includes(id) && world.respite[id] <= world.tide &&
       !reserved(world,id) &&
       (other === null || (!shell(world, seat) && !shell(world, other)))
-  }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null), holding: world.owners[to],
-    viaQuay:world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
+  }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null) + Number(to===stationOnly), holding: world.owners[to],
+    ...(to===stationOnly?{station:berth.port}:{}),
+    viaQuay:to!==stationOnly && world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
 }
 export function setOrders(world, seat, change) {
   const k = world.kingdoms[seat]
@@ -132,7 +141,7 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  const service=order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -164,6 +173,11 @@ export function createCoast(now, relief=false) {
   settle(world,3,'Pearl Company',true)
   settle(world,4,'Heather League',true)
   for (let i=0;i<4;i++) tick(world)
+  return world
+}
+export function createReliefCoast(now){
+  const world=createCoast(now,true)
+  world.coast.revision=3
   return world
 }
 function coastBook(world,k) {
@@ -203,7 +217,7 @@ export function tick(world) {
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
   if(world.relief)movePackets(world,crowns,tide,events)
-  const builders=crowns.filter(k=>k.order?.type==='build').map(k=>{
+  const workOrders=crowns.filter(k=>['build','articles'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
     return {k,cmd}
   })
@@ -249,7 +263,10 @@ export function tick(world) {
     }
   }
   closeLost(world,tide,events)
-  for(const {k,cmd} of builders)build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
+  for(const {k,cmd} of workOrders){
+    if(cmd.type==='articles')ratify(world,k,cmd,tide,events)
+    else build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
+  }
   const economies=new Map()
   for(const k of crowns){
     const link=linked(world,k.seat)
@@ -289,16 +306,20 @@ export function tick(world) {
 }
 function coastalIntelligence(world,seat) {
   const own = linked(world,seat)
+  const truce=warrant(world,world.kingdoms[seat])
   const contacts = []
   const quays = new Map()
   for (const rival of world.kingdoms.filter(k => k && k.seat !== seat)) {
     const reach = new Set()
     const linkedRival=linked(world,rival.seat)
     for (const id of linkedRival) for (const to of neighbors(world,id)) reach.add(to)
+    const berth=warrant(world,rival)
+    if(berth?.open)reach.add(berth.tile)
     for (const id of reach) {
+      if(id===truce?.tile && rival.seat===truce.sponsor || id===berth?.tile && seat===berth.sponsor)continue
       if (id === capital(world,seat) || world.owners[id] !== seat) continue
       const earliest = Math.max(world.tide,world.respite[id],rival.founded+2,world.kingdoms[seat].founded+2)+1
-      const quayOnly=rival.mooring!=null && !neighbors(world,id).some(n=>world.owners[n]===rival.seat && linkedRival.has(n))
+      const quayOnly=!(berth?.open && id===berth.tile) && rival.mooring!=null && !neighbors(world,id).some(n=>world.owners[n]===rival.seat && linkedRival.has(n))
       if (quayOnly) {
         const key=id+'/'+rival.mooring
         if (!quays.has(key) || earliest<quays.get(key).earliest) quays.set(key,{tile:id,port:rival.mooring,earliest})
@@ -320,7 +341,8 @@ export function chart(world, seat) {
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
   const seatAvailable=world.kingdoms.indexOf(null)
   const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:openMoorings(world,true)}:null
-  return { entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  const diplomacy=roadsteadView(world,me)
+  return { ...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],

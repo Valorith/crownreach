@@ -1,5 +1,19 @@
 # Crownreach release checklist
 
+## Local NPC pilotage and blockade comparison
+
+`node --test world/roadsteads.test.mjs` replays the same Hearth Quay build from tide 4 to tide 26. At tide 17 the incumbent owns all four neighbouring landings (9, 24, 35, 36). Each new merchant has zero neutral home landings and keeps its original mooring throughout. The previous rules, and the new rules with the offer declined, leave both remote anchorages out of reach after the same relief deliveries.
+
+| Challengers | Orders and measured result |
+| --- | --- |
+| One merchant | Delivered at tide 20, paid two stores and the tide 21 order, landed at Alder Roads on tide 22. Supply held through the tide 24 settlement. The tide 24 planning chart correctly shows that the next order has no remote supply. |
+| Two cooperating merchants | Served separate funded commissions and each paid its own fee. Both landed on tide 22, one at Alder Roads and one at Heather Weald. Both held title at tide 26. Neither retained remote supply. |
+| Two merchants against a prepared bloc | The incumbent's ally linked 28, 43 and 68 and posted its standing watch at 68. It held against maximum-strength raids on tides 22 and 23. On the final tide the attacker had three of the six stores needed to try again at full strength. The second merchant still took 107. |
+
+The targeted checks cover same-commission competition, private pending articles, one fee for a repeated submission, unchanged terms at high score, station loss, expiry, bilateral local truce, JSON restart and revision 2 saves. Matching Node/SQLite and local Worker/D1 phone scenarios deliver at tide 7, file articles at 8, and land with two crew in a forecast surge at 9. Closing the browser and restarting across expiry returns the same owner at tide 12 with the remote tile out of supply. The local Worker records each tide 1–12 once. Phone evidence is in `outputs/harbour-articles/pearl-pilotage-phone.png`.
+
+This is a fixed geographic pressure test. A landless charter could already move its mooring for one store. The new option keeps its home quay and gives it a second approach, at a higher cost and subject to finite demand. Long-run competition for both stations, especially a bloc occupying both, remains a human playtest question. Separate hosting approval is still pending.
+
 ## Owner playtest release candidate
 
 **Local candidate.** Start with `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Found a crown in one browser profile and a free merchant in another. Preserve both profiles to return to their charters. All automated release checks below use disposable databases.

@@ -4,7 +4,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { assets } from './assets.mjs'
 import { openSea } from './store.mjs'
-import { createCoast, createWorld } from './engine.mjs'
+import { createReliefCoast, createCoast, createWorld } from './engine.mjs'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
@@ -12,7 +12,7 @@ const data = path.join(root,'.crownreach','world-lab')
 function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
 export async function serve({ relief = false, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now } = {}) {
   if (!file) await mkdir(data,{recursive:true})
-  const sea = openSea(file ?? path.join(data,worldFile(coast,relief)),now,coast ? t=>createCoast(t,relief) : createWorld)
+  const sea = openSea(file ?? path.join(data,worldFile(coast,relief)),now,relief ? createReliefCoast : coast ? createCoast : createWorld)
   const server = http.createServer(async (req,res) => {
     const send = (code,data,type='application/json') => {
       res.writeHead(code,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
@@ -61,7 +61,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const coast = relief || process.argv.includes('--coast')
   if (process.argv.includes('--tick')) {
     await mkdir(data,{recursive:true})
-    const sea=openSea(path.join(data,worldFile(coast,relief)),Date.now,coast ? t=>createCoast(t,relief) : createWorld)
+    const sea=openSea(path.join(data,worldFile(coast,relief)),Date.now,relief ? createReliefCoast : coast ? createCoast : createWorld)
     try {console.log(sea.advance())} finally {sea.close()}
   } else {
     const pilot=await serve({coast,relief})
