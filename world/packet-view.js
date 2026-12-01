@@ -2,7 +2,8 @@ import {greatSites as tiles} from '/geography.js'
 import {cutter} from '/pieces.js'
 
 const $=id=>document.getElementById(id)
-export const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
+export const quay={36:'Spice Gardens',61:'Meridian Light',65:'Pearl Light',81:'Slate Downs',108:'Reed Yards'}
+
 const courseName={outside:'Outer waters',sheltered:'Inside passage'}
 let lastTide,lastSwell
 let enabled=true, callId, source, course='outside', chosen, options=[]
@@ -28,6 +29,8 @@ function deliveryText(r,v){
   if(!r)return ''
   const t='Tide '+r.tide+' · '
   if(r.result==='delivered')return t+v.kingdoms[r.sponsor].name+' received the crate. +'+r.credited+' stores · +'+r.standing+' service seals.'+(r.returned?' '+r.returned+' unclaimed stores returned to the issuer.':'')+(v.me?.mooring!=null && v.relief.standing===2 && r.standing===2?' Bonded warehouse open · capacity 12.':'')
+  if(r.result==='camp held')return t+'The landing is barred. Your crate is still aboard. Divert now if another receiver is available.'
+  if(r.result==='cargo landed')return t+'The crew unloaded at '+tiles[r.tile].name+'. No delivery pay or articles. The issuer recovered its pledge.'
   if(r.result==='unfilled')return t+'Another sailing secured the cargo or commission. No stores spent.'
   if(r.result==='loaded')return t+'One crate aboard at '+quay[r.tile]+'.'
   if(r.result==='washout')return t+'The Pearl landing is flooded. Your crate is safe at '+tiles[r.tile].name+'.'
@@ -45,8 +48,10 @@ function berthRegister(v,selected){
   box.hidden=!info?.berths||!packetMode(v)
   if(box.hidden)return
   const list=box.querySelector('.berth-list')
-  if(!list.children.length){
-    for(const port of stations){
+  const ports=stations.concat((v.diplomacy?.camps??[]).map(c=>c.port))
+  if(list.dataset.ports!==ports.join('/')){
+    list.replaceChildren();list.dataset.ports=ports.join('/')
+    for(const port of ports){
       const b=document.createElement('button')
       b.type='button';b.dataset.quay=String(port)
       b.innerHTML='<svg aria-hidden="true" viewBox="-13 -13 26 26">'+quaySeal(port)+'</svg><span><strong>'+quay[port]+'</strong><small></small></span>'
@@ -54,18 +59,23 @@ function berthRegister(v,selected){
     }
   }
   for(const b of list.children){
-    const port=Number(b.dataset.quay),c=info.calls.find(c=>c.port===port),last=info.berths[port]
+    const port=Number(b.dataset.quay),c=info.calls.find(c=>c.port===port),last=info.campTurns?.[port]??info.berths[port]
     const available=c && options.some(q=>q.call===c.id)
     b.disabled=!available
     b.dataset.call=available?c.id:''
     b.setAttribute('aria-pressed',String(Boolean(c && selected?.id===c.id)))
-    const status=c?(c.booked?'At sea':'File before tide '+c.expires):'No commission'
-    b.querySelector('small').textContent=status+(last?' · last shared berth №'+(last.seat+1)+' at T'+last.tide:'')
+    const displaced=v.diplomacy?.camps?.find(p=>p.primary===port)
+    const camp=v.diplomacy?.camps?.find(p=>p.port===port)
+    const status=displaced && !c?'Occupied · see '+quay[displaced.port]:camp && !camp.open?'Landing lost':c?.camp && c.barred?'Approach barred':c?(c.booked?'At sea':'File before tide '+c.expires):'No commission'
+    const next=camp && info.fronts.find(f=>f.seat===camp.sponsor)
+    const waiting=camp?.open && !c && next?(info.reserve[camp.sponsor]?'Reserve covers surge T':'Next demand check T')+next.tide:status
+    b.querySelector('small').textContent=waiting+(last?' · last shared berth №'+(last.seat+1)+' at T'+last.tide:'')
   }
-  const last=selected&&info.berths[selected.port]
+  const last=selected&&(info.campTurns?.[selected.port]??info.berths[selected.port])
   const infoLine=$('berth-rule')
   let reading
-  if(last && last.seat===v.me?.seat){
+  if(selected?.camp){reading='Refile at the next camp loading to keep your place. The longest-waiting eligible charter goes first. Taking the berth uses that turn even if the crate is later lost.'}
+  else if(last && last.seat===v.me?.seat){
     reading='You made the last shared delivery to '+quay[selected.port]+'. Other filers have first call here. An unopposed bid can still sail.'
   }else if(last){
     reading=quay[selected.port]+' takes tied bids after №'+(last.seat+1)+' '+v.kingdoms[last.seat].name+', wrapping to №1.'+(v.me?' You are №'+(v.me.seat+1)+'.':'')
@@ -121,11 +131,11 @@ export function packetPanel(v){
   berthRegister(v,call)
   const front=[...info.fronts].sort((a,b)=>a.tide-b.tide)[0]
   $('packet-head').textContent=call?'Provisions for '+v.kingdoms[call.sponsor].name:'The relief stations'
-  $('packet-dispatch').textContent=(call?'Tide '+call.issued+' flooded '+quay[call.port]+'. Three stores pledged for one crate. ':'All commissions are covered. ')+
+  $('packet-dispatch').textContent=(call?.camp?'The displaced company is provisioning '+quay[call.port]+'. Three stores pledged for one Spice Gardens crate. ':call?'Tide '+call.issued+' flooded '+quay[call.port]+'. Three stores pledged for one crate. ':'All commissions are covered. ')+
     'Next surge · '+quay[front.port]+' on tide '+front.tide+(info.reserve[front.seat]?' · one crate in reserve.':'.')
   $('packet-jump').hidden=!v.me
   document.querySelector('.key').textContent=(!chosen?'Numbered quays · crates on hand     /     Wave pennant · next regional surge':'Gold line · selected course'+(pair.length>1?'     /     Broken line · alternate course':'')+'     /     Numbered quays · crates on hand')
-  $('register').textContent=v.journal.slice().reverse().flatMap(entry=>entry.events.filter(e=>['relief','commission','reserve-used'].includes(e.kind)).map(e=>'T'+entry.tide+' · '+quay[e.tile]+' · '+(e.kind==='relief'?'crate delivered':e.kind==='commission'?'three stores pledged':'reserve protected the harvest'))).join('  /  ') || 'No relief movements in the last four tides.'
+  $('register').textContent=v.journal.slice().reverse().flatMap(entry=>entry.events.filter(e=>['relief','commission','reserve-used','camp-fed','camp-refused'].includes(e.kind)).map(e=>'T'+entry.tide+' · '+(quay[e.tile]??tiles[e.tile].name.split(' · ')[0])+' · '+(e.kind==='camp-fed'?'camp used its reserve':e.kind==='camp-refused'?'crate unloaded without pay':e.kind==='relief'?'crate delivered':e.kind==='commission'?'three stores pledged':'reserve protected the harvest'))).join('  /  ') || 'No relief movements in the last four tides.'
   $('packet-receipt').textContent=deliveryText(receipt,v)+(info.delivery && info.delivery.tide!==receipt?.tide?' Last delivery · '+deliveryText(info.delivery,v):'')
   $('packet-receipt').hidden=!receipt
   $('packet-form').hidden=!chosen
@@ -169,7 +179,12 @@ export function packetPanel(v){
   }
   $('packet-terms').textContent=cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
     'Spend 1 store and your tide order to load. Three stores pledged · '+chosen.standing+' service seals on arrival.'+(v.me.stores===12?' Your treasury is full. Unclaimed pay returns to the issuer up to its capacity.':'')
-  const station=v.diplomacy?.stations.find(p=>p.sponsor===chosen.sponsor && p.open && v.owners[p.tile]!==p.sponsor)
+  const camp=v.diplomacy?.camps?.find(c=>c.port===chosen.port)
+  if(camp){
+    if(chosen.course==='sheltered')$('packet-weather').textContent='The Saltglass pack road bypasses open water and both occupied quays.'
+    $('packet-terms').textContent+=' '+(chosen.barred?'Passage barred. ETA assumes clearance. ':'')+'To receive pay, the issuer must hold '+quay[camp.port]+'. '+tiles[chosen.course==='sheltered'?camp.inland:camp.approach].name.split(' · ')[0]+' must be neutral, yours or the issuer’s. After one tide held, divert or risk losing the crate unpaid.'
+  }
+  const station=(camp?[camp]:v.diplomacy?.stations)?.find(p=>p.port===chosen.port && p.open && v.owners[p.tile]!==p.sponsor)
   if(station && !cargo)$('packet-terms').textContent+=' Deliver to earn a three-tide right to land and draw supply at '+tiles[station.tile].name.split(' · ')[0]+'. File within two tides of delivery for two stores and one order.'
   const saved=filed && filed.call===chosen.call && filed.from===chosen.from && filed.course===chosen.course
   $('packet-submit').textContent=saved?'Sailing filed':cargo?(chosen.keep?'On course':'File diversion'):'File relief sailing'
@@ -221,7 +236,8 @@ export function packetInk(v){
   lastTide=v.tide
   const alt=chosen && options.find(q=>q.call===chosen.call&&q.from===chosen.from&&q.course!==chosen.course)
   const pilots=v.relief.pilots??[]
-  const coords=Object.keys(quay).map(Number).concat(pilots.flatMap(p=>p.points),...[chosen,alt].filter(Boolean).map(q=>q.legs.flatMap(l=>l.points))).map(id=>tiles[id].xy)
+  const camps=v.diplomacy?.camps??[]
+  const coords=[36,65,108,...camps.map(c=>c.port)].concat(pilots.flatMap(p=>p.points),...[chosen,alt].filter(Boolean).map(q=>q.legs.flatMap(l=>l.points))).map(id=>tiles[id].xy)
   const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
   const left=Math.min(...xs)-49,top=Math.min(...ys)-47
   $('map').setAttribute('viewBox',[left,top,Math.max(...xs)-left+50,Math.max(...ys)-top+38].join(' '))
@@ -229,7 +245,16 @@ export function packetInk(v){
   const flood=v.freshet
   const floodMark=flood && v.tide<flood.opens?'<g class="ferry-gauge packet-gauge" transform="translate('+tiles[58].xy+')"><circle r="13"/><path d="M-7 3q3-3 7 0t7 0M-7 7q3-3 7 0t7 0M0 0v-9m0 3h4m-4 3h3"/><text x="17" y="4">'+(v.tide<flood.crest?'Flood T'+flood.crest:'Reopens T'+flood.opens)+'</text></g>':''
   const nextFront=[...v.relief.fronts].sort((a,b)=>a.tide-b.tide)[0]
-  const depots=Object.entries(quay).map(([id,name])=>{
+  const camp=camps.find(c=>c.port===chosen?.port)
+  let gate=''
+  if(camp){
+    const id=chosen.course==='sheltered'?camp.inland:camp.approach
+    const label=chosen.barred?'Check blockade':'Convoy gate'
+    gate='<g class="pilot-mark" transform="translate('+tiles[id].xy+')"><path d="M-2 2v-19h56l-4 5 4 5H0"/><text x="24" y="-10">'+label+'</text></g>'
+  }
+  const tents=camps.map(c=>'<g transform="translate('+tiles[c.port].xy+')"><path d="M-14 8 0-12 14 8ZM0-12v-9l10 3-10 3" fill="#6c4f33" stroke="#f1dab1" stroke-width="2"/><text class="packet-label" y="22">'+quay[c.port]+'</text></g>').join('')
+  const depots=[36,65,108].map(id=>{
+    const name=quay[id]
     const [x,y]=tiles[id].xy
     const warning=Number(id)===nextFront.port?'<g class="packet-front" transform="translate(5 -8)"><path d="M0 0V-18h32l-4 6 4 6H1"/><text x="15" y="-9">≈ '+nextFront.tide+'</text></g>':''
     const port=Number(id),register=v.relief.berths,pledge=v.relief.calls.find(c=>c.port===port)
@@ -244,5 +269,5 @@ export function packetInk(v){
     (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+pilots.map(p=>{
       const [x,y]=tiles[p.points[Math.floor(p.points.length/2)]].xy
       return '<g class="pilot-mark" transform="translate('+x+' '+y+')"><path d="M0 3v-18h29l-4 5 4 5H1"/><text x="13" y="-8">P '+p.tide+'</text></g>'
-    }).join('')+floodMark+depots+ship+'</g>'+swell.mark
+    }).join('')+floodMark+depots+tents+gate+ship+'</g>'+swell.mark
 }

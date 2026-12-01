@@ -1,3 +1,4 @@
+import {campFor,camps,occupied} from './camps.mjs'
 // Each station directly adjoins its issuer's capital. Its one licensed anchorage
 // is an actual neighbouring hex; the pilotage does not transfer title or troops.
 const stations=[
@@ -6,14 +7,18 @@ const stations=[
 ]
 const fee=2,term=3
 const enabled=w=>Boolean(w.relief && w.coast?.revision>=3)
-const station=(w,sponsor)=>enabled(w) && stations.find(p=>p.sponsor===sponsor && w.kingdoms[sponsor]?.npc)
+const station=(w,sponsor,port)=>{
+  const camp=campFor(w,sponsor)
+  if(camp && port===camp.port)return camp
+  return enabled(w) && stations.find(p=>p.sponsor===sponsor && w.kingdoms[sponsor]?.npc)
+}
 const open=(w,p)=>w.owners[p.home]===p.sponsor && w.owners[p.port]===p.sponsor
 export function warrant(w,k){
-  const a=k?.articles,p=a && station(w,a.sponsor)
+  const a=k?.articles,p=a && station(w,a.sponsor,a.port)
   return p && a.issued<=w.tide && a.until>w.tide?{...p,...a,open:open(w,p)}:null
 }
 export function roadsteadOffer(w,k){
-  const receipt=k?.lastDelivery,p=receipt && station(w,receipt.sponsor)
+  const receipt=k?.lastDelivery,p=receipt && station(w,receipt.sponsor,receipt.tile)
   if(!p || receipt.result!=='delivered' || receipt.tile!==p.port || receipt.tide+2<w.tide ||
     w.owners[p.tile]===p.sponsor || k.seat===p.sponsor || k.articles?.service===receipt.tide || warrant(w,k) || !open(w,p))return null
   return {...p,service:receipt.tide,fee,first:w.tide+2,until:w.tide+1+term}
@@ -30,16 +35,17 @@ export function ratify(w,k,cmd,tide,events){
     k.articlesNotice={tide,accepted:false};return
   }
   k.stores-=fee
-  k.articles={sponsor:q.sponsor,service:q.service,issued:tide,until:tide+term}
+  k.articles={sponsor:q.sponsor,...(q.primary?{port:q.port}:{}),service:q.service,issued:tide,until:tide+term}
   k.articlesNotice={tide,accepted:true}
   events.push({kind:'articles',seat:k.seat,sponsor:q.sponsor,tile:q.tile,fee,until:tide+term})
 }
 export function roadsteadView(w,k){
   if(!enabled(w))return null
-  return {stations:stations.filter(p=>station(w,p.sponsor)).map(p=>({...p,open:open(w,p)})),fee,term,
+  const campsInUse=camps.filter(c=>campFor(w,c.sponsor) && (occupied(w,c) || w.relief.calls.some(q=>q.port===c.port)))
+  return {...(campsInUse.length?{camps:campsInUse.map(c=>({...c,open:open(w,c)}))}:{}),stations:stations.filter(p=>station(w,p.sponsor)).map(p=>({...p,open:open(w,p)})),fee,term,
     offer:roadsteadOffer(w,k),active:warrant(w,k),
     public:w.kingdoms.flatMap(other=>{
       const a=warrant(w,other)
-      return a?[{seat:other.seat,sponsor:a.sponsor,tile:a.tile,until:a.until}]:[]
+      return a?[{seat:other.seat,sponsor:a.sponsor,...(a.primary?{port:a.port}:{}),tile:a.tile,until:a.until}]:[]
     })}
 }

@@ -1,6 +1,7 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
 import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
+import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
 import {forecast} from './weather.mjs'
 import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
@@ -178,12 +179,13 @@ export function createCoast(now, relief=false) {
 }
 export function createReliefCoast(now){
   const world=createCoast(now,true)
-  world.coast.revision=4
+  world.coast.revision=5
   return world
 }
 function coastBook(world,k) {
   const pearl = k.seat === 3
-  const approaches = pearl ? [59] : [81,70]
+  const camp=campFor(world,k.seat)
+  const approaches = camp && occupied(world,camp)?[camp.port,...(pearl?[59]:[70])] : pearl?[59]:[81,70]
   const interests = pearl ? [58,52,36,35] : world.tide % 4 < 2 ? [52,36,35,58] : [52,35,36,58]
   const choices = routes(world,k.seat)
   const pick = (id, staging) => choices.find(r => r.to === id &&

@@ -120,6 +120,7 @@ test('both supplied watches can defeat concurrent article holders after the floo
 })
 test('occupying both issuing quays can choke relief across two further crests; relocation still opens land',()=>{
   const {w,seats,ally,east}=blockade({paired:true,prepared:true,bothStations:true})
+  w.coast.revision=4 // Preserve the exact pre-camp occupation baseline.
   let unavailable=0,lastCommission
   while(w.tide<95){
     for(const [s,port] of [[ally,65],[east,108]]){

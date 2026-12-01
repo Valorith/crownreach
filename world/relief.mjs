@@ -1,3 +1,4 @@
+import {campFor,campHeld,occupied,barred} from './camps.mjs'
 import {ferryClosed} from './freshet.mjs'
 import { forecast } from './weather.mjs'
 
@@ -11,7 +12,13 @@ export const stretches = [
   {name:'Light road',points:[59,65]},
   {name:'Lantern coast',points:[65,60,61,66]},
   {name:'South Stair',points:[66,70]},
-  {name:'Reed barges',points:[70,81,16,108]}
+  {name:'Reed barges',points:[70,81,16,108]},
+  {name:'Meridian steps',points:[66,61],camp:true},
+  {name:'Slate slip',points:[70,81],camp:true},
+  {name:'Saltglass road',points:[36,37,38,39],camp:true},
+  {name:'Marsh towpath',points:[39,40,41,42,43],camp:true},
+  {name:'Grey hawsers',points:[43,60],camp:true},
+  {name:'Lighthouse ascent',points:[60,61],camp:true}
 ]
 export const depots=[36,65,108]
 const sponsors=[{seat:3,port:65},{seat:4,port:108}]
@@ -59,18 +66,26 @@ function commissionPilots(w,crowns,tide,events){
     events.push({kind:'pilots-funded',seat:k.seat,leg:cmd.leg,window:cmd.tide})
   }
 }
+// The pack road never passes through either seized station. A carrier can
+// change courses only where the onward route actually touches its waypoint.
+const approaches={
+  outside:new Set(['Spice road','Heather passage','South Stair','Meridian steps','Slate slip']),
+  sheltered:new Set(['Saltglass road','Marsh towpath','Grey hawsers','Lighthouse ascent','Meridian steps','South Stair','Slate slip'])
+}
 function path(from,to,course){
+  const lanes=[61,81].includes(to)?approaches[course]:null
   const paths=[[from,[]]],seen=new Set([from])
   for(const [at,legs] of paths){
     if(at===to)return legs
     for(const [i,leg] of stretches.entries()){
+      if(lanes?!lanes.has(leg.name):leg.camp)continue
       if(course==='sheltered' && leg.sea!=null)continue
       if(leg.points[0]!==at && leg.points.at(-1)!==at)continue
       const next=other(leg,at)
       if(!seen.has(next)){paths.push([next,[...legs,i]]);seen.add(next)}
     }
   }
-  throw Error('The packet line does not reach this port.')
+  return null
 }
 export function pilotage(from,to,course,firstTide,pilots=[],w=null) {
   let at=from,tide=firstTide
@@ -87,6 +102,7 @@ export function pilotage(from,to,course,firstTide,pilots=[],w=null) {
 function active(w,k,cmd) {
   const call=w.relief.calls.find(c=>c.id===cmd.call)
   if(!call || call.sponsor===k.seat)return null
+  if(call.camp && (k.cargo?.origin??cmd.from)!==36)return null
   const sailing=Boolean(k.cargo)
   if(call.carrier!=null && !(sailing && call.carrier===k.seat))return null
   if(call.carrier==null && call.expires<=w.tide)return null
@@ -96,7 +112,7 @@ function active(w,k,cmd) {
     if(ship.diverted || cmd.from!==ship.at || ship.origin===call.port || ship.at===call.port ||
        (ship.call===call.id && ship.course===cmd.course))return null
   }else if(!depots.includes(cmd.from)||cmd.from===call.port || !(w.relief.stock[cmd.from]>0) || k.stores<1)return null
-  return call
+  return (sailing || call.camp) && !path(cmd.from,call.port,cmd.course)?null:call
 }
 export function validatePacket(w,k,cmd) {
   if(!w.relief || !cmd || cmd.type!=='packet' ||
@@ -120,7 +136,7 @@ export function packetQuotes(w,k) {
         const cmd={type:'packet',from,course,call:c.id}
         if(active(w,k,cmd)){
           const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2),w.relief.pilots,w)
-          quotes.push({...cmd,port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
+          quotes.push({...cmd,...(c.camp?{camp:true,barred:plan.legs.some(l=>barred(w,c,k.seat,course,l,l.from))}:{}),port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
         }
       }
     }
@@ -146,41 +162,64 @@ function berthOrder(w,books){
   }
   for(const [id,{filers}] of calls){
     const call=w.relief.calls.find(c=>c.id===id)
-    const last=w.relief.berths[call?.port]
-    if(last && filers.length>1)filers.sort((a,b)=>Number(a.seat<=last.seat)-Number(b.seat<=last.seat)||a.seat-b.seat)
+    const last=(call?.camp?w.relief.campTurns:w.relief.berths)?.[call?.port]
+    if(last && filers.length>1){
+      const since=k=>call.camp && k.campQueue?.[call.port]?.round===last.tide?k.campQueue[call.port].since:w.tide+1
+      filers.sort((a,b)=>since(a)-since(b) || Number(a.seat<=last.seat)-Number(b.seat<=last.seat) || a.seat-b.seat)
+    }
   }
   return books.map(k=>{
     const group=calls.get(k.order.call)
     return group.filers[group.next++]
   })
 }
+function divert(r,k,cmd,call,tide){
+  const previous=r.calls.find(c=>c.id===k.cargo.call)
+  if(previous!==call)delete previous.contested
+  previous.carrier=null;call.carrier=k.seat
+  delete k.cargo.heldAtCamp
+  Object.assign(k.cargo,{call:call.id,course:cmd.course,diverted:true})
+  receipt(k,tide,'diverted',{port:call.port})
+}
 export function movePackets(w,crowns,tide,events) {
   const r=w.relief
   commissionPilots(w,crowns,tide,events)
   const books=crowns.filter(k=>k.order?.type==='packet')
-  // Resolve redirects before loading; rotate the first applicant within the competing books.
+  // Existing bookings may change course. A diversion seeking a fresh camp
+  // berth competes in the same register as a new loading.
   for(const k of books.filter(k=>k.cargo)){
-    const cmd=k.order,call=active(w,k,cmd);k.order=null
+    const cmd=k.order,call=active(w,k,cmd)
+    if(call?.camp && call.id!==k.cargo.call)continue
+    k.order=null
     if(!call){receipt(k,tide,'unfilled');continue}
-    const previous=r.calls.find(c=>c.id===k.cargo.call)
-    if(previous!==call)delete previous.contested
-    previous.carrier=null;call.carrier=k.seat
-    Object.assign(k.cargo,{call:call.id,course:cmd.course,diverted:true})
-    receipt(k,tide,'diverted',{port:call.port})
+    divert(r,k,cmd,call,tide)
   }
-  const loading=books.filter(k=>k.order && !k.cargo)
+  const loading=books.filter(k=>k.order)
   const offset=loading.length?tide%loading.length:0
   const queue=berthOrder(w,[...loading.slice(offset),...loading.slice(0,offset)])
   for(const k of queue){
     const cmd=k.order,call=active(w,k,cmd);k.order=null
     if(!call){receipt(k,tide,'unfilled');continue}
     if(r.berths && queue.some(peer=>peer.order?.call===cmd.call && active(w,peer,peer.order)))call.contested=true
+    if(call.camp){
+      const last=r.campTurns?.[call.port]
+      for(const peer of queue){
+        if(peer.order?.call!==call.id || !active(w,peer,peer.order))continue
+        peer.campQueue??={}
+        const prior=peer.campQueue[call.port]
+        peer.campQueue[call.port]={round:tide,since:prior && prior.round===last?.tide?prior.since:tide}
+      }
+      if(k.campQueue)delete k.campQueue[call.port]
+      r.campTurns??={}
+      r.campTurns[call.port]={seat:k.seat,tide}
+    }
+    if(k.cargo){divert(r,k,cmd,call,tide);continue}
     r.stock[cmd.from]--;k.stores--;call.carrier=k.seat
     k.cargo={origin:cmd.from,at:cmd.from,call:call.id,course:cmd.course,loaded:tide,diverted:false}
     receipt(k,tide,'loaded',{tile:cmd.from,port:call.port})
   }
   const limits=new Map(crowns.map(k=>[k.seat,liquidLimit(w,k.seat)]))
-  const rebates=[]
+  const rebates=[],cancelled=[]
   for(const k of crowns){
     const ship=k.cargo
     if(!ship || ship.loaded===tide)continue
@@ -189,9 +228,22 @@ export function movePackets(w,crowns,tide,events) {
     if(leg.name==='Pearl ferry' && ferryClosed(w,tide)){receipt(k,tide,'washout',{tile:ship.at,leg:leg.name});continue}
     if(rough(leg,tide,r.pilots)){receipt(k,tide,'swell',{tile:ship.at,leg:leg.name});continue}
     if(r.pilots?.some(p=>p.leg===leg.name && p.tide===tide))k.pilotPass={tide,leg:leg.name}
+    if(call.camp && barred(w,call,k.seat,ship.course,leg,ship.at)){
+      if(ship.heldAtCamp==null){
+        ship.heldAtCamp=tide
+        receipt(k,tide,'camp held',{tile:ship.at,port:call.port,leg:leg.name})
+      }else{
+        receipt(k,tide,'cargo landed',{tile:ship.at,port:call.port,leg:leg.name})
+        events.push({kind:'camp-refused',seat:k.seat,tile:ship.at,port:call.port})
+        cancelled.push(w.kingdoms[call.sponsor])
+        r.calls=r.calls.filter(c=>c.id!==call.id);k.cargo=null
+      }
+      continue
+    }
+    delete ship.heldAtCamp
     ship.at=other(leg,ship.at)
     if(ship.at!==call.port){receipt(k,tide,'arrived at waypoint',{tile:ship.at,leg:leg.name});continue}
-    if(r.berths && call.contested)r.berths[call.port]={seat:k.seat,tide}
+    if(r.berths && call.contested && !call.camp)r.berths[call.port]={seat:k.seat,tide}
     const standing=reward(k,call.sponsor,tide)
     k.seals+=standing
     k.reliefStanding=(k.reliefStanding??0)+standing
@@ -212,6 +264,7 @@ export function movePackets(w,crowns,tide,events) {
     delivery.returned=Math.min(bounty-delivery.credited,purseCap-issuer.stores)
     issuer.stores+=delivery.returned
   }
+  for(const issuer of cancelled)issuer.stores=Math.min(purseCap,issuer.stores+bounty)
   for(const c of [...r.calls])if(c.carrier==null && c.expires<=tide){
     const issuer=w.kingdoms[c.sponsor];issuer.stores=Math.min(purseCap,issuer.stores+bounty)
     r.calls=r.calls.filter(x=>x.id!==c.id)
@@ -222,6 +275,20 @@ export function provision(w,k,productive,working,tide,events){
   for(const port of depots)if(working.includes(port) && (tide+port)%2===0)
     r.stock[port]=Math.min(2,r.stock[port]+1)
   const district=sponsors.find(s=>s.seat===k.seat)
+  const camp=campFor(w,k.seat)
+  if(camp && occupied(w,camp)){
+    if(campHeld(w,camp) && forecast(tide).region===camp.region){
+      if(r.reserve[k.seat]){
+        r.reserve[k.seat]=0
+        events.push({kind:'camp-fed',seat:k.seat,tile:camp.port})
+      }else if(k.stores>=bounty && !r.calls.some(c=>c.sponsor===k.seat)){
+        k.stores-=bounty
+        r.calls.push({id:k.seat+'.'+tide,sponsor:k.seat,port:camp.port,camp:true,issued:tide,expires:tide+8,carrier:null})
+        events.push({kind:'commission',seat:k.seat,tile:camp.port,camp:true})
+      }
+    }
+    return 0
+  }
   if(!district || !productive.includes(district.port) || working.includes(district.port) || working.length>=3)return 0
   r.lastLoss[k.seat]=tide
   if(r.reserve[k.seat]){
@@ -242,15 +309,16 @@ export function reliefView(w,k) {
   const ship=k?.cargo,call=ship && r.calls.find(c=>c.id===ship.call)
   const last=k?.packetReceipt
   const leg=last?.leg && stretches.find(s=>s.name===last.leg && (s.points[0]===last.tile || s.points.at(-1)===last.tile))
-  const track=leg && !['swell','washout'].includes(last.result) ? (leg.points.at(-1)===last.tile?leg.points:[...leg.points].reverse()) : null
+  const track=leg && !['swell','washout','camp held','cargo landed'].includes(last.result) ? (leg.points.at(-1)===last.tile?leg.points:[...leg.points].reverse()) : null
+  const course=ship && pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots,w)
   const fronts=sponsors.map(({seat,port})=>{
     const region=port===65?5:4
     let tide=w.tide+1
     while(forecast(tide).region!==region)tide++
     return {seat,port,region,tide}
   })
-  return {...(r.berths?{berths:{...r.berths}}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
-    calls:r.calls.map(({carrier,contested,...c})=>({...c,booked:carrier!=null})),
-    cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots,w)}:null,
+  return {...(r.berths?{berths:{...r.berths}}:{}),...(r.campTurns?{campTurns:r.campTurns}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
+    calls:r.calls.map(({carrier,contested,...c})=>({...c,booked:carrier!=null,...(c.camp?{barred:barred(w,c,k?.seat,'outside') && barred(w,c,k?.seat,'sheltered')}:{})})),
+    cargo:ship?{...ship,...(call.camp?{camp:true,barred:course.legs.some(l=>barred(w,call,k.seat,ship.course,l,l.from))}:{}),port:call.port,sponsor:call.sponsor,...course}:null,
     receipt:k?.packetReceipt??null,delivery:k?.lastDelivery??null,standing:k?.reliefStanding??0,quotes:packetQuotes(w,k)}
 }

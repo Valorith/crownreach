@@ -64,6 +64,9 @@ try{
     assert.equal((await app.database().prepare('SELECT COUNT(*) AS n FROM preview_charters WHERE seat IS NOT NULL').first()).n,1)
     await returning.close()
     console.log('Real-clock release Worker: founded Clockwater, closed the profile, restarted workerd, reopened the same charter.')
+  }else if(process.argv.includes('--camp')){
+    const {playCamp}=await import('../camp-browser.mjs')
+    await playCamp({app,browser,signIn,time,advance:n=>{time+=n*PERIOD},capture:process.argv.includes('--capture-camp')})
   }else{
     const advance=n=>{time+=n*PERIOD}
     const scenario=process.argv.includes('--flood')?playFlood:process.argv.includes('--articles')?playArticles:process.argv.includes('--atlas')?playAtlas:playFirstSession

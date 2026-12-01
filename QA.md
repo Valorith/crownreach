@@ -1,6 +1,25 @@
 # Crownreach release checklist
 
-## Alder flood and the two-station blockade
+## Displaced-company relief under the original occupation
+
+Run `node --test world/camps.test.mjs` for the deterministic comparisons. Both allies keep the original ports for all 78 settlements from tide 18 through 95. On revision 4 the last old call disappears on tide 23. A tide-23 entrant never sees a new relief job. On revision 5 the first available camp tender is on 25, the crate loads on 26, and Slate receives it on 29. The captain files articles, lands at Heather Watch on 31 and takes Keelbreaker Head on 38 after a separate Meridian delivery. By tide 95 the captain has made ten deliveries, keeps both titles, holds 19 relief standing and has 12 stores. At least one remote title was supplied for 27 planning windows. The two original anchorages stay closed.
+
+| Late entry and policy | First eligible tender | Loaded | Delivered | First supplied holding |
+| --- | ---: | ---: | ---: | ---: |
+| T31, Meridian, outer waters; bids one tide after issue | 31 | 32 | 36 | 38 |
+| T49, Slate, sheltered; bids one tide after issue | 54 | 55 | 62 | 64 |
+| T72, Meridian, sheltered | 81 | 82 | 86 | 88 |
+| T84, Slate, outer waters; bids two tides after issue | 91 | 92 | 95 | 97 |
+
+The last variant runs two extra settlements to observe the landing. In a separate matched weather test, the same tide-30 Meridian commission arrived on 36 by sea after one tide of swell, or on 35 by the pack road. Both original quays are absent from both itineraries.
+
+**Interruption.** From Reed Yards the occupier took tile 94 on 26, accumulated supplies and took Slate Downs on 31. The fast crate had arrived on 29. The slower crate was held at Heather Roads on 33. Keeping course lost the crate without pay on 34. Diverting the same crate after the warning instead delivered to Meridian on 35 when its berth was free. A competing Spice Gardens tender can win that berth ahead of the diversion. No duplicated bounty, reserve or articles are awarded on loss.
+
+**Charter rings.** A seat-number-only draft awarded all six contested Slate jobs to the ring when it added one new charter per commission. With waiting priority, an unaffiliated captain continuously refiling against three fixed rivals received two of six jobs, first delivering on 57. With another new rival per commission it received one of six, delivering on 79. A captain switching issuers against the same Slate-focused ring delivered five Meridian crates, first on 35. The queue prevents new applicants cutting ahead of an established waiting claim. It does not establish unique human controllers, equal shares, or service under occupation of every approach. In an unopposed run, remote supply still required renewal or a separate land connection.
+
+**Durability and compatibility.** In 390 px Chrome against temporary local Worker/D1, a fresh profile filed the sailing. The carrier closed and reopened across a cold runtime restart with the three-store payment on 29, took articles on 30 and landed on 31. D1 recorded one settlement per tide and one delivery. An independent replay using the actual `b743b72` engine and its revision-4 save matched serialized world state on all 78 settlements and all 234 compared visitor/merchant views, including a normal in-flight delivery. Expired escrow, repeated filing, insufficient stock, an unfunded issuer, lost camp and spent reserve are exercised independently. A camp issuer receiving carrier pay while its own blocked job refunds escrow finishes with the same treasury in either processing order. Phone capture is in `outputs/displaced-camps/slate-convoy-phone.png`.
+
+## Revision 4 baseline: Alder flood and the two-station blockade
 
 Revision 4 uses a warned five-settlement closure shared by the territorial ferry and one sheltered packet stretch. `node --test world/freshet.test.mjs` exercises the following fixed, deterministic scenarios. The two issuing NPCs retain their ordinary legal decisions.
 

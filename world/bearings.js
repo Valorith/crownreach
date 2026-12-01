@@ -49,7 +49,7 @@ function voyage(v,r,effort,reason){
 function packet(v,q,reason){
   return {kind:'packet',tile:q.from,port:q.port,policy:v.me.policy,order:{type:'packet',call:q.call,from:q.from,course:q.course},
     title:reason||'Carry a relief crate',button:'Plot a sailing',cost:1,
-    note:quayName(q.from)+' → '+quayName(q.port)+'. Pay one store to load. The issuer has pledged three.',
+    note:(q.barred?'Landing barred. Arrival requires clearance. ':'')+quayName(q.from)+' → '+quayName(q.port)+'. Pay one store to load. The issuer has pledged three.',
     preview:'At tide '+(v.tide+1)+', try to load one crate at '+quayName(q.from)+'. If your bid wins, expect '+quayName(q.port)+' on tide '+q.arrival+'.'}
 }
 function advice(v){
