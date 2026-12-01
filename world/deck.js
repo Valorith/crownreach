@@ -1,4 +1,5 @@
 import {greatSites as tiles} from '/geography.js'
+import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
 const glyphs={
@@ -17,28 +18,54 @@ function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAtt
 const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,found,reload}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
-  let state,coast,choice=null,unit=null,mode='idle',wide=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
+  let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
   const logbook=()=>ledger.scrollIntoView({behavior:'instant',block:'start'})
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
+  const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
+  const pins=$('freight-pennants'),portButtons=new Map()
+  function posts(v){
+    const calls=new Map((v.relief?.quotes??[]).map(q=>[q.port,q]))
+    for(const [id,b] of portButtons)if(!calls.has(id)){b.remove();portButtons.delete(id)}
+    for(const [id,q] of calls){
+      if(portButtons.has(id))continue
+      const b=document.createElement('button');b.type='button';b.hidden=true
+      b.innerHTML=stamp(q.sponsor===3?'meridian':'slate');b.setAttribute('aria-label','Relief berth at '+portName(id));b.title=b.getAttribute('aria-label')
+      b.onclick=()=>pick(id,'Receiving quay',!wide)
+      portButtons.set(id,b);pins.append(b)
+    }
+  }
   function positions(isWide){
     wide=isWide;el.dataset.wide=String(wide);$('deck-wide').setAttribute('aria-pressed',String(wide))
     if(!coast)return
+    const tag=wide&&folded&&mode==='tile'
+    ctx.classList.toggle('chart-tag',tag);$('deck-unfold').hidden=!tag
     anchorCard()
     const marker=$('deck-unit'),pin=coast.unitPin()
-    marker.hidden=!pin || wide || pin.x<0 || pin.x>el.clientWidth-8 || pin.y<108 || pin.y>el.clientHeight-110 || (mode==='tile'&&choice===pin.id)
+    marker.hidden=!pin || pin.x<0 || pin.x>el.clientWidth-8 || pin.y<108 || pin.y>el.clientHeight-110 || (!wide&&mode==='tile'&&unit===pin.unit&&choice===pin.id&&pin.unit!=='Packet landing')
     if(!marker.hidden){
-      const label='Inspect '+pin.unit.toLowerCase()
-      if(marker.title!==label)setLabel('deck-unit',label,pin.unit==='Shore company'||pin.unit==='Packet caravan'?'flag':'ship')
+      const receipt=state?.relief?.receipt
+      const received=pin.unit==='Packet landing' && receipt?.result==='delivered' && receipt.tide===state.tide
+      const label=received?'Delivery received at '+portName(receipt.tile)+', '+receipt.credited+' stores':'Inspect '+pin.unit.toLowerCase()
+      if(marker.title!==label){
+        setLabel('deck-unit',label,pin.unit==='Shore company'?'flag':pin.unit==='Packet caravan'?'chest':'ship')
+        if(received)marker.innerHTML=stamp('load')+'<b>+'+receipt.credited+'</b>'
+      }
+      marker.classList.toggle('delivery-seal',received)
       marker.style.left=Math.min(pin.x,el.clientWidth-48).toFixed(1)+'px';marker.style.top=pin.y.toFixed(1)+'px'
     }
     const ferry=$('deck-ferry'),fp=coast.ferryPin()
     ferry.hidden=!fp || unit==='Alder ferry' || fp.x<20 || fp.x>el.clientWidth-40 || fp.y<96 || fp.y>el.clientHeight-86
     if(!ferry.hidden){ferry.style.left=fp.x+'px';ferry.style.top=fp.y+'px'}
     const used=[]
+    for(const [id,b] of portButtons){
+      const p=coast.project(id,.67)
+      b.hidden=p.x<28||p.x>el.clientWidth-26||p.y<86||p.y>el.clientHeight-72||(unit==='Receiving quay'&&choice===id)
+      if(!b.hidden){b.style.left=p.x+'px';b.style.top=p.y+'px';used.push(p)}
+    }
     for(const [i,p] of capitals.entries()){
       const n=labels.children[i],v=coast.project(p.id,1.3),legal=v.x>58&&v.x<el.clientWidth-58&&v.y>105&&v.y<el.clientHeight-(mode==='tile'&&innerWidth<620?205:118)
       const show=legal && (wide || choice!==p.id) && !used.some(q=>Math.abs(q.x-v.x)<112&&Math.abs(q.y-v.y)<29)
@@ -47,12 +74,13 @@ export function deck({submit,found,reload}){
   }
   function anchorCard(){
     if(!coast||mode!=='tile'||choice==null){ctx.classList.remove('over-parcel');return}
-    const pt=(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
+    const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
+    const pt=actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
-    const phone=cw<620
+    const phone=cw<620,gap=(actual||unit==='Alder ferry')&&!wide?Math.min(115,cw*.082):27
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
-      pt.x+width+30<cw?pt.x+27:Math.max(12,pt.x-width-27)
-    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+34)):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+      pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
+    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+((actual||unit==='Alder ferry')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
@@ -68,7 +96,7 @@ export function deck({submit,found,reload}){
       if(state)coast.update(state);positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
@@ -114,21 +142,27 @@ export function deck({submit,found,reload}){
         const q=v.relief?.quotes.filter(q=>q.port===choice && !q.barred).sort((a,b)=>a.arrival-b.arrival)[0]
         if(q && k.order?.type==='packet' && k.order.call===q.call){$('deck-detail').textContent=detail+' · Sailing filed';action('Withdraw sailing','x',()=>submit(null))}
         else if(q){$('deck-detail').textContent=detail+' · '+(q.course==='outside'?'Outer waters':'Sheltered passage')+' · Due '+q.arrival
-          action(k.cargo?'Divert packet':'Sail relief · 1 store','ship',()=>submit({type:'packet',from:q.from,course:q.course,call:q.call}))}
+          if(k.cargo)action('Divert packet','ship',()=>submit({type:'packet',from:q.from,course:q.course,call:q.call}))
+          else action('Plot relief sailing','ship',()=>pick(choice,'Receiving quay'))}
         else if(unit==='Relief packet' && v.relief?.cargo)$('deck-detail').textContent='Bound for '+title(v.relief.cargo.port)+' · Due '+v.relief.cargo.arrival
         else if(k && (k.home===choice||k.supplied.includes(choice)) && v.routes.length)action('Plot a landing','scope',plot)
       }
     }
+    const reading=mode==='tile' && freight.update(v,unit,choice,action)
+    ctx.classList.toggle('freight-desk',Boolean(reading))
+    if(!reading)$('packet-instrument').hidden=true
+    coast?.plotVoyage(reading?freight.route():null)
+    ctx.classList.toggle('ferry-slip',unit==='Alder ferry' && mode==='tile')
     if(unit==='Alder ferry' && mode==='tile'){
       const f=v.freshet,closed=f && v.tide>=f.crest && v.tide<f.opens
-      $('deck-caption').textContent='Pearl Roads / crossing';$('deck-name').textContent='Alder ferry';$('deck-effort').hidden=true
+      $('deck-caption').textContent='Pearl Roads';$('deck-name').textContent='Alder ferry';$('deck-effort').hidden=true
       const status=!f?'Open to traffic':closed?'Washed out':v.tide>=f.opens?'Open to traffic':'Flood on tide '+f.crest
       $('deck-detail').textContent=status+(f?' · '+f.loads+'/'+f.required+' timber':'')
       action('',null,null)
       if(f?.canFile && k){
         if(k.order?.type==='timber')action('Withdraw timber','x',()=>submit(null))
         else{
-          $('deck-detail').textContent+=' · Fully funded: tide '+f.earliest+'. Unrepaired: '+f.opens+'.'
+          $('deck-detail').textContent+=' · Reopen T'+f.earliest+' with timber, T'+f.opens+' unaided.'
           action((k.order?'Replace order':'Send timber')+' · '+f.price+' stores','chest',()=>submit({type:'timber',crest:f.crest}))
           $('deck-action').disabled=busy||k.stores<f.price
         }
@@ -166,14 +200,16 @@ export function deck({submit,found,reload}){
       e.preventDefault();e.stopImmediatePropagation()
     }
   },true)
-  $('deck-unit').onclick=()=>{const pin=coast.unitPin();if(pin)pick(pin.id,pin.unit)}
+  $('deck-unit').onclick=()=>{const pin=coast.unitPin();if(pin)pick(pin.id,pin.unit,!wide||pin.unit==='Packet landing')}
   $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{el.scrollIntoView();canvas.focus({preventScroll:true})}
   $('deck-nav').innerHTML=icon('flag')+'<span>Landings</span>';$('deck-nav').onclick=plot
   $('deck-found').innerHTML=icon('crown')+'<span>Found a kingdom</span>';$('deck-found').onclick=begin
   $('deck-close').onclick=()=>{pick(null);canvas.focus({preventScroll:true})}
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
-  $('deck-wide').onclick=()=>{if(wide)coast?.close();else coast?.overview()}
+  $('deck-unfold').innerHTML=icon('arrow')
+  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=ctx.querySelector('#packet-choices:not([hidden]) button, #deck-action:not([hidden])');(next??$('deck-close')).focus({preventScroll:true})}
+  $('deck-wide').onclick=()=>{folded=!wide;if(wide)coast?.close();else coast?.overview()}
   $('deck-refresh').onclick=busyRun(()=>reload())
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}
   $('deck-founder').onsubmit=e=>{e.preventDefault();busyRun(async()=>{
@@ -189,6 +225,11 @@ export function deck({submit,found,reload}){
       notice=v.owners[id]===v.me.seat?title(id)+' secured · tide '+v.tide:'Landing resolved · '+title(id)
     }
     if(!old?.me && v.me && mode==='found')mode='idle'
-    coast?.update(v);paint()
+    if(mode==='tile'&&!$('packet-instrument').hidden && old?.tide!==v.tide){
+      const cargo=v.relief?.cargo,r=v.relief?.receipt
+      if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
+      else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
+    }
+    posts(v);coast?.update(v);paint()
   }
 }

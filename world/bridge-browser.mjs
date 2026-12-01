@@ -3,15 +3,14 @@ import {existsSync} from 'node:fs'
 import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
-import {spawn} from 'node:child_process'
-import {once} from 'node:events'
+import {recordViewport} from './viewport-recording.mjs'
 import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
 import {PERIOD} from './engine.mjs'
 
 const chrome=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 const temp=await mkdtemp(path.join(os.tmpdir(),'crownreach-bridge-'))
-const capture=process.argv.includes('--capture'),output=path.resolve('outputs','coast-in-3d'),file=path.join(temp,'sea.sqlite')
+const ferryViews=process.argv.includes('--ferry-views'),capture=process.argv.includes('--capture'),output=ferryViews?path.resolve('outputs','packet-at-sea','after'):path.resolve('outputs','coast-in-3d'),file=path.join(temp,'sea.sqlite')
 let time=Date.UTC(2026,11,1),server,browser,ctx,page
 const errors=[]
 const start=()=>serve({port:0,relief:true,file,now:()=>time})
@@ -32,7 +31,7 @@ async function enter(options={}){
   await page.locator('.bridge-ready').waitFor()
   await page.waitForFunction(()=>Number(document.querySelector('#coast-canvas').dataset.draws)>0)
 }
-async function shot(name){if(capture)await page.screenshot({path:path.join(output,name+'.png')})}
+async function shot(name){if(capture || (ferryViews&&['alder-ferry-strategic','alder-ferry-washout','phone-ferry'].includes(name)))await page.screenshot({path:path.join(output,name+'.png')})}
 async function settle(ms=800){await page.waitForTimeout(ms)}
 try{
   await mkdir(output,{recursive:true})
@@ -105,6 +104,7 @@ try{
     await page.locator('#deck-wide').click();await page.locator('#voyage[data-wide=true]').waitFor()
     await settle(500);await shot('alder-ferry-strategic')
     assert.equal(await page.locator('#deck-name').innerText(),'Alder ferry')
+    await page.getByRole('button',{name:'Open selected orders'}).click();await page.locator('#deck-action').getByText(/Send timber/).waitFor()
     await page.locator('#deck-wide').click();await page.locator('#voyage[data-wide=false]').waitFor();await settle(650)
     for(const loads of [1,2]){
       await page.locator('#deck-action').getByText(/Send timber/).click()
@@ -143,7 +143,7 @@ try{
   await settle(180);await shot('phone-ferry')
   await page.locator('#deck-close').tap();await page.locator('#deck-home').tap()
   await page.locator('#deck-close').tap();await page.locator('#deck-unit').tap()
-  assert.match(await page.locator('#deck-caption').innerText(),/(cutter|company)/i)
+  assert.match(await page.locator('#deck-caption').innerText(),/(cutter|company|packet charter)/i)
   await page.locator('#deck-ledger').tap();await page.locator('#back-bridge').tap()
   assert.equal(await page.evaluate(()=>scrollY),0)
   await ctx.close();ctx=await browser.newContext({viewport:{width:800,height:650},storageState:storage})
@@ -165,29 +165,3 @@ try{
   throw error
 }finally{await ctx?.close();await browser?.close();await server?.close();await rm(temp,{recursive:true,force:true})}
 async function canvasFrames(p){return Number(await p.locator('#coast-canvas').getAttribute('data-draws'))}
-
-// Record the real composed viewport, including controls and canvas. The encoder is
-// an existing Playwright helper or an explicitly supplied FFMPEG_PATH.
-async function recordViewport(context,p,destination){
-  const ffmpeg=process.env.FFMPEG_PATH || [1013,1012,1011].map(v=>path.join(process.env.LOCALAPPDATA??'','ms-playwright','ffmpeg-'+v,'ffmpeg-win64.exe')).find(existsSync)
-  if(!ffmpeg)throw Error('Set FFMPEG_PATH to an installed encoder to capture the viewport.')
-  const cdp=await context.newCDPSession(p),frames=[]
-  cdp.on('Page.screencastFrame',e=>{
-    if(frames.length<250)frames.push({t:e.metadata.timestamp,jpeg:Buffer.from(e.data,'base64')})
-    cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})
-  })
-  await cdp.send('Page.startScreencast',{format:'jpeg',quality:85,maxWidth:1000,maxHeight:660,everyNthFrame:2})
-  return async()=>{
-    await cdp.send('Page.stopScreencast');await cdp.detach()
-    assert.ok(frames.length>5)
-    const encoder=spawn(ffmpeg,['-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-r','15','-i','pipe:0','-an','-c:v','libvpx','-b:v','2000k',destination],{stdio:['pipe','ignore','inherit'],windowsHide:true})
-    const complete=once(encoder,'exit')
-    let i=0
-    for(let t=frames[0].t;t<=frames.at(-1).t;t+=1/15){
-      while(i+1<frames.length&&frames[i+1].t<=t)i++
-      if(!encoder.stdin.write(frames[i].jpeg))await once(encoder.stdin,'drain')
-    }
-    encoder.stdin.end();const [status]=await complete;assert.equal(status,0)
-    console.log('Recorded',frames.length,'viewport frames over',(frames.at(-1).t-frames[0].t).toFixed(1),'seconds.')
-  }
-}

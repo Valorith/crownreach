@@ -2,6 +2,7 @@ export const assets = new Map([
   ['/', ['world/chart.html','text/html']],
   ['/coast-mesh.js',['world/coast-mesh.js','text/javascript']],
   ['/coast-camera.js',['world/coast-camera.js','text/javascript']],
+  ['/packet-instrument.js',['world/packet-instrument.js','text/javascript']],
   ['/deck.js',['world/deck.js','text/javascript']],
   ['/deck.css',['world/deck.css','text/css']],
   ['/three-license.txt',['node_modules/three/LICENSE','text/plain']],

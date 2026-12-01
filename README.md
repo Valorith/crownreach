@@ -6,7 +6,7 @@ Crownreach is a simultaneous-turn strategy game for two to six human and compute
 
 ## Persistent world pilot
 
-The local persistent coast opens in a Three.js diorama. Drag to pan and use the wheel, pinch or telescope to change scale. Select a tile, vessel or ferry for its orders. The book icon opens the complete engraved chart and manifest. On a fresh checkout run `npm.cmd ci` once to install the pinned renderer.
+The local persistent coast opens in a Three.js diorama. Drag to pan and use the wheel, pinch or telescope to change scale. Select a tile, vessel or ferry for its orders. A merchant can open the cutter or a posted receiving quay, compare sailings, and file a real relief order. The telescope fits the archipelago and folds the selected order slip into a small clickable marker. The book icon opens the complete engraved chart and manifest. On a fresh checkout run `npm.cmd ci` once to install the pinned renderer.
 
 For your first persistent kingdom, run `npm.cmd run world:relief` with Node 24 and open `http://127.0.0.1:4188`. Choose **Founding crown** to settle and defend land, or **Free merchant** to carry relief cargo from a shared quay. The tide note plots a legal order on the chart, quotes its cost and lets you file it. You can fold the note and use the full order book at any time. A landless charter can open its own bonded warehouse through deliveries. On new coasts, a bonded charter can then retain harbour pilots to guide any kingdom’s packet across a named post-storm swell. Open **Storehouses** to charter a protected crown granary or put your crew on a contested holding that can feed neighbouring crops. This variant has its own local save.
 

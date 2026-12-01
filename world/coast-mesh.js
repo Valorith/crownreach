@@ -368,3 +368,105 @@ export function ferryPiece(closed,loads){
   punt.position.set(0,.012,.82+off);group.add(dock,punt);group.userData.punt=punt
   return group
 }
+
+function boundChest(b,x,y,z,scale=1){
+  const a=.12*scale,d=.09*scale,h=.15*scale
+  const v=(u,n,w)=>[x+u*a,y+n*h,z+w*d]
+  b.quad(v(-1,0,1),v(1,0,1),v(1,1,1),v(-1,1,1),'#ce9252')
+  b.quad(v(-1,1,-1),v(1,1,-1),v(1,0,-1),v(-1,0,-1),'#b97b42')
+  for(const side of [-1,1])b.quad(v(side,0,-1),v(side,0,1),v(side,1,1),v(side,1,-1),'#c48d50')
+  b.quad(v(-1,1,-1),v(-1,1,1),v(1,1,1),v(1,1,-1),'#e9bc78')
+  for(const strap of [-.62,.62]){
+    b.quad(v(strap-.085,.98,1.016),v(strap+.085,.98,1.016),v(strap+.085,.03,1.016),v(strap-.085,.03,1.016),'#5f7163')
+    b.quad(v(strap-.085,1.017,-1),v(strap+.085,1.017,-1),v(strap+.085,1.017,1),v(strap-.085,1.017,1),'#647568')
+  }
+}
+export function freightMiniature(ink,cart=false,laden=true){
+  const b=new Surface()
+  if(cart){
+    const wheel=(x,z)=>{
+      const hub=[x,.11,z]
+      for(let i=0;i<8;i++){
+        const pt=n=>[x+.10*Math.cos(n*Math.PI/4),.11+.10*Math.sin(n*Math.PI/4),z]
+        beam(b,pt(i),pt(i+1),.023,'#775a3c')
+        if(i%2===0)beam(b,hub,pt(i),.01,'#c29b61')
+      }
+    }
+    for(const side of [-1,1]){
+      wheel(-.03,side*.14);beam(b,[-.20,.14,side*.1],[.38,.11,side*.095],.026,'#b38b55')
+    }
+    if(laden)boundChest(b,-.025,.16,0,1.24)
+    rings(b,-.19,.17,0,[[.065,0],[.076,.04],[.062,.13]],7,'#bd905b')
+  }else{
+    const hull=[[-.49,.02,.20],[-.35,.155,.185],[-.12,.19,.145],[.17,.175,.15],[.39,.09,.19],[.51,0,.23]]
+    for(let j=1;j<hull.length;j++){
+      const [x,a,h]=hull[j-1],[u,c,t]=hull[j]
+      for(const s of [-1,1]){
+        b.quad([x,.008,s*a*.46],[x,h*.61,s*a*.90],[u,t*.61,s*c*.90],[u,.008,s*c*.46],'#6a4b38')
+        b.quad([x,h*.61,s*a*.90],[x,h-.022,s*a],[u,t-.022,s*c],[u,t*.61,s*c*.90],'#527e78')
+        b.quad([x,h-.021,s*a],[x,h,s*a],[u,t,s*c],[u,t-.021,s*c],'#e4c185')
+      }
+      b.quad([x,h,-a],[x,h,a],[u,t,c],[u,t,-c],'#b89262')
+    }
+    if(laden){boundChest(b,-.20,.19,0,1.15);boundChest(b,-.00,.153,-.035,.65)}
+    beam(b,[.15,.16,0],[.15,.71,0],.017,'#8a633b')
+    // One ochre lug sail frees the broad afterdeck for its lashed cargo.
+    const top=[.35,.74,-.01],peak=[-.12,.61,.02],foot=[.06,.29,.025],belly=[.10,.53,.086]
+    if(laden){
+      b.tri(top,peak,belly,'#e3a849');b.tri(peak,foot,belly,'#ebbf6b');b.tri(foot,top,belly,'#f6d598')
+      beam(b,peak,top,.013,'#977747')
+      // A broad stripe and a rolled foot read from either side of the lug.
+      b.quad([-.080,.573,.044],[.255,.651,.038],[.231,.622,.046],[-.067,.552,.050],'#f7deb0')
+      beam(b,foot,belly,.009,'#b7834c')
+    }else{
+      beam(b,[-.11,.41,.015],[.34,.47,0],.046,'#d8ae6f')
+      for(const x of [-.03,.20])beam(b,[x,.38+x*.13,.033],[x,.46+x*.13,-.01],.009,'#866749')
+    }
+    // The coxswain stands beside a tiller at the stern, clear of the deck load.
+    rings(b,-.35,.185,-.032,[[.045,0],[.043,.074],[.032,.096]],6,'#547e79')
+    rings(b,-.35,.277,-.032,[[.035,0],[.039,.049],[.023,.065]],7,'#bc8d64')
+    rings(b,-.35,.321,-.032,[[.043,0],[.038,.023]],7,'#784b3b')
+    beam(b,[-.44,.04,0],[-.52,.23,0],.019,'#8d6548')
+    beam(b,[-.52,.23,0],[-.35,.244,.028],.014,'#c9a671')
+    b.tri([.15,.72,0],[.02,.754,0],[.15,.78,0],ink)
+    beam(b,[.15,.70,0],[.44,.21,.005],.005,'#7c7254')
+  }
+  return b.mesh()
+}
+// Each permanent freight depot has a short timber wharf. Coordinates here
+// also place the delivered crate on its planks, including after a cold return.
+const freightQuays=[36,65,108]
+function dockPoint(id,along,across,y){
+  const p=geography[id],edge=shoreSide(id),len=Math.hypot(...edge),x=edge[0]/len,z=edge[1]/len
+  return [p.x+along*x-across*z,y,p.z+along*z+across*x]
+}
+export const hasFreightQuay=id=>freightQuays.includes(id)
+export function dischargePoint(id){
+  const p=geography[id],side=shoreSide(id)
+  if(freightQuays.includes(id)&&side)return new T.Vector3(...dockPoint(id,1.13,-.20,.283))
+  return new T.Vector3(p.x+(side?.[0]??.65)*.59,p.y+.044,p.z+(side?.[1]??.2)*.59)
+}
+export function freightWharves(){
+  const b=new Surface()
+  for(const id of freightQuays){
+    if(!shoreSide(id))continue
+    b.id=id
+    const at=(a,c,y)=>dockPoint(id,a,c,y)
+    for(let i=0;i<10;i++){
+      const a=.67+i*.075
+      beam(b,at(a,-.44,.245),at(a,.035,.245),.046,i%3?'#ab8155':'#c89c66')
+    }
+    for(const a of [.81,1.32])for(const c of [-.42,.015])
+      beam(b,at(a,c,-.04),at(a,c,.31),.036,'#796049')
+    // The fixed jib and painted weight make the loading point readable offshore.
+    beam(b,at(.94,-.39,.26),at(.94,-.39,.91),.048,'#856240')
+    beam(b,at(.94,-.39,.88),at(1.38,-.08,.83),.034,'#ba8c50')
+    beam(b,at(.94,-.39,.59),at(1.21,-.20,.86),.026,'#966f45')
+    beam(b,at(1.36,-.09,.83),at(1.36,-.09,.64),.008,'#725d43')
+    const [u,h,v]=at(1.36,-.09,.61);rings(b,u,h,v,[[.032,0],[.034,.035]],6,'#c59343')
+  }
+  return b.mesh()
+}
+export function receiptCrate(){
+  const b=new Surface();boundChest(b,0,0,0,1.25);return b.mesh()
+}
