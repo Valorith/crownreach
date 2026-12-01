@@ -186,7 +186,7 @@ export function seaLink(a, b) {
 export function oceanCut(a, b) {
   return openEdges.some(([u, v]) => (u === a && v === b) || (u === b && v === a))
 }
-const stagingAddresses = ['C4', 'K3', 'P4', 'S13', 'I12', 'D13']
+const stagingAddresses = ['C4', 'K3', 'P4', 'S13', 'I12', 'D11']
 export const stagingTiles = stagingAddresses.map(
   (address) => greatSites.find((s) => s.address === address).id,
 )

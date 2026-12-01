@@ -36,6 +36,23 @@ test('120 unique land addresses, two continents, and alternate approaches betwee
     }
   }
 })
+test('Briar starts on its coastal highland in a new campaign and its former post survives reload', () => {
+  const oldPost = sites.find(s => s.address === 'D13').id
+  const pass = sites.find(s => s.address === 'D11').id
+  const game = createGame(roster, 5, undefined, 'soundings')
+  assert.equal(game.players[0].home, 20)
+  assert.equal(game.cells[pass].owner, 0)
+  assert.equal(game.cells[pass].force, 3)
+  assert.equal(game.cells[oldPost].owner, null)
+  game.cells[oldPost] = game.cells[pass]
+  game.cells[pass] = { owner: null, force: 2, market: false }
+  const resumed = JSON.parse(JSON.stringify(game))
+  seal(resumed, 0, [{ type: 'muster', at: oldPost }])
+  seal(resumed, 1, [])
+  resolve(resumed)
+  assert.equal(view(resumed, 0).cells[oldPost].force, 6)
+  assert.equal(view(resumed, 0).cells[pass].owner, null)
+})
 test('new default and cold saves keep their chart, privacy and legal turn graph', () => {
   assert.equal(createRoom('AA222', roster[0]).chart, 'soundings')
   assert.equal(createRoom('AA222', roster[0], true).game.cells.length, 24)

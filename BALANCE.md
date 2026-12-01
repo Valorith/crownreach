@@ -1,6 +1,33 @@
 # Crownreach chart balance
 
-## The Great Soundings
+## Great Soundings opening balance
+
+New flagship tables put Briar Quay’s three-company forward post on the D11 highland, one march from the C10 roadstead. Its former post at D13 faced inland. Although all six capitals are two marches from a roadstead, an army marching from Briar via D11 previously had to fight the neutral highland garrison first. Kingsport can approach a roadstead through lowlands. All 120 provinces, terrain, military links, port prices and victory rules are the same. Existing tables resume their stored garrisons.
+
+**Paired experiment.** `node scripts/soundings-opening.mjs 71` runs the fixed comparison. `node scripts/soundings-opening.mjs 31991 104729` reproduces the fresh checks. Each setup plays the same captains, rotations and season-specific policy randomness. The ordinary table uses the existing frontier, charter and merchant policies. Mixed duels pit a patrol captain against each policy. A mixed six-seat table contains two patrol, two charter, one frontier and one merchant. Patrol prioritizes scouted enemy landings and pursues discoveries behind its advance. A raid attempt means a march ordered against enemy-held land by season six.
+
+On the fixed ordinary six-seat table, mean supplied roadsteads at Briar at the end of season four went from 0.07 to 0.72. The Kingsport/Briar win counts went from 19/8 to 12/9. The adjustment was frozen before running the following seeds.
+
+| Fresh seed | Seats | Opposition | Kingsport / Briar wins at D13 | Kingsport / Briar wins at D11 | Research-first wins at D13 → D11 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 31991 | 2 | Ordinary | 16 / 9 | 16 / 18 | 38 → 39 |
+| 104729 | 2 | Ordinary | 11 / 3 | 11 / 6 | 37 → 38 |
+| 31991 | 2 | Patrol duel | 10 / 6 | 10 / 13 | 16 → 16 |
+| 104729 | 2 | Patrol duel | 14 / 4 | 14 / 16 | 13 → 14 |
+| 31991 | 6 | Ordinary | 17 / 8 | 12 / 11 | 37 → 38 |
+| 104729 | 6 | Ordinary | 16 / 8 | 16 / 14 | 30 → 34 |
+| 31991 | 6 | Mixed | 19 / 10 | 19 / 10 | 37 → 38 |
+| 104729 | 6 | Mixed | 23 / 7 | 19 / 11 | 30 → 31 |
+
+Each row has 72 matches per setup. The fresh six-seat totals moved from 75/33 to 66/46 for Kingsport/Briar. Mixed-table patrols attempted an early raid in 38% and 37% of their baseline appearances, rising to 57% and 58% from the new setup. Across the fresh duels, the spread between the most and least successful harbours narrowed from 52 wins to 20. Some of Briar’s gain came at Galehaven’s expense. The two face each other in duels.
+
+**Research and trade.** Research-first had all three discoveries by season four on the fixed tables. The ordinary frontier and merchant scripts each stop at one, so only the research-first script can win an expedition in those lineups. On the fixed six-seat baseline, all 130 research-first launch orders could already afford nine coin. Median treasuries were 34 coin in ordinary games and 30 in mixed games. A two-coin fee increase would have allowed every one of those launches. The seven-coin fee is retained.
+
+In 288 fresh six-seat matches per setup, research-first moved from 134 to 141 wins across 576 appearances, and merchant moved from 87 to 71 across 432 appearances. All three victory paths still won. The geographic change improves Briar’s access and the measured home-pair result. Research strength and the cost to merchant play remain open questions. In the ordinary six-seat subset the all-harbour spread actually widened from 21 to 27 wins. Rotated scripted games share openings and are not independent samples of human play.
+
+For comparison with the original pilot, replaying its previously published seed 65537 and original policy harness on D11 moved Kingsport/Briar from 22/4 to 15/6 in 72 six-seat matches. That replay was excluded from the fresh evidence.
+
+## The Great Soundings at commit 258f953
 
 A harbour can expand inland through the highlands, occupy its coastal gate, or take a ferry to one of the three relay islands. Capturing Kingshollow Pass shortens an approach between the northern regions. Threats can still arrive by roadstead or relay. Merchant vessels call at actual ports. Military passages land at coastal gates, giving a defender time to reinforce the capital.
 
@@ -14,7 +41,7 @@ A harbour can expand inland through the highlands, occupy its coastal gate, or t
 
 **Tuning.** In an earlier setup the research-first policy swept two 36-match six-house batches. It could open the expedition with too little exposed territory. New expeditions need twelve supplied provinces with roadsteads in two different regions. Military crossings end at gates and both sides of each relay island have their own landing. Granting northern houses extra troops failed to improve results consistently and was discarded.
 
-**Reproduce.** Run `node scripts/soundings-audit.mjs`. The audit rotates home assignments and shuffles policy seating, checks actions against the engine and plays to a real result. Frontier pushes for beacons and Shipwrights. Charter researches and claims roadsteads. Merchant consults the freight planner and invests in markets while defending its expansion. The 24-tide freight survey holds opening stock constant. Its estimates exclude future rival orders and settlement slippage.
+**Reproduce.** At commit `258f953`, run `node scripts/soundings-audit.mjs` to reproduce the historical table below. The audit rotates home assignments and shuffles policy seating, checks actions against the engine and plays to a real result. Frontier pushes for beacons and Shipwrights. Charter researches and claims roadsteads. Merchant consults the freight planner and invests in markets while defending its expansion. The 24-tide freight survey holds opening stock constant. Its estimates exclude future rival orders and settlement slippage.
 
 | Seed | Seats | Frontier wins | Charter wins | Merchant wins | Beacon / expedition / council wins | Mean final season |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |

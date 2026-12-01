@@ -24,6 +24,8 @@ const chrome =
   ].find(existsSync)
 if (!chrome) throw Error('Set CHROME_PATH to your installed Chromium browser.')
 const work = await mkdtemp(path.join(os.tmpdir(), 'crownreach-ui-'))
+const openingPair = process.argv.includes('--opening-pair') ? await import('./soundings-opening-browser.mjs') : null
+const openingFixtures = openingPair ? await openingPair.saveMatchedStarts(work) : null
 const child = spawn(process.execPath, ['server.mjs'], {
   cwd: root,
   env: {
@@ -968,7 +970,9 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.includes('--soundings')) {
+  if (openingPair) {
+    await openingPair.compareWeather({ fixtures: openingFixtures, pageFor, url, out })
+  } else if (process.argv.includes('--soundings')) {
     const {flagshipTable}=await import('./soundings-browser.mjs')
     await flagshipTable({pageFor,click,season,home,march,select,close,out})
   } else if (process.argv.some(arg => ['--art-baseline','--art-pair','--tile-pair'].includes(arg))) {

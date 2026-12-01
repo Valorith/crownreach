@@ -19,6 +19,14 @@ Launch `npm.cmd start` in the checkout and open `http://127.0.0.1:4173`. **Host 
 
 Actual gameplay captures are [desktop overview](output/playwright/soundings-overview.png), [390 × 844 reduced-motion close-up](output/playwright/soundings-phone.png) and [merchant route comparison](output/playwright/soundings-trade.png). These are local browser profiles and viewport emulation. Physical touch, a six-human flagship table and live hosted identity remain open. Six-seat starting-harbour balance particularly needs human testing.
 
+### Briar Quay opening pass
+
+- `npm.cmd test` passed 39 tests, including continued play from an old D13 opening and a new D11 opening.
+- `node tests/browser.mjs --opening-pair` opens two legal season-one flagship saves generated with starting rotations 0 and 2. The active captain uses the Chrome UI. Five authenticated companion seats pass through the local API. Both games have identical starting stock, cargo, load and destination. Two Indigo from Briar Quay to Sunport returned two coin above cost by coastal relay in season 4 under the following wind, or by open passage in season 2 under clear skies. In each case the other course quoted zero net. Settlement and the captain’s receipt matched both estimates. [Squall and following wind](output/playwright/soundings-forecast-coast.png) · [Clear passage](output/playwright/soundings-forecast-passage.png)
+- On the 390 × 844 reduced-motion touch profile, a tap just inside the east edge of D11 selected the supplied three-company highland. Right Arrow followed by Enter selected the adjacent focus target and retained keyboard focus through redraw.
+- `node tests/browser.mjs --soundings` completed a live, separately created 18-season match with three independent profiles, 54 sealed books, 15 marches, six bookings and a cold rejoin. Touch practice and the local Sites Worker/D1 restart suite passed. The matched route scenarios use deterministic starting saves. The full match uses normal host and join controls.
+- The [paired opening report](BALANCE.md) records the fresh-seed geographic improvement, remaining research advantage and weaker merchant results. Physical phones and six-human play remain release gates.
+
 ## Running record
 
 | Gate | Evidence |

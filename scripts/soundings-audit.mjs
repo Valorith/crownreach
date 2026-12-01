@@ -42,11 +42,11 @@ export function topology() {
     }),
   }
 }
-function random(seed) {
+export function random(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 const policies = ['frontier', 'charter', 'merchant']
-function plan(game, p, policy, roll) {
+export function plan(game, p, policy, roll) {
   const v = view(game, p),
     book = []
   const add = (o) => {
@@ -73,6 +73,8 @@ function plan(game, p, policy, roll) {
     add({ type: 'research', tech: 'shipwrights' })
   if (policy === 'merchant' && !v.tech.includes('banking') && v.round >= 2)
     add({ type: 'research', tech: 'banking' })
+  // Patrol looks for scouted enemy landings and develops discoveries when there is no raid.
+  const patrol = policy === 'patrol'
   const moves = []
   for (const s of own)
     for (const to of graph[s.id]) {
@@ -89,7 +91,9 @@ function plan(game, p, policy, roll) {
           (tiles[to].kind === 2 ? (policy === 'charter' ? 3 : 10) : 0) +
           (tiles[to].estate ? 3 : 0) +
           (tiles[to].kind === 3 && policy === 'charter' ? 9 : 0) +
-          (rival.owner !== null ? 3 : 0) -
+          (rival.owner !== null ? 3 : 0) +
+          (patrol && rival.owner !== null ? 12 + Number(tiles[to].kind === 3) * 7 : 0) +
+          (patrol && tiles[to].kind === 3 ? 5 : 0) -
           distance +
           roll() * 2,
       })
@@ -102,6 +106,10 @@ function plan(game, p, policy, roll) {
   if (policy === 'frontier' && moves.length > 1) {
     const { at, to, amount } = moves.find((m) => m.at !== moves[0].at && m.to !== moves[0].to) || {}
     if (at !== undefined) add({ type: 'march', at, to, amount })
+  }
+  if (patrol && v.tech.length < 3 && v.round >= 2) {
+    const next = ['cartography', 'banking', 'shipwrights'].find(tech => !v.tech.includes(tech))
+    add({ type: 'research', tech: next })
   }
   const frontier = own
     .map((s) => ({
