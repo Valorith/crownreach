@@ -236,3 +236,41 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .has-return #coast-report h2 {font-size:1.1rem}
 
 .return-pin .pin-hit,.return-pin:focus .pin-hit {fill:transparent;stroke:none;pointer-events:all}
+
+.relief-atlas #orders,.relief-atlas #relocate,.relief-atlas #coast-report,.relief-atlas #return-panel {display:none}
+#packet-banner {margin:.6rem 0;padding:.7rem 1rem;background:#25494b;color:#fcf0cf;border-left:4px solid #bd9754}
+#packet-banner h2 {margin:0;font-size:1.45rem}
+#packet-banner p {font-size:.87rem;margin:.25rem 0 0}
+#packet-desk {border-top:3px double #a38e65;padding-top:.45rem}
+#packet-desk h2 {margin:.4rem 0;font-style:italic}
+#packet-receipt {border-left:3px solid #a07b39;padding:.35rem .6rem;background:#faf1d9}
+#packet-courses {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:.7rem 0 0;padding:0;border:0}
+#packet-courses legend {font-size:.88rem;font-weight:600}
+#packet-courses button {white-space:pre-line;line-height:1.28;font-size:.85rem;margin:0;color:#264a48;background:transparent}
+#packet-courses button[aria-pressed=true] {background:#244b49;color:#fff3cd;box-shadow:inset 0 -3px #bfa36c}
+#packet-submit {width:100%}
+#packet-desk details {margin-top:.8rem;font-size:.85rem}
+#packet-weather,#packet-terms {font-size:.9rem}
+.packet-ink {pointer-events:none}
+.packet-ink polyline {fill:none;stroke-linejoin:round;stroke-linecap:round}
+.packet-alternate {stroke:#dcf7ee;stroke-width:3;stroke-dasharray:4 4}
+.packet-under {stroke:#614a28;stroke-width:5}
+.packet-route {stroke:#ffdb76;stroke-width:2.5}
+.packet-port {fill:#244746;stroke:#f5d694;stroke-width:1.8}
+.packet-count,.packet-label {fill:#fff3c9;text-anchor:middle;font:bold 10px Georgia,serif}
+.packet-label {font-size:9px;paint-order:stroke;stroke:#214345;stroke-width:2.8px;stroke-linejoin:round}
+.relief-atlas .tile:not(.selected) {opacity:.84}
+@media(max-width:780px){
+ .relief-atlas .ruler {flex-wrap:wrap}
+ .relief-atlas #map {min-height:250px;max-height:400px}
+ .relief-atlas #register {max-height:4.4em;overflow:auto}
+}
+
+#packet-banner:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#packet-jump {color:#ffe8a8;font-size:.88rem;flex-shrink:0;align-content:center;min-height:44px;text-underline-offset:3px}
+.packet-front path {fill:#984f34;stroke:#f8ddb1;stroke-width:1}
+.packet-front text {fill:#fff2ca;font:bold 9px Georgia,serif;text-anchor:middle}
+@media(max-width:780px){
+ #packet-banner:not([hidden]) {display:block}
+ #packet-jump:not([hidden]) {display:inline-flex;align-items:center}
+}

@@ -1,0 +1,113 @@
+import {greatSites as tiles} from '/geography.js'
+import {cutter} from '/pieces.js'
+
+const $=id=>document.getElementById(id)
+const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
+const courseName={outside:'Outer waters',sheltered:'Inside passage'}
+let lastTide
+let enabled=true, callId, source, course='outside', chosen, options=[]
+export const packetMode=v=>Boolean(v.relief && enabled)
+export function togglePacket(){enabled=!enabled}
+export function pickPacket(key,value){
+  if(key==='call'){callId=value;source=null}
+  if(key==='origin')source=Number(value)
+  if(key==='course')course=value
+}
+export function packetOrder(){
+  if(!chosen || chosen.keep)return null
+  return {type:'packet',call:chosen.call,from:chosen.from,course:chosen.course}
+}
+function select(id,list,value){
+  const el=$(id)
+  if(el.options.length!==list.length || list.some(([v,s],i)=>el.options[i].value!==String(v)||el.options[i].text!==s))
+    el.replaceChildren(...list.map(([v,s])=>new Option(s,v)))
+  el.value=String(value)
+}
+function deliveryText(r,v){
+  if(!r)return ''
+  const t='Tide '+r.tide+' · '
+  if(r.result==='delivered')return t+v.kingdoms[r.sponsor].name+' received the crate. +'+r.credited+' stores · +'+r.standing+' service seals.'+(r.returned?' '+r.returned+' unclaimed stores returned to the issuer.':'')+(v.me?.mooring!=null && v.relief.standing===2 && r.standing===2?' Bonded warehouse open · capacity 12.':'')
+  if(r.result==='unfilled')return t+'Another sailing secured the cargo or commission. No stores spent.'
+  if(r.result==='loaded')return t+'One crate aboard at '+quay[r.tile]+'.'
+  if(r.result==='swell')return t+'Holding for swell at '+tiles[r.tile].name+'.'
+  return t+'Made '+tiles[r.tile].name+' via '+r.leg+'.'
+}
+export function packetPanel(v){
+  const info=v.relief,on=packetMode(v)
+  $('packet-mode').hidden=!info
+  $('packet-mode').setAttribute('aria-pressed',String(on))
+  $('packet-mode').textContent=on?'Coastal orders':'Relief chart'
+  $('packet-banner').hidden=!on;$('packet-desk').hidden=!on
+  document.body.classList.toggle('relief-atlas',on)
+  if(!on)return
+  $('scope').hidden=true
+  const {cargo,quotes,receipt,calls,stock}=info
+  options=cargo?[{...cargo,from:cargo.at,keep:true},...quotes]:quotes
+  const filed=v.me?.order?.type==='packet'?v.me.order:null
+  if(!options.some(q=>q.call===callId)){
+    const fallback=options.find(q=>q.call===filed?.call)??options[0]
+    callId=fallback?.call;source=filed?.from??fallback?.from;course=filed?.course??fallback?.course??'outside'
+  }
+  const routes=options.filter(q=>q.call===callId)
+  if(!routes.some(q=>q.from===source))source=routes[0]?.from
+  const pair=routes.filter(q=>q.from===source)
+  chosen=pair.find(q=>q.course===course)??pair[0]
+  if(chosen)course=chosen.course
+  const call=calls.find(c=>c.id===callId)??calls.find(c=>!c.booked)??calls[0]
+  const front=[...info.fronts].sort((a,b)=>a.tide-b.tide)[0]
+  $('packet-head').textContent=call?'Provisions for '+v.kingdoms[call.sponsor].name:'The relief stations'
+  $('packet-dispatch').textContent=(call?'Tide '+call.issued+' flooded '+quay[call.port]+'. Three stores pledged for one crate. ':'All commissions are covered. ')+
+    'Next surge · '+quay[front.port]+' on tide '+front.tide+(info.reserve[front.seat]?' · one crate in reserve.':'.')
+  $('packet-jump').hidden=!v.me
+  document.querySelector('.key').textContent=(!chosen?'Numbered quays · crates on hand     /     Wave pennant · next regional surge':'Gold line · selected course'+(pair.length>1?'     /     Broken line · alternate course':'')+'     /     Numbered quays · crates on hand')
+  $('register').textContent=v.journal.slice().reverse().flatMap(entry=>entry.events.filter(e=>['relief','commission','reserve-used'].includes(e.kind)).map(e=>'T'+entry.tide+' · '+quay[e.tile]+' · '+(e.kind==='relief'?'crate delivered':e.kind==='commission'?'three stores pledged':'reserve protected the harvest'))).join('  /  ') || 'No relief movements in the last four tides.'
+  $('packet-receipt').textContent=deliveryText(receipt,v)+(info.delivery && info.delivery.tide!==receipt?.tide?' Last delivery · '+deliveryText(info.delivery,v):'')
+  $('packet-receipt').hidden=!receipt
+  $('packet-form').hidden=!chosen
+  $('packet-empty').textContent=chosen?'':calls.some(c=>!c.booked)?'No affordable cargo at a different port. Inspect the numbered depots for stock.':'No open commission. A flooded producer can fund the next sailing.'
+  if(!chosen)return
+  select('packet-call',[...new Set(options.map(q=>q.call))].map(id=>{
+    const c=calls.find(c=>c.id===id);return [id,v.kingdoms[c.sponsor].name+' · '+quay[c.port]]
+  }),callId)
+  select('packet-origin',[...new Set(routes.map(q=>q.from))].map(id=>[id,cargo?'Aboard at '+(quay[id]??tiles[id].name):quay[id]+' · '+stock[id]+' in stock']),source)
+  for(const btn of $('packet-courses').querySelectorAll('button')){
+    const opt=pair.find(q=>q.course===btn.dataset.course)
+    btn.disabled=!opt
+    btn.setAttribute('aria-pressed',String(chosen===opt))
+    btn.textContent=courseName[btn.dataset.course]+'\n'+(opt?'Tide '+opt.arrival+' · '+(opt.wait?opt.wait+' held':'clear'):'Unavailable')
+  }
+  const delayed=chosen.legs.filter(l=>l.wait)
+  $('packet-weather').textContent=delayed.length?delayed.map(l=>l.name+' holds '+l.wait+' tide'+(l.wait===1?'':'s')+' for swell in '+v.regions[l.sea]+'.').join(' '):
+    chosen.legs.some(l=>l.sea!=null)?'Open crossings are clear when your packet reaches them.':'Sheltered stretches run through the surge.'
+  $('packet-terms').textContent=cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
+    'Spend 1 store and your tide order to load. Three stores pledged · '+chosen.standing+' service seals on arrival.'+(v.me.stores===12?' Your treasury is full. Unclaimed pay returns to the issuer up to its capacity.':'')
+  const saved=filed && filed.call===chosen.call && filed.from===chosen.from && filed.course===chosen.course
+  $('packet-submit').textContent=saved?'Sailing filed':cargo?(chosen.keep?'On course':'File diversion'):'File relief sailing'
+  $('packet-submit').disabled=Boolean(chosen.keep || saved)
+}
+function drawLine(plan,cls){
+  const ids=plan.legs.flatMap(l=>l.points)
+  return ids.length?'<polyline class="'+cls+'" points="'+ids.map(i=>tiles[i].xy.join(',')).join(' ')+'"/>':''
+}
+export function packetInk(v){
+  if(!packetMode(v))return ''
+  const {stock,cargo,receipt,track}=v.relief
+  const animate=lastTide===v.tide-1 && receipt?.tide===v.tide && track && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  lastTide=v.tide
+  const alt=chosen && options.find(q=>q.call===chosen.call&&q.from===chosen.from&&q.course!==chosen.course)
+  const coords=Object.keys(quay).map(Number).concat(...[chosen,alt].filter(Boolean).map(q=>q.legs.flatMap(l=>l.points))).map(id=>tiles[id].xy)
+  const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
+  const left=Math.min(...xs)-49,top=Math.min(...ys)-47
+  $('map').setAttribute('viewBox',[left,top,Math.max(...xs)-left+50,Math.max(...ys)-top+38].join(' '))
+  const nextFront=[...v.relief.fronts].sort((a,b)=>a.tide-b.tide)[0]
+  const depots=Object.entries(quay).map(([id,name])=>{
+    const [x,y]=tiles[id].xy
+    const warning=Number(id)===nextFront.port?'<g class="packet-front" transform="translate(5 -8)"><path d="M0 0V-18h32l-4 6 4 6H1"/><text x="15" y="-9">≈ '+nextFront.tide+'</text></g>':''
+    return '<g transform="translate('+x+' '+y+')"><circle class="packet-port" r="10"/><text class="packet-count" y="4">'+stock[id]+'</text>'+warning+'<text class="packet-label" y="20">'+name+'</text></g>'
+  }).join('')
+  const at=cargo?.at??(receipt?.result==='delivered' && receipt.tide===v.tide?receipt.tile:null)
+  const piece='<use href="#ship" transform="translate(12 -9) scale(.85)"/>'
+  const ship=at==null?'':animate?'<g>'+piece+'<animateMotion dur=".6s" fill="freeze" path="M'+track.map(id=>tiles[id].xy).join('L')+'"/></g>':'<g transform="translate('+tiles[at].xy+')">'+piece+'</g>'
+  return '<defs>'+cutter+'</defs><g class="packet-ink" aria-hidden="true">'+(alt?drawLine(alt,'packet-alternate'):'')+
+    (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+depots+ship+'</g>'
+}

@@ -12,14 +12,16 @@ const assets = new Map([
   ['/', ['world/chart.html','text/html']],
   ['/pieces.js',['public/miniatures.js','text/javascript']],
   ['/coast.js',['world/coast-view.js','text/javascript']],
+  ['/packet-view.js',['world/packet-view.js','text/javascript']],
   ['/return.js',['world/return-view.js','text/javascript']],
   ['/pilot.js',['world/pilot.js','text/javascript']],
   ['/style.css',['world/style.css','text/css']],
   ['/geography.js',['public/great-chart.js','text/javascript']]
 ])
-export async function serve({ coast = false, port = coast ? 4187 : 4186, file, now } = {}) {
+function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
+export async function serve({ relief = false, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now } = {}) {
   if (!file) await mkdir(data,{recursive:true})
-  const sea = openSea(file ?? path.join(data,coast ? 'pearl-narrows-v2.sqlite' : 'soundings-v1.sqlite'),now,coast ? createCoast : createWorld)
+  const sea = openSea(file ?? path.join(data,worldFile(coast,relief)),now,coast ? t=>createCoast(t,relief) : createWorld)
   const server = http.createServer(async (req,res) => {
     const send = (code,data,type='application/json') => {
       res.writeHead(code,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
@@ -28,7 +30,7 @@ export async function serve({ coast = false, port = coast ? 4187 : 4186, file, n
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       if (req.headers.host !== new URL(origin).host) return send(403,{error:'Use the loopback chart.'})
-      const cookie = coast ? 'cr_pearl_lab' : 'cr_world_lab'
+      const cookie = relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
       const token = (req.headers.cookie ?? '').split(';').map(part=>part.trim()).find(part=>part.startsWith(cookie+'='))?.slice(cookie.length+1)
       if (req.method === 'GET' && assets.has(req.url)) {
         const [file,type] = assets.get(req.url)
@@ -64,13 +66,14 @@ export async function serve({ coast = false, port = coast ? 4187 : 4186, file, n
   }}
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const coast = process.argv.includes('--coast')
+  const relief = process.argv.includes('--relief')
+  const coast = relief || process.argv.includes('--coast')
   if (process.argv.includes('--tick')) {
     await mkdir(data,{recursive:true})
-    const sea=openSea(path.join(data,coast ? 'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'),Date.now,coast ? createCoast : createWorld)
+    const sea=openSea(path.join(data,worldFile(coast,relief)),Date.now,coast ? t=>createCoast(t,relief) : createWorld)
     try {console.log(sea.advance())} finally {sea.close()}
   } else {
-    const pilot=await serve({coast})
+    const pilot=await serve({coast,relief})
     console.log('Shared Soundings world pilot: '+pilot.url)
   }
 }

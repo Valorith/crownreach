@@ -1,5 +1,6 @@
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {showDispatch,returnPins,ports} from '/return.js'
+import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket} from '/packet-view.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
 const $ = id => document.getElementById(id)
@@ -53,8 +54,8 @@ function renderMap() {
       const piece=state.ferry && (state.capitals.includes(t.id)||t.id===58||t.kind===2) ? '<use class="coast-piece" href="#'+(t.kind===2&&!state.capitals.includes(t.id)?'tower':'port')+'" transform="scale(.82)"/>' : '<text class="symbol" y="5">'+symbol+'</text>'
       const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind) || (state.coast && t.id===65))
       return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
-    }).join('')+(state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
-  $('map').insertAdjacentHTML('beforeend',returnPins(state))
+    }).join('')+(packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
+  $('map').insertAdjacentHTML('beforeend',packetMode(state)?'':returnPins(state))
   readTile(selected)
   if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
 }
@@ -88,12 +89,13 @@ function render(next,reset=true) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
       else if(k.portNotice?.result==='replot' && !k.order)$('filed').textContent='The previous sailing lost its route. No stores spent. Choose another landing.'
     }
-    $('ledger').textContent=k.stores+'/'+(k.mooring!=null && !k.supplied.length?6:12)+' stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
+    $('ledger').textContent=k.stores+'/'+(k.mooring!=null && !k.supplied.length && !k.reliefStanding?6:12)+' stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
     if (reset || prior?.tide!==state.tide || !prior?.me) {
       if(state.ferry){
         const choices=k.supplied.filter(i=>i!==k.home)
@@ -108,7 +110,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  renderMap()
+  packetPanel(state);renderMap()
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return
@@ -180,6 +182,21 @@ $('map').addEventListener('keydown',e=>{
 $('confirm-moor').onclick=async()=>{try{render(await call('/moor',{tide:state.tide,home:Number($('shift-port').value)}))}catch(e){showError(e)}}
 $('ack-return').onclick=async()=>{try{render(await call('/ack',{tide:state.tide}))}catch(e){showError(e)}}
 $('scope').onclick=()=>{switchCoast();coastPanel(state);showDispatch(state);renderMap()}
+$('packet-mode').onclick=()=>{togglePacket();render(state,false)}
+for(const [id,key] of [['packet-call','call'],['packet-origin','origin']]){
+  $(id).onchange=e=>{pickPacket(key,e.target.value);packetPanel(state);renderMap()}
+}
+$('packet-courses').onclick=e=>{
+  const button=e.target.closest('button[data-course]')
+  if(button){pickPacket('course',button.dataset.course);packetPanel(state);renderMap()}
+}
+$('packet-form').onsubmit=async e=>{
+  e.preventDefault()
+  const order=packetOrder()
+  if(!order)return
+  try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}));$('message').textContent='Manifest sealed for tide '+(state.tide+1)+'.'}
+  catch(error){showError(error);await refresh()}
+}
 $('refresh').onclick=()=>refresh(true)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)})
 setInterval(()=>{if(!document.hidden)refresh()},30000)

@@ -26,6 +26,7 @@
           The Shared Soundings
         </h1>
         <div class="ruler">
+          <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
           <button id="scope" hidden aria-pressed="true">Pearl coast</button>
           <span id="clock">
           </span>
@@ -42,6 +43,9 @@
           <div><h2 id="return-title"></h2><button type="button" id="ack-return">Mark read</button></div>
           <p id="return-summary"></p><small id="return-battle"></small>
           <nav id="return-actions" aria-label="Suggested chart actions"></nav>
+        </section>
+        <section id="packet-banner" hidden aria-label="Relief dispatch">
+          <div><h2 id="packet-head"></h2><p id="packet-dispatch"></p></div><a id="packet-jump" href="#packet-desk">Open manifest ↓</a>
         </section>
         <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
         </svg>
@@ -90,6 +94,21 @@
             <button type="button" id="confirm-moor">Move mooring · 1 store</button>
             <small>Once per tide while landless. Moving cancels a queued sailing.</small>
           </div>
+          <section id="packet-desk" tabindex="-1" hidden aria-label="Relief manifest">
+            <h2>Relief manifest</h2>
+            <p id="packet-receipt" role="status"></p>
+            <form id="packet-form">
+              <label>Commission<select id="packet-call" aria-label="Commission"></select></label>
+              <label>Loading quay<select id="packet-origin" aria-label="Loading quay"></select></label>
+              <fieldset id="packet-courses"><legend>Course</legend>
+                <button type="button" data-course="outside"></button><button type="button" data-course="sheltered"></button>
+              </fieldset>
+              <p id="packet-terms"></p><small id="packet-weather"></small>
+              <button id="packet-submit">File relief sailing</button>
+            </form>
+            <p id="packet-empty"></p>
+            <details><summary>Articles of relief</summary><p>One berth carries one crate. A linked, working depot adds one lot on alternate tides, up to two. A flooded issuer can pledge three of its own stores for one delivery. Those stores occupy three treasury spaces until settlement. Delivered provisions cover its next lost harvest. Pay above the carrier’s capacity goes back to the issuer if its treasury has room. An unclaimed pledge returns after eight tides.</p><p>Loading costs one store and your tide order. A packet then travels one charted stretch each tide. Open crossings wait through their region’s surge and the following tide. Sheltered ferries keep sailing. You can redirect a crate once using a tide order.</p><p>Within twelve tides the same sponsor credits two, then one, then zero service seals. A free charter’s first credited delivery opens a twelve-store bonded warehouse.</p></details>
+          </section>
           <form id="orders">
             <label>
               Standing policy

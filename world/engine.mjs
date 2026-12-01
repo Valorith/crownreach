@@ -1,17 +1,16 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
+import {forecast} from './weather.mjs'
+import {emptyRelief, validatePacket, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
+
+export {forecast}
 export const PERIOD = 6 * 60 * 60 * 1000
 export const policies = ['watch', 'harvest', 'shelter']
 export const homes = portTiles.slice(0, 6)
 const estates = homes.map((home, seat) => graph[home].find(i => tiles[i].estate && tiles[i].isle === seat)
   ?? graph[home].find(i => tiles[i].isle === seat && !homes.includes(i)))
 const frontier = homes.map((home,seat) => graph[home].find(id => tiles[id].isle === seat && !homes.includes(id) && !estates.includes(id)))
-const storesLimit = 12
 const npcNames = ['Copper Pilots', 'Wardens of the Reed', 'Amber Exchange']
-
-export function forecast(tide) {
-  return { tide, region: (Math.floor((tide - 1) / 6) + 5 * (tide - 1)) % 6 }
-}
 
 // The Narrows relocates one charter onto the Pearl coast; ordinary worlds retain their map.
 export const capital = (world, seat) => world.kingdoms[seat]?.mooring ?? (world.coast && seat === 3 ? 60 : homes[seat])
@@ -127,14 +126,15 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  if (order !== null) {
+  const packet=order?.type==='packet' ? validatePacket(world,k,order) : null
+  if (order !== null && !packet) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
     if (!r || ![1,2,3].includes(order.effort) || order.effort + r.fee > k.stores)
       throw Error('That voyage is unavailable or exceeds your stores.')
   }
   if (k.mooring != null) {
-    const berth = order && routes(world,seat).find(r=>r.to===order.to && r.viaQuay)
+    const berth = order && !packet && routes(world,seat).find(r=>r.to===order.to && r.viaQuay)
     if (!berth) { delete k.ticket; delete k.expectedOwner }
     else {
       if (k.ticket == null) {
@@ -146,12 +146,13 @@ export function setOrders(world, seat, change) {
   }
   if (post !== undefined) k.watchAt = post
   k.policy = change.policy
-  k.order = order === null ? null : { to: order.to, effort: order.effort }
+  k.order = packet ?? (order === null ? null : { to: order.to, effort: order.effort })
 }
-export function createCoast(now) {
+export function createCoast(now, relief=false) {
   // Two established charter companies reach the approaches through paid, legal voyages.
   const world = createWorld(now - 4*PERIOD)
   world.coast = { name: 'The Pearl Narrows', revision: 2 }
+  if(relief)world.relief=emptyRelief()
   world.owners.fill(null)
   world.kingdoms.fill(null)
   settle(world,3,'Pearl Company',true)
@@ -194,7 +195,8 @@ export function tick(world) {
   const events = []
   const crowns = world.kingdoms.filter(Boolean)
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
-  for (const k of crowns) if (k.npc) setOrders(world, k.seat, npcBook(world, k))
+  for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
+  if(world.relief)movePackets(world,crowns,tide,events)
   const departures = new Set()
   const books = crowns.filter(k=>k.order).sort((a,b)=>(a.ticket ?? Number.MAX_SAFE_INTEGER)-(b.ticket ?? Number.MAX_SAFE_INTEGER) || a.seat-b.seat)
   for (const k of books) {
@@ -241,7 +243,8 @@ export function tick(world) {
     const productive = territory.filter(id => (narrows(world) && id === 58) || (world.coast && id === 65) || tiles[id].estate || tiles[id].kind === 5)
     const sheltered = k.policy === 'shelter'
     const working = productive.filter(id => sheltered || !exposed(id, front, world))
-    const income = 2 + Math.min(3,working.length) + Number(k.policy === 'harvest' && working.length > 0)
+    const replacement=world.relief?provision(world,k,productive,working,tide,events):0
+    const income = 2 + Math.min(3,working.length+replacement) + Number(k.policy === 'harvest' && working.length > 0)
     const balance = k.stores + income - burden(world,k.seat)
     const marginal = balance <= 0 ? outermost(world,k.seat) : null
     if (marginal !== null && k.arrears === marginal) {
@@ -253,7 +256,9 @@ export function tick(world) {
       k.arrears = marginal
       if (marginal !== null) events.push({kind:'arrears', tile:marginal, seat:k.seat})
     }
-    k.stores = Math.max(0,Math.min(k.mooring != null && territory.length===0 ? 6 : storesLimit,balance))
+    const smallQuay = k.mooring != null && territory.length===0 && !k.reliefStanding
+    const capacity = smallQuay ? 6 : liquidLimit(world,k.seat)
+    k.stores = Math.max(0,Math.min(capacity,balance))
     // Seals record service; they can never be spent to amplify military strength.
     if (working.length) k.seals++
   }
@@ -293,7 +298,7 @@ export function chart(world, seat) {
   const own = me && {...me}
   if(own){delete own.ticket;delete own.expectedOwner}
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
-  return { tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],
