@@ -1,6 +1,7 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
 import {forecast} from './weather.mjs'
+import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
 import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
 
 export {forecast}
@@ -126,7 +127,7 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  const service=order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -197,6 +198,10 @@ export function tick(world) {
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
   if(world.relief)movePackets(world,crowns,tide,events)
+  const builders=crowns.filter(k=>k.order?.type==='build').map(k=>{
+    const cmd=k.order;k.order=null
+    return {k,cmd}
+  })
   const departures = new Set()
   const books = crowns.filter(k=>k.order).sort((a,b)=>(a.ticket ?? Number.MAX_SAFE_INTEGER)-(b.ticket ?? Number.MAX_SAFE_INTEGER) || a.seat-b.seat)
   for (const k of books) {
@@ -238,11 +243,20 @@ export function tick(world) {
       events.push({kind:'claim', tile:id, seat:first.seat})
     }
   }
-  for (const k of crowns) {
-    const territory = [...linked(world,k.seat)].filter(id => id !== capital(world,k.seat))
-    const productive = territory.filter(id => (narrows(world) && id === 58) || (world.coast && id === 65) || tiles[id].estate || tiles[id].kind === 5)
-    const sheltered = k.policy === 'shelter'
-    const working = productive.filter(id => sheltered || !exposed(id, front, world))
+  closeLost(world,tide,events)
+  for(const {k,cmd} of builders)build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
+  const economies=new Map()
+  for(const k of crowns){
+    const link=linked(world,k.seat)
+    const territory=[...link].filter(id=>id!==capital(world,k.seat))
+    const productive=territory.filter(id=>(narrows(world)&&id===58)||(world.coast&&id===65)||tiles[id].estate||tiles[id].kind===5)
+    const working=productive.filter(id=>k.policy==='shelter'||!exposed(id,front,world))
+    economies.set(k.seat,{link,territory,productive,working,natural:working.length})
+  }
+  distribute(world,economies,tide,events)
+  for(const k of crowns){
+    const {link,territory,productive,working,natural}=economies.get(k.seat)
+    restock(world,k,tide,link,natural,events)
     const replacement=world.relief?provision(world,k,productive,working,tide,events):0
     const income = 2 + Math.min(3,working.length+replacement) + Number(k.policy === 'harvest' && working.length > 0)
     const balance = k.stores + income - burden(world,k.seat)
@@ -262,6 +276,7 @@ export function tick(world) {
     // Seals record service; they can never be spent to amplify military strength.
     if (working.length) k.seals++
   }
+  closeLost(world,tide,events)
   world.tide = tide
   world.due += PERIOD
   world.journal.push({tide, front:front.region, events})
@@ -298,9 +313,9 @@ export function chart(world, seat) {
   const own = me && {...me}
   if(own){delete own.ticket;delete own.expectedOwner}
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
-  return { relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
-    journal:world.journal.slice(-4), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
+    journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],
     moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? openMoorings(world) : [],
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,

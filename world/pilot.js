@@ -1,6 +1,7 @@
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {showDispatch,returnPins,ports} from '/return.js'
 import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket} from '/packet-view.js'
+import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
 const $ = id => document.getElementById(id)
@@ -30,6 +31,8 @@ function readTile(id) {
     (state.me?.mooring===id?'Your shared home quay':state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
     route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
+  housePanel(state,id)
+  if($('works-layer'))$('works-layer').innerHTML=drawHouses(state,id)
   for (const t of $('map').querySelectorAll('[data-id]')) {
     const active=Number(t.dataset.id)===id
     t.classList.toggle('selected',active); t.setAttribute('tabindex',active?'0':'-1')
@@ -50,12 +53,14 @@ function renderMap() {
   $('map').innerHTML=(state.ferry?'<defs>'+harbourPieces+'</defs>':'')+'<g fill="none" stroke="#d9ca96" opacity=".6" stroke-dasharray="5 6">'+lanes.join('')+'</g>'+
     tiles.map(t=>{
       const owner=state.owners[t.id]
+      const house=state.houses?.sites.find(h=>h.tile===t.id)
+      const landmark=house?', '+(house.keeper==null?'vacant granary':house.kind==='crown'?'crown granary':'parish granary'):''
       const symbol=state.capitals.includes(t.id)?'♜':t.estate?'◇':t.kind===5?'♧':t.kind===1?'⌃':owner==null?'·':''
       const piece=state.ferry && (state.capitals.includes(t.id)||t.id===58||t.kind===2) ? '<use class="coast-piece" href="#'+(t.kind===2&&!state.capitals.includes(t.id)?'tower':'port')+'" transform="scale(.82)"/>' : '<text class="symbol" y="5">'+symbol+'</text>'
       const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind) || (state.coast && t.id===65))
-      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
-    }).join('')+(packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
-  $('map').insertAdjacentHTML('beforeend',packetMode(state)?'':returnPins(state))
+      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+landmark+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
+    }).join('')+(houseMode(state)?'':packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
+  $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
   readTile(selected)
   if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
 }
@@ -75,6 +80,7 @@ function quote() {
 }
 function render(next,reset=true) {
   const prior=state;state=next;rendered++
+  document.body.classList.toggle('house-atlas',houseMode(state))
   coastPanel(state)
   showDispatch(state);ports(state)
   $('clock').textContent='Tide '+state.tide+' · next '+new Date(state.due).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
@@ -89,7 +95,7 @@ function render(next,reset=true) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -106,7 +112,7 @@ function render(next,reset=true) {
       $('policy').value=k.policy
       $('target').replaceChildren(option('','Hold position'),...state.routes.map(r=>option(r.to,tiles[r.to].name+' · fee '+r.fee+(r.viaQuay?' · public quay':''))))
       $('target').value=String(k.order?.to??'');$('effort').value=String(k.order?.effort??2)
-      selected=k.order?.to??k.home
+      selected=k.order?.tile??k.order?.to??(houseMode(state)?state.houses.sites.find(h=>h.keeper===k.seat)?.tile:undefined)??k.home
     }
     quote()
   }
@@ -182,6 +188,20 @@ $('map').addEventListener('keydown',e=>{
 $('confirm-moor').onclick=async()=>{try{render(await call('/moor',{tide:state.tide,home:Number($('shift-port').value)}))}catch(e){showError(e)}}
 $('ack-return').onclick=async()=>{try{render(await call('/ack',{tide:state.tide}))}catch(e){showError(e)}}
 $('scope').onclick=()=>{switchCoast();coastPanel(state);showDispatch(state);renderMap()}
+$('works-mode').onclick=()=>{toggleHouses();render(state,true)}
+$('home-grain-open').onclick=()=>{
+  const report=state.homecoming?.grain
+  const tile=report?.grant?.houseTile??report?.change?.tile??state.houses.sites.find(h=>h.keeper===state.me.seat)?.tile
+  if(!houseMode(state))toggleHouses()
+  render(state,true)
+  if(tile!=null)readTile(tile)
+  $('works-site').focus({preventScroll:true})
+}
+$('works-site').onchange=e=>readTile(Number(e.target.value))
+$('works-file').onclick=async()=>{
+  try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'build',tile:selected}}));$('message').textContent='Building charter filed.'}
+  catch(error){showError(error);await refresh()}
+}
 $('packet-mode').onclick=()=>{togglePacket();render(state,false)}
 for(const [id,key] of [['packet-call','call'],['packet-origin','origin']]){
   $(id).onchange=e=>{pickPacket(key,e.target.value);packetPanel(state);renderMap()}

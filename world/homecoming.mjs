@@ -12,7 +12,14 @@ export function homecoming(v, before, recent) {
   const battles=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='raid'&&(e.defender===v.me.seat || e.seat===v.me.seat))
     .map(e=>({tide:entry.tide,tile:e.tile,raider:e.seat,
       winner:entry.events.find(x=>x.kind==='claim'&&x.tile===e.tile)?.seat??e.defender})))
-  return {since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+  const grain=recent.flatMap(entry=>entry.events.filter(e=>
+    (e.kind==='grain-issued' && (e.seat===v.me.seat || e.keeper===v.me.seat)) ||
+    (['house-closed','house-built','grain-bought'].includes(e.kind) && e.keeper===v.me.seat)
+  ).map(e=>({...e,tide:entry.tide})))
+  const grant=grain.filter(e=>e.kind==='grain-issued').at(-1)
+  const change=grain.filter(e=>e.kind==='house-built'||e.kind==='house-closed').at(-1)
+  const purchases=grain.filter(e=>e.kind==='grain-bought').length
+  return {grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
     seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
 }
 export function nextMoves(v,log) {

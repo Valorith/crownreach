@@ -280,3 +280,27 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 #pilot-house p {font-size:.91rem}
 .pilot-mark path {fill:#284c62;stroke:#ffe7ad;stroke-width:1}
 .pilot-mark text {fill:#fff0c6;text-anchor:middle;font:bold 8px Georgia,serif}
+
+.house-atlas #orders,.house-atlas #scope,.house-atlas #packet-mode,.house-atlas #coast-report,.house-atlas #relocate,.house-atlas #return-panel {display:none}
+#works-banner:not([hidden]) {display:flex;gap:1rem;align-items:center;justify-content:space-between;margin:.5rem 0;padding:.8rem 1rem;background:#334d45;color:#fff4cf;border-left:4px solid #bd995b}
+#works-banner h2 {margin:0}
+#works-banner p {margin:.25rem 0 0}
+#works-banner a {color:#ffe6a4;display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;text-underline-offset:3px}
+.works-title {display:flex;align-items:center;gap:.4rem;margin-top:.65rem}
+.works-title svg {width:66px;height:66px;flex-shrink:0;background:#335650;border:3px double #b9a36b;border-radius:50%}
+.works-title h2 {margin:0;font-size:1.55rem}
+.works-title span,#works-range,#works-surge {font-size:.88rem}
+#works-stock {font-weight:600;color:#315343}
+#works-price {border-top:1px solid #b6a17b;padding-top:.6rem;font-weight:600}
+#works-file {width:100%}
+.works-ink {pointer-events:none}
+.grain-plan ellipse {fill:none;stroke:#fff2af;stroke-width:1.8;stroke-dasharray:2 2}
+.grain-plan .grain-piece {opacity:.73}
+.grain-piece.empty {filter:grayscale(1);opacity:.6}
+.grain-ear path {stroke:#f8df89;stroke-width:2.3;stroke-linecap:round;paint-order:stroke;fill:none}
+.grain-place {fill:#fff3bc;stroke:#2a4642;stroke-width:2;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font:bold 6px Georgia,serif}
+@media(max-width:780px){.ruler {flex-wrap:wrap}.house-atlas #map {max-height:365px}#works-banner:not([hidden]) {align-items:flex-start}#works-banner a{max-width:5rem}}
+
+#home-grain:not([hidden]) {display:flex;gap:.7rem;justify-content:space-between;align-items:center;padding:.5rem .85rem;margin:.4rem 0;border-left:4px solid #a67734;background:#eee0be}
+#home-grain h2{margin:0;font-size:1.18rem}#home-grain p {margin:.15rem 0;font-size:.88rem}
+#home-grain button{font-size:.85rem;flex-shrink:0}

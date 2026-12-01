@@ -1,0 +1,78 @@
+import {greatSites as tiles} from '/geography.js'
+const $=id=>document.getElementById(id)
+const title=kind=>kind==='crown'?'Crown granary':'Parish granary'
+const name=id=>tiles[id].name.split(' · ')[0]
+let surveying=sessionStorage.getItem('cr-house-atlas')==='open'
+export const houseMode=v=>Boolean(surveying&&v.houses&&v.me)
+export function toggleHouses(){surveying=!surveying;sessionStorage.setItem('cr-house-atlas',surveying?'open':'closed')}
+export function granary(kind,vacant=false){
+  const roof=kind==='crown'?'#dfaf56':'#79a9a0'
+  return '<g class="grain-piece'+(vacant?' empty':'')+'" stroke-linejoin="round"><ellipse cx="2" cy="7" rx="15" ry="4" fill="#172e30" opacity=".4"/><path d="m-11 -2 13 3 10-4v9L2 10l-13-4z" fill="#be9a65" stroke="#554b37"/><path d="M2 1l10-4v9L2 10z" fill="#866e4e"/><path d="m-14 -2 5-9 14 2 9 6L2 3z" fill="'+roof+'" stroke="#564d3d"/><path d="m-9-11 14 2 9 6-14-3Z" fill="#f4d49b" opacity=".65"/>'+
+    (kind==='crown'?'<path d="m-6-12-2-5 4 2 2-4 2 5 4-2-1 5z" fill="#efc568" stroke="#665136"/><path d="M-6 5V0l4 1v5" fill="#574b39"/>':'<path d="m-8 1 3 1v4l-3-1zm5 1 3 1v5l-3-1z" fill="#444f42"/><path d="M9-5v-12l7 3-7 3" fill="#b86643" stroke="#534732"/>')+'</g>'
+}
+export function grainBrief(v){
+  const r=v.homecoming?.grain
+  if(!r)return ''
+  const e=r.grant,c=r.change,parts=[]
+  if(c)parts.push('T'+c.tide+' · '+name(c.tile)+(c.kind==='house-built'?' opened.':c.reason==='title lost'?' closed when the title changed hands.':' closed when its crew moved.'))
+  if(e)parts.push('T'+e.tide+' · '+name(e.houseTile)+' supplied '+name(e.tile)+(e.foreign?' for '+v.kingdoms[e.seat].name+'.':'.'))
+  if(r.purchases)parts.push(r.purchases+' store'+(r.purchases===1?'':'s')+' spent on grain since tide '+r.from+'.')
+  return parts.join(' ')
+}
+export function housePanel(v,id){
+  const on=houseMode(v),works=v.houses
+  $('works-mode').hidden=!works||!v.me
+  $('works-mode').textContent=on?'Back to chart':'Storehouses'
+  $('works-mode').setAttribute('aria-pressed',String(on))
+  $('works-banner').hidden=!on;$('works-desk').hidden=!on
+  const report=grainBrief(v)
+  $('home-grain').hidden=on || !report || !document.body.classList.contains('relief-atlas')
+  if(!$('home-grain').hidden)$('home-grain-note').textContent=report
+  if(!on)return
+  const own=works.sites.find(h=>h.keeper===v.me.seat),h=works.sites.find(h=>h.tile===id),q=works.quotes.find(h=>h.tile===id)
+  const loc=q??h
+  const choices=[...new Set([...(own?[own.tile]:[]),...works.quotes.map(s=>s.tile),...works.sites.map(s=>s.tile),id])]
+  const select=$('works-site')
+  if(select.options.length!==choices.length||choices.some((n,i)=>String(n)!==select.options[i].value))select.replaceChildren(...choices.map(n=>new Option(name(n),n)))
+  select.value=String(id)
+  $('works-banner-note').textContent=grainBrief(v)|| (own?'Your crew works at '+name(own.tile)+'.':'One charter, one crew. Choose where your kingdom will keep grain against the surge.')
+  $('works-name').textContent=loc?title(loc.kind):name(id)
+  $('works-piece').innerHTML=loc?granary(loc.kind,h?.keeper===null&&!q):''
+  $('works-location').textContent=name(id)+(loc?.kind==='crown'?' · protected capital':loc?' · contestable holding':'')
+  const active=h?.keeper!=null, mine=active&&h.keeper===v.me.seat
+  const terms=loc?.kind==='crown'?'Keeps one linked crop working during a surge, anywhere in the crown’s realm.':'Keeps one flooded crop working within two land steps. Neighbours have first call. Helping one earns the keeper a service seal.'
+  $('works-use').textContent=loc?terms:'Choose your capital or a supplied holding within two land steps of an exposed producer.'
+  $('works-stock').textContent=mine?h.stock+' / '+h.capacity+' barrels · '+(h.linked?'linked to home':'cut off · refill suspended'):
+    active?'Operated by '+v.kingdoms[h.keeper].name+'.':q?'Opens with 1 of '+q.capacity+' barrels.':h?'Vacant shell. The current landholder can refit it.':''
+  $('works-range').textContent=loc?.reach?.length?'Harvests in reach · '+loc.reach.map(name).join(', '):''
+  $('works-surge').textContent=loc?.next?'Forecast · tide '+loc.next.tide+' at '+name(loc.next.tile)+'.':''
+  $('works-maintain').textContent=loc?'Refills one barrel for 1 store every third tide when linked and a crop works. Each barrel covers one harvest.':''
+  $('works-price').textContent=q?(q.cost===3?'Refit':'Build')+' · '+q.cost+' stores and your tide order.'+(own?' Moving the crew closes '+name(own.tile)+' and forfeits its grain.':''):mine?'This crew is in service.':''
+  const filed=v.me.order?.type==='build' && v.me.order.tile===id
+  $('works-file').hidden=!q
+  $('works-file').disabled=!q || v.me.stores<q.cost || filed
+  $('works-file').textContent=filed?'Charter filed':q&&v.me.stores<q.cost?'Needs '+q.cost+' stores':'File building charter'
+  const notice=v.me.buildNotice
+  $('works-last').textContent=notice?.tide===v.tide?(notice.built?'T'+notice.tide+' · Crew installed at '+name(notice.tile)+'.':'The site lost title, supply or funding before construction. No stores spent.'):''
+}
+export function drawHouses(v,id){
+  const on=houseMode(v),works=v.houses
+  if(!works)return ''
+  const h=works.sites.find(h=>h.tile===id),q=works.quotes.find(h=>h.tile===id)
+  const selected=q??h,reach=on?(selected?.reach??[]):[]
+  if(on){
+    const focus=[id,...reach,...(v.me.supplied.includes(id)?v.me.supplied.filter(i=>Math.hypot(tiles[id].xy[0]-tiles[i].xy[0],tiles[id].xy[1]-tiles[i].xy[1])<110):[])]
+    const xs=focus.map(i=>tiles[i].xy[0]),ys=focus.map(i=>tiles[i].xy[1])
+    const x=Math.min(...xs)-76,y=Math.min(...ys)-72
+    $('map').setAttribute('viewBox',[x,y,Math.max(...xs)-x+76,Math.max(...ys)-y+70].join(' '))
+    document.querySelector('.key').textContent='Gabled roof · crown granary     /     Pennant · parish granary     /     Ears of grain · harvest in reach'
+  }
+  const dots=reach.map(i=>'<g class="grain-ear" transform="translate('+tiles[i].xy+') translate(14 5)"><path d="M0 6V-7m0 9-4-4m4 1 4-4m-4 0-3-3" /></g>').join('')
+  const sites=works.sites.map(s=>{
+    const label=s.keeper==null?'Vacant granary':title(s.kind)
+    return '<g data-house-mark="'+s.tile+'" transform="translate('+tiles[s.tile].xy+') translate(-7 -4) scale(.93)"><title>'+label+'</title>'+granary(s.kind,s.keeper==null)+'</g>'
+  }).join('')
+  const plan=on&&q&&!h?'<g class="grain-plan" transform="translate('+tiles[id].xy+')"><ellipse cx="-4" cy="3" rx="19" ry="12"/><g transform="translate(-5 -5)">'+granary(q.kind)+'</g></g>':''
+  const labels=on?[...new Set([id,...reach])].map(t=>'<text class="grain-place" x="'+tiles[t].xy[0]+'" y="'+(tiles[t].xy[1]+(t===id?-24:22))+'">'+name(t)+'</text>').join(''):''
+  return '<g class="works-ink" aria-hidden="true">'+dots+sites+plan+labels+'</g>'
+}

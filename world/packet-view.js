@@ -6,7 +6,7 @@ const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
 const courseName={outside:'Outer waters',sheltered:'Inside passage'}
 let lastTide
 let enabled=true, callId, source, course='outside', chosen, options=[]
-export const packetMode=v=>Boolean(v.relief && enabled)
+export const packetMode=v=>Boolean(v.relief && enabled && !document.body.classList.contains('house-atlas'))
 export function togglePacket(){enabled=!enabled}
 export function pickPacket(key,value){
   if(key==='call'){callId=value;source=null}

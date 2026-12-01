@@ -12,6 +12,7 @@ const assets = new Map([
   ['/', ['world/chart.html','text/html']],
   ['/pieces.js',['public/miniatures.js','text/javascript']],
   ['/coast.js',['world/coast-view.js','text/javascript']],
+  ['/house-view.js',['world/house-view.js','text/javascript']],
   ['/packet-view.js',['world/packet-view.js','text/javascript']],
   ['/return.js',['world/return-view.js','text/javascript']],
   ['/pilot.js',['world/pilot.js','text/javascript']],

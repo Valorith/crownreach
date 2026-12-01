@@ -26,6 +26,7 @@
           The Shared Soundings
         </h1>
         <div class="ruler">
+          <button id="works-mode" hidden aria-pressed="false">Storehouses</button>
           <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
           <button id="scope" hidden aria-pressed="true">Pearl coast</button>
           <span id="clock">
@@ -44,6 +45,8 @@
           <p id="return-summary"></p><small id="return-battle"></small>
           <nav id="return-actions" aria-label="Suggested chart actions"></nav>
         </section>
+        <section id="home-grain" hidden><div><h2>Harvest dispatch</h2><p id="home-grain-note"></p></div><button type="button" id="home-grain-open">Inspect holding</button></section>
+        <section id="works-banner" hidden><div><h2>The granary charter</h2><p id="works-banner-note"></p></div><a href="#works-desk">Inspect holding</a></section>
         <section id="packet-banner" hidden aria-label="Relief dispatch">
           <div><h2 id="packet-head"></h2><p id="packet-dispatch"></p></div><a id="packet-jump" href="#packet-desk">Open manifest ↓</a>
         </section>
@@ -94,6 +97,12 @@
             <button type="button" id="confirm-moor">Move mooring · 1 store</button>
             <small>Once per tide while landless. Moving cancels a queued sailing.</small>
           </div>
+          <section id="works-desk" tabindex="-1" hidden aria-label="Granary charter">
+            <label>Settlement site<select id="works-site" aria-label="Settlement site"></select></label>
+            <div class="works-title"><svg viewBox="-18 -24 38 38" id="works-piece" aria-hidden="true"></svg><div><h2 id="works-name"></h2><span id="works-location"></span></div></div>
+            <p id="works-stock"></p><p id="works-use"></p><p id="works-range"></p><p id="works-surge"></p>
+            <small id="works-maintain"></small><p id="works-price"></p><button id="works-file" type="button">File building charter</button><p id="works-last" role="status"></p>
+          </section>
           <section id="packet-desk" tabindex="-1" hidden aria-label="Relief manifest">
             <h2>Relief manifest</h2>
             <p id="packet-receipt" role="status"></p>

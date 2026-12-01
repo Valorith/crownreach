@@ -1,4 +1,5 @@
 import {greatSites as tiles} from '/geography.js'
+import {grainBrief} from '/house-view.js'
 const $=id=>document.getElementById(id)
 const name=id=>tiles[id]?.name.split(' · ')[0] ?? 'the coast'
 const list=ids=>ids.slice(0,3).map(name).join(', ')+(ids.length>3?' and '+(ids.length-3)+' more':'')
@@ -21,6 +22,7 @@ export function showDispatch(v) {
     if(!report.lost.length&&!report.gained.length&&!report.isolated.length&&!report.restored.length)
       lines.push('Your holdings and supply links are as you left them.')
     lines.push(report.seals+' service seals earned.')
+    const grain=grainBrief(v);if(grain)lines.push(grain)
     const event=report.battles.at(-1)
     $('return-battle').textContent=event?'Tide '+event.tide+' · '+v.kingdoms[event.raider].name+' raided '+name(event.tile)+'. '+v.kingdoms[event.winner].name+' held it at settlement.':''
   }else{

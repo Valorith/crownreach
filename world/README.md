@@ -96,6 +96,19 @@ Two landless charters played the comparison through the local atlas. The guild r
 
 Run `npm.cmd run world:browser -- --pilots` for the keyboard-funded crossing and touch-width courier. Captures are in `outputs/harbour-pilots/`.
 
+### Charter a granary
+
+On the local relief coast, open **Storehouses**, select a holding, then choose **File building charter**. The survey marks the proposed house and at-risk harvests. The desk quotes the price, capacity and next exposed crop. Five stores and one tide order open a house with one barrel. Reusing vacant walls costs three. The crew can run one site, so moving it closes the former house and forfeits its grain. The investment settles after raids. A lost or disconnected building site costs nothing and the existing crew stays put if its original holding survives.
+
+| Site | Who it can feed during a surge | What is at stake |
+| --- | --- | --- |
+| Crown granary | One linked flooded producer anywhere in its own realm per tide | Two barrels behind a protected capital. Free moorings carry no title to the host’s quay. |
+| Parish granary | One linked flooded producer within two local land steps. Neighbours get first call. | Three barrels at a contestable holding. A foreign harvest earns one service seal. Capture disperses the stock and leaves walls the new owner can refit. |
+
+From the tide after opening, each third tide can buy one barrel for one store. The crew needs a supply route home and a producer already working in its realm. Cut-off parish crews can still spend existing grain locally. Restoring the home route resumes purchases. A rescued harvest counts toward the ordinary yield limit. A sheltered crop, a harvest already rescued by another crew, or a realm already producing at the limit consumes no barrel. Crown crews draw first. Parish crews share priority in rotation. Service seals record who helped and confer no combat power.
+
+On return, **Harvest dispatch → Inspect holding** shows whose crop was saved and what your crew spent. Other captains can see a house and who operates it. Stored grain and purchases belong to its keeper. Both participants see a grant. Relief worlds saved before this addition start with no houses, using existing titles and treasuries.
+
 ### Evidence and remaining questions
 
 | Actual scenario | Outcome |
