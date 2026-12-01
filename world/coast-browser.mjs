@@ -40,7 +40,7 @@ export async function playBlockade({browser,url,advance,output,errors}) {
   const restored=await browser.newContext({storageState:identity,viewport:{width:1380,height:940},reducedMotion:'reduce'})
   const captain=await enter(restored)
   await captain.getByRole('heading',{name:'Pearl Roads is cut off'}).waitFor()
-  assert.equal(await captain.locator('.cut-cross').count(),1)
+  assert.equal(await captain.locator('[data-id="58"] + .parcel-engraving use[href="#parted-cord"]').count(),1)
   await captain.screenshot({path:path.join(output,'Pearl Narrows - blockaded harbour.png')})
   advance(2);await refresh(captain,10)
   await captain.getByRole('heading',{name:'Pearl Roads is occupied'}).waitFor()

@@ -211,7 +211,6 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .ferry-name { fill:#c9eddf; letter-spacing:.6px; }
 .raid-ring { fill:none; stroke:#873e32; stroke-width:2.7; stroke-dasharray:7 4; }
 .watch-pin { stroke:#432e20; fill:#ffcf78; stroke-width:1.4; }
-.cut-cross { stroke:#852f24; fill:none; stroke-width:4; stroke-linecap:round; }
 
 .narrows #map { height:clamp(300px,55vh,550px); }
 #coast-raid { display:block; color:#704331; font-weight:600; }
@@ -376,3 +375,33 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .bearing-caption path,.bearing-caption rect {stroke:#e6c783;stroke-width:1;fill:#284c49}
 .bearing-caption text {fill:#fff1cf;stroke:none;font:600 10px system-ui,sans-serif;text-anchor:start}
 .bearing-captioned {visibility:hidden}
+
+.seabed,.foreshore,.surge-crest,.parcel-engraving,.swell-ink {pointer-events:none}
+.foreshore,.surge-crest {fill:none;stroke-linecap:round;stroke-linejoin:round}
+.surge-crest {stroke:#f8f3cf;stroke-width:1.55;paint-order:stroke}
+.narrows #map {background:radial-gradient(ellipse at 29% 21%,#427e7b 0,#305f64 52%,#1f424d 100%)}
+.narrows .tile {stroke-width:.85;stroke:#8a8c70}
+.narrows .tile.selected,.narrows .tile:focus-visible {stroke:#fff2ae;stroke-width:3}
+.narrows .tile:hover:not(.selected):not(:focus-visible) {stroke:#fff2b9;stroke-width:2}
+.raid-ring {stroke-width:2;stroke-dasharray:4 2 1 2}
+.fed-line {stroke:#ffe3a0;stroke-width:2.1;stroke-dasharray:6 2}
+
+.swell-bank polyline {fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.swell-depth {stroke:#263f54;stroke-width:12px;opacity:.69}
+.swell-edge {stroke:#c4d6ca;stroke-width:7px;stroke-dasharray:1px 6px;opacity:.9}
+.swell-bank.bypassed {opacity:.58}
+.swell-seal .swell-disc,.swell-seal rect {fill:#234654;stroke:#f2d397;stroke-width:1.15}
+.swell-seal.bypassed .swell-disc {fill:#4d6367;stroke-dasharray:3 1.5}
+.swell-lead {fill:none;stroke:#f6db9e;stroke-width:1.25}
+.swell-breaker,.swell-recede {fill:none;stroke:#f2edd1;stroke-width:1.65;stroke-linecap:round}
+.swell-recede {opacity:.64}
+.swell-seal text {fill:#ffedc5;font:600 12px Georgia,serif;text-anchor:start}
+.swell-seal .swell-times {fill:#d4e9dd;font:600 11px system-ui,sans-serif}
+@media(prefers-reduced-motion:no-preference){
+ .foreshore.turning path:last-child {animation:foreshore-tide 1.4s ease-out 2}
+ @keyframes foreshore-tide {0%{stroke-dashoffset:7;opacity:.55}100%{stroke-dashoffset:0;opacity:1}}
+ .swell-seal.arriving .swell-breaker {animation:crossing-crest 1.45s ease-in-out 2}
+ .swell-seal.arriving .swell-recede path {animation:crossing-backwash 1.45s ease-in-out 2}
+ @keyframes crossing-crest {0%,100%{transform:translateX(0)}40%{transform:translate(1.6px,-1.6px)}75%{transform:translateX(-1px)}}
+ @keyframes crossing-backwash {0%,100%{transform:translateX(0);opacity:.9}50%{transform:translate(-2px,1px);opacity:.4}}
+}

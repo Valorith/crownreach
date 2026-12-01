@@ -1,5 +1,17 @@
 # Crownreach release checklist
 
+## Living coast atlas
+
+From a fresh local Pearl Narrows world, run `npm.cmd run world:browser -- --atlas`. Run again with `--atlas --reverse --proof-temp` to swap the desktop (1440 × 920) and touch-emulated phone (390 × 844) between founding crown and free merchant. Each run opens two independent Chrome profiles. The clock advances through ordinary settlement and checks each tide for duplicate advancement.
+
+- The crown settled Cairn Roads and Pearl Roads. At tide 8 Heather League raided Cairn Roads, while Pearl Roads stayed in crown hands with a broken supply cord and a threat possible from tide 9. The test checks those distinct symbols and tile names, six different capital silhouettes, the protected shield, supplied land, directional keyboard focus, and all 120 selectable tiles.
+- At tide 48 the same Pearl Company commission from Spice Gardens faced an Outer Sound hold on tides 51–52, for arrival on 53. Switching to the inside passage changed the pennant to **Bypass** and lowered the arrival quote to 52. The captain filed the order and the receiving port actually accepted its crate on tide 52 in both runs.
+- The route animation uses two short strokes, each limited to two 1.45-second cycles. The browser checked the computed timings, static reduced-motion presentation, and no replay on reselecting the same course. Both viewport assignments passed the horizontal overflow check and produced zero browser console or uncaught page errors.
+- On this Windows PC ten focus-and-activate scope changes averaged 7 ms at `51a902c` and 8 ms after the art pass in local desktop Chrome. The test includes Playwright input overhead. The blockade and freight SVGs respectively contained 487/532 elements before and 750/807 after, including reusable drawing definitions. GPU power and physical controller or phone input remain unmeasured.
+- All 40 persistent-world and 48 legacy match tests passed. Existing browser scenarios also passed for opening choices across a cold restart, Alder Ferry recovery after four idle tides, and independent private orders on the older world. The renderer reads the existing viewer state. No save migration is needed.
+
+Local captures are `outputs/living-coast/01-pearl-roads-blockade.png` and `outputs/living-coast/02-outer-sound-forecast-phone.png`. These playthroughs use disposable databases and do not contact either deployed Site.
+
 ## Persistent world pilot
 
 The separate loopback game, its two-browser restart scenario, four-writer local D1 test, 60-tide economy checks, and public-launch gates are recorded in [the world pilot](world/README.md). Its SQLite file and experimental D1 schema are independent of all match saves. Run `npm.cmd run world:test` and `npm.cmd run world:browser` from the root.

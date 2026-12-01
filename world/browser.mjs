@@ -9,17 +9,18 @@ import { openSea } from './store.mjs'
 import { PERIOD } from './engine.mjs'
 
 const returning=process.argv.includes('--return')
+const atlas=process.argv.includes('--atlas')
 const firstSession=process.argv.includes('--first-session')
 const berths=process.argv.includes('--berths')
 const houses=process.argv.includes('--houses')
 const pilots=process.argv.includes('--pilots')
-const relief=firstSession || berths || houses || pilots || process.argv.includes('--relief')
+const relief=atlas || firstSession || berths || houses || pilots || process.argv.includes('--relief')
 const coast=relief || returning || process.argv.includes('--coast')
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser.')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-world-browser-'))
 const file=path.join(dir,'world.sqlite')
-const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',firstSession?'first-session':berths?'berth-register':houses ? 'granary-charters' : pilots ? 'harbour-pilots' : relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
+const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',atlas?'living-coast':firstSession?'first-session':berths?'berth-register':houses ? 'granary-charters' : pilots ? 'harbour-pilots' : relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
 await mkdir(output,{recursive:true})
 const epoch=Date.UTC(2026,11,1)
 let time=epoch+1, app, browser
@@ -29,7 +30,7 @@ try {
   const port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
   if(coast){
-    const voyage=firstSession?(await import('./first-session-browser.mjs')).playFirstSession:berths?(await import('./berths-browser.mjs')).playBerths:houses ? (await import('./houses-browser.mjs')).playHouses : pilots ? (await import('./pilot-browser.mjs')).playPilots : relief ? (await import('./relief-browser.mjs')).playRelief : returning ? (await import('./return-browser.mjs')).playReturn : (await import('./coast-browser.mjs')).playBlockade
+    const voyage=atlas?(await import('./atlas-browser.mjs')).playAtlas:firstSession?(await import('./first-session-browser.mjs')).playFirstSession:berths?(await import('./berths-browser.mjs')).playBerths:houses ? (await import('./houses-browser.mjs')).playHouses : pilots ? (await import('./pilot-browser.mjs')).playPilots : relief ? (await import('./relief-browser.mjs')).playRelief : returning ? (await import('./return-browser.mjs')).playReturn : (await import('./coast-browser.mjs')).playBlockade
     let clock=openSea(file,()=>time)
     try {
       const advance=n=>{
@@ -45,7 +46,7 @@ try {
         clock=openSea(file,()=>time)
       }
       const finalTide=await voyage({browser,url:app.url,advance,rebootWhileAway,elapse:n=>{time+=n*PERIOD},output,errors})
-      assert.deepEqual(clock.history(),Array.from({length:(firstSession||berths)?finalTide:houses?10:pilots?34:relief?9:returning?48:12},(_,i)=>i+1))
+      assert.deepEqual(clock.history(),Array.from({length:(atlas||firstSession||berths)?finalTide:houses?10:pilots?34:relief?9:returning?48:12},(_,i)=>i+1))
       assert.deepEqual(errors,[])
     } finally {clock?.close()}
   }else{

@@ -4,7 +4,7 @@ import {cutter} from '/pieces.js'
 const $=id=>document.getElementById(id)
 export const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
 const courseName={outside:'Outer waters',sheltered:'Inside passage'}
-let lastTide
+let lastTide,lastSwell
 let enabled=true, callId, source, course='outside', chosen, options=[]
 export const packetMode=v=>Boolean(v.relief && enabled && !document.body.classList.contains('house-atlas'))
 export function togglePacket(){enabled=!enabled}
@@ -136,6 +136,8 @@ export function packetPanel(v){
   const delayed=chosen.legs.filter(l=>l.wait)
   $('packet-weather').textContent=delayed.length?delayed.map(l=>l.name+' holds '+l.wait+' tide'+(l.wait===1?'':'s')+' for swell in '+v.regions[l.sea]+'.').join(' '):
     chosen.legs.some(l=>l.sea!=null)?'Open crossings are clear when your packet reaches them.':'Sheltered stretches run through the surge.'
+  const avoided=!delayed.length && pair.find(q=>q.course!==chosen.course)?.legs.find(l=>l.wait)
+  if(avoided)$('packet-weather').textContent+=' The other course waits '+avoided.wait+' tide'+(avoided.wait===1?'':'s')+' at '+(quay[avoided.from]??tiles[avoided.from].name.split(' · ')[0])+'.'
   const guided=chosen.legs.find(l=>info.pilots?.some(p=>p.leg===l.name && p.tide===l.tide))
   if(guided){
     $('packet-weather').textContent+=' Harbour pilots guide '+guided.name+' on tide '+guided.tide+'.'
@@ -152,6 +154,38 @@ function drawLine(plan,cls){
   const ids=plan.legs.flatMap(l=>l.points)
   return ids.length?'<polyline class="'+cls+'" points="'+ids.map(i=>tiles[i].xy.join(',')).join(' ')+'"/>':''
 }
+// Mark the entrance where the engine holds the packet. Reefs retain their
+// shape in still mode; the two short strokes play only for a changed forecast.
+function swellPlate(v,plan,alternate){
+  const wait=plan?.legs.find(l=>l.wait>0)
+  const leg=wait??alternate?.legs.find(l=>l.wait>0)
+  if(!leg){lastSwell=null;return {water:'',mark:''}}
+  const id=[v.tide,plan.call,plan.course,leg.name,leg.tide,leg.wait].join('/')
+  const animate=lastSwell!==id && !document.hidden
+  lastSwell=id
+  const [x,y]=tiles[leg.from].xy,[u,z]=tiles[leg.points[1]].xy
+  const distance=Math.hypot(u-x,z-y),reach=Math.min(distance*.48,70)
+  const cx=x+(u-x)*reach/distance,cy=y+(z-y)*reach/distance
+  const map=$('map'),frame=map.viewBox.baseVal,rect=map.getBoundingClientRect()
+  const scale=Math.min(rect.width/frame.width,rect.height/frame.height)
+  if(!scale)return {water:'',mark:''}
+  const points=leg.points.map(i=>tiles[i].xy.join(',')).join(' ')
+  const level=wait?'held':'bypassed'
+  const water='<g class="swell-ink swell-bank '+level+'" aria-hidden="true"><polyline class="swell-depth" points="'+points+'"/><polyline class="swell-edge" points="'+points+'"/></g>'
+  const first=leg.tide-leg.wait,last=leg.tide-1
+  const interval=first===last?'T'+first:'T'+first+'–'+last
+  const markText=(wait?'Hold ':'Bypass ')+interval
+  const width=Math.ceil(Math.max(leg.name.length,markText.length)*7.1)+15
+  const px=(cx-frame.x)*scale+(rect.width-frame.width*scale)/2
+  const dir=px+width+18<rect.width?1:-1
+  const left=dir===1?16:-width-16
+  const wave='<path d="M-9 1q4 1 6-4 2-4 6-3-3 3 0 5 2 2 6 1"/>'
+  const mark='<g class="swell-ink swell-seal '+level+(animate?' arriving':'')+'" data-wait="'+leg.wait+'" data-port="'+leg.from+'" aria-hidden="true" transform="translate('+cx+' '+cy+') scale('+1/scale+')">'+
+    '<path class="swell-lead" d="M0 0l'+(dir*12)+' 15h'+(dir*5)+'"/><path class="swell-disc" d="M0-12q7 1 13 6v11q-6 4-13 8-7-4-13-8V-6Q-7-11 0-12Z"/>'+
+    '<g class="swell-breaker">'+wave+'</g><g class="swell-recede" transform="translate(0 4) scale(.8)">'+wave+'</g>'+
+    '<rect x="'+left+'" y="2" width="'+width+'" height="33" rx="2"/><text x="'+(left+6)+'" y="15">'+leg.name+'</text><text class="swell-times" x="'+(left+6)+'" y="29">'+markText+'</text></g>'
+  return {water,mark}
+}
 export function packetInk(v){
   if(!packetMode(v))return ''
   const {stock,cargo,receipt,track}=v.relief
@@ -164,6 +198,7 @@ export function packetInk(v){
   const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
   const left=Math.min(...xs)-49,top=Math.min(...ys)-47
   $('map').setAttribute('viewBox',[left,top,Math.max(...xs)-left+50,Math.max(...ys)-top+38].join(' '))
+  const swell=swellPlate(v,chosen,alt)
   const nextFront=[...v.relief.fronts].sort((a,b)=>a.tide-b.tide)[0]
   const depots=Object.entries(quay).map(([id,name])=>{
     const [x,y]=tiles[id].xy
@@ -176,9 +211,9 @@ export function packetInk(v){
   const at=cargo?.at??(receipt?.result==='delivered' && receipt.tide===v.tide?receipt.tile:null)
   const piece='<use href="#ship" transform="translate(12 -9) scale(.85)"/>'
   const ship=at==null?'':animate?'<g>'+piece+'<animateMotion dur=".6s" fill="freeze" path="M'+track.map(id=>tiles[id].xy).join('L')+'"/></g>':'<g transform="translate('+tiles[at].xy+')">'+piece+'</g>'
-  return '<defs>'+cutter+'</defs><g class="packet-ink" aria-hidden="true">'+(alt?drawLine(alt,'packet-alternate'):'')+
+  return '<defs>'+cutter+'</defs><g class="packet-ink" aria-hidden="true">'+swell.water+(alt?drawLine(alt,'packet-alternate'):'')+
     (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+pilots.map(p=>{
       const [x,y]=tiles[p.points[Math.floor(p.points.length/2)]].xy
       return '<g class="pilot-mark" transform="translate('+x+' '+y+')"><path d="M0 3v-18h29l-4 5 4 5H1"/><text x="13" y="-8">P '+p.tide+'</text></g>'
-    }).join('')+depots+ship+'</g>'
+    }).join('')+depots+ship+swell.mark+'</g>'
 }

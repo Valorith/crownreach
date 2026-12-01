@@ -1,4 +1,4 @@
-import { greatSites as tiles } from '/geography.js'
+import { greatSites as tiles,greatGraph as graph } from '/geography.js'
 export const coastNames = {0:'HEARTH QUAY',35:'ALDER WEALD',36:'SPICE GARDENS',52:'CAIRN ROADS',58:'PEARL ROADS',59:'OCHRE WEALD',65:'PEARL LIGHT',70:'HEATHER ROADS'}
 const short = id => tiles[id].name.split(' · ')[0]
 const $ = id => document.getElementById(id)
@@ -6,7 +6,6 @@ let close = true
 export function switchCoast(){close=!close}
 export const crossing = 'M158.5 169 Q97 225 181 286'
 export function coastInk(state) {
-  const own = state.me?.seat
   const supplied = new Set(state.me?.supplied)
   const working = supplied.has(35) && supplied.has(58)
   const markers = []
@@ -18,14 +17,18 @@ export function coastInk(state) {
     const [x,y]=tiles[state.watchPost].xy
     markers.push('<g class="watch-pin" transform="translate('+(x+9)+' '+(y-10)+')"><path d="M0 1V-15l12 2-4 3 4 3-12-2"/><circle r="2"/></g>')
   }
-  if(own!=null && state.owners[58]===own && !supplied.has(58)) {
-    markers.push('<path class="cut-cross" d="m169 272 24 26m0-26-24 26"/>')
-  }
   const labels=[[0,189,108],[35,104,158],[36,234,173],[52,213,217],[58,166,313],[59,249,277],[65,281,340],[70,389,389]]
   for (const [id,x,y] of labels) markers.push('<text class="coast-label" x="'+x+'" y="'+y+'">'+coastNames[id]+'</text>')
-  const supply = [[0,36],[36,52],[52,58],[0,35]].filter(([a,b])=>supplied.has(a)&&supplied.has(b))
+  if(state.me?.mooring!=null)supplied.add(state.me.home)
+  const supply=[]
+  for(const a of supplied)for(const b of graph[a]){
+    if(b<=a||!supplied.has(b))continue
+    const [x,y]=tiles[a].xy,[u,z]=tiles[b].xy,len=Math.hypot(u-x,z-y)
+    const dx=(u-x)*13/len,dy=(z-y)*13/len
+    supply.push('<path class="fed-line" d="M'+(x+dx)+' '+(y+dy)+'L'+(u-dx)+' '+(z-dy)+'"/>')
+  }
   return '<g class="coast-ink" aria-hidden="true">'+
-    supply.map(([a,b])=>'<path class="fed-line" d="M'+tiles[a].xy+'L'+tiles[b].xy+'"/>').join('')+
+    supply.join('')+
     '<path class="ferry-border" d="'+crossing+'"/><path class="ferry-line '+(working?'running':'')+'" d="'+crossing+'"/>'+
     '<text class="ferry-name" x="106" y="238">ALDER FERRY</text>'+markers.join('')+'</g>'
 }
@@ -63,5 +66,5 @@ export function coastPanel(state) {
   $('coast-raid').textContent=recent.at(-1)??'The companies have reached their staging harbours.'
   $('coast-status').textContent=title
   $('coast-detail').textContent=detail
-  document.querySelector('.key').textContent='Gold: linked supply　 /　 Dashed curve: Alder Ferry　 /　 Red notches: hostile approach　 /　 Pennant: watch'
+  document.querySelector('.key').textContent='Knotted cord · supplied   /   Parted cord · cut off   /   Shield · protected capital   /   Notched rim · hostile reach   /   Crossed oars · raided last tide'
 }

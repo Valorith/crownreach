@@ -3,6 +3,7 @@ import {showDispatch,returnPins,ports} from '/return.js'
 import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket,setPacket} from '/packet-view.js'
 import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
 import {entrance,bearings,bearingAction,bearingInk,fold,forgetDraft} from '/bearings.js'
+import {coastalDefs,seabed,foreshore,surgeCrest,groundColors,parcelMarks,parcelNote,parcelPiece} from '/coastal-art.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
 const $ = id => document.getElementById(id)
@@ -13,6 +14,7 @@ const policyNotes = {
   harvest:'Gain one extra store per tide when at least one linked producer is working.',
   shelter:'Surging estates keep producing and voyages keep their full strength in the storm.'
 }
+let marks
 let state, selected=0, refreshPending=false, rendered=0
 async function call(url,body) {
   const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
@@ -33,7 +35,8 @@ function readTile(id) {
   const coast=tile.port>=0 || [3,6].includes(tile.kind) || (state.coast && tile.id===65)
   $('tile-reading').textContent=[owner ? owner.name : 'Unclaimed', state.regions[tile.isle],
     state.ferry && id===58 ? 'Harbour depot · produces when linked' : state.coast && id===65 ? 'Pilot station · produces when linked' : tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
-    (state.me?.mooring===id?'Your shared home quay':state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
+    (state.me?.mooring===id?'Your shared home quay':!state.ferry && state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
+    state.ferry ? parcelNote(state,id,marks) : '',
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
     route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
   housePanel(state,id)
@@ -45,8 +48,10 @@ function readTile(id) {
 }
 function renderMap() {
   const mapFocused=$('map').contains(document.activeElement)
+  marks=parcelMarks(state)
+  const radius=state.ferry?25.4:23
   const hull=Array.from({length:6},(_,i)=>{
-    const a=(60*i-90)*Math.PI/180;return [23*Math.cos(a),23*Math.sin(a)].join(',')
+    const a=(60*i-90)*Math.PI/180;return [radius*Math.cos(a),radius*Math.sin(a)].join(',')
   }).join(' ')
   const front=state.forecast[0].region
   const lanes=[]
@@ -55,15 +60,16 @@ function renderMap() {
     const [x,y]=t.xy,[a,b]=tiles[j].xy
     if (Math.hypot(a-x,b-y)>60) lanes.push('<path d="M'+t.xy+'L'+tiles[j].xy+'" />')
   }
-  $('map').innerHTML=(state.ferry?'<defs>'+harbourPieces+'</defs>':'')+'<g fill="none" stroke="#d9ca96" opacity=".6" stroke-dasharray="5 6">'+lanes.join('')+'</g>'+
+  $('map').innerHTML=(state.ferry?'<defs>'+harbourPieces+coastalDefs+'</defs>'+seabed+foreshore(state):'')+'<g fill="none" stroke="#d9ca96" opacity=".6" stroke-dasharray="5 6">'+lanes.join('')+'</g>'+
     tiles.map(t=>{
       const owner=state.owners[t.id]
       const house=state.houses?.sites.find(h=>h.tile===t.id)
       const landmark=house?', '+(house.keeper==null?'vacant granary':house.kind==='crown'?'crown granary':'parish granary'):''
       const symbol=state.capitals.includes(t.id)?'♜':t.estate?'◇':t.kind===5?'♧':t.kind===1?'⌃':owner==null?'·':''
-      const piece=state.ferry && (state.capitals.includes(t.id)||t.id===58||t.kind===2) ? '<use class="coast-piece" href="#'+(t.kind===2&&!state.capitals.includes(t.id)?'tower':'port')+'" transform="scale(.82)"/>' : '<text class="symbol" y="5">'+symbol+'</text>'
+      const piece=state.ferry?parcelPiece(state,t,marks):'<text class="symbol" y="5">'+symbol+'</text>'
+      const status=state.ferry?parcelNote(state,t.id,marks):''
       const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind) || (state.coast && t.id===65))
-      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+landmark+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
+      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+landmark+(status?', '+status:'')+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?(state.ferry?groundColors[t.kind]:'#b1b69c'):owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?(state.ferry?surgeCrest:'<text class="symbol" x="10" y="-6">≋</text>'):'')+'</g>'
     }).join('')+(houseMode(state)?'':packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
   $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
   $('map').insertAdjacentHTML('beforeend',bearingInk(state,packetMode(state),houseMode(state)))
