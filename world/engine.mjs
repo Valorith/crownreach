@@ -42,21 +42,23 @@ export function createWorld(now) {
   for (const [n, seat] of [1,3,5].entries()) settle(world, seat, npcNames[n], true)
   return world
 }
-export function openMoorings(world) {
-  if (world.kingdoms.includes(null)) return []
-  return homes.filter((_,i)=>!world.kingdoms[i].npc).map(home=>{
+export function openMoorings(world,early=false) {
+  if (world.kingdoms.includes(null) && !(early && world.relief)) return []
+  return homes.filter((_,i)=>!world.kingdoms[i]?.npc).map(home=>{
     const coast = neighbors(world,home).filter(id => !capitals(world).includes(id))
-    const open = coast.filter(id=>world.owners[id] === null && world.respite[id]<=world.tide)
+    const open = coast.filter(id=>world.owners[id] === null && world.respite[id]<=world.tide && !reserved(world,id))
     const waiting = world.kingdoms.filter(k=>k?.mooring===home && k.ticket!=null && k.order).length
     return {home,open:open.length,producers:open.filter(id=>tiles[id].estate || tiles[id].kind===5).length,waiting}
   }).sort((a,b)=>Number(b.open>0)-Number(a.open>0) || a.waiting-b.waiting || b.producers-a.producers || b.open-a.open || a.home-b.home)
 }
-export function found(world, name, mooring) {
+export function found(world, name, mooring, path) {
   const seat = world.kingdoms.indexOf(null)
   const title = String(name ?? '').trim()
   if (!title || title.length > 32) throw Error('Choose a kingdom name of 1–32 characters.')
-  if (seat >= 0) return settle(world, seat, title, false).seat
-  const ports = openMoorings(world)
+  if(path!==undefined && (!world.relief || !['crown','merchant'].includes(path)))throw Error('Choose an available charter.')
+  if(path==='crown' && seat<0)throw Error('Another founder took the last capital. Choose a free merchant charter.')
+  if (seat >= 0 && path!=='merchant') return settle(world, seat, title, false).seat
+  const ports = openMoorings(world,path==='merchant')
   const home = mooring ?? ports[0].home
   if (!ports.some(p=>p.home===home)) throw Error('Choose a listed free port.')
   const k = crown(world.kingdoms.length,title,false,world.tide)
@@ -67,7 +69,7 @@ export function found(world, name, mooring) {
 export function shiftMooring(world,seat,home,tide) {
   const k=world.kingdoms[seat]
   if (!k || k.mooring==null || world.owners.includes(seat) || tide!==world.tide ||
-      k.shifted===world.tide || k.stores<1 || home===k.mooring || !openMoorings(world).some(p=>p.home===home))
+      k.shifted===world.tide || k.stores<1 || home===k.mooring || !openMoorings(world,true).some(p=>p.home===home))
     throw Error('A landless charter can move once per tide to another listed port for one store.')
   k.stores--
   k.mooring=home
@@ -103,6 +105,9 @@ function exposed(id, front, world) {
 function shell(world, seat) {
   return world.tide - world.kingdoms[seat].founded < 2
 }
+function reserved(world,id){
+  return estates.some((tile,i)=>(tile===id || frontier[i]===id) && !world.kingdoms[i])
+}
 export function routes(world, seat) {
   const targets = new Set()
   const supplied = linked(world,seat)
@@ -111,7 +116,7 @@ export function routes(world, seat) {
   return [...targets].filter(id => {
     const other = world.owners[id]
     return other !== seat && !capitals(world).includes(id) && world.respite[id] <= world.tide &&
-      !estates.some((tile,i) => (tile === id || frontier[i] === id) && !world.kingdoms[i]) &&
+      !reserved(world,id) &&
       (other === null || (!shell(world, seat) && !shell(world, other)))
   }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null), holding: world.owners[to],
     viaQuay:world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
@@ -313,11 +318,13 @@ export function chart(world, seat) {
   const own = me && {...me}
   if(own){delete own.ticket;delete own.expectedOwner}
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
-  return { houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  const seatAvailable=world.kingdoms.indexOf(null)
+  const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:openMoorings(world,true)}:null
+  return { entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],
-    moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? openMoorings(world) : [],
+    moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? openMoorings(world,Boolean(me)) : [],
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,
     ferry:narrows(world) ? ferry : null,
     watchPost:me && narrows(world) ? watchPost(world,seat) : null,

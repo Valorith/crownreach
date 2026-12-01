@@ -31,6 +31,27 @@ test('full and abandoned capitals admit new charters on both existing charts wit
     assert.throws(()=>shiftMooring(w,s,8,w.tide))
   }
 })
+test('an early free merchant preserves capital and estate berths, can trade, and can lawfully move home',()=>{
+  const w=createCoast(0,true),before=structuredClone(w.owners)
+  const fresh=chart(w,-1).entrance
+  assert.equal(fresh.capital,0);assert.ok(fresh.ports.length)
+  assert.throws(()=>found(w,'Invalid quay',60,'merchant'))
+  assert.throws(()=>found(w,'Unissued',undefined,'admiral'))
+  const m=found(w,'Packet keeper',0,'merchant')
+  assert.equal(w.kingdoms[m].stores,4);assert.deepEqual(w.owners,before)
+  assert.deepEqual(chart(w,m).me.supplied,[])
+  assert.ok(!routes(w,m).some(r=>r.to===36))
+  const swap=chart(w,m).moorings.find(p=>p.home!==0)
+  shiftMooring(w,m,swap.home,w.tide)
+  assert.equal(chart(w,m).me.home,swap.home);assert.equal(w.kingdoms[m].stores,3)
+  assert.ok(chart(w,m).relief.quotes.length)
+  assert.equal(found(w,'First Crown',undefined,'crown'),0)
+  assert.equal(w.owners[36],0);assert.equal(w.owners[0],0)
+  fill(w)
+  assert.equal(chart(w,-1).entrance.capital,null)
+  assert.throws(()=>found(w,'Late Crown',undefined,'crown'))
+  assert.throws(()=>found(createWorld(0),'Early free',0,'merchant'))
+})
 test('a public quay launches one eligible book per tide; later profiles cannot overtake a previously filed landing',()=>{
   const w=createCoast(0);fill(w)
   const entries=Array.from({length:43},(_,i)=>found(w,'Ship '+i,0))

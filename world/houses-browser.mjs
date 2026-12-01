@@ -56,7 +56,7 @@ export async function playHouses({browser,url,advance,rebootWhileAway,output,err
     await jump.tap()
     assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
     await b.getByRole('button',{name:'Back to chart'}).tap()
-    await b.getByRole('button',{name:'Coastal orders'}).tap()
+    if(!await b.locator('#orders').isVisible())await b.getByRole('button',{name:'Coastal orders'}).tap()
     await b.locator('#target').selectOption('35');await b.locator('#effort').selectOption('3');await b.locator('#send').tap()
     await b.getByText('Orders saved for tide 10.').waitFor();advance(1);await b.reload()
     await b.getByRole('button',{name:'Storehouses'}).tap()

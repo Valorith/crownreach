@@ -26,7 +26,7 @@ export function housePanel(v,id){
   $('works-mode').setAttribute('aria-pressed',String(on))
   $('works-banner').hidden=!on;$('works-desk').hidden=!on
   const report=grainBrief(v)
-  $('home-grain').hidden=on || !report || !document.body.classList.contains('relief-atlas')
+  $('home-grain').hidden=on || !report
   if(!$('home-grain').hidden)$('home-grain-note').textContent=report
   if(!on)return
   const own=works.sites.find(h=>h.keeper===v.me.seat),h=works.sites.find(h=>h.tile===id),q=works.quotes.find(h=>h.tile===id)

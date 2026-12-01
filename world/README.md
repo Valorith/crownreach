@@ -2,6 +2,12 @@
 
 The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Start a kingdom in the Pearl Narrows
+
+Run `npm.cmd run world:relief` with Node 24 on Windows and open `http://127.0.0.1:4188`. A founding crown opens with a capital, a producing estate and six stores. A free merchant can open at the same time with four stores, a shared quay and access to freight. This leaves the founding capital and its estate available. A merchant can acquire land later, and a crown can sail relief cargo.
+
+The tide note marks a projected landing or freight passage. **Plot** pencils it onto your own chart. **File** sends it for the listed tide. **Review order** opens the regular controls so you can revise before cutoff. **Fold note** leaves the board and all normal orders available. Return in the same browser to see a lost holding, a delivery or a supply interruption and plot a legal response. Real local tides are six hours apart.
+
 ## Play the isolated pilot
 
 From the Crownreach checkout on Windows with Node 24, run `npm.cmd run world:local`. Open `http://127.0.0.1:4186`. Found a kingdom, choose **Watch**, **Harvest** or **Shelter**, and optionally file a voyage. A second Chrome profile or private window can found another kingdom on the same sea. Reopen the original browser profile to return to its charter. The lab cookie belongs to this loopback app; its loss currently means losing browser access. Keep real players on the hosted match game until the pilot has account recovery.

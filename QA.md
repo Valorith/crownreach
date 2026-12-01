@@ -12,6 +12,19 @@ The relief pilot adds a seven-test economic and recovery suite in `world/relief.
 
 The separate owner-private [clock trial and restore evidence](world/clock-trial/EVIDENCE.md) records the actual scheduled receipt, missed deadline, replay, both reopened fixture briefings and confirmed pause. Run `node --test world/clock-trial/trial.test.mjs` for reproducible Worker and D1 checks. `npm.cmd run world:browser -- --pilots` exercises a bonded landless charter spending six stores on a public crossing and a second charter using it by touch.
 
+### A first kingdom on an empty coast
+
+Run `npm.cmd run world:browser -- --first-session` against a disposable local relief save. The test opens two independent Chrome profiles, with a keyboard on a 1440×920 desktop and touch plus reduced motion at 390×844. Before this pass the fresh phone’s name field started at y=1,222, all new founders received land while capitals were open, and the crown landed in a freight manifest. The field now starts at y=328 and remains in the first viewport after selecting a merchant mooring.
+
+- The first visitor chose Free merchant, loaded one crate at Reed Yards for Pearl Light, and earned two seals on delivery at tide 7. No interim founder accounts were used. The four starting stores and the public quay left Hearth Quay and its estate available for the next founder.
+- The second visitor took a crown, reloaded their coast, folded and reopened the note, then plotted and filed a three-store landing by keyboard. They could replace the filed order through the regular book before cutoff. The crown took Cairn Roads on tide 5 and Pearl Roads on tide 6. Their standing watch subsequently held the spice estate.
+- Both profiles closed. The local HTTP server and both SQLite handles restarted across four missed tides. The crown saw the lost road and depot, chose the alternate ferry approach and acquired Alder Weald on tide 11. The landless merchant saw its delivery and hired Heather passage pilots on the same tide. Pencilled orders spent nothing and stayed off the server until filed. A rival view omitted private orders.
+- The regular clock remains six hours per tide. This browser fixture advances its clock to exercise several days. The cases establish that both paths work, including touch targets, editable orders and keyboard focus. Comprehension by an unaided human and physical-phone ergonomics still need observation.
+
+The Windows relief launcher served both choices at port 4188. All 40 local world tests and 48 legacy match tests passed. Serialized saves from `b712765` matched the old state and journals for 48 more tides on each of the three local coasts. Separate browser regressions covered the berth register, granary capture, relief diversion and forty-tide return.
+
+Local captures are in `outputs/first-session/` including `00-choose-your-charter-phone.png`, `01-merchant-first-tide-phone.png` and `02-reopen-alder-ferry.png`.
+
 ### 120-tide campaign and relief berths
 
 Across 60 integrated campaigns, three policies rotated through the same three starting crowns. A fourth active charter arrived 16 tides later, starting landless. The rush policy buys affordable territory with a preference for producers. The compact policy watches threatened holdings, stops at three linked sites and invests in a granary. The merchant bids on service seals and travel time. The late charter competes for freight and seeks one landing. The two established companies either keep raiding together or hold their four-tide staging positions and continue trading. Each comparison runs 120 tides, with both freight rules. Fixed arrival offsets were 0, 5 and 13. Offsets 7 and 19 were held back until the berth rule was fixed. The coast and weather are deterministic.

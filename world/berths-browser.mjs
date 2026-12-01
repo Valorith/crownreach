@@ -23,6 +23,8 @@ export async function playBerths({browser,url,advance,rebootWhileAway,output,err
       profiles[i]=await browser.newContext(opts[i]);await open(i)
       const p=pages[i];await p.getByLabel('Kingdom name').fill(name)
       await p.getByRole('button',{name:'Take a charter'}).click()
+      await p.locator('#realm:visible').waitFor()
+      if(!await p.locator('#packet-form').isVisible())await p.getByRole('button',{name:'Relief chart',exact:true}).click()
       await p.locator('#packet-form:visible').waitFor()
     }
     for(const i of [0,1])await file(i,65)

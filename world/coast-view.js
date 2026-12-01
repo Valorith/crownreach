@@ -4,7 +4,7 @@ const short = id => tiles[id].name.split(' · ')[0]
 const $ = id => document.getElementById(id)
 let close = true
 export function switchCoast(){close=!close}
-const crossing = 'M158.5 169 Q97 225 181 286'
+export const crossing = 'M158.5 169 Q97 225 181 286'
 export function coastInk(state) {
   const own = state.me?.seat
   const supplied = new Set(state.me?.supplied)
@@ -21,7 +21,7 @@ export function coastInk(state) {
   if(own!=null && state.owners[58]===own && !supplied.has(58)) {
     markers.push('<path class="cut-cross" d="m169 272 24 26m0-26-24 26"/>')
   }
-  const labels=[[0,189,108],[35,116,158],[36,234,173],[52,213,217],[58,166,313],[59,249,277],[65,281,340],[70,389,389]]
+  const labels=[[0,189,108],[35,104,158],[36,234,173],[52,213,217],[58,166,313],[59,249,277],[65,281,340],[70,389,389]]
   for (const [id,x,y] of labels) markers.push('<text class="coast-label" x="'+x+'" y="'+y+'">'+coastNames[id]+'</text>')
   const supply = [[0,36],[36,52],[52,58],[0,35]].filter(([a,b])=>supplied.has(a)&&supplied.has(b))
   return '<g class="coast-ink" aria-hidden="true">'+
@@ -38,7 +38,7 @@ export function coastPanel(state) {
   if(!on)return
   document.querySelector('h1').textContent=state.coast.name
   const home=me && tiles[me.home]
-  const frame=me?.mooring!=null ? [Math.max(0,Math.min(700,home.xy[0]-150)),Math.max(0,Math.min(420,home.xy[1]-115)),300,230].join(' ') : '82 84 470 355'
+  const frame=me && (me.mooring!=null || me.home!==0) ? [Math.max(0,Math.min(700,home.xy[0]-150)),Math.max(0,Math.min(420,home.xy[1]-115)),300,230].join(' ') : '82 84 470 355'
   $('map').setAttribute('viewBox',close?frame:'0 0 1000 640')
   $('scope').setAttribute('aria-pressed',String(close))
   $('scope').textContent=close?'Show whole sea':'Focus Pearl coast'

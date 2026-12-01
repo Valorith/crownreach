@@ -2,12 +2,13 @@ import {greatSites as tiles} from '/geography.js'
 import {cutter} from '/pieces.js'
 
 const $=id=>document.getElementById(id)
-const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
+export const quay={36:'Spice Gardens',65:'Pearl Light',108:'Reed Yards'}
 const courseName={outside:'Outer waters',sheltered:'Inside passage'}
 let lastTide
 let enabled=true, callId, source, course='outside', chosen, options=[]
 export const packetMode=v=>Boolean(v.relief && enabled && !document.body.classList.contains('house-atlas'))
 export function togglePacket(){enabled=!enabled}
+export function setPacket(on){enabled=on}
 export function pickPacket(key,value){
   if(key==='call'){callId=value;source=null}
   if(key==='origin')source=Number(value)
@@ -170,7 +171,7 @@ export function packetInk(v){
     const port=Number(id),register=v.relief.berths,pledge=v.relief.calls.find(c=>c.port===port)
     const ink=register&&stations.includes(port)?'<g class="quay-seal'+(pledge&&!pledge.booked?' available':'')+(justSettled&&register[port]?.tide===v.tide?' struck':'')+'" transform="translate(-21 -6)">'+quaySeal(port)+'</g>':''
     const destination=register && chosen?.port===port?'<path class="packet-destination" d="M-15-7v-7h7m16 0h7v7m0 14v7H8m-16 0h-7V7"/>':''
-    return '<g transform="translate('+x+' '+y+')">'+destination+ink+'<circle class="packet-port" r="10"/><text class="packet-count" y="4">'+stock[id]+'</text>'+warning+'<text class="packet-label" y="20">'+name+'</text></g>'
+    return '<g transform="translate('+x+' '+y+')">'+destination+ink+'<circle class="packet-port" r="10"/><text class="packet-count" y="4">'+stock[id]+'</text>'+warning+'<text class="packet-label" data-quay-name="'+id+'" y="20">'+name+'</text></g>'
   }).join('')
   const at=cargo?.at??(receipt?.result==='delivered' && receipt.tide===v.tide?receipt.tile:null)
   const piece='<use href="#ship" transform="translate(12 -9) scale(.85)"/>'

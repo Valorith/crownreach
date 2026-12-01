@@ -1,7 +1,8 @@
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {showDispatch,returnPins,ports} from '/return.js'
-import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket} from '/packet-view.js'
+import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket,setPacket} from '/packet-view.js'
 import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
+import {entrance,bearings,bearingAction,bearingInk,fold,forgetDraft} from '/bearings.js'
 import { harbourPieces } from '/pieces.js'
 import { coastInk, coastPanel, switchCoast } from '/coast.js'
 const $ = id => document.getElementById(id)
@@ -18,6 +19,10 @@ async function call(url,body) {
   const data=await result.json()
   if (!result.ok) throw Error(data.error || 'The chart could not be read.')
   return data
+}
+const chartPreference=me=>'cr-relief-chart.'+me.seat+'.'+me.founded
+function chooseChart(me,relief){
+  setPacket(relief);localStorage.setItem(chartPreference(me),relief?'relief':'coast')
 }
 function showError(error) { $('message').textContent=error.message }
 function option(value,label) { return new Option(label,String(value)) }
@@ -61,6 +66,7 @@ function renderMap() {
       return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+landmark+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?'#b1b69c':owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
     }).join('')+(houseMode(state)?'':packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
   $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
+  $('map').insertAdjacentHTML('beforeend',bearingInk(state,packetMode(state),houseMode(state)))
   readTile(selected)
   if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
 }
@@ -80,6 +86,14 @@ function quote() {
 }
 function render(next,reset=true) {
   const prior=state;state=next;rendered++
+  if(prior && JSON.stringify(prior.me?.order)!==JSON.stringify(state.me?.order))forgetDraft()
+  if(!prior?.me && state.relief && state.me){
+    const chart=localStorage.getItem(chartPreference(state.me))
+    if(state.me.cargo || state.me.order?.type==='packet')setPacket(true)
+    else if(state.me.order?.to!=null || state.homecoming?.lost.length)setPacket(false)
+    else if(chart)setPacket(chart==='relief')
+  }
+  entrance(state)
   document.body.classList.toggle('house-atlas',houseMode(state))
   coastPanel(state)
   showDispatch(state);ports(state)
@@ -116,7 +130,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  packetPanel(state);renderMap()
+  packetPanel(state);bearings(state);renderMap()
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return
@@ -130,7 +144,49 @@ $('map').addEventListener('keydown',e=>{
   if(d){e.preventDefault();readTile((selected+d+tiles.length)%tiles.length);$('map').querySelector('[tabindex="0"]').focus()}
 })
 for(const id of ['policy','target','effort'])$(id).addEventListener('change',()=>{if($('target').value!=='')readTile(Number($('target').value));quote()})
-$('found').onsubmit=async e=>{e.preventDefault();try{render(await call('/found',{name:$('name').value,...($('landfall-field').hidden?{}:{mooring:Number($('landfall').value)})}));$('message').textContent='Charter granted.'}catch(err){showError(err)}}
+$('charter-paths').onchange=()=>ports(state)
+$('found').onsubmit=async e=>{
+  e.preventDefault()
+  const path=state.entrance?($('merchant-path').checked?'merchant':'crown'):undefined
+  const course=path==='merchant'||!$('landfall-field').hidden?{mooring:Number($('landfall').value)}:{}
+  try{
+    const next=await call('/found',{name:$('name').value,...course,path})
+    if(path)chooseChart(next.me,next.me.mooring!=null)
+    render(next);$('message').textContent='Charter granted.'
+    if(next.relief)$('bearing-act').focus({preventScroll:true})
+  }catch(err){$('charter-error').textContent=err.message;showError(err);await refresh()}
+}
+$('bearing-act').onclick=async()=>{
+  const action=bearingAction(state);if(!action)return
+  const item=action.file??action.plot??action.review
+  try{
+    if(action.file){
+      const saved=await call('/orders',{tide:state.tide,policy:item.policy,order:item.order})
+      render(saved);return
+    }
+    if(houseMode(state)!==(item.order?.type==='build'))toggleHouses()
+    chooseChart(state.me,item.kind==='packet'||item.order?.type==='pilot')
+    if(item.order?.type==='packet'){
+      pickPacket('call',item.order.call);pickPacket('origin',item.order.from);pickPacket('course',item.order.course)
+    }
+    render(state,false);readTile(item.tile)
+    if(item.order?.to!=null){
+      $('target').value=String(item.tile);$('effort').value=String(item.order.effort)
+    }
+    if(item.policy)$('policy').value=item.policy
+    quote()
+    if(action.review){
+      const id=item.order?.type==='build'?'works-site':item.order?.type==='pilot'?'pilot-window':item.kind==='packet'?'packet-desk':item.kind==='watch'?'policy':'target'
+      $(id).focus()
+    }
+  }catch(error){showError(error);await refresh();$('bearing-note').textContent=error.message+' Review the current tide before filing.'}
+}
+$('bearing-fold').onclick=()=>{fold(state,true);render(state,false);$('bearing-reopen').focus()}
+$('bearing-reopen').onclick=()=>{fold(state,false);render(state,false);$('bearing-act').focus()}
+for(const id of ['map','orders','packet-form','works-mode','packet-mode','scope','berth-register','works-site','return-actions','pilot-form']){
+  $(id).addEventListener('click',()=>{forgetDraft();if(state)bearings(state)},true)
+  $(id).addEventListener('change',()=>{forgetDraft();if(state)bearings(state)},true)
+}
 $('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try{
   render(await call('/orders',{tide:state.tide,policy:$('policy').value,...(state.ferry && $('policy').value==='watch' && $('watch-at').value!=='' ? {watchAt:Number($('watch-at').value)} : {}),order:id===''?null:{to:Number(id),effort:Number($('effort').value)}}))
   $('message').textContent='Orders saved for tide '+(state.tide+1)+'.'
@@ -202,7 +258,11 @@ $('works-file').onclick=async()=>{
   try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'build',tile:selected}}));$('message').textContent='Building charter filed.'}
   catch(error){showError(error);await refresh()}
 }
-$('packet-mode').onclick=()=>{togglePacket();render(state,false)}
+$('packet-mode').onclick=()=>{
+  if(state.me)chooseChart(state.me,!packetMode(state))
+  else togglePacket()
+  render(state,false)
+}
 for(const [id,key] of [['packet-call','call'],['packet-origin','origin']]){
   $(id).onchange=e=>{pickPacket(key,e.target.value);packetPanel(state);renderMap()}
 }

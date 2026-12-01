@@ -94,12 +94,12 @@ export function openSea(file, now = Date.now, initial = createWorld) {
     issueGuest:()=>{const id=randomBytes(32).toString('hex');return 'v1.'+id+'.'+signature(id)},
     knownIdentity:token=>validGuest(token)||Boolean(token && db.prepare('SELECT 1 FROM charters WHERE digest=?').get(digest(token))),
     read:(token,visit=false) => access(token,(w,s) => ({value:captainView(w,s,false,visit)}),true),
-    found:(token,name,mooring) => access(token,(w,s) => {
+    found:(token,name,mooring,path) => access(token,(w,s) => {
       if (s >= 0) {
         if (w.kingdoms[s].name!==String(name??'').trim()) throw Error('This browser already holds a charter.')
         return {value:{created:false,token,chart:captainView(w,s)}}
       }
-      const seat = found(w,name,mooring)
+      const seat = found(w,name,mooring,path)
       const key = validGuest(token) ? token : randomBytes(32).toString('hex')
       db.prepare('INSERT INTO charters VALUES(?,?)').run(digest(key),seat)
       return {changed:true,value:{created:true,token:key,chart:captainView(w,seat,true)}}

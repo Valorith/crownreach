@@ -12,6 +12,7 @@ const assets = new Map([
   ['/', ['world/chart.html','text/html']],
   ['/pieces.js',['public/miniatures.js','text/javascript']],
   ['/coast.js',['world/coast-view.js','text/javascript']],
+  ['/bearings.js',['world/bearings.js','text/javascript']],
   ['/house-view.js',['world/house-view.js','text/javascript']],
   ['/packet-view.js',['world/packet-view.js','text/javascript']],
   ['/return.js',['world/return-view.js','text/javascript']],
@@ -56,7 +57,7 @@ export async function serve({ relief = false, coast = relief, port = relief ? 41
       if (req.url === '/moor') return send(200,sea.shift(token,input.home,input.tide))
       if (req.url === '/ack') return send(200,sea.acknowledge(token,input.tide))
       if (!sea.knownIdentity(token)) return send(409,{error:'Refresh the chart before founding.'})
-      const result=sea.found(token,input.name,input.mooring)
+      const result=sea.found(token,input.name,input.mooring,input.path)
       identityCookie(result.token)
       send(result.created ? 201 : 200,result.chart)
     } catch (error) { send(400,{error:error.message}) }

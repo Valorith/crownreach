@@ -25,16 +25,23 @@
         <h1>
           The Shared Soundings
         </h1>
+        <div id="entry-anchor"></div>
         <div class="ruler">
           <button id="works-mode" hidden aria-pressed="false">Storehouses</button>
           <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
           <button id="scope" hidden aria-pressed="true">Pearl coast</button>
           <span id="clock">
           </span>
+          <button id="bearing-reopen" type="button" hidden>Read tide note</button>
           <button id="refresh">
             Refresh chart
           </button>
         </div>
+        <section id="bearings" hidden aria-label="Tide bearings">
+          <svg aria-hidden="true" viewBox="-18 -18 36 36" id="bearing-icon"></svg>
+          <div class="bearing-text"><h2 id="bearing-title"></h2><p id="bearing-note" role="status"></p></div>
+          <div class="bearing-actions"><button id="bearing-act" type="button"></button><button id="bearing-fold" type="button">Fold note</button></div>
+        </section>
         <section id="coast-report" hidden aria-label="Coastal dispatch">
           <h2 id="coast-status"></h2>
           <p id="coast-detail"></p>
@@ -73,12 +80,16 @@
             Found a kingdom
           </h2>
           <p>
-            Your capital, charter and record of service stay with this browser.
+            Tides settle every six hours. File an order, then return in this browser.
           </p>
           <form id="found">
+            <fieldset id="charter-paths" hidden><legend>Choose your charter</legend>
+              <label><input type="radio" name="path" id="crown-path" value="crown" checked><svg viewBox="-18 -18 36 36" aria-hidden="true" data-emblem="crown"></svg><span><b>Founding crown</b><small id="crown-terms">Capital, estate and 6 stores</small></span></label>
+              <label><input type="radio" name="path" id="merchant-path" value="merchant"><svg viewBox="-18 -18 36 36" aria-hidden="true" data-emblem="packet"></svg><span><b>Free merchant</b><small>4 stores · carry freight from a shared quay</small></span></label>
+            </fieldset>
             <label id="landfall-field" hidden>Free-port mooring
               <select id="landfall"></select>
-              <small>Keep your own charter and treasury. This port already has a crown. Choose a nearby landing to establish your first holding.</small>
+              <small>Keep your own charter and treasury. Carry freight or land nearby to establish your first holding.</small>
             </label>
             <label>
               Kingdom name
@@ -87,6 +98,7 @@
             <button>
               Take a charter
             </button>
+            <span id="charter-error" role="alert"></span>
           </form>
         </section>
         <section id="realm" hidden>
