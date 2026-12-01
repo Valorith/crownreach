@@ -26,12 +26,14 @@ export function startRoom(r, seasonMs = SEASON_MS) {
     const j = randomBelow(i + 1)
     ;[seating[i], seating[j]] = [seating[j], seating[i]]
   }
-  r.game = createGame(r.seats, randomBelow(6), seating, chartId(r.chart))
+  r.game = createGame(r.seats, randomBelow(6), seating, chartId(r.chart), r.publicCharter === true)
   r.deadline = r.practice ? null : Date.now() + seasonMs
 }
 export function requireChartClient(r, capability) {
-  if (r.chart === 'soundings' && capability !== '4') throw Error('Reload Crownreach to sail the Great Soundings.')
-  if (r.chart === 'straits' && !['3','4'].includes(capability))
+  if (r.chart === 'soundings' && (r.game ? r.game.charters : r.publicCharter) && capability !== '5')
+    throw Error('Reload Crownreach to see expedition declarations before sailing.')
+  if (r.chart === 'soundings' && !['4','5'].includes(capability)) throw Error('Reload Crownreach to sail the Great Soundings.')
+  if (r.chart === 'straits' && !['3','4','5'].includes(capability))
     throw Error('Reload Crownreach to use the Needle Straits chart.')
 }
 export function snapshot(r, p) {
@@ -67,6 +69,7 @@ export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, c
   const r = {
     code,
     chart: chartId(chart),
+    publicCharter: true,
     rev: 0,
     game: null,
     deadline: null,

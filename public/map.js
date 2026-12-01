@@ -145,3 +145,28 @@ export function isPassage(a, b, chart) {
     cuts.some(([u, v]) => (a === u && b === v) || (a === v && b === u))
   )
 }
+
+// The same seat-filtered view feeds the plotting desk and the practice admiral.
+export function charterApproach(view, draft = [], house = null) {
+  if (!view.charters?.length || draft.length >= 2 || view.plan) return null
+  const rivals = new Set(view.charters.map(c => c.house).filter(p => p !== view.you && (house === null || p === house)))
+  if (!rivals.size) return null
+  const used = new Set(draft.map(order => order.at))
+  const terrain = boardSites(view)
+  let best = null
+  for (const [at, cell] of view.cells.entries()) {
+    if (cell?.owner !== view.you || cell.force < 2 || used.has(at)) continue
+    const amount = cell.force - 1
+    for (const to of connections(view)[at]) {
+      const target = view.cells[to]
+      if (!target || !rivals.has(target.owner)) continue
+      const margin = amount + Number(cell.supplied && view.tech.includes('cartography'))
+        - target.force - Number(terrain[to].kind === 1)
+      const roadstead = terrain[to].kind === 3
+      const rank = Number(margin > 0) * 2 + Number(roadstead)
+      if (!best || rank > best.rank || (rank === best.rank && margin > best.margin))
+        best = { at, to, amount, margin, rank }
+    }
+  }
+  return best
+}

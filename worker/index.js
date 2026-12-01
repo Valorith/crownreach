@@ -86,7 +86,7 @@ async function create(db, account, data, capability) {
           { account, name, bot: false },
           data.practice === true,
           SEASON_MS,
-          data.chart ?? (capability === '4' ? undefined : 'lantern'),
+          data.chart ?? (['4','5'].includes(capability) ? undefined : 'lantern'),
         ),
       )
     if (r.chart === 'soundings') rules(() => requireChartClient(r, capability))

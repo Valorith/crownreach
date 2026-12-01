@@ -9,6 +9,7 @@ import {
   connections,
   isPassage,
   reliefProvinces,
+  charterApproach,
   houses,
   kinds,
   isles,
@@ -176,7 +177,7 @@ async function api(action, data = {}, auth = ticket) {
     method: get ? 'GET' : 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Crownreach-Atlas': '4',
+      'X-Crownreach-Atlas': '5',
       ...(auth?.key ? { Authorization: 'Bearer ' + auth.key } : {}),
     },
     body: get ? undefined : JSON.stringify({ ...data, code: data.code ?? auth?.code }),
@@ -620,7 +621,7 @@ function orderText(o) {
   if (o.type === 'march')
     return 'March ' + o.amount + ' · ' + sites[o.at].name + ' → ' + sites[o.to].name
   if (o.type === 'research') return 'Discover ' + title(o.tech)
-  if (o.type === 'expedition') return 'Grand expedition'
+  if (o.type === 'expedition') return state?.game?.charters ? 'Declare expedition' : 'Grand expedition'
   return title(o.type) + ' · ' + sites[o.at].name
 }
 function finish(g) {
@@ -835,9 +836,10 @@ function province(g, remaining, full) {
       ? '<div class="topgap">' +
         button(
           'expedition',
-          'Launch expedition <small>7 coin · roadstead</small>',
+          g.charters ? (g.round === g.limit ? 'Charter window closed' : 'Declare expedition <small>7 coin · depart next season</small>') : 'Launch expedition <small>7 coin · roadstead</small>',
           'order',
           full ||
+            (g.charters && (g.round === g.limit || g.charters.some(c => c.house === g.you))) ||
             remaining < 7 ||
             !(g.chart === 'soundings' ? expeditionReady(sites,g.cells.flatMap((c,i)=>c?.supplied?[i]:[])) : g.cells.some((c, i) => c?.supplied && sites[i].kind === 3)) ||
             draft.some((o) => o.type === 'expedition'),
@@ -855,11 +857,23 @@ function charter(g) {
       <dt>${g.chart==='soundings'?'Beacon League':'Three Lanterns'} <span>${supplied(2)} / 3 beacons</span></dt>
       <dd>Hold three beacons ${g.chart==='soundings'?'in at least two regions ':''} linked to your home harbour at season’s end.</dd>
       <dt>Grand Expedition <span>${g.tech.length} / 3 discoveries</span></dt>
-      <dd>Make three discoveries, then spend 7 coin to launch. ${g.chart==='soundings'?'Keep twelve provinces supplied, including roadsteads in two regions.':'Keep a roadstead supplied through that season.'} <b>${g.chart==='soundings' ? g.cells.filter(c=>c?.supplied).length+'/12 linked · '+new Set(sites.filter(s=>s.kind===3&&g.cells[s.id]?.supplied).map(s=>s.isle)).size+'/2 roadstead regions.' : supplied(3) ? 'Roadstead supplied.' : 'Roadstead needed.'}</b></dd>
+      <dd>Make three discoveries, then spend 7 coin. ${g.charters ? 'Declare by season 17. All houses get one season to respond. Departure follows combat the next season, with no extra order.' : 'Launch this season.'} ${g.chart==='soundings'?'Keep twelve provinces supplied, including roadsteads in two regions.':'Keep a roadstead supplied through that season.'} <b>${g.chart==='soundings' ? g.cells.filter(c=>c?.supplied).length+'/12 linked · '+new Set(sites.filter(s=>s.kind===3&&g.cells[s.id]?.supplied).map(s=>s.isle)).size+'/2 roadstead regions.' : supplied(3) ? 'Roadstead supplied.' : 'Roadstead needed.'}</b></dd>
       <dt>Council of Renown <span>${g.renown} renown</span></dt>
       <dd>If the council meets after season ${g.limit}, highest renown wins. Each season, a supplied beacon earns 2 renown and a supplied market earns 1.</dd>
     </dl>
   </section>`
+}
+function expeditionNotices(g) {
+  return (g.charters || []).map(({house,due}) => {
+    const own = house === g.you
+    const route = charterApproach(g, draft, house)
+    const action = route ? button('intercept', 'Plot march to ' + sites[route.to].name,
+      'soft', false, 'data-house="' + house + '"') : ''
+    return '<aside class="expedition-notice" aria-label="Expedition declaration"><strong>' +
+      stamp('course') + houses[house][0] + ' · Expedition charter</strong><p>Departure after season ' +
+      due + ' combat. ' + (own ? 'Keep twelve provinces and roadsteads in two regions supplied. Departure is automatic.'
+      : 'Cut their supply below twelve provinces or deny their second roadstead region.') + '</p>' + action + '</aside>'
+  }).join('')
 }
 function game(g) {
   if (g.finished) return finish(g)
@@ -880,7 +894,7 @@ function game(g) {
     '</h2><div class="stats">' +
     tally('coin',g.coin,'Treasury','Coin available for orders and cargo.') +
     tally('income','+'+g.income,'Income','Coin collected at the end of the season.') +
-    tally('renown',g.renown,'Renown','Highest renown wins at the final council.') + '</div>'
+    tally('renown',g.renown,'Renown','Highest renown wins at the final council.') + '</div>' + expeditionNotices(g)
   const tabs =
     '<div class="tabs">' +
     [
@@ -1245,6 +1259,18 @@ async function act(a, el) {
   }
   if (['muster', 'market'].includes(a)) {
     queue({ type: a, at: selected })
+    return
+  }
+  if (a === 'intercept') {
+    const route = charterApproach(g, draft, Number(el.dataset.house))
+    if (!route) return
+    tab = 'orders'
+    selected = route.at
+    dest = route.to
+    mode = 'march'
+    board()
+    panel()
+    $('#amount')?.focus()
     return
   }
   if (a === 'expedition') {

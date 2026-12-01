@@ -2134,3 +2134,11 @@ dialog .primary {
 @media(max-width:700px){.chart-head:has(#sound-region:not([hidden])){flex-wrap:wrap;gap:5px}.chart-head:has(#sound-region:not([hidden])) .tools{margin-left:auto}.great-board{touch-action:pan-y}}
 
 .great-board.magnified{touch-action:none}
+
+.expedition-notice { margin: .7rem 0; padding: .7rem .85rem; color: #fff1c8; background: #284d4c; border-left: 3px solid #c89651; }
+.expedition-notice strong { display: flex; align-items: center; gap: .45rem; font-family: Georgia, serif; }
+.expedition-notice strong svg { width: 1.1rem; height: 1.1rem; }
+.expedition-notice p { margin: .35rem 0; font-size: .88rem; color: inherit; }
+.expedition-notice .soft { min-height: 44px; margin-top: .25rem; background: #efe0b7; color: #213f3d; border-color: #cbad70; }
+.expedition-notice .soft:hover { background: #fff0c9; }
+.expedition-notice .soft:focus-visible { outline: 2px solid #fff4d0; outline-offset: 2px; }

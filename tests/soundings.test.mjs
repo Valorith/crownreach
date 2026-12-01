@@ -149,6 +149,9 @@ test('the Beacon League crosses regions; expeditions require twelve linked tiles
   seal(g, 0, [{ type: 'expedition' }])
   seal(g, 1, [])
   resolve(g)
+  assert.equal(g.finished, null)
+  assert.deepEqual(g.charters, [{house:0, due:2}])
+  seal(g,0,[]); seal(g,1,[]); resolve(g)
   assert.equal(g.finished.winners[0].reason, 'Grand Expedition')
   const beacon = start()
   linkAll(

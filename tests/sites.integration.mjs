@@ -228,7 +228,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal(await host.locator('#chart .province[data-hex]').count(), 120)
     const restoredView = async () => {
       const response = await mf.dispatchFetch('http://crownreach.test/api/state?code=' + invite, {
-        headers: { ...headers(6), 'X-Crownreach-Atlas': '4' },
+        headers: { ...headers(6), 'X-Crownreach-Atlas': '5' },
       })
       assert.equal(response.status, 200)
       return (await response.json()).game

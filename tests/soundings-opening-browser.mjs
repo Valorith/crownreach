@@ -82,7 +82,7 @@ export async function compareWeather({ fixtures, pageFor, url, out }) {
       await page.locator('#trade-amount').selectOption('2')
       const getState = async () => {
         const res = await page.request.get(url + '/api/state?code=' + code, {
-          headers: { Authorization: 'Bearer ' + key, 'X-Crownreach-Atlas': '4' },
+          headers: { Authorization: 'Bearer ' + key, 'X-Crownreach-Atlas': '5' },
         })
         assert.equal(res.status(), 200)
         return (await res.json()).game
@@ -111,7 +111,7 @@ export async function compareWeather({ fixtures, pageFor, url, out }) {
         for (const [p, seat] of seats.entries())
           if (p !== captain) {
             const response = await page.request.post(url + '/api/seal', {
-              headers: { Authorization: 'Bearer ' + seat.key, 'X-Crownreach-Atlas': '4' },
+              headers: { Authorization: 'Bearer ' + seat.key, 'X-Crownreach-Atlas': '5' },
               data: { code, round, orders: [] },
             })
             assert.equal(response.status(), 200)

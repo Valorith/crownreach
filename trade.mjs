@@ -156,7 +156,7 @@ export function merchantOrder(v) {
       return { type: 'layover' }
     return null
   }
-  if (v.tech.length === 3 && (v.chart === 'soundings' ? expeditionReady(boardSites(v),v.cells.flatMap((c,id)=>c?.supplied?[id]:[])) : v.cells.some((c, id) => c?.supplied && id % 4 === 3))) return null
+  if (v.tech.length === 3 && !v.charters?.some(c => c.house === v.you) && (v.chart === 'soundings' ? expeditionReady(boardSites(v),v.cells.flatMap((c,id)=>c?.supplied?[id]:[])) : v.cells.some((c, id) => c?.supplied && id % 4 === 3))) return null
   let best = null,
     bestRate = 0
   for (let distance = 1; distance < m.ports.length; distance++) {

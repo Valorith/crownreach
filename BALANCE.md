@@ -1,6 +1,25 @@
 # Crownreach chart balance
 
-## Great Soundings opening balance
+## Expedition notice on new Great Soundings tables
+
+At `acdbd61` a legal expedition could win in the same resolution that first revealed it. A rival could have interrupted the voyage by guessing a supply cut, but had no planning season in which to react to the declaration. New tables spend seven coin to declare. Once the declaring house survives combat with twelve linked provinces and roadsteads in two regions, every captain gets the house name and departure season. One more combat decides the launch. The declaring house has both normal orders to defend or trade. Season 17 is the last declaration. A failed attempt spends its fee.
+
+Captured or disconnected provinces can stop departure. A roadstead with a second supply path or another roadstead in the same region may keep the expedition alive. The notice offers a march from an available friendly company to a scouted holding of the declared house, with preference for a winnable roadstead fight. The usual force selector and forecast still apply. A captain far from the fleet can see the deadline, but may have no reachable interruption. The server publishes neither fleet coordinates nor rival supply counts.
+
+**Comparison.** `node scripts/soundings-opening.mjs --charters 71 196613 524287` compares immediate and declared expeditions on the same D11 chart, rotations, lineups and seat/season random streams. Seed 71 is the fixed reference. The other two seeds were first used after the rule was chosen. Each row below pools ordinary and mixed opposition, 72 matches each per seed and ruleset. Policies respond to public declarations only with a favourable march available from their seat view. Their other priorities are unchanged.
+
+| Sample | Seats | Matches per ruleset | Research-first wins, immediate → notice | Merchant wins, immediate → notice | Grand Expedition wins, immediate → notice | Public declarations / lapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 2 | 144 | 52 → 51 | 6 → 7 | 78 → 72 | 80 / 4 |
+| Fixed | 6 | 144 | 66 → 45 | 47 → 67 | 70 → 43 | 70 / 25 |
+| Fresh | 2 | 288 | 106 → 100 | 13 → 14 | 151 → 138 | 162 / 21 |
+| Fresh | 6 | 288 | 143 → 94 | 69 → 116 | 156 → 89 | 164 / 72 |
+
+In the fresh six-seat runs the new rule also produced 58 Beacon Leagues and 141 councils. Mean duration rose from 15.2 to 16.3 seasons. Fleets issued 161 seat-season responses involving a march against a declared rival. A declaration can lapse through any qualifying supply loss, and another victory can end a table first, so declaration counts and match victories are different measures.
+
+Merchant wins increased mainly at crowded tables, where the extra season sometimes let cargo settle or a council convene. The comparison measures the whole window and response policy together. It does not isolate freight revenue or establish human win rates. Duels still offer fewer immediate targets and merchant won only 14 of 288 fresh duel matches under the new rule. The six-person playtest should check whether captains understand a potentially decisive supply cut and whether a merchant can spare a march without losing its trading plan.
+
+## Great Soundings opening balance at acdbd61
 
 New flagship tables put Briar Quay’s three-company forward post on the D11 highland, one march from the C10 roadstead. Its former post at D13 faced inland. Although all six capitals are two marches from a roadstead, an army marching from Briar via D11 previously had to fight the neutral highland garrison first. Kingsport can approach a roadstead through lowlands. All 120 provinces, terrain, military links, port prices and victory rules are the same. Existing tables resume their stored garrisons.
 

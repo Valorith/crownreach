@@ -1,5 +1,5 @@
 import { expeditionReady, flagshipLimit, stagingTiles } from './public/great-chart.js'
-import { boardSites, connections } from './public/map.js'
+import { boardSites, connections, charterApproach, houses } from './public/map.js'
 import { createTrade, tradeView, validateTrade, settleTrade, merchantOrder } from './trade.mjs'
 import { tradeTypes } from './public/trade.js'
 export const LIMIT = 12
@@ -17,6 +17,7 @@ export function createGame(
   rotation = 0,
   seating = roster.map((_, i) => i),
   chart = 'lantern',
+  publicCharter = true,
 ) {
   if (!starts[roster.length]) throw Error('Seat two to six houses.')
   const sites = boardSites({chart})
@@ -45,7 +46,8 @@ export function createGame(
   })
   return {
     round: 1,
-    chartVersion: chart === 'soundings' ? 4 : chart === 'straits' ? 3 : 2,
+    chartVersion: chart === 'soundings' ? (publicCharter ? 5 : 4) : chart === 'straits' ? 3 : 2,
+    ...(chart === 'soundings' && publicCharter ? { charters: [] } : {}),
     ...(chart !== 'lantern' ? { chart } : {}),
     trade: createTrade(players, rotation, chart),
     players,
@@ -94,6 +96,7 @@ export function view(g, p) {
     round: g.round,
     limit: g.chart === 'soundings' ? flagshipLimit : LIMIT,
     chartVersion: g.chartVersion ?? 1,
+    ...(g.charters ? { charters: g.charters.map(({ house, due }) => ({ house, due })) } : {}),
     ...(g.chart ? { chart: g.chart } : {}),
     you: p,
     trade: tradeView(g, p, visible, connected),
@@ -149,6 +152,8 @@ export function validate(g, p, orders) {
       return { type: o.type, tech: o.tech }
     }
     if (o.type === 'expedition') {
+      if (g.charters?.some(c => c.house === p)) throw Error('Your expedition charter is already public.')
+      if (g.charters && g.round >= flagshipLimit) throw Error('A charter needs one more season before the council.')
       if (h.tech.length < 3 || ![...connected].some((i) => sites[i].kind === 3) || used.has('sail') || (g.chart === 'soundings' && !expeditionReady(sites, connected)))
         throw Error(g.chart === 'soundings' ? 'Link twelve provinces, including roadsteads in two regions, and make three discoveries.' : 'An expedition needs three discoveries and a supplied roadstead.')
       used.add('sail')
@@ -191,6 +196,8 @@ export function botPlan(g, p) {
       return false
     }
   }
+  const response = charterApproach(v)
+  if (response?.margin > 0) add({ type: 'march', at: response.at, to: response.to, amount: response.amount })
   if (h.tech.length === 3 && add({ type: 'expedition' })) return plan
   if (h.bot && p % 2 === 1) {
     const booking = merchantOrder(v)
@@ -343,6 +350,8 @@ export function resolve(g, missedDeadline = []) {
   }
   settleTrade(g, note, linked)
   const wins = []
+  const newlyDeclared = []
+  const publicDispatch = text => log.push({ text, public: true })
   g.players.forEach((h, p) => {
     const con = supply(g, p),
       beacons = [...con].filter((i) => sites[i].kind === 2).length,
@@ -364,10 +373,30 @@ export function resolve(g, missedDeadline = []) {
     if (cut.length) note('Supply cut at ' + cut.join(', ') + '.', null, p)
     if (restored.length) note('Supply restored at ' + restored.join(', ') + '.', null, p)
     if (beacons >= 3 && (g.chart !== 'soundings' || new Set([...con].filter(i=>sites[i].kind===2).map(i=>sites[i].isle)).size>=2)) wins.push({ p, reason: g.chart === 'soundings' ? 'Beacon League' : 'Three Lanterns' })
-    else if (sailed.has(p) && (g.chart !== 'soundings' || expeditionReady(sites,con)) && [...con].some((i) => sites[i].kind === 3))
+    if (g.charters) {
+      const due = g.charters.some(c => c.house === p && c.due === g.round)
+      if (due || sailed.has(p)) {
+        const eligible = expeditionReady(sites, con)
+        if (due) {
+          publicDispatch(houses[p][0] + (eligible ? ' sailed under its charter.' : ' lost its expedition charter.'))
+          if (eligible && !wins.some(w => w.p === p)) wins.push({ p, reason: 'Grand Expedition' })
+        } else if (eligible) {
+          newlyDeclared.push({ house: p, due: g.round + 1 })
+        } else {
+          note('Your charter petition failed after combat. The seven coin were spent.', null, p)
+        }
+      }
+    } else if (!wins.some(w => w.p === p) && sailed.has(p) &&
+        (g.chart !== 'soundings' || expeditionReady(sites,con)) && [...con].some((i) => sites[i].kind === 3)) {
       wins.push({ p, reason: 'Grand Expedition' })
+    }
     h.plan = null
   })
+  if (g.charters) {
+    g.charters = wins.length ? [] : newlyDeclared
+    for (const {house,due} of g.charters)
+      publicDispatch(houses[house][0] + ' declared an expedition. Departure after season ' + due + ' combat.')
+  }
   const after = g.players.map((_, p) => vision(g, p))
   const observers = (check) => g.players.map((_, p) => p).filter(check)
   g.voyages = voyages.map((m) => ({
@@ -384,7 +413,7 @@ export function resolve(g, missedDeadline = []) {
     text: e.text,
     audience: g.players
       .map((_, p) => p)
-      .filter((p) => e.p === p || (e.id !== null && (before[p].has(e.id) || after[p].has(e.id)))),
+      .filter((p) => e.public || e.p === p || (e.id !== null && (before[p].has(e.id) || after[p].has(e.id)))),
   }))
   g.chronicle ??= g.players.map(() => [])
   g.players.forEach((_, p) =>

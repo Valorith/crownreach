@@ -27,6 +27,12 @@ Actual gameplay captures are [desktop overview](output/playwright/soundings-over
 - `node tests/browser.mjs --soundings` completed a live, separately created 18-season match with three independent profiles, 54 sealed books, 15 marches, six bookings and a cold rejoin. Touch practice and the local Sites Worker/D1 restart suite passed. The matched route scenarios use deterministic starting saves. The full match uses normal host and join controls.
 - The [paired opening report](BALANCE.md) records the fresh-seed geographic improvement, remaining research advantage and weaker merchant results. Physical phones and six-human play remain release gates.
 
+### Public expedition window
+
+- `node tests/browser.mjs --charter-window` uses two copies of a season-eleven position reached by ten seasons of legal orders. The same cases passed in installed Chrome and Edge. Two independent browser profiles control Evensong and Kingsport. The four other seats pass through the authenticated local API. Evensong seals a declaration. The rival refreshes before resolution and sees nothing, then sees the public notice after combat. From the same position, passing allows a season-twelve expedition win; opening the notice from Market and marching to the scouted roadstead stops it and opens season thirteen. [Phone notice from the response season](output/playwright/soundings-charter-notice.png)
+- `npm.cmd test` verifies that a distant seat receives only the public house and due season, with the target and battle hidden. It checks a private failed petition, one payment, no repeat declaration, serialized pending state, the season 17/18 boundary, a pre-existing flagship lobby and immediate-launch saves. Older clients receive a reload message before joining a new-rules flagship.
+- The normal host/join/refresh flagship game reached season 18 with 54 sealed books, 13 marches, six freight bookings and a cold rejoin. All 41 engine/server tests, local Worker/D1 persistence and four Node/Worker browser reconnect cases passed. The matched freight comparison passed again with the original route captures preserved. See the [fixed and fresh policy comparison](BALANCE.md).
+
 ## Running record
 
 | Gate | Evidence |

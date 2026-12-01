@@ -149,7 +149,7 @@ export function host({
           code = roomCode()
         } while (rooms.has(code))
         const seat = { name, bot: false, ...(account ? { account } : { key: token() }) }
-        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart ?? (req.headers['x-crownreach-atlas'] === '4' ? undefined : 'lantern'))
+        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart ?? (['4','5'].includes(req.headers['x-crownreach-atlas']) ? undefined : 'lantern'))
         if (r.chart === 'soundings') requireChartClient(r, req.headers['x-crownreach-atlas'])
         save(r)
         json(res, 201, { key: seat.key, state: snap(r, 0) })

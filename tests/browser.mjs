@@ -26,6 +26,8 @@ if (!chrome) throw Error('Set CHROME_PATH to your installed Chromium browser.')
 const work = await mkdtemp(path.join(os.tmpdir(), 'crownreach-ui-'))
 const openingPair = process.argv.includes('--opening-pair') ? await import('./soundings-opening-browser.mjs') : null
 const openingFixtures = openingPair ? await openingPair.saveMatchedStarts(work) : null
+const charterCheck = process.argv.includes('--charter-window') ? await import('./charter-browser.mjs') : null
+const charterFixtures = charterCheck ? await charterCheck.saveCharterStarts(work) : null
 const child = spawn(process.execPath, ['server.mjs'], {
   cwd: root,
   env: {
@@ -147,14 +149,14 @@ async function learn(p, t) {
 async function sealAll(ps) {
   await Promise.all(ps.map((p) => click(p, 'seal')))
 }
-async function ended(ps, reason) {
+async function ended(ps, reason, seats = ps.length) {
   await Promise.all(
     ps.map(async (p) => {
       await action(p, 'again').waitFor()
       await p.locator('#desk').getByText(reason, { exact: false }).first().waitFor()
     }),
   )
-  assert.equal(await ps[0].locator('.report li').count(), ps.length)
+  assert.equal(await ps[0].locator('.report li').count(), seats)
 }
 async function close(ps) {
   await Promise.all(ps.map((p) => p.context().close()))
@@ -970,7 +972,9 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (openingPair) {
+  if (charterCheck) {
+    await charterCheck.charterTrials({trials:charterFixtures,url,pageFor,season,ended,close,out})
+  } else if (openingPair) {
     await openingPair.compareWeather({ fixtures: openingFixtures, pageFor, url, out })
   } else if (process.argv.includes('--soundings')) {
     const {flagshipTable}=await import('./soundings-browser.mjs')

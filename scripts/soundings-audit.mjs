@@ -1,4 +1,5 @@
 import { createGame, view, validate, seal, resolve } from '../engine.mjs'
+import { charterApproach } from '../public/map.js'
 import { merchantOrder } from '../trade.mjs'
 import {
   greatSites as tiles,
@@ -62,6 +63,8 @@ export function plan(game, p, policy, roll) {
   const objectives = tiles.filter(
     (s) => v.cells[s.id]?.owner !== p && (policy === 'charter' ? s.kind === 3 : s.kind === 2),
   )
+  const response = charterApproach(v)
+  if (response?.margin > 0) add({ type: 'march', at: response.at, to: response.to, amount: response.amount })
   if (v.tech.length === 3 && add({ type: 'expedition' })) return book
   if (policy === 'merchant') {
     const ship = merchantOrder(v)
