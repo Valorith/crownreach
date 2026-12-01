@@ -149,7 +149,6 @@ for (const label of ['Node', 'Sites'])
         const enter = (s) => s.p.locator('[data-tab=exchange]').click()
         await wait()
         await Promise.all(seats.map(enter))
-        const openingBids = a.latest.game.trade.ports.map((port) => port.stock.map(offer))
         const origin = a.latest.game.trade.ship.port,
           far = (origin + 3) % 6,
           good = Number(await a.p.locator('#trade-good').inputValue())
@@ -251,9 +250,17 @@ for (const label of ['Node', 'Sites'])
         await a.p.goto(app.url)
         await season(a.p, round)
         await enter(a)
-        assert.notDeepEqual(
-          a.latest.game.trade.ports.map((port) => port.stock.map(offer)),
-          openingBids,
+        const destination = a.latest.game.trade.ports[far]
+        const flow = destination.flows[good]
+        assert.equal(flow.landed, 2)
+        const closing =
+          flow.before - flow.loaded + flow.landed + flow.produced - flow.consumed - flow.overflow
+        assert.equal(destination.stock[good], closing)
+        await a.p.locator('#trade-good').selectOption(String(good))
+        assert(
+          (await a.p.locator('.quay[data-id="' + far + '"] .quay-bid').textContent()).includes(
+            offer(closing) + ' coin',
+          ),
         )
         assert.deepEqual(a.latest.game.trade.ports, b.latest.game.trade.ports)
         const landed = a.latest.game.trade.ship

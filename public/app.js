@@ -1,4 +1,4 @@
-import { atlas, route } from './atlas.js'
+import { atlas, atlasLibrary, route } from './atlas.js'
 import {
   charts,
   seaPassages,
@@ -22,7 +22,10 @@ import {
 let selectedChart = 'lantern'
 let merchantChoice = null,
   merchantKey = '',
-  animatedLeg = ''
+  animatedLeg = '',
+  animatedForecast = '',
+  marketClose = false,
+  marketPort = null
 function merchant(g) {
   const key = state.code + '-' + g.you + '-' + g.round
   if (key !== merchantKey) {
@@ -37,11 +40,13 @@ function setPort(id) {
     c = merchant(g)
   if (id === s.port || (s.voyage?.amount && id === s.voyage.origin)) return
   c.to = id
+  if (marketClose) marketPort = id
   if (Math.abs(id - s.port) === 1 || Math.abs(id - s.port) === 5) c.style = 'coast'
   board()
   panel()
 }
 const $ = (s) => document.querySelector(s)
+$('#board').insertAdjacentHTML('beforebegin', atlasLibrary)
 const esc = (x) =>
   String(x ?? '').replace(
     /[&<>"']/g,
@@ -185,6 +190,8 @@ function newState(next) {
   }
   if (next.game && (!prior?.game || prior.code !== next.code)) {
     selected = next.game.home
+    marketClose = false
+    marketPort = null
     zoom = matchMedia('(max-width:700px)').matches
     const saved = read(draftKey())
     draft = saved?.round === next.game.round ? saved.orders : []
@@ -193,6 +200,7 @@ function newState(next) {
     dest = null
   }
   if (changed) {
+    marketPort = null
     draft = []
     saveDraft()
     dest = null
@@ -201,6 +209,7 @@ function newState(next) {
   }
   if (next.game?.plan) draft = next.game.plan
   render()
+  if (changed && !next.game.finished) $('#desk h2')?.classList.add('new-season')
   status(true)
   const latestRound = next.game?.chronicle?.at(-1)?.round
   if (latestRound) {
@@ -334,7 +343,13 @@ function reveal(g, round) {
       '<path class="' + (still ? 'voyage-still' : 'voyage') + '" pathLength="100" d="' + d + '"/>'
     if (!still)
       drawing +=
-        '<g class="sailing-piece"><use href="#ship" transform="scale(.48)"/><animateMotion dur="1s" path="' +
+        '<g class="sailing-piece">' +
+        (sites[m.at].isle === sites[m.to].isle
+          ? '<path d="m-7 0 3-3 3 3-3 3Zm7-1 3-3 3 3-3 3Z" fill="#f2d38e" stroke="#424d43" stroke-width="1"/>'
+          : '<use href="#ship" transform="scale(' +
+            (sites[m.to].xy[0] < sites[m.at].xy[0] ? '-.49 .49' : '.49') +
+            ')"/>') +
+        '<animateMotion dur=".72s" path="' +
         d +
         '" fill="freeze"/></g>'
   }
@@ -350,11 +365,11 @@ function reveal(g, round) {
         x +
         ' ' +
         y +
-        ')"><path d="M-4-10v-20" stroke="#f3e9bf" stroke-width="2"/><path d="M-5-41h38l-4 7 4 6H-5z" fill="#23423c" stroke="#dac999"/><path d="M-4-40h4v11h-4z" fill="' +
+        ')"><g class="verdict-cloth"><path d="M-4-10v-20" stroke="#f3e9bf" stroke-width="2"/><path d="M-5-41h38l-4 7 4 6H-5z" fill="#23423c" stroke="#dac999"/><path d="M-4-40h4v11h-4z" fill="' +
         bannerColour(result.winner) +
         '"/><text x="15" y="-31.8" text-anchor="middle">' +
         (result.held ? 'HELD' : 'TAKEN') +
-        '</text></g>'
+        '</text></g></g>'
     }
   }
   layer.innerHTML = drawing
@@ -365,13 +380,21 @@ function reveal(g, round) {
     layer.remove()
   }, 6500)
 }
+function frameMarketPort(port) {
+  const [, x, y] = isles[port]
+  $('#chart').setAttribute(
+    'viewBox',
+    [Math.max(0, Math.min(580, x - 210)), Math.max(0, Math.min(380, y - 105)), 420, 280].join(' '),
+  )
+}
 function board() {
   const focus = document.activeElement?.dataset?.site
+  const focusedQuay = document.activeElement?.closest('.quay')?.dataset.id
   const g = state?.game,
     market = !!(tab === 'exchange' && g?.trade && !g.finished)
   $('#board').classList.toggle('market-chart', market)
   $('#market-tools').hidden = !market
-  $('#zoom').hidden = market
+  $('#zoom').hidden = false
   $('.tools [data-action=homeport]').hidden = market
   const sheet = $('#almanac')
   sheet.hidden = !(market && g.trade.weatherVersion === 2 && merchant(g).weather)
@@ -402,20 +425,29 @@ function board() {
     const c = merchant(g),
       leg = g.trade.ship.lastLeg,
       stamp = g.trade.ship.pulse?.round ?? leg?.round,
-      key = state.code + '-' + g.you + '-' + stamp
+      key = state.code + '-' + g.you + '-' + stamp,
+      forecast = state.code + '-' + (g.round + c.look)
+    if (marketClose) frameMarketPort(marketPort ?? g.trade.ship.port)
     $('#board #chart').insertAdjacentHTML(
       'beforeend',
-      exchangeOverlay(
-        g,
-        c,
-        matchMedia('(prefers-reduced-motion:reduce)').matches || key === animatedLeg,
-      ),
+      exchangeOverlay(g, c, {
+        reducedMotion: matchMedia('(prefers-reduced-motion:reduce)').matches,
+        showEvent: Boolean(stamp) && key !== animatedLeg,
+        freshForecast: c.weather && forecast !== animatedForecast,
+      }),
     )
+    if (c.weather) animatedForecast = forecast
     if (stamp) animatedLeg = key
     $('#weather-switch').setAttribute('aria-pressed', String(c.weather))
   }
-  $('#zoom').textContent = zoom ? '−' : '＋'
-  $('#zoom').setAttribute('aria-label', zoom ? 'Zoom out of chart' : 'Zoom in on chart')
+  const close = market ? marketClose : zoom
+  $('#zoom').textContent = close ? '−' : '+'
+  $('#zoom').setAttribute(
+    'aria-label',
+    close ? 'Zoom out of chart' : market ? 'Zoom in on your ship' : 'Zoom in on chart',
+  )
+  if (market && focusedQuay !== undefined)
+    $('#merchant-layer .quay[data-id="' + focusedQuay + '"]')?.focus({ preventScroll: true })
   if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
   $('#tip').hidden = true
   $('#passage-key').hidden = !!state?.game && state.game.chartVersion < 2
@@ -1031,7 +1063,10 @@ async function act(a, el) {
     return
   }
   if (a === 'zoom') {
-    zoom = !zoom
+    if (tab === 'exchange' && state?.game?.trade && !state.game.finished) {
+      marketClose = !marketClose
+      marketPort = null
+    } else zoom = !zoom
     board()
     return
   }
@@ -1080,13 +1115,24 @@ async function act(a, el) {
     return
   }
   if (a === 'tab' || a === 'first-export' || a === 'house-order') {
-    tab = a === 'first-export' ? 'exchange' : a === 'house-order' ? 'orders' : el.dataset.tab
+    const nextTab =
+      a === 'first-export' ? 'exchange' : a === 'house-order' ? 'orders' : el.dataset.tab
+    if (tab !== nextTab) {
+      clearTimeout(flashTimer)
+      $('#reveal').replaceChildren()
+    }
+    tab = nextTab
     board()
     panel()
     if (a !== 'tab') $('#desk [data-tab="' + tab + '"]').focus()
     return
   }
   if (a === 'show-course') {
+    if (marketClose || matchMedia('(max-width:700px)').matches) {
+      marketClose = true
+      marketPort = merchant(g).to
+      board()
+    }
     const target = $('#merchant-layer .quay.arrival')
     target?.scrollIntoView({ block: 'center' })
     target?.focus({ preventScroll: true })
@@ -1329,6 +1375,13 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'amount') {
     $('#qty').textContent = e.target.value
     $('#forecast').textContent = forecast(state.game, selected, dest, Number(e.target.value))
+  }
+})
+$('#board').addEventListener('focusin', (e) => {
+  const quay = e.target.closest('.quay')
+  if (marketClose && quay) {
+    marketPort = Number(quay.dataset.id)
+    frameMarketPort(marketPort)
   }
 })
 $('#board').addEventListener('pointermove', (e) => {

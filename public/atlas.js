@@ -1,3 +1,4 @@
+import { harbourPieces, cutter } from './miniatures.js'
 import {
   isles,
   sites,
@@ -132,12 +133,11 @@ const defs = `<defs>
  <pattern id="paper" width="8" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".65" fill="#655c44" opacity=".23"/><path d="m5 6 1-1" stroke="#fff3be" opacity=".42"/></pattern>
  <linearGradient id="land" x2=".8" y2="1"><stop stop-color="#e3d5a2"/><stop offset=".55" stop-color="#bec397"/><stop offset="1" stop-color="#91a887"/></linearGradient>
  <radialGradient id="sea" gradientUnits="userSpaceOnUse" cx="525" cy="280" r="800"><stop stop-color="#407579"/><stop offset=".65" stop-color="#2b575e"/><stop offset="1" stop-color="#183a44"/></radialGradient>
- <g id="mount"><path d="m-17 6 11-17 4 5 5-10L19 6Z" fill="#8f9a7f" stroke="#556b61" stroke-width="1.3"/><path d="M3-16 2-5l4-3 4 5zM-6-11l-1 6 3-2 2 1z" fill="#ede3c0"/><path d="M3-12 0-2m5-4L2 3M-6-4l-4 7m19-4 3 6" stroke="#63766a" fill="none"/></g>
+ <g id="mount" stroke-linejoin="round"><path d="m-19 7 12-17 4 4 7-12L21 6 7 9Z" fill="#abb396" stroke="#5f7366" stroke-width=".85"/><path d="m4-18 3 12 3-1 11 13-14 3-5-11-4 4Z" fill="#758b79"/><path d="m-7-10 3 6 2-2-2 8-4 5-2-1 3-10-6 7Z" fill="#93a18a"/><path d="m4-18 4 12-4-4-3 4 1-5-4 6Z" fill="#e9e4c9"/><path d="m4-4 4 8m0-8 6 8m-20-2-2 4" fill="none" stroke="#566f61" stroke-width=".75"/></g>
  <g id="pine"><path d="m0-11-4 7h2l-4 7 5-1v3h2V2l5 1-4-7h2z" fill="#5d7964" stroke="#465f55" stroke-width=".75"/><path d="m0-9-2 5h2z" fill="#a6b28b"/></g>
- <g id="port"><path d="M-18 6q15 4 34 0l-3 4q-14 3-29-1z" fill="#8b8c70" stroke="#52635a"/><path d="M-13 4v-9l6-4 5 4V5Zm11 2V-9l7-5 7 5V6Z" fill="#e8dab2" stroke="#4b625c" stroke-width="1.2"/><path d="m-16-5 9-7 8 7zm11-4 10-8L15-9z" fill="#a85e42" stroke="#725d49"/><path d="M2 5v-6h4v6m-16-7h3m14-4h3" stroke="#485951" stroke-width="2"/></g>
- <g id="tower"><path d="M-14 8q13-8 28 0L9 12H-8z" fill="#9ba285"/><path d="m-6 6 3-16h7L7 6z" fill="#f1e3b5" stroke="#53645a" stroke-width="1.5"/><path d="M-5-11h11v-5H-5z" fill="#dcac58" stroke="#53645a"/><path d="m-7-16 7-6 8 6z" fill="#a26349" stroke="#53645a"/><path d="M0 5v-4m0-7h2" stroke="#657163" stroke-width="2"/></g>
- <g id="road"><path d="M-15 6q6-3 12 0t14 0m-21 4q5-2 12 0" fill="none" stroke="#628b82"/><path d="m-13-1 20 1-5 5h-10Z" fill="#8c684c" stroke="#586653"/><path d="M-2 0v-17L6-4h-8Z" fill="#f3e5bd" stroke="#787b62"/><path d="M-4-13-11-3h7Z" fill="#b88460"/></g>
- <g id="ship"><path d="M-18 4q17 6 37-1l-7 8H-9z" fill="#c1bc98" stroke="#304f51" stroke-width="1.5"/><path d="M0 5v-30m1 4 9 3-9 2" fill="#cfa76f" stroke="#c8bd93"/><path d="M-2-18q-2 14-12 19L-1 0Zm6 1L15-1 3 1Z" fill="#dbd4ac" stroke="#9ba68e"/><path d="M-20 13q8-2 15 0t15 0m-26 3h11" fill="none" stroke="#99b8aa"/></g>
+ ${harbourPieces}
+ <g id="road" stroke-linejoin="round"><path d="m-19 6 24-5 14 5-24 6Z" fill="#3a5c55" opacity=".29"/><path d="m-18 5 17-5 6 3-17 6Z" fill="#c6a078" stroke="#63594c" stroke-width=".8"/><path d="M-16 6v5m10-8v5m8-7v5" stroke="#605747" stroke-width="1.4"/><path d="M-6 3Q4 6 18-1l-5 8Q4 10-3 7Z" fill="#78503a" stroke="#4e5144"/><path d="M-3 4q8 2 18-2" fill="none" stroke="#ddb677"/><path d="M3 3v-22l1 1" fill="none" stroke="#584e3f" stroke-width="1.1"/><path d="m1-16-9 4 1 12Q-4-1 1 1Z" fill="#b87652" stroke="#725b47" stroke-width=".6"/><path d="m4-17 10 14-9 3q2-8-1-17Z" fill="#f5e4bd" stroke="#78765e" stroke-width=".7"/><path d="m5-14 2 12-2 2q1-7 0-14Z" fill="#ceb78a"/></g>
+ ${cutter}
  </defs>`
 function rose(cx, cy, r) {
   let rays = ''
@@ -305,7 +305,6 @@ function background() {
         '"/>'
     }
   return (
-    defs +
     '<rect x="-1000" y="-500" width="3000" height="1700" fill="url(#sea)"/><rect x="-1000" y="-500" width="3000" height="1700" fill="url(#grid)"/><rect x="-1000" y="-500" width="3000" height="1700" fill="url(#surf)"/><g fill="none" stroke="#c6cba5" opacity=".075" stroke-width=".8">' +
     lines +
     '</g>' +
@@ -326,7 +325,7 @@ function background() {
         )
       })
       .join('') +
-    '<g class="ocean-label"><text x="502" y="345" text-anchor="middle">{sea-caption}</text><path d="M435 355h48m31 0h48m-66 0 4-3 4 3-4 3Z" fill="none" stroke="currentColor"/></g><use href="#ship" transform="translate(640 346) rotate(9) scale(.9)"/><use href="#ship" transform="translate(293 355) rotate(-12) scale(.65)"/>' +
+    '<g class="ocean-label"><text x="502" y="345" text-anchor="middle">{sea-caption}</text><path d="M435 355h48m31 0h48m-66 0 4-3 4 3-4 3Z" fill="none" stroke="currentColor"/></g><g class="chart-illustration" opacity=".74"><use href="#ship" transform="translate(640 346) rotate(9) scale(.9)"/><use href="#ship" transform="translate(293 355) rotate(-12) scale(.65)"/></g>' +
     rose(908, 87, 31)
   )
 }
@@ -334,6 +333,13 @@ const plate = background(),
   baseArt = plate.replace('{sea-caption}', 'T H E　 L A N T E R N　 S E A'),
   straitsArt = plate.replace('{sea-caption}', 'T H E　 N E E D L E　 S T R A I T S'),
   details = isles.map((_, i) => art(i)).join('')
+// Immutable engravings live once in the document; each view paints its own tactical layers.
+export const atlasLibrary =
+  '<svg class="atlas-library" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+  defs +
+  '<defs><g id="atlas-terrain">' +
+  details +
+  '</g></defs></svg>'
 const glyph = ['port', 'mount', 'tower', 'road']
 export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, preview = false) {
   const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
@@ -488,7 +494,7 @@ export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, pr
     (chart?.chart === 'straits' ? straitsArt : baseArt) +
     land +
     '<g class="nohit">' +
-    details +
+    '<use href="#atlas-terrain"/>' +
     routes +
     markers +
     captions +

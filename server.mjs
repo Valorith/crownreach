@@ -28,6 +28,7 @@ const assets = new Map(
     '/style.css': 'style.css',
     '/app.js': 'app.js',
     '/atlas.js': 'atlas.js',
+    '/miniatures.js': 'miniatures.js',
     '/map.js': 'map.js',
     '/trade.js': 'trade.js',
     '/exchange.js': 'exchange.js',

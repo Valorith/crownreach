@@ -955,7 +955,10 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.includes('--intermittent')) {
+  if (process.argv.includes('--art-baseline') || process.argv.includes('--art-pair')) {
+    const { artPass } = await import('./art-pass.mjs')
+    await artPass({ root, url, browser, out, pageFor, season, march, home })
+  } else if (process.argv.includes('--intermittent')) {
     const { intermittent } = await import('./intermittent.mjs')
     await intermittent({ chrome, work, url, host: await pageFor(0) })
   } else if (process.argv.includes('--supply')) await tacticalRoutes(true)

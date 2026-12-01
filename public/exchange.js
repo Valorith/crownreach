@@ -538,25 +538,39 @@ export function exchangePanel(g, c, remaining, draft, button) {
   )
 }
 const anchors = isles.map((isle, i) => [isle[1], isle[2] + (i < 3 ? 52 : 35)])
-function segment(a, b) {
+function bend(a, b) {
   const [x, y] = anchors[a],
     [u, v] = anchors[b],
     k = a < b ? 1 : -1
-  if (isOpen(a, b, 'straits')) return 'M' + x + ' ' + y + 'Q500 345 ' + u + ' ' + v
-  return (
-    'M' +
-    x +
-    ' ' +
-    y +
-    'Q' +
-    ((x + u) / 2 + (v - y) * 0.13 * k) +
-    ' ' +
-    ((y + v) / 2 - (u - x) * 0.13 * k) +
-    ' ' +
-    u +
-    ' ' +
-    v
-  )
+  return isOpen(a, b, 'straits')
+    ? [500, 345]
+    : [(x + u) / 2 + (v - y) * 0.13 * k, (y + v) / 2 - (u - x) * 0.13 * k]
+}
+function segment(a, b) {
+  return 'M' + anchors[a] + 'Q' + bend(a, b) + ' ' + anchors[b]
+}
+function sailingTrack({ from, via, to }) {
+  const stops = via === undefined ? [from, to] : [from, via, to]
+  const berth = ([x, y]) => [x - 48, y - 26]
+  const midpoint = (a, b) => a.map((v, i) => (v + b[i]) / 2)
+  let d = 'M' + berth(anchors[from])
+  for (let i = 1; i < stops.length; i++) {
+    const a = anchors[stops[i - 1]],
+      b = anchors[stops[i]],
+      control = bend(stops[i - 1], stops[i])
+    const enter = midpoint(a, control),
+      leave = midpoint(control, b)
+    d +=
+      'Q' +
+      enter +
+      ' ' +
+      midpoint(enter, leave) +
+      'Q' +
+      leave +
+      ' ' +
+      (i === stops.length - 1 ? berth(b) : b)
+  }
+  return d
 }
 function regionalInk(round, phase) {
   const { rain, wind } = regionalFront(round, phase)
@@ -593,12 +607,19 @@ function regionalInk(round, phase) {
   }
   return ink + '</g>'
 }
-export function exchangeOverlay(g, c, still) {
+export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast }) {
+  const still = reducedMotion || !showEvent
   const m = g.trade,
     s = m.ship,
     steps = legs(g, c, c.style),
     round = g.round + (m.weatherVersion === 2 ? c.look : s.voyage ? 0 : 1)
-  let art = '<g id="merchant-layer">',
+  const bearing = s.lastLeg && anchors[s.lastLeg.to][0] < anchors[s.lastLeg.from][0] ? -1 : 1
+  let art =
+      '<g id="merchant-layer" style="--ensign:' +
+      houses[g.you][1] +
+      '" class="' +
+      (freshForecast ? 'fresh-front' : '') +
+      '">',
     fronts = ''
   for (let i = 0; i < 6; i++) {
     art += '<path class="pilot-lane" d="' + segment(i, (i + 1) % 6) + '"/>'
@@ -625,6 +646,16 @@ export function exchangeOverlay(g, c, still) {
     }
   }
   for (const leg of steps) art += '<path class="course-ink" d="' + segment(leg.from, leg.to) + '"/>'
+  if (showEvent && reducedMotion && s.lastLeg) {
+    art +=
+      '<path class="sailed-track" d="' +
+      sailingTrack(s.lastLeg) +
+      '"><title>Sailed from ' +
+      portName(s.lastLeg.from) +
+      ' to ' +
+      portName(s.lastLeg.to) +
+      '</title></path>'
+  }
   if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase)
   art += fronts
   anchors.forEach(([x, y], i) => {
@@ -659,7 +690,7 @@ export function exchangeOverlay(g, c, still) {
       '</text></g>'
     if (origin)
       art +=
-        '<g class="merchant-vessel ' +
+        '<g aria-hidden="true" class="merchant-vessel ' +
         (!still && s.lastLeg
           ? 'sailing-in'
           : !still && s.pulse?.type === 'departure'
@@ -669,7 +700,9 @@ export function exchangeOverlay(g, c, still) {
         (x - 48) +
         ' ' +
         (y - 26) +
-        ')"><ellipse rx="21" ry="7" cy="10" fill="#305652" stroke="#d6bc76"/><use href="#ship" transform="scale(.92)"/></g>'
+        ')"><path class="berth-wash" d="M-23 10q19 8 46-1m-41 5q15 4 30 0"/><use href="#ship" transform="scale(' +
+        bearing +
+        ' 1)"/></g>'
   })
   if (s.pulse) {
     const [x, y] = anchors[s.port],
@@ -683,7 +716,7 @@ export function exchangeOverlay(g, c, still) {
       }[s.pulse.type]
     art +=
       '<g class="ship-status ' +
-      (!still ? 'ink-fresh' : '') +
+      (!still ? (s.lastLeg ? 'ink-fresh after-sailing' : 'ink-fresh') : '') +
       '" transform="translate(' +
       x +
       ' ' +
@@ -693,14 +726,11 @@ export function exchangeOverlay(g, c, still) {
       '</text></g>'
   }
   if (s.lastLeg && !still) {
-    const { from, via, to } = s.lastLeg
-    const d =
-      via === undefined
-        ? segment(from, to)
-        : segment(from, via) + segment(via, to).replace(/^M[^Q]+/, '')
     art +=
-      '<g class="freighter-underway"><use href="#ship" transform="translate(-48 -26) scale(.92)"/><animateMotion dur="1.1s" path="' +
-      d +
+      '<g class="freighter-underway" aria-hidden="true"><g transform="scale(' +
+      bearing +
+      ' 1)"><path class="stern-wake" d="M-12 10q-9 1-18 5t-14 3m30-7q-7 4-16 5"/><use href="#ship"/></g><animateMotion dur="1.1s" path="' +
+      sailingTrack(s.lastLeg) +
       '" fill="freeze"/></g>'
   }
   for (const peer of m.sightings) {

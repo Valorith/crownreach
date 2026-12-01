@@ -365,7 +365,7 @@ main {
   color: #78471d;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wind-drift {
+  .fresh-front .wind-drift {
     animation: windtrace 2.6s ease-out 1;
   }
   @keyframes windtrace {
@@ -844,6 +844,81 @@ main {
   letter-spacing: 0.7px;
   text-anchor: middle;
 }
+.atlas-library {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sailed-track {
+  fill: none;
+  stroke: #c9e4d2;
+  stroke-width: 2.6;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-season {
+    animation: season-ink 0.35s ease-out;
+  }
+  @keyframes season-ink {
+    from {
+      color: #946b34;
+      translate: 0 2px;
+    }
+  }
+}
+.market-chart .chart-illustration {
+  display: none;
+}
+.berth-wash,
+.stern-wake {
+  fill: none;
+  stroke: #ebdfae;
+  stroke-linecap: round;
+  stroke-width: 1.2;
+  opacity: 0.82;
+}
+.berth-wash {
+  stroke: #c1d4b9;
+}
+.merchant-vessel,
+.ship-status {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ship-status.after-sailing {
+    animation-delay: 1.04s;
+  }
+  .verdict-cloth {
+    transform-box: fill-box;
+    transform-origin: left bottom;
+    animation: raise-verdict 0.23s 0.72s both;
+  }
+  .fresh-front .rain-hatch {
+    animation: etch-rain 0.55s ease-out both;
+  }
+  @keyframes raise-verdict {
+    from {
+      opacity: 0;
+      transform: scale(0.68, 0.88);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes etch-rain {
+    from {
+      opacity: 0;
+      stroke-dasharray: 0 16;
+    }
+    to {
+      opacity: 1;
+      stroke-dasharray: 16 0;
+    }
+  }
+}
 .ink-fresh {
   animation: ink-report 0.45s ease-out both;
 }
@@ -859,7 +934,7 @@ main {
 }
 @keyframes ink-report {
   from {
-    opacity: 0.2;
+    opacity: 0;
   }
   to {
     opacity: 1;
@@ -1589,7 +1664,7 @@ dialog .primary {
   stroke-width: 4;
   stroke-linecap: round;
   stroke-dasharray: 12 88;
-  animation: voyage 1s ease-out both;
+  animation: voyage 0.72s ease-out both;
 }
 .battle-ring {
   fill: none;
@@ -1597,7 +1672,7 @@ dialog .primary {
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center;
-  animation: ripple 0.8s 0.55s both;
+  animation: ripple 0.62s 0.7s both;
 }
 @keyframes voyage {
   from {
@@ -1661,7 +1736,7 @@ dialog .primary {
   filter: drop-shadow(0 1px 1px #775d39);
 }
 .sailing-piece {
-  animation: shipfade 1.2s forwards;
+  animation: shipfade 0.72s forwards;
 }
 @keyframes shipfade {
   0%,

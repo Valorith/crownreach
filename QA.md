@@ -137,6 +137,40 @@ On the baseline build the second return had an empty chronicle entry and no noti
 
 **Readiness verdict.** This build is a local playtest candidate. Run `npm.cmd start` from the project directory and open `http://127.0.0.1:4173`. Six-human usability, a physical phone, Firefox and WebKit remain external playtest gates. Hosted Sites latency and live Google identity require separate verification. All performance figures above came from loopback.
 
+## Harbour miniatures and voyage replay
+
+At `d90c50a` the atlas, ships, terrain and landmarks were SVG illustrations. CSS and SVG motion paths supplied the animation. The new harbour warehouses, stone quay and octagonal beacon have original XYZ geometry, lit faces and a fixed orthographic projection. The client projects them into reusable SVG paths once at load. The cutter, roadstead, mountains, waves, rain and pennants are vector engravings. The shared drawing uses the same light direction at both chart scales.
+
+Run `node tests/browser.mjs --art-pair` from the checkout with the local dependencies installed. The test opens Practice on the normal Node entry point, orders a march and a two-lot coastal shipment, and seals two seasons. For each comparison it reopens the same saved table and seat with identical viewport and motion settings. Only the four frontend artwork, interaction and style files are served from Git for the before view. Both views use the real server, captured roadstead, private ship register and clearing price. To also produce the replay, set `$env:CROWNREACH_FFMPEG` to an existing FFmpeg executable with MJPEG decoding and VP8 encoding. The 3.70-second capture uses browser compositor frames at 960 × 600, encoded at 20 fps.
+
+| Moment | Desktop, 1440 × 900 | Touch and reduced motion, 360 × 800 |
+| --- | --- | --- |
+| Roadstead captured, season two | [Before](output/playwright/art-battle-desktop-before.png) · [After](output/playwright/art-battle-desktop-after.png) | [Before](output/playwright/art-battle-phone-before.png) · [After](output/playwright/art-battle-phone-after.png) |
+| Two lots delivered, season three | [Before](output/playwright/art-delivery-desktop-before.png) · [After](output/playwright/art-delivery-desktop-after.png) | [Before](output/playwright/art-delivery-phone-before.png) · [After](output/playwright/art-delivery-phone-after.png) |
+
+[Freight replay and zoom](output/playwright/art-freight-replay.webm) · [Phone close-up at the berth](output/playwright/art-phone-berth.png)
+
+The freight wake follows the resolved leg from berth to berth, including any recorded intermediate haven. The stamp appears as the ship docks. A land march uses chevrons and a sea crossing uses a sail. The verdict flag follows arrival. Season changes briefly ink the heading. Forecast arrows and rain hatching draw when the forecast season changes. Reopening Market or changing course leaves the same forecast still. The tactical display uses the seat’s projected movements and battles. The Market uses its private shipping register, public weather and permitted sightings. Decorative chart ships disappear in Market.
+
+The paired browser check verifies the captured site, landing stamp timing, settled quantity, reduced-motion route, absence of motion paths on the reduced-motion phone, quay keyboard focus, touch zoom and full-width fit. Switching tabs during a freight replay clears the old dispatch and returns to a settled chart. Desktop and phone screenshots were also inspected for visible relief, marker silhouettes, route contrast and legible labels.
+
+All 33 engine and server regressions passed. The build produced the Sites Worker, and its local D1 integration check passed. The four Node and local Worker browser cases covered three-profile cold rejoin, private cargo and exactly-once settlement. A freight assertion now reconciles the landed two lots, closing stock and the bid printed on the destination quay. Two valid auctions can return to the same price band. The weather scenario sailed two connected legs via the forecast haven. The first-voyage keyboard scenario recovered an invalid march, restored two orders after refresh and verified their results.
+
+### Six-seat performance comparison
+
+Both installed browsers completed a twelve-season Needle Straits match through council. Figures are milliseconds from the earlier `d90c50a` run to the final art pass. Each interaction value is the median of twelve keyboard inputs; each navigation value is a single observation per browser and size. Phone width uses 4× CPU slowdown and reduced motion. Server and clients ran on the same PC.
+
+| Browser / seat | Initial chart table | Reload to orders | Select province | Open Market |
+| --- | ---: | ---: | ---: | ---: |
+| Chrome 158 desktop | 169 → 185 | 51 → 51 | 27 → 27 | 27 → 27 |
+| Chrome 158 phone width | 397 → 487 | 206 → 266 | 55 → 66 | 72 → 82 |
+| Edge 158 desktop | 142 → 113 | 50 → 50 | 27 → 27 | 27 → 27 |
+| Edge 158 phone width | 405 → 439 | 216 → 284 | 52 → 62 | 68 → 79 |
+
+An initial version rebuilt all fixed engraving nodes on each selection. Reusing the fixed definitions brought median phone province selection from 75 to 66 ms in Chrome and 69 to 62 ms in Edge in successive runs. The finished art still costs about 10–11 ms per phone-width selection or Market opening against the original atlas. Fixed geometry now lives outside the replaced chart. The measured dynamic Market subtree held 569–576 elements. This count excludes the shared library and browser-generated instances.
+
+At seasons 1, 6 and 11 idle polling produced zero atlas replacements, with at most one state request in flight per measured profile. Both desktops settled to one atlas animation and both reduced-motion seats had zero. Median time from six seals to all six profiles displaying the outcome was 1.39 seconds in Chrome and 1.89 in Edge (previously 1.89 in each). The slowest seasons were 2.39 and 2.41 seconds respectively. Poll timing accounts for part of the variation. No physical phone, GPU frame-time trace, Firefox, WebKit or hosted network measurement was available in this comparison.
+
 ## Six-human table and physical phone gate
 
 Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.

@@ -79,6 +79,8 @@ npm.cmd run audit:balance -- 24
 
 The browser suite uses a locally installed Chrome or Edge. If autodetection misses your installation, set `$env:CHROME_PATH` to its executable. It starts a temporary loopback server, plays complete matches in independent browser contexts, exercises account rejoin against a simulated issuer, and writes PNG evidence under [output/playwright](output/playwright). It closes its browser and servers on exit. See [the release checklist and results](QA.md).
 
+In **Market**, use **+** to bring your ship into view. On a narrow screen, **Locate destination on atlas** frames the buyer instead. You can move between quays with Tab and select one with Enter. **Replay last ship report** follows the actual voyage into port. Reduced motion shows the sailed track and the delivery stamp together.
+
 ## Structure and storage
 
 | File | Responsibility |
@@ -87,7 +89,8 @@ The browser suite uses a locally installed Chrome or Edge. If autodetection miss
 | `server.mjs` | HTTP entry point, room membership, deadlines, persistence and public asset allowlist |
 | `auth.mjs` | Google discovery, authorization transactions, cookie sessions and sign-out |
 | `public/map.js` | Public geography, names, coordinates and routes |
-| `public/atlas.js` | Original vector coastlines, terrain, ships, heraldry and selectable provinces |
+| `public/atlas.js` | Engraved coastlines, terrain, heraldry and selectable provinces |
+| `public/miniatures.js` | Original harbour and beacon solids, fixed-camera projection, and the inked sailing cutter |
 | `public/app.js` | The chart table, order book, chronicle and reconnecting client |
 
 The Windows runtime is a single-process Node server with no database setup or frontend build step. Atomic JSON replacements preserve local tables and sealed orders on restart. After restarting, live tables receive a fresh planning window. Tables expire after seven days without an update. Credentials, room data, caches and dependencies are excluded from Git. All game artwork is generated from the original local atlas code, and fonts use local system fallbacks. No external asset service is required.
