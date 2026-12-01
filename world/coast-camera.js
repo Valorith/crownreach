@@ -1,3 +1,4 @@
+import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,winterWork,winterCarrier} from '/winter-mesh.js'
@@ -183,6 +184,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(!raft){raft=mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
   }
+  let hoistStart=null,catchStart=null
   function updateWinter(v,prior){
     const m=v.interregions?.winter;if(!m)return
     if(!north){north=buildWhiteReach();scene.add(north.mesh);fitChart()
@@ -192,11 +194,18 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(ice){scene.remove(ice);disposeObject(ice)}
       ice=blueGate(m.hard);scene.add(ice);icePhase=m.hard
     }
-    const berthSeat=v.interregions.fishery?.berth?.seat
-    const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift,berthSeat].join('/')
+    const signal=berthSignal(v),previous=prior&&berthSignal(prior)
+    const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
     if(signature!==loftSignature){
       if(rack){scene.remove(rack);disposeObject(rack)}
-      rack=winterWork({...m,berthSeat});scene.add(rack);loftSignature=signature;canvas.dataset.winterNets=String(m.nets)
+      rack=winterWork({...m,signal});scene.add(rack);loftSignature=signature
+      canvas.dataset.winterNets=String(m.nets)
+      if(signal)canvas.dataset.pierSignal=signal.state
+      const changed=previous&&signal&&(previous.seat!==signal.seat||previous.state!==signal.state)
+      hoistStart=changed&&!reduced.matches&&seen?performance.now():null
+      const catchLanded=signal&&prior?.tide+1===v.tide&&m.extraCatch>prior.interregions?.winter?.extraCatch
+      catchStart=catchLanded&&!reduced.matches&&seen?performance.now():null
+      renderer.shadowMap.needsUpdate=true
     }
   }
   function updateRegionalUnit(v,prior){
@@ -250,7 +259,9 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(travel){
       const p=nodePoint(id),quay=['slip','market'].includes(id)
       if(quay)p.lerp(relayPoint(id,true),.32)
-      goal.set(p.x,p.z);targetSpan=id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
+      const workingLoft=id==='loft'&&view?.interregions?.fishery
+      if(workingLoft){p.x-=.24;p.z+=.08}
+      goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
     }
     dirty=true;wake()
   }
@@ -528,6 +539,16 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(hoistStart!==null&&rack?.userData.daymark){
+        const t=reduced.matches?1:Math.min(1,(now-hoistStart)/620)
+        rack.userData.daymark.position.y=-.28*(1-t)*(1-t)
+        if(t===1){hoistStart=null;renderer.shadowMap.needsUpdate=true}
+      }
+      if(catchStart!==null&&rack?.userData.creel){
+        const t=reduced.matches?1:Math.min(1,(now-catchStart)/760)
+        rack.userData.creel.position.y=-.18*(1-t)
+        if(t===1)catchStart=null
+      }
       animateRegionalUnit(now)
       if(dustStream?.visible&&!reduced.matches)dustStream.position.x=dustStream.userData.origin+Math.sin(time*.9)*.24
       if(marchTravel){

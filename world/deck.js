@@ -26,7 +26,7 @@ const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,found,reload}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
-  let returnedCargo=null
+  let returnedCargo=null,berthFlash=null
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
@@ -37,6 +37,7 @@ export function deck({submit,found,reload}){
   let station='rose',winterStation='frost',jungleStation='loom'
   let regionsOpen=false,leadKey=''
   const berth=berthSlip($('berth-slip'),{file:submit,land:id=>pick(id,null,true)})
+  $('berth-slip').addEventListener('click',()=>{if(coast)anchorCard()})
   const berthLedger=berthSlip($('fishery-ledger'),{file:submit})
   $('region-index').innerHTML=icon('chart')+'<span>Regions</span>'
   $('region-index').onclick=()=>{regionsOpen=!regionsOpen;paint()}
@@ -159,7 +160,7 @@ export function deck({submit,found,reload}){
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
-    const phone=cw<620,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?Math.min(115,cw*.082):27
+    const phone=cw<620,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
     const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
     const useLeft=dock&&dock.x>pt.x&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
@@ -195,6 +196,7 @@ export function deck({submit,found,reload}){
     if(!$('fishery-ledger').hidden)berthLedger.update(v)
     $('berth-slip').hidden=!(fish&&mode==='march'&&station==='loft')
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
+    ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)
     $('footing-choices').hidden=mode!=='footing'
     const navLabel=fish?(fish.canFile?'Fishery stamp':'Find a foothold'):'Landings'
@@ -351,6 +353,20 @@ export function deck({submit,found,reload}){
     if(old?.me?.order?.to!=null && v.tide>old.tide){
       const id=old.me.order.to
       notice=v.owners[id]===v.me.seat?title(id)+' secured · tide '+v.tide:'Landing resolved · '+title(id)
+    }
+    if(old?.me&&v.me&&old.tide<v.tide&&v.interregions?.fishery){
+      const before=old.interregions?.fishery?.berth?.seat===old.me.seat,fish=v.interregions.fishery
+      const after=fish.berth?.seat===v.me.seat
+      if(berthFlash===notice)notice=''
+      berthFlash=null
+      if(after&&!before){
+        const reachable=v.routes.some(r=>r.to===fish.tile)
+        berthFlash=v.owners[fish.tile]===v.me.seat?'Working berth won · you hold the pier and hill.':reachable?'Working berth won · chart a landing at Marsh Fell.':'Working berth won · no landing is open this tide.'
+      }
+      if(before&&!after){
+        berthFlash=v.owners[fish.tile]===v.me.seat?(v.me.supplied.includes(fish.tile)?'Berth ended · your other supply route holds.':'Berth lost · Marsh Fell is cut off.'):'Berth ended · check your approaches to Marsh Fell.'
+      }
+      if(berthFlash)notice=berthFlash
     }
     if(!old?.me&&v.me&&mode==='found')mode='idle'
     if(mode==='tile'&&!$('packet-instrument').hidden && old?.tide!==v.tide){

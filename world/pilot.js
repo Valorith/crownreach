@@ -112,8 +112,16 @@ function quote() {
   $('watch-at').disabled=$('policy').value!=='watch'
   $('policy-note').textContent=state.ferry && $('policy').value==='watch' ? 'One linked post gains one guard. Moving the watch leaves its former station at ordinary strength.' : policyNotes[$('policy').value]
 }
+let berthAlarm
+function armBerthAlarm(){
+  clearTimeout(berthAlarm)
+  if(document.hidden||!state?.interregions?.fishery||!state.me)return
+  const wait=state.due-Date.now()
+  if(wait>0&&wait<2147483000)berthAlarm=setTimeout(()=>{if(!document.hidden)refresh()},wait+80)
+}
 function render(next,reset=true) {
   const prior=state;state=next;rendered++
+  if(prior?.due!==next.due||Boolean(prior?.me)!==Boolean(next.me))armBerthAlarm()
   if(prior && JSON.stringify(prior.me?.order)!==JSON.stringify(state.me?.order))forgetDraft()
   if(!prior?.me && state.relief && state.me){
     const chart=localStorage.getItem(chartPreference(state.me))
@@ -418,6 +426,6 @@ $('packet-form').onsubmit=async e=>{
   catch(error){showError(error);await refresh()}
 }
 $('refresh').onclick=()=>refresh(true)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)})
+document.addEventListener('visibilitychange',()=>{armBerthAlarm();if(!document.hidden)refresh(true)})
 setInterval(()=>{if(!document.hidden)refresh()},30000)
 refresh(true)

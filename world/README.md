@@ -8,6 +8,8 @@ With Node 24, run `npm.cmd run world:play` and open `http://127.0.0.1:4188`. The
 
 Galehaven's smokehouse stamps the carrier of imported salt when it cures a catch. Marsh Net Loft stamps the carrier of northern pitch when a net made with that pitch actually fishes. Local brine and stocks predating the upgrade have no carrier. A captain holds one stamp, renewed by further work and valid for an award up to eight tides after the work. At the net loft, file that stamp and one trade credit for four tides of access. Filing uses the normal order slot. Contested applications rotate by seat after the previous winner. The winner spends the credit and stamp. Other applicants retain both unless their stamp expires.
 
+The net loft flies a hollow hoop for an open berth and a swallowtail for a held berth. Crossed blades mean the pier and hill have different holders. Open **i** beside the loft to inspect who holds each, the term and qualifying work. **Land** charts a legal landing and opens the usual crew order. The outgoing captain sees whether losing the pier actually cuts supply.
+
 The working pier provides a paid approach to **Marsh Fell**. Send a crew on a later tide to take the hill under the usual territorial rules. The pier can supply the hill and holdings linked through it while you hold the berth. The outgoing crew supplies its final working interval. When the berth expires you retain title, but an isolated hill loses that supply. A rival still needs to land and win. Heather League charters the same funded cutter, supplies fishing nets, and can use that opportunity against a player. Growing from your home or another harbour remains available.
 
 ### Replaying the local candidate

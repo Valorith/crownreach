@@ -88,6 +88,68 @@ export function blueGate(solid){
   }
   const mesh=b.mesh();mesh.userData.march=true;return mesh
 }
+// The loft uses harbour daymarks: an empty hoop, one ensign, or crossed blades for a divided shore.
+function workingPier(b,p,signal){
+  const x=p.x-.54,y=p.y,z=p.z+.03
+  const timber='#74563e',brass='#cd9852',chalk='#ffe4a6'
+  // Cleats follow the slope of the original footboard all the way to Marsh Fell.
+  for(let i=0;i<7;i++){
+    const t=(i+.5)/7,u=p.x+.54+.60*t,h=y+(.71-y)*t+.012
+    beam(b,[u,h,p.z-.115],[u,h,p.z+.087],.014,i%2?'#ceab76':'#ad8156')
+  }
+  for(const t of [0,.52,1]){
+    const u=p.x+.54+.60*t,h=y+(.71-y)*t
+    beam(b,[u,h,p.z-.13],[u,h+.17,p.z-.13],.019,timber)
+  }
+  beam(b,[p.x+.54,y+.15,p.z-.13],[p.x+1.14,.86,p.z-.13],.012,'#ddc294')
+  beam(b,[x,y-.10,z],[x,y+1.19,z],.035,timber)
+  beam(b,[x-.11,y+.99,z],[x+.13,y+1.08,z],.025,brass)
+  rings(b,x,y+1.16,z,[[.047,0],[.044,.044],[.012,.081]],7,brass)
+  // Short hauling jib and its tackle stand clear of the roof and drying rack.
+  beam(b,[x,y+.49,z],[x-.34,y+.74,z+.22],.035,timber)
+  beam(b,[x,y+.12,z],[x-.26,y+.65,z+.18],.022,'#97754e')
+  beam(b,[x-.31,y+.69,z+.2],[x-.31,y+.28,z+.2],.011,'#e3c18a')
+  rings(b,x-.31,y+.19,z+.2,[[.052,0],[.055,.08],[.031,.10]],7,'#8d6543')
+  const mark=new Surface();mark.id='loft'
+  if(signal.state==='open'){
+    // A real square-section ring casts a hollow shadow through its centre.
+    beam(mark,[x,y+1.03,z],[x-.16,y+.98,z-.015],.016,chalk)
+    for(let i=0;i<12;i++){
+      const tip=n=>[x-.16+.106*Math.cos(n*Math.PI/6),y+.87+.106*Math.sin(n*Math.PI/6),z]
+      beam(mark,tip(i),tip(i+1),.026,i%3?'#ebbe73':'#faf0c6')
+    }
+  }else{
+    const ink=seatInks[signal.seat%seatInks.length]
+    if(signal.state==='contested'){
+      for(const side of [-1,1]){
+        const cloth=side===1?ink:seatInks[signal.shore%seatInks.length]
+        const a=[x-side*.17,y+.68,z+.045*side],c=[x+side*.37,y+1.07,z+.045*side]
+        beam(mark,a,c,.022,timber)
+        mark.quad([c[0],c[1],c[2]],[c[0]+side*.095,c[1]-.102,c[2]],[x+side*.145,y+.81,c[2]],[x+side*.092,y+.902,c[2]],cloth)
+        beam(mark,[c[0],c[1],c[2]],[c[0]+side*.08,c[1]-.05,c[2]],.017,chalk)
+      }
+    }else{
+      mark.quad([x,y+1.11,z],[x+.23,y+1.07,z+.046],[x+.23,y+.90,z+.046],[x,y+.94,z],ink)
+      for(const h of [0,.091])mark.tri([x+.23,y+.90+h,z+.046],[x+.43,y+.91+h*1.7,z+.015],[x+.23,y+.99+h,z+.046],ink)
+      mark.tri([x+.045,y+1.085,z+.014],[x+.15,y+1.015,z+.033],[x+.045,y+.967,z+.014],chalk)
+    }
+    // A moored net tender has a clay hull, open gunwale and removable thwarts.
+    const u=x-.17,v=z+.29,h=.046
+    rings(b,u,h,v,[[.087,0,.32],[.135,.062,.44],[.127,.094,.43,0,0,'#edca91'],[.096,.083,.37,0,0,'#72513e']],8,'#ae6145',Math.PI/8)
+    for(const offset of [-.13,.11])beam(b,[u-.095,h+.105,v+offset],[u+.09,h+.105,v+offset],.019,'#e0af71')
+    beam(b,[u,h+.11,v+.32],[x+.012,y+.14,z+.29],.012,'#dec490')
+    // A net mender works the publicly stocked rack. The amber cap reads at strategic zoom.
+    const cx=p.x+.34,cz=p.z+.32
+    for(const dx of [-.045,.04])beam(b,[cx+dx,y+.015,cz+.02],[cx+dx,y+.15,cz],.032,'#445655')
+    rings(b,cx,y+.105,cz,[[.086,0,.060],[.076,.12,.068],[.054,.16,.049]],7,'#587e78')
+    rings(b,cx,y+.26,cz,[[.050,0],[.056,.059],[.044,.094]],8,'#bb835b')
+    rings(b,cx,y+.32,cz,[[.085,0,.073],[.080,.025],[.057,.04],[.038,.082]],7,'#d8a64f')
+    beam(b,[cx-.05,y+.24,cz],[cx-.15,y+.19,cz+.055],.025,'#84a49a')
+    beam(b,[cx-.15,y+.19,cz+.055],[cx-.20,y+.23,cz+.074],.019,'#c69468')
+  }
+  const flag=mark.mesh();flag.userData.march=true
+  return flag
+}
 export function winterWork(m){
   const b=new Surface(),p=regionalPosition(whiteReach.nodes.loft);b.id='loft'
   for(const id of ['frost','drift']){
@@ -95,12 +157,7 @@ export function winterWork(m){
     for(let i=0;i<m.stock[id];i++)pitchKeg(b,site.x+.14+i*.24,site.y,site.z+.34,1.1)
   }
   b.id='loft'
-  if(m.berthSeat!=null){
-    const x=p.x-.42,z=p.z-.15
-    beam(b,[x,p.y,z],[x,p.y+1.01,z],.024,'#856951')
-    b.quad([x,p.y+.96,z],[x+.39,p.y+.91,z+.016],[x+.33,p.y+.72,z+.033],[x,p.y+.75,z],seatInks[m.berthSeat%seatInks.length])
-    b.tri([x+.06,p.y+.92,z+.015],[x+.16,p.y+.85,z+.025],[x+.06,p.y+.78,z+.015],'#f7df9e')
-  }
+  const daymark=m.signal?workingPier(b,p,m.signal):null
   for(let i=0;i<m.pitch;i++)pitchKeg(b,p.x+.34+i*.19,p.y,p.z+.24)
   for(let i=0;i<Math.min(m.nets,4);i++){
     const u=p.x-.40+i*.106,z=p.z+.39+i*.008
@@ -111,7 +168,18 @@ export function winterWork(m){
     }
     for(let j=0;j<2;j++)beam(b,[u+.03,p.y+.20+j*.12,z+.05],[u+.26,p.y+.23+j*.12,z+.042],.007,'#a8beb0')
   }
-  const mesh=b.mesh();mesh.userData.march=true;return mesh
+  const mesh=b.mesh();mesh.userData.march=true
+  if(daymark){
+    mesh.add(daymark);mesh.userData.daymark=daymark
+    if(m.extraCatch>0){
+      const creel=new Surface();creel.id='loft'
+      const x=p.x-.85,y=p.y+.12,z=p.z+.23
+      rings(creel,x,y,z,[[.064,0,.06],[.088,.05,.075],[.086,.079,.075,0,0,'#e1b365'],[.068,.081,.055,0,0,'#5c665b']],8,'#98623c')
+      for(const dx of [-.032,.027])rings(creel,x+dx,y+.077,z,[[.017,0,.050],[.020,.024,.057],[.009,.039,.031]],6,'#a8bcb0')
+      const basket=creel.mesh();basket.userData.march=true;mesh.add(basket);mesh.userData.creel=basket
+    }
+  }
+  return mesh
 }
 export function winterCarrier(sailing){
   const b=new Surface()

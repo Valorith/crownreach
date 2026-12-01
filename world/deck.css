@@ -155,13 +155,37 @@
 #voyage .folded-index button:not(#region-index){display:none}
 #footing-choices{display:grid;gap:5px}
 #voyage #footing-choices button{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;min-height:47px;padding:5px 8px;background:#e8e1c8;color:#345347;border:1px solid #a8af8b;border-radius:5px}
-#footing-choices button svg,.loft-title svg{width:26px;height:26px;flex-shrink:0}
+#footing-choices button svg{width:26px;height:26px;flex-shrink:0}
 #footing-choices button b,#footing-choices button small{display:block;font:600 13px Georgia,serif}
 #footing-choices button small{font:11px/1.3 system-ui,sans-serif}
-#berth-slip,#fishery-ledger{color:#334e49}.loft-title{display:flex;align-items:center;gap:5px;font:600 14px Georgia,serif}
+#berth-slip,#fishery-ledger{color:#334e49}
 #berth-slip p,#fishery-ledger p{margin:3px 0;font:600 12px/1.3 system-ui,sans-serif}
 #berth-slip small,#fishery-ledger small{display:block;font:11px/1.35 system-ui,sans-serif}
 #voyage #berth-slip button,#fishery-ledger button{width:100%;min-height:44px;margin:4px 0;background:#34594f;color:#fff0cd;border:1px solid #839d88;border-radius:5px;font:600 12px system-ui,sans-serif}
 #voyage .working-loft .winter-stations,#voyage .working-loft .ice-watch,#voyage .working-loft .winter-status{display:none}
 #voyage #footing-choices[hidden],#voyage #berth-slip[hidden],#voyage #berth-slip button[hidden]{display:none}
 @media(max-width:620px){#voyage .open-index{display:grid;grid-template-columns:repeat(2,auto)}}
+
+/* The pier's dayboard hangs beside the actual work; detailed terms fold underneath. */
+#voyage #deck-context.working-loft:not(.chart-tag){width:178px;padding:7px 8px 5px;border:1px solid #a98c5c;border-top:3px solid #a78a51;background:#f7ebce;color:#314844;border-radius:7px}
+#voyage .working-loft:not(.chart-tag) #deck-caption,#voyage .working-loft .winter-terms{display:none}
+#voyage .working-loft:not(.chart-tag) #deck-name{font:600 16px/1.2 Georgia,serif;margin:0 31px 3px 1px}
+#voyage .working-loft.chart-tag #berth-slip{display:none}
+.loft-signal,.loft-tools,.loft-tools button{display:flex;align-items:center}
+.loft-signal{gap:4px;font:600 12px/1.2 system-ui,sans-serif;color:#36544b}
+.loft-signal i,.loft-tools i{display:inline-flex;flex:none}
+.loft-signal svg{width:22px;height:22px}
+.loft-signal small{margin-left:auto;white-space:nowrap}
+#berth-slip .loft-signal small{font:600 11px/1.2 system-ui,sans-serif}
+#berth-slip[data-berth-state=contested] .loft-signal{color:#834c34}
+.loft-tools{gap:4px;margin-top:2px}
+#voyage #berth-slip .loft-tools button,#fishery-ledger .loft-tools button{min-height:44px;margin:0;justify-content:center;gap:5px;padding:3px 7px}
+#voyage #berth-slip .berth-order,.loft-tools .berth-order{flex:1}
+.loft-tools .berth-order svg{width:21px;height:21px}
+#voyage #berth-slip .berth-key,#fishery-ledger .berth-key{width:44px;margin-left:auto;color:#485c52;background:#ecdfbe;border:1px solid #bdac85;font:italic 700 18px Georgia,serif}
+#voyage .working-loft #deck-close{width:44px;min-height:44px}
+.loft-terms{padding:6px 1px 1px;border-top:1px solid #c7b68e;margin-top:5px}
+.loft-terms b{font:600 12px system-ui,sans-serif}
+.loft-tools button:focus-visible{outline:3px solid #245e6b;outline-offset:1px}
+#voyage .working-loft #berth-slip [hidden],#fishery-ledger [hidden]{display:none}
+#voyage .working-loft.returning-freight:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight .winter-status{display:block}

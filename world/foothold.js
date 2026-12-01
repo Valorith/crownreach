@@ -21,23 +21,70 @@ export function leads(v){
   }
   return choices
 }
+// A divided shore is public geography. Applications and other crews' stamps never enter this signal.
+export function berthSignal(v){
+  const f=v.interregions?.fishery
+  if(!f)return null
+  const seat=f.berth?.seat??null,shore=v.owners[f.tile]
+  return {seat,shore,state:seat===null?'open':shore!=null&&shore!==seat?'contested':'held'}
+}
+const signals={
+  open:'<circle cx="12" cy="12" r="7" fill="none" stroke="#deba76" stroke-width="4"/><path d="m8 6 2 3m6 7 2 2" stroke="#5c746b" stroke-width="3"/>',
+  held:'<path d="M5 21V3m1 2 15 1-5 4 4 4-14-2" fill="#dcb478" stroke="currentColor" stroke-width="1.6"/>',
+  contested:'<path d="m4 21 13-18m3 18L7 3" stroke="currentColor" stroke-width="2"/><path d="m8 4 7 3-3 4-6-5z" fill="#e2b565"/><path d="m16 4-7 3 3 4 6-5z" fill="#e69b76"/>',
+  land:'<path d="m3 17 16-5 2 3-15 5zM6 19v3m11-7v4M7 13l9-7m-5 0h6v5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  file:'<path d="M5 4h12l2 3v12H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="#e9b560"/>',
+  undo:'<path d="m8 6-5 5 5 5m-4-5h10a5 5 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2"/>'
+}
+const signalIcon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+signals[name]+'</svg>'
 export function berthSlip(el,{file,land}){
-  el.innerHTML='<b class="loft-title">'+berthIcon+'<span>Fishworkers’ berth</span></b><p></p><small></small><button type="button"></button>'
-  const [,status,detail,action]=el.children
-  let working=false,latest
+  const ledger=!land
+  el.innerHTML='<div class="loft-signal" role="group"><i></i><b></b><small></small></div><div class="loft-tools"><button type="button" class="berth-order"><i></i><span></span></button><button type="button" class="berth-key" aria-label="Berth terms and net loft ledger" title="Berth terms and net loft ledger" aria-expanded="false">i</button></div><div class="loft-terms" hidden><b></b><p></p><small></small></div>'
+  const [signal,tools,terms]=el.children,[action,help]=tools.children
+  const detail=terms.children[1]
+  let working=false,latest,glyph='',actionGlyph=''
+  function disclose(show){
+    terms.hidden=!show;help.setAttribute('aria-expanded',String(show))
+  }
+  terms.id=el.id+'-terms'
+  help.setAttribute('aria-controls',terms.id)
+  help.onclick=()=>disclose(terms.hidden);disclose(ledger)
   function update(v){
-    latest=v;const f=v.interregions?.fishery;if(!f)return
-    const k=v.me,t=v.interregions.own,b=f.berth,ours=b&&b.seat===k?.seat,pending=k?.order?.type==='loft-berth'
-    status.textContent=b?(v.kingdoms[b.seat]?.name??'Chartered crew')+' · changes T'+b.until:'Open for the next tide'
-    const lost=t?.berthNotice?.accepted===false&&t.berthNotice.tide===v.tide
-    detail.textContent=pending?'Application filed. Only the winning crew pays.':ours?'Marsh Fell can be taken and supplied from this pier.':
-      lost?'Another crew won. You kept your stamp and credit.':f.stamp?'Stamped for '+(f.stamp.kind==='salt'?'salt smoked':'a net fished')+' · valid through T'+f.stamp.expires:
-      'Supply salt that gets smoked or pitch used in a fishing net. A stamp and 1 credit buy four tides of access.'
+    latest=v
+    const f=v.interregions?.fishery
+    if(!f)return
+    const k=v.me,b=f.berth,ours=b&&b.seat===k?.seat,pending=k?.order?.type==='loft-berth',winter=v.interregions.winter
+    const s=berthSignal(v),holder=b?v.kingdoms[b.seat]?.name:'',landlord=v.kingdoms[s.shore]?.name
+    const name={open:'Open berth',held:ours?'Your berth':'Held berth',contested:'Contested'}[s.state]
+    const accessible=s.state==='contested'?holder+' holds the pier. '+landlord+' holds Marsh Fell.':b?holder+' holds the pier.':'Open for the next tide'
+    el.dataset.berthState=s.state
+    if(glyph!==s.state){glyph=s.state;signal.children[0].innerHTML=signalIcon(glyph)}
+    signal.children[1].textContent=name;signal.children[2].textContent=b?'to T'+b.until:''
+    signal.setAttribute('aria-label',name+'. '+accessible);signal.title=accessible
+    terms.firstChild.textContent=accessible
+    const lost=v.interregions.own?.berthNotice
+    detail.textContent=pending?'Filed for next tide. Only the winning crew pays.':lost?.accepted===false&&lost.tide===v.tide?'Your application missed. You kept the stamp and credit.':
+      ours?'Land at Marsh Fell or supply it while you hold the pier.':f.stamp?'Stamp valid through T'+f.stamp.expires+'. One credit buys four tides.':
+      'Supply salt that gets smoked or pitch used in a fishing net. Apply with the stamp and one credit for four tides.'
+    terms.lastChild.textContent=winter.pitch+' kegs · '+winter.nets+' nets · '+winter.extraCatch+' extra catches'
     const plot=ours&&!f.canFile&&land&&v.routes.some(r=>r.to===f.tile&&r.fee+1<=k.stores)
+    const focused=action===document.activeElement
     action.hidden=!plot&&!f.canFile&&!pending;action.disabled=working
-    action.textContent=pending?'Withdraw application':plot?'Plot Marsh Fell':(k?.order?'Replace order · apply':'Apply for berth')+' · 1 credit'
-    action.onclick=async()=>{if(working)return;if(plot&&!pending){land(f.tile);return}
-      working=true;action.disabled=true;try{await file(pending?null:{type:'loft-berth'})}catch(e){detail.textContent=e.message;return}finally{working=false;action.disabled=false}update(latest)}
+    if(focused&&action.hidden)help.focus({preventScroll:true})
+    const kind=pending?'undo':plot?'land':'file'
+    if(actionGlyph!==kind){actionGlyph=kind;action.firstChild.innerHTML=signalIcon(kind)}
+    action.lastChild.textContent=pending?'Filed · undo':plot?'Land':'Apply · 1'
+    const label=pending?'Withdraw application':plot?'Plot Marsh Fell':(k?.order?'Replace order and apply':'Apply for berth')+' · 1 credit'
+    action.setAttribute('aria-label',label);action.title=label
+    action.onclick=async()=>{
+      if(working)return
+      if(plot&&!pending){land(f.tile);return}
+      working=true;action.disabled=true
+      try{await file(pending?null:{type:'loft-berth'})}
+      catch(error){disclose(true);detail.textContent=error.message;return}
+      finally{working=false;action.disabled=false}
+      update(latest)
+    }
   }
   return {update}
 }

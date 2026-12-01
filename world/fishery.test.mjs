@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
 import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
-import {leads} from './foothold.js'
+import {leads,berthSignal} from './foothold.js'
 const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
 const cargo=source=>({type:'regional-load',region:'ochre',source,course:'barge'})
 const lease={type:'loft-berth'}
@@ -28,8 +28,9 @@ test('two independent exporters and an incumbent contest actual processed goods,
   put(w,a,cargo('rose'));put(w,b,cargo('fennec'));until(w,8);assert.equal(chart(w,a).interregions.fishery.stamp,null)
   until(w,9);assert.equal(chart(w,a).interregions.fishery.stamp.kind,'salt')
   const visible=chart(w,b);put(w,a,lease);assert.deepEqual(chart(w,b),visible)
+  assert.equal(berthSignal(chart(w,b)).state,'open')
   const cold=JSON.parse(JSON.stringify(w));tick(cold);tick(w);assert.deepEqual(cold,w)
-  assert.equal(w.interregions.fishery.berth.seat,a);assert.equal(chart(w,a).interregions.own.credit,4)
+  assert.equal(w.interregions.fishery.berth.seat,a);assert.equal(chart(w,a).interregions.own.credit,4);assert.equal(berthSignal(chart(w,b)).state,'held')
   const poor=chart(w,a);poor.me.stores=2
   assert.ok(leads(poor).some(q=>q.kind==='land'&&q.tile!==3),'an expensive berth must not hide a cheaper local landing')
   put(w,a,{to:3,effort:1});tick(w);assert.equal(w.owners[3],a);assert.ok(chart(w,a).me.supplied.includes(3))
@@ -38,11 +39,13 @@ test('two independent exporters and an incumbent contest actual processed goods,
   const uncontested=structuredClone(w)
   put(w,b,lease);tick(w);tick(uncontested)
   assert.equal(w.interregions.fishery.berth.seat,b)
+  assert.deepEqual(berthSignal(chart(w,a)),{seat:b,shore:a,state:'contested'})
   assert.equal(w.kingdoms[a].stores,uncontested.kingdoms[a].stores,'the last interval of an outgoing lease settles before either new winner takes over')
   assert.equal(chart(w,4).interregions.own.berthNotice.accepted,false)
   assert.equal(chart(w,4).interregions.fishery.stamp.kind,'nets')
   assert.equal(w.owners[3],a);assert.ok(!chart(w,a).me.supplied.includes(3))
   put(w,b,{to:3,effort:3});tick(w);assert.equal(w.owners[3],b)
+  assert.equal(berthSignal(chart(w,a)).state,'held')
   until(w,18);assert.equal(w.interregions.fishery.berth.seat,4);assert.equal(w.owners[3],b)
   tick(w);assert.equal(w.owners[3],4);checkLots(w)
 })
