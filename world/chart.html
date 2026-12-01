@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>
+      The Shared Soundings · Crownreach
+    </title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header>
+      <span class="seal" aria-hidden="true">
+        ♜
+      </span>
+      <b>
+        Crownreach
+      </b>
+      <span>
+        World pilot · local waters
+      </span>
+    </header>
+    <main>
+      <article>
+        <h1>
+          The Shared Soundings
+        </h1>
+        <div class="ruler">
+          <span id="clock">
+          </span>
+          <button id="refresh">
+            Refresh chart
+          </button>
+        </div>
+        <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
+        </svg>
+        <p class="key">
+          ♜ Capital　◇ Estate　 ≋ Forecast surge　 · Free coast
+        </p>
+        <div id="front">
+        </div>
+        <h2>
+          Tide register
+        </h2>
+        <div id="register">
+        </div>
+      </article>
+      <aside>
+        <section id="join">
+          <h2>
+            Found a kingdom
+          </h2>
+          <p>
+            Your capital, charter and record of service stay with this browser.
+          </p>
+          <form id="found">
+            <label>
+              Kingdom name
+              <input id="name" required maxlength="32" autocomplete="off">
+            </label>
+            <button>
+              Take a charter
+            </button>
+          </form>
+        </section>
+        <section id="realm" hidden>
+          <h2 id="title">
+          </h2>
+          <p id="ledger">
+          </p>
+          <p id="filed">
+          </p>
+          <form id="orders">
+            <label>
+              Standing policy
+              <select id="policy">
+                <option value="watch">
+                  Watch the founding estate
+                </option>
+                <option value="harvest">
+                  Harvest surplus stores
+                </option>
+                <option value="shelter">
+                  Shelter during surges
+                </option>
+              </select>
+            </label>
+            <small id="policy-note">
+            </small>
+            <label>
+              Next voyage
+              <select id="target">
+              </select>
+            </label>
+            <label>
+              Stores committed
+              <select id="effort">
+                <option>
+                  1
+                </option>
+                <option>
+                  2
+                </option>
+                <option>
+                  3
+                </option>
+              </select>
+            </label>
+            <p id="quote">
+            </p>
+            <button id="send">
+              Save tide orders
+            </button>
+          </form>
+        </section>
+        <section>
+          <h2 id="tile-name">
+            Chart table
+          </h2>
+          <p id="tile-reading">
+            Select a holding to inspect its coast.
+          </p>
+        </section>
+        <details>
+          <summary>
+            Articles of the tide
+          </summary>
+          <p>
+            All voyages resolve together every six hours. You may revise one voyage until the posted tide. Fees and committed stores are spent even if it fails. Tied attackers leave the holding in place.
+          </p>
+          <p>
+            A new crown has two tides of mutual protection. Capitals endure. Only land linked to your capital produces stores or sends voyages. Beyond three holdings, every additional holding costs one store per tide.
+          </p>
+          <p>
+            At an empty treasury the most distant outer holding goes into arrears. If it remains the same unpaid holding next tide, it becomes free. Your founding estate is exempt from arrears.
+          </p>
+        </details>
+        <h2>
+          Kingdoms
+        </h2>
+        <ul id="houses">
+        </ul>
+        <p id="message" role="status">
+        </p>
+      </aside>
+    </main>
+    <script type="module" src="/pilot.js">
+    </script>
+  </body>
+</html>

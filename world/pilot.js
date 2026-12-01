@@ -1,0 +1,116 @@
+import {greatSites as tiles, greatGraph as graph, portTiles} from '/geography.js'
+const $ = id => document.getElementById(id)
+const interests = {1:'seeks coasts and ports',3:'seeks highlands and beacons',5:'seeks estates and woodland'}
+const colours = ['#e3a659','#9bb4dc','#d9adcd','#a7c491','#b4a7dc','#b8cddb']
+const policyNotes = {
+  watch:'Your founding estate gains one guard while this policy stands. Equal strength holds.',
+  harvest:'Gain one extra store per tide when at least one linked producer is working.',
+  shelter:'Surging estates keep producing and voyages keep their full strength in the storm.'
+}
+let state, selected=0
+async function call(url,body) {
+  const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
+  const data=await result.json()
+  if (!result.ok) throw Error(data.error || 'The chart could not be read.')
+  return data
+}
+function showError(error) { $('message').textContent=error.message }
+function option(value,label) { return new Option(label,String(value)) }
+function readTile(id) {
+  selected=id
+  const tile=tiles[id], owner=state.kingdoms[state.owners[id]], route=state.routes.find(r=>r.to===id)
+  $('tile-name').textContent=tile.name
+  const coast=tile.port>=0 || [3,6].includes(tile.kind)
+  $('tile-reading').textContent=[owner ? owner.name : 'Unclaimed', state.regions[tile.isle],
+    tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
+    (state.me?.supplied.includes(id) ? 'Linked to your capital' : ''),
+    coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
+    route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
+  for (const t of $('map').querySelectorAll('[data-id]')) {
+    const active=Number(t.dataset.id)===id
+    t.classList.toggle('selected',active); t.setAttribute('tabindex',active?'0':'-1')
+  }
+}
+function renderMap() {
+  const mapFocused=$('map').contains(document.activeElement)
+  const hull=Array.from({length:6},(_,i)=>{
+    const a=(60*i-90)*Math.PI/180;return [23*Math.cos(a),23*Math.sin(a)].join(',')
+  }).join(' ')
+  const front=state.forecast[0].region
+  const lanes=[]
+  for (const t of tiles) for (const j of graph[t.id]) {
+    if (t.id>=j) continue
+    const [x,y]=t.xy,[a,b]=tiles[j].xy
+    if (Math.hypot(a-x,b-y)>60) lanes.push('<path d="M'+t.xy+'L'+tiles[j].xy+'" />')
+  }
+  $('map').innerHTML='<g fill="none" stroke="#d9ca96" opacity=".6" stroke-dasharray="5 6">'+lanes.join('')+'</g>'+
+    tiles.map(t=>{
+      const owner=state.owners[t.id]
+      const symbol=portTiles.slice(0,6).includes(t.id)?'♜':t.estate?'◇':t.kind===5?'♧':t.kind===1?'⌃':owner==null?'·':''
+      const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind))
+      return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(colours[owner]??'#b1b69c')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/><text class="symbol" y="5">'+symbol+'</text>'+(surge?'<text class="symbol" x="10" y="-6">≋</text>':'')+'</g>'
+    }).join('')+'<text class="place" x="525" y="318">MERIDIAN SOUND</text>'
+  readTile(selected)
+  if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
+}
+function quote() {
+  const me=state.me
+  if (!me) return
+  const id=$('target').value
+  const route=id===''?null:state.routes.find(r=>r.to===Number(id))
+  const effort=Number($('effort').value), cost=route?route.fee+effort:0
+  $('effort').disabled=!route
+  const tile=route && tiles[route.to]
+  const surge=tile && tile.isle===state.forecast[0].region && (tile.port>=0 || [3,6].includes(tile.kind))
+  $('quote').textContent=route ? 'Fee '+route.fee+' + '+effort+' committed = '+cost+' stores. Strength '+(effort-Number(surge && $('policy').value!=='shelter'))+(surge?' in the forecast surge.':'.') : 'No voyage. Your standing policy still applies.'
+  $('send').disabled=cost>me.stores
+  $('policy-note').textContent=policyNotes[$('policy').value]
+}
+function render(next,reset=true) {
+  const prior=state;state=next
+  $('clock').textContent='Tide '+state.tide+' · next '+new Date(state.due).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
+  $('front').textContent=state.forecast.map(({tide,region})=>'Tide '+tide+' · surge in '+state.regions[region]).join('   /   ')
+  $('join').hidden=!!state.me; $('realm').hidden=!state.me
+  $('houses').replaceChildren(...state.kingdoms.filter(Boolean).map(k=>{
+    const li=document.createElement('li')
+    li.textContent=k.name+(k.npc?' · NPC · '+interests[k.seat]:'')+' · '+state.owners.filter(s=>s===k.seat).length+' holdings · '+k.seals+' service seals'
+    return li
+  }))
+  $('register').textContent=state.journal.length?state.journal.slice().reverse().map(e=>'Tide '+e.tide+' · '+e.events.filter(i=>i.kind==='claim'||i.kind==='lapsed').length+' holdings changed hands').join(' / '):'The first tide is ahead.'
+  if (state.me) {
+    const k=state.me
+    $('title').textContent=k.name
+    $('filed').textContent=k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('ledger').textContent=k.stores+'/12 stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
+    if (reset || prior?.tide!==state.tide || !prior?.me) {
+      $('policy').value=k.policy
+      $('target').replaceChildren(option('','Hold position'),...state.routes.map(r=>option(r.to,tiles[r.to].name+' · fee '+r.fee)))
+      $('target').value=String(k.order?.to??'');$('effort').value=String(k.order?.effort??2)
+      selected=k.order?.to??portTiles[k.seat]
+    }
+    quote()
+  }
+  renderMap()
+}
+$('map').addEventListener('click',e=>{
+  const el=e.target.closest('[data-id]'); if(!el)return
+  const id=Number(el.dataset.id);readTile(id)
+  if(state.routes.some(r=>r.to===id)){$('target').value=String(id);quote()}
+})
+$('map').addEventListener('keydown',e=>{
+  const el=e.target.closest('[data-id]');if(!el)return
+  if(['Enter',' '].includes(e.key)){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+  const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key]
+  if(d){e.preventDefault();readTile((selected+d+tiles.length)%tiles.length);$('map').querySelector('[tabindex="0"]').focus()}
+})
+for(const id of ['policy','target','effort'])$(id).addEventListener('change',()=>{if($('target').value!=='')readTile(Number($('target').value));quote()})
+$('found').onsubmit=async e=>{e.preventDefault();try{render(await call('/found',{name:$('name').value}));$('message').textContent='Charter granted.'}catch(err){showError(err)}}
+$('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try{
+  render(await call('/orders',{tide:state.tide,policy:$('policy').value,order:id===''?null:{to:Number(id),effort:Number($('effort').value)}}))
+  $('message').textContent='Orders saved for tide '+(state.tide+1)+'.'
+}catch(err){showError(err);await refresh()}}
+async function refresh(){try{const next=await call('/state');if(JSON.stringify(next)!==JSON.stringify(state))render(next,false)}catch(err){showError(err)}}
+$('refresh').onclick=refresh
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+setInterval(()=>{if(!document.hidden)refresh()},30000)
+refresh()

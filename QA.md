@@ -1,5 +1,9 @@
 # Crownreach release checklist
 
+## Persistent world pilot
+
+The separate loopback game, its two-browser restart scenario, four-writer local D1 test, 60-tide economy checks, and public-launch gates are recorded in [the world pilot](world/README.md). Its SQLite file and experimental D1 schema are independent of all match saves. Run `npm.cmd run world:test` and `npm.cmd run world:browser` from the root.
+
 ## Expedition interception
 
 Run `node tests/browser.mjs --charter-window` from this checkout. The six-seat setup replays ten seasons of legal orders. In season eleven House Azure seals its petition privately. One opponent musters four additional companies at Tern Spice Gardens. When the declaration becomes public, two independent opponents can reach the same Cairn Roads roadstead from different directions. The desktop captain can follow the chart warning with the keyboard. The 390 px, reduced-motion captain can plot from the notice, adjust companies and submit by touch.

@@ -4,6 +4,10 @@ Crownreach is a simultaneous-turn strategy game for two to six human and compute
 
 [Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). Play solo as a guest or sign in with Google to host, join or rejoin human tables. [Hosted setup and access](SITES.md).
 
+## Persistent world pilot
+
+The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. [Pilot rules, evidence and release gates](world/README.md).
+
 ## Run on Windows
 
 Install Node.js 22.12 or newer. In PowerShell, from the project directory, run:

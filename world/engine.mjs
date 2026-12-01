@@ -1,0 +1,167 @@
+import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
+
+export const PERIOD = 6 * 60 * 60 * 1000
+export const policies = ['watch', 'harvest', 'shelter']
+export const homes = portTiles.slice(0, 6)
+const estates = homes.map((home, seat) => graph[home].find(i => tiles[i].estate && tiles[i].isle === seat)
+  ?? graph[home].find(i => tiles[i].isle === seat && !homes.includes(i)))
+const frontier = homes.map((home,seat) => graph[home].find(id => tiles[id].isle === seat && !homes.includes(id) && !estates.includes(id)))
+const storesLimit = 12
+const npcNames = ['Copper Pilots', 'Wardens of the Reed', 'Amber Exchange']
+
+export function forecast(tide) {
+  return { tide, region: (Math.floor((tide - 1) / 6) + 5 * (tide - 1)) % 6 }
+}
+
+function crown(seat, name, npc, tide) {
+  return { seat, name, npc, founded: tide, stores: 6, seals: 0, policy: 'watch', order: null, arrears: null }
+}
+function settle(world, seat, name, npc) {
+  const k = crown(seat, name, npc, world.tide)
+  world.kingdoms[seat] = k
+  for (const id of [homes[seat], estates[seat]]) world.owners[id] = seat
+  return k
+}
+export function createWorld(now) {
+  const world = { version: 1, tide: 0, due: (Math.floor(now / PERIOD) + 1) * PERIOD,
+    owners: tiles.map(() => null), respite: tiles.map(() => 0), kingdoms: Array(6).fill(null), journal: [] }
+  for (const [n, seat] of [1,3,5].entries()) settle(world, seat, npcNames[n], true)
+  return world
+}
+export function found(world, name) {
+  const seat = world.kingdoms.indexOf(null)
+  if (seat < 0) throw Error('All six capital charters are held.')
+  const title = String(name ?? '').trim()
+  if (!title || title.length > 32) throw Error('Choose a kingdom name of 1–32 characters.')
+  return settle(world, seat, title, false).seat
+}
+function linked(world, seat) {
+  const group = new Set([homes[seat]])
+  for (const tile of group) {
+    for (const next of graph[tile]) if (world.owners[next] === seat) group.add(next)
+  }
+  return group
+}
+function outermost(world, seat) {
+  const distance = new Map([[homes[seat], 0]])
+  for (const [at,d] of distance) for (const next of graph[at])
+    if (world.owners[next] === seat && !distance.has(next)) distance.set(next,d+1)
+  const outer = tiles.filter(t => world.owners[t.id] === seat && t.id !== homes[seat] && t.id !== estates[seat])
+  return outer.sort((a,b) => (distance.get(b.id) ?? 999) - (distance.get(a.id) ?? 999) || b.id-a.id)[0]?.id ?? null
+}
+function burden(world, seat) {
+  return Math.max(0, world.owners.filter(owner => owner === seat).length - 3)
+}
+function coast(id) {
+  return tiles[id].port >= 0 || [3, 6].includes(tiles[id].kind)
+}
+function exposed(id, front) {
+  return tiles[id].isle === front.region && coast(id)
+}
+function shell(world, seat) {
+  return world.tide - world.kingdoms[seat].founded < 2
+}
+export function routes(world, seat) {
+  const targets = new Set()
+  for (const id of linked(world, seat)) for (const to of graph[id]) targets.add(to)
+  const load = burden(world, seat)
+  return [...targets].filter(id => {
+    const other = world.owners[id]
+    return other !== seat && !homes.includes(id) && world.respite[id] <= world.tide &&
+      !estates.some((tile,i) => (tile === id || frontier[i] === id) && !world.kingdoms[i]) &&
+      (other === null || (!shell(world, seat) && !shell(world, other)))
+  }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null), holding: world.owners[to] }))
+}
+export function setOrders(world, seat, change) {
+  const k = world.kingdoms[seat]
+  if (!k || change?.tide !== world.tide) throw Error('Tide changed. Read the new chart.')
+  if (!policies.includes(change.policy)) throw Error('Choose a standing policy.')
+  const order = change.order
+  if (order !== null) {
+    const r = routes(world, seat).find(r => r.to === order?.to)
+    if (!r || ![1,2,3].includes(order.effort) || order.effort + r.fee > k.stores)
+      throw Error('That voyage is unavailable or exceeds your stores.')
+  }
+  k.policy = change.policy
+  k.order = order === null ? null : { to: order.to, effort: order.effort }
+}
+function npcBook(world, k) {
+  const front = forecast(world.tide + 1)
+  const role = [1,3,5].indexOf(k.seat)
+  const priority = id => {
+    const s = tiles[id]
+    const regional = s.isle === k.seat ? 2 : 0
+    const interest = role === 0 ? Number(coast(id)) : role === 1 ? Number(s.kind === 1 || s.kind === 2) : Number(s.estate || s.kind === 5)
+    return interest * 4 + regional - Number(exposed(id, front)) * 2
+  }
+  const picks = routes(world, k.seat).filter(r => r.fee + 3 <= k.stores)
+  picks.sort((a,b) => priority(b.to) - priority(a.to) || a.fee - b.fee || a.to - b.to)
+  const policy = front.region === k.seat ? 'shelter' : role === 1 ? 'watch' : 'harvest'
+  const r = picks[0]
+  return { tide: world.tide, policy, order: r ? {to:r.to, effort:3} : null }
+}
+export function tick(world) {
+  const tide = world.tide + 1, front = forecast(tide), bids = new Map()
+  const events = []
+  const crowns = world.kingdoms.filter(Boolean)
+  const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
+  for (const k of crowns) if (k.npc) setOrders(world, k.seat, npcBook(world, k))
+  for (const k of crowns) {
+    if (!k.order) continue
+    const { to, effort } = k.order
+    const r = routes(world, k.seat).find(r => r.to === to)
+    // Recheck the same legal route and purse at settlement.
+    if (!r || k.stores < effort + r.fee) { k.order = null; continue }
+    k.stores -= effort + r.fee
+    const power = effort - Number(exposed(to,front) && k.policy !== 'shelter')
+    if (!bids.has(to)) bids.set(to, [])
+    bids.get(to).push({seat:k.seat, power})
+    k.order = null
+  }
+  for (const [id, attempts] of bids) {
+    const old = world.owners[id]
+    const guard = old === null ? 0 : 1 + Number(supply[old].has(id)) + Number(world.kingdoms[old].policy === 'watch' && id === estates[old])
+    attempts.sort((a,b) => b.power - a.power)
+    const first = attempts[0]
+    if (first.power <= guard || first.power === attempts[1]?.power) {
+      events.push({kind:'held', tile:id})
+    } else {
+      world.owners[id] = first.seat
+      world.respite[id] = tide + 2
+      events.push({kind:'claim', tile:id, seat:first.seat})
+    }
+  }
+  for (const k of crowns) {
+    const territory = [...linked(world,k.seat)].filter(id => id !== homes[k.seat])
+    const productive = territory.filter(id => tiles[id].estate || tiles[id].kind === 5)
+    const sheltered = k.policy === 'shelter'
+    const working = productive.filter(id => sheltered || !exposed(id, front))
+    const income = 2 + Math.min(3,working.length) + Number(k.policy === 'harvest' && working.length > 0)
+    const balance = k.stores + income - burden(world,k.seat)
+    const marginal = balance <= 0 ? outermost(world,k.seat) : null
+    if (marginal !== null && k.arrears === marginal) {
+      world.owners[marginal] = null
+      world.respite[marginal] = tide + 1
+      events.push({kind:'lapsed', tile:marginal, seat:k.seat})
+      k.arrears = null
+    } else {
+      k.arrears = marginal
+      if (marginal !== null) events.push({kind:'arrears', tile:marginal, seat:k.seat})
+    }
+    k.stores = Math.max(0,Math.min(storesLimit,balance))
+    // Seals record service; they can never be spent to amplify military strength.
+    if (working.length) k.seals++
+  }
+  world.tide = tide
+  world.due += PERIOD
+  world.journal.push({tide, front:front.region, events})
+  if (world.journal.length > 4) world.journal.shift()
+}
+export function chart(world, seat) {
+  const me = world.kingdoms[seat]
+  const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals})
+  return { tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+    forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions,
+    journal:world.journal.slice(-4), me:me ? {...me, estate:estates[seat], burden:burden(world,seat), supplied:[...linked(world,seat)]} : null,
+    routes:me ? routes(world,seat) : [] }
+}
