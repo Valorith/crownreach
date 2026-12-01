@@ -1,8 +1,8 @@
 import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,reedWorks,reedCanoe} from '/jungle-mesh.js'
-import {buildWhiteReach,blueGate,winterWork,winterCarrier} from '/winter-mesh.js'
-import {whiteReach} from '/winter-catalog.js'
+import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier} from '/winter-mesh.js'
+import {whiteReach,iceRoadState} from '/winter-catalog.js'
 import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
@@ -135,15 +135,22 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     return [relayPoint(from,water),...middle,relayPoint(route.stops[index],water)]
   }
   let north=null,ice=null,rack=null,raft=null,carrierLeg=null,icePhase,loftSignature='',raftKey='',lastCarrierTide=-1
-  function polarPoint(id){const p=nodePoint(id);p.x-=.19;p.z+=.30
+  function polarPoint(id){
+    const berth=winterBerth(id);if(berth)return new T.Vector3(berth.x,berth.y,berth.z)
+    const p=nodePoint(id);p.x-=.19;p.z+=.30
     if(id==='gate')p.y=.44
     return p
   }
   function winterPoints(source,course,index){
     const c=whiteReach.courses[course],water=c.legs[index]==='cutter'
+    const dockApproach=[]
+    if(course==='cutter'&&index===0){
+      const shore=regionalPosition(whiteReach.nodes.steps)
+      for(const dx of [.42,-.46])dockApproach.push(new T.Vector3(shore.x+dx,.42,shore.z+.48))
+    }
     return [polarPoint(index?c.stops[index-1]:source),...c.via[index].map(cell=>{
       const p=seaStep(cell);p.y=water ? .09 : cell[1]>=-3 ? .13 : .43;return p
-    }),polarPoint(c.stops[index])]
+    }),...dockApproach,polarPoint(c.stops[index])]
   }
   let weald=null,sill=null,rigging=null,waterPhase,cordState=''
   function riverLevel(high){
@@ -184,15 +191,21 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(!raft){raft=mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
   }
-  let hoistStart=null,catchStart=null
+  let hoistStart=null,catchStart=null,iceShift=null,iceWarning=false
   function updateWinter(v,prior){
     const m=v.interregions?.winter;if(!m)return
     if(!north){north=buildWhiteReach();scene.add(north.mesh);fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points],72)
       renderer.shadowMap.needsUpdate=true}
-    if(icePhase!==m.hard){
-      if(ice){scene.remove(ice);disposeObject(ice)}
-      ice=blueGate(m.hard);scene.add(ice);icePhase=m.hard
+    if(!ice){ice=blueGate();scene.add(ice)}
+    const road=iceRoadState(m),warning=road==='last-ice'
+    if(icePhase!==m.hard||iceWarning!==warning){
+      const from=icePhase===false?1:0,to=m.hard?0:1
+      iceShift=icePhase!==undefined&&from!==to&&seen&&!reduced.matches?{from,to,start:performance.now()}:null
+      icePhase=m.hard;iceWarning=warning
+      setIcePosition(ice,iceShift?from:to,warning)
+      canvas.dataset.iceRoad=road
+      renderer.shadowMap.needsUpdate=true
     }
     const signal=berthSignal(v),previous=prior&&berthSignal(prior)
     const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
@@ -232,8 +245,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   }
   function animateRegionalUnit(now){
     if(!carrierLeg)return
-    const {curve,start,duration,mode,at,landed,count,position,tag}=carrierLeg,t=reduced.matches?1:Math.min(1,(now-start)/duration),d=curve.getTangentAt(Math.min(t,.998))
-    raft.position.copy(curve.getPointAt(t));raft.rotation.y=-Math.atan2(d.z,d.x)
+    const {curve,start,duration,mode,at,landed,count,position,tag}=carrierLeg
+    // A tide can arrive after this frame's timestamp but before its callback.
+    const t=reduced.matches?1:clamp((now-start)/duration,0,1),d=curve.getTangent(Math.min(t,.998))
+    raft.position.copy(curve.getPoint(t));raft.rotation.y=-Math.atan2(d.z,d.x)
     if(t===1){
       carrierLeg=null;canvas.dataset[tag]='settled'
       if(tag==='jungleTravel')riverLevel(view.interregions.jungle.high)
@@ -241,16 +256,35 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       else{showRegionalUnit(mode,at,count);raft.position.copy(position(at))}
     }
   }
-  function markMarch(source,course){
-    const sign=source&&course?source+'/'+course:''
+  function markMarch(source,course,both=false){
+    const broken=view?.interregions?.winter?.hard===false
+    const sign=source&&course?[source,course,both?String(broken):''].join('/'):''
     if(sign===marchPath)return
     marchPath=sign;clearGroup(trail)
-    if(sign){
-      const winter=whiteReach.courses[course],river=rainward.courses[course]
-      const ps=(river??winter??ochre.courses[course]).stops.flatMap((_,i)=>river?reedPoints(source,course,i):winter?winterPoints(source,course,i):legPoints(source,course,i))
-      const mat=new T.LineDashedMaterial({color:river?'#edba64':winter?(course==='runners'?'#56758c':'#efbe7e'):course==='ridge'?'#ffdc9e':'#bfe8d7',dashSize:.22,gapSize:.13,depthTest:false,depthWrite:false})
-      const stroke=new T.Line(new T.BufferGeometry().setFromPoints(ps.map(p=>p.add(new T.Vector3(0,.07,0)))),mat)
+    const passages=both?[course==='cutter'?'runners':'cutter',course]:[course]
+    if(sign)for(const way of passages){
+      const winter=whiteReach.courses[way],river=rainward.courses[way],active=way===course
+      let ps=(river??winter??ochre.courses[way]).stops.flatMap((_,i)=>river?reedPoints(source,way,i):winter?winterPoints(source,way,i):legPoints(source,way,i))
+      if(both&&broken&&way==='runners')ps=winterPoints(source,way,0).slice(0,2)
+      const color=river?'#edba64':winter?(way==='runners'?'#485c70':'#ffe49a'):way==='ridge'?'#ffdc9e':'#bfe8d7'
+      const mat=new T.LineDashedMaterial({color,dashSize:both?(active ? .28 : .09):.22,gapSize:both?(active ? .11 : .18):.13,depthTest:false,depthWrite:false})
+      const points=ps.map(p=>p.add(new T.Vector3(0,.07,0)))
+      const stroke=new T.Line(new T.BufferGeometry().setFromPoints(points),mat)
       stroke.computeLineDistances();stroke.renderOrder=3;trail.add(stroke)
+      if(both&&active){
+        const tris=[]
+        for(let j=1;j<points.length;j++){
+          const a=points[j-1],d=points[j].clone().sub(a),len=d.length();if(len<.6)continue
+          d.normalize();const n=new T.Vector3(-d.z,0,d.x).multiplyScalar(.075)
+          for(let step=.54;step<len-.1;step+=.92){
+            const tail=a.clone().addScaledVector(d,step),tip=tail.clone().addScaledVector(d,.17)
+            tris.push(...tail.clone().sub(n).toArray(),...tip.toArray(),...tail.clone().add(n).toArray())
+          }
+        }
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(tris,3))
+        const arrows=new T.Mesh(g,new T.MeshBasicMaterial({color,side:T.DoubleSide,depthTest:false,depthWrite:false}))
+        arrows.renderOrder=4;trail.add(arrows)
+      }
     }
     wake()
   }
@@ -262,6 +296,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       const workingLoft=id==='loft'&&view?.interregions?.fishery
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
+    }
+    if(id==='gate'&&travel){
+      const p=seaStep([10,-3]).lerp(seaStep([7,-2]),.46)
+      goal.set(p.x,p.z);targetSpan=Math.max(5.9,(w<620?7.45:6.15)*h/w)
     }
     dirty=true;wake()
   }
@@ -539,6 +577,11 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(iceShift){
+        const t=reduced.matches?1:clamp((now-iceShift.start)/1100,0,1)
+        setIcePosition(ice,T.MathUtils.lerp(iceShift.from,iceShift.to,t*t*(3-2*t)),iceWarning)
+        if(t===1){iceShift=null;renderer.shadowMap.needsUpdate=true}
+      }
       if(hoistStart!==null&&rack?.userData.daymark){
         const t=reduced.matches?1:Math.min(1,(now-hoistStart)/620)
         rack.userData.daymark.position.y=-.28*(1-t)*(1-t)

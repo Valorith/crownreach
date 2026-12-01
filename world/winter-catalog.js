@@ -19,3 +19,9 @@ export const whiteReach={
   }
 }
 export const hardIce=tide=>!whiteReach.weather.closed.includes(tide%whiteReach.weather.cycle)
+
+// Public crossing signal. Firm ice today can still close before the next load arrives.
+export function iceRoadState(winter){
+  if(!winter.hard)return 'broken'
+  return winter.courses.runners.held>0?'last-ice':'firm'
+}

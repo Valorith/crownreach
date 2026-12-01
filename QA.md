@@ -1,5 +1,23 @@
 # Crownreach release checklist
 
+## Blue Gate breakup on the four-region chart
+
+`npm.cmd run world:play:ice -- --film` starts the normal `world:play` server with a disposable SQLite world and 12-second tides. Two independent merchant charters enter from the harbour. Chrome's 390 × 844 touch profile uses reduced motion. The 1240 × 760 profile uses the keyboard. No clock or order is injected.
+
+| Tide | Loading at Cairnwick for Marsh Net Loft | Observed outcome |
+|---|---|---|
+| 4 | A sled can load before the ice refreezes. | The phone captain crossed at 6, landed a keg at 7 and received two credits. |
+| 6 | Sled due 9, cutter due 10. | The boom and intact tracks marked a viable sled departure. |
+| 7 | Sled due 15, cutter due 11. | The ice still held, but a new sled would reach it too late. The warning pennants and printed forecast changed together. |
+| 9 | Sled due 15, cutter due 13. | The boom lowered and the tracked floes separated. The second captain booked the lee passage, loaded at 10, passed Warden Steps at 11 and Bell Skerry at 12, and delivered for one credit at 13. |
+
+The engine comparison repeats both choices for five departure tides and checks the exact number of waits and the actual delivery fee. The browser run checks the private receipt after refresh and the following tide, plus the other captain's independent balance. Forced WebGL loss exposes the same two forecasts on the engraved chart. A negative animation fraction on the first frame of a regional voyage caused an exception during the initial replay. Regional unit animation now clamps its time and follows the actual leg distance.
+
+
+Chrome 158 on this Windows PC drew 31 frames/s on firm ice and 30 frames/s during breakup over separate 1.1-second samples. Selecting the cutter with Enter and observing its route text took 5 ms in that run. The stationary reduced-motion chart drew zero frames in 350 ms. Both charts agreed after WebGL loss. The keyboard retained the selected course on a round trip from Amber Strand, and the 390 px view included the bell, pier and gate without horizontal scrolling. These are short local samples. Hardware phones, screen readers and hosted performance were untested.
+
+The capture is `outputs/blue-gate/breakup-and-cutter.webm`. Independent playback decoded 4.267 seconds at 1000 × 613. The footage shows the tide turning, the boom lowering, the tracks separating, and the alternate route lighting up before the captain files. `outputs/blue-gate/last-ice-phone.png` shows the last safe ice and the earlier sled's receipt. The playable world and isolated Worker suites passed 90 and 5 checks respectively, including existing-save migration and persistence after restart. The older three-region browser flow also preserved two charters and pending orders, paid while both browsers were closed, and consumed a tarred net with Galehaven salt for an extra catch.
+
 ## Reading the Marsh Fell pier
 
 At tide 14 the previous 390 px view put roughly 224 × 229 px of paper under the rig. The matched working control measures 178 × 106 px with terms folded, about 63% less area. A hoop hangs over a vacant pier. A working crew, tethered tender and swallowtail mark a holder. Crossed blades carry the two public liveries when one captain controls the pier and another still holds the hill. Rival applications, stamps and odds do not enter the model. The information button gives both holders in words and preserves the ordinary crew confirmation.

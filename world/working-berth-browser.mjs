@@ -22,7 +22,7 @@ async function start(fresh){
 }
 async function stop(){if(server&&server.exitCode===null){const exit=once(server,'exit');server.kill();await exit}server=null}
 async function open(i){sessions[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1240,height:760},reducedMotion:i||process.argv.includes('--crown')?'reduce':'no-preference',hasTouch:Boolean(i),storageState:cookies[i]})
-  const p=pages[i]=await sessions[i].newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.message))
+  const p=pages[i]=await sessions[i].newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.stack??e.message))
   await p.goto(url);await p.locator('.bridge-ready').waitFor();return p}
 async function close(){for(let i=0;i<sessions.length;i++)if(sessions[i]){cookies[i]=await sessions[i].storageState();await sessions[i].close();sessions[i]=null}}
 const state=async i=>(await (await sessions[i].request.get(url+'/state')).json())
@@ -145,7 +145,10 @@ async function merchantCampaign(){
 }
 try{
   browser=await chromium.launch({executablePath:browserPath,headless:true});await start(true)
-  if(process.argv.includes('--crown'))await crownOpening();else await merchantCampaign()
+  if(process.argv.includes('--breakup')){
+    const {icePassage}=await import('./ice-passage-browser.mjs')
+    await icePassage({open,sessions,state,tide,errors})
+  }else if(process.argv.includes('--crown'))await crownOpening();else await merchantCampaign()
 }catch(error){
   for(const [i,p] of pages.entries())if(sessions[i]&&!p.isClosed())console.error('Profile',i,await p.locator('#deck-context').innerText(),(await state(i)).tide)
   console.error(errors);throw error

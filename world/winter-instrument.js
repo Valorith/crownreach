@@ -1,4 +1,5 @@
-import {whiteReach as cfg} from '/winter-catalog.js'
+import {whiteReach as cfg,iceRoadState} from '/winter-catalog.js'
+import {arrival} from '/regional-catalog.js'
 const drawings={
  frost:'<path fill="#a7c5ae" d="m4 16 5-9-1 3 4-7 6 12h-5v5H9v-4z"/><path fill="#e6a448" d="M18 12q6 8 1 8t-1-8z"/>',
  drift:'<path fill="#b48661" d="m2 15 14-7 3 4-14 6zM6 20l13-6 2 3-12 5z"/><path d="m3 6 4-2m1 2 3-2"/>',
@@ -8,6 +9,72 @@ const drawings={
  loft:'<path fill="#7c9d83" d="m3 9 16-2-2 13-12-3z"/><path d="m4 10 10 9m-5-10 9 7M7 16l7-8m-2 11 6-8"/>'
 }
 export const iceSign=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+drawings[k]+'</svg>'
+
+function crossingCard(box,{file,pick,plot,chosen,choose}){
+  box.innerHTML='<div class="gate-forecast" role="status"></div><div class="gate-delivered" role="status" hidden></div><div class="gate-routes" role="group" aria-label="Compare pitch passages"></div><p class="gate-reading" aria-live="polite"></p><div class="gate-tools"><button class="gate-yard" type="button" title="Return to loading yard"></button><button class="gate-book" type="button"></button></div>'
+  const [forecast,delivered,lanes,reading,tools]=box.children,[yardButton,book]=tools.children
+  const keys=['runners','cutter']
+  let latest,source='frost',busy=false
+  for(const key of keys){
+    const b=document.createElement('button');b.type='button'
+    b.innerHTML=iceSign(key)+'<span></span><b></b>';b.children[1].textContent=key==='runners'?'Sled':'Cutter'
+    b.onclick=()=>{choose(key);update(latest,source)};lanes.append(b)
+  }
+  yardButton.onclick=e=>{pick(source);if(e.detail===0)box.parentElement.querySelector('.winter-crossing').focus({preventScroll:true})}
+  function update(v,yard){
+    latest=v;source=yard
+    const a=v.interregions,m=a.winter,own=a.own,pending=v.me?.order,booked=pending?.type==='winter-run'
+    const cargo=own?.cargo?.region==='white'?own.cargo:null
+    const key=cargo?.course??(booked?pending.course:chosen()),from=cargo?.source??(booked?pending.source:source)
+    const course=cfg.courses[key],eta=m.courses[key],yardName=cfg.nodes[from].name
+    plot(from,key,true)
+    const ice={'last-ice':'Last ice · breakup T',firm:'Firm ice · breakup T',broken:'Broken lead · freezes T'}[iceRoadState(m)]
+    if(forecast.textContent!==ice+m.changes)forecast.textContent=ice+m.changes
+    const receipt=own?.winterReceipt,paid=receipt?.result==='delivered'&&receipt.tide===v.tide
+    delivered.hidden=!paid
+    if(paid)delivered.textContent='Net loft received · +'+receipt.amount+(receipt.amount===1?' credit':' credits')
+    if(yardButton.dataset.site!==source){yardButton.innerHTML=iceSign(source);yardButton.dataset.site=source}
+    yardButton.setAttribute('aria-label','Return to '+cfg.nodes[source].name)
+    for(const [i,b] of Array.from(lanes.children).entries()){
+      const c=keys[i];b.setAttribute('aria-pressed',String(c===key));b.disabled=Boolean(cargo||booked)
+      b.lastChild.textContent='T'+m.courses[c].tide
+      b.setAttribute('aria-label',cfg.courses[c].name+' arrives tide '+m.courses[c].tide)
+    }
+    lanes.hidden=Boolean(cargo)
+    let passage
+    if(cargo){
+      const remainder=arrival(cfg,key,cargo.step,v.tide+1)
+      passage=(key==='cutter'?'Cutter':'Sled')+' · '+cfg.nodes[cargo.at].name+' → loft T'+remainder.tide
+    }else{
+      const crossing=v.tide+2+m.courses.runners.held
+      passage=key==='runners'?(eta.held?'Wait '+eta.held+(eta.held===1?' tide':' tides')+' · cross T'+crossing:'Cross on firm ice T'+crossing):'Via Bell Skerry · no ice wait'
+    }
+    if(reading.textContent!==passage)reading.textContent=passage
+    let blocked=''
+    if(!v.me)blocked='Found a charter first'
+    else if(own?.cargo||v.me.cargo)blocked='Already carrying freight'
+    else if(!m.stock[from])blocked='Yard refills T'+m.gathering[from]
+    else if(!m.berths)blocked='Net loft berths full'
+    else if(m.purse<course.fee)blocked='Loft cannot cover fee'
+    else if((own?.credit??0)+course.fee>8)blocked='Draw credit at Galehaven'
+    else if(v.me.stores<course.provisions)blocked='Sled needs 1 store'
+    book.hidden=Boolean(cargo);book.disabled=busy||(!booked&&blocked)
+    const price=course.provisions?'1 store':'no stores'
+    book.textContent=booked?'Withdraw pitch run':(pending?'Replace · ':'')+(key==='cutter'?'Crew':'Outfit')+' · '+price+' · +'+course.fee
+    book.title=booked?'Withdraw pitch run':(pending?'Replace order from ':'File from ')+yardName+' for '+course.fee+(course.fee===1?' credit':' credits')+' on delivery'
+    if(blocked&&!booked){book.textContent=blocked;book.title=blocked}
+    book.setAttribute('aria-label',book.title)
+    book.setAttribute('aria-description',booked?'Cancel this tide’s filing.':blocked||('Loading costs '+price+'.'))
+    book.onclick=async()=>{
+      if(busy)return
+      busy=true;book.disabled=true;let failure
+      try{await file(booked?null:{type:'winter-run',region:'white',source:from,course:key})}catch(e){failure=e.message}
+      finally{busy=false;update(latest,source);if(failure)reading.textContent=failure}
+    }
+  }
+  return {update}
+}
+
 export function winterDesk(el,{file,pick,plot}){
   el.innerHTML='<div class="winter-stations"></div><div class="winter-courses"></div><b class="ice-watch"></b><p class="winter-terms"></p><p class="winter-status" role="status"></p><button type="button" class="winter-file"></button>'
   const [stations,lanes,front,terms,status,button]=el.children
@@ -15,6 +82,15 @@ export function winterDesk(el,{file,pick,plot}){
   function buttonFor(parent,key,label,fn){
     const b=document.createElement('button');b.type='button';b.innerHTML=iceSign(key)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b
   }
+  const crossing=buttonFor(el,'gate','Compare crossings',()=>pick('gate'))
+  crossing.className='winter-crossing';crossing.setAttribute('aria-label','Compare ice road and lee cutter at Blue Gate')
+  const comparison=document.createElement('div');comparison.className='ice-comparison';el.append(comparison)
+  const passage=crossingCard(comparison,{file,pick,plot,chosen:()=>route,choose:key=>{route=key}})
+  crossing.onclick=e=>{
+    pick('gate')
+    if(e.detail===0)comparison.querySelector('.gate-routes button[aria-pressed=true]:not(:disabled),.gate-yard').focus({preventScroll:true})
+  }
+  let yard='frost'
   const labels={frost:'Cairnwick',drift:'Amber Strand',loft:'Net loft',gate:'Blue Gate',steps:'Steps',skerry:'Skerry'}
   const routes=Object.entries(cfg.courses).map(([key,c])=>[key,buttonFor(lanes,key,c.name,()=>{route=key;update(state,station)})])
   button.onclick=async()=>{if(busy)return;busy=true;button.disabled=true
@@ -24,6 +100,10 @@ export function winterDesk(el,{file,pick,plot}){
     state=v;station=id
     const atlas=v.interregions,m=atlas?.winter;if(!m)return
     const own=atlas.own,load=own?.cargo?.region===cfg.id?own.cargo:null,r=own?.winterReceipt,pending=v.me?.order
+    if(cfg.nodes[id].role==='producer')yard=id
+    const gate=id==='gate';el.classList.toggle('at-gate',gate);comparison.hidden=!gate
+    crossing.hidden=gate||cfg.nodes[id].role!=='producer'
+    if(gate){passage.update(v,load?.source??(pending?.type==='winter-run'?pending.source:yard));return}
     const offer=cfg.courses[route]
     const filed=pending?.type==='winter-run',source=cfg.nodes[id].role==='producer'
     const stops=load?[load.source,...cfg.courses[load.course].stops]:['frost','drift','loft']

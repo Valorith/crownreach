@@ -65,7 +65,7 @@ export function deck({submit,found,reload}){
   const regionPins=new Map()
   const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
-  const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
   const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{jungleStation=id;paint()},plot:()=>{}})
@@ -93,7 +93,7 @@ export function deck({submit,found,reload}){
       }
     }
     if(v.interregions?.winter&&!regionPins.has('frost')){
-      for(const id of ['frost','drift','loft']){
+      for(const id of ['frost','drift','loft','gate']){
         const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=iceSign(id)
         b.title='Inspect '+allStops[id].name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
         $('march-pennants').append(b);regionPins.set(id,b)
@@ -141,7 +141,7 @@ export function deck({submit,found,reload}){
     const used=[]
     for(const [id,b] of regionPins){
       const p=coast.marchPin(id)
-      b.hidden=(mode==='march'&&station===id)||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
+      b.hidden=(mode==='march'&&(station===id||station==='gate'&&!wide&&whiteReach.nodes[id]))||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
       if(!b.hidden){b.style.left=p.x+'px';b.style.top=p.y+'px';used.push(p)}
     }
     for(const [id,b] of portButtons){
@@ -195,6 +195,7 @@ export function deck({submit,found,reload}){
     $('fishery-ledger').hidden=!(fish&&disabled)
     if(!$('fishery-ledger').hidden)berthLedger.update(v)
     $('berth-slip').hidden=!(fish&&mode==='march'&&station==='loft')
+    ctx.classList.toggle('ice-desk',mode==='march'&&station==='gate')
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)

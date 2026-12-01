@@ -55,6 +55,17 @@ export function buildWhiteReach(){
     }else if(isStation&&b.id==='drift'){
       for(let j=0;j<4;j++)beam(b,[x-.35,y+.05+j*.035,z-.20+j*.13],[x+.38-j*.1,y+.09,z+.13+j*.09],.078,'#ad8868')
       staveHall(b,x+.31,y,z-.36,.44)
+    }else if(isStation&&b.id==='skerry'){
+      // The pilot's bell can be recognised from either side of the island.
+      rings(b,x,y,z,[[.40,0,.29],[.36,.13,.25],[.31,.17,.22]],7,'#8d9894')
+      for(const dx of [-.26,.26]){
+        beam(b,[x+dx,y+.10,z+.12],[x+dx*.88,y+1.06,z],.049,'#83583f')
+        beam(b,[x+dx,y+.10,z-.19],[x+dx*.88,y+1.01,z],.041,'#926748')
+      }
+      beam(b,[x-.34,y+1.05,z],[x+.34,y+1.05,z],.065,'#80553c')
+      beam(b,[x,y+.82,z],[x,y+1.08,z],.023,'#6e5841')
+      rings(b,x,y+.44,z,[[.064,0],[.043,.08],[.165,.11],[.174,.15],[.105,.22],[.093,.37],[.042,.40]],8,'#c39851')
+      for(const side of [-1,1])b.quad([x-.40,y+1.07,z+side*.20],[x+.40,y+1.07,z+side*.20],[x+.40,y+1.19,z],[x-.40,y+1.19,z],'#d4e1d9')
     }else if(isStation){staveHall(b,x-.22,y,z-.13,.47);beacon(b,x+.33,y,z-.24,.68)}
   }
   const p=regionalPosition(cfg.nodes.loft);b.id='loft'
@@ -68,25 +79,88 @@ export function buildWhiteReach(){
   const mesh=b.mesh();mesh.userData.march=true
   return {mesh,points}
 }
-export function blueGate(solid){
-  const b=new Surface();b.id='gate'
-  if(solid){
-    const spine=[-4,-3,-2,-1].map(row=>regionalPosition({col:10,row}))
-    for(let i=1;i<spine.length;i++){
-      const a=spine[i-1],c=spine[i]
-      b.quad([a.x-.34,.048,a.z],[a.x+.31,.048,a.z],[c.x+.31,.048,c.z],[c.x-.34,.048,c.z],'#9acbd1')
-    }
+// Boat positions touch the outside edge of the snow bank. The chart trace,
+// vessel and landing stage all use these moorings.
+export function winterBerth(id){
+  if(id!=='steps'&&id!=='skerry')return null
+  const p=regionalPosition(whiteReach.nodes[id])
+  return {x:p.x+(id==='steps'?-1.24:1.10),y:.085,z:p.z+.16}
+}
+// The ice road follows the actual sled waypoints. Each plate carries its own
+// tracks so the trail visibly breaks with the ice rather than crossing water.
+export function blueGate(){
+  const pier=new Surface();pier.id='gate'
+  const gateSite=whiteReach.nodes.gate
+  const spine=[...whiteReach.courses.runners.via[0],[gateSite.col,gateSite.row]].map(([col,row])=>regionalPosition({col,row}))
+  function along(t){
+    const section=Math.min(2,Math.floor(t*3)),f=t*3-section,a=spine[section],b=spine[section+1]
+    return [a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f]
   }
-  for(const [j,row] of [-3,-2,-1].entries()){
-    const p=regionalPosition({col:10,row})
-    for(let i=0;i<5;i++){
-      const t=i/4-.5,x=p.x+t*(solid ? .92 : 1.63),z=p.z+(solid?Math.sin(i+j)*.10:Math.sin(i*4+j)*.47)
-      const r=solid ? .66 : .19+.085*noise(i+3*j)
-      rings(b,x,-.04,z,[[r,0,r*.73],[r*.97,.075,r*.72,0,0,'#6abaca'],[r*.87,.105,r*.69,.014,0,'#badedb']],5,'#8bc8cf',j+i*.64,.21,i+j)
-    }
-    if(j===1){for(const dx of [-.67,.61]){beam(b,[p.x+dx,.02,p.z],[p.x+dx,.68,p.z],.031,'#9c6947');b.tri([p.x+dx,.68,p.z],[p.x+dx+.27,.61,p.z],[p.x+dx,.53,p.z],solid?'#c28238':'#a34840')}}
+  const gate=along(.25),gx=gate[0]-.53,gz=gate[1]
+  for(const dx of [0,1.08]){
+    rings(pier,gx+dx,.01,gz,[[.11,0],[.10,.13],[.071,.17],[.043,.18],[.043,.66],[.054,.70]],6,'#925c42')
+    beam(pier,[gx+dx,.52,gz],[gx+dx,.62,gz],.054,'#f5dfaa')
   }
-  const mesh=b.mesh();mesh.userData.march=true;return mesh
+  // Timber loading stage at Warden Steps, with a lit pilot lantern over the lee landing.
+  const quay=winterBerth('steps');pier.id='steps'
+  for(let i=0;i<9;i++){
+    const x=quay.x+.035+i*.095,h=.19+.25*Math.min(i/4,1),z=quay.z
+    pier.quad([x,h,z-.21],[x+.092,h,z-.21],[x+.092,h,z+.21],[x,h,z+.21],i%2?'#be986a':'#a57a55')
+    pier.quad([x,h,z+.21],[x+.092,h,z+.21],[x+.092,h-.053,z+.21],[x,h-.053,z+.21],'#795b45')
+  }
+  for(const dz of [-.23,.23])beam(pier,[quay.x+.12,.008,quay.z+dz],[quay.x+.12,.34,quay.z+dz],.035,'#705746')
+  const lx=quay.x+.12,lz=quay.z+.23
+  beam(pier,[lx,.28,lz],[lx,.73,lz],.036,'#6b5948')
+  rings(pier,lx,.65,lz,[[.12,0],[.10,.045],[.091,.15,undefined,0,0,'#f9cf79'],[.13,.17,undefined,0,0,'#89654b'],[.021,.27]],5,'#795d48')
+  const bar=new Surface();bar.id='gate'
+  beam(bar,[0,0,0],[1.03,0,0],.049,'#cf774b')
+  for(const x of [.18,.51,.85])beam(bar,[x,0,0],[x+.12,0,0],.053,'#ffdf9d')
+  const arm=bar.mesh();arm.position.set(gx,.45,gz);arm.userData.march=true
+  const alert=new Surface();alert.id='gate'
+  for(const dy of [0,.14])alert.tri([gx,.87+dy,gz],[gx-.32,.77+dy,gz+.035],[gx,.72+dy,gz],'#c97935')
+  beam(alert,[gx,.64,gz],[gx,1.06,gz],.022,'#805d44')
+  const flags=alert.mesh();flags.userData.march=true
+  // Port and starboard fairway marks sit on the charted lee passage.
+  pier.id='skerry'
+  for(const [i,[col,row]] of [[7,-3],[8,-2],[9,-1]].entries()){
+    const p=regionalPosition({col,row}),x=p.x-.29,z=p.z+.24
+    rings(pier,x,.008,z,[[.13,0],[.15,.042],[.095,.15],[.05,.17]],7,'#a4513e')
+    beam(pier,[x,.13,z],[x,.43,z],.023,'#eac48e')
+    rings(pier,x,.40,z,[[.091,0],[.08,.048],[0,.16]],4,i===1?'#f1cc7a':'#cf764b',.3)
+  }
+  const mesh=pier.mesh();mesh.userData.march=true;mesh.add(arm,flags)
+  const plates=[]
+  for(let i=0;i<6;i++){
+    const start=.13+i*.124,end=start+.122,[ax,az]=along(start),[bx,bz]=along(end)
+    const cx=(ax+bx)/2,cz=(az+bz)/2,x0=ax-cx,x1=bx-cx,z0=az-cz,z1=bz-cz
+    const s=new Surface();s.id='gate'
+    const rim=[[x0-.46,z0+.013],[x0-.12,z0-.051],[x0+.18,z0+.018],[x0+.46,z0-.038],
+      [x1+.52,z1-.07],[x1+.42,z1-.038],[x1+.15,z1+.018],[x1-.15,z1-.051],[x1-.48,z1+.013],[x0-.54,(z0+z1)/2]]
+    const height=.098+(i%2)*.012
+    for(let j=0;j<rim.length;j++){
+      const [x,z]=rim[j],[u,v]=rim[(j+1)%rim.length]
+      s.tri([0,height+.019,0],[x,height,z],[u,height,v],j%4?'#cfdfdc':'#dceae2')
+      s.quad([x,height,z],[u,height,v],[u*.97,-.012,v*.97],[x*.97,-.012,z*.97],j%2?'#7babb4':'#91bec1')
+    }
+    for(const dx of [-.115,.115]){
+      beam(s,[x0+dx,height+.019,z0],[x1+dx,height+.019,z1],.016,'#76949a')
+    }
+    if(i%2===0)rings(s,x0+.35,height,z0+.13,[[.108,0,.06],[.081,.062,.054],[.022,.13,.023]],5,'#b1ccd1',i)
+    const piece=s.mesh();piece.userData.march=true;mesh.add(piece)
+    plates.push({piece,cx,cz,side:i%2?1:-1,index:i})
+  }
+  mesh.userData.road={plates,arm,flags}
+  return mesh
+}
+export function setIcePosition(mesh,broken,warning){
+  const {plates,arm,flags}=mesh.userData.road
+  for(const {piece,cx,cz,side,index} of plates){
+    piece.position.set(cx+side*(.32+.09*(index%3))*broken,0,cz+(index-2.5)*.10*broken)
+    piece.rotation.y=side*(.12+(index%3)*.075)*broken
+    piece.rotation.z=side*.054*broken
+  }
+  arm.rotation.z=(1-broken)*1.26
+  flags.visible=warning
 }
 // The loft uses harbour daymarks: an empty hoop, one ensign, or crossed blades for a divided shore.
 function workingPier(b,p,signal){

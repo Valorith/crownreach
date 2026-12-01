@@ -36,6 +36,10 @@ Run `npm.cmd run world:jungle:browser -- --film` for the real workshop-to-ferry 
 
 Start the local three-region world with `npm.cmd run world:arctic`. The north fills 26 new land hexes across the strait from Marsh Fell. Cairnwick renders rimepine pitch from its snow-pine yard every four tides. Amber Strand salvages pitchwood on two breakup tides in nine. Each depot holds at most two kegs. Select **White Reach**, tap a yard and compare the two arrival tides before filing.
 
+On the four-region chart (`npm.cmd run world:play`), open **Regions → White Reach**. Choose **Compare crossings** at either yard, or select Blue Gate on the chart. Follow the paired sled tracks toward Marsh Fell or the buoyed passage past the timber steps and the bell on Bell Skerry. A raised boom marks firm ice. Two pennants mean a newly booked sled will miss the last crossing even though the ice still holds. At breakup the boom bars the road and the tracks separate onto drifting floes.
+
+The two tide numbers are arrival forecasts for loading at your selected yard. A sled filed on tide 6 crosses on 8 and arrives on 9, even as the road breaks up behind it. One filed on tide 7 waits for tide 14 and arrives on 15. In that window, paying your way with work aboard the cutter gives an earlier arrival but a smaller fee. Select a course, then **Crew** or **Outfit** to file it. The yard button returns to the source. The engraved chart offers the same comparison and booking.
+
 | Course | Terms | Passage |
 |---|---|---|
 | Ice runners | Outfit the sled with one store. The loft reserves two credits for delivery. | Two stages. The crew waits safely at the source during breakup, then crosses to Blue Gate. |

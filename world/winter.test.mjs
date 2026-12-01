@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createReliefCoast,chart,found,setOrders,tick} from './engine.mjs'
 import {openRegionalRoads,openWinterRoads} from './regional-trade.mjs'
-import {whiteReach as cfg,hardIce} from './winter-catalog.js'
+import {whiteReach as cfg,hardIce,iceRoadState} from './winter-catalog.js'
 import {ochre} from './regional-catalog.js'
 import {greatSites} from '../public/great-chart.js'
 
@@ -35,6 +35,27 @@ test('the same keg takes either the faster firm crossing or the quicker lee boat
     assert.deepEqual(cold,w);assert.equal(at(w,a).own.credit,cfg.courses[course].fee)
     assert.equal(at(w,a).own.winterReceipt.tide,quotes[course].tide)
     assert.equal(at(w,a).winter.pitch,1);tick(w);assert.equal(at(w,a).own.credit,cfg.courses[course].fee)
+  }
+})
+test('the last firm crossing depends on when a loaded sled reaches the gate',()=>{
+  for(const [start,runners,cutter,held] of [[6,9,10,0],[7,15,11,5],[8,15,12,4],[9,15,13,3],[12,15,16,0]]){
+    const {w,a}=create();openWinterRoads(w);until(w,start)
+    const m=at(w,a).winter
+    assert.equal(iceRoadState(m),start>=9?'broken':start===6?'firm':'last-ice')
+    assert.deepEqual([m.courses.runners.tide,m.courses.cutter.tide,m.courses.runners.held],[runners,cutter,held])
+    for(const [course,due] of Object.entries({runners,cutter})){
+      const sailing=structuredClone(w);file(sailing,a,winter(course))
+      let waits=0
+      while(sailing.tide<due){
+        tick(sailing)
+        const own=at(sailing,a).own
+        if(own.winterReceipt.result==='held'){waits++;assert.equal(own.cargo.at,'frost')}
+        if(sailing.tide<due)assert.equal(own.credit,0)
+      }
+      const delivered=at(sailing,a).own
+      assert.equal(waits,course==='runners'?held:0)
+      assert.deepEqual([delivered.winterReceipt.result,delivered.winterReceipt.tide,delivered.credit],['delivered',due,cfg.courses[course].fee])
+    }
   }
 })
 test('pitch is worked into two nets and an extra smoked catch consumes real Galehaven salt',()=>{
