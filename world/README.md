@@ -16,7 +16,9 @@ Run `npm.cmd run world:play:browser -- --capture` for two fresh Chrome profiles 
 
 ### Gate for a hosted world
 
-The local Worker bundles and an isolated D1 upgrade/restart test passes. A hosted rehearsal still needs an approved, separate private Site and world database, an explicit binding for the regional rules, and authorized captains recovering their own seats on separate devices. Node pilot cookies alone supply no verified online account binding. Rehearse export and restore into a second empty database, comparing ownership, account bindings, private pending books, deadlines and stock provenance before resuming settlement. An older binary cannot interpret working-berth orders. A rollback must restore the matching snapshot and binary together under a paused writer. Agree a write cutoff and recovery procedure before any transfer. The candidate catches up on visits; an unattended writer for this world still needs its own scheduled invocation and duplicate/missed-cutoff rehearsal. The hosted match database and the paused historical clock fixture are separate from this candidate.
+The local preview now rehearses an empty-database restore, missed and duplicated timer callbacks with every browser closed, and same-subject sign-in to the restored charter. Run `npm.cmd run world:preview:rehearse -- --capture`. See [the private preview runbook](preview/README.md) for the archive boundary and exact procedure.
+
+A hosted trial still requires an approved private Site and separate world database, real preview identity verification on its HTTPS origin, and an independently authorized hosted timer with a demonstrated cutoff, replay and recovery. Before any player data moves, rehearse a trusted export and empty-database restore at the intended scale under a write cutoff, with the matching binary for rollback. The Node pilot's browser cookies supply no verified online identity. The public match database and historical clock trial are separate from this world.
 
 ## Commissioning raincord in the Rainward Weald
 

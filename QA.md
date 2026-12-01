@@ -1,5 +1,15 @@
 # Crownreach release checklist
 
+## Returning to a scheduled delivery after a cold restore
+
+The Chrome rehearsal starts at the signed-out private preview landing page. Anonymous state returns 401. A new Cairn fixture identity signs in, founds Tideglass Mercantile, selects the desert salt lead and files the Well & barge order on the 3D map. The application uses the existing server session verifier. Consent and account selection come from the local signed issuer. The second synthetic identity has the same fixture email and receives neither the charter nor its private trader ledger.
+
+The browser and HTTP gateway close. A tide-four D1 archive restores to an empty database with exactly the same charter, pending order, owner bindings, deadline, production provenance and journal. The source contained an active session. The restored destination contains none. With the gateway down, a separate local timer runs T5 and dispatches the cargo. Two missed deadlines and the next due tide arrive together. Concurrent callbacks at the T8 cutoff settle three tides and zero tides respectively. There is one lot in the smokehouse, one sale for five credits and exactly eight journal entries. A second archive taken after payment restores into another empty database. Replaying both original cutoffs advances zero tides and leaves the full archive byte-for-byte identical. A fresh browser sign-in with the original subject opens the waiting settlement receipt at Galehaven.
+
+Checksum damage, a different world owner, a missing tide, a binding to an NPC seat, an unsupported rules revision and an occupied destination all failed safely. A deliberate SQL abort on the fourth journal insert demonstrated transactional rollback with zero partial world, tide or charter rows. A future-dated invocation and a missing world were also rejected.
+
+Replay with `npm.cmd run world:preview:rehearse -- --capture`. The single 1120 × 740 Chrome proof is `outputs/cold-homecoming/galehaven-receipt.png`. The local run uses a real elapsed timer and a shortened, saved tide interval. It provides local D1 evidence only. A private HTTPS Google callback with authorized accounts, a separately authorized hosted clock, and a trusted production-scale restore/rollback drill remain launch gates.
+
 ## Four-region working berth
 
 A fresh free merchant in the previous full atlas saw three regional names and a Landings button. The map offered a legal landing but gave no bearing to the smokehouse buyer. A new Hearth Quay merchant could reach two parcels, neither of them Marsh Fell. In the unified entry, a freshly founded captain sees a priced territorial option and a freight lead. The regional directory takes one button until opened. The loft displays its holder, expiration tide and available order beside the drying rack. The original mast pennant and slim nameplate take their visual cue from the object-local feedback in the previously reviewed [ThinMatrix HomeGrown devlog at 8:34](https://youtu.be/WTUB5HXJs94?t=514).

@@ -26,6 +26,7 @@ const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,found,reload}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
+  let returnedCargo=null
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
@@ -76,6 +77,7 @@ export function deck({submit,found,reload}){
   function pickMarch(id){
     if(!allStops[id])return
     regionsOpen=false
+    if(returnedCargo?.site!==id)returnedCargo=null
     if(mode!=='march')freight.reset()
     folded=false;mode='march';station=id;choice=null;unit=null;notice=''
     coast?.choose(null);coast?.marchFocus(id);paint()
@@ -175,7 +177,7 @@ export function deck({submit,found,reload}){
     if(disabled||coast)return
     try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
-      if(state)coast.update(state);positions(wide)
+      if(state)coast.update(state);if(mode==='march')coast.marchFocus(station);positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
   function pick(id,kind,travel=false){coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
@@ -238,6 +240,7 @@ export function deck({submit,found,reload}){
       action('',null,null)
     }else if(mode==='march'){
       $('deck-caption').textContent=['market','loft','winch'].includes(station)?'Pearl Narrows':verdant?rainward.name:polar?whiteReach.name:ochre.name
+      if(returnedCargo?.site===station)$('deck-caption').textContent='Delivered while away · tide '+returnedCargo.tide
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
       const selectedDesk=verdant?jungle:polar?winter:desk
       selectedDesk.update(v,station);action('',null,null)
@@ -344,6 +347,7 @@ export function deck({submit,found,reload}){
   open()
   return v=>{
     const old=state;state=v
+    if(v.me?.order||!v.homecoming)returnedCargo=null
     if(old?.me?.order?.to!=null && v.tide>old.tide){
       const id=old.me.order.to
       notice=v.owners[id]===v.me.seat?title(id)+' secured · tide '+v.tide:'Landing resolved · '+title(id)
@@ -355,5 +359,11 @@ export function deck({submit,found,reload}){
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
     posts(v);coast?.update(v);paint()
+    if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
+      const own=v.interregions.own
+      const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered','winch']]
+      const last=arrivals.filter(([r,result])=>r?.result===result&&r.tide>v.homecoming.since).sort(([a],[b])=>b.tide-a.tide)[0]
+      if(last){returnedCargo={site:last[2],tide:last[0].tide};pickMarch(last[2])}
+    }
   }
 }

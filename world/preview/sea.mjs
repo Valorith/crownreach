@@ -8,8 +8,7 @@ export class ChartError extends Error {
 const retryLimit=8
 const revisionGuard='EXISTS (SELECT 1 FROM preview_sea WHERE id=1 AND revision=?)'
 
-async function initialize(db,time){
-  const world=createReliefCoast(time)
+export async function initialize(db,world){
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO preview_sea (id,revision,state) VALUES(1,0,?)').bind(JSON.stringify(world)),
     ...world.journal.map(e=>db.prepare('INSERT OR IGNORE INTO preview_tides(tide,record) VALUES(?,?)').bind(e.tide,JSON.stringify(e)))
@@ -26,6 +25,20 @@ async function catchUp(db,world,revision,time){
   writes.push(db.prepare('UPDATE preview_sea SET revision=revision+1,state=? WHERE id=1 AND revision=?')
     .bind(JSON.stringify(world),revision))
   return (await db.batch(writes)).at(-1).meta.changes===1
+}
+
+// For a separately bound timer. No charter lookup, visitor checkpoint, or initialization.
+export async function advanceDue(db,cutoff){
+  if(!Number.isSafeInteger(cutoff)||cutoff<0||cutoff>Date.now())throw Error('Invalid clock cutoff.')
+  for(let attempt=0;attempt<retryLimit;attempt++){
+    const row=await db.prepare('SELECT state,revision FROM preview_sea WHERE id=1').first()
+    if(!row)throw Error('The scheduled world is missing.')
+    const world=JSON.parse(row.state),before=world.tide
+    if(world.version!==1)throw Error('Unsupported scheduled world.')
+    if(world.due>cutoff)return {ticks:0,tide:before,behind:false}
+    if(await catchUp(db,world,row.revision,cutoff))return {ticks:world.tide-before,tide:world.tide,behind:world.due<=cutoff}
+  }
+  throw Error('The scheduled world is busy.')
 }
 
 function act(world,seat,route,input){
@@ -62,7 +75,7 @@ export async function visit(db,owner,digest,route,input,now,regions=false){
   for(let attempt=0;attempt<retryLimit;attempt++){
     const row=await db.prepare('SELECT s.state,s.revision,c.seat,c.checkpoint,c.digest FROM preview_sea s LEFT JOIN preview_charters c ON c.owner=? AND c.digest=? WHERE s.id=1')
       .bind(owner,digest).first()
-    if(!row){await initialize(db,now());continue}
+    if(!row){await initialize(db,createReliefCoast(now()));continue}
     const world=JSON.parse(row.state)
     if(world.version!==1)throw new ChartError(503,'This world requires another rules version.')
     const time=now()

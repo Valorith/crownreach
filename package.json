@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "world:preview": "node world/preview/local.mjs",
     "world:preview:build": "node world/preview/build.mjs",
+    "world:preview:rehearse": "node world/preview/rehearsal.mjs",
     "world:preview:test": "node --test world/preview/preview.test.mjs",
     "world:preview:browser": "node world/preview/browser.mjs",
     "world:relief": "node world/server.mjs --relief",
