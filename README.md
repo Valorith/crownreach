@@ -1,6 +1,6 @@
 # Crownreach
 
-Crownreach is a simultaneous-turn strategy game for two to six browser players. Six island chains surround the Lantern Sea. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
+Crownreach is a simultaneous-turn strategy game for two to six browser players. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
 
 ## Run on Windows
 
@@ -13,38 +13,39 @@ npm.cmd start
 
 For a play-only installation, `npm.cmd ci --omit=dev` installs just the account library and its runtime dependencies. Use the full install above to run the development suites.
 
-Open **http://127.0.0.1:4173**. The default server binds to loopback in **Local playtest** mode. Select **Practice voyage** to learn against two automa without a deadline. To play a shared match on the same computer, select **Host a table**, open the address in another browser profile or private window, enter the five-character code, and select **Join**. The host selects **Set sail**. Multiple tabs of the same profile share a seat.
+Open **http://127.0.0.1:4173**. The default server binds to loopback in **Local playtest** mode. Choose **Practice · Lantern Sea** for a short introduction or **Practice · Great Soundings** for the full campaign against two automa without a deadline. To play a shared match on the same computer, select **Host a table**, open the address in another browser profile or private window, enter the five-character code, and select **Join**. The host selects **Set sail**. Multiple tabs of the same profile share a seat.
 
 In Google mode, multiple devices can use the same configured Crownreach address. An authenticated captain can rejoin by entering the table code from a new device. Local playtest seats use a random browser-held ticket. Returning to the same origin and browser profile restores that seat. Google tables and playtest tables have separate storage directories.
 
 ## Choose a chart
 
-Use the chart selector before **Host a table** or **Practice voyage**. In a hosted lobby, the host can switch charts until **Set sail**. Everyone sees the same atlas preview. A rejoining captain returns to the chart stored with the room.
+**Host a table** defaults to the Great Soundings. The chart selector offers two quick alternatives. Under **Solo voyage**, choose the named practice chart. In a hosted lobby, the host can switch charts until **Set sail**. Everyone sees the same atlas preview. A rejoining captain returns to the chart stored with the room.
 
 | Chart | Military approach | Merchant opening |
 | --- | --- | --- |
+| **The Great Soundings** | 120 land hexes on two continents and three relay islands. Inland passes and six diagonal crossings offer multiple fronts. | Twelve separate markets, a coastal circuit and nine exposed freight cuts. A supplied export estate pays two coin per market. |
 | The Lantern Sea | Three passages link opposite roadsteads. | The opposite island imports the home export and can be reached in one offshore leg. |
 | The Needle Straits | Six cuts connect each roadstead to a beacon two islands clockwise. The cuts carry forces and supply in either direction. | One buyer is a sheltered leg counterclockwise and another is one offshore cut two islands clockwise. An opposite harbour needs a relay. |
 
-For a six-captain table, choose **the Needle Straits** for even access to export buyers. On the Lantern Sea, Indigo and Cedar have an adjacent sheltered buyer. Saffron's second buyer is two coastal legs away. Captains who prefer asymmetrical merchant openings can choose the Lantern Sea.
+For a quick six-captain table, **the Needle Straits** offers even access to export buyers. On the Lantern Sea, Indigo and Cedar have an adjacent sheltered buyer. Saffron's second buyer is two coastal legs away. Captains who prefer asymmetrical merchant openings can choose the Lantern Sea.
 
-Both charts use the same islands, coastal roads, land garrisons, order limits, weather and victory conditions. Older saved tables retain their original routes and markets.
+The two 24-hex charts share islands and a 12-season limit. The Great Soundings gives each house a harbour and a forward post, six extra seasons and larger territorial objectives. Older saved tables retain their original routes and markets.
 
 ## Playing
 
 - **Plan together.** Choose up to two orders. Each province can issue one local order. Select a harbour, choose **March**, pick a highlighted neighbour, set the size of your force, and seal the order book. An unsealed book passes at the 100-second deadline.
-- **Read the tiles.** Each island has four raised hexes. Each hex is one named province with a permanent address, such as **S3**, the Stormglass beacon. Shared edges permit land marches. Drawn sea lanes connect islands. Reefs and sounding lines are scenery. Solid gold links connect supplied holdings. Selecting a province highlights its routes. On the Lantern Sea, three open-water lanes connect opposite roadsteads in a single march. Selecting a roadstead names the far shore. A plotted march has a gold dashed line. Banners identify houses, numbers are companies, and crossed blades mark the last tide’s battles. Only nearby garrisons and relevant battle reports reach your browser.
+- **Read the tiles.** Great Soundings provinces each have a column and row, such as D4. On the quick charts each island has four raised hexes. Each hex is one named province with a permanent address, such as **S3**, the Stormglass beacon. Shared edges permit land marches. Drawn sea lanes connect islands. Reefs and sounding lines are scenery. Solid gold links connect supplied holdings. Selecting a province highlights its routes. On the Lantern Sea, three open-water lanes connect opposite roadsteads in a single march. Selecting a roadstead names the far shore. A plotted march has a gold dashed line. Banners identify houses, numbers are companies, and crossed blades mark the last tide’s battles. Only nearby garrisons and relevant battle reports reach your browser.
 - **Build or fight.** Muster recruits, build a market, or invest in banking, shipwrights and cartography. All departures happen before arrivals. Friendly arrivals combine, highlands add defence, and equal top strengths preserve the prior owner with one guard. Battle outcomes are deterministic. Open **Chronicle** for strengths, participants and a replay of the last tide.
-- **Choose a crown.** Keep three beacons supplied, or complete all discoveries and launch a seven-coin expedition from a supplied roadstead. The expedition still needs a supplied roadstead after combat. If neither wins by season 12, the council chooses the house with the highest renown. See **Field guide** for costs, income and tiebreaks.
-- **Navigate by keyboard.** Tab to the map, use arrow keys to move between province markers, and Enter or Space to select. The province panel also provides destination buttons. Escape closes the handbook. Mobile matches begin zoomed to the home harbour. Use the minus control for the full sea.
+- **Choose a crown.** Three supplied beacons win, or complete all discoveries and pay seven coin for an expedition. On the Great Soundings the beacons must span two regions. An expedition must maintain twelve supplied provinces and roadsteads in at least two regions through combat. On quick charts one supplied roadstead suffices. Highest renown decides the council after season 18 on the flagship or 12 on a quick chart. See **Field guide** for costs, income and tiebreaks.
+- **Navigate by keyboard.** Tab to the map, use arrow keys to move between province markers, and Enter or Space to select. The province panel also provides destination buttons. Escape closes the handbook. Mobile matches begin zoomed to the home harbour. Use minus for the full sea. On the Great Soundings, use the region selector to centre a harbour or drag the magnified board to pan.
 
 Older saved tables retain the original coastal chart. See [strategy, route comparisons and measured opening results](BALANCE.md).
 
-The six island graphs have matching adjacencies, home forces and neutral garrisons. The server rotates the chart and shuffles house assignments. In a five-house game the three houses flanked by occupied islands start with one extra coin.
+On the quick charts the six island graphs have matching adjacencies, home forces and neutral garrisons. The server rotates the chart and shuffles house assignments. In a five-house game the three houses flanked by occupied islands start with one extra coin.
 
 ## Merchant voyages
 
-Open **Market** on a new table or practice voyage. Choose among six havens, compare commodity bids and forecast sea conditions, and book a finite cargo. Your ship advances across seasons as military orders resolve. On new tables, the Tide almanac shows where following winds accelerate the coast and which export road will close in the rain. Compare buyers and their forecast margins before sealing. A specialty and a supplied quayside concession can shape your trading house independently. [Market rules and worked voyage](TRADE.md)
+Open **Market** on a new table or practice voyage. Choose among twelve havens on the Great Soundings, or six on either quick chart, compare commodity bids and forecast sea conditions, and book a finite cargo. Your ship advances across seasons as military orders resolve. On new tables, the Tide almanac shows where following winds accelerate the coast and which export road will close in the rain. Compare buyers and their forecast margins before sealing. A specialty and a supplied quayside concession can shape your trading house independently. [Market rules and worked voyage](TRADE.md)
 
 ## ChatGPT Sites target
 
@@ -68,6 +69,8 @@ See [Google’s OpenID Connect documentation](https://developers.google.com/iden
 
 ```powershell
 npm.cmd test
+node scripts/soundings-audit.mjs
+node tests/browser.mjs --soundings
 npm.cmd run test:browser
 npm.cmd run test:sites
 npm.cmd run test:reconnect

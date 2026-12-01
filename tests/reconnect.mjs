@@ -134,7 +134,8 @@ for (const label of ['Node', 'Sites'])
           await p.locator('#captain').fill(names[i])
         }
         const [a, b] = seats
-        await btn(a.p, 'host').click()
+        await a.p.locator('[data-chart=lantern]').click()
+      await btn(a.p, 'host').click()
         await b.p.locator('#joincode').fill(await a.p.locator('#table-code').innerText())
         await btn(b.p, 'join').click()
         await a.p.locator('.roster li').nth(1).waitFor()
@@ -353,6 +354,7 @@ for (const label of ['Node', 'Sites'])
         await p.locator('#captain').fill(names[i])
       }
       const [a, b, c] = seats
+      await a.p.locator('[data-chart=lantern]').click()
       await btn(a.p, 'host').click()
       const code = await a.p.locator('#table-code').innerText()
       for (const s of [b, c]) {

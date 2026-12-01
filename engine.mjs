@@ -1,4 +1,5 @@
-import { sites, connections } from './public/map.js'
+import { expeditionReady, flagshipLimit, stagingTiles } from './public/great-chart.js'
+import { boardSites, connections } from './public/map.js'
 import { createTrade, tradeView, validateTrade, settleTrade, merchantOrder } from './trade.mjs'
 import { tradeTypes } from './public/trade.js'
 export const LIMIT = 12
@@ -18,12 +19,18 @@ export function createGame(
   chart = 'lantern',
 ) {
   if (!starts[roster.length]) throw Error('Seat two to six houses.')
+  const sites = boardSites({chart})
   const cells = sites.map((s) => ({ owner: null, force: s.kind === 1 ? 2 : 1, market: false }))
   const players = roster.map((r, i) => {
     const slots = starts[roster.length],
       slot = slots[seating[i]]
     const home = 4 * ((slot + rotation) % 6)
     cells[home] = { owner: i, force: 6, market: false }
+    if (chart === 'soundings') {
+      const neighbour = stagingTiles[home/4]
+      if (neighbour !== undefined) cells[neighbour] = {owner:i,force: 3,market:false}
+      cells[home].force = 7
+    }
     const flanked =
       roster.length === 5 && slots.includes((slot + 5) % 6) && slots.includes((slot + 1) % 6)
     return {
@@ -38,8 +45,8 @@ export function createGame(
   })
   return {
     round: 1,
-    chartVersion: chart === 'straits' ? 3 : 2,
-    ...(chart === 'straits' ? { chart } : {}),
+    chartVersion: chart === 'soundings' ? 4 : chart === 'straits' ? 3 : 2,
+    ...(chart !== 'lantern' ? { chart } : {}),
     trade: createTrade(players, rotation, chart),
     players,
     cells,
@@ -76,7 +83,7 @@ function income(g, p, connected) {
   return (
     2 +
     Number(g.players[p].tech.includes('banking')) * 2 +
-    [...connected].filter((i) => g.cells[i].market).length
+    [...connected].reduce((sum,i) => sum + (g.cells[i].market ? 1 + Number(Boolean(boardSites(g)[i].estate)) : 0),0)
   )
 }
 export function view(g, p) {
@@ -85,7 +92,7 @@ export function view(g, p) {
     me = g.players[p]
   return {
     round: g.round,
-    limit: LIMIT,
+    limit: g.chart === 'soundings' ? flagshipLimit : LIMIT,
     chartVersion: g.chartVersion ?? 1,
     ...(g.chart ? { chart: g.chart } : {}),
     you: p,
@@ -113,6 +120,7 @@ export function view(g, p) {
   }
 }
 export function validate(g, p, orders) {
+  const sites = boardSites(g)
   const neighbors = connections(g)
   const h = g.players[p]
   if (g.finished || !h || h.plan !== null) throw Error('This house cannot seal orders now.')
@@ -125,7 +133,7 @@ export function validate(g, p, orders) {
     if (tradeTypes.includes(o?.type)) {
       if (used.has('ship')) throw Error('Your vessel can receive one order per season.')
       used.add('ship')
-      const result = validateTrade(g, p, o, connected, LIMIT)
+      const result = validateTrade(g, p, o, connected, g.chart === 'soundings' ? flagshipLimit : LIMIT)
       cost += result.cost
       if (cost > h.coin) throw Error('Your treasury cannot fund these orders.')
       return result.order
@@ -141,8 +149,8 @@ export function validate(g, p, orders) {
       return { type: o.type, tech: o.tech }
     }
     if (o.type === 'expedition') {
-      if (h.tech.length < 3 || ![...connected].some((i) => sites[i].kind === 3) || used.has('sail'))
-        throw Error('An expedition needs three discoveries and a supplied roadstead.')
+      if (h.tech.length < 3 || ![...connected].some((i) => sites[i].kind === 3) || used.has('sail') || (g.chart === 'soundings' && !expeditionReady(sites, connected)))
+        throw Error(g.chart === 'soundings' ? 'Link twelve provinces, including roadsteads in two regions, and make three discoveries.' : 'An expedition needs three discoveries and a supplied roadstead.')
       used.add('sail')
       return { type: o.type }
     }
@@ -169,6 +177,7 @@ export function seal(g, p, orders) {
   g.players[p].plan = validate(g, p, orders)
 }
 export function botPlan(g, p) {
+  const sites = boardSites(g)
   const neighbors = connections(g)
   const v = view(g, p),
     h = g.players[p],
@@ -189,7 +198,7 @@ export function botPlan(g, p) {
   }
   const owned = sites
     .filter((s) => v.cells[s.id]?.owner === p)
-    .sort((a, b) => ((a.id - h.home + 24) % 24) - ((b.id - h.home + 24) % 24))
+    .sort((a, b) => ((a.id - h.home + sites.length) % sites.length) - ((b.id - h.home + sites.length) % sites.length))
   const moves = owned
     .flatMap((s) =>
       neighbors[s.id]
@@ -210,7 +219,7 @@ export function botPlan(g, p) {
         }),
     )
     .filter((m) => m.a > 0)
-    .sort((a, b) => b.value - a.value || ((a.to - h.home + 24) % 24) - ((b.to - h.home + 24) % 24))
+    .sort((a, b) => b.value - a.value || ((a.to - h.home + sites.length) % sites.length) - ((b.to - h.home + sites.length) % sites.length))
   if (moves[0]?.value >= 16) {
     const m = moves[0]
     add({ type: 'march', at: m.at, to: m.to, amount: m.a })
@@ -233,6 +242,7 @@ export function botPlan(g, p) {
   return plan
 }
 export function resolve(g, missedDeadline = []) {
+  const sites = boardSites(g)
   if (g.finished || g.players.some((h) => h.plan === null)) throw Error('Wait for all houses.')
   const previousOwners = g.cells.map((c) => c.owner)
   const before = g.players.map((_, p) => vision(g, p)),
@@ -353,8 +363,8 @@ export function resolve(g, missedDeadline = []) {
     if (stranded.length) note('Arrived without supply at ' + stranded.join(', ') + '.', null, p)
     if (cut.length) note('Supply cut at ' + cut.join(', ') + '.', null, p)
     if (restored.length) note('Supply restored at ' + restored.join(', ') + '.', null, p)
-    if (beacons >= 3) wins.push({ p, reason: 'Three Lanterns' })
-    else if (sailed.has(p) && [...con].some((i) => sites[i].kind === 3))
+    if (beacons >= 3 && (g.chart !== 'soundings' || new Set([...con].filter(i=>sites[i].kind===2).map(i=>sites[i].isle)).size>=2)) wins.push({ p, reason: g.chart === 'soundings' ? 'Beacon League' : 'Three Lanterns' })
+    else if (sailed.has(p) && (g.chart !== 'soundings' || expeditionReady(sites,con)) && [...con].some((i) => sites[i].kind === 3))
       wins.push({ p, reason: 'Grand Expedition' })
     h.plan = null
   })
@@ -383,7 +393,7 @@ export function resolve(g, missedDeadline = []) {
       events: g.events.filter((e) => e.audience.includes(p)).map((e) => e.text),
     }),
   )
-  if (!wins.length && g.round === LIMIT)
+  if (!wins.length && g.round === (g.chart === 'soundings' ? flagshipLimit : LIMIT))
     g.players.forEach((_, p) => wins.push({ p, reason: 'Council of Renown' }))
   if (wins.length) {
     const scores = g.players.map((h, p) => ({

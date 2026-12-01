@@ -4,6 +4,21 @@
 
 A local release candidate must install from its lockfile on Windows and play from the normal server entry. Independent browser profiles must be able to create, join, plan simultaneously, reconnect, resolve contested provinces and finish matches. Every victory route needs a full browser match. The server must enforce orders, accounts, visibility and deadlines. Desktop and touch layouts need visual inspection. The board must support distinct approaches to a contested objective and a played recovery after territorial loss. Check opening policies from rotated seats at two and six players, then verify the strategic choices in independent browser profiles. A sealed seat must survive offline resolution on both Node and the local Sites Worker, including a closed phone, with fog and a readable return report. Production Google verification requires dedicated credentials and the intended origin.
 
+## Great Soundings flagship
+
+Launch `npm.cmd start` in the checkout and open `http://127.0.0.1:4173`. **Host a table** selects the 120-province flagship. Use **Practice · Great Soundings** to try it alone, or select a 24-province chart for a shorter match.
+
+| Gate | Reproduce and inspect |
+| --- | --- |
+| Rules and saves | `npm.cmd test`. Exercise all 2–6 seat counts and six rotations, real land adjacency, both early victory objectives, season 18 council, visibility and estate income. Reload a Node process with a resolved flagship practice save, a sealed legacy plan and a saved Needle Straits game. |
+| Topology and trade | `node scripts/soundings-audit.mjs`. Two 55-province continents, three relay islands, 224 military edges and 12 freight ports. All 132 directed buyer pairs checked over 24 tides. Forty pairs reverse the more attractive route by estimated margin per travel season. The audit also plays 432 rotated policy matches. See [results by policy and harbour](BALANCE.md). |
+| Full flagship match | `node tests/browser.mjs --soundings`. Ran the public welcome, host and join controls with three independent profiles in both Chrome and Edge. A touch seat seals Banking, closes, then rejoins the same seat after the other two advance. Check fog, receipt, chronicle, linked estate, region jump, arrow-key selection, desktop pan, alternate freight courses and a complete 18-season council game. The rendering test checks every harbour-pair track for adjacent water waypoints. Selected courses, forecasts and moving vessels use that same channel. Also exercise the named flagship practice entry, both automa and refresh. |
+| Local Sites storage | `npm.cmd run test:sites`. Two Edge profiles open the default flagship with fixture identities. Seal, refresh and resolve. Restart the Worker with the same D1 database and compare the entire private season-two view, including 120 cell slots and twelve markets. The same suite retains its six-house Needle Straits restart, concurrent seals, deadline and cargo settlement. |
+| Quick chart regressions | `npm.cmd run test:charts` and `npm.cmd run test:first-watch`. Edge completed both quick charts to council with contested landings, freight and rejoin. Needle Straits touch practice reached a verdict. Lantern practice recovered from an invalid order and resolved a revised order book. |
+| Offline regressions | `npm.cmd run test:reconnect`. Four real-browser scenarios passed across Node and the local Worker, including three independent seats, a closed phone, private freight and exactly one settlement. |
+
+Actual gameplay captures are [desktop overview](output/playwright/soundings-overview.png), [390 × 844 reduced-motion close-up](output/playwright/soundings-phone.png) and [merchant route comparison](output/playwright/soundings-trade.png). These are local browser profiles and viewport emulation. Physical touch, a six-human flagship table and live hosted identity remain open. Six-seat starting-harbour balance particularly needs human testing.
+
 ## Running record
 
 | Gate | Evidence |

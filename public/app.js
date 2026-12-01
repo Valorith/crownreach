@@ -1,9 +1,11 @@
+import { greatLibrary } from './soundings-atlas.js'
+import { regions, portTiles, expeditionReady, seaLink } from './great-chart.js'
 import { stamp } from './icons.js'
 import { atlas, atlasLibrary, route } from './atlas.js'
 import {
   charts,
   seaPassages,
-  sites,
+  boardSites,
   connections,
   isPassage,
   reliefProvinces,
@@ -13,6 +15,7 @@ import {
 } from './map.js'
 import { tradeTypes, freightCost, goods, portName } from './trade.js'
 import {
+  soundAnchors,
   exchangePanel,
   forecastSheet,
   exchangeOverlay,
@@ -20,7 +23,9 @@ import {
   freightLabel,
   freightLedger,
 } from './exchange.js'
-let selectedChart = 'lantern'
+let selectedChart = 'soundings'
+let sites = boardSites({chart:selectedChart})
+let quickPractice = 'lantern'
 let merchantChoice = null,
   merchantKey = '',
   animatedLeg = '',
@@ -171,7 +176,7 @@ async function api(action, data = {}, auth = ticket) {
     method: get ? 'GET' : 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Crownreach-Atlas': '3',
+      'X-Crownreach-Atlas': '4',
       ...(auth?.key ? { Authorization: 'Bearer ' + auth.key } : {}),
     },
     body: get ? undefined : JSON.stringify({ ...data, code: data.code ?? auth?.code }),
@@ -355,13 +360,13 @@ function reveal(g, round) {
   layer.setAttribute('aria-hidden', 'true')
   let drawing = ''
   for (const m of g.voyages || []) {
-    const d = route(m.at, m.to)
+    const d = route(m.at,m.to,g)
     drawing +=
       '<path class="' + (still ? 'voyage-still' : 'voyage') + '" pathLength="100" d="' + d + '"/>'
     if (!still)
       drawing +=
         '<g class="sailing-piece">' +
-        (sites[m.at].isle === sites[m.to].isle
+        ((g.chart === 'soundings' ? !seaLink(m.at,m.to) : sites[m.at].isle === sites[m.to].isle)
           ? '<use href="#company" transform="translate(0 -1) scale(.72)"/><path d="m-7 0 3-3 3 3-3 3Zm7-1 3-3 3 3-3 3Z" fill="#f2d38e" stroke="#424d43" stroke-width="1"/>'
           : '<use href="#ship" transform="scale(' +
             (sites[m.to].xy[0] < sites[m.at].xy[0] ? '-.49 .49' : '.49') +
@@ -398,7 +403,7 @@ function reveal(g, round) {
   }, 6500)
 }
 function frameMarketPort(port) {
-  const [, x, y] = isles[port]
+  const [x,y] = state?.game?.chart === 'soundings' ? soundAnchors[port] : isles[port].slice(1,3)
   $('#chart').setAttribute(
     'viewBox',
     [Math.max(0, Math.min(580, x - 210)), Math.max(0, Math.min(380, y - 105)), 420, 280].join(' '),
@@ -433,6 +438,15 @@ function board() {
   }
   const id = g?.chart ?? state?.chart ?? selectedChart,
     chart = g ?? { chart: id, chartVersion: 2 }
+  sites = boardSites(chart)
+  if (selected != null && !sites[selected]) selected = g?.home ?? null
+  if (id === 'soundings' && !document.getElementById('great-relief')) {
+    document.querySelector('.atlas-library defs').insertAdjacentHTML('beforeend',greatLibrary)
+  }
+  const navigator = $('#sound-region')
+  navigator.hidden = id !== 'soundings' || market
+  if (!navigator.hidden) navigator.value = selected == null ? '' : String(sites[selected]?.isle ?? '')
+  document.title = 'Crownreach · ' + charts[id].name
   $('.chart-head h1').textContent = charts[id].name
   $('#footer-chart').textContent = charts[id].name
   $('#board').classList.toggle('preview-chart', !g)
@@ -464,6 +478,7 @@ function board() {
     'aria-label',
     close ? 'Zoom out of chart' : market ? 'Zoom in on your ship' : 'Zoom in on chart',
   )
+  $('#chart')?.classList.toggle('magnified',close)
   if (market && focusedQuay !== undefined)
     $('#merchant-layer .quay[data-id="' + focusedQuay + '"]')?.focus({ preventScroll: true })
   if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
@@ -479,14 +494,16 @@ function chartPicker(id, editable = true) {
     [32, 42],
     [8, 35],
   ]
-  const swatch = (key) =>
+  const swatch = (key) => key === 'soundings'
+    ? '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="m3 12 12-5 8 3 8-5 18 1 10 5-7 7-12-1-12 4-11-6-11 3Zm4 21 10-8 10 6 9-5 12 2 11-6 2 12-17 7-19-3-12 4Z"/></svg>'
+    :
     '<svg aria-hidden="true" viewBox="0 0 64 48"><path class="rim" d="M' +
     pts.map((p) => p.join(' ')).join('L') +
     'Z"/>' +
     seaPassages(key)
       .map(
         ([a, b]) =>
-          '<path d="M' + pts[sites[a].isle].join(' ') + 'L' + pts[sites[b].isle].join(' ') + '"/>',
+          '<path d="M' + pts[boardSites(null)[a].isle].join(' ') + 'L' + pts[boardSites(null)[b].isle].join(' ') + '"/>',
       )
       .join('') +
     pts.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2.5"/>').join('') +
@@ -554,7 +571,7 @@ function welcome() {
     '</div>' +
     divider +
     '<div class="practice"><h3>Solo voyage</h3><p class="small">Learn the waters against two rival captains, at your own pace.</p>' +
-    button('practice', 'Practice voyage', 'secondary') +
+    button('practice', quickPractice === 'lantern' ? 'Practice · Lantern Sea' : 'Practice · '+charts[quickPractice].name, 'secondary') + (selectedChart !== quickPractice ? button('great-practice','Practice · Great Soundings','soft topgap') : '') +
     '</div></div>'
   )
 }
@@ -733,7 +750,7 @@ function province(g, remaining, full) {
         [s.id].map((n) =>
           button(
             'dest',
-            sites[n].name + (isPassage(s.id, n) ? ' · open water' : ''),
+            sites[n].name + (isPassage(s.id,n,g) ? ' · open water' : ''),
             'soft',
             n === dest,
             'data-id="' + n + '"',
@@ -762,7 +779,7 @@ function province(g, remaining, full) {
     '<div class="eyebrow">' +
     kinds[s.kind] +
     ' · ' +
-    isles[s.isle][0] +
+    (g.chart === 'soundings' ? regions[s.isle] : isles[s.isle][0]) +
     ' · ' + s.address + '</div><h3>' +
     s.name +
     '</h3><div class="pick">' +
@@ -780,15 +797,16 @@ function province(g, remaining, full) {
         (c.market ? ' · Market' : '')) +
     '</div>' +
     (own && !c.supplied ? supplyAdvice(g, s.id) : '') +
+    (s.estate ? '<p class="passage-note">Export estate · a supplied market here earns two income.</p>' : '') +
     (s.kind === 1
       ? '<p class="passage-note">High ground adds one defence.</p>'
       : s.kind === 2
         ? '<p class="passage-note">A supplied beacon earns two renown each season.</p>'
         : '') +
-    (g.chartVersion >= 2 && connections(g)[s.id].some((n) => isPassage(s.id, n))
+    (g.chartVersion >= 2 && connections(g)[s.id].some((n) => isPassage(s.id,n,g))
       ? '<p class="passage-note"><i class="passage-key"></i> Open water to ' +
         connections(g)
-          [s.id].filter((n) => isPassage(s.id, n))
+          [s.id].filter((n) => isPassage(s.id,n,g))
           .map((n) => sites[n].name)
           .join(' and ') +
         '</p>'
@@ -821,7 +839,7 @@ function province(g, remaining, full) {
           'order',
           full ||
             remaining < 7 ||
-            !g.cells.some((c, i) => c?.supplied && sites[i].kind === 3) ||
+            !(g.chart === 'soundings' ? expeditionReady(sites,g.cells.flatMap((c,i)=>c?.supplied?[i]:[])) : g.cells.some((c, i) => c?.supplied && sites[i].kind === 3)) ||
             draft.some((o) => o.type === 'expedition'),
         ) +
         '</div>'
@@ -834,10 +852,10 @@ function charter(g) {
   return `<section class="charter" aria-labelledby="charter-heading">
     <h3 id="charter-heading" tabindex="-1">Three ways to win</h3>
     <dl>
-      <dt>Three Lanterns <span>${supplied(2)} / 3 beacons</span></dt>
-      <dd>Hold three beacons linked to your home harbour at season’s end.</dd>
+      <dt>${g.chart==='soundings'?'Beacon League':'Three Lanterns'} <span>${supplied(2)} / 3 beacons</span></dt>
+      <dd>Hold three beacons ${g.chart==='soundings'?'in at least two regions ':''} linked to your home harbour at season’s end.</dd>
       <dt>Grand Expedition <span>${g.tech.length} / 3 discoveries</span></dt>
-      <dd>Make three discoveries, then spend 7 coin to launch. Keep a roadstead supplied through that season. <b>${supplied(3) ? 'Roadstead supplied.' : 'Roadstead needed.'}</b></dd>
+      <dd>Make three discoveries, then spend 7 coin to launch. ${g.chart==='soundings'?'Keep twelve provinces supplied, including roadsteads in two regions.':'Keep a roadstead supplied through that season.'} <b>${g.chart==='soundings' ? g.cells.filter(c=>c?.supplied).length+'/12 linked · '+new Set(sites.filter(s=>s.kind===3&&g.cells[s.id]?.supplied).map(s=>s.isle)).size+'/2 roadstead regions.' : supplied(3) ? 'Roadstead supplied.' : 'Roadstead needed.'}</b></dd>
       <dt>Council of Renown <span>${g.renown} renown</span></dt>
       <dd>If the council meets after season ${g.limit}, highest renown wins. Each season, a supplied beacon earns 2 renown and a supplied market earns 1.</dd>
     </dl>
@@ -862,7 +880,7 @@ function game(g) {
     '</h2><div class="stats">' +
     tally('coin',g.coin,'Treasury','Coin available for orders and cargo.') +
     tally('income','+'+g.income,'Income','Coin collected at the end of the season.') +
-    tally('renown',g.renown,'Renown','Highest renown wins at the season-twelve council.') + '</div>'
+    tally('renown',g.renown,'Renown','Highest renown wins at the final council.') + '</div>'
   const tabs =
     '<div class="tabs">' +
     [
@@ -1107,6 +1125,7 @@ async function act(a, el) {
   if (busy) return
   if (a === 'select-chart' && !state) {
     selectedChart = el.dataset.chart
+    quickPractice = selectedChart
     render()
     $('.chart-option[aria-pressed=true]')?.focus({ preventScroll: true })
     return
@@ -1266,13 +1285,13 @@ async function act(a, el) {
   busy = true
   el.disabled = true
   try {
-    if (['host', 'practice', 'join'].includes(a)) {
+    if (['host', 'practice','great-practice', 'join'].includes(a)) {
       const result = await api(
         a === 'join' ? 'join' : 'create',
         {
           name,
-          chart: selectedChart,
-          practice: a === 'practice',
+          chart: a === 'practice' ? quickPractice : selectedChart,
+          practice: a === 'practice' || a === 'great-practice',
           code: joinCode.trim().toUpperCase(),
         },
         null,
@@ -1369,6 +1388,13 @@ document.addEventListener('keydown', (e) => {
 })
 document.addEventListener('change', (e) => {
   const ctl = e.target
+  if (ctl.id === 'sound-region' && ctl.value !== '') {
+    zoom = true
+    const id = Number(ctl.value)*4
+    selected = id; dest = null; mode = ''
+    board();panel();$('#board [data-site="'+id+'"]')?.focus({preventScroll:true})
+    return
+  }
   if (!['trade-to', 'trade-good', 'trade-amount'].includes(ctl.id)) return
   const c = merchant(state.game)
   if (ctl.id === 'trade-to') setPort(Number(ctl.value))
@@ -1392,6 +1418,38 @@ $('#board').addEventListener('focusin', (e) => {
   if (marketClose && quay) {
     marketPort = Number(quay.dataset.id)
     frameMarketPort(marketPort)
+  }
+})
+// Pan the magnified Soundings without issuing an order. A tap selects normally.
+let drag = null, suppressTap = false
+$('#board').addEventListener('pointerdown', e => {
+  suppressTap = false
+  const svg = e.target.closest('svg.great-board')
+  if (!svg || svg.viewBox.baseVal.width >= 1000 || e.button !== 0) return
+  const box = svg.viewBox.baseVal
+  drag = {svg,id:e.pointerId,x:e.clientX,y:e.clientY,bx:box.x,by:box.y,scale:svg.getScreenCTM().a}
+})
+$('#board').addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y
+  if (!suppressTap && Math.hypot(dx,dy)<6) return
+  suppressTap=true
+  const {svg,bx,by,scale}=drag, box=svg.viewBox.baseVal
+  svg.setPointerCapture(e.pointerId)
+  box.x=Math.max(0,Math.min(1000-box.width,bx-dx/scale))
+  box.y=Math.max(0,Math.min(660-box.height,by-dy/scale))
+})
+for (const type of ['pointerup','pointercancel']) window.addEventListener(type,()=>{drag=null})
+$('#board').addEventListener('click', e=>{
+  if(suppressTap && e.detail){e.stopImmediatePropagation();e.preventDefault();suppressTap=false}
+},true)
+$('#board').addEventListener('focusin', e=>{
+  const id=e.target.dataset.site, svg=e.target.closest('svg.great-board')
+  if(id===undefined || !svg) return
+  const box=svg.viewBox.baseVal, [x,y]=sites[id].xy
+  if(box.width<1000 && (x<box.x+22 || x>box.x+box.width-22 || y<box.y+22 || y>box.y+box.height-22)){
+    box.x=Math.max(0,Math.min(1000-box.width,x-box.width/2))
+    box.y=Math.max(0,Math.min(660-box.height,y-box.height/2))
   }
 })
 $('#board').addEventListener('pointermove', (e) => {

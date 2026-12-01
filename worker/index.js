@@ -71,7 +71,7 @@ async function body(req) {
     throw new Problem(400, 'Unreadable order book.')
   }
 }
-async function create(db, account, data) {
+async function create(db, account, data, capability) {
   const name = rules(() => captain(data.name)),
     now = Date.now()
   await db
@@ -86,9 +86,10 @@ async function create(db, account, data) {
           { account, name, bot: false },
           data.practice === true,
           SEASON_MS,
-          data.chart,
+          data.chart ?? (capability === '4' ? undefined : 'lantern'),
         ),
       )
+    if (r.chart === 'soundings') rules(() => requireChartClient(r, capability))
     r.rev = 1
     const insert = await db
       .prepare(
@@ -109,7 +110,7 @@ async function commit(db, r, expected) {
   return result.meta.changes === 1
 }
 async function operate(db, identity, action, data, url, capability) {
-  if (action === 'create') return create(db, identity, data)
+  if (action === 'create') return create(db, identity, data, capability)
   const code = String(data.code ?? url.searchParams.get('code') ?? '').toUpperCase()
   if (!/^[A-Z2-9]{5}$/.test(code)) throw new Problem(404, 'No chart table has that code.')
   // A failed CAS discards the proposal, reloads the authoritative revision and revalidates.
@@ -150,6 +151,7 @@ async function operate(db, identity, action, data, url, capability) {
     if (action === 'seal' && r.game?.round !== data.round)
       throw new Problem(409, 'The season has already changed.')
     rules(() => issueRoomAction(r, p, action, data))
+    if (action === 'chart' && r.chart === 'soundings') rules(() => requireChartClient(r, capability))
     if (await commit(db, r, row.revision)) return json(snapshot(r, p))
   }
   throw new Problem(409, 'Another captain updated the table. Refresh and try again.')

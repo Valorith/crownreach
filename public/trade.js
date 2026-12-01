@@ -1,12 +1,13 @@
+import { ports, portRing, freightCuts } from './great-chart.js'
 import { sites } from './map.js'
 export const goods = ['Saffron', 'Indigo', 'Cedar']
 export const specialties = { pilotage: 'Storm pilot', hold: 'Deep hold', factor: 'Port factor' }
 export const concessions = { cooperage: 'Cooperage', auction: 'Auction hall' }
 export const exportsByPort = [0, 1, 2, 1, 2, 0]
-export const portName = (id) => sites[id * 4].name
-export const exportGood = (id, chart) => (chart === 'straits' ? id % 3 : exportsByPort[id])
+export const portName = (id) => id < 6 ? sites[id * 4].name : ports[id]
+export const exportGood = (id, chart) => (chart === 'soundings' ? portRing.indexOf(id) % 3 : chart === 'straits' ? id % 3 : exportsByPort[id])
 export const demandGood = (id, chart) =>
-  chart === 'straits' ? (id + 1) % 3 : exportsByPort[(id + 3) % 6]
+  chart === 'soundings' ? (portRing.indexOf(id)+1)%3 : chart === 'straits' ? (id + 1) % 3 : exportsByPort[(id + 3) % 6]
 export const capacity = (ship) => (ship.specialty === 'hold' ? 3 : 2)
 export const offer = (stock) =>
   stock <= 1 ? 5 : stock <= 3 ? 4 : stock <= 5 ? 3 : stock <= 7 ? 2 : 1
@@ -80,6 +81,21 @@ export function voyageQuote(m, c, round) {
 }
 export function course(from, to, style, chart) {
   if (from === to) return []
+  if (chart === 'soundings') {
+    const queue = [[from]], seen = new Set([from])
+    for (const path of queue) {
+      const at = path.at(-1), i = portRing.indexOf(at)
+      const neighbours = [portRing[(i+1)%12],portRing[(i+11)%12]]
+      if (style === 'passage') for (const [u,v] of freightCuts) {
+        if (u===at || v===at) neighbours.push(u===at ? v : u)
+      }
+      for (const n of neighbours) {
+        if (n===to) return [...path.slice(1),n]
+        if (!seen.has(n)) {seen.add(n);queue.push([...path,n])}
+      }
+    }
+    throw Error('Uncharted trading haven.')
+  }
   const diff = (to - from + 6) % 6
   // Passages connect the opposite roadstead; the coastal road is a ring of six havens.
   const coast = (at, target) => {
@@ -97,13 +113,17 @@ export function course(from, to, style, chart) {
   return [first, ...coast(first, to)]
 }
 export const isOpen = (a, b, chart) =>
-  chart === 'straits' ? [2, 4].includes(Math.abs(a - b)) : Math.abs(a - b) === 3
+  chart === 'soundings' ? freightCuts.some(([u,v])=>u===a&&v===b||u===b&&v===a) : chart === 'straits' ? [2, 4].includes(Math.abs(a - b)) : Math.abs(a - b) === 3
 export function squall(a, b, round, phase, chart) {
   const lane = chart === 'straits' ? ((a + 2) % 6 === b ? a : b) : Math.min(a, b)
   return isOpen(a, b, chart) && (lane + round + phase) % 3 === 0
 }
 // The rain bank moves one island per tide. The following wind reverses after each circuit.
-export function regionalFront(round, phase) {
+export function regionalFront(round, phase, chart) {
+  if (chart === 'soundings') {
+    const tide=round+phase, ix=(12-tide%12)%12, step=Math.floor(tide/12)%2 ? -1 : 1
+    return {rain:portRing[ix],wind:[2,3,4].map(n=>portRing[(ix+n*step+12)%12])}
+  }
   const clock = round + phase
   const rain = (6 - (clock % 6)) % 6,
     direction = Math.floor(clock / 6) % 2 === 0 ? 1 : -1
@@ -113,7 +133,7 @@ export function regionalFront(round, phase) {
 // Of the three goods (0 + 1 + 2), the bonded stores carry the one neither grown nor sought locally.
 export const warehouseGood = (port, chart) => 3 - exportGood(port, chart) - demandGood(port, chart)
 export function marketCycle(m, port, good, round) {
-  const rain = m.weatherVersion === 2 && regionalFront(round, m.phase).rain === port
+  const rain = m.weatherVersion === 2 && regionalFront(round, m.phase, m.chart).rain === port
   return {
     production: rain
       ? 2 * Number(good === warehouseGood(port, m.chart))
@@ -125,9 +145,9 @@ export function marketCycle(m, port, good, round) {
     ),
   }
 }
-export function windRun(version, phase, round, start, next, after) {
+export function windRun(version, phase, round, start, next, after, chart) {
   if (version !== 2 || after === undefined) return false
-  const { wind } = regionalFront(round, phase)
+  const { wind } = regionalFront(round, phase, chart)
   return start === wind[0] && next === wind[1] && after === wind[2]
 }
 export function schedule(start, path, round, phase, specialty, cleared = false, version, chart) {
@@ -138,7 +158,7 @@ export function schedule(start, path, round, phase, specialty, cleared = false, 
     const to = path[i]
     const rough = squall(at, to, tide, phase, chart),
       delay = rough && specialty !== 'pilotage' && !cleared
-    const wind = windRun(version, phase, tide, at, to, path[i + 1])
+    const wind = windRun(version, phase, tide, at, to, path[i + 1], chart)
     legs.push({ from: at, to, round: tide, rough, delay, arrive: tide + Number(delay), wind })
     at = to
     if (wind) {

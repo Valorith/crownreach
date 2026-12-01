@@ -13,11 +13,12 @@ test('Independent credentials, private state, stale submissions, timeout and res
     base = 'http://127.0.0.1:' + server.address().port
   }
   const close = () => new Promise((r) => server.close(r))
-  async function post(act, body, key) {
+  async function post(act, body, key, capability) {
     const r = await fetch(base + '/api/' + act, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(capability ? { 'X-Crownreach-Atlas': capability } : {}),
         ...(key ? { Authorization: 'Bearer ' + key } : {}),
       },
       body: JSON.stringify(body),
@@ -26,7 +27,7 @@ test('Independent credentials, private state, stale submissions, timeout and res
   }
   async function get(code, key, charts) {
     const r = await fetch(base + '/api/state?code=' + code, {
-      headers: { Authorization: 'Bearer ' + key, ...(charts ? { 'X-Crownreach-Atlas': '3' } : {}) },
+      headers: { Authorization: 'Bearer ' + key, ...(charts ? { 'X-Crownreach-Atlas': charts === true ? '3' : charts } : {}) },
     })
     return [r.status, await r.json()]
   }
@@ -57,6 +58,12 @@ test('Independent credentials, private state, stale submissions, timeout and res
       chart: 'straits',
     })
     assert.equal(alternate.state.game.chartVersion, 3)
+    assert.equal((await post('create', { name: 'Old captain', chart: 'soundings' }))[0], 400)
+    const [, flagship] = await post('create', { name: 'Pilot', practice: true, chart: 'soundings' }, null, '4')
+    assert.equal(flagship.state.game.cells.length, 120)
+    await post('seal', { code: flagship.state.code, round: 1, orders: [{ type: 'research', tech: 'banking' }] }, flagship.key, '4')
+    const [, flagshipBefore] = await get(flagship.state.code, flagship.key, '4')
+    assert.equal(flagshipBefore.game.round, 2)
     await close()
     // Restore the schema of a saved merchant table from before regional weather.
     const saved = path.join(dir, 'playtest', code + '.json'),
@@ -69,6 +76,9 @@ test('Independent credentials, private state, stale submissions, timeout and res
     await listen(120)
     const [, back] = await get(code, a.key)
     assert.equal(back.chart, 'lantern')
+    assert.equal((await get(flagship.state.code, flagship.key, '3'))[0], 400)
+    const [, flagshipAfter] = await get(flagship.state.code, flagship.key, '4')
+    assert.deepEqual(flagshipAfter.game, flagshipBefore.game)
     const [, oldClient] = await get(alternate.state.code, alternate.key)
     assert.match(oldClient.error, /Reload/)
     const [, restored] = await get(alternate.state.code, alternate.key, true)

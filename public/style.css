@@ -2127,3 +2127,10 @@ dialog .primary {
     stroke-width: 2;
   }
 }
+
+.sound-label {font:italic 15px Georgia,serif;fill:#d5d9bb;text-anchor:middle;letter-spacing:2px;pointer-events:none}
+#sound-region{max-width:116px;min-height:38px;align-self:center;border:1px solid #869985;background:#26494c;color:#f4e7c6;border-radius:4px;padding:0 5px}
+.chart-options:has([data-chart=soundings]){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.chart-head:has(#sound-region:not([hidden])){flex-wrap:wrap;gap:5px}.chart-head:has(#sound-region:not([hidden])) .tools{margin-left:auto}.great-board{touch-action:pan-y}}
+
+.great-board.magnified{touch-action:none}

@@ -31,6 +31,9 @@ const assets = new Map(
     '/icons.js': 'icons.js',
     '/miniatures.js': 'miniatures.js',
     '/map.js': 'map.js',
+    '/great-chart.js': 'great-chart.js',
+    '/soundings-pilot.js': 'soundings-pilot.js',
+    '/soundings-atlas.js': 'soundings-atlas.js',
     '/trade.js': 'trade.js',
     '/exchange.js': 'exchange.js',
     '/mark.svg': 'mark.svg',
@@ -146,7 +149,8 @@ export function host({
           code = roomCode()
         } while (rooms.has(code))
         const seat = { name, bot: false, ...(account ? { account } : { key: token() }) }
-        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart)
+        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart ?? (req.headers['x-crownreach-atlas'] === '4' ? undefined : 'lantern'))
+        if (r.chart === 'soundings') requireChartClient(r, req.headers['x-crownreach-atlas'])
         save(r)
         json(res, 201, { key: seat.key, state: snap(r, 0) })
         return
@@ -202,6 +206,7 @@ export function host({
         throw Error('The planning tide has closed.')
       }
       issueRoomAction(r, p, act, data, seasonMs)
+      if (act === 'chart' && r.chart === 'soundings') requireChartClient(r, req.headers['x-crownreach-atlas'])
       save(r)
       json(res, 200, snap(r, p))
     } catch (err) {

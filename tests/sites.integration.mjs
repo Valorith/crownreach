@@ -59,6 +59,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
           .bind('fixture-' + i, 'fixture-subject-' + i),
       ),
     )
+    assert.equal((await send('/api/create', 0, { name: 'Old pilot', chart: 'soundings' })).status, 400)
     const first = await send('/api/create', 0, { name: 'Captain 0' })
     assert.equal(first.status, 201)
     const {
@@ -224,6 +225,24 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     await host.getByText('Orders sealed.', { exact: false }).waitFor()
     await guest.locator('[data-action=seal]').click()
     await host.getByRole('heading', { name: 'Season 02' }).waitFor()
+    assert.equal(await host.locator('#chart .province[data-hex]').count(), 120)
+    const restoredView = async () => {
+      const response = await mf.dispatchFetch('http://crownreach.test/api/state?code=' + invite, {
+        headers: { ...headers(6), 'X-Crownreach-Atlas': '4' },
+      })
+      assert.equal(response.status, 200)
+      return (await response.json()).game
+    }
+    const saved = await restoredView()
+    assert.equal(saved.chart, 'soundings')
+    assert.equal(saved.trade.ports.length, 12)
+    assert.equal(saved.chronicle.length, 1)
+    assert(saved.cells.some(c => c === null))
+    await browser.close()
+    browser = null
+    await mf.dispose()
+    mf = new Miniflare(options)
+    assert.deepEqual(await restoredView(), saved)
   } finally {
     await browser?.close()
     await mf.dispose()

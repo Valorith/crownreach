@@ -30,7 +30,8 @@ export function startRoom(r, seasonMs = SEASON_MS) {
   r.deadline = r.practice ? null : Date.now() + seasonMs
 }
 export function requireChartClient(r, capability) {
-  if (r.chart === 'straits' && capability !== '3')
+  if (r.chart === 'soundings' && capability !== '4') throw Error('Reload Crownreach to sail the Great Soundings.')
+  if (r.chart === 'straits' && !['3','4'].includes(capability))
     throw Error('Reload Crownreach to use the Needle Straits chart.')
 }
 export function snapshot(r, p) {
@@ -62,7 +63,7 @@ export function advanceRoom(r, expired = false, seasonMs = SEASON_MS, now = Date
     r.deadline = r.practice || g.finished ? null : now + seasonMs
   }
 }
-export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, chart = 'lantern') {
+export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, chart = practice ? 'lantern' : 'soundings') {
   const r = {
     code,
     chart: chartId(chart),

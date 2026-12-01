@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#152d32" />
-    <title>Crownreach · The Lantern Sea</title>
+    <title>Crownreach · The Great Soundings</title>
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
@@ -35,7 +35,7 @@
           <div>
             <h1>The Lantern Sea</h1>
           </div>
-          <div class="tools">
+          <div class="tools"><select id="sound-region" aria-label="Frame a region" hidden><option value="">Regions</option><option value="0">Tern March</option><option value="1">Crown Divide</option><option value="2">Amber Coast</option><option value="3">Mirror Reach</option><option value="4">Reed Country</option><option value="5">Western Fens</option></select>
             <span id="market-tools" hidden
               ><button
                 id="weather-switch"
@@ -92,7 +92,8 @@
         ><button data-action="close-guide" aria-label="Close field guide">×</button>
       </div>
       <h2>Field guide</h2>
-      <details><summary>Reading the hex board</summary><p>Each raised hex is one named province. Its engraved address pairs an island letter with a tile number. March across a shared land edge or a marked sea lane. Select a tile to light its legal neighbours. The banner carries its house seal; the company piece and number show the current scouted strength. Reefs and water are scenery. In Market, select a named quay to plot freight.</p></details>
+      <details><summary>The Great Soundings</summary><p>120 land hexes, 12 markets and 18 seasons. Start with a harbour and an inland company. A market on an export estate pays double income. Three supplied beacons across at least two regions win the Beacon League. An expedition needs three discoveries and twelve supplied provinces, including roadsteads in two regions. Otherwise renown decides the council. Zoom and drag to pan, jump to a region, or use arrow keys and Enter. In Market, open passages can outrun the sheltered relay until a squall closes in.</p></details>
+      <details><summary>Reading the hex board</summary><p>Each raised hex is one named province. On the Great Soundings, its address is a column and row. On a quick chart, it is an island letter and tile number. March across a shared land edge or a marked sea lane. Select a tile to light its legal neighbours. The banner carries its house seal; the company piece and number show the current scouted strength. Reefs and water are scenery. In Market, select a named quay to plot freight.</p></details>
       <details>
         <summary>Merchant voyages &amp; weather</summary>
         <p>
@@ -176,10 +177,12 @@
       <details>
         <summary>Three ways to win</summary>
         <p>
-          <b>Three Lanterns.</b> Hold three supplied beacons after resolution.
-          <b>Grand Expedition.</b> Launch the expedition and retain a supplied roadstead through
-          resolution. <b>Council of Renown.</b> After season 12, highest renown wins. Supplied
-          beacons earn two renown each season.
+          <b>Beacons.</b> Hold three supplied beacons after resolution. On the Great Soundings
+          they must span at least two regions. <b>Grand Expedition.</b> Complete all discoveries,
+          pay seven coin and keep a roadstead supplied through resolution. On the Great Soundings
+          keep twelve provinces supplied, including roadsteads in two regions.
+          <b>Council of Renown.</b> Highest renown wins after season 18 on the Great Soundings
+          or season 12 on either quick chart. Each supplied beacon earns two renown per season.
         </p>
         <p>
           Simultaneous claims and council ties use renown, then supplied land, then coin. A perfect

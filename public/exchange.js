@@ -1,4 +1,6 @@
+import { greatSites, portTiles, portRing, freightCuts } from './great-chart.js'
 import { stamp } from './icons.js'
+import { berths, buoySegment, pilotPath } from './soundings-pilot.js'
 import { isles, sites, houses, seaPassages } from './map.js'
 import {
   goods,
@@ -55,7 +57,7 @@ export function defaultChoice(g) {
   const s = g.trade.ship,
     v = s.voyage
   return {
-    to: v?.to ?? (s.port + (g.trade.chart === 'straits' ? 2 : 3)) % 6,
+    to: v?.to ?? (g.trade.chart === 'soundings' ? portRing[(portRing.indexOf(s.port)+2)%12] : (s.port + (g.trade.chart === 'straits' ? 2 : 3)) % 6),
     good: v?.good ?? exportGood(s.port, g.trade.chart),
     amount: v?.amount ?? 1,
     style: v?.course ?? 'passage',
@@ -65,7 +67,7 @@ export function defaultChoice(g) {
 }
 export function forecastSheet(g, c) {
   const tide = g.round + c.look,
-    { rain, wind } = regionalFront(tide, g.trade.phase)
+    { rain, wind } = regionalFront(tide, g.trade.phase, g.trade.chart)
   const needles =
     '<svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><path d="M20 1v5m0 28v5M1 20h5m28 0h5M10 29l6-13 14-6-7 14Z"/><path d="m16 16 7 8"/></svg>'
   const tabs = [0, 1, 2]
@@ -111,7 +113,7 @@ function marketBulletin(m, to, good, round) {
   let rainNote = ''
   if (m.weatherVersion === 2) {
     let tide = round
-    while (regionalFront(tide, m.phase).rain !== to) tide++
+    while (regionalFront(tide, m.phase, m.chart).rain !== to) tide++
     rainNote =
       ' Rain in S' +
       String(tide).padStart(2, '0') +
@@ -273,7 +275,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     .join('')
   const local = exportGood(s.port, m.chart), wanted = demandGood(c.to, m.chart)
   const readout = '<div class="exchange-mast cargo-heading">'+stamp('trade')+'<div><h3>'+portName(s.port)+'</h3><small>Exports '+icon(local)+goods[local]+' · '+portName(c.to)+' seeks '+icon(wanted)+goods[wanted]+'</small></div></div>'
-  const toOptions = isles
+  const toOptions = m.ports
     .map((_, i) =>
       i === s.port || (v?.amount && v.origin === i)
         ? ''
@@ -530,27 +532,33 @@ export function exchangePanel(g, c, remaining, draft, button) {
     quay
   )
 }
-const anchors = isles.map((isle, i) => [isle[1], isle[2] + (i < 3 ? 52 : 35)])
-function bend(a, b) {
+const quickAnchors = isles.map((isle, i) => [isle[1], isle[2] + (i < 3 ? 52 : 35)])
+export const soundAnchors = portTiles.map(id=>[greatSites[id].xy[0],greatSites[id].xy[1]+14])
+function bend(a, b, anchors) {
   const [x, y] = anchors[a],
     [u, v] = anchors[b],
     k = a < b ? 1 : -1
-  return isOpen(a, b, 'straits')
+  return anchors === quickAnchors && isOpen(a, b, 'straits')
     ? [500, 345]
     : [(x + u) / 2 + (v - y) * 0.13 * k, (y + v) / 2 - (u - x) * 0.13 * k]
 }
-function segment(a, b) {
-  return 'M' + anchors[a] + 'Q' + bend(a, b) + ' ' + anchors[b]
+function segment(a, b, anchors) {
+  if (anchors === soundAnchors) return pilotPath([a,b])
+  return 'M' + anchors[a] + 'Q' + bend(a, b, anchors) + ' ' + anchors[b]
 }
-function sailingTrack({ from, via, to }) {
+function berth(port, anchors) {
+  const [x,y] = anchors[port]
+  return anchors === soundAnchors ? berths[port] : [x - 48, y - 26]
+}
+function sailingTrack({ from, via, to }, anchors) {
   const stops = via === undefined ? [from, to] : [from, via, to]
-  const berth = ([x, y]) => [x - 48, y - 26]
+  if (anchors === soundAnchors) return pilotPath(stops)
   const midpoint = (a, b) => a.map((v, i) => (v + b[i]) / 2)
-  let d = 'M' + berth(anchors[from])
+  let d = 'M' + berth(from, anchors)
   for (let i = 1; i < stops.length; i++) {
     const a = anchors[stops[i - 1]],
       b = anchors[stops[i]],
-      control = bend(stops[i - 1], stops[i])
+      control = bend(stops[i - 1], stops[i], anchors)
     const enter = midpoint(a, control),
       leave = midpoint(control, b)
     d +=
@@ -561,12 +569,12 @@ function sailingTrack({ from, via, to }) {
       'Q' +
       leave +
       ' ' +
-      (i === stops.length - 1 ? berth(b) : b)
+      (i === stops.length - 1 ? berth(stops[i], anchors) : b)
   }
   return d
 }
-function regionalInk(round, phase) {
-  const { rain, wind } = regionalFront(round, phase)
+function regionalInk(round, phase, anchors, chart) {
+  const { rain, wind } = regionalFront(round, phase, chart)
   const [x, y] = anchors[rain]
   let ink =
     '<g class="regional-ink" aria-hidden="true"><g class="rainbank" transform="translate(' +
@@ -575,8 +583,9 @@ function regionalInk(round, phase) {
     (y - 41) +
     ')"><path class="rain-cloud" d="M-46 2q-2-12 12-12 4-15 19-10 12-10 23 1 15-3 20 8 15-2 17 10Z"/><path class="rain-hatch" d="m-32 4-5 9m17-10-6 11m18-9-6 10m18-11-6 10m17-10-5 9m17-9-4 7"/><text y="-3">RAIN</text></g>'
   for (let i = 0; i < 2; i++) {
-    const [sx, sy] = anchors[wind[i]],
-      [tx, ty] = anchors[wind[i + 1]]
+    const [[sx,sy],[tx,ty]] = anchors === soundAnchors
+      ? buoySegment(wind[i], wind[i+1])
+      : [anchors[wind[i]], anchors[wind[i+1]]]
     const dx = tx - sx,
       dy = ty - sy,
       length = Math.hypot(dx, dy),
@@ -586,7 +595,7 @@ function regionalInk(round, phase) {
     // Keep the wind engraving near the island rim and away from open-sea route labels.
     const vx = midX - 495,
       vy = midY - 350,
-      k = 26 / Math.hypot(vx, vy)
+      k = anchors === soundAnchors ? 0 : 26 / Math.hypot(vx, vy)
     ink +=
       '<g class="wind-stroke" transform="translate(' +
       (midX + vx * k) +
@@ -606,6 +615,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
     s = m.ship,
     steps = legs(g, c, c.style),
     round = g.round + (m.weatherVersion === 2 ? c.look : s.voyage ? 0 : 1)
+  const large = m.chart === 'soundings', anchors = large ? soundAnchors : quickAnchors
   const bearing = s.lastLeg && anchors[s.lastLeg.to][0] < anchors[s.lastLeg.from][0] ? -1 : 1
   let art =
       '<g id="merchant-layer" style="--ensign:' +
@@ -614,42 +624,39 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       (freshForecast ? 'fresh-front' : '') +
       '">',
     fronts = ''
-  for (let i = 0; i < 6; i++) {
-    art += '<path class="pilot-lane" d="' + segment(i, (i + 1) % 6) + '"/>'
-  }
-  for (const [a, b] of seaPassages(m.chart)) {
-    const i = sites[a].isle,
-      j = sites[b].isle
+  const ring = large ? portRing : [0,1,2,3,4,5]
+  for (const [k,i] of ring.entries()) art += '<path class="pilot-lane" d="' + segment(i,ring[(k+1)%ring.length],anchors) + '"/>'
+  const cuts = large ? freightCuts : seaPassages(m.chart).map(([a,b])=>[sites[a].isle,sites[b].isle])
+  for (const [i,j] of cuts) {
     const storm = squall(i, j, round, m.phase, m.chart)
     art +=
       '<path class="pilot-lane offshore ' +
       (storm && c.weather ? 'front' : '') +
       '" d="' +
-      segment(i, j) +
+      segment(i, j, anchors) +
       '"/>'
     if (storm && c.weather) {
-      const [x, y] = anchors[i],
-        [u, v] = anchors[j]
+      const [[x,y],[u,v]] = large ? buoySegment(i,j) : [anchors[i],anchors[j]]
       fronts +=
         '<g class="front-seal" transform="translate(' +
         (0.66 * x + 0.34 * u + 0.058 * (v - y)) +
         ' ' +
         (0.66 * y + 0.34 * v - 0.058 * (u - x)) +
-        ')"><g class="squall-lines"><path d="M-65 9q18-37 53-30t55-5m-118 43q26-47 68-35t61-4m-35 42q27 3 46-17"/></g><rect x="-37" y="-10" width="74" height="20" rx="9"/><text y="4">≈ SQUALL</text></g>'
+        ')' + (large ? ' scale(.72)' : '') + '"><g class="squall-lines"><path d="M-65 9q18-37 53-30t55-5m-118 43q26-47 68-35t61-4m-35 42q27 3 46-17"/></g><rect x="-37" y="-10" width="74" height="20" rx="9"/><text y="4">≈ SQUALL</text></g>'
     }
   }
-  for (const leg of steps) art += '<path class="course-ink" d="' + segment(leg.from, leg.to) + '"/>'
+  for (const leg of steps) art += '<path class="course-ink" d="' + segment(leg.from, leg.to, anchors) + '"/>'
   if (showEvent && reducedMotion && s.lastLeg) {
     art +=
       '<path class="sailed-track" d="' +
-      sailingTrack(s.lastLeg) +
+      sailingTrack(s.lastLeg, anchors) +
       '"><title>Sailed from ' +
       portName(s.lastLeg.from) +
       ' to ' +
       portName(s.lastLeg.to) +
       '</title></path>'
   }
-  if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase)
+  if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase, anchors,m.chart)
   art += fronts
   anchors.forEach(([x, y], i) => {
     const chosen = i === c.to,
@@ -666,7 +673,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       x +
       ' ' +
       y +
-      ')"><path class="quay-hit" d="M-64-57h128V71H-64Z"/><rect x="-57" y="-15" width="114" height="44" rx="5"/><circle cx="-45" cy="1" r="4" fill="' +
+      ')' + (large ? ' scale(.64)' : '') + '"><path class="quay-hit" d="M-64-57h128V71H-64Z"/><rect x="-57" y="-15" width="114" height="44" rx="5"/><circle cx="-45" cy="1" r="4" fill="' +
       inks[product] +
       '"/><text x="5" y="5">' +
       portName(i) +
@@ -690,9 +697,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
             ? 'casting-off'
             : '') +
         '" transform="translate(' +
-        (x - 48) +
-        ' ' +
-        (y - 26) +
+        berth(i, anchors).join(' ') +
         ')"><path class="berth-wash" d="M-23 10q19 8 46-1m-41 5q15 4 30 0"/><use href="#ship" transform="scale(' +
         bearing +
         ' 1)"/></g>'
@@ -723,7 +728,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       '<g class="freighter-underway" aria-hidden="true"><g transform="scale(' +
       bearing +
       ' 1)"><path class="stern-wake" d="M-12 10q-9 1-18 5t-14 3m30-7q-7 4-16 5"/><use href="#ship"/></g><animateMotion dur="1.1s" path="' +
-      sailingTrack(s.lastLeg) +
+      sailingTrack(s.lastLeg, anchors) +
       '" fill="freeze"/></g>'
   }
   for (const peer of m.sightings) {

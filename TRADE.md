@@ -1,6 +1,6 @@
 # The Mercator’s Exchange
 
-Each captain starts a new game with a two-lot civilian ship at their home island. Open **Market** in the order book. The six havens trade saffron, indigo and cedar. Select a good and destination to see bids on the atlas, the local ask, change since the last tide, the proposed course and its arrival season. The forecast switch toggles fronts on the chart. Destination, load and course can also be chosen using the keyboard or touch controls below the atlas.
+Each captain starts a new game with a two-lot civilian ship at their home island. Open **Market** in the order book. The twelve Great Soundings ports and the six havens on each quick chart trade saffron, indigo and cedar. Select a good and destination to see bids on the atlas, the local ask, change since the last tide, the proposed course and its arrival season. The forecast switch toggles fronts on the chart. Destination, load and course can also be chosen using the keyboard or touch controls below the atlas.
 
 ## The Needle Straits exchange
 
@@ -24,7 +24,7 @@ The **Tide almanac** shows the current season and the next two. It starts on the
 | Rainbank | At the marked haven, the inland export road closes for that season. Bonded warehouses release two lots of the third regional good in its place. Production happens after deliveries settle. | Buy from existing stock now, come back when the warehouse lots are available, or compare a different buyer before booking or diverting. |
 | Offshore squall | An unpiloted crossing shelters for one tide and takes a maximum two-coin handling charge on laden cargo. A storm pilot crosses on time. | Cross with a pilot, wait, or take the coast. No front destroys cargo. |
 
-The rainbank moves one haven per season. The following wind shifts with it and reverses after each circuit. Every haven gets two rain tides and one wind departure in each direction over twelve seasons. The local export, normal import and alternate warehouse good vary by island.
+The rainbank moves one haven per season. The following wind shifts with it and reverses after each circuit. Each port sees rain once per circuit and one wind departure in each direction over two circuits. A circuit takes twelve seasons on the Great Soundings and six on a quick chart. The local export, normal import and alternate warehouse good vary by island.
 
 On new tables the estimate projects public production, consumption and storage limits through the last tide before arrival. It then includes the selected load’s effect on the clearing bid. Future trades by other captains can move the realized price. **Compare** previews another buyer for the same cargo and quantity, ranked by estimated net and then earlier arrival. It preserves your order book until you queue the course. A factor’s floor still uses the bid posted at booking and ends on diversion.
 
@@ -42,7 +42,7 @@ Merchant tables already underway at the time of this change retain single-leg mo
 
 - In ordinary weather the producer adds one lot per season. The principal importing haven consumes one. Other non-producing havens consume the good every fourth tide on a staggered schedule. Each good’s local stock is capped at ten.
 - Loading takes place at the opening ask. Under contention, each bidder gets a turn at one lot before any bidder receives another. First priority rotates among the actual bidders. Network submission order has no effect.
-- Existing voyages move one connected leg, or two coastal legs in the marked following wind. The ring links all six havens. The Lantern Sea has three opposite-island passages, and the Needle Straits has six cuts to alternate islands. Cargo remains on its ship during waits, weather delays and course changes. Sailing in ballast permits repositioning. A loaded ship cannot name its loading port as its destination.
+- Existing voyages move one connected leg, or two coastal legs in the marked following wind. The ring links all havens. On the Great Soundings it alternates six home ports with six outports. Nine open cuts shorten selected journeys. The exchange joins each port call through navigable water. The selected track, wind engraving and ship replay follow that channel. Military landings use their own map. The Lantern Sea has three opposite-island passages, and the Needle Straits has six cuts to alternate islands. Cargo remains on its ship during waits, weather delays and course changes. Sailing in ballast permits repositioning. A loaded ship cannot name its loading port as its destination.
 - All cargo arriving at one haven in the same good clears at one bid. For pricing, add half of the arriving volume, rounded down, to available stock after loading. Add the full arriving volume to physical stock. Production and consumption then set the next tide’s opening stock.
 - The ship’s receipt records quantity, loading cost, proceeds after handling and any concession premium. The wallet, cargo, receipt and season commit together. An unfinished voyage earns no proceeds when the match ends. Trading changes the treasury. The three existing victory conditions still decide the crown.
 

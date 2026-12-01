@@ -1,4 +1,33 @@
-# Strategy on the Lantern Sea
+# Crownreach chart balance
+
+## The Great Soundings
+
+A harbour can expand inland through the highlands, occupy its coastal gate, or take a ferry to one of the three relay islands. Capturing Kingshollow Pass shortens an approach between the northern regions. Threats can still arrive by roadstead or relay. Merchant vessels call at actual ports. Military passages land at coastal gates, giving a defender time to reinforce the capital.
+
+| Permanent geography | Measured result |
+| --- | --- |
+| Playable provinces | 120, distributed over landmasses of 55, 55, 4, 3 and 3 |
+| March and supply graph | 224 undirected connections, including 10 sheltered ferry links and six open passages. Longest shortest route is 13 marches. |
+| Removing one province | All remaining capitals stay connected. At most one other province can be separated from the main component. |
+| Six capital openings | Each is one march from an export estate, two from a beacon, and two from a roadstead. Each starts with a second holding. |
+| Freight | Twelve ports on a sheltered circuit. Nine exposed cuts. Two-lot sales of the local export can return a positive estimate on 96 of 132 directed port pairs at opening stock. On 40 pairs, coast and passage each beat the other on projected margin per season at different tides. A full 24-tide cycle gives each port a following wind in each direction. |
+
+**Tuning.** In an earlier setup the research-first policy swept two 36-match six-house batches. It could open the expedition with too little exposed territory. New expeditions need twelve supplied provinces with roadsteads in two different regions. Military crossings end at gates and both sides of each relay island have their own landing. Granting northern houses extra troops failed to improve results consistently and was discarded.
+
+**Reproduce.** Run `node scripts/soundings-audit.mjs`. The audit rotates home assignments and shuffles policy seating, checks actions against the engine and plays to a real result. Frontier pushes for beacons and Shipwrights. Charter researches and claims roadsteads. Merchant consults the freight planner and invests in markets while defending its expansion. The 24-tide freight survey holds opening stock constant. Its estimates exclude future rival orders and settlement slippage.
+
+| Seed | Seats | Frontier wins | Charter wins | Merchant wins | Beacon / expedition / council wins | Mean final season |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| 71 | 2 | 28 | 34 | 10 | 30 / 34 / 8 | 12.7 |
+| 71 | 6 | 13 | 36 | 23 | 16 / 35 / 21 | 14.4 |
+| 9271 | 2 | 25 | 39 | 8 | 27 / 39 / 6 | 12.5 |
+| 9271 | 6 | 12 | 36 | 24 | 13 / 34 / 25 | 15.1 |
+| 65537, validation | 2 | 27 | 40 | 5 | 27 / 40 / 5 | 12.4 |
+| 65537, validation | 6 | 9 | 42 | 21 | 8 / 41 / 23 | 15.3 |
+
+The six-seat validation batch gave Kingsport 22 wins and Briar Quay four out of 72. The charter opening led all batches, and merchant duels were the weakest result. All three policies and victory routes won at both table sizes. Equal distances to the first objectives do not establish equal outcomes. A human six-seat table should test early pressure on a charter player at Kingsport and the tradeoff between reinforcing Briar Quay and committing its second order to freight.
+
+## Strategy on the Lantern Sea
 
 The original coast allowed two crossings between neighbouring islands, but opposite harbours were six marches apart. In the original duel audit, the Exchange policy won every appearance. A house could finance an expedition before a distant opponent could contest its roadstead. The revised chart adds three routes, each connecting one roadstead to its opposite. A march or a friendly supply line uses these sea lanes under the existing rules. Saved coastal charts keep their original routes.
 

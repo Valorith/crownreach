@@ -1,3 +1,4 @@
+import { greatSites, greatGraph, greatEdges, openEdges, oceanCut } from './great-chart.js'
 // Public geography is identical in every match. Ownership and garrisons live on the server.
 export const houses = [
   ['House Solmere', '#e5a94f', 'Sun'],
@@ -23,7 +24,7 @@ const names = [
   ['Evensong', 'Duskwood', 'Starfall', 'Velvet Strand'],
   ['Briar Quay', 'Foxglove', 'Whitewick', 'Mosswater'],
 ]
-export const kinds = ['Harbour', 'Highlands', 'Beacon', 'Roadstead']
+export const kinds = ['Harbour', 'Highlands', 'Beacon', 'Roadstead', 'Lowlands', 'Woodland', 'Export estate']
 // Four point-up hexes per island. Axial edge contact matches the five land routes.
 export const tileRadius = 43
 const islandLetters = ['W', 'A', 'S', 'C', 'V', 'T']
@@ -84,7 +85,9 @@ export const passages = [
 ]
 edges.push(...passages)
 export const neighbors = adjacency(edges)
+export const boardSites = g => g?.chart === 'soundings' ? greatSites : sites
 export const charts = {
+  soundings: { name: 'The Great Soundings', brief: '120 provinces · 12 trading ports · 18 seasons. Cross the Crown Divide by land or compete for its weather-bound island relay.' },
   lantern: {
     name: 'The Lantern Sea',
     brief:
@@ -104,14 +107,16 @@ export function chartId(id = 'lantern') {
 const cuts = Array.from({ length: 6 }, (_, i) => [4 * i + 3, 4 * ((i + 2) % 6) + 2])
 const straitEdges = [...coastalEdges, ...cuts],
   straitNeighbors = adjacency(straitEdges)
-export const seaPassages = (id) => (id === 'straits' ? cuts : passages)
+export const seaPassages = (id) => (id === 'soundings' ? openEdges : id === 'straits' ? cuts : passages)
 export const chartEdges = (chart) =>
+  chart?.chart === 'soundings' ? greatEdges :
   chart?.chart === 'straits'
     ? straitEdges
     : chart && (chart.chartVersion ?? 1) < 2
       ? coastalEdges
       : edges
 export function connections(chart) {
+  if (chart?.chart === 'soundings') return greatGraph
   if (chart?.chart === 'straits') return straitNeighbors
   return chart && (chart.chartVersion ?? 1) < 2 ? coastalNeighbors : neighbors
 }
@@ -125,7 +130,7 @@ export function reliefProvinces(g, id) {
       if (g.cells[n]?.owner === g.you) isolated.add(n)
     }
   }
-  const links = sites.filter(
+  const links = boardSites(g).filter(
     ({ id: n }) =>
       !isolated.has(n) &&
       network[n].some((i) => isolated.has(i)) &&
@@ -133,7 +138,8 @@ export function reliefProvinces(g, id) {
   )
   return links.map((s) => s.id)
 }
-export function isPassage(a, b) {
+export function isPassage(a, b, chart) {
+  if (chart?.chart === 'soundings') return oceanCut(a,b)
   return (
     passages.some(([u, v]) => (a === u && b === v) || (a === v && b === u)) ||
     cuts.some(([u, v]) => (a === u && b === v) || (a === v && b === u))

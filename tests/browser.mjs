@@ -72,6 +72,7 @@ async function lobby(n, touch = false, chart) {
   const pages = await Promise.all(Array.from({ length: n }, (_, i) => pageFor(i, undefined, touch)))
   await Promise.all(pages.map(menu))
   const host = pages[0]
+  await host.locator('[data-chart=lantern]').click()
   await host.locator('#captain').fill(names[0])
   await click(host, 'host')
   const code = await host.locator('#table-code').innerText()
@@ -103,7 +104,7 @@ async function lobby(n, touch = false, chart) {
     for (const p of [host, pages[1]])
       assert.match(await p.locator('.chart-picker').innerText(), guidance)
     assert.equal(await pages[1].locator('[data-chart]').count(), 0)
-    assert.equal(await host.locator('.lane.passage').count(), chart === 'straits' ? 6 : 3)
+    assert.equal(await host.locator('#chart .lane.passage').count(), chart === 'straits' ? 6 : 3)
     if (chart === 'straits' && process.env.CROWNREACH_CAPTURE_CHART)
       await shot(host, '17-needle-straits')
   }
@@ -431,7 +432,7 @@ async function chartMatches() {
   await season([p], 1)
   await p.reload()
   await season([p], 1)
-  assert.equal(await p.locator('.lane.passage').count(), 6)
+  assert.equal(await p.locator('#chart .lane.passage').count(), 6)
   for (let i = 0; i < 12 && !(await action(p, 'again').count()); i++) {
     await click(p, 'seal')
     await p.waitForFunction(
@@ -919,6 +920,7 @@ try {
   async function fullSuite() {
     const intro = await pageFor(0)
     await menu(intro)
+    await intro.locator('[data-chart=lantern]').click()
     assert.equal(await intro.locator('[data-site]').count(), 24)
     await intro.locator('[data-site="0"]').focus()
     await intro.keyboard.press('ArrowRight')
@@ -966,7 +968,10 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.some(arg => ['--art-baseline','--art-pair','--tile-pair'].includes(arg))) {
+  if (process.argv.includes('--soundings')) {
+    const {flagshipTable}=await import('./soundings-browser.mjs')
+    await flagshipTable({pageFor,click,season,home,march,select,close,out})
+  } else if (process.argv.some(arg => ['--art-baseline','--art-pair','--tile-pair'].includes(arg))) {
     const { artPass } = await import('./art-pass.mjs')
     await artPass({ root, url, browser, out, pageFor, season, march, home })
   } else if (process.argv.includes('--intermittent')) {

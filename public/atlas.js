@@ -1,3 +1,4 @@
+import { soundingsAtlas, greatRoute } from './soundings-atlas.js'
 import { sealDie } from './icons.js'
 import { harbourPieces, companyPiece, cutter } from './miniatures.js'
 import {
@@ -74,7 +75,8 @@ const tileBeds = topRings.map((ring, id) => {
   }).join('')
   return '<path d="' + provinces[id] + '" transform="translate(3 8)" fill="#173b3d" opacity=".58"/>' + sides
 }).join('')
-export function route(a, b) {
+export function route(a, b, chart) {
+  if (chart?.chart === 'soundings') return greatRoute(a,b)
   const [x, y] = sites[a].xy,
     [u, v] = sites[b].xy
   if (isPassage(a, b) && Math.abs(a - b) === 12) {
@@ -278,6 +280,7 @@ export const atlasLibrary =
   '</g></defs></svg>'
 const glyph = ['port', 'mount', 'tower', 'road']
 export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, preview = false, compact = false) {
+  if (chart?.chart === 'soundings') return soundingsAtlas(g,selected,dest,zoom,draft,compact,!g && !preview)
   const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
     anchor = sites[selected]?.xy || [500, 330]
   const relief = reliefProvinces(g, selected)

@@ -1,3 +1,5 @@
+import { portTiles, expeditionReady } from './public/great-chart.js'
+import { boardSites } from './public/map.js'
 import {
   goods,
   specialties,
@@ -16,7 +18,7 @@ import {
   voyageQuote,
 } from './public/trade.js'
 export function createTrade(players, rotation, chart) {
-  const ports = Array.from({ length: 6 }, (_, p) => {
+  const ports = Array.from({ length: chart === 'soundings' ? 12 : 6 }, (_, p) => {
     const stock = goods.map((_, good) =>
       good === exportGood(p, chart) ? 8 : good === demandGood(p, chart) ? 1 : 4,
     )
@@ -24,8 +26,8 @@ export function createTrade(players, rotation, chart) {
   })
   return {
     weatherVersion: 2,
-    ...(chart === 'straits' ? { chart } : {}),
-    phase: (6 - (rotation % 6)) % 6,
+    ...(chart !== 'lantern' && chart ? { chart } : {}),
+    phase: chart === 'soundings' ? (12 - 2*rotation) % 12 : (6 - (rotation % 6)) % 6,
     ports,
     ships: players.map((h) => ({
       port: h.home / 4,
@@ -36,7 +38,8 @@ export function createTrade(players, rotation, chart) {
     })),
   }
 }
-function licensed(connected, port) {
+function licensed(connected, port, chart) {
+  if (chart === 'soundings') return connected.has(portTiles[port])
   return connected.has(port * 4) || connected.has(port * 4 + 3)
 }
 export function tradeView(g, p, visible, connected) {
@@ -48,11 +51,11 @@ export function tradeView(g, p, visible, connected) {
     ...(m.weatherVersion ? { weatherVersion: m.weatherVersion } : {}),
     ports: m.ports,
     ship: m.ships[p],
-    canBuild: licensed(connected, m.ships[p].port),
-    licensed: !!m.ships[p].quay && licensed(connected, m.ships[p].quay.port),
+    canBuild: licensed(connected, m.ships[p].port, m.chart),
+    licensed: !!m.ships[p].quay && licensed(connected, m.ships[p].quay.port, m.chart),
     sightings: m.ships.flatMap((s, i) =>
       i !== p &&
-      (s.port === m.ships[p].port || visible.has(s.port * 4) || visible.has(s.port * 4 + 3))
+      (s.port === m.ships[p].port || licensed(visible,s.port,m.chart))
         ? [{ house: i, port: s.port }]
         : [],
     ),
@@ -66,7 +69,7 @@ export function validateTrade(g, p, o, connected, limit) {
     if (
       ship.voyage ||
       ship.quay ||
-      !licensed(connected, ship.port) ||
+      !licensed(connected, ship.port, m.chart) ||
       typeof o.kind !== 'string' ||
       !Object.hasOwn(concessions, o.kind)
     )
@@ -91,7 +94,7 @@ export function validateTrade(g, p, o, connected, limit) {
   if (
     !Number.isInteger(o.to) ||
     o.to < 0 ||
-    o.to > 5 ||
+    o.to >= m.ports.length ||
     o.to === ship.port ||
     !['coast', 'passage'].includes(o.course)
   )
@@ -122,7 +125,7 @@ export function validateTrade(g, p, o, connected, limit) {
         o.amount > 0 &&
           ship.quay?.kind === 'cooperage' &&
           ship.quay.port === ship.port &&
-          licensed(connected, ship.port),
+          licensed(connected, ship.port, m.chart),
       ),
   }
 }
@@ -153,11 +156,11 @@ export function merchantOrder(v) {
       return { type: 'layover' }
     return null
   }
-  if (v.tech.length === 3 && v.cells.some((c, id) => c?.supplied && id % 4 === 3)) return null
+  if (v.tech.length === 3 && (v.chart === 'soundings' ? expeditionReady(boardSites(v),v.cells.flatMap((c,id)=>c?.supplied?[id]:[])) : v.cells.some((c, id) => c?.supplied && id % 4 === 3))) return null
   let best = null,
     bestRate = 0
-  for (let distance = 1; distance < 6; distance++) {
-    const to = (s.port + distance) % 6
+  for (let distance = 1; distance < m.ports.length; distance++) {
+    const to = (s.port + distance) % m.ports.length
     for (let good = 0; good < goods.length; good++)
       for (const style of ['coast', 'passage']) {
         for (
@@ -192,7 +195,7 @@ export function settleTrade(g, note, linked) {
   for (const port of m.ports) port.previous = port.stock.map(offer)
   // Each unit is allocated in circular harbour order. The opening bidder rotates by season
   // and market; indexing by home harbour keeps submission and seat ID order irrelevant.
-  for (let port = 0; port < 6; port++)
+  for (let port = 0; port < m.ports.length; port++)
     for (let good = 0; good < goods.length; good++) {
       const bidders = orders.flatMap((o, p) =>
         o?.type === 'freight' && o.amount && o.good === good && m.ships[p].port === port ? [p] : [],
@@ -236,7 +239,7 @@ export function settleTrade(g, note, linked) {
         funded[p] &&
         ship.quay?.kind === 'cooperage' &&
         ship.quay.port === ship.port &&
-        licensed(linked[p], ship.port)
+        licensed(linked[p], ship.port, m.chart)
       )
         paid[p]--
       h.coin -= paid[p]
@@ -246,7 +249,7 @@ export function settleTrade(g, note, linked) {
         weatherVersion: m.weatherVersion,
         phase: m.phase,
         ...(m.chart ? { chart: m.chart } : {}),
-        licensed: !!ship.quay && licensed(linked[p], ship.quay.port),
+        licensed: !!ship.quay && licensed(linked[p], ship.quay.port, m.chart),
       }
       const q = voyageQuote(
         market,
@@ -315,7 +318,7 @@ export function settleTrade(g, note, linked) {
       )
       return
     }
-    const wind = windRun(m.weatherVersion, m.phase, g.round, ship.port, next, v.legs[1])
+    const wind = windRun(m.weatherVersion, m.phase, g.round, ship.port, next, v.legs[1],m.chart)
     const destination = wind ? v.legs[1] : next
     ship.lastLeg = {
       from: ship.port,
@@ -347,7 +350,7 @@ export function settleTrade(g, note, linked) {
     if (!v.legs.length) sales.push({ p, port: destination, v })
   })
   // Every shipment at one call clears at the same volume-adjusted bid. A glut lowers all bids.
-  for (let port = 0; port < 6; port++)
+  for (let port = 0; port < m.ports.length; port++)
     for (let good = 0; good < goods.length; good++) {
       const deliveries = sales.filter((s) => s.port === port && s.v.good === good)
       const total = deliveries.reduce((sum, s) => sum + s.v.amount, 0),
@@ -360,7 +363,7 @@ export function settleTrade(g, note, linked) {
             v.amount >= 2 &&
               ship.quay?.kind === 'auction' &&
               ship.quay.port === port &&
-              licensed(linked[p], port),
+              licensed(linked[p], port, m.chart),
           ),
           gross = Math.max(0, v.amount * Math.max(bid, v.floor) - handling) + premium
         g.players[p].coin += gross
