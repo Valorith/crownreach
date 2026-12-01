@@ -1,4 +1,6 @@
 import {greatSites as tiles} from '/geography.js'
+import {ochre,dustAt} from '/regional-catalog.js'
+import {regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
@@ -26,8 +28,26 @@ export function deck({submit,found,reload}){
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
   const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
+  let station='rose'
+  const regionPins=new Map()
+  const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
+  $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch(state.interregions?.own?.cargo?.at??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
+  function pickMarch(id){
+    if(!ochre.nodes[id])return
+    if(mode!=='march')freight.reset()
+    folded=false;mode='march';station=id;choice=null;unit=null;notice=''
+    coast?.choose(null);coast?.marchFocus(id);paint()
+  }
   const pins=$('freight-pennants'),portButtons=new Map()
   function posts(v){
+    if(v.interregions&&!regionPins.size){
+      for(const [id,n] of Object.entries(ochre.nodes).filter(([,n])=>['buyer','producer'].includes(n.role))){
+        const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=sign(n.role==='buyer'?'fish':'salt')
+        b.title='Inspect '+n.name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
+        $('march-pennants').append(b);regionPins.set(id,b)
+      }
+    }
     const calls=new Map((v.relief?.quotes??[]).map(q=>[q.port,q]))
     for(const [id,b] of portButtons)if(!calls.has(id)){b.remove();portButtons.delete(id)}
     for(const [id,q] of calls){
@@ -41,7 +61,7 @@ export function deck({submit,found,reload}){
   function positions(isWide){
     wide=isWide;el.dataset.wide=String(wide);$('deck-wide').setAttribute('aria-pressed',String(wide))
     if(!coast)return
-    const tag=wide&&folded&&mode==='tile'
+    const tag=wide&&folded&&['tile','march'].includes(mode)
     ctx.classList.toggle('chart-tag',tag);$('deck-unfold').hidden=!tag
     anchorCard()
     const marker=$('deck-unit'),pin=coast.unitPin()
@@ -61,6 +81,11 @@ export function deck({submit,found,reload}){
     ferry.hidden=!fp || unit==='Alder ferry' || fp.x<20 || fp.x>el.clientWidth-40 || fp.y<96 || fp.y>el.clientHeight-86
     if(!ferry.hidden){ferry.style.left=fp.x+'px';ferry.style.top=fp.y+'px'}
     const used=[]
+    for(const [id,b] of regionPins){
+      const p=coast.marchPin(id)
+      b.hidden=(mode==='march'&&station===id)||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
+      if(!b.hidden){b.style.left=p.x+'px';b.style.top=p.y+'px';used.push(p)}
+    }
     for(const [id,b] of portButtons){
       const p=coast.project(id,.67)
       b.hidden=p.x<28||p.x>el.clientWidth-26||p.y<86||p.y>el.clientHeight-72||(unit==='Receiving quay'&&choice===id)
@@ -73,39 +98,46 @@ export function deck({submit,found,reload}){
     }
   }
   function anchorCard(){
-    if(!coast||mode!=='tile'||choice==null){ctx.classList.remove('over-parcel');return}
+    if(!coast||(mode!=='march'&&(mode!=='tile'||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
-    const pt=actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
+    const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
-    const phone=cw<620,gap=(actual||unit==='Alder ferry')&&!wide?Math.min(115,cw*.082):27
+    const phone=cw<620,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?Math.min(115,cw*.082):27
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+((actual||unit==='Alder ferry')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+((actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state)paint();document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   async function open(){
     if(disabled||coast)return
-    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>pick(id,kind),onCamera:positions,onLost:fallback})
+    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
       if(state)coast.update(state);positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    $('deck-march').hidden=!v.interregions
+    $('march-ledger').hidden=!(disabled&&v.interregions)
+    if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[station].name;ledgerDesk.update(v,station)}
+    $('march-slip').hidden=mode!=='march'
+    ctx.classList.toggle('march-desk',mode==='march')
     $('deck-age').textContent='Tide '+v.tide
     $('deck-forecast').textContent=v.regions[v.forecast[0].region]+' surge'
-    $('deck-weather').title='Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
+    const marchWeather=mode==='march'&&station!=='market'&&v.interregions
+    if(marchWeather)$('deck-forecast').textContent=dustAt(ochre,v.tide)?'Dust at Red Notch':'Red Notch dust · T'+v.interregions.regions[0].nextDust
+    $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
     $('deck-nav').hidden=!k;$('deck-found').hidden=Boolean(k)
@@ -118,6 +150,10 @@ export function deck({submit,found,reload}){
       $('deck-crown').disabled=v.entrance?.capital==null && Boolean(v.entrance)
       if($('deck-crown').disabled)$('deck-merchant').checked=true
       action('',null,null)
+    }else if(mode==='march'){
+      $('deck-caption').textContent=station==='market'?'Pearl Narrows':ochre.name
+      $('deck-name').textContent=ochre.nodes[station].name;$('deck-detail').hidden=true
+      desk.update(v,station);action('',null,null)
     }else if(mode==='tile' && choice!=null){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
       $('deck-caption').textContent=t.address+' / '+(unit??names[t.kind])
@@ -171,7 +207,7 @@ export function deck({submit,found,reload}){
     $('deck-flood').hidden=!v.freshet
     if(coast)positions(wide)
   }
-  function begin(){mode='found';notice='';paint();$('deck-charter-name').focus({preventScroll:true})}
+  function begin(){coast?.markMarch(null,null);mode='found';notice='';paint();$('deck-charter-name').focus({preventScroll:true})}
   function plot(){
     const routes=state.routes.filter(r=>r.fee+1<=state.me.stores)
     if(!routes.length){notice='No affordable landing this tide.';paint();return}
@@ -208,7 +244,7 @@ export function deck({submit,found,reload}){
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
-  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=ctx.querySelector('#packet-choices:not([hidden]) button, #deck-action:not([hidden])');(next??$('deck-close')).focus({preventScroll:true})}
+  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
   $('deck-wide').onclick=()=>{folded=!wide;if(wide)coast?.close();else coast?.overview()}
   $('deck-refresh').onclick=busyRun(()=>reload())
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}

@@ -1,0 +1,35 @@
+// Map locations, supply sites and routes use stable keys independent of coast hex IDs.
+export const ochre={
+  id:'ochre',name:'The Ochre March',biome:'salt-desert',
+  goods:{salt:{name:'Rose salt',use:'Cures the Galehaven fish catch'}},
+  weather:{key:'dust',name:'Dust wall',cycle:8,closed:[6,7,0]},
+  // Western lip meets the Mist Downs shoreline. X = mesas, s = salt flats, o = oasis.
+  rows:[
+    {row:-1,col:23,shape:'XXxx'}, {row:0,col:21,shape:'xxXsXxx'}, {row:1,col:20,shape:'xxsssXxx'},
+    {row:2,col:20,shape:'xxxsssXxx'}, {row:3,col:20,shape:'xXxoxxsxx'}, {row:4,col:21,shape:'xoxXosx'},
+    {row:5,col:22,shape:'xxoXxx'}, {row:6,col:23,shape:'Xxxx'}
+  ],
+  nodes:{
+    'rose':{name:'Rose Steps',col:25,row:2,role:'producer',good:'salt',restock:5,phase:0},
+    'fennec':{name:'Fennec Pans',col:26,row:4,role:'producer',good:'salt',restock:5,phase:2},
+    'pass':{name:'Red Notch',col:22,row:2,role:'pass'},
+    'well':{name:'Tamarisk Well',col:22,row:4,role:'well'},
+    'slip':{name:'Sirocco Slip',col:21,row:0,role:'landing'},
+    'market':{name:'Galehaven Smokehouse',tile:8,offset:[-.55,.28],role:'buyer',good:'salt',capacity:4,consume:3,substitute:10,scarceBid:5}
+  },
+  courses:{
+    ridge:{name:'Ridge road',stops:['pass','market'],legs:['cart','cart'],hazards:['dust',null],via:[[],[[21,2],[20,2],[19,2],[18,2],[17,3],[16,3]]]},
+    barge:{name:'Well & barge',stops:['well','slip','market'],legs:['cart','cart','barge'],hazards:[null,null,null],via:[[],[],[[21,-1],[20,-1],[19,-1],[18,-1],[17,-1],[16,-1],[16,0],[15,1],[15,2]]]}
+  }
+}
+export const regionalCatalog={ochre}
+export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
+export const dustAt=(region,tide)=>region.weather.closed.includes(tide%region.weather.cycle)
+export const passageClosed=(region,hazard,tide)=>hazard===region.weather.key&&dustAt(region,tide)
+export function arrival(region,course,index,tide){
+  const route=region.courses[course];let held=0
+  for(let step=index;step<route.stops.length;step++,tide++){
+    while(passageClosed(region,route.hazards[step],tide)){held++;tide++}
+  }
+  return {tide:tide-1,held}
+}

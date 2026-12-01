@@ -1,0 +1,17 @@
+# Crownreach original diorama assets
+
+The local Git revision identifies the art. The terrain, animation, models and symbols in the diorama are generated from source. There is no master Blender file, texture download or GLB to recover.
+
+| Versioned source | What to preserve |
+|---|---|
+| `world/coast-mesh.js` | Original coastal terrain, vegetation, buildings, ferry, cutters, ochre freighter, cart, wharves, pack animals, mesas, salt pans, canopies, palms and smokehouse. Contains their material colours and dimensions. |
+| `world/coast-camera.js` | Lighting, shadows, sea shader, baked shoal field, regional dust, scene composition, picking and movement along filed routes. |
+| `public/great-chart.js` and `world/regional-catalog.js` | The authored coast coordinates, inland footprint, stations, wet waypoints and land roads used to place models. |
+| `world/deck.js`, `world/chart.html` and `world/deck.css` | Object nameplates, interface artwork, camera controls and touch layout. |
+| `world/packet-instrument.js` and `world/regional-instrument.js` | Hand-drawn SVG pictograms, trade slips, cargo stamps and receipt treatments. |
+| `world/packet-view.js` and `public/miniatures.js` | The shared quay names and engraved pieces used by the existing manifest. |
+| `world/assets.mjs`, `package.json` and `package-lock.json` | Module paths and exact renderer dependency. Three.js 0.180.0 is MIT licensed. Its license is served by the local app at `/three-license.txt`. |
+
+The model and UI work above was authored for Crownreach. ThinMatrix's HomeGrown is an art-direction reference. Its game models, images, audio and textures are absent from these files. The checkout currently has no top-level project license. A private backup does not grant a redistribution license.
+
+For a compact milestone backup, keep the listed source files from the specified Git revision and the selected gameplay evidence. The full working implementation and test harness are versioned in the checkout. Generated Worker bundles, package installations, browser profiles, databases, credentials, captures from unrelated tests and reference-game screenshots are unnecessary for the art backup.

@@ -1,5 +1,21 @@
 # Crownreach release checklist
 
+## Ochre March and the persistent coast
+
+Two independent browser profiles first played a relief coast with inland trade absent. They founded a merchant and a crown and filed a coastal landing. After restart with the region enabled, both profiles recovered the same private kingdom, coast owners, due time, journal and relief state. The saved landing subsequently secured its target. The same sequence passed on Chrome/SQLite, installed Edge/SQLite and Chrome/local Worker/D1 with independent local fixture accounts. Closing both profiles and rebuilding the Worker emulator preserved the loaded cargo and each account's privacy.
+
+| Actual play from tide 4 | Result |
+|---|---|
+| Ridge road or well and barge at Rose Steps | The public forecast quoted tide 10 by ridge versus 8 via the well. In a tide-8 opening, the ridge quoted 11 versus 12 by barge. Exact-rule voyages delivered at each quoted tide. |
+| One funded load by barge | Loaded at Rose Steps on 5, reached Tamarisk Well on 6 and Sirocco Slip on 7. Both browsers closed before the tide-8 sale. Reopening credited five once, filled one of four salt spaces and reduced the next bid from five to three. |
+| Second supplier and downstream production | The returning merchant filed at Fennec Pans. Tide 9 spent two of the five trade credits and the smokehouse consumed the first salt, producing one cured fish lot. A coast without imports also produced two lots from brine by tide 24. |
+| Competition and recovery | The winner of a contested single load paid. The other charter kept its purchase funds and loaded at the alternate pan. A full yard held a real shipment until consumption freed space. A separate case redeemed trading credit once against available treasury capacity. |
+| Privacy and controls | Filing the inland order left the other charter's private view identical. Keyboard route choice, 390 px tap controls, quiet reduced motion, no horizontal overflow, and a WebGL-disabled ledger return passed. |
+
+The regional suite checks the barge's authored wet waypoints against the combined world footprint and the road points against land. The camera draws those same paths. Regional artwork was reviewed at close, strategic and 390 px scales against the coordinator-verified HomeGrown frames listed below. The first rendering repeated pairs of ponds and rows of stones, hid the pack animals behind the slip and drew the barge line over the mainland. The revised view clusters the salt crusts and palms, sculpts windward dune ridges, clears the pack train and traces the barge through connected water. The strategic view fits both inhabited regions.
+
+Reproduce with `npm.cmd run world:regions:browser -- --capture` or `npm.cmd run world:regions:browser -- --worker`. Both use disposable local databases and accelerated time. Source provenance is in [the original-art inventory](world/ART-SOURCES.md). Actual captures are `outputs/ochre-march/rose-steps-loaded.png`, `shared-world.png` and `galehaven-receipt-phone.png`. The original packet movie decoded at 1000 × 613 for 8.4 seconds and sought to 6.3 seconds in Chrome. The combined local suite passed 71 world tests, four private-preview tests and 48 match tests. Long-campaign inland demand, real-human pricing and physical-phone frame times remain unmeasured.
+
 ## The packet deck and strategic chart
 
 On the baseline, selecting a merchant's cutter with two funded tenders showed **Plot a landing**. At 390 px its slip tracked the land hex. The selected-object overview centred on that one harbour and left much of the archipelago off screen. The visual review used ThinMatrix's gameplay at [5:08](https://youtu.be/WTUB5HXJs94?t=308), [8:34](https://youtu.be/WTUB5HXJs94?t=514) and [13:43](https://youtu.be/WTUB5HXJs94?t=823). The coordinating reviewer verified the frames. Direct replay here was throttled. The comparison points were matte silhouettes, clustered ground detail, the slim tool strip and feedback beside the working object. The game's original cutter, loaded ochre lug, wheeled cart, timber jib and stowed arrival sail distinguish their jobs. Compare actual close, strategic and touch images against those principles on future art passes. Use another creator devlog when it better shows the interaction under review, and record the timestamp and observer.

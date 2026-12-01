@@ -1,6 +1,16 @@
 # The Shared Soundings
 
-The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
+The local flagship is one continuing world. The Pearl Narrows are its first region, and the Ochre March opens directly east of Galehaven. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
+
+## From the Pearl Narrows to the Ochre March
+
+From this checkout run `npm.cmd run world:regions` on Node 24, then open [the local world](http://127.0.0.1:4188). This starts the relief server with the regional extension enabled on its existing save. Use one server on that port. A fresh save starts at tide 4. On an existing save, overdue coastal tides settle under the existing rules before the inland markets open. The database, cookie, charters, coastal hex IDs, pending orders and journal stay in place. Once opened, the region lives in the saved world.
+
+Select **Ochre March** or a stamped station on the 3D chart. The two salt pans replenish independently. Filing bids for one load costs two on successful loading. Your trade account pays first, then stores. Choose the ridge for two road stages, or the well road for two caravan stages and a final sea passage. A dust wall shuts the exposed pass for three tides out of eight. Compare the quoted arrival tides before filing. Both routes draw on the same carrying capacity as a coastal relief packet. The trade slip remains accessible in the ledger if WebGL is unavailable.
+
+Galehaven's smokehouse buys salt from a finite till. Empty racks pay up to five. Each load in stock reduces the next bid. Every third tide the smokehouse can cure a fish lot using one salt, freeing rack space and recovering three till coins. Local brine adds a substitute load every tenth tide. The yard can hold four loads, the till twelve, and your trading account eight. A full yard, empty till or full account can delay settlement. Partial credit at the account ceiling is shown on the receipt. Trade credit can finance another voyage or be drawn by order into free treasury space. Coastal landing and relief orders continue on the same clock.
+
+The March adds 54 sculpted terrain cells and five inland/transfer stations serving an existing coastal buyer. Territorial holdings and conquest still use the 120 coast hexes. The region catalogue supplies site identities, routes, goods, production periods, market parameters and weather windows. New biomes need authored geography, art and tested economics. Arctic and jungle regions have yet to be built.
 
 ## Sailing the 3D coast
 

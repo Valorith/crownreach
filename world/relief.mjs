@@ -130,7 +130,7 @@ function reward(k,sponsor,tide){
   return Math.max(0,2-recent)
 }
 export function packetQuotes(w,k) {
-  if(!k)return []
+  if(!k||w.interregions?.traders[k.seat]?.cargo)return []
   const quotes=[]
   for(const c of w.relief.calls){
     for(const from of k.cargo?[k.cargo.at]:depots){

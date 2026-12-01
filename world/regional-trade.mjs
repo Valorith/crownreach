@@ -1,0 +1,84 @@
+import {regionalCatalog,producers,arrival,dustAt,passageClosed} from './regional-catalog.js'
+
+const capacity=8
+const buyCost=2
+const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
+export function openRegionalRoads(w){
+  if(!w.relief||w.interregions)return false
+  w.interregions={revision:1,opened:w.tide,markets:{},traders:{}}
+  for(const [key,region] of Object.entries(regionalCatalog)){
+    w.interregions.markets[key]={supply:Object.fromEntries(producers(region).map(p=>[p,1])),stock:0,till:8,cured:0,lastCarrier:-1}
+  }
+  return true
+}
+export function regionalOrder(w,k,cmd,limit){
+  const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
+  if(!m||!cfg||Object.keys(cmd).some(key=>!['type','region','source','course'].includes(key)))throw Error('Unknown regional contract.')
+  if(cmd.type==='trade-draw'){
+    if(Object.keys(cmd).length!==2||!(trader?.credit>0)||k.stores>=limit)throw Error('Drawing a balance needs trading credit and treasury space.')
+    return {type:cmd.type,region:cmd.region}
+  }
+  if(!producers(cfg).includes(cmd.source)||!Object.hasOwn(cfg.courses,cmd.course))throw Error('Choose a posted supplier and route.')
+  if(trader?.cargo||k.cargo||!m.supply[cmd.source]||k.stores+(trader?.credit??0)<buyCost)throw Error('That load or carrying capacity is unavailable.')
+  return {type:'regional-load',region:cmd.region,source:cmd.source,course:cmd.course}
+}
+export function regionalView(w,k,limit){
+  const atlas=w.interregions
+  if(!atlas)return null
+  return {regions:Object.entries(atlas.markets).map(([key,m])=>{
+    const cfg=regionalCatalog[key]
+    return {id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
+      courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2)])),
+      nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
+  }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
+}
+export function moveRegionalCargo(w,crowns,tide,limit){
+  const atlas=w.interregions
+  if(!atlas)return
+  for(const [key,m] of Object.entries(atlas.markets)){
+    const cfg=regionalCatalog[key],buyer=cfg.nodes.market
+    // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
+    if(tide%buyer.consume===0 && m.stock>0){m.stock--;m.cured++;m.till=Math.min(12,m.till+3)}
+    if(tide%buyer.substitute===0)m.stock=Math.min(buyer.capacity,m.stock+1)
+    for(const id of producers(cfg)){
+      const p=cfg.nodes[id]
+      if(tide%p.restock===p.phase)m.supply[id]=Math.min(2,m.supply[id]+1)
+    }
+    // Rotate the first claim after the last completed loading. Private orders are
+    // never published. All arrivals this tide clear at the same opening price.
+    const sorted=[...crowns].sort((a,b)=>((a.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length)-((b.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length))
+    const price=bid(cfg,m)
+    for(const k of sorted){
+      const cmd=k.order,ours=['regional-load','trade-draw'].includes(cmd?.type)&&cmd.region===key
+      if(ours)k.order=null
+      const trader=atlas.traders[k.seat]??(ours?(atlas.traders[k.seat]={credit:0,cargo:null,receipt:null}):null)
+      if(!trader)continue
+      if(ours&&cmd.type==='trade-draw'){
+        const drawn=Math.max(0,Math.min(limit(k),trader.credit+k.stores)-k.stores)
+        k.stores+=drawn;trader.credit-=drawn;trader.receipt={result:'drawn',tide,amount:drawn}
+      }
+      const load=trader.cargo
+      if(load&&load.region===key){
+        const course=cfg.courses[load.course],at=load.step
+        if(passageClosed(cfg,course.hazards[at],tide)){trader.receipt={result:'held',tide,at:load.at};continue}
+        load.at=course.stops[at];load.step++
+        if(load.step<course.stops.length){trader.receipt={result:'moved',tide,at:load.at};continue}
+        // A full yard cannot buy another consignment until the smokehouse consumes a load.
+        const reason=m.stock>=buyer.capacity?'yard':m.till<price||price===0?'purse':trader.credit>=capacity?'account':null
+        if(reason){load.step--;trader.receipt={result:'waiting',reason,tide,at:load.at};continue}
+        const settled=Math.min(price,m.till,capacity-trader.credit)
+        m.stock++;m.till-=settled;trader.credit+=settled;trader.cargo=null
+        trader.receipt={result:'sold',region:key,good:load.good,tide,at:load.at,source:load.source,course:load.course,amount:settled,price}
+        continue
+      }
+      if(!ours||cmd.type!=='regional-load')continue
+      if(load||k.cargo||!m.supply[cmd.source]||k.stores+trader.credit<buyCost){
+        trader.receipt={result:'unfilled',tide,at:cmd.source};continue
+      }
+      const credit=Math.min(buyCost,trader.credit);trader.credit-=credit;k.stores-=buyCost-credit
+      m.supply[cmd.source]--;m.lastCarrier=k.seat
+      trader.cargo={region:key,good:cfg.nodes[cmd.source].good,source:cmd.source,at:cmd.source,course:cmd.course,step:0}
+      trader.receipt={result:'loaded',tide,at:cmd.source}
+    }
+  }
+}

@@ -32,7 +32,7 @@ export function manifest({submit,paint,plot,selectPort}){
   $('packet-track').onclick=()=>{if(chord)plot(chord)}
   function update(v,object,id,action){
     holder.hidden=true;chord=null
-    if(!packetUnit(object)||!v.me||!v.relief)return false
+    if(!packetUnit(object)||!v.me||!v.relief||v.interregions?.own?.cargo)return false
     const {quotes,cargo,receipt}=v.relief,order=v.me.order
     if(!cargo && !quotes.length && order?.type!=='packet' && !(receipt?.tide===v.tide&&['delivered','unfilled','cargo landed'].includes(receipt.result)))return false
     holder.hidden=false

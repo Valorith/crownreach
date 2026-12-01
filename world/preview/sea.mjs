@@ -1,4 +1,5 @@
 import {createReliefCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
+import {openRegionalRoads} from '../regional-trade.mjs'
 import {checkpoint,homecoming,nextMoves} from '../homecoming.mjs'
 
 export class ChartError extends Error {
@@ -57,7 +58,7 @@ function act(world,seat,route,input){
 // Read the account's charter and world in one snapshot. All mark, founding and order writes
 // compete with tide writers on the same revision. A lost comparison retries the
 // engine command against the new snapshot; side effects are guarded in the batch.
-export async function visit(db,owner,digest,route,input,now){
+export async function visit(db,owner,digest,route,input,now,regions=false){
   for(let attempt=0;attempt<retryLimit;attempt++){
     const row=await db.prepare('SELECT s.state,s.revision,c.seat,c.checkpoint,c.digest FROM preview_sea s LEFT JOIN preview_charters c ON c.owner=? AND c.digest=? WHERE s.id=1')
       .bind(owner,digest).first()
@@ -71,6 +72,10 @@ export async function visit(db,owner,digest,route,input,now){
         if(route==='state')return {status:202,body:{settling:true,tide:world.tide}}
         throw new ChartError(409,'The coast is settling missed tides. Refresh before filing.')
       }
+      continue
+    }
+    if(regions&&openRegionalRoads(world)){
+      await db.prepare('UPDATE preview_sea SET state=?,revision=revision+1 WHERE id=1 AND revision=?').bind(JSON.stringify(world),row.revision).run()
       continue
     }
     const {seat,created,changed}=act(world,row.seat??-1,route,input)

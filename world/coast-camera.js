@@ -1,17 +1,18 @@
+import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate} from '/coast-mesh.js'
+import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
 // Bake a small distance field from the real land centres once. No per-tile shader loops.
-function depthChart(){
-  const width=256,height=160,bytes=new Uint8Array(width*height)
-  for(const p of geography){
-    const cx=(p.x/48+.5)*width,cy=(p.z/30+.5)*height,r=width/48*2
+function depthChart(points=geography,extent=48){
+  const width=Math.round(extent*256/48),height=160,bytes=new Uint8Array(width*height)
+  for(const p of points){
+    const cx=(p.x/extent+.5)*width,cy=(p.z/30+.5)*height,r=width/extent*2
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(height,cy+r+1);y++)
       for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(width,cx+r+1);x++){
-        const d=Math.hypot((x+.5-cx)*48/width,(y+.5-cy)*30/height)
+        const d=Math.hypot((x+.5-cx)*extent/width,(y+.5-cy)*30/height)
         const val=Math.round(255*clamp((2.0-d)/1.2,0,1))
         bytes[y*width+x]=Math.max(bytes[y*width+x],val)
       }
@@ -24,13 +25,13 @@ void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*
 `
 const waterFragment=`
 varying vec3 wp;
-uniform sampler2D shoals;uniform float clock;uniform vec2 front;uniform float strength;
+uniform sampler2D shoals;uniform float chartWidth;uniform float clock;uniform vec2 front;uniform float strength;
 float hash(vec2 p){return fract(sin(dot(p,vec2(57.2,119.1)))*4375.17);}
 float noise(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 i=floor(p);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 void main(){
  vec2 p=wp.xz;float current=noise(p*.26)+.4*noise(p*.75);
  vec3 sea=mix(vec3(.084,.296,.325),vec3(.216,.526,.525),smoothstep(.10,1.37,current+.16*sin(p.y*.23)));
- float shallow=texture2D(shoals,p/vec2(48.,30.)+.5).r;
+ float shallow=texture2D(shoals,p/vec2(chartWidth,30.)+.5).r;
  sea=mix(sea,vec3(.37,.68,.60),smoothstep(.08,.91,shallow)*.88);
  float wash=sin(shallow*24.-clock*1.2+noise(p*2.8)*3.);
  sea+=vec3(.075,.095,.075)*smoothstep(.78,.99,wash)*smoothstep(.12,.82,shallow);
@@ -84,7 +85,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.013;scene.add(sun.target)
   const built=buildLand();scene.add(built.ground,built.shallows)
   const waterMat=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,
-    uniforms:{shoals:{value:depthChart()},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
+    uniforms:{shoals:{value:depthChart()},chartWidth:{value:48},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
   const water=new T.Mesh(new T.PlaneGeometry(500,500),waterMat);water.rotation.x=-Math.PI/2;scene.add(water)
   const borders=new T.Group(),markers=new T.Group(),motion=new T.Group(),selection=new T.Group()
   const lanes=new T.Group()
@@ -103,10 +104,94 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
+  let yardLoads=null,loadSignature='',dustStream=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
+  const trail=new T.Group();scene.add(trail)
+  const nodePoint=id=>{const p=regionalPosition(ochre.nodes[id]);return new T.Vector3(p.x,p.y+.045,p.z)}
+  const seaStep=([col,row])=>{const p=regionalPosition({col,row});return new T.Vector3(p.x,.09,p.z)}
+  function relayPoint(id,water=false){
+    const p=nodePoint(id)
+    if(water&&id==='slip'){const sea=seaStep(ochre.courses.barge.via.at(-1)[0]);p.lerp(sea,.78);p.y=.04}
+    else if(water&&id==='market'){const sea=seaStep(ochre.courses.barge.via.at(-1).at(-1));p.lerp(sea,.73);p.y=.04}
+    else{p.x-=.27;p.z+=.36}
+    return p
+  }
+  function legPoints(source,course,index){
+    const route=ochre.courses[course],water=route.legs[index]==='barge',from=index?route.stops[index-1]:source
+    const middle=route.via[index].map(cell=>{const p=seaStep(cell);if(!water)p.y=.56;return p})
+    return [relayPoint(from,water),...middle,relayPoint(route.stops[index],water)]
+  }
+  function markMarch(source,course){
+    const sign=source&&course?source+'/'+course:''
+    if(sign===marchPath)return
+    marchPath=sign;clearGroup(trail)
+    if(sign){
+      const ps=ochre.courses[course].stops.flatMap((_,i)=>legPoints(source,course,i))
+      const mat=new T.LineDashedMaterial({color:course==='ridge'?'#ffdc9e':'#bfe8d7',dashSize:.22,gapSize:.13,depthTest:false,depthWrite:false})
+      const stroke=new T.Line(new T.BufferGeometry().setFromPoints(ps.map(p=>p.add(new T.Vector3(0,.07,0)))),mat)
+      stroke.computeLineDistances();stroke.renderOrder=3;trail.add(stroke)
+    }
+    wake()
+  }
+  function marchFocus(id,travel=true){
+    marchSelection=id
+    if(travel){const p=nodePoint(id);goal.set(p.x,p.z);targetSpan=w<620?5.3:6.2}
+    dirty=true;wake()
+  }
+  function marchPin(id){
+    const p=nodePoint(id);p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
+  }
+  function updateMarch(v,prior){
+    if(!v.interregions)return
+    if(!inland){
+      inland=buildMarch();scene.add(inland.mesh);renderer.shadowMap.needsUpdate=true;fitChart()
+      waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points],72)
+      waterMat.uniforms.chartWidth.value=72
+    }
+    const m=v.interregions.regions[0],signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured)])
+    if(loadSignature!==signature){if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}yardLoads=marketLoads(m);scene.add(yardLoads);loadSignature=signature}
+    if(!dustStream){
+      const pts=[]
+      for(let i=0;i<18;i++){
+        const x=Math.sin(i*6.17)*.88,y=.18+(i%5)*.07,z=Math.cos(i*2.3)*.63
+        pts.push(x,y,z,x+.18+(i%4)*.08,y+.018,z-.04)
+      }
+      const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+      dustStream=new T.LineSegments(geom,new T.LineBasicMaterial({color:'#ffe0a6',transparent:true,opacity:.84}))
+      scene.add(dustStream)
+    }
+    dustStream.visible=dustAt(ochre,v.tide)||m.nextDust===v.tide+1
+    dustStream.position.copy(nodePoint('pass'));dustStream.userData.origin=dustStream.position.x
+    const own=v.interregions.own,c=own?.cargo,landed=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide
+    if(!c&&!landed){if(caravan){scene.remove(caravan);disposeObject(caravan);caravan=null}marchTravel=null;return}
+    if(marchTravel&&prior?.tide===v.tide)return
+    const previous=caravan?.position.clone(),last=prior?.interregions?.own?.cargo,key=c?.course??own.receipt.course
+    const route=ochre.courses[key],at=c?.at??'market'
+    const docked=(landed?route.legs.at(-1):route.legs[c.step])==='barge'
+    const p=relayPoint(at,docked)
+    if(previous&&prior?.tide+1===v.tide&&last&&last.at!==at&&!reduced.matches&&seen){
+      const ps=legPoints(last.source,last.course,last.step)
+      ps[0]=previous;const curve=new T.CurvePath()
+      for(let i=1;i<ps.length;i++)if(ps[i].distanceTo(ps[i-1])>.001)curve.add(new T.LineCurve3(ps[i-1],ps[i]))
+      if(curve.getLength()>.001){
+        showTrain(route.legs[last.step]==='barge',at,previous)
+        marchTravel={curve,to:p,boat:docked,laden:!landed,at,start:performance.now()};return
+      }
+    }
+    marchTravel=null;showTrain(docked,at,p,!landed)
+  }
+  function showTrain(boat,at,p,laden=true){
+    const key=String(boat)+'/'+laden
+    if(!caravan||caravanMode!==key){
+      if(caravan){scene.remove(caravan);disposeObject(caravan)}
+      caravan=saltTrain(boat,laden);caravanMode=key;scene.add(caravan)
+    }
+    caravan.userData.regionNode=at;caravan.position.copy(p)
+  }
   let chart={x:0,z:0,span:28,az:.19}
   function fitChart(){
     const az=w/h<.8?1.26:.19,co=Math.cos(az),si=Math.sin(az)
-    const across=geography.map(p=>p.x*co-p.z*si),along=geography.map(p=>p.x*si+p.z*co)
+    const points=inland?[...geography,...inland.points]:geography
+    const across=points.map(p=>p.x*co-p.z*si),along=points.map(p=>p.x*si+p.z*co)
     const left=Math.min(...across),right=Math.max(...across),top=Math.min(...along),bottom=Math.max(...along)
     const cx=(left+right)/2,cz=(top+bottom)/2
     chart={x:cx*co+cz*si,z:cz*co-cx*si,az,
@@ -124,13 +209,15 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...(inland?[inland.mesh]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
+      if(o.userData.regionNode)return {region:o.userData.regionNode}
+      if(o.userData.march){if(id)return {region:id};return null}
       if(id>=0)return {id,unit:o.userData.unit}}
     return null
   }
   function indicate(id,kind){
-    pickedUnit=kind
+    marchSelection=null;pickedUnit=kind
     clearGroup(selection);sel=id
     if(kind==='Alder ferry'){
       const pts=Array.from({length:41},(_,i)=>new T.Vector3(crossing.x+.53*Math.cos(i*Math.PI/20),.025,crossing.z+.53*Math.sin(i*Math.PI/20)))
@@ -192,7 +279,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     return {x:(pt.x+1)*w*.5,y:(1-pt.y)*h*.5,id:obj.userData.tile,unit:lift&&obj===packet?'Relief packet':obj.userData.unit}
   }
   function update(v){
-    const prior=view;view=v;wharves.visible=Boolean(v.relief)
+    const prior=view;view=v;wharves.visible=Boolean(v.relief);updateMarch(v,prior)
     const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
     const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
     if(keyLanding!==landingKey){
@@ -293,11 +380,18 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function tick(now){
     raf=0;if(!seen||document.hidden||!active)return
     const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004
-    if((dirty||move||anim||!reduced.matches)&&(since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift)))){
+    if((dirty||move||anim||marchTravel||!reduced.matches)&&(since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift)))){
       const k=reduced.matches?1:1-Math.exp(-Math.min(since,70)/90)
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(dustStream?.visible&&!reduced.matches)dustStream.position.x=dustStream.userData.origin+Math.sin(time*.9)*.24
+      if(marchTravel){
+        const t=reduced.matches?1:clamp((now-marchTravel.start)/950,0,1)
+        const trip=marchTravel,dir=trip.curve.getTangent(Math.min(.999,t))
+        caravan.position.copy(trip.curve.getPoint(t));caravan.rotation.y=-Math.atan2(dir.z,dir.x)
+        if(t===1){showTrain(trip.boat,trip.at,trip.to,trip.laden);marchTravel=null}
+      }
       const movingPin=Boolean(lift || (packet&&anim?.model===packet))
       if(anim){
         const t=reduced.matches?1:clamp((now-anim.start)/anim.duration,0,1)
@@ -326,7 +420,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       renderer.render(scene,camera);lastDraw=now;dirty=false
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
-    if(!reduced.matches||move||anim||lift||dirty)raf=requestAnimationFrame(tick)
+    if(!reduced.matches||move||anim||lift||marchTravel||dirty)raf=requestAnimationFrame(tick)
   }
   function wake(){dirty=true;if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   const ro=new ResizeObserver(()=>{resize();wake()});ro.observe(canvas)
@@ -345,18 +439,27 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       const b=[...pointer.values()].find(b=>b!==a),d=Math.hypot(x-b.x,y-b.y);if(d>8&&pinch>8)zoom(pinch/d);pinch=d
     }else{
       if(Math.hypot(x-a.sx,y-a.sy)>5)gesture=true
-      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,-22,22);goal.y=clamp(goal.y+p.z-q.z,-12,12);focus.copy(goal);recamera()}}
+      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,-22,inland?36:22);goal.y=clamp(goal.y+p.z-q.z,-12,12);focus.copy(goal);recamera()}}
     }
     a.x=x;a.y=y;wake()
   })
   canvas.addEventListener('pointerup',e=>{
-    if(!gesture){const v=pick(e.clientX,e.clientY);if(v){indicate(v.id);select(v.id,v.unit);canvas.focus({preventScroll:true})}}
+    if(!gesture){const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}}
     pointer.delete(e.pointerId);wake()
   })
   canvas.addEventListener('pointercancel',e=>pointer.delete(e.pointerId))
   canvas.addEventListener('keydown',e=>{
     const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
     if(d){
+      if(marchSelection){
+        const origin=marchPin(marchSelection)
+        const rated=Object.keys(ochre.nodes).filter(n=>n!==marchSelection).map(n=>{
+          const pt=marchPin(n),x=pt.x-origin.x,y=pt.y-origin.y
+          return {n,cost:x*d[0]+y*d[1]>.1?Math.hypot(x,y)+2*Math.abs(x*d[1]-y*d[0]):Infinity}
+        }).sort((a,b)=>a.cost-b.cost)
+        if(Number.isFinite(rated[0]?.cost))select(null,'march/'+rated[0].n)
+        e.preventDefault();return
+      }
       const origin=project(sel??view?.me?.home??0)
       const best=sites.map(s=>{const p=project(s.id),dx=p.x-origin.x,dy=p.y-origin.y,along=dx*d[0]+dy*d[1]
         return {id:s.id,score:along>.1?Math.hypot(dx,dy)+2*Math.abs(dx*d[1]-dy*d[0]):Infinity}}).sort((a,b)=>a.score-b.score)[0]
@@ -371,6 +474,6 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   resize();wake()
   return {update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
-    close:()=>{go(sel??view?.me?.home??0);wake()},
+    marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

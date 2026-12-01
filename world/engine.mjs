@@ -7,6 +7,7 @@ import {forecast} from './weather.mjs'
 import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
 import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
 
+import {regionalOrder,regionalView,moveRegionalCargo} from './regional-trade.mjs'
 export {forecast}
 export const PERIOD = 6 * 60 * 60 * 1000
 export const policies = ['watch', 'harvest', 'shelter']
@@ -132,6 +133,9 @@ export function routes(world, seat) {
     ...(to===stationOnly?{station:berth.port}:{}),
     viaQuay:to!==stationOnly && world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
 }
+function regionalLimit(world,k){
+  return k.mooring!=null&&!world.owners.includes(k.seat)&&!k.reliefStanding?6:liquidLimit(world,k.seat)
+}
 export function setOrders(world, seat, change) {
   const k = world.kingdoms[seat]
   if (!k || change?.tide !== world.tide) throw Error('Tide changed. Read the new chart.')
@@ -143,7 +147,9 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  const service=order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
+  const regional=['regional-load','trade-draw'].includes(order?.type)
+  const service=regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -220,6 +226,7 @@ export function tick(world) {
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
   if(world.relief)movePackets(world,crowns,tide,events)
+  moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
   settleFerry(world,crowns,tide,events)
   const workOrders=crowns.filter(k=>['build','articles'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
@@ -347,7 +354,7 @@ export function chart(world, seat) {
   const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:openMoorings(world,true)}:null
   const freshet=freshetView(world)
   const diplomacy=roadsteadView(world,me)
-  return { ...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { ...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat) : [],

@@ -1,0 +1,98 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createReliefCoast,found,setOrders,tick,chart} from './engine.mjs'
+import {openRegionalRoads} from './regional-trade.mjs'
+import {ochre,arrival} from './regional-catalog.js'
+
+const now=Date.UTC(2026,11,1)
+function coast(){
+  const w=createReliefCoast(now),a=found(w,'Rose Cart',0,'merchant'),b=found(w,'Salt House',4,'merchant')
+  return {w,a,b}
+}
+const put=(w,s,order)=>setOrders(w,s,{tide:w.tide,policy:w.kingdoms[s].policy,order})
+const load=(source,course)=>({type:'regional-load',region:'ochre',source,course})
+const state=(w,s)=>chart(w,s).interregions
+test('opening the inland roads is additive and can be repeated on a working coast',()=>{
+  const {w,a}=coast(),q=chart(w,a).relief.quotes[0]
+  put(w,a,{type:'packet',call:q.call,from:q.from,course:q.course})
+  const before=structuredClone(w),book=chart(w,a)
+  assert.ok(openRegionalRoads(w));assert.equal(openRegionalRoads(w),false)
+  const {interregions,...rest}=w;assert.deepEqual(rest,before)
+  const {interregions:market,...v}=chart(w,a);assert.deepEqual(v,book)
+  tick(w);assert.equal(w.kingdoms[a].packetReceipt.result,'loaded')
+  assert.throws(()=>put(w,a,load('rose','ridge')),/capacity/)
+})
+test('same unit chooses an earlier sheltered delivery in dust, a faster ridge in clear weather',()=>{
+  for(const t of [4,8]){
+    for(const route of ['ridge','barge']){
+      const {w,a}=coast();openRegionalRoads(w);while(w.tide<t)tick(w)
+      const eta=state(w,a).regions[0].courses[route]
+      put(w,a,load('rose',route));tick(w)
+      assert.equal(state(w,a).own.cargo.at,'rose')
+      const q=chart(w,a).relief.quotes[0]
+      if(q)assert.throws(()=>put(w,a,{type:'packet',call:q.call,from:q.from,course:q.course}),/carrying/)
+      while(w.tide<eta.tide)tick(w)
+      assert.equal(state(w,a).own.receipt.result,'sold')
+      assert.equal(state(w,a).own.receipt.tide,eta.tide)
+      assert.equal(state(w,a).own.credit,state(w,a).own.receipt.amount)
+      assert.ok(state(w,a).own.credit>0)
+    }
+  }
+  assert.equal(arrival(ochre,'ridge',0,6).tide,10)
+  assert.equal(arrival(ochre,'barge',0,6).tide,8)
+  assert.equal(arrival(ochre,'ridge',0,10).tide,11)
+  assert.equal(arrival(ochre,'barge',0,10).tide,12)
+})
+test('two carriers compete for a finite pan, keep orders private and can buy from the other supplier',()=>{
+  const {w,a,b}=coast();openRegionalRoads(w)
+  w.interregions.markets.ochre.supply.rose=1
+  const before=chart(w,b)
+  put(w,a,load('fennec','barge'));assert.deepEqual(chart(w,b),before)
+  put(w,b,load('fennec','ridge'));tick(w)
+  const winner=[a,b].find(s=>state(w,s).own.cargo),other=winner===a?b:a
+  assert.equal(state(w,other).own.receipt.result,'unfilled')
+  assert.equal(state(w,other).own.credit,0)
+  put(w,other,load('rose','barge'));tick(w);assert.equal(state(w,other).own.cargo.source,'rose')
+  const snapshot=JSON.stringify(w),restart=JSON.parse(snapshot)
+  for(let i=0;i<20;i++){tick(w);tick(restart);assert.deepEqual(w,restart)}
+  const m=state(w,a).regions[0];assert.ok(m.cured>=1&&m.stock<=4&&m.till<=12)
+  assert.deepEqual(state(w,-1).own,null)
+  assert.equal(state(w,-1).regions[0].supply.rose,2)
+})
+test('sales reduce subsequent bids and the local substitute can cure fish without any caravan',()=>{
+  const {w,a}=coast();openRegionalRoads(w);const idle=structuredClone(w)
+  put(w,a,load('rose','barge'))
+  for(let i=0;i<4;i++){tick(w);tick(idle)}
+  assert.equal(state(w,a).regions[0].price,3);assert.equal(state(idle,a).regions[0].price,5)
+  const credit=state(w,a).own.credit
+  const restored=JSON.parse(JSON.stringify(w));tick(restored);assert.equal(state(restored,a).own.credit,credit)
+  while(idle.tide<24)tick(idle)
+  assert.ok(state(idle,a).regions[0].cured>=2)
+})
+
+test('the barge follows continuous wet hexes and the ridge crosses land',async()=>{
+  const {greatSites}=await import('../public/great-chart.js')
+  const land=new Set(greatSites.map(t=>[t.col,t.row].join()))
+  for(const row of ochre.rows)for(let i=0;i<row.shape.length;i++)land.add([row.col+i,row.row].join())
+  for(const via of ochre.courses.ridge.via.flat())assert.ok(land.has(via.join()))
+  const water=ochre.courses.barge.via.at(-1),slip=ochre.nodes.slip
+  const route=[[slip.col,slip.row],...water,[16,2]]
+  for(const cell of water)assert.ok(!land.has(cell.join()))
+  const xy=([c,r])=>[(c+Math.abs(r%2)*.5)*Math.sqrt(3),r*1.5]
+  for(let i=1;i<route.length;i++){
+    const [x,z]=xy(route[i]),[a,b]=xy(route[i-1]);assert.ok(Math.hypot(x-a,z-b)<1.733)
+  }
+})
+test('a waiting consignee pays once when its yard frees and trade credit draws only against storage space',()=>{
+  const {w,a}=coast();openRegionalRoads(w);put(w,a,load('rose','barge'))
+  for(let n=0;n<3;n++)tick(w)
+  const m=w.interregions.markets.ochre;m.stock=4
+  tick(w);assert.equal(state(w,a).own.receipt.reason,'yard');assert.equal(state(w,a).own.credit,0)
+  tick(w);assert.equal(state(w,a).own.receipt.result,'sold')
+  const credit=state(w,a).own.credit;assert.ok(credit>0)
+  assert.throws(()=>put(w,a,{type:'trade-draw',region:'ochre'}),/space/)
+  // The holder spends treasury stores elsewhere and then redeems this invoice.
+  w.kingdoms[a].stores=0;put(w,a,{type:'trade-draw',region:'ochre'});tick(w)
+  assert.equal(state(w,a).own.credit,0);assert.equal(state(w,a).own.receipt.amount,credit)
+  assert.throws(()=>put(w,a,{type:'trade-draw',region:'ochre'}),/credit/)
+})

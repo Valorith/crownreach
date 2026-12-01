@@ -1,4 +1,5 @@
 import * as T from '/three.module.min.js'
+import {ochre} from '/regional-catalog.js'
 import {greatSites as sites} from '/geography.js'
 
 export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
@@ -469,4 +470,131 @@ export function freightWharves(){
 }
 export function receiptCrate(){
   const b=new Surface();boundChest(b,0,0,0,1.25);return b.mesh()
+}
+
+export function regionalPosition(node){
+  if(node.tile!=null){const p=geography[node.tile],offset=node.offset??[0,0];return {x:p.x+offset[0],y:p.y,z:p.z+offset[1]}}
+  return {x:(node.col+(Math.abs(node.row)%2)/2-10.5)*Math.sqrt(3),z:(node.row-6.5)*1.5,y:.40}
+}
+function saltPalm(b,x,y,z,size,n){
+  const tip=[x+.067*size,y+size*.78,z]
+  beam(b,[x,y,z],tip,.044*size,'#a77d50')
+  for(let i=0;i<7;i++){
+    const a=i*.898+n,dx=Math.cos(a)*size,dz=Math.sin(a)*size
+    const mid=[tip[0]+dx*.23,tip[1]+size*.15,tip[2]+dz*.23],end=[tip[0]+dx*.49,tip[1]-.06*size,tip[2]+dz*.49]
+    const left=[mid[0]-dz*.09,mid[1]-.04,mid[2]+dx*.09],right=[mid[0]+dz*.09,mid[1]-.04,mid[2]-dx*.09]
+    for(const side of [left,right]){const tint=i%2?'#71814f':'#60856a';b.tri(tip,side,mid,tint);b.tri(mid,side,end,tint)}
+  }
+}
+function shadeCanopy(b,x,y,z,canvas='#a26156'){
+  for(const dx of [-.30,.30])for(const dz of [-.20,.20])beam(b,[x+dx,y,z+dz],[x+dx,y+.32,z+dz],.017,'#785239')
+  for(let i=0;i<4;i++){
+    const a=x-.33+i*.165,c=a+.165,tint=i%2?'#e4c499':canvas
+    b.quad([a,y+.35,z-.23],[c,y+.35,z-.23],[c,y+.43,z],[a,y+.43,z],tint)
+    b.quad([a,y+.43,z],[c,y+.43,z],[c,y+.33,z+.23],[a,y+.33,z+.23],tint)
+  }
+}
+function sandRidge(b,x,y,z,seed){
+  const angle=-.50+.26*noise(seed),radius=.47+.30*noise(seed+13),ridge=[]
+  for(let i=0;i<7;i++){
+    const s=i/3-1,h=(1-s*s)*(.12+.12*noise(seed+3)),bend=s*s*.25
+    const pt=(d,lift)=>[x+s*radius*Math.cos(angle)-(d+bend)*Math.sin(angle),y-.06+lift,z+s*radius*Math.sin(angle)+(d+bend)*Math.cos(angle)]
+    ridge.push([pt(-.26*(1-s*s),0),pt(0,h),pt(.18*(1-s*s),0)])
+  }
+  for(let i=1;i<ridge.length;i++){
+    const [a,m,c]=ridge[i-1],[aa,mm,cc]=ridge[i]
+    b.quad(a,m,mm,aa,'#e4b47f');b.quad(m,c,cc,mm,'#d29a71')
+  }
+}
+export function buildMarch(){
+  const b=new Surface(),keys=new Set(),all=[]
+  const named=new Map(Object.entries(ochre.nodes).map(([key,n])=>[n.col+','+n.row,key]))
+  for(const r of ochre.rows)for(let i=0;i<r.shape.length;i++)keys.add((r.col+i)+','+r.row)
+  for(const r of ochre.rows)for(let i=0;i<r.shape.length;i++){
+    const col=r.col+i,k=r.shape[i],id=col+','+r.row,node=named.get(id),p=regionalPosition({col,row:r.row}),{x,y,z}=p
+    all.push(p);b.id=node??null
+    const seed=col*7+r.row*31
+    const corners=Array.from({length:6},(_,j)=>corner(p,j))
+    for(let j=0;j<6;j++){
+      const a=corners[j],c=corners[(j+1)%6],v=(pt,h)=>[pt[0],h,pt[1]]
+      const heights=pt=>.24+noise(Math.round(pt[0]*70)+Math.round(pt[1]*90))*.055
+      const aa=v(a,heights(a)),cc=v(c,heights(c))
+      b.tri([x,y,z],aa,cc,color(k==='s'?'#dcaf85':k==='o'?'#d2ad7d':'#d8a77b',.94+.07*Math.sin(x*.45+z*.32)+noise(seed+j)*.03))
+      // Only the perimeter has a cut bank. Interior slopes share their rim.
+      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,rr=Math.round(mz/1.5+6.5),nc=Math.round(mx/Math.sqrt(3)+10.5-(Math.abs(rr)%2)/2)
+      if(!keys.has(nc+','+rr)){
+        const ledge=pt=>[x+(pt[0]-x)*1.04,.09,z+(pt[1]-z)*1.04]
+        const lip=pt=>[x+(pt[0]-x)*1.12,-.01,z+(pt[1]-z)*1.12]
+        b.quad(aa,cc,ledge(c),ledge(a),'#b98768');b.quad(ledge(a),ledge(c),lip(c),lip(a),'#e3c294')
+      }
+    }
+    if(k==='X'&&!node){
+      const h=.65+noise(seed)*.62
+      rings(b,x,y-.12,z,[[.70,0,.54],[.57,h*.45,.43,.03],[.48,h*.49,.37,.02,0,'#e1bb92'],[.43,h*.71,.34,.06,0,'#ae725e'],[.30,h,.25,.06,0,'#d19a74']],6,'#bc7c61',seed,.19,seed)
+    }else if(k==='s'||node&&ochre.nodes[node].role==='producer'){
+      for(let n=0;n<(noise(seed+7)>.46?2:1);n++){
+        const u=x+(noise(seed+n*17)-.5)*.65,v=z+(noise(seed+n*23+1)-.5)*.65
+        rings(b,u,y-.035,v,[[.40,0,.24],[.36,.045,.20,0,0,'#f0d5bb'],[.29,.05,.16,0,0,'#b9cec3']],9,'#e7cfb6',seed,.36,seed+n)
+        for(let j=0;j<3;j++)rings(b,u+.16+j*.056,y+.02,v+.10,[[.055,0],[.025,.065+j*.018]],4,'#edc6bd',j)
+      }
+    }else if(k==='o'){
+      rings(b,x,y-.06,z,[[.44,0,.32],[.37,.075,.25,0,0,'#72aaa0']],9,'#b8c291',seed,.10,seed)
+      for(let j=0;j<3;j++)saltPalm(b,x-.32+j*.18,y-.03,z+.25,.51+noise(seed+j)*.24,seed+j)
+    }else if(!node){
+      if(noise(seed)>.43)sandRidge(b,x,y,z,seed)
+      else if(noise(seed+3)>.53)for(let j=0;j<3;j++)rings(b,x+(noise(seed+j)-.5)*.42,y-.06,z+(noise(seed+5+j)-.5)*.37,[[.08,0,.05],[.04,.09,.035]],5,'#bb9071',j)
+    }
+    if(node){
+      const role=ochre.nodes[node].role
+      if(role==='producer')shadeCanopy(b,x+.27,y,z-.25,node==='fennec'?'#698682':'#a26156')
+      if(role==='well'){saltPalm(b,x-.28,y,z+.18,.84,3);rings(b,x+.14,y,z,[[.18,0],[.18,.17],[.11,.175,undefined,0,0,'#78a99a']],8,'#cdaf80')}
+      if(role==='pass')for(const side of [-1,1])rings(b,x+side*.38,y,z,[[.26,0,.22],[.18,.50,.16],[.12,.63,.13]],5,'#af7559',seed)
+      if(role==='landing'){shadeCanopy(b,x,y,z);pier(b,x+.28,.18,z-.72,.48,-.86)}
+    }
+  }
+  const yard=regionalPosition(ochre.nodes.market);b.id='market'
+  const {x,y,z}=yard
+  home(b,x,y,z,.35,.14,'#86594a','#e3bd92')
+  rings(b,x-.09,y+.25,z-.05,[[.06,0],[.055,.27],[.067,.28],[.065,.31]],4,'#956b56',.32)
+  for(const end of [-.17,.17]){
+    beam(b,[x+end,y,z+.17],[x+end,y+.25,z+.24],.018,'#846744')
+    beam(b,[x+end,y,z+.30],[x+end,y+.25,z+.24],.018,'#846744')
+  }
+  beam(b,[x-.20,y+.25,z+.24],[x+.20,y+.25,z+.24],.016,'#ae8050')
+
+  const mesh=b.mesh();mesh.userData.march=true
+  return {mesh,points:all}
+}
+export function saltTrain(boat,laden=true){
+  if(boat)return freightMiniature('#b25e55',false,laden)
+  const b=new Surface()
+  // Two pack animals, pale panniers and a lead rope make this an inland transport.
+  for(const x of [-.30,.27]){
+    const tint=x<0?'#a77a52':'#bd926e'
+    rings(b,x,.14,0,[[.13,0,.082],[.147,.10,.094],[.11,.16,.077]],7,tint)
+    for(const dx of [-.09,.08])for(const dz of [-.055,.055])beam(b,[x+dx,.19,dz],[x+dx-.025,.012,dz],.017,'#87664c')
+    beam(b,[x+.10,.25,0],[x+.15,.40,0],.039,tint);rings(b,x+.18,.36,0,[[.054,0,.04],[.053,.07,.038]],6,tint)
+    for(const dz of [-.025,.025])beam(b,[x+.16,.41,dz],[x+.135,.49,dz*1.4],.011,'#785844')
+    if(laden)for(const side of [-1,1])rings(b,x,.16,side*.088,[[.068,0,.05],[.079,.063,.045],[.037,.105,.032]],6,'#e4caa3')
+  }
+  beam(b,[-.12,.36,.008],[.17,.25,.017],.007,'#8b7057');return b.mesh()
+}
+
+export function marketLoads(m){
+  const b=new Surface()
+  for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
+    const p=regionalPosition(ochre.nodes[id]);b.id=id
+    for(let i=0;i<count;i++){
+      const x=p.x-.31+(i%2)*.13,z=p.z-.15+Math.floor(i/2)*.15
+      rings(b,x,p.y,z,[[.079,0,.058],[.087,.082,.063],[.061,.13,.049],[.045,.145,.035,0,0,'#ebc2b3']],7,'#b38b66',i)
+      beam(b,[x-.065,p.y+.095,z],[x+.065,p.y+.095,z],.014,'#d7b080')
+    }
+  }
+  const p=regionalPosition(ochre.nodes.market);b.id='market'
+  for(let i=0;i<Math.min(4,m.cured);i++){
+    const x=p.x-.12+i*.08,z=p.z+.24,y=p.y
+    beam(b,[x,y+.25,z],[x,y+.20,z],.006,'#94744e')
+    rings(b,x,y+.08,z,[[.009,0,.008],[.035,.06,.013],[.019,.11,.01],[.03,.13,.01]],6,'#8fa19a',.2)
+  }
+  const mesh=b.mesh();mesh.userData.march=true;return mesh
 }

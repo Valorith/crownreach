@@ -7,10 +7,10 @@ import {bundle} from './build.mjs'
 
 const here=path.dirname(fileURLToPath(import.meta.url))
 export const origin='https://soundings-preview.invalid',owner='local-preview-owner'
-export async function emulator(dir,{script,now}={}){
+export async function emulator(dir,{script,now,regions=false}={}){
   const mf=new Miniflare({host:'127.0.0.1',cf:false,modules:true,script:script??await bundle({clockFixture:Boolean(now)}),
     compatibilityDate:'2026-05-15',d1Persist:dir,d1Databases:['WORLD_DB'],
-    bindings:{PREVIEW_ORIGIN:origin,PREVIEW_OWNER_ID:owner},
+    bindings:{PREVIEW_ORIGIN:origin,PREVIEW_OWNER_ID:owner,...(regions?{LOCAL_REGIONAL_ATLAS:'ochre'}:{})},
     ...(now?{serviceBindings:{FIXTURE_TIME:()=>new Response(String(now()))}}:{})})
   try{
     const db=await mf.getD1Database('WORLD_DB')
@@ -27,9 +27,9 @@ export async function emulator(dir,{script,now}={}){
 
 // This loopback-only front door emulates the private dispatch. The release
 // bundle above has no local account, forwarding proxy or controllable clock.
-export async function localPreview(dir,{port=0,now,fixtureAccounts=false}={}){
+export async function localPreview(dir,{port=0,now,fixtureAccounts=false,regions=false}={}){
   const script=await bundle({clockFixture:Boolean(now)})
-  let active=await emulator(dir,{script,now})
+  let active=await emulator(dir,{script,now,regions})
   const localCookie='__Host-soundings_local_session'
   const fixture=fixtureAccounts?(await import('./local-accounts.mjs')).fixtureAccounts(origin,localCookie):null
   const server=http.createServer(async(req,res)=>{
@@ -66,14 +66,14 @@ export async function localPreview(dir,{port=0,now,fixtureAccounts=false}={}){
     await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,'127.0.0.1',ok)})
   }catch(e){await active.mf.dispose();throw e}
   return {url:'http://127.0.0.1:'+server.address().port,
-    restart:async()=>{await active.mf.dispose();active=await emulator(dir,{script,now})},
+    restart:async()=>{await active.mf.dispose();active=await emulator(dir,{script,now,regions})},
     database:()=>active.db,
     close:async()=>{await new Promise(resolve=>server.close(resolve));await active.mf.dispose()}}
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const fixtureAccounts=process.argv.includes('--fixture-accounts')
   const folder=fixtureAccounts?'private-world-fixture-accounts':'private-world-preview'
-  const app=await localPreview(path.resolve(here,'../../.crownreach',folder,'d1'),{port:4190,fixtureAccounts})
+  const app=await localPreview(path.resolve(here,'../../.crownreach',folder,'d1'),{port:4190,fixtureAccounts,regions:process.argv.includes('--regions')})
   console.log('Private-world Worker on local D1: '+app.url+'.')
   process.once('SIGINT',()=>app.close())
 }

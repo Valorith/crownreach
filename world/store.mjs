@@ -4,7 +4,7 @@ import { checkpoint, homecoming, nextMoves } from './homecoming.mjs'
 import { createWorld, found, chart, setOrders, shiftMooring, tick } from './engine.mjs'
 
 const digest = token => createHash('sha256').update(token).digest('hex')
-export function openSea(file, now = Date.now, initial = createWorld) {
+export function openSea(file, now = Date.now, initial = createWorld, extend = null) {
   const db = new DatabaseSync(file)
   db.exec(`PRAGMA busy_timeout=3000;
     CREATE TABLE IF NOT EXISTS pilot_keys (id INTEGER PRIMARY KEY, secret TEXT NOT NULL);
@@ -52,7 +52,8 @@ export function openSea(file, now = Date.now, initial = createWorld) {
         db.prepare('INSERT INTO almanac VALUES(?,?)').run(world.tide, JSON.stringify(world.journal.at(-1)))
         ticks++
       }
-      return { changed:ticks > 0, value:{ ticks, tide:world.tide, behind:world.due <= time } }
+      const extended=world.due>time && extend?.(world)
+      return { changed:ticks > 0 || extended, value:{ ticks, tide:world.tide, behind:world.due <= time } }
     })
   }
   function access(token, fn, reading=false) {

@@ -56,7 +56,9 @@ function advice(v){
   const me=v.me, log=v.homecoming, o=me.order, next=v.tide+1
   if(o){
     let tile=me.home,kind='filed',port,preview
-    if(o.type==='packet'){
+    if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}
+    else if(o.type==='trade-draw'){preview='Transfer trading credit to the space in your treasury.'}
+    else if(o.type==='packet'){
       const q=v.relief.quotes.find(q=>q.call===o.call&&q.from===o.from&&q.course===o.course)
       tile=o.from;kind='packet';port=v.relief.calls.find(c=>c.id===o.call)?.port
       preview=o.warrant?'If awarded, the sealed packet spends your warrant and two stores. Its destination and course are fixed.':me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'

@@ -89,3 +89,21 @@
 #freight-pennants svg{width:29px;height:29px;padding:3px;background:#faf0ca;color:#4f5c4b;border:2px solid #a48756;border-radius:7px 7px 11px 11px;box-shadow:0 2px 4px #22454065}
 #voyage[data-wide=true] #freight-pennants svg{width:23px;height:23px}
 @media(max-width:620px){#deck-context.freight-desk{width:min(230px,calc(100% - 16px));padding:8px 10px}.freight-desk #deck-caption{display:none}#deck-context.freight-desk #deck-name{font-size:19px}}
+
+/* Ochre enamel and rose limestone distinguish the inland exchanges. */
+#voyage #deck-march{position:absolute;top:78px;left:clamp(12px,3vw,52px);z-index:2;background:#58463b;color:#ffe5b5;border:1px solid #bc9968;border-radius:7px;min-height:44px;font:600 13px Georgia,serif}
+#march-pennants{position:absolute;inset:0;pointer-events:none;z-index:1}
+#voyage #march-pennants button{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:44px;width:44px;padding:4px 8px 11px}
+#march-pennants svg{width:29px;height:29px;border:2px solid #a67e54;background:#f6dfb5;color:#654d40;padding:3px;border-radius:10px 10px 7px 7px}
+#deck-context.march-desk{border-top-color:#a86b4e;width:min(248px,calc(100% - 18px));padding:9px 12px}
+#deck-context.march-desk #deck-name{font-size:20px;margin:1px 24px 4px 0}
+#voyage #deck-context.march-desk.chart-tag #deck-name{font:600 14px Georgia,serif;margin:0;white-space:nowrap}
+.march-stations,.march-courses{display:flex;gap:3px}
+#march-slip .march-stations button,#march-slip .march-courses button,#march-ledger button{flex:1;min-width:0;min-height:44px;padding:4px;border:1px solid #bba67e;border-radius:5px;font:600 11px/1.15 system-ui,sans-serif;gap:3px;background:#f2e4c9;color:#564c3e}
+#march-slip .march-stations button{flex-direction:column}
+#march-slip svg,#march-ledger svg{width:20px;height:20px}
+#march-slip button[aria-pressed=true],#march-ledger button[aria-pressed=true]{box-shadow:inset 0 -3px #a76445;background:#e9d4a9}
+.march-courses{margin-top:4px}
+#deck-context .march-terms,#deck-context .march-moving{font-size:12px;margin:5px 0;line-height:1.25}
+#voyage .march-file{width:100%;background:#67483d;color:#fff0ce;border-radius:5px;font-weight:650}
+@media(max-width:620px){#voyage #deck-march{left:8px;top:81px}#deck-context.march-desk{width:min(224px,calc(100% - 16px))}}

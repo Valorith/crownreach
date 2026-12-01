@@ -64,7 +64,7 @@ export async function handle(request,env,now=Date.now){
     }
     if(!reading && request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return reply(403,{error:'File orders from this chart.'})
     const input=reading?{visit:url.searchParams.get('visit')==='1'}:await orderBody(request)
-    const result=await visit(db,owner,key,route,input,now)
+    const result=await visit(db,owner,key,route,input,now,env.LOCAL_REGIONAL_ATLAS==='ochre')
     return reply(result.status,result.body)
   }catch(error){
     return error instanceof ChartError?reply(error.status,{error:error.message}):reply(503,{error:'The private chart is unavailable. Reopen it to try again.'})

@@ -13,6 +13,8 @@
   <body>
     <div id="voyage" aria-label="The Shared Soundings in 3D">
       <canvas id="coast-canvas" tabindex="0" aria-label="Playable three-dimensional coast. Select a tile or unit. Arrow keys explore, plus and minus zoom."></canvas>
+      <div id="march-pennants" aria-label="Regional trade stations"></div>
+      <button type="button" id="deck-march" title="Visit the Ochre March" aria-label="Visit the Ochre March" hidden></button>
       <div id="freight-pennants" aria-label="Open relief commissions"></div>
       <button id="deck-ferry" type="button" hidden></button>
       <button id="deck-unit" type="button" hidden></button>
@@ -24,6 +26,7 @@
       <div id="deck-context" role="region" aria-label="Selected coastal object" hidden>
         <button type="button" id="deck-close"></button><button type="button" id="deck-unfold" aria-label="Open selected orders" hidden></button><small id="deck-caption"></small><h2 id="deck-name" aria-live="polite"></h2><p id="deck-detail"></p>
         <div id="deck-effort" role="group" aria-label="Crew committed" hidden><span>Crew</span><button type="button" aria-label="Commit one crew" value="1">I</button><button type="button" aria-label="Commit two crew" value="2">II</button><button type="button" aria-label="Commit three crew" value="3">III</button></div>
+        <div id="march-slip" hidden></div>
         <div id="packet-instrument" hidden>
           <div id="packet-choices" role="group" aria-label="Receiving harbour"></div>
           <div id="packet-receipt" hidden><span></span><span></span></div>
@@ -56,6 +59,7 @@
           The Shared Soundings
         </h1>
         <div id="entry-anchor"></div>
+        <section id="march-ledger" hidden><h2>The Ochre March</h2><h3></h3><div></div></section>
         <div class="ruler">
           <button id="works-mode" hidden aria-pressed="false">Storehouses</button>
           <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
