@@ -86,6 +86,9 @@ test('styles choose legal different openings from the same seat and cannot react
     seal(charter, p, p === claimant ? [{ type: 'expedition' }] : []),
   )
   resolve(charter)
+  // The same visible threat must also outrank a trade response on current flagship tables.
+  charter.trade.packetService = 1
+  charter.trade.sailingOrders = 1
   for (const style of ['trade', 'expansion', 'discovery']) {
     charter.players[defender].bot = true
     charter.players[defender].style = style

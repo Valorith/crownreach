@@ -972,7 +972,10 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (process.argv.includes('--computers')) {
+  if (process.argv.includes('--packets')) {
+    const {packetVoyage} = await import('./packet-browser.mjs')
+    await packetVoyage({pageFor,out})
+  } else if (process.argv.includes('--computers')) {
     const {computerTables} = await import('./computers-browser.mjs')
     await computerTables({pageFor,season,out,work})
   } else if (charterCheck) {

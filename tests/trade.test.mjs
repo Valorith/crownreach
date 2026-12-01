@@ -254,3 +254,42 @@ test('Flagship sailing orders predict actual sail, shelter and divert settlement
   assert(compared >= 25)
   assert(responses.has('sail') && responses.has('divert'))
 })
+
+test('Packet commissions award each importing port once, subject to actual competing freight and private receipts', () => {
+  const g = createGame([{name:'Mira'},{name:'Orin'}],0,undefined,'soundings')
+  g.trade.phase=1
+  for (const ship of g.trade.ships) ship.port=0
+  g.players.forEach(p=>p.coin=20)
+  const commission={type:'specialize',specialty:'packet'}
+  for (const charter of ['lantern','straits','soundings']) {
+    const old=createGame([{name:'First'},{name:'Second'}],0,undefined,charter)
+    delete old.trade.packetService
+    assert.throws(()=>validate(old,0,[commission]))
+  }
+  tide(g,[commission])
+  assert.throws(()=>validate(g,0,[{type:'specialize',specialty:'pilotage'}]))
+  const localCall=voyageQuote(view(g,0).trade,{to:11,good:0,amount:2,style:'coast'},g.round)
+  assert.equal(localCall.renown,0)
+  const rival=structuredClone(g)
+  for (const table of [g,rival]) {
+    const cargo=load(4,0,2,'passage')
+    tide(table,[cargo],table===rival?[cargo]:[])
+    table.trade.ports[4].stock[0]=2
+    const q=voyageQuote(view(table,0).trade,{to:4,style:'passage'},table.round)
+    assert.equal(q.renown,3)
+    tide(table)
+  }
+  const ship=g.trade.ships[0]
+  assert.deepEqual(ship.packetCalls,[4])
+  assert.equal(ship.receipt.renown,3)
+  assert.equal(ship.receipt.bid,4)
+  assert.equal(rival.trade.ships[0].receipt.bid,3)
+  assert.equal(rival.trade.ships[0].packetCalls,undefined)
+  assert.equal(g.players[0].renown-rival.players[0].renown,3)
+  assert(!view(g,1).events.some(line=>line.includes('sealed the packet book')))
+  assert.equal(view(g,1).trade.ship.packetCalls,undefined)
+  tide(g,[load(0,0,0,'passage')]); while (ship.voyage) tide(g)
+  tide(g,[load(4,0,2,'passage')]); g.trade.ports[4].stock[0]=0; while (ship.voyage) tide(g)
+  assert.deepEqual(ship.packetCalls,[4])
+  assert.equal(ship.receipt.renown,undefined)
+})

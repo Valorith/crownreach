@@ -2171,3 +2171,22 @@ dialog .primary {
 .sailing-card .signal-route { background:#ddd9bc; cursor:pointer; box-shadow:none; }
 .sailing-card .signal-route:is(:hover,:focus-visible) { background:#cecdaa; }
 @media (max-width:410px) { .sailing-card { padding-inline:.42rem; } .sailing-card .sailing-line { column-gap:.27rem; } }
+
+.vessel-specialty { position:relative; padding-inline-start:2.4rem; }
+.vessel-specialty>.cut-icon { position:absolute; width:1.4rem; height:1.4rem; left:.56rem; top:.55rem; color:#796640; }
+.packet-quote,.packet-earned,.packet-book summary { color:#634624; }
+.packet-quote,.packet-earned { display:flex; align-items:center; gap:.4rem; font-size:.83rem; }
+.packet-book { margin:.6rem 0; padding:.55rem; border:1px solid #bda986; }
+.packet-book summary { cursor:pointer; min-height:32px; padding-top:.2rem; }
+.packet-book .cut-icon,.packet-earned .cut-icon,.packet-quote .cut-icon { width:1.3rem; height:1.3rem; vertical-align:middle; flex-shrink:0; }
+.packet-book ul { padding:0; list-style:none; display:grid; gap:.15rem; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); }
+.packet-book li { display:grid; grid-template-columns:1.5rem 1fr; align-items:center; font-size:.8rem; border-top:1px solid #c7b99e; padding:.28rem; }
+.packet-book li small { grid-column:2; }
+
+.customs-wax path { fill:#963f31; stroke:#572d28; stroke-width:1.4; }
+.customs-wax circle { fill:#ad5542; stroke:#e4aa75; stroke-width:1; }
+.customs-wax path.wax-cut { fill:none; stroke:#fff1c6; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+@media (prefers-reduced-motion:no-preference) {
+  .customs-wax.newly-sealed>g { animation:customs-press .55s ease-out both; }
+  @keyframes customs-press { from { opacity:0; transform:scale(1.45) rotate(-12deg); } 60% { opacity:1; transform:scale(.92); } to { opacity:1; transform:scale(1); } }
+}

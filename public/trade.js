@@ -1,7 +1,7 @@
 import { ports, portRing, freightCuts } from './great-chart.js'
 import { sites } from './map.js'
 export const goods = ['Saffron', 'Indigo', 'Cedar']
-export const specialties = { pilotage: 'Storm pilot', hold: 'Deep hold', factor: 'Port factor' }
+export const specialties = { pilotage: 'Storm pilot', hold: 'Deep hold', factor: 'Port factor', packet: 'Packet service' }
 export const concessions = { cooperage: 'Cooperage', auction: 'Auction hall' }
 export const exportsByPort = [0, 1, 2, 1, 2, 0]
 export const portName = (id) => id < 6 ? sites[id * 4].name : ports[id]
@@ -13,6 +13,17 @@ export const offer = (stock) =>
   stock <= 1 ? 5 : stock <= 3 ? 4 : stock <= 5 ? 3 : stock <= 7 ? 2 : 1
 export const ask = (stock) => offer(stock) + 1
 export const tradeTypes = ['freight', 'divert', 'layover', 'specialize', 'concession']
+export function coastalSeparation(origin, port) {
+  const span = Math.abs(portRing.indexOf(origin) - portRing.indexOf(port))
+  return Math.min(span, portRing.length - span)
+}
+// The clearing bid includes every simultaneous delivery. Each customs house seals one page.
+export function packetRenown(m, ship, port, good, amount, clearingBid) {
+  if (!m.packetService || ship.specialty !== 'packet' || amount < 2 || clearingBid < 4 ||
+      coastalSeparation(ship.voyage?.origin ?? ship.port, port) < 3 ||
+      good !== demandGood(port, m.chart) || ship.packetCalls?.includes(port)) return 0
+  return 3
+}
 export function freightCost(m, o) {
   return o.type === 'specialize' || o.type === 'concession'
     ? 3
@@ -76,6 +87,7 @@ export function voyageQuote(m, c, round, waitOneTide = false) {
     handling,
     premium,
     gross,
+    renown: packetRenown(m, s, c.to, good, amount, bid),
     net: gross - paid,
   }
 }
@@ -96,7 +108,9 @@ export function sailingOptions(m, round, limit) {
       // A diversion may rescue a late shipment. Never recommend missing council or
       // pushing the delivery further away just to chase a distant advertised bid.
       if (quote.eta > Math.min(sail.eta, limit)) continue
-      if (!alternate || quote.net > alternate.net || (quote.net === alternate.net && quote.eta < alternate.eta)) {
+      const value = quote.net + quote.renown
+      const prior = alternate ? alternate.net + alternate.renown : -Infinity
+      if (value > prior || (value === prior && quote.eta < alternate.eta)) {
         alternate = { ...quote, to, style }
       }
     }

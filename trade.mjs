@@ -17,6 +17,7 @@ import {
   tradeTypes,
   voyageQuote,
   sailingOptions,
+  packetRenown,
 } from './public/trade.js'
 export function createTrade(players, rotation, chart) {
   const ports = Array.from({ length: chart === 'soundings' ? 12 : 6 }, (_, p) => {
@@ -27,7 +28,7 @@ export function createTrade(players, rotation, chart) {
   })
   return {
     weatherVersion: 2,
-    ...(chart === 'soundings' ? { sailingOrders: 1 } : {}),
+    ...(chart === 'soundings' ? { sailingOrders: 1, packetService: 1 } : {}),
     ...(chart !== 'lantern' && chart ? { chart } : {}),
     phase: chart === 'soundings' ? (12 - 2*rotation) % 12 : (6 - (rotation % 6)) % 6,
     ports,
@@ -51,6 +52,7 @@ export function tradeView(g, p, visible, connected) {
     phase: m.phase,
     ...(m.chart ? { chart: m.chart } : {}),
     ...(m.weatherVersion ? { weatherVersion: m.weatherVersion } : {}),
+    ...(m.packetService ? { packetService: 1 } : {}),
     ...(m.sailingOrders ? { sailingOrders: m.sailingOrders } : {}),
     ports: m.ports,
     ship: m.ships[p],
@@ -85,6 +87,7 @@ export function validateTrade(g, p, o, connected, limit) {
     if (
       ship.specialty ||
       typeof o.specialty !== 'string' ||
+      (o.specialty === 'packet' && !m.packetService) ||
       !Object.hasOwn(specialties, o.specialty)
     )
       throw Error('Choose one permanent maritime specialty.')
@@ -153,10 +156,17 @@ export function merchantOrder(v) {
   const s = m.ship
   if (m.sailingOrders && s.voyage) {
     const { sail, wait, alternate } = sailingOptions(m, v.round, v.limit)
-    const betterWait = wait.eta <= Math.min(v.limit, sail.eta) && wait.net > sail.net
+    const cargo = s.voyage
+    // A working packet earns a first seal on a real voyage. Buy in only with a reserve
+    // and enough seasons to visit another customs house. A charter response has priority.
+    if (m.packetService && !s.specialty && v.coin >= 6 && v.round + 3 <= v.limit &&
+        !v.charters?.length && packetRenown(m, { ...s, specialty:'packet' }, cargo.to, cargo.good, cargo.amount, sail.bid)) {
+      return { type:'specialize', specialty:'packet' }
+    }
+    const betterWait = wait.eta <= Math.min(v.limit, sail.eta) && wait.net + wait.renown > sail.net + sail.renown
     const staying = betterWait ? wait : sail
-    if (alternate && (staying.eta > v.limit || alternate.net >= staying.net + 2 ||
-        (alternate.net >= staying.net && alternate.eta + 1 < staying.eta))) {
+    if (alternate && (staying.eta > v.limit || alternate.net + alternate.renown >= staying.net + staying.renown + 2 ||
+        (alternate.net + alternate.renown >= staying.net + staying.renown && alternate.eta + 1 < staying.eta))) {
       return { type: 'divert', to: alternate.to, course: alternate.style }
     }
     return betterWait ? { type: 'layover' } : null
@@ -184,7 +194,7 @@ export function merchantOrder(v) {
         ) {
           const q = voyageQuote(m, { to, good, style, amount }, v.round)
           if (q.paid > v.coin || q.eta > v.limit) continue
-          const rate = q.net / (q.eta - v.round + 1)
+          const rate = (q.net + q.renown) / (q.eta - v.round + 1)
           if (rate > bestRate) {
             bestRate = rate
             best = { type: 'freight', good, to, course: style, amount }
@@ -261,6 +271,7 @@ export function settleTrade(g, note, linked) {
         ship,
         ports: opening,
         weatherVersion: m.weatherVersion,
+        packetService: m.packetService,
         phase: m.phase,
         ...(m.chart ? { chart: m.chart } : {}),
         licensed: !!ship.quay && licensed(linked[p], ship.quay.port, m.chart),
@@ -380,6 +391,13 @@ export function settleTrade(g, note, linked) {
               licensed(linked[p], port, m.chart),
           ),
           gross = Math.max(0, v.amount * Math.max(bid, v.floor) - handling) + premium
+        const renown = packetRenown(m, ship, port, good, v.amount, bid)
+        if (renown) {
+          ship.packetCalls ??= []
+          ship.packetCalls.push(port)
+          g.players[p].renown += renown
+          note(portName(port) + ' sealed the packet book. +' + renown + ' council renown.', null, p)
+        }
         g.players[p].coin += gross
         ship.pulse = { round: g.round, type: 'arrival', port }
         ship.ledger ??= ship.receipt ? [ship.receipt] : []
@@ -395,6 +413,7 @@ export function settleTrade(g, note, linked) {
           gross,
           handling,
           premium,
+          ...(renown ? { renown } : {}),
         }
         ship.ledger.push(ship.receipt)
         ship.voyage = null

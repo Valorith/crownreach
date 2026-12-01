@@ -15,6 +15,7 @@ const dies = {
   trade: '<path d="M3 16q8 2 18-1l-4 5H7zM11 3v12H4zm2 2 6 8h-6"/>',
   helm: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.7"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l5.5 5.5m3 3L19 19M5 19l5.5-5.5m3-3L19 5"/>',
   mooring: '<path d="M3 20h18M9 18V8h6v10M7 6q5-4 10 0l-1 2H8zM3 12c4 0 5 4 11 2s8 1 7 4M6 18h12"/>',
+  packet: '<path d="M3 6h14v12H3zm1 1 6 5 6-5M5 16l4-4m3 0 3 3"/><path d="m18 11 1.3 2 2.4.4-.9 2.2.2 2.4-2.3.5-1.7 1.5-1.6-1.6-2-.8.6-2.3-.5-2.1 2.4-.5z"/>',
   pennants: '<path d="M5 21V3m1 1q5-3 11 1l-3 3 3 2q-6-3-11 0m0 3q4-2 8 0l-2 2 2 2q-4-2-8 0M2 21h7"/>',
   crate: '<path d="m3 8 9-5 9 5v10l-9 4-9-4zm0 0 9 5 9-5m-9 5v9M7 6l9 5"/>',
   course: '<path d="M4 17q1-8 8-6t8-7m-5 2 5-2-1 5"/><circle cx="4" cy="18" r="2"/>',

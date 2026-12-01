@@ -6,6 +6,9 @@ import { plan, random } from '../scripts/soundings-audit.mjs'
 export function charterPosition(seats) {
   const policies = ['frontier', 'charter', 'merchant', 'patrol', 'charter', 'merchant']
   const game = createGame(seats ?? policies.map((name) => ({ name })), 0, undefined, 'soundings')
+  // Replay the original charter scenario with its historical trading policy.
+  delete game.trade.packetService
+  delete game.trade.sailingOrders
   while (game.round < 11 && !game.finished) {
     const orders = policies.map((k, p) => plan(game, p, k, random(p * 503 + game.round * 1031)))
     orders.forEach((book, p) => seal(game, p, book))

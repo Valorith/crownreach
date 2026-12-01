@@ -3,10 +3,10 @@ import { botPlan, createGame, resolve, seal } from '../engine.mjs'
 import { random } from './soundings-audit.mjs'
 
 for (const count of [2,6]) {
-  for (const seed of [701,1921]) {
+  for (const seed of [701,1921,4127]) {
     const totals = []
-    for (const adaptive of [false, true]) {
-      const tally = { matches:0, deliveries:0, net:0, diversions:0, waits:0, tradeWins:0 }
+    for (const edition of ['prior','sailing','packet']) {
+      const tally = { matches:0, deliveries:0, net:0, diversions:0, waits:0, tradeWins:0, otherWins:0, councils:0, tradeRenown:0, commissions:0, stamps:0 }
       const roll = random(seed)
       for (let trial=0; trial<12; trial++) {
         const styles = count===2 ? ['trade',trial%2 ? 'expansion' : 'discovery'] :
@@ -18,7 +18,8 @@ for (const count of [2,6]) {
           ;[order[i],order[j]]=[order[j],order[i]]
         }
         const g=createGame(seats,trial%6,order,'soundings')
-        if (!adaptive) delete g.trade.sailingOrders
+        if (edition==='prior') delete g.trade.sailingOrders
+        if (edition!=='packet') delete g.trade.packetService
         while (!g.finished) {
           const plans=g.players.map((_,p)=>botPlan(g,p))
           plans.forEach((plan,p)=>{
@@ -31,16 +32,24 @@ for (const count of [2,6]) {
           resolve(g)
         }
         for (const [p,ship] of g.trade.ships.entries()) if(styles[p]==='trade') {
+          tally.commissions+=Number(ship.specialty==='packet')
+          tally.stamps+=ship.packetCalls?.length ?? 0
           for (const bill of ship.ledger ?? []) {
             tally.deliveries++
             tally.net+=bill.gross-bill.paid
           }
         }
-        tally.tradeWins+=g.finished.winners.filter(p=>styles[p]==='trade').length/g.finished.winners.length
+        for (const winner of g.finished.winners) {
+          if (!styles[winner.p]) throw Error('Unrecognized winning seat')
+          tally[styles[winner.p]==='trade' ? 'tradeWins' : 'otherWins'] += 1/g.finished.winners.length
+        }
+        tally.councils += Number(g.finished.winners.some(w=>w.reason==='Council of Renown'))
+        tally.tradeRenown += g.players.filter((_,p)=>styles[p]==='trade').reduce((n,h)=>n+h.renown,0)
         tally.matches++
       }
+      if (Math.abs(tally.tradeWins+tally.otherWins-tally.matches)>0.000001) throw Error('Unassigned result')
       totals.push(tally)
     }
-    console.log(JSON.stringify({count,seed,prior:totals[0],current:totals[1]}))
+    console.log(JSON.stringify({count,seed,prior:totals[0],sailing:totals[1],packet:totals[2]}))
   }
 }

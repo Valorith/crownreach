@@ -9,6 +9,7 @@ import {
   voyageQuote,
   sailingOptions,
   visibleCourse,
+  coastalSeparation,
   portName,
   exportGood,
   demandGood,
@@ -37,7 +38,9 @@ function icon(i) {
     '</g></svg>'
   )
 }
+const specDice = { pilotage:'helm', hold:'crate', factor:'seal', packet:'packet' }
 const specText = {
+  packet: 'Earn 3 renown on your first qualifying delivery at each port. Carry 2 sought lots from at least 3 coastal links away. The clearing bid must be 4 or more.',
   pilotage: 'Sail storm passages on time. Avoid the 2-coin storm charge on a laden voyage.',
   hold: 'Add a third lot. Earn more on wide price gaps, while a large delivery can lower its own bid.',
   factor: 'Guarantee a bid one below today’s destination bid. Diverting cancels the guarantee.',
@@ -214,7 +217,8 @@ function sailingCard(g, button) {
   const { sail, wait, alternate } = sailingOptions(m, g.round, g.limit)
   const figures = (q) => q.eta > g.limit
     ? '<em>After council</em>'
-    : '<b>' + signed(q.net) + '</b> coin <i>·</i> S' + String(q.eta).padStart(2, '0')
+    : '<b>' + signed(q.net) + '</b> coin <i>·</i> S' + String(q.eta).padStart(2, '0') +
+      (q.renown ? '<small>+' + q.renown + ' renown</small>' : '')
   const line = (die, title, note, q) =>
     '<div class="sailing-line">' + stamp(die) + '<span><strong>' + title + '</strong><small>' + note +
     '</small></span><span class="pilot-figures">' + figures(q) + '</span></div>'
@@ -230,6 +234,25 @@ function sailingCard(g, button) {
   return '<section class="sailing-card" aria-label="Pilot’s sailing orders"><h4>' + stamp('helm') +
     'Pilot’s sailing orders</h4>' + slip + signal + '<p>Estimated net at delivery. Other fleets can move the bid.</p></section>'
 }
+function packetCall(g, c, button, remaining) {
+  const m = g.trade, ship = m.ship
+  if (ship.specialty !== 'packet' || ship.voyage || c.amount < 2 ||
+      c.amount > m.ports[ship.port].stock[c.good]) return ''
+  let best
+  for (let to = 0; to < m.ports.length; to++) {
+    if (to === ship.port) continue
+    for (const style of ['coast','passage']) {
+      const q = voyageQuote(m,{...c,to,style},g.round)
+      if (!q.renown || q.eta > g.limit || q.paid > remaining) continue
+      if (!best || q.eta < best.eta || (q.eta === best.eta && q.net > best.net)) best={...q,to,style}
+    }
+  }
+  if (!best || (best.to === c.to && visibleCourse(m,best.to,best.style) === c.style)) return ''
+  return button('compare-buyer',stamp('packet') + ' Inspect ' + portName(best.to) +
+    ' · +3 renown · ' + signed(best.net) + ' net', 'buyer-link packet-call',false,
+    'data-id="' + best.to + '" data-course="' + best.style + '"')
+}
+
 function legs(g, c, style) {
   return voyageQuote(g.trade, { ...c, style }, g.round).legs
 }
@@ -453,7 +476,8 @@ export function exchangePanel(g, c, remaining, draft, button) {
       (receipt.handling ? ' · handling ' + receipt.handling : '') +
       (receipt.premium ? ' · quay premium ' + receipt.premium : '') +
       '</span>' +
-      (receipt.windCalls?.length
+      (receipt.renown ? '<span class="packet-earned">' + stamp('packet') + ' Customs seal · +' + receipt.renown + ' council renown</span>' : '') +
+        (receipt.windCalls?.length
         ? '<span>Following wind via ' + receipt.windCalls.map(portName).join(', ') + '</span>'
         : '') +
       (receipt.booked
@@ -479,15 +503,28 @@ export function exchangePanel(g, c, remaining, draft, button) {
       receiptNet +
       '<small>net coin</small></b></article>'
     : ''
+  const portBook = s.specialty === 'packet'
+    ? '<details class="packet-book"><summary>' + stamp('packet') + ' Customs book · ' +
+      (s.packetCalls?.length ?? 0) + ' / ' + m.ports.length + ' seals</summary><p>Carry two sought lots between ports at least three coastal links apart. A clearing bid of 4 or more earns 3 renown at each new port. Competing cargo can lower the bid.</p><ul>' +
+      m.ports.map((_,id) => '<li>' + (s.packetCalls?.includes(id) ? stamp('seal') : stamp('packet')) +
+        '<span>' + portName(id) + '</span><small>' + (s.packetCalls?.includes(id) ? 'Sealed' : goods[demandGood(id,m.chart)]) + '</small></li>').join('') + '</ul></details>'
+    : ''
+  const sealQuote = s.specialty === 'packet'
+    ? '<p class="packet-quote">' + stamp('packet') + (s.packetCalls?.includes(c.to) ? 'Customs seal already collected here.' :
+       q.renown ? 'Eligible for a customs seal · +3 renown at the forecast bid.' :
+       coastalSeparation(v?.origin ?? s.port, c.to) < 3 ? 'Local call · customs seals require ports at least 3 coastal links apart.' :
+       'Import 2 ' + goods[demandGood(c.to,m.chart)] + ' at a clearing bid of 4 or more for this seal.') + '</p>'
+    : ''
   const training = s.specialty
     ? '<p class="small">Vessel charter · ' + specialties[s.specialty] + '</p>'
     : '<details class="shipyard"><summary>Shipyard · specialties</summary><p>Spend 3 coin and this tide’s ship order. You can commission only one. The ship keeps its course. New bookings and diversions must wait until next season.</p>' +
       Object.entries(specialties)
+        .filter(([k]) => k !== 'packet' || m.packetService)
         .map(([k, name]) =>
           button(
             'trade-specialty',
-            '<b>' + name + '</b><span>' + specText[k] + '</span>',
-            'specialty',
+            stamp(specDice[k]) + '<b>' + name + '</b><span>' + specText[k] + '</span>',
+            'specialty vessel-specialty',
             blocked || remaining < 3,
             'data-spec="' + k + '"',
           ),
@@ -532,7 +569,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     '<div class="route-pair">' +
     routes +
     '</div>' +
-    quote +
+    quote + sealQuote + packetCall(g,c,button,remaining) +
     (v?.amount ? sailingCard(g, button) : otherBuyer(g, c, button)) +
     button('show-course', 'Locate destination on atlas', 'market-jump soft') +
     dispatch +
@@ -553,7 +590,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     (fresh ? '' : log) +
     (s.pulse ? button('trade-replay', 'Replay last ship report', 'soft topgap') : '') +
     freightLedger(s) +
-    training +
+    training + portBook +
     quay
   )
 }
@@ -687,13 +724,19 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
     const chosen = i === c.to,
       origin = i === s.port,
       product = exportGood(i, m.chart)
+    const stamped = s.specialty === 'packet' && !!s.packetCalls?.includes(i)
+    const earning = stamped && s.receipt?.round === g.round - 1 && s.receipt.port === i && s.receipt.renown
+    const seal = stamped ? '<g class="customs-wax' + (earning && showEvent && !reducedMotion ? ' newly-sealed' : '') +
+      '" transform="translate(48,-14)" aria-hidden="true"><g><path d="m-8 6-3 14 6-3 3 5 2-15m2 1 2 13 4-5 5 1-6-13"/>' +
+      '<path d="m0-12 4 2 5 1 1 5 2 4-2 5-2 4-5 1-4 2-4-3-4-2-1-5-1-4 3-4 3-4z"/>' +
+      '<circle r="8"/><path class="wax-cut" d="m-5 1 3 3 7-8"/></g></g>' : ''
     art +=
       '<g class="quay ' +
       (chosen ? 'arrival' : '') +
       '" data-action="trade-port" data-id="' +
       i +
       '" role="button" tabindex="0" aria-label="Inspect ' +
-      portName(i) +
+      portName(i) + (stamped ? ', customs seal collected' : '') +
       '" transform="translate(' +
       x +
       ' ' +
@@ -712,7 +755,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
         : offer(m.ports[i].stock[c.good]) < m.ports[i].previous[c.good]
           ? '↓'
           : '') +
-      '</text></g>'
+      '</text>' + seal + '</g>'
     if (origin)
       art +=
         '<g aria-hidden="true" class="merchant-vessel ' +
