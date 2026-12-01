@@ -211,6 +211,7 @@ export function botPlan(g, p) {
 }
 export function resolve(g) {
   if (g.finished || g.players.some((h) => h.plan === null)) throw Error('Wait for all houses.')
+  const previousOwners = g.cells.map((c) => c.owner)
   const before = g.players.map((_, p) => vision(g, p)),
     linked = g.players.map((_, p) => supply(g, p))
   const log = [],
@@ -307,9 +308,20 @@ export function resolve(g) {
       markets = [...con].filter((i) => g.cells[i].market).length
     h.coin += income(g, p, con)
     h.renown += beacons * 2 + markets
+    const cut = [],
+      restored = [],
+      stranded = []
     g.cells.forEach((c, i) => {
-      if (c.owner === p && !con.has(i)) c.force = Math.max(1, c.force - 1)
+      if (c.owner !== p) return
+      if (!con.has(i)) c.force = Math.max(1, c.force - 1)
+      if (previousOwners[i] !== p) {
+        if (!con.has(i)) stranded.push(sites[i].name)
+      } else if (linked[p].has(i) && !con.has(i)) cut.push(sites[i].name)
+      else if (!linked[p].has(i) && con.has(i)) restored.push(sites[i].name)
     })
+    if (stranded.length) note('Arrived without supply at ' + stranded.join(', ') + '.', null, p)
+    if (cut.length) note('Supply cut at ' + cut.join(', ') + '.', null, p)
+    if (restored.length) note('Supply restored at ' + restored.join(', ') + '.', null, p)
     if (beacons >= 3) wins.push({ p, reason: 'Three Lanterns' })
     else if (sailed.has(p) && [...con].some((i) => sites[i].kind === 3))
       wins.push({ p, reason: 'Grand Expedition' })

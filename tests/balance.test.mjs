@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createGame, botPlan, seal, resolve, supply } from '../engine.mjs'
 import { topology, tournament } from '../scripts/balance.mjs'
+import { encounter } from '../scripts/strategy-audit.mjs'
 const rows = (n) => Array.from({ length: n }, (_, i) => ({ name: 'House ' + i }))
 function play(g) {
   while (!g.finished) {
@@ -11,6 +12,16 @@ function play(g) {
   }
   return { round: g.round, wins: g.finished.winners, scores: g.finished.scores }
 }
+test('Adaptive policy encounters replay identically and experimental funding stays local to its run', () => {
+  const lineup = ['Pilot', 'Surveyor', 'Quartermaster', 'Maneuver', 'Expansion', 'Exchange']
+  const base = encounter(lineup, 711)
+  encounter(lineup, 711, 'beaconGrant')
+  assert.deepEqual(encounter(lineup, 711), base)
+  for (let rotation = 0; rotation < 6; rotation++)
+    assert.deepEqual(encounter(lineup, 711, 'standard', rotation), base)
+  assert(base.rounds >= 3 && base.rounds <= 12)
+  assert.equal(base.games, 1)
+})
 test('Open-water passages shorten the opposite approach and preserve alternate coastal routes', () => {
   const current = topology()
   const old = topology(true)

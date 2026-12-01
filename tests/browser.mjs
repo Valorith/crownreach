@@ -304,6 +304,28 @@ async function tacticalRoutes(flank) {
     await season(ps, 7)
     await select(a, site(13))
     assert.match(await a.locator('.pick').innerText(), /Isolated/)
+    const advice = a.locator('.supply-advice')
+    assert.match(await advice.innerText(), /No muster or market orders/)
+    assert.match(await advice.innerText(), new RegExp(sites[site(15)].name))
+    assert(await action(a, 'muster').isDisabled())
+    assert(await a.locator('.province.relief[data-site="' + site(15) + '"]').count())
+    const compact = () =>
+      advice.evaluate(
+        (el) => el.offsetHeight < 210 && document.documentElement.scrollWidth <= innerWidth,
+      )
+    assert(await compact(), 'Supply note should leave room for the order controls')
+    await a.setViewportSize({ width: 390, height: 844 })
+    assert(await compact(), 'Phone supply note should fit the order book')
+    await a.setViewportSize({ width: 1440, height: 900 })
+    if (process.env.CROWNREACH_CAPTURE_SUPPLY)
+      await a.screenshot({
+        path: path.join(root, 'output/playwright/10-cut-supply.png'),
+        animations: 'disabled',
+        fullPage: true,
+      })
+    await a.locator('[data-tab=report]').click()
+    assert.match(await a.locator('#desk').innerText(), /Arrived without supply at/)
+    await a.locator('[data-tab=orders]').click()
     await tide(7, async () => {
       await march(a, site(13), site(15))
       await march(a, site(3), site(15))
@@ -314,6 +336,10 @@ async function tacticalRoutes(flank) {
     await a.locator('[data-tab=orders]').click()
     await select(a, site(13))
     assert.match(await a.locator('.pick').innerText(), /Supplied/)
+    assert.equal(await a.locator('.supply-advice').count(), 0)
+    await a.locator('[data-tab=report]').click()
+    assert.match(await a.locator('#desk').innerText(), /Supply restored at/)
+    await a.locator('[data-tab=orders]').click()
     for (let k = 8; k <= 12; k++) {
       await season(ps, k)
       await sealAll(ps)
@@ -401,53 +427,58 @@ try {
     executablePath: chrome,
     args: ['--no-first-run', '--disable-background-networking', '--no-proxy-server'],
   })
-  const intro = await pageFor(0)
-  await menu(intro)
-  assert.equal(await intro.locator('[data-site]').count(), 24)
-  await intro.locator('[data-site="0"]').focus()
-  await intro.keyboard.press('ArrowRight')
-  assert.notEqual(await intro.locator(':focus').getAttribute('data-site'), '0')
-  await intro.keyboard.press('Enter')
-  assert.equal(await intro.locator('.province.active').count(), 1)
-  await intro.reload()
-  await menu(intro)
-  await shot(intro, '01-chart-table')
-  const perf = await intro.evaluate(async () => {
-    const samples = []
-    for (let i = 0; i < 12; i++) {
-      const site = document.querySelector('[data-site="' + i + '"]'),
-        start = performance.now()
-      site.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-      samples.push(performance.now() - start)
+  async function fullSuite() {
+    const intro = await pageFor(0)
+    await menu(intro)
+    assert.equal(await intro.locator('[data-site]').count(), 24)
+    await intro.locator('[data-site="0"]').focus()
+    await intro.keyboard.press('ArrowRight')
+    assert.notEqual(await intro.locator(':focus').getAttribute('data-site'), '0')
+    await intro.keyboard.press('Enter')
+    assert.equal(await intro.locator('.province.active').count(), 1)
+    await intro.reload()
+    await menu(intro)
+    await shot(intro, '01-chart-table')
+    const perf = await intro.evaluate(async () => {
+      const samples = []
+      for (let i = 0; i < 12; i++) {
+        const site = document.querySelector('[data-site="' + i + '"]'),
+          start = performance.now()
+        site.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+        samples.push(performance.now() - start)
+      }
+      const resources = performance.getEntriesByType('resource')
+      return {
+        localAssetBytes: resources
+          .filter((r) => !r.name.includes('/auth/'))
+          .reduce((n, r) => n + r.encodedBodySize, 0),
+        chartElements: document.querySelector('#chart').querySelectorAll('*').length,
+        selectionToTwoFramesMs: samples.sort((a, b) => a - b).map(Math.round),
+        externalRequests: resources.filter((r) => new URL(r.name).origin !== location.origin)
+          .length,
+      }
+    })
+    assert.equal(perf.externalRequests, 0)
+    console.log('Desktop sample ' + JSON.stringify(perf))
+    await click(intro, 'practice')
+    await intro.getByText('Practice', { exact: true }).waitFor()
+    for (let i = 0; i < 12 && (await action(intro, 'again').count()) === 0; i++) {
+      await click(intro, 'seal')
+      await intro.waitForFunction(() => !document.querySelector('[data-action=seal]')?.disabled)
     }
-    const resources = performance.getEntriesByType('resource')
-    return {
-      localAssetBytes: resources
-        .filter((r) => !r.name.includes('/auth/'))
-        .reduce((n, r) => n + r.encodedBodySize, 0),
-      chartElements: document.querySelector('#chart').querySelectorAll('*').length,
-      selectionToTwoFramesMs: samples.sort((a, b) => a - b).map(Math.round),
-      externalRequests: resources.filter((r) => new URL(r.name).origin !== location.origin).length,
-    }
-  })
-  assert.equal(perf.externalRequests, 0)
-  console.log('Desktop sample ' + JSON.stringify(perf))
-  await click(intro, 'practice')
-  await intro.getByText('Practice', { exact: true }).waitFor()
-  for (let i = 0; i < 12 && (await action(intro, 'again').count()) === 0; i++) {
-    await click(intro, 'seal')
-    await intro.waitForFunction(() => !document.querySelector('[data-action=seal]')?.disabled)
+    await action(intro, 'again').waitFor()
+    await intro.context().close()
+    console.log('Practice completed through the UI.')
+    await tacticalRoutes(false)
+    await tacticalRoutes(true)
+    await expedition()
+    await lanterns()
+    for (const n of [3, 4, 5, 6]) await council(n)
+    await googleSeats(browser, work)
   }
-  await action(intro, 'again').waitFor()
-  await intro.context().close()
-  console.log('Practice completed through the UI.')
-  await tacticalRoutes(false)
-  await tacticalRoutes(true)
-  await expedition()
-  await lanterns()
-  for (const n of [3, 4, 5, 6]) await council(n)
-  await googleSeats(browser, work)
+  if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else await fullSuite()
   assert.deepEqual(errors, [])
   console.log('No uncaught page errors. Screenshots saved in ' + out + '.')
 } finally {

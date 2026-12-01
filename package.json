@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
+    "audit:strategy": "node scripts/strategy-audit.mjs",
     "audit:balance": "node scripts/balance.mjs",
     "test:reconnect": "npm run build:sites && node --test tests/reconnect.mjs",
     "test:browser": "node tests/browser.mjs",

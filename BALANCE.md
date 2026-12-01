@@ -49,4 +49,43 @@ A unique season-three land leader went on to win 236 of 240 coastal duels and 18
 - **Across open water.** A raider crossed directly from its roadstead and took a rival's expedition port in season three. The defender mustered in its harbour and recaptured the port 7–4 against reinforcements arriving across the sea. A subsequent tied defence preserved the port and the defender won by expedition. [Returning captain's dispatch](output/playwright/09-roadstead-recovery.png)
 - **Around the flank.** A column travelled by the neighbouring beacon, a second roadstead and a different open-water passage to reach the rival highlands. The opponent cut its supply. One company from the isolated highlands joined seven arriving directly from the attacker's supplied roadstead. Cartography added one to the supplied column. Together they won 9–8, restoring the inland supply line. Either column on its own would have failed. This match ran to the season-twelve council.
 
-Both examples used separate browser profiles and the visible order book for each captain. Fixed policies give repeatable counterexamples to dominant play. They cannot measure human enjoyment, predict expert win rates or establish balanced adaptive play. In particular, defensive and economic policies won more often at six seats in both cohorts. Testing that incentive with human groups is the next balance question.
+Both examples used separate browser profiles and the visible order book for each captain. Fixed policies give repeatable counterexamples to dominant play. They cannot measure human enjoyment, predict expert win rates or establish balanced adaptive play. In particular, defensive and economic policies won more often at six seats in both cohorts. The following audit tests how that incentive changes with opponent composition, route planning and a faster economic race.
+
+## Six-seat strategy audit
+
+**Keep the current rewards and three sea crossings.** Against commercial tables, the important constraint was finishing or interrupting a victory before season five. Extra starting defence had little effect on the territorial captains. A coin for the first supplied beacon helped some expansion openings, but also financed the expedition captain's defence and consistently erased the tested duel counter.
+
+### Reproduce
+
+```powershell
+npm.cmd run audit:strategy -- 24 0
+npm.cmd run audit:strategy -- 24 2000
+```
+
+The second number selects a disjoint block of seed families. Each block runs 1,512 baseline matches, 792 paired six-seat interventions and 48 duel controls. Each baseline substitutes one focal captain into exactly the same shuffled seats and opposing scripts. At two and four seats opponents are drawn from the same ordered pool used at six. Every match uses the live rules, original starting forces, simultaneous books and normal deadline of twelve seasons. The experimental grant runs only inside this offline harness.
+
+Three opposing fields emphasize pressure (Expansion, Maneuver and Surveyor), commerce (Exchange, Quartermaster and Bastion), or a mix of five distinct opponents. Seven captains were substituted. Alongside the four earlier policies, **Pilot** searches routes up to three marches ahead for separate beacon objectives and replans after each tide. **Quartermaster** protects its capital, seeks a port, then manages research and treasury in priority order. **Surveyor** scores the consequences of individual marches, including exposed defenders, reconnectable holdings, beacons and port access, alongside economic orders. All three read only the captain's filtered view. Pilot assumes the public starting guard for unscouted terrain along a future route. A rotation regression uses the same choices on all six island orientations.
+
+| Focal captain | Two seats, held out | Four seats, held out | Six seats, development | Six seats, held out |
+| --- | ---: | ---: | ---: | ---: |
+| Expansion | 18 | 4 | 2 | 1 |
+| Maneuver | 48.5 | 7 | 1 | 0 |
+| Pilot | 12.5 | 2 | 1 | 1 |
+| Surveyor | 69 | 52 | 36 | 42.5 |
+| Quartermaster | 28.5 | 15 | 10 | 4 |
+| Exchange | 45 | 29.5 | 10 | 11.5 |
+| Bastion | 14.5 | 6 | 3 | 2 |
+
+Each entry is the focal captain's crown share across 72 matches, 24 in each field. Rows represent substitutions in separate matches. Fractional crowns indicate shared victories.
+
+**Crowding.** With held-out seeds, Expansion saw an average of 0.33 other houses by the end of season three in duels and 1.81 at six seats. Its rate of reaching two supplied beacons fell from 72/72 to 31/72. Maneuver reached two in 47/72 six-seat matches and Pilot in 39/72. More sophisticated routing could secure the second beacon, but frequently ran out of time to hold the third.
+
+**Capital safety.** Expansion lost its harbour by season four in 0/72 held-out six-seat games. Maneuver lost it in 4/72. Exchange lost its harbour in 26/72, so capital pressure mattered to that opening. A paired intervention reserved enough of the focal captain's departing home army to tie the largest visible adjacent unaided attack. It changed only two books apiece for Expansion and Maneuver in the held-out block and changed neither captain's crown total. This control cannot anticipate unseen combined attacks.
+
+**Reward timing.** In the held-out commerce field, all 24 Expansion tables and all 24 Maneuver tables ended by expedition in season five. Maneuver held two beacons at some point in all 24. Against the pressure field, neither focal captain saw a season-five expedition. Across all six-seat fields, the two territorial scripts had one discovery apiece and two income on average after season three. Racing captains could complete three discoveries by then. Six seats can field several such rivals simultaneously.
+
+**Decision quality.** In the held-out six-seat tables, Surveyor qualified for an expedition 47 times with mean renown 13.0 at qualification. Quartermaster qualified 36 times with mean renown 4.9. Since renown breaks simultaneous victory claims, developing scoring territory while preparing a launch can matter as much as reaching the technology threshold. Surveyor still won every one of its crowns by expedition. A second paired intervention redirected available forces at a visibly capturable enemy port after season two unless the captain had a third-beacon march planned. It changed 85 Expansion books and 28 Maneuver books in the held-out block, yielding zero crowns for either policy. A neighbouring port can belong to a different house from the one about to win. Neither experiment models human threat assessment or coordination.
+
+**Rejected reward change.** A first supplied beacon paid one coin at the following planning window. Six-seat Expansion improved from 2 to 4 development crowns and from 1 to 5 held-out crowns. Maneuver gained one and two respectively. In the dedicated Maneuver–Exchange duel, Maneuver fell from 24/24 to 0/24 in each block. In the first development duel, Exchange could now afford both its third discovery and a muster in season three, then finish its expedition in season five. Under the live rules the launch lost its supply and Maneuver won by lanterns in season six. The experiment provides a reason to retain the current payout.
+
+These fields deliberately stress fast opponents. Each uses a deterministic policy, sampled seat arrangements and seeded choices. Their frequency in human games is unknown. The remaining human playtest question is whether several expedition threats can be read and contested in time at a full table, particularly when a neighbouring rival benefits from someone else's intervention.

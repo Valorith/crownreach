@@ -78,6 +78,24 @@ export const neighbors = adjacency(edges)
 export function connections(chart) {
   return chart && (chart.chartVersion ?? 1) < 2 ? coastalNeighbors : neighbors
 }
+// Replacement links visible to the owner of a cut-off group.
+export function reliefProvinces(g, id) {
+  if (!g || g.cells[id]?.owner !== g.you || g.cells[id].supplied) return []
+  const network = connections(g)
+  const isolated = new Set([id])
+  for (const at of isolated) {
+    for (const n of network[at]) {
+      if (g.cells[n]?.owner === g.you) isolated.add(n)
+    }
+  }
+  const links = sites.filter(
+    ({ id: n }) =>
+      !isolated.has(n) &&
+      network[n].some((i) => isolated.has(i)) &&
+      (n === g.home || network[n].some((i) => g.cells[i]?.supplied)),
+  )
+  return links.map((s) => s.id)
+}
 export function isPassage(a, b) {
   return sites[a]?.kind === 3 && sites[b]?.kind === 3 && Math.abs(a - b) === 12
 }

@@ -1,5 +1,5 @@
 import { atlas, route } from './atlas.js'
-import { sites, connections, isPassage, houses, kinds, isles } from './map.js'
+import { sites, connections, isPassage, reliefProvinces, houses, kinds, isles } from './map.js'
 const $ = (s) => document.querySelector(s)
 const esc = (x) =>
   String(x ?? '').replace(
@@ -464,7 +464,28 @@ function forecast(g, from, to, amount) {
         : 'Defender favoured') +
     ' before other orders. ' +
     reserve +
-    ' remain at home.'
+    ' remain at ' +
+    sites[from].name +
+    '.'
+  )
+}
+function supplyAdvice(g, id) {
+  const links = reliefProvinces(g, id)
+  const route =
+    g.cells[g.home]?.owner !== g.you
+      ? 'Recover your home harbour at ' + sites[g.home].name + ' to re-establish supply.'
+      : links.length
+        ? 'Capture ' +
+          links.map((n) => sites[n].name).join(' or ') +
+          ' to reconnect. Look for the copper outline on the chart.'
+        : 'Join these holdings to ' + sites[g.home].name + ' through friendly provinces.'
+  return (
+    '<div class="supply-advice" role="note"><strong>Cut off from home</strong><p>' +
+    route +
+    '</p><p>No muster or market orders. Each season costs one company, down to one.' +
+    (g.cells[id].market ? ' This market earns no coin or renown.' : '') +
+    (sites[id].kind === 2 ? ' This beacon earns no renown or lantern credit.' : '') +
+    '</p></div>'
   )
 }
 function province(g, remaining, full) {
@@ -531,6 +552,7 @@ function province(g, remaining, full) {
         (own ? ' · ' + (c.supplied ? 'Supplied' : 'Isolated') : '') +
         (c.market ? ' · Market' : '')) +
     '</div>' +
+    (own && !c.supplied ? supplyAdvice(g, s.id) : '') +
     (s.kind === 1
       ? '<p class="passage-note">High ground adds one defence.</p>'
       : s.kind === 2

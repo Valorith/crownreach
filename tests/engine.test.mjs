@@ -126,6 +126,26 @@ test('Supply interruption removes income, prevents construction and causes attri
   assert.equal(g.players[0].coin, 7)
   assert.equal(g.players[0].renown, 0)
 })
+test('Supply dispatches name continuously owned holdings and stay private even to an adjacent rival', () => {
+  const g = game()
+  g.cells[3] = { owner: 0, force: 1, market: false }
+  g.cells[15] = { owner: 0, force: 5, market: true }
+  g.cells[1] = { owner: 1, force: 5, market: false }
+  season(g, [[], [move(1, 3, 4)]])
+  assert.equal(view(g, 0).cells[15].supplied, false)
+  assert.equal(g.cells[15].force, 4)
+  assert(view(g, 0).events.includes('Supply cut at Mirror Bay.'))
+  assert(view(g, 1).cells[15])
+  assert(!view(g, 1).events.some((e) => e.startsWith('Supply cut')))
+  season(g, [[move(0, 3, 5)]])
+  assert.equal(view(g, 0).cells[15].supplied, true)
+  assert(view(g, 0).chronicle.at(-1).events.includes('Supply restored at Mirror Bay.'))
+  assert(
+    !view(g, 1)
+      .chronicle.flatMap((s) => s.events)
+      .some((e) => e.startsWith('Supply ')),
+  )
+})
 test('Shipwright research affects future musters regardless of order entry sequence', () => {
   for (const reverse of [true, false]) {
     const g = game()

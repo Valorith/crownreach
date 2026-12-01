@@ -2,6 +2,7 @@ import {
   isles,
   sites,
   offsets,
+  reliefProvinces,
   point,
   edges,
   coastalEdges,
@@ -333,6 +334,7 @@ const glyph = ['port', 'mount', 'tower', 'road']
 export function atlas(g, selected, dest, zoom = false, draft = []) {
   const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
     anchor = sites[selected]?.xy || [500, 330]
+  const relief = reliefProvinces(g, selected)
   let land = '',
     markers = '',
     routes = '',
@@ -391,6 +393,7 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
       (active ? ' active' : '') +
       (target ? ' target' : '') +
       (near ? ' adjacent' : '') +
+      (relief.includes(s.id) ? ' relief' : '') +
       '" data-site="' +
       s.id +
       '" d="' +
@@ -410,7 +413,9 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
                 ? 'Free province, '
                 : houses[owner][0] + ', ') +
             c.force +
-            ' companies'
+            ' companies' +
+            (c.supplied === false ? ', isolated' : '') +
+            (relief.includes(s.id) ? ', supply route' : '')
           : 'uncharted'
         : 'province') +
       '"><title>' +

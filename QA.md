@@ -46,6 +46,14 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - Desktop and touch screenshots were inspected. A 1,082-element atlas loaded locally, with 67,641 encoded application asset bytes in the desktop browser sample. Twelve selections took approximately 17–33 ms through two animation frames on this PC. The 390-pixel touch viewport had no page-width overflow. These checks used Chromium touch emulation.
 - The compiled Sites entry passed the D1 contention, deadline, restart, six-seat and two-browser integration suite. Hosted identity and consent still require a supported Sites integration, dedicated Google client and authorized hosted environment. Human group balance and physical handset testing remain open.
 
+## Adaptive strategy and supply feedback · December 1, 2026
+
+- Repeated the same opponent configurations with seven different focal captains at two, four and six seats. Used a separate seed block after freezing the policies. The comparisons isolate capital reserves, visible port interdiction and a one-coin first-beacon reward. The reward trial stayed in the offline harness. [Methods, measurements and decision](BALANCE.md#six-seat-strategy-audit)
+- Added deterministic replay and rotation checks for the new planners. The supply regression covers a held market becoming isolated, losing a company and then regaining supply. Only its owner receives the supply dispatch, even when a rival can see the garrison.
+- The browser flank scenario revealed another case. An army can capture a province on the very tide its supply line is lost. Its owner now receives an arrival-without-supply report in addition to the captured-province dispatch. The inspector names possible single-province repairs, marks them in copper on the chart, and explains the garrison floor and unavailable actions. The next season verifies restored supply and the returning order controls.
+- Actual capture review exposed an inherited sidebar height on the new note. The focused browser check now measures its height and page width at desktop and phone sizes. Use `npm.cmd run test:browser -- --supply` to replay this match through the season-twelve verdict. Set `$env:CROWNREACH_CAPTURE_SUPPLY='1'` to refresh the supply screenshot.
+- Production identity remains covered by the account and Worker tests. No live Google credentials or hosted environment were used.
+
 ## Evidence to inspect
 
 - [Chart table](output/playwright/01-chart-table.png)
@@ -57,3 +65,4 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - [Desktop tide dispatch and open-water chart](output/playwright/07-tide-dispatch.png)
 - [Touch-sized reduced-motion dispatch](output/playwright/08-mobile-dispatch.png)
 - [Recapturing the expedition port](output/playwright/09-roadstead-recovery.png)
+- [Cut-off highlands and possible supply repairs](output/playwright/10-cut-supply.png)
