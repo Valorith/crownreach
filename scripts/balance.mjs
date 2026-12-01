@@ -25,6 +25,9 @@ function distances(start, blocked = new Set(), closed = new Set(), network = nei
   return d
 }
 const liveDist = sites.map((s) => distances(s.id)),
+  straitDist = sites.map((s) =>
+    distances(s.id, new Set(), new Set(), connections({ chart: 'straits' })),
+  ),
   oldNetwork = connections({ chartVersion: 1 }),
   coastalDist = sites.map((s) => distances(s.id, new Set(), new Set(), oldNetwork))
 function cutKey(a, b) {
@@ -92,7 +95,7 @@ function noise(seed, key) {
 }
 export function plan(v, role, seed) {
   const neighbors = connections(v),
-    dist = v.chartVersion >= 2 ? liveDist : coastalDist
+    dist = v.chart === 'straits' ? straitDist : v.chartVersion >= 2 ? liveDist : coastalDist
   const own = sites.filter((s) => v.cells[s.id]?.owner === v.you),
     mine = (id) => v.cells[id]?.owner === v.you
   const relative = (id) => (id - v.home + 24) % 24,

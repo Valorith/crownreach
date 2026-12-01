@@ -83,6 +83,14 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - All 31 engine, strategy, authentication and server tests passed. The final two-profile run settled two indigo lots via Evensong in one tide. The private receipt named that intermediate haven after refresh. The touch-enabled, reduced-motion profile changed forecast seasons by tap and had no animated wind trace.
 - Six browser captains equipped every build, contested ten lots at one quay, delivered them and reached council. Practice completed with a merchant opponent winning a Grand Expedition. The separate no-freight victory regression exercises Three Lanterns, Grand Expedition and Council of Renown. [Matched decision counts and remaining balance questions](BALANCE.md#regional-weather-pressure)
 
+## Chart preset verification
+
+- Run `npm.cmd run test:charts` for two independent browser profiles playing one match per chart. The host selects the chart; the guest refreshes the lobby and sees the same preview. After the first seal the host refreshes again and regains the correct chart and ship.
+- On both maps the host split the opening between a march to its roadstead and booking two lots. On Lantern Sea it crossed to the far roadstead. On the Straits it crossed to the beacon two islands clockwise. The opponent reached that landing from its home coast with four companies against three. The private battle report named the opposing captain as the captor; the merchant still delivered the freight. Both tables finished at council. A touch-enabled practice profile selected the Straits, refreshed and played to a verdict.
+- Node reopened an alternate practice snapshot after restart alongside an older unmarked Lantern table. Local D1 persisted the host’s selection through six concurrent seats, a loaded-ship Worker restart, wind-assisted delivery and the final council. Active chart changes and nonhost lobby changes are rejected. A client without the Straits capability receives a reload message; its seat ticket and sealed orders survive.
+- `npm.cmd run test:merchants -- --straits` finished a six-profile Straits market. All six builds met at one haven, bid together for seven available lots, settled the cargo and reached council. All 33 engine, strategy, account and server checks passed, along with the four Node/Worker reconnect scenarios and the compiled D1 integration.
+- The chart tests verify legal landings, fog, supply, direct and sheltered buyers, weather on both bearings, versioned old charts and equal military neighbourhoods under all six rotations. For matched outcomes and the merchant seat-bias check, see [the chart comparison](BALANCE.md#chart-comparison). Set `$env:CROWNREACH_CAPTURE_CHART='1'` with `npm.cmd run test:charts` to capture the preview.
+
 ## Six-human table and physical phone gate
 
 Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.
@@ -96,6 +104,8 @@ Allow 30–45 minutes and record one line per decision. One observer can also ca
 This is a future moderated playtest. The local Chromium checks use independent profiles, phone-sized viewports, emulated touch and automated input.
 
 ## Evidence to inspect
+
+- [Needle Straits lobby with the Brinecourt–Stormglass crossing marked](output/playwright/17-needle-straits.png)
 
 - [Chart table](output/playwright/01-chart-table.png)
 - [Desktop planning](output/playwright/02-orders.png)

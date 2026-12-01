@@ -24,9 +24,9 @@ test('Independent credentials, private state, stale submissions, timeout and res
     })
     return [r.status, await r.json()]
   }
-  async function get(code, key) {
+  async function get(code, key, charts) {
     const r = await fetch(base + '/api/state?code=' + code, {
-      headers: { Authorization: 'Bearer ' + key },
+      headers: { Authorization: 'Bearer ' + key, ...(charts ? { 'X-Crownreach-Atlas': '3' } : {}) },
     })
     return [r.status, await r.json()]
   }
@@ -51,16 +51,28 @@ test('Independent credentials, private state, stale submissions, timeout and res
     assert.equal(seen.game.plan, null)
     assert(!JSON.stringify(seen).includes(a.key))
     assert(!JSON.stringify(seen).includes('banking'))
+    const [, alternate] = await post('create', {
+      name: 'Skipper',
+      practice: true,
+      chart: 'straits',
+    })
+    assert.equal(alternate.state.game.chartVersion, 3)
     await close()
     // Restore the schema of a saved merchant table from before regional weather.
     const saved = path.join(dir, 'playtest', code + '.json'),
       room = JSON.parse(await readFile(saved, 'utf8'))
     assert.equal(room.game.trade.weatherVersion, 2)
+    delete room.chart
     delete room.game.trade.weatherVersion
     room.game.trade.phase %= 3
     await writeFile(saved, JSON.stringify(room))
     await listen(120)
     const [, back] = await get(code, a.key)
+    assert.equal(back.chart, 'lantern')
+    const [, oldClient] = await get(alternate.state.code, alternate.key)
+    assert.match(oldClient.error, /Reload/)
+    const [, restored] = await get(alternate.state.code, alternate.key, true)
+    assert.equal(restored.game.trade.chart, 'straits')
     assert.equal(back.game.plan[0].tech, 'banking')
     assert(!('weatherVersion' in back.game.trade))
     await new Promise((r) => setTimeout(r, 1100))

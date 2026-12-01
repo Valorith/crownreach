@@ -1,5 +1,5 @@
 import { createGame, seal, resolve, botPlan, view } from './engine.mjs'
-import { houses } from './public/map.js'
+import { houses, chartId } from './public/map.js'
 export const SEASON_MS = 100000
 export const WEEK = 7 * 86400000
 export function captain(name) {
@@ -26,8 +26,12 @@ export function startRoom(r, seasonMs = SEASON_MS) {
     const j = randomBelow(i + 1)
     ;[seating[i], seating[j]] = [seating[j], seating[i]]
   }
-  r.game = createGame(r.seats, randomBelow(6), seating)
+  r.game = createGame(r.seats, randomBelow(6), seating, chartId(r.chart))
   r.deadline = r.practice ? null : Date.now() + seasonMs
+}
+export function requireChartClient(r, capability) {
+  if (r.chart === 'straits' && capability !== '3')
+    throw Error('Reload Crownreach to use the Needle Straits chart.')
 }
 export function snapshot(r, p) {
   return {
@@ -35,6 +39,7 @@ export function snapshot(r, p) {
     rev: r.rev,
     you: p,
     practice: r.practice,
+    chart: r.chart ?? 'lantern',
     deadline: r.deadline,
     roster: r.seats.map(({ name, bot }) => ({ name, bot })),
     game: r.game ? view(r.game, p) : null,
@@ -51,8 +56,16 @@ export function advanceRoom(r, expired = false, seasonMs = SEASON_MS, now = Date
     r.deadline = r.practice || g.finished ? null : now + seasonMs
   }
 }
-export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS) {
-  const r = { code, rev: 0, game: null, deadline: null, seats: [seat], practice }
+export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, chart = 'lantern') {
+  const r = {
+    code,
+    chart: chartId(chart),
+    rev: 0,
+    game: null,
+    deadline: null,
+    seats: [seat],
+    practice,
+  }
   if (practice) {
     r.seats.push({ name: 'Admiral Wren', bot: true }, { name: 'Lady Corvin', bot: true })
     startRoom(r, seasonMs)
@@ -67,6 +80,11 @@ export function issueRoomAction(r, p, action, data, seasonMs = SEASON_MS) {
     return
   }
   if (p !== 0 || r.game) throw Error('Only the host can prepare the table.')
+  if (action === 'chart') {
+    if (data.chart === undefined) throw Error('Choose a chart.')
+    r.chart = chartId(data.chart)
+    return
+  }
   if (action === 'start') {
     startRoom(r, seasonMs)
     return

@@ -14,6 +14,7 @@ import {
   captain,
   roomCode,
   createRoom,
+  requireChartClient,
   snapshot as snap,
   advanceRoom,
   issueRoomAction,
@@ -123,7 +124,7 @@ export function host({
         json(res, 401, { error: 'Sign in with Google to take your seat.' })
         return
       }
-      const route = url.pathname.match(/^\/api\/(create|join|state|start|bot|seal)$/)
+      const route = url.pathname.match(/^\/api\/(create|join|state|start|bot|seal|chart)$/)
       if (!route) {
         json(res, 404, { error: 'Unknown route.' })
         return
@@ -143,7 +144,7 @@ export function host({
           code = roomCode()
         } while (rooms.has(code))
         const seat = { name, bot: false, ...(account ? { account } : { key: token() }) }
-        const r = createRoom(code, seat, data.practice === true, seasonMs)
+        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart)
         save(r)
         json(res, 201, { key: seat.key, state: snap(r, 0) })
         return
@@ -156,6 +157,7 @@ export function host({
         return
       }
       const r = act === 'state' ? current : structuredClone(current)
+      if (act === 'join') requireChartClient(r, req.headers['x-crownreach-atlas'])
       if (act === 'join') {
         const existing = account ? r.seats.findIndex((h) => h.account === account) : -1
         if (existing >= 0) {
@@ -184,6 +186,7 @@ export function host({
         json(res, 403, { error: 'This seat belongs to another captain.' })
         return
       }
+      requireChartClient(r, req.headers['x-crownreach-atlas'])
       if (act === 'state') {
         if (url.searchParams.get('rev') === String(r.rev)) {
           res.writeHead(204, { 'Cache-Control': 'no-store' })

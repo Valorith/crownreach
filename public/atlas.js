@@ -4,8 +4,9 @@ import {
   offsets,
   reliefProvinces,
   point,
-  edges,
-  coastalEdges,
+  chartEdges,
+  seaPassages,
+  charts,
   connections,
   isPassage,
   houses,
@@ -76,7 +77,7 @@ const provinces = sites.map((s) => {
 export function route(a, b) {
   const [x, y] = sites[a].xy,
     [u, v] = sites[b].xy
-  if (isPassage(a, b)) {
+  if (isPassage(a, b) && Math.abs(a - b) === 12) {
     const min = Math.min(a, b)
     const controls = {
       3: [
@@ -108,6 +109,7 @@ export function route(a, b) {
       f(v)
     )
   }
+  if (isPassage(a, b)) return 'M' + f(x) + ' ' + f(y) + 'Q500 345 ' + f(u) + ' ' + f(v)
   const direction = a < b ? 1 : -1
   return (
     'M' +
@@ -324,14 +326,16 @@ function background() {
         )
       })
       .join('') +
-    '<g class="ocean-label"><text x="502" y="345" text-anchor="middle">T H E　 L A N T E R N　 S E A</text><path d="M435 355h48m31 0h48m-66 0 4-3 4 3-4 3Z" fill="none" stroke="currentColor"/></g><use href="#ship" transform="translate(640 346) rotate(9) scale(.9)"/><use href="#ship" transform="translate(293 355) rotate(-12) scale(.65)"/>' +
+    '<g class="ocean-label"><text x="502" y="345" text-anchor="middle">{sea-caption}</text><path d="M435 355h48m31 0h48m-66 0 4-3 4 3-4 3Z" fill="none" stroke="currentColor"/></g><use href="#ship" transform="translate(640 346) rotate(9) scale(.9)"/><use href="#ship" transform="translate(293 355) rotate(-12) scale(.65)"/>' +
     rose(908, 87, 31)
   )
 }
-const baseArt = background(),
+const plate = background(),
+  baseArt = plate.replace('{sea-caption}', 'T H E　 L A N T E R N　 S E A'),
+  straitsArt = plate.replace('{sea-caption}', 'T H E　 N E E D L E　 S T R A I T S'),
   details = isles.map((_, i) => art(i)).join('')
 const glyph = ['port', 'mount', 'tower', 'road']
-export function atlas(g, selected, dest, zoom = false, draft = []) {
+export function atlas(g, selected, dest, zoom = false, draft = [], chart = g, preview = false) {
   const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
     anchor = sites[selected]?.xy || [500, 330]
   const relief = reliefProvinces(g, selected)
@@ -422,7 +426,7 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
       s.name +
       '</title></path>'
   }
-  for (const [a, b] of g && (g.chartVersion ?? 1) < 2 ? coastalEdges : edges) {
+  for (const [a, b] of chartEdges(chart)) {
     const sea = sites[a].isle !== sites[b].isle,
       from = a === selected || b === selected
     const supplied = g?.cells[a]?.supplied && g?.cells[b]?.supplied
@@ -437,6 +441,24 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
   }
   for (const o of draft.filter((o) => o.type === 'march'))
     routes += '<path class="plotted" d="' + route(o.at, o.to) + '"/>'
+  if (preview && chart?.chart === 'straits') {
+    const [from, to] = seaPassages('straits')[0]
+    routes += '<path class="sample-crossing" d="' + route(from, to) + '"/>'
+    for (const id of [from, to]) {
+      const s = sites[id],
+        [x, y] = s.xy
+      routes +=
+        '<g class="sample-port" transform="translate(' +
+        x +
+        ' ' +
+        y +
+        ')"><circle r="12"/><path d="M0 -12v-11"/><rect x="-61" y="-42" width="122" height="21" rx="3"/><text text-anchor="middle" y="-27">' +
+        s.name +
+        ' · ' +
+        (s.kind === 2 ? 'beacon' : 'roadstead') +
+        '</text></g>'
+    }
+  }
   let captions = ''
   for (let i = 0; i < 6; i++) {
     const [, x, y] = isles[i]
@@ -460,8 +482,10 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
   return (
     '<svg id="chart" viewBox="' +
     vb +
-    '" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive chart of the Lantern Sea">' +
-    baseArt +
+    '" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive chart of ' +
+    charts[chart?.chart ?? 'lantern'].name +
+    '">' +
+    (chart?.chart === 'straits' ? straitsArt : baseArt) +
     land +
     '<g class="nohit">' +
     details +

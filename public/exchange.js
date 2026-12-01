@@ -1,17 +1,18 @@
-import { isles, sites, houses } from './map.js'
+import { isles, sites, houses, seaPassages } from './map.js'
 import {
   goods,
   specialties,
   concessions,
   voyageQuote,
   portName,
-  exportsByPort,
+  exportGood,
   demandGood,
   capacity,
   ask,
   offer,
   course,
   squall,
+  isOpen,
   regionalFront,
   warehouseGood,
   tradeTypes,
@@ -53,8 +54,8 @@ export function defaultChoice(g) {
   const s = g.trade.ship,
     v = s.voyage
   return {
-    to: v?.to ?? (s.port + 3) % 6,
-    good: v?.good ?? exportsByPort[s.port],
+    to: v?.to ?? (s.port + (g.trade.chart === 'straits' ? 2 : 3)) % 6,
+    good: v?.good ?? exportGood(s.port, g.trade.chart),
     amount: v?.amount ?? 1,
     style: v?.course ?? 'passage',
     weather: true,
@@ -90,9 +91,9 @@ export function forecastSheet(g, c) {
     '</span><small>Two coastal legs in one tide.</small></div><div class="front-reading rain-reading"><strong>Rain at ' +
     portName(rain) +
     '</strong><span>' +
-    goods[exportsByPort[rain]] +
+    goods[exportGood(rain, g.trade.chart)] +
     ' road closed</span><small>Warehouses release 2 ' +
-    goods[warehouseGood(rain)] +
+    goods[warehouseGood(rain, g.trade.chart)] +
     '.</small></div>'
   )
 }
@@ -114,15 +115,15 @@ function marketBulletin(m, to, good, round) {
       ' Rain in S' +
       String(tide).padStart(2, '0') +
       ' closes the ' +
-      goods[exportsByPort[to]] +
+      goods[exportGood(to, m.chart)] +
       ' road. Two ' +
-      goods[warehouseGood(to)] +
+      goods[warehouseGood(to, m.chart)] +
       ' lots reach the quay instead.'
   }
   const demand =
-    good === demandGood(to)
+    good === demandGood(to, m.chart)
       ? 'Local buyers use one lot each season.'
-      : good === exportsByPort[to]
+      : good === exportGood(to, m.chart)
         ? 'Local producers add one lot each season.'
         : 'Local buyers use one lot every fourth season.'
   let line = 'Opening stock ' + port.stock[good] + ' lots.'
@@ -275,9 +276,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
     ' <b>→</b> ' +
     portName(c.to) +
     '</p><small>Local export · ' +
-    goods[exportsByPort[s.port]] +
+    goods[exportGood(s.port, m.chart)] +
     '　 Destination seeks · ' +
-    goods[demandGood(c.to)] +
+    goods[demandGood(c.to, m.chart)] +
     '</small></div>'
   const toOptions = isles
     .map((_, i) =>
@@ -327,7 +328,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
       const routeQuote = voyageQuote(m, { ...c, style }, g.round),
         steps = routeQuote.legs,
         eta = routeQuote.eta
-      const open = steps.some((l) => Math.abs(l.from - l.to) === 3)
+      const open = steps.some((l) => isOpen(l.from, l.to, m.chart))
       if (style === 'passage' && !open && !(v && v.course === 'passage' && c.to === v.to)) return ''
       const rough = steps.find((l) => l.rough)
       const meta = steps.some((l) => l.wind)
@@ -541,6 +542,7 @@ function segment(a, b) {
   const [x, y] = anchors[a],
     [u, v] = anchors[b],
     k = a < b ? 1 : -1
+  if (isOpen(a, b, 'straits')) return 'M' + x + ' ' + y + 'Q500 345 ' + u + ' ' + v
   return (
     'M' +
     x +
@@ -600,24 +602,26 @@ export function exchangeOverlay(g, c, still) {
     fronts = ''
   for (let i = 0; i < 6; i++) {
     art += '<path class="pilot-lane" d="' + segment(i, (i + 1) % 6) + '"/>'
-    if (i < 3) {
-      const storm = squall(i, i + 3, round, m.phase)
-      art +=
-        '<path class="pilot-lane offshore ' +
-        (storm && c.weather ? 'front' : '') +
-        '" d="' +
-        segment(i, i + 3) +
-        '"/>'
-      if (storm && c.weather) {
-        const [x, y] = anchors[i],
-          [u, v] = anchors[i + 3]
-        fronts +=
-          '<g class="front-seal" transform="translate(' +
-          (0.66 * x + 0.34 * u + 0.058 * (v - y)) +
-          ' ' +
-          (0.66 * y + 0.34 * v - 0.058 * (u - x)) +
-          ')"><g class="squall-lines"><path d="M-65 9q18-37 53-30t55-5m-118 43q26-47 68-35t61-4m-35 42q27 3 46-17"/></g><rect x="-37" y="-10" width="74" height="20" rx="9"/><text y="4">≈ SQUALL</text></g>'
-      }
+  }
+  for (const [a, b] of seaPassages(m.chart)) {
+    const i = sites[a].isle,
+      j = sites[b].isle
+    const storm = squall(i, j, round, m.phase, m.chart)
+    art +=
+      '<path class="pilot-lane offshore ' +
+      (storm && c.weather ? 'front' : '') +
+      '" d="' +
+      segment(i, j) +
+      '"/>'
+    if (storm && c.weather) {
+      const [x, y] = anchors[i],
+        [u, v] = anchors[j]
+      fronts +=
+        '<g class="front-seal" transform="translate(' +
+        (0.66 * x + 0.34 * u + 0.058 * (v - y)) +
+        ' ' +
+        (0.66 * y + 0.34 * v - 0.058 * (u - x)) +
+        ')"><g class="squall-lines"><path d="M-65 9q18-37 53-30t55-5m-118 43q26-47 68-35t61-4m-35 42q27 3 46-17"/></g><rect x="-37" y="-10" width="74" height="20" rx="9"/><text y="4">≈ SQUALL</text></g>'
     }
   }
   for (const leg of steps) art += '<path class="course-ink" d="' + segment(leg.from, leg.to) + '"/>'
@@ -626,7 +630,7 @@ export function exchangeOverlay(g, c, still) {
   anchors.forEach(([x, y], i) => {
     const chosen = i === c.to,
       origin = i === s.port,
-      product = exportsByPort[i]
+      product = exportGood(i, m.chart)
     art +=
       '<g class="quay ' +
       (chosen ? 'arrival' : '') +

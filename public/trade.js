@@ -4,7 +4,9 @@ export const specialties = { pilotage: 'Storm pilot', hold: 'Deep hold', factor:
 export const concessions = { cooperage: 'Cooperage', auction: 'Auction hall' }
 export const exportsByPort = [0, 1, 2, 1, 2, 0]
 export const portName = (id) => sites[id * 4].name
-export const demandGood = (id) => exportsByPort[(id + 3) % 6]
+export const exportGood = (id, chart) => (chart === 'straits' ? id % 3 : exportsByPort[id])
+export const demandGood = (id, chart) =>
+  chart === 'straits' ? (id + 1) % 3 : exportsByPort[(id + 3) % 6]
 export const capacity = (ship) => (ship.specialty === 'hold' ? 3 : 2)
 export const offer = (stock) =>
   stock <= 1 ? 5 : stock <= 3 ? 4 : stock <= 5 ? 3 : stock <= 7 ? 2 : 1
@@ -28,7 +30,7 @@ export function voyageQuote(m, c, round) {
   const s = m.ship,
     v = s.voyage,
     unchanged = v && c.to === v.to && c.style === v.course
-  const path = unchanged ? v.legs : course(s.port, c.to, c.style)
+  const path = unchanged ? v.legs : course(s.port, c.to, c.style, m.chart)
   const legs = schedule(
     s.port,
     path,
@@ -37,6 +39,7 @@ export function voyageQuote(m, c, round) {
     s.specialty,
     v?.cleared === path[0],
     m.weatherVersion,
+    m.chart,
   )
   const amount = v?.amount ?? c.amount,
     good = v?.good ?? c.good
@@ -75,7 +78,7 @@ export function voyageQuote(m, c, round) {
     net: gross - paid,
   }
 }
-export function course(from, to, style) {
+export function course(from, to, style, chart) {
   if (from === to) return []
   const diff = (to - from + 6) % 6
   // Passages connect the opposite roadstead; the coastal road is a ring of six havens.
@@ -89,13 +92,15 @@ export function course(from, to, style) {
     }
     return legs
   }
-  return style === 'passage' && diff >= 2 && diff <= 4
-    ? [(from + 3) % 6, ...coast((from + 3) % 6, to)]
-    : coast(from, to)
+  if (style !== 'passage' || diff < 2 || diff > 4) return coast(from, to)
+  const first = (from + (chart === 'straits' ? (diff === 4 ? 4 : 2) : 3)) % 6
+  return [first, ...coast(first, to)]
 }
-export const isOpen = (a, b) => Math.abs(a - b) === 3
-export function squall(a, b, round, phase) {
-  return isOpen(a, b) && (Math.min(a, b) + round + phase) % 3 === 0
+export const isOpen = (a, b, chart) =>
+  chart === 'straits' ? [2, 4].includes(Math.abs(a - b)) : Math.abs(a - b) === 3
+export function squall(a, b, round, phase, chart) {
+  const lane = chart === 'straits' ? ((a + 2) % 6 === b ? a : b) : Math.min(a, b)
+  return isOpen(a, b, chart) && (lane + round + phase) % 3 === 0
 }
 // The rain bank moves one island per tide. The following wind reverses after each circuit.
 export function regionalFront(round, phase) {
@@ -106,16 +111,17 @@ export function regionalFront(round, phase) {
   return { rain, wind: [start, (start + direction + 6) % 6, (start + 2 * direction + 6) % 6] }
 }
 // Of the three goods (0 + 1 + 2), the bonded stores carry the one neither grown nor sought locally.
-export const warehouseGood = (port) => 3 - exportsByPort[port] - demandGood(port)
+export const warehouseGood = (port, chart) => 3 - exportGood(port, chart) - demandGood(port, chart)
 export function marketCycle(m, port, good, round) {
   const rain = m.weatherVersion === 2 && regionalFront(round, m.phase).rain === port
   return {
     production: rain
-      ? 2 * Number(good === warehouseGood(port))
-      : Number(good === exportsByPort[port]),
+      ? 2 * Number(good === warehouseGood(port, m.chart))
+      : Number(good === exportGood(port, m.chart)),
     consumption: Number(
-      good === demandGood(port) ||
-        (good !== exportsByPort[port] && (port + good + round) % 4 === 0),
+      good === demandGood(port, m.chart) ||
+        (good !== exportGood(port, m.chart) &&
+          (m.chart === 'straits' ? round % 4 === 0 : (port + good + round) % 4 === 0)),
     ),
   }
 }
@@ -124,13 +130,13 @@ export function windRun(version, phase, round, start, next, after) {
   const { wind } = regionalFront(round, phase)
   return start === wind[0] && next === wind[1] && after === wind[2]
 }
-export function schedule(start, path, round, phase, specialty, cleared = false, version) {
+export function schedule(start, path, round, phase, specialty, cleared = false, version, chart) {
   const legs = []
   let at = start,
     tide = round
   for (let i = 0; i < path.length; i++) {
     const to = path[i]
-    const rough = squall(at, to, tide, phase),
+    const rough = squall(at, to, tide, phase, chart),
       delay = rough && specialty !== 'pilotage' && !cleared
     const wind = windRun(version, phase, tide, at, to, path[i + 1])
     legs.push({ from: at, to, round: tide, rough, delay, arrive: tide + Number(delay), wind })

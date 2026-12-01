@@ -1,5 +1,15 @@
 import { atlas, route } from './atlas.js'
-import { sites, connections, isPassage, reliefProvinces, houses, kinds, isles } from './map.js'
+import {
+  charts,
+  seaPassages,
+  sites,
+  connections,
+  isPassage,
+  reliefProvinces,
+  houses,
+  kinds,
+  isles,
+} from './map.js'
 import { tradeTypes, freightCost, goods, portName } from './trade.js'
 import {
   exchangePanel,
@@ -9,6 +19,7 @@ import {
   freightLabel,
   freightLedger,
 } from './exchange.js'
+let selectedChart = 'lantern'
 let merchantChoice = null,
   merchantKey = '',
   animatedLeg = ''
@@ -138,6 +149,7 @@ async function api(action, data = {}, auth = ticket) {
     method: get ? 'GET' : 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-Crownreach-Atlas': '3',
       ...(auth?.key ? { Authorization: 'Bearer ' + auth.key } : {}),
     },
     body: get ? undefined : JSON.stringify({ ...data, code: data.code ?? auth?.code }),
@@ -378,9 +390,14 @@ function board() {
       (c.weather ? '　≈ Weather S' + String(preview).padStart(2, '0') : '') +
       (c.weather && preview !== sailing ? ' · Sailing S' + String(sailing).padStart(2, '0') : '')
   }
+  const id = g?.chart ?? state?.chart ?? selectedChart,
+    chart = g ?? { chart: id, chartVersion: 2 }
+  $('.chart-head h1').textContent = charts[id].name
+  $('#footer-chart').textContent = charts[id].name
+  $('#board').classList.toggle('preview-chart', !g)
   $('#board').innerHTML = market
-    ? atlas(null, null, null, false, [])
-    : atlas(g, selected, dest, zoom, draft)
+    ? atlas(null, null, null, false, [], chart)
+    : atlas(g, selected, dest, zoom, draft, chart, !g)
   if (market) {
     const c = merchant(g),
       leg = g.trade.ship.lastLeg,
@@ -402,6 +419,50 @@ function board() {
   if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
   $('#tip').hidden = true
   $('#passage-key').hidden = !!state?.game && state.game.chartVersion < 2
+}
+function chartPicker(id, editable = true) {
+  const pts = [
+    [8, 12],
+    [32, 5],
+    [56, 12],
+    [56, 35],
+    [32, 42],
+    [8, 35],
+  ]
+  const swatch = (key) =>
+    '<svg aria-hidden="true" viewBox="0 0 64 48"><path class="rim" d="M' +
+    pts.map((p) => p.join(' ')).join('L') +
+    'Z"/>' +
+    seaPassages(key)
+      .map(
+        ([a, b]) =>
+          '<path d="M' + pts[sites[a].isle].join(' ') + 'L' + pts[sites[b].isle].join(' ') + '"/>',
+      )
+      .join('') +
+    pts.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2.5"/>').join('') +
+    '</svg>'
+  const options = editable
+    ? '<div class="chart-options">' +
+      Object.entries(charts)
+        .map(([key, c]) =>
+          button(
+            'select-chart',
+            swatch(key) + '<span>' + c.name.replace(/^The /, '') + '</span>',
+            'chart-option',
+            false,
+            'data-chart="' + key + '" aria-pressed="' + (key === id) + '"',
+          ),
+        )
+        .join('') +
+      '</div>'
+    : '<strong>' + charts[id].name + '</strong>'
+  return (
+    '<section class="chart-picker" aria-label="Match chart">' +
+    options +
+    '<p>' +
+    charts[id].brief +
+    '</p></section>'
+  )
 }
 function welcome() {
   if (profile?.mode === 'sites' && !profile.name)
@@ -430,6 +491,7 @@ function welcome() {
     (profile?.mode !== 'playtest' ? 'Signed in · ' + esc(profile.name) : 'Local playtest') +
     '</div><h2>The chart table</h2><p>Raise a banner, command your fleet, and chart a course to the crown.</p>' +
     divider +
+    chartPicker(selectedChart) +
     '<label class="field" for="captain">Captain’s name</label><input class="text-input" id="captain" maxlength="22" autocomplete="off" value="' +
     esc(name) +
     '"><div class="topgap">' +
@@ -467,6 +529,7 @@ function lobby() {
   return (
     '<div class="eyebrow">Harbour muster</div><h2>Chart table</h2><p>Share the table code with your captains before setting sail.</p>' +
     divider +
+    chartPicker(state.chart ?? 'lantern', state.you === 0) +
     '<div class="hrow"><span class="code" id="table-code">' +
     state.code +
     '</span>' +
@@ -672,9 +735,12 @@ function province(g, remaining, full) {
       : s.kind === 2
         ? '<p class="passage-note">A supplied beacon earns two renown each season.</p>'
         : '') +
-    (g.chartVersion >= 2 && s.kind === 3
+    (g.chartVersion >= 2 && connections(g)[s.id].some((n) => isPassage(s.id, n))
       ? '<p class="passage-note"><i class="passage-key"></i> Open water to ' +
-        sites[(s.id + 12) % 24].name +
+        connections(g)
+          [s.id].filter((n) => isPassage(s.id, n))
+          .map((n) => sites[n].name)
+          .join(' and ') +
         '</p>'
       : '') +
     (own
@@ -980,6 +1046,12 @@ async function act(a, el) {
     return
   }
   if (busy) return
+  if (a === 'select-chart' && !state) {
+    selectedChart = el.dataset.chart
+    render()
+    $('.chart-option[aria-pressed=true]')?.focus({ preventScroll: true })
+    return
+  }
   const g = state?.game
   if (a === 'replay') {
     board()
@@ -1111,13 +1183,21 @@ async function act(a, el) {
     if (['host', 'practice', 'join'].includes(a)) {
       const result = await api(
         a === 'join' ? 'join' : 'create',
-        { name, practice: a === 'practice', code: joinCode.trim().toUpperCase() },
+        {
+          name,
+          chart: selectedChart,
+          practice: a === 'practice',
+          code: joinCode.trim().toUpperCase(),
+        },
         null,
       )
       ticket = { code: result.state.code, key: result.key }
       write('cr.seat', ticket)
       write('cr.name', name)
       newState(result.state)
+    } else if (a === 'select-chart') {
+      newState(await api('chart', { chart: el.dataset.chart }))
+      $('.chart-option[aria-pressed=true]')?.focus({ preventScroll: true })
     } else if (a === 'start' || a === 'bot') {
       newState(await api(a))
     } else if (a === 'seal') {

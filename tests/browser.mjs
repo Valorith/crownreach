@@ -65,7 +65,7 @@ async function pageFor(i, store, touch = false) {
 async function menu(p) {
   await action(p, 'host').waitFor()
 }
-async function lobby(n, touch = false) {
+async function lobby(n, touch = false, chart) {
   const pages = await Promise.all(Array.from({ length: n }, (_, i) => pageFor(i, undefined, touch)))
   await Promise.all(pages.map(menu))
   const host = pages[0]
@@ -83,6 +83,21 @@ async function lobby(n, touch = false) {
     .locator('.roster li')
     .nth(n - 1)
     .waitFor()
+  if (chart) {
+    const pick = host.locator('[data-chart="' + chart + '"]')
+    await pick.focus()
+    await host.keyboard.press('Enter')
+    const title = chart === 'straits' ? 'The Needle Straits' : 'The Lantern Sea'
+    await Promise.all(
+      pages.map((p) => p.getByRole('heading', { name: title, exact: true }).waitFor()),
+    )
+    await pages[1].reload()
+    await pages[1].getByRole('heading', { name: title, exact: true }).waitFor()
+    assert.equal(await pages[1].locator('[data-chart]').count(), 0)
+    assert.equal(await host.locator('.lane.passage').count(), chart === 'straits' ? 6 : 3)
+    if (chart === 'straits' && process.env.CROWNREACH_CAPTURE_CHART)
+      await shot(host, '17-needle-straits')
+  }
   await click(host, 'start')
   await season(pages, 1)
   return pages
@@ -351,6 +366,76 @@ async function tacticalRoutes(flank) {
   }
   await close(ps)
 }
+async function chartMatches() {
+  for (const chart of ['lantern', 'straits']) {
+    const ps = await lobby(2, false, chart),
+      p = ps[0],
+      h = await home(p),
+      i = h / 4
+    await march(p, h, h + 3, 5)
+    await p.locator('[data-tab=exchange]').click()
+    assert.equal(await p.locator('.pilot-lane.offshore').count(), chart === 'straits' ? 6 : 3)
+    await p.locator('#trade-to').selectOption(String((i + (chart === 'straits' ? 2 : 3)) % 6))
+    await p.locator('[data-style=passage]').click()
+    await p.locator('#trade-amount').selectOption('2')
+    await click(p, 'trade-order')
+    await sealAll(ps)
+    await season(ps, 2)
+    await p.reload()
+    await season([p], 2)
+    assert.equal(
+      await p.locator('.chart-head h1').innerText(),
+      chart === 'straits' ? 'The Needle Straits' : 'The Lantern Sea',
+    )
+    const target = chart === 'straits' ? 4 * ((i + 2) % 6) + 2 : (h + 15) % 24
+    await march(p, h + 3, target, 3)
+    await march(ps[1], await home(ps[1]), target, 4)
+    await sealAll(ps)
+    await season(ps, 3)
+    await p.locator('[data-tab=report]').click()
+    const dispatch = p
+      .locator('.battle-dispatch')
+      .filter({ has: p.getByText(sites[target].name, { exact: true }) })
+    assert.equal(await dispatch.locator('.dispatch-verdict').innerText(), 'Captured by ' + names[1])
+    await p.locator('[data-tab=exchange]').click()
+    for (let round = 3; round <= 12; round++) {
+      await sealAll(ps)
+      if (round < 12) await season(ps, round + 1)
+    }
+    await ended(ps, 'Council of Renown')
+    assert.match(await p.locator('.freight-ledger').innerText(), /settled coin/)
+    await p.locator('.freight-ledger summary').click()
+    assert.match(
+      await p.locator('.freight-ledger p').first().innerText(),
+      /2 (Cedar|Indigo|Saffron)/,
+    )
+    console.log(
+      chart +
+        ' · rejoined same chart, lost the contested landing to a coastal counterattack, delivered freight and finished council.',
+    )
+    await close(ps)
+  }
+  const p = await pageFor(5)
+  await menu(p)
+  await p.locator('[data-chart=straits]').tap()
+  await click(p, 'practice')
+  await season([p], 1)
+  await p.reload()
+  await season([p], 1)
+  assert.equal(await p.locator('.lane.passage').count(), 6)
+  for (let i = 0; i < 12 && !(await action(p, 'again').count()); i++) {
+    await click(p, 'seal')
+    await p.waitForFunction(
+      (n) =>
+        document.querySelector('[data-action=again]') ||
+        document.querySelector('#desk h2')?.textContent === 'Season ' + String(n).padStart(2, '0'),
+      i + 2,
+    )
+  }
+  await action(p, 'again').waitFor()
+  await close([p])
+  console.log('Touch practice · Needle Straits to verdict.')
+}
 async function seasonalVoyage() {
   const ps = await lobby(2, true),
     homes = await Promise.all(ps.map(home))
@@ -551,7 +636,7 @@ async function merchantPractice() {
   await p.context().close()
 }
 async function merchantTable() {
-  const ps = await lobby(6),
+  const ps = await lobby(6, false, process.argv.includes('--straits') ? 'straits' : undefined),
     hub = (await home(ps[0])) / 4
   let round = 1
   const next = async () => {
@@ -783,6 +868,7 @@ try {
     await googleSeats(browser, work)
   }
   if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else if (process.argv.includes('--charts')) await chartMatches()
   else if (process.argv.includes('--fronts')) await seasonalVoyage()
   else if (process.argv.includes('--merchant-practice')) await merchantPractice()
   else if (process.argv.includes('--merchants')) await merchantTable()

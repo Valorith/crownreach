@@ -75,7 +75,35 @@ export const passages = [
 ]
 edges.push(...passages)
 export const neighbors = adjacency(edges)
+export const charts = {
+  lantern: {
+    name: 'The Lantern Sea',
+    brief:
+      'Three open passages connect opposite roadsteads. Reach a far buyer or rival in one crossing.',
+  },
+  straits: {
+    name: 'The Needle Straits',
+    brief:
+      'Six cuts connect roadsteads to beacons two islands away. Sell your export along the sheltered coast or across a cut. Opposite harbours need a relay.',
+  },
+}
+export function chartId(id = 'lantern') {
+  if (typeof id !== 'string' || !Object.hasOwn(charts, id))
+    throw Error('Choose a chart in the current atlas.')
+  return id
+}
+const cuts = Array.from({ length: 6 }, (_, i) => [4 * i + 3, 4 * ((i + 2) % 6) + 2])
+const straitEdges = [...coastalEdges, ...cuts],
+  straitNeighbors = adjacency(straitEdges)
+export const seaPassages = (id) => (id === 'straits' ? cuts : passages)
+export const chartEdges = (chart) =>
+  chart?.chart === 'straits'
+    ? straitEdges
+    : chart && (chart.chartVersion ?? 1) < 2
+      ? coastalEdges
+      : edges
 export function connections(chart) {
+  if (chart?.chart === 'straits') return straitNeighbors
   return chart && (chart.chartVersion ?? 1) < 2 ? coastalNeighbors : neighbors
 }
 // Replacement links visible to the owner of a cut-off group.
@@ -97,5 +125,8 @@ export function reliefProvinces(g, id) {
   return links.map((s) => s.id)
 }
 export function isPassage(a, b) {
-  return sites[a]?.kind === 3 && sites[b]?.kind === 3 && Math.abs(a - b) === 12
+  return (
+    passages.some(([u, v]) => (a === u && b === v) || (a === v && b === u)) ||
+    cuts.some(([u, v]) => (a === u && b === v) || (a === v && b === u))
+  )
 }

@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { exportsByPort, regionalFront } from '../public/trade.js'
+import { exportGood, regionalFront } from '../public/trade.js'
 import { Miniflare } from 'miniflare'
 import { chromium } from 'playwright-core'
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -34,7 +34,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
   const send = (route, i, body) =>
     mf.dispatchFetch('http://crownreach.test' + route, {
       method: body ? 'POST' : 'GET',
-      headers: { ...headers(i), 'Content-Type': 'application/json' },
+      headers: { ...headers(i), 'Content-Type': 'application/json', 'X-Crownreach-Atlas': '3' },
       body: body ? JSON.stringify(body) : undefined,
     })
   try {
@@ -74,7 +74,16 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
       ),
       [201, 201, 201, 201, 201],
     )
+    assert.equal((await post('chart', 0, { chart: 'straits' })).status, 200)
+    assert.equal((await state(1)).chart, 'straits')
+    const obsolete = await mf.dispatchFetch('http://crownreach.test/api/state?code=' + code, {
+      headers: headers(1),
+    })
+    assert(obsolete.status >= 400)
+    assert.match((await obsolete.json()).error, /Reload/)
     assert.equal((await post('start', 0)).status, 200)
+    assert((await post('chart', 0, { chart: 'lantern' })).status >= 400)
+    assert.equal((await state(0)).game.chart, 'straits')
     assert.equal((await state(0)).roster.length, 6)
     assert.equal(
       (await post('seal', 0, { round: 1, orders: [{ type: 'research', tech: 'banking' }] })).status,
@@ -122,7 +131,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert(seat >= 0)
     const booking = {
       type: 'freight',
-      good: exportsByPort[trader],
+      good: exportGood(trader, expired.game.trade.chart),
       amount: 2,
       to: wind[2],
       course: 'coast',
@@ -144,6 +153,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
         db = await mf.getD1Database('DB')
         const restored = (await state(seat)).game.trade
         assert.equal(restored.weatherVersion, 2)
+        assert.equal(restored.chart, 'straits')
         assert.deepEqual(restored.ports, loaded.trade.ports)
         assert.deepEqual(restored.ship, loaded.trade.ship)
       }

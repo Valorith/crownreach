@@ -3,6 +3,7 @@ import {
   captain,
   roomCode,
   createRoom,
+  requireChartClient,
   snapshot,
   advanceRoom,
   issueRoomAction,
@@ -79,7 +80,15 @@ async function create(db, account, data) {
     .run()
   for (let i = 0; i < 5; i++) {
     const code = roomCode(),
-      r = createRoom(code, { account, name, bot: false }, data.practice === true)
+      r = rules(() =>
+        createRoom(
+          code,
+          { account, name, bot: false },
+          data.practice === true,
+          SEASON_MS,
+          data.chart,
+        ),
+      )
     r.rev = 1
     const insert = await db
       .prepare(
@@ -99,7 +108,7 @@ async function commit(db, r, expected) {
     .run()
   return result.meta.changes === 1
 }
-async function operate(db, identity, action, data, url) {
+async function operate(db, identity, action, data, url, capability) {
   if (action === 'create') return create(db, identity, data)
   const code = String(data.code ?? url.searchParams.get('code') ?? '').toUpperCase()
   if (!/^[A-Z2-9]{5}$/.test(code)) throw new Problem(404, 'No chart table has that code.')
@@ -114,6 +123,7 @@ async function operate(db, identity, action, data, url) {
     if (!row) throw new Problem(404, 'No chart table has that code.')
     const r = JSON.parse(row.snapshot)
     let p = r.seats.findIndex((s) => s.account === identity)
+    if (action === 'join' || p >= 0) rules(() => requireChartClient(r, capability))
     if (action === 'join' && p < 0) {
       if (r.game || r.seats.length >= 6)
         throw new Problem(409, 'This chart table is already sailing or full.')
@@ -167,7 +177,7 @@ export default {
           },
         })
       }
-      const action = route.match(/^\/api\/(create|join|state|start|bot|seal)$/)?.[1]
+      const action = route.match(/^\/api\/(create|join|state|start|bot|seal|chart)$/)?.[1]
       if (!action && route !== '/auth/me') throw new Problem(404, 'Unknown route.')
       if (request.method !== (action && action !== 'state' ? 'POST' : 'GET'))
         throw new Problem(405, 'Wrong method.')
@@ -185,7 +195,14 @@ export default {
       if (!user) throw new Problem(401, 'Sign in with ChatGPT to enter the Site.')
       if (!linked) throw new Problem(403, 'Hosted matches require a verified Google account link.')
       const data = request.method === 'POST' ? await body(request) : {}
-      return await operate(env.DB, user.id, action, data, url)
+      return await operate(
+        env.DB,
+        user.id,
+        action,
+        data,
+        url,
+        request.headers.get('x-crownreach-atlas'),
+      )
     } catch (e) {
       return json(
         {

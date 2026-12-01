@@ -2,11 +2,17 @@
 
 Each captain starts a new game with a two-lot civilian ship at their home island. Open **Market** in the order book. The six havens trade saffron, indigo and cedar. Select a good and destination to see bids on the atlas, the local ask, change since the last tide, the proposed course and its arrival season. The forecast switch toggles fronts on the chart. Destination, load and course can also be chosen using the keyboard or touch controls below the atlas.
 
+## The Needle Straits exchange
+
+On this chart the six havens export saffron, indigo and cedar in repeating order around the coast. The buyer one island counterclockwise and the buyer two islands clockwise both consume your export every tide. The first trip is sheltered. The second crosses a cut with a published squall forecast and can lead into a different market. Compare the buyers’ stocks before committing. The opposite harbour takes two legs by passage or three along the coast, subject to the usual winds and delays.
+
+All six havens hold a market day every fourth season, consuming one lot of their secondary good if available. Rain still replaces local production with two warehouse lots. Both buyer quotes include the actual chart’s replenishment, demand and route schedule. Exports, staggered secondary demand and opposite-roadstead passages on the Lantern Sea keep their original rules.
+
 ## A first voyage
 
 An export quay with eight saffron lots asks two coin per lot. Loading two costs four coin and one of this season’s two orders. The second order can still be used on land if it is affordable. A distant haven with no saffron bids five. If the two lots arrive alone at that stock level, they settle for ten, giving six net. Another captain unloading there can depress the bid before or alongside your arrival. A loading rival can leave you with a partial cargo. The book reserves the quoted cost and charges only the lots actually received.
 
-A direct passage to the opposite island has one leg. The sheltered coast has three. If next season’s passage is clear, a ship booked this season can arrive on the following tide. A forecast squall holds an unpiloted ship for one tide and costs up to two coin from its eventual delivery. At the same destination stock, the example shipment pays eight by storm passage and ten by sheltered coast. A following wind can shorten the coastal trip. A captain can also spend an order waiting out the front or diverting from the current haven. Other captains can move the price while you wait.
+On the Lantern Sea, a direct passage to the opposite island has one leg. The sheltered coast has three. If next season’s passage is clear, a ship booked this season can arrive on the following tide. A forecast squall holds an unpiloted ship for one tide and costs up to two coin from its eventual delivery. At the same destination stock, the example shipment pays eight by storm passage and ten by sheltered coast. A following wind can shorten the coastal trip. A captain can also spend an order waiting out the front or diverting from the current haven. Other captains can move the price while you wait.
 
 ## Read the tide almanac
 
@@ -36,7 +42,7 @@ Merchant tables already underway at the time of this change retain single-leg mo
 
 - In ordinary weather the producer adds one lot per season. The principal importing haven consumes one. Other non-producing havens consume the good every fourth tide on a staggered schedule. Each good’s local stock is capped at ten.
 - Loading takes place at the opening ask. Under contention, each bidder gets a turn at one lot before any bidder receives another. First priority rotates among the actual bidders. Network submission order has no effect.
-- Existing voyages move one connected leg, or two coastal legs in the marked following wind. Public merchant lanes follow a six-port coastal ring and three opposite-island passages. Cargo remains on its ship during waits, weather delays and course changes. Sailing in ballast permits repositioning. A loaded ship cannot name its loading port as its destination.
+- Existing voyages move one connected leg, or two coastal legs in the marked following wind. The ring links all six havens. The Lantern Sea has three opposite-island passages, and the Needle Straits has six cuts to alternate islands. Cargo remains on its ship during waits, weather delays and course changes. Sailing in ballast permits repositioning. A loaded ship cannot name its loading port as its destination.
 - All cargo arriving at one haven in the same good clears at one bid. For pricing, add half of the arriving volume, rounded down, to available stock after loading. Add the full arriving volume to physical stock. Production and consumption then set the next tide’s opening stock.
 - The ship’s receipt records quantity, loading cost, proceeds after handling and any concession premium. The wallet, cargo, receipt and season commit together. An unfinished voyage earns no proceeds when the match ends. Trading changes the treasury. The three existing victory conditions still decide the crown.
 

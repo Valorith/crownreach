@@ -11,7 +11,12 @@ const starts = {
   5: [0, 1, 2, 3, 4],
   6: [0, 1, 2, 3, 4, 5],
 }
-export function createGame(roster, rotation = 0, seating = roster.map((_, i) => i)) {
+export function createGame(
+  roster,
+  rotation = 0,
+  seating = roster.map((_, i) => i),
+  chart = 'lantern',
+) {
   if (!starts[roster.length]) throw Error('Seat two to six houses.')
   const cells = sites.map((s) => ({ owner: null, force: s.kind === 1 ? 2 : 1, market: false }))
   const players = roster.map((r, i) => {
@@ -33,8 +38,9 @@ export function createGame(roster, rotation = 0, seating = roster.map((_, i) => 
   })
   return {
     round: 1,
-    chartVersion: 2,
-    trade: createTrade(players, rotation),
+    chartVersion: chart === 'straits' ? 3 : 2,
+    ...(chart === 'straits' ? { chart } : {}),
+    trade: createTrade(players, rotation, chart),
     players,
     cells,
     events: [],
@@ -81,6 +87,7 @@ export function view(g, p) {
     round: g.round,
     limit: LIMIT,
     chartVersion: g.chartVersion ?? 1,
+    ...(g.chart ? { chart: g.chart } : {}),
     you: p,
     trade: tradeView(g, p, visible, connected),
     home: me.home,

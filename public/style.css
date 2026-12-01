@@ -418,6 +418,87 @@ main {
     font-size: 17px;
   }
 }
+#footer-chart {
+  font-weight: inherit;
+}
+.sample-crossing {
+  fill: none;
+  stroke: #ffe1a1;
+  stroke-width: 4;
+  stroke-dasharray: 11 5;
+}
+.sample-port circle,
+.sample-port path {
+  fill: none;
+  stroke: #704e26;
+  stroke-width: 2;
+}
+.sample-port rect {
+  fill: #23443f;
+  stroke: #d7bf82;
+  stroke-width: 1;
+}
+.sample-port text {
+  fill: #fff2cb;
+  font:
+    600 12px Georgia,
+    serif;
+}
+.chart-picker {
+  margin: 12px 0 16px;
+}
+.chart-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.chart-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  border: 1px solid #9ca48f;
+  border-radius: 3px;
+  padding: 7px 12px;
+  background: transparent;
+  color: #354c44;
+  text-align: left;
+  font: 16px var(--serif);
+}
+.chart-option svg {
+  width: 64px;
+  height: 38px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+}
+.chart-option svg .rim {
+  stroke-dasharray: 2 3;
+  opacity: 0.65;
+}
+.chart-option svg circle {
+  fill: currentColor;
+  stroke: none;
+}
+.chart-option[aria-pressed='true'] {
+  background: #254840;
+  color: #f2e6bd;
+  border-color: #254840;
+}
+.chart-option:focus-visible {
+  outline: 3px solid #a66526;
+  outline-offset: 2px;
+}
+.chart-picker p {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  margin: 6px 0;
+}
+.preview-chart .lane.passage {
+  stroke: #f6dc9d;
+  stroke-width: 3;
+  opacity: 0.95;
+}
 .market-chart .province {
   display: none;
 }

@@ -2,7 +2,7 @@ import {
   goods,
   specialties,
   concessions,
-  exportsByPort,
+  exportGood,
   demandGood,
   marketCycle,
   windRun,
@@ -15,15 +15,16 @@ import {
   tradeTypes,
   voyageQuote,
 } from './public/trade.js'
-export function createTrade(players, rotation) {
+export function createTrade(players, rotation, chart) {
   const ports = Array.from({ length: 6 }, (_, p) => {
     const stock = goods.map((_, good) =>
-      good === exportsByPort[p] ? 8 : good === demandGood(p) ? 1 : 4,
+      good === exportGood(p, chart) ? 8 : good === demandGood(p, chart) ? 1 : 4,
     )
     return { stock, previous: stock.map(offer) }
   })
   return {
     weatherVersion: 2,
+    ...(chart === 'straits' ? { chart } : {}),
     phase: (6 - (rotation % 6)) % 6,
     ports,
     ships: players.map((h) => ({
@@ -43,6 +44,7 @@ export function tradeView(g, p, visible, connected) {
   if (!m) return null
   return {
     phase: m.phase,
+    ...(m.chart ? { chart: m.chart } : {}),
     ...(m.weatherVersion ? { weatherVersion: m.weatherVersion } : {}),
     ports: m.ports,
     ship: m.ships[p],
@@ -129,7 +131,7 @@ function makeVoyage(ship, o, units, paid, m) {
     origin: ship.port,
     to: o.to,
     course: o.course,
-    legs: course(ship.port, o.to, o.course),
+    legs: course(ship.port, o.to, o.course, m.chart),
     good: o.good,
     amount: units,
     paid,
@@ -243,6 +245,7 @@ export function settleTrade(g, note, linked) {
         ports: opening,
         weatherVersion: m.weatherVersion,
         phase: m.phase,
+        ...(m.chart ? { chart: m.chart } : {}),
         licensed: !!ship.quay && licensed(linked[p], ship.quay.port),
       }
       const q = voyageQuote(
@@ -290,7 +293,7 @@ export function settleTrade(g, note, linked) {
     if (o?.type === 'divert') {
       v.to = o.to
       v.course = o.course
-      v.legs = course(ship.port, o.to, o.course)
+      v.legs = course(ship.port, o.to, o.course, m.chart)
       v.floor = 0
       // A forecast delay already weathered is valid only if the same leg is retained.
       v.cleared = v.cleared === v.legs[0] ? v.cleared : false
@@ -298,7 +301,7 @@ export function settleTrade(g, note, linked) {
     }
     const next = v.legs[0]
     if (
-      squall(ship.port, next, g.round, m.phase) &&
+      squall(ship.port, next, g.round, m.phase, m.chart) &&
       ship.specialty !== 'pilotage' &&
       v.cleared !== next
     ) {

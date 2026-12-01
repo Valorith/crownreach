@@ -92,6 +92,23 @@ In a separate freight experiment, a six-seat Exchange captain earned six crowns 
 
 These fields deliberately stress fast opponents. Each uses a deterministic policy, sampled seat arrangements and seeded choices. Their frequency in human games is unknown. The remaining human playtest question is whether several expedition threats can be read and contested in time at a full table, particularly when a neighbouring rival benefits from someone else's intervention.
 
+## Chart comparison
+
+`node scripts/chart-audit.mjs --held-out` runs 48 paired matches at two seats and 48 at six. Each pair reuses its starting rotation, seat assignment, opposing policies and decision seeds. Merchant pairs a freight order with an affordable house order. Scholar researches and prepares an expedition, Pilot presses territory and Surveyor adapts to the visible frontier. The audit counts changed order books in the first three seasons. Add `--one-voyage --armed` to test a home export followed by Pilot’s territorial policy. Omit `--held-out` for the development block.
+
+| Held-out field | Early books changed | Lantern Sea victories | Needle Straits victories |
+| --- | ---: | --- | --- |
+| Duel, merchant against three rotating opponents | 161 / 288 | 43 expedition, 5 beacons | 30 expedition, 18 beacons |
+| Six houses, two merchants and four land rivals | 532 / 864 | 48 expedition | 39 expedition, 9 beacons |
+
+In the six-house field the two merchants jointly earned one crown on Lantern Sea and four on the Straits. In duels the freight-and-research merchant earned 13 on Lantern Sea and zero on the Straits. The one-export territorial merchant won seven of 48 Straits duels. Selling can fund a contest for the landing. Continuing to ship against an imminent beacon or expedition threat can cost the match.
+
+The early roadstead-to-roadstead triangle variant produced 48 expeditions in its six-seat development field. Direct beacon-to-beacon triangles instead produced 43 beacon wins. The shipped cuts have a roadstead on one side and a beacon on the other. A captain must supply the crossing from one shore, while a neighbour can contest the far landing from its own coast.
+
+`node scripts/chart-audit.mjs --seat-check` gives every captain the same policy and the same decision seed. It rotates the table through all six physical harbours for eight seeds, and divides shared crowns. The initial Straits prototype reused Lantern exports. The six-captain merchant field then ranged from zero to 24 crown shares by harbour. Regularly spaced exports give each captain a sheltered and an exposed buyer; a common fourth-season market day removes the remaining secondary-demand timing skew in this experiment. The final Straits gave each harbour eight shares in both the Pilot and Merchant fields at both seat counts.
+
+Lantern Sea’s unchanged merchant mirror ranged from zero to 16 by harbour in duels and 1.5 to 14 at six seats. That geographical skew is the clearest remaining balance question from this pass. These are deterministic policy comparisons. They do not establish human preference or the best possible play.
+
 ## Regional weather pressure
 
 Run `node scripts/weather-audit.mjs` for six rotating six-captain trading tables. At each docked decision, the same captain also considers the same purse, specialty and posted stocks with the front shifted three islands. Offshore squalls stay on the same crossings. The shifted choice is a counterfactual. Only the original choice advances the table.
