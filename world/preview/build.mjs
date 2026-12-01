@@ -10,6 +10,9 @@ export async function bundle({clockFixture=false}={}){
   for(const [url,[file,mime]] of assets){
     let body=await readFile(path.resolve(here,'../..',file),'utf8')
     if(url==='/')body=body.replace('World pilot · local waters','Private world playtest')
+      .replace('</header>','<form class="account-exit" method="post" action="/auth/logout"><button>Sign out</button></form></header>')
+      .replace('<div id="entry-anchor">','<p id="account-charter" hidden></p><div id="entry-anchor">')
+    if(url==='/style.css')body+=await readFile(path.join(here,'accounts.css'),'utf8')
     files[url]=[mime,body]
   }
   const entry=clockFixture?{stdin:{contents:`import {handle} from './worker.mjs';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 
-export async function playAtlas({browser,url,advance,output,errors}){
+export async function playAtlas({browser,url,advance,output,errors,signIn}){
   const contexts=[]
   const reverse=process.argv.includes('--reverse')
   const desktop={viewport:{width:1440,height:920}}
@@ -12,7 +12,8 @@ export async function playAtlas({browser,url,advance,output,errors}){
     const p=await ctx.newPage();p.setDefaultTimeout(6000)
     p.on('pageerror',e=>errors.push(e.message))
     p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-    await p.goto(url);await p.getByRole('heading',{name:'The Pearl Narrows'}).waitFor()
+    if(signIn)await signIn(p,contexts.length===1?1:0);else await p.goto(url)
+    await p.getByRole('heading',{name:'The Pearl Narrows'}).waitFor()
     return p
   }
   const snap=async(p,file,framing='#map')=>{

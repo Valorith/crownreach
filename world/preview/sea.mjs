@@ -33,7 +33,7 @@ function act(world,seat,route,input){
     switch(route){
       case 'found':
         if(seat>=0){
-          if(world.kingdoms[seat].name!==String(input.name??'').trim())throw Error('This browser already holds a charter.')
+          if(world.kingdoms[seat].name!==String(input.name??'').trim())throw Error('This account already holds a charter.')
           return {seat}
         }
         return {seat:found(world,input.name,input.mooring,input.path),created:true,changed:true}
@@ -54,7 +54,7 @@ function act(world,seat,route,input){
   }catch(error){throw new ChartError(409,error.message)}
 }
 
-// Read the bearer and world in one snapshot. All mark, founding and order writes
+// Read the account's charter and world in one snapshot. All mark, founding and order writes
 // compete with tide writers on the same revision. A lost comparison retries the
 // engine command against the new snapshot; side effects are guarded in the batch.
 export async function visit(db,owner,digest,route,input,now){
@@ -62,7 +62,6 @@ export async function visit(db,owner,digest,route,input,now){
     const row=await db.prepare('SELECT s.state,s.revision,c.seat,c.checkpoint,c.digest FROM preview_sea s LEFT JOIN preview_charters c ON c.owner=? AND c.digest=? WHERE s.id=1')
       .bind(owner,digest).first()
     if(!row){await initialize(db,now());continue}
-    if(!row.digest)throw new ChartError(403,'Reopen the preview in the browser that holds your charter.')
     const world=JSON.parse(row.state)
     if(world.version!==1)throw new ChartError(503,'This world requires another rules version.')
     const time=now()
@@ -87,8 +86,10 @@ export async function visit(db,owner,digest,route,input,now){
       report=homecoming(view,mark,log.results.reverse().map(e=>JSON.parse(e.record)))
     }
     if(remember){
-      const writes=[db.prepare('UPDATE preview_charters SET seat=?,checkpoint=? WHERE digest=? AND owner=? AND '+revisionGuard)
-        .bind(seat,JSON.stringify(mark),digest,owner,row.revision)]
+      const save=row.digest
+        ? db.prepare('UPDATE preview_charters SET seat=?,checkpoint=? WHERE digest=? AND owner=? AND '+revisionGuard)
+        : db.prepare('INSERT INTO preview_charters(seat,checkpoint,digest,owner) SELECT ?,?,?,? WHERE '+revisionGuard)
+      const writes=[save.bind(seat,JSON.stringify(mark),digest,owner,row.revision)]
       writes.push(changed?db.prepare('UPDATE preview_sea SET state=?,revision=revision+1 WHERE id=1 AND revision=?')
         .bind(JSON.stringify(world),row.revision):db.prepare('UPDATE preview_sea SET revision=revision+1 WHERE id=1 AND revision=?').bind(row.revision))
       if(now()>=world.due)continue

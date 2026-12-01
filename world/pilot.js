@@ -18,6 +18,7 @@ let marks
 let state, selected=0, refreshPending=false, rendered=0
 async function call(url,body) {
   const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
+  if(result.status===401 && $('account-charter')){location.replace('/');throw Error('Your sign-in has expired.')}
   const data=await result.json()
   if (!result.ok) throw Error(data.error || 'The chart could not be read.')
   return data
@@ -103,6 +104,12 @@ function render(next,reset=true) {
     if(state.me.cargo || state.me.order?.type==='packet')setPacket(true)
     else if(state.me.order?.to!=null || state.homecoming?.lost.length)setPacket(false)
     else if(chart)setPacket(chart==='relief')
+    else if($('account-charter'))setPacket(state.me.mooring!=null)
+  }
+  const charter=$('account-charter')
+  if(charter){
+    charter.hidden=!state.me
+    if(state.me)charter.textContent=state.me.name+' · '+(state.me.mooring!=null?'Free merchant charter':'Founding crown')
   }
   entrance(state)
   document.body.classList.toggle('house-atlas',houseMode(state))

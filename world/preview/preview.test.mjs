@@ -1,23 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {mkdtemp,rm} from 'node:fs/promises'
+import {readFile,mkdtemp,rm} from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
-import {emulator,origin,owner} from './local.mjs'
+import {randomBytes,createHash} from 'node:crypto'
+import {Miniflare} from 'miniflare'
+import {checkpoint} from '../homecoming.mjs'
+import {emulator,localPreview,origin,owner} from './local.mjs'
+import {issuerFixture} from '../../tests/fixtures/issuer.mjs'
+import {fixtureLogin} from '../../tests/fixtures/google-session.mjs'
 import {openSea} from '../store.mjs'
-import {createCoast,PERIOD} from '../engine.mjs'
+import {createCoast,chart,found,setOrders,PERIOD} from '../engine.mjs'
 
 const temp=()=>mkdtemp(path.join(os.tmpdir(),'soundings-private-d1-'))
 const request=(mf,route,headers={},input)=>mf.dispatchFetch(origin+route,{
-  method:input===undefined?'GET':'POST',headers:{...(input===undefined?{}:{origin,'content-type':'application/json'}),...headers},
+  redirect:'manual',method:input===undefined?'GET':'POST',headers:{...(input===undefined?{}:{origin,'content-type':'application/json'}),...headers},
   ...(input===undefined?{}:{body:JSON.stringify(input)})})
 const gate={'oai-authenticated-user-id':owner}
-async function profile(mf){
-  const r=await request(mf,'/state',gate)
-  assert.equal(r.status,200)
-  const cookie=r.headers.get('set-cookie')
-  assert.match(cookie,/; Path=\/; Secure; HttpOnly; SameSite=Strict/)
-  return {...gate,cookie:cookie.split(';')[0]}
+const issuer=issuerFixture()
+let serial=0
+async function profile(a,subject='preview-'+(++serial)){
+  const cookie=await fixtureLogin(a.db,issuer,subject,'',origin)
+  return {...gate,cookie}
 }
 test('unmodified Worker requires the configured native owner and origin for assets, private reads and founding',async()=>{
   const dir=await temp()
@@ -30,16 +34,31 @@ test('unmodified Worker requires the configured native owner and origin for asse
     }
     assert.equal((await a.mf.dispatchFetch('https://different.invalid/state',{headers:gate})).status,403)
     assert.equal((await a.db.prepare('SELECT COUNT(*) AS n FROM preview_sea').first()).n,0)
-    const p=await profile(a.mf)
+    assert.equal((await request(a.mf,'/state',{...gate,'x-google-subject':'pretend'})).status,401)
+    assert.equal((await request(a.mf,'/_local/accounts',gate)).status,404)
+    assert.equal((await request(a.mf,'/auth/google',gate)).status,503)
+    const p=await profile(a,'wren')
     const create={name:'Wren',path:'crown'}
     assert.equal((await request(a.mf,'/found',{...p,origin:'https://different.invalid'},create)).status,403)
-    assert.equal((await request(a.mf,'/found',gate,create)).status,403)
+    assert.equal((await request(a.mf,'/found',gate,create)).status,401)
     const founded=await request(a.mf,'/found',p,create)
     assert.equal(founded.status,201)
     assert.equal((await founded.json()).me.name,'Wren')
     assert.equal((await request(a.mf,'/state',{...p,'oai-authenticated-user-id':'another-local-fixture'})).status,403)
     assert.equal((await request(a.mf,'/found',p,{name:'Another charter'})).status,409)
+    const secondDevice=await profile(a,'wren'),stranger=await profile(a,'another-wren')
+    assert.notEqual(secondDevice.cookie,p.cookie)
+    assert.equal((await request(a.mf,'/found',secondDevice,create)).status,200)
+    assert.equal((await (await request(a.mf,'/state',secondDevice)).json()).me.name,'Wren')
+    assert.equal((await (await request(a.mf,'/state',stranger)).json()).me,null)
     assert.match(await (await request(a.mf,'/',p)).text(),/Private world playtest/)
+    assert.equal((await request(a.mf,'/auth/logout',p,{})).status,303)
+    assert.equal((await request(a.mf,'/state',p)).status,401)
+    assert.equal((await request(a.mf,'/state',secondDevice)).status,200)
+    await a.db.prepare('UPDATE sessions SET expires=0 WHERE subject=?').bind('wren').run()
+    assert.equal((await request(a.mf,'/state',secondDevice)).status,401)
+    assert.equal(await fixtureLogin(a.db,issuer,'bad-nonce','nonce',origin),null)
+    assert.ok(issuer.stats.pkce>0 && issuer.stats.jwks>0)
   }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })
 
@@ -53,11 +72,11 @@ test('concurrent books and visit-driven D1 tides match SQLite including private 
     a=await emulator(dir,{now})
     const call=(route,h,input)=>request(a.mf,route,h,input)
     const read=async h=>(await call('/state',h)).json()
-    const [m,c]=await Promise.all([profile(a.mf),profile(a.mf)])
+    const [m,c,returningMerchant]=await Promise.all([profile(a,'merchant'),profile(a,'crown'),profile(a,'merchant')])
     const [lm,lc]=[local.issueGuest(),local.issueGuest()]
     const mooring=(await read(m)).entrance.ports[0].home
     const merchant={name:'Lantern',mooring,path:'merchant'}, crown={name:'Cairn',path:'crown'}
-    const created=await Promise.all([call('/found',m,merchant),call('/found',m,merchant),call('/found',c,crown)])
+    const created=await Promise.all([call('/found',m,merchant),call('/found',returningMerchant,merchant),call('/found',c,crown)])
     assert.deepEqual(created.slice(0,2).map(r=>r.status).sort(),[200,201])
     assert.equal(created[2].status,201)
     local.found(lm,merchant.name,mooring,'merchant');local.found(lc,crown.name,undefined,'crown')
@@ -99,10 +118,10 @@ test('concurrent books and visit-driven D1 tides match SQLite including private 
     assert.equal((await call('/moor',m,{home:mooring,tide:39})).status,409)
     assert.deepEqual(await read(c),localView(lc))
     for(let n=0;n<3;n++){
-      const lateCrown=await profile(a.mf)
+      const lateCrown=await profile(a)
       assert.equal((await call('/found',lateCrown,{name:'Late crown '+n,path:'crown'})).status,201)
     }
-    const arrival=await profile(a.mf)
+    const arrival=await profile(a)
     assert.equal((await call('/found',arrival,{name:'Late arrival',path:'crown'})).status,409)
     const accepted=await call('/found',arrival,{name:'Late arrival',path:'merchant'})
     assert.equal(accepted.status,201)
@@ -110,4 +129,59 @@ test('concurrent books and visit-driven D1 tides match SQLite including private 
     assert.equal(lateMerchant.me.stores,4);assert.equal(lateMerchant.me.supplied.length,0)
     assert.ok(lateMerchant.routes.length>0 || lateMerchant.relief.quotes.length>0)
   }finally{local.close();await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})
+
+test('an original cookie-era D1 save migrates unchanged and its captain can explicitly bind it only once',async()=>{
+  const dir=await temp(),time=Date.UTC(2026,11,1)+1
+  let old,a
+  try{
+    old=new Miniflare({host:'127.0.0.1',cf:false,modules:true,script:'export default {fetch(){return new Response(null)}}',
+      compatibilityDate:'2026-05-15',d1Persist:dir,d1Databases:['WORLD_DB']})
+    const db=await old.getD1Database('WORLD_DB'),migration='0000_pearl_narrows_preview.sql'
+    const sql=await readFile(new URL('./drizzle/'+migration,import.meta.url),'utf8')
+    await db.batch([...sql.split('--> statement-breakpoint').map(q=>db.prepare(q.trim())),
+      db.prepare('CREATE TABLE preview_local_migrations(name TEXT PRIMARY KEY)'),
+      db.prepare('INSERT INTO preview_local_migrations VALUES(?)').bind(migration)])
+    const world=createCoast(time,true),seat=found(world,'Wren & Tide',undefined,'crown')
+    setOrders(world,seat,{tide:4,policy:'watch',order:{to:52,effort:2}})
+    const state=JSON.stringify(world),mark=JSON.stringify(checkpoint(chart(world,seat)))
+    const token=randomBytes(32).toString('hex'),oldDigest=createHash('sha256').update(token).digest('hex')
+    const bearer='__Host-soundings_preview='+token
+    await db.batch([db.prepare('INSERT INTO preview_sea VALUES(1,7,?)').bind(state),
+      db.prepare('INSERT INTO preview_charters VALUES(?,?,?,?)').bind(oldDigest,owner,seat,mark),
+      ...world.journal.map(e=>db.prepare('INSERT INTO preview_tides VALUES(?,?)').bind(e.tide,JSON.stringify(e)))])
+    await old.dispose();old=null
+    a=await emulator(dir,{now:()=>time})
+    const same=await profile(a,'wren'),other=await profile(a,'second-wren')
+    const proof={...same,cookie:same.cookie+'; '+bearer}
+    const call=(route,h,body)=>request(a.mf,route,h,body)
+    const read=async h=>(await call('/state',h)).json()
+    assert.equal((await a.db.prepare('SELECT state FROM preview_sea').first()).state,state)
+    assert.equal((await read(same)).me,null)
+    assert.equal((await call('/state',{...gate,cookie:bearer})).status,401)
+    assert.equal((await call('/account/link',other,{})).status,409)
+    assert.match(await (await call('/',proof)).text(),/Link this charter/)
+    assert.equal((await read(proof)).me,null)
+    assert.equal((await call('/account/link',{...proof,origin:'https://other.invalid'},{})).status,403)
+    assert.equal((await call('/account/link',proof,{})).status,303)
+    assert.equal((await call('/account/link',{...other,cookie:other.cookie+'; '+bearer},{})).status,409)
+    assert.equal((await read(other)).me,null)
+    const fresh=await profile(a,'wren'),v=await read(fresh)
+    assert.equal(v.me.seat,seat);assert.equal(v.me.name,'Wren & Tide');assert.deepEqual(v.me.order,{to:52,effort:2})
+    assert.equal((await a.db.prepare('SELECT state FROM preview_sea').first()).state,state)
+    assert.equal((await a.db.prepare('SELECT checkpoint FROM preview_charters WHERE seat=?').bind(seat).first()).checkpoint,mark)
+    assert.equal((await a.db.prepare('SELECT count(*) AS n FROM preview_charters').first()).n,1)
+  }finally{await old?.dispose();await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})
+
+test('the local adapter exposes no synthetic sign-in until explicitly enabled',async()=>{
+  const dir=await temp()
+  let app
+  try{
+    app=await localPreview(dir)
+    const home=await (await fetch(app.url)).text()
+    assert.match(home,/Google sign-in is unavailable/);assert.doesNotMatch(home,/Use a local test account/)
+    assert.equal((await fetch(app.url+'/_local/accounts')).status,404)
+    assert.equal((await fetch(app.url+'/state')).status,401)
+  }finally{await app?.close();await rm(dir,{recursive:true,force:true})}
 })

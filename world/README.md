@@ -4,7 +4,7 @@ The proposed flagship is one continuing sea. A captain returns to a capital, an 
 
 ## Play the private-preview Worker locally
 
-Run `npm.cmd run world:preview` and open `http://127.0.0.1:4190`. This plays the full Pearl Narrows chart on the candidate Worker with its own local D1. Two browser profiles can hold a crown and a merchant under the emulated owner gate. Preserve their cookies when returning. See the [private preview guide](preview/README.md) for the separate database, restart checks and remaining hosted gate.
+Run `npm.cmd run world:preview -- --fixture-accounts` and open `http://127.0.0.1:4190`. Choose **Use a local test account**, then select the Cairn or Lantern captain. Each identity keeps its charter across browsers. Sign in to the same identity from an empty profile to resume. Synthetic sign-in is disabled without the flag. See the [private preview guide](preview/README.md) for account recovery, earlier saves and the separate hosted gate.
 
 ## Start a kingdom in the Pearl Narrows
 

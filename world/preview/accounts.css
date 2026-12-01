@@ -1,0 +1,8 @@
+
+.account-exit {margin:0 0 0 .25rem;flex-shrink:0}
+.account-exit button {background:transparent;color:inherit;border:1px solid #998b68;min-height:44px;margin:0;padding-inline:.65rem;white-space:nowrap}
+header:has(.account-exit)>span:last-of-type {margin-left:auto;font-size:.8rem}
+.signing-desk {display:block;max-width:48rem;margin:8vh auto}
+.signing-desk article {border-left:4px solid #b39157}
+.signing-desk a {color:#254b48}
+#account-charter {font:italic 1.04rem Georgia,serif;margin:.2rem 0 .5rem;color:#305a57}

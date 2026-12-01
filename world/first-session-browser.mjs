@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 
-export async function playFirstSession({browser,url,advance,rebootWhileAway,output,errors}){
+export async function playFirstSession({browser,url,advance,rebootWhileAway,output,errors,signIn,captureReturn}){
   const profiles=[],pages=[]
   const options=[{viewport:{width:1440,height:920}},{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}]
   async function enter(i,storageState){
     profiles[i]=await browser.newContext({...options[i],storageState})
     const p=pages[i]=await profiles[i].newPage()
     p.setDefaultTimeout(6500);p.on('pageerror',e=>errors.push(e.message))
-    await p.goto(url);await p.getByRole('heading',{name:'The Pearl Narrows'}).waitFor()
+    if(signIn)await signIn(p,i);else await p.goto(url)
+    await p.getByRole('heading',{name:'The Pearl Narrows'}).waitFor()
     return p
   }
   const read=async i=>(await (await profiles[i].request.get(url+'/state')).json())
@@ -82,7 +83,7 @@ export async function playFirstSession({browser,url,advance,rebootWhileAway,outp
       assert.equal((await read(1)).me.order.course,course)
       assert.deepEqual(await read(0),crownBefore)
     }
-    const beforeCutoff=await Promise.all(profiles.map(c=>c.storageState()))
+    const beforeCutoff=signIn?[]:await Promise.all(profiles.map(c=>c.storageState()))
     for(const c of profiles)await c.close()
     profiles.length=0
     await rebootWhileAway(0)
@@ -97,12 +98,14 @@ export async function playFirstSession({browser,url,advance,rebootWhileAway,outp
     await act(a,'File landing');await a.locator('#bearing-title').getByText('Filed for tide 6').waitFor()
     advance(1);await clock(a,6)
     assert.ok((await read(0)).me.supplied.includes(58))
-    const keys=await Promise.all(profiles.map(c=>c.storageState()))
+    const keys=signIn?[]:await Promise.all(profiles.map(c=>c.storageState()))
     for(const c of profiles)await c.close()
     profiles.length=0
     await rebootWhileAway(4)
     a=await enter(0,keys[0]);b=await enter(1,keys[1])
     await a.locator('#bearing-title').getByText(/was lost/).waitFor()
+    await b.locator('#bearing-title').getByText(/Delivered to/).waitFor()
+    if(captureReturn)await captureReturn(a,b)
     const claimant=await read(0);assert.ok(claimant.homecoming.lost.includes(58))
     assert.equal(claimant.me.policy,'watch')
     assert.ok(claimant.homecoming.battles.some(e=>e.tile===36 && e.winner===claimant.me.seat))
