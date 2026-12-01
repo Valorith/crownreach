@@ -121,3 +121,20 @@
 .march-factor{margin-top:5px;padding-top:5px;border-top:1px solid #ae997a}
 .march-factor small{display:block;color:#574b3e;font:11px/1.28 system-ui,sans-serif}
 #march-slip .march-factor button,#march-ledger .march-factor button{width:100%;margin-top:3px;min-height:44px;border:1px solid #a48a61;border-radius:5px;color:#594c39;background:#efe1bf;font-size:12px}
+
+#voyage #deck-winter{position:absolute;top:78px;left:calc(clamp(12px,3vw,52px) + 120px);z-index:2;min-height:44px;background:#304e57;color:#f0edda;border:1px solid #92b7b9;border-radius:7px;font:600 13px Georgia,serif}
+#winter-slip,#winter-ledger{color:#304c50}
+.winter-stations,.winter-courses{display:flex;gap:3px;margin:3px 0}
+#winter-slip button,#winter-ledger button{display:flex;justify-content:center;align-items:center;gap:3px;flex:1;min-width:0;min-height:44px;padding:3px 5px;border:1px solid #9eaead;border-radius:5px;background:#e5e5d6;color:#314e50;font:600 11px/1.14 system-ui,sans-serif}
+#winter-slip .winter-stations button,#winter-ledger .winter-stations button{flex-direction:column}
+#winter-slip button[aria-pressed=true],#winter-ledger button[aria-pressed=true]{background:#365957;color:#fbefd0;box-shadow:inset 0 -3px #d29a57}
+.winter-stations svg,.winter-courses svg,#deck-winter svg{width:22px;height:22px;flex-shrink:0}
+.ice-watch{display:block;color:#345d65;font:600 12px/1.5 Georgia,serif}
+.winter-terms,.winter-status{margin:3px 0;font:12px/1.3 system-ui,sans-serif}
+#winter-slip .winter-file,#winter-ledger .winter-file{width:100%;background:#315858;color:#fff0ce;font-size:12px}
+#winter-slip [hidden],#winter-ledger [hidden]{display:none}
+@media(max-width:620px){#voyage #deck-winter{top:81px;left:120px}}
+
+.deck-regions{position:absolute;top:78px;left:clamp(12px,3vw,52px);display:flex;gap:4px;z-index:2}
+#voyage .deck-regions #deck-march,#voyage .deck-regions #deck-winter{position:static}
+@media(max-width:620px){.deck-regions{top:81px;left:8px}}

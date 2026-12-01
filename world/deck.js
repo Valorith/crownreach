@@ -1,4 +1,6 @@
 import {greatSites as tiles} from '/geography.js'
+import {whiteReach} from '/winter-catalog.js'
+import {winterDesk,iceSign} from '/winter-instrument.js'
 import {ochre,dustAt} from '/regional-catalog.js'
 import {regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
@@ -28,13 +30,18 @@ export function deck({submit,found,reload}){
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
   const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
-  let station='rose'
+  let station='rose',winterStation='frost'
+  const allStops={...ochre.nodes,...whiteReach.nodes}
   const regionPins=new Map()
   const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
-  $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch(state.interregions?.own?.cargo?.at??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
+  const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
+  $('deck-winter').innerHTML=iceSign('gate')+'<span>White Reach</span>'
+  $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?'loft':'frost')}
+  $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
   function pickMarch(id){
-    if(!ochre.nodes[id])return
+    if(!allStops[id])return
     if(mode!=='march')freight.reset()
     folded=false;mode='march';station=id;choice=null;unit=null;notice=''
     coast?.choose(null);coast?.marchFocus(id);paint()
@@ -45,6 +52,13 @@ export function deck({submit,found,reload}){
       for(const [id,n] of Object.entries(ochre.nodes).filter(([,n])=>['buyer','producer'].includes(n.role))){
         const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=sign(n.role==='buyer'?'fish':'salt')
         b.title='Inspect '+n.name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
+        $('march-pennants').append(b);regionPins.set(id,b)
+      }
+    }
+    if(v.interregions?.winter&&!regionPins.has('frost')){
+      for(const id of ['frost','drift','loft']){
+        const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=iceSign(id)
+        b.title='Inspect '+allStops[id].name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
         $('march-pennants').append(b);regionPins.set(id,b)
       }
     }
@@ -107,7 +121,7 @@ export function deck({submit,found,reload}){
     const useLeft=dock&&dock.x>pt.x&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+((actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&station==='loft'&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
@@ -130,15 +144,21 @@ export function deck({submit,found,reload}){
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    const polar=Boolean(whiteReach.nodes[station]),winterM=v.interregions?.winter
+    $('deck-winter').hidden=!winterM
+    $('winter-ledger').hidden=!(disabled&&winterM)
+    if(!$('winter-ledger').hidden){$('winter-ledger').querySelector('h3').textContent=whiteReach.nodes[winterStation].name;winterLedger.update(v,winterStation)}
     $('deck-march').hidden=!v.interregions
     $('march-ledger').hidden=!(disabled&&v.interregions)
-    if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[station].name;ledgerDesk.update(v,station)}
-    $('march-slip').hidden=mode!=='march'
+    if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[polar?'rose':station].name;ledgerDesk.update(v,polar?'rose':station)}
+    $('march-slip').hidden=mode!=='march'||polar
+    $('winter-slip').hidden=mode!=='march'||!polar
     ctx.classList.toggle('march-desk',mode==='march')
     $('deck-age').textContent='Tide '+v.tide
     $('deck-forecast').textContent=v.regions[v.forecast[0].region]+' surge'
     const marchWeather=mode==='march'&&station!=='market'&&v.interregions
     if(marchWeather)$('deck-forecast').textContent=dustAt(ochre,v.tide)?'Dust at Red Notch':'Red Notch dust · T'+v.interregions.regions[0].nextDust
+    if(mode==='march'&&polar&&winterM)$('deck-forecast').textContent=(winterM.hard?'Breakup T':'Freeze T')+winterM.changes
     $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
@@ -153,9 +173,10 @@ export function deck({submit,found,reload}){
       if($('deck-crown').disabled)$('deck-merchant').checked=true
       action('',null,null)
     }else if(mode==='march'){
-      $('deck-caption').textContent=station==='market'?'Pearl Narrows':ochre.name
-      $('deck-name').textContent=ochre.nodes[station].name;$('deck-detail').hidden=true
-      desk.update(v,station);action('',null,null)
+      $('deck-caption').textContent=['market','loft'].includes(station)?'Pearl Narrows':polar?whiteReach.name:ochre.name
+      $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
+      const selectedDesk=polar?winter:desk
+      selectedDesk.update(v,station);action('',null,null)
     }else if(mode==='tile' && choice!=null){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
       $('deck-caption').textContent=t.address+' / '+(unit??names[t.kind])
@@ -247,7 +268,7 @@ export function deck({submit,found,reload}){
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
-  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
+  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,.winter-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
   $('deck-wide').onclick=()=>{folded=!wide;if(wide)coast?.close();else coast?.overview()}
   $('deck-refresh').onclick=busyRun(()=>reload())
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}

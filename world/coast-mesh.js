@@ -473,7 +473,7 @@ export function receiptCrate(){
 }
 
 export function regionalPosition(node){
-  if(node.tile!=null){const p=geography[node.tile],offset=node.offset??[0,0];return {x:p.x+offset[0],y:p.y,z:p.z+offset[1]}}
+  if(node.tile!=null){const p=geography[node.tile],offset=node.offset??[0,0];return {x:p.x+offset[0],y:node.elevation??p.y,z:p.z+offset[1]}}
   return {x:(node.col+(Math.abs(node.row)%2)/2-10.5)*Math.sqrt(3),z:(node.row-6.5)*1.5,y:.40}
 }
 function saltPalm(b,x,y,z,size,n){
@@ -671,3 +671,5 @@ export function marketLoads(m,factorSite){
   }
   const mesh=b.mesh();mesh.userData.march=true;return mesh
 }
+
+export {Surface,noise,rings,color,beam,corner,home,slit,beacon}

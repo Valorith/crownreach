@@ -10,7 +10,7 @@ export const origin='https://soundings-preview.invalid',owner='local-preview-own
 export async function emulator(dir,{script,now,regions=false}={}){
   const mf=new Miniflare({host:'127.0.0.1',cf:false,modules:true,script:script??await bundle({clockFixture:Boolean(now)}),
     compatibilityDate:'2026-05-15',d1Persist:dir,d1Databases:['WORLD_DB'],
-    bindings:{PREVIEW_ORIGIN:origin,PREVIEW_OWNER_ID:owner,...(regions?{LOCAL_REGIONAL_ATLAS:'ochre'}:{})},
+    bindings:{PREVIEW_ORIGIN:origin,PREVIEW_OWNER_ID:owner,...(regions?{LOCAL_REGIONAL_ATLAS:regions==='winter'?'winter':'ochre'}:{})},
     ...(now?{serviceBindings:{FIXTURE_TIME:()=>new Response(String(now()))}}:{})})
   try{
     const db=await mf.getD1Database('WORLD_DB')

@@ -1,5 +1,5 @@
 import {createReliefCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
-import {openRegionalRoads} from '../regional-trade.mjs'
+import {openRegionalRoads,openWinterRoads} from '../regional-trade.mjs'
 import {checkpoint,homecoming,nextMoves} from '../homecoming.mjs'
 
 export class ChartError extends Error {
@@ -74,7 +74,7 @@ export async function visit(db,owner,digest,route,input,now,regions=false){
       }
       continue
     }
-    if(regions&&openRegionalRoads(world)){
+    if(regions&&(regions==='winter'?openWinterRoads:openRegionalRoads)(world)){
       await db.prepare('UPDATE preview_sea SET state=?,revision=revision+1 WHERE id=1 AND revision=?').bind(JSON.stringify(world),row.revision).run()
       continue
     }

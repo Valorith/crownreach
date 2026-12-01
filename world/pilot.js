@@ -143,7 +143,7 @@ function render(next,reset=true) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?'Rose salt tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?'Rose salt tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -194,6 +194,11 @@ $('bearing-act').onclick=async()=>{
   const action=bearingAction(state);if(!action)return
   const item=action.file??action.plot??action.review
   try{
+    if(action.review && item.order?.type==='winter-run'){
+      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-winter').click()}
+      else $('winter-ledger').scrollIntoView()
+      return
+    }
     if(action.review && ['regional-load','trade-draw','regional-factor'].includes(item.order?.type)){
       if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-march').click()}
       else $('march-ledger').scrollIntoView()

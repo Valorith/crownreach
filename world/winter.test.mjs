@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {createReliefCoast,chart,found,setOrders,tick} from './engine.mjs'
+import {openRegionalRoads,openWinterRoads} from './regional-trade.mjs'
+import {whiteReach as cfg,hardIce} from './winter-catalog.js'
+import {ochre} from './regional-catalog.js'
+import {greatSites} from '../public/great-chart.js'
+
+const foundMerchant=(w,name)=>found(w,name,undefined,'merchant')
+const create=()=>{const w=createReliefCoast(0),a=foundMerchant(w,'Larch'),b=foundMerchant(w,'Drift');openRegionalRoads(w);return {w,a,b}}
+const file=(w,s,order)=>setOrders(w,s,{tide:w.tide,policy:w.kingdoms[s].policy,order})
+const winter=(course,source='frost')=>({type:'winter-run',region:'white',source,course})
+const salt={type:'regional-load',region:'ochre',source:'rose',course:'barge'}
+const at=(w,s)=>chart(w,s).interregions
+const until=(w,t)=>{while(w.tide<t)tick(w)}
+
+test('opening the north preserves the old Ochre order, in-flight cargo, claims, account and clock',()=>{
+  const {w,a,b}=create();file(w,a,salt);tick(w);file(w,b,{...salt,source:'fennec'})
+  const old=structuredClone(w)
+  assert.equal(openWinterRoads(w),true);assert.equal(openWinterRoads(w),false)
+  const copy=structuredClone(w);delete copy.interregions.winter;assert.deepEqual(copy,old)
+  for(let i=0;i<6;i++){tick(w);tick(old)}
+  assert.deepEqual(w.interregions.traders,old.interregions.traders)
+  assert.deepEqual(w.interregions.markets,old.interregions.markets)
+})
+test('the same keg takes either the faster firm crossing or the quicker lee boat in breakup',()=>{
+  for(const start of [4,8,13])for(const course of ['runners','cutter']){
+    const {w,a,b}=create();openWinterRoads(w);until(w,start)
+    const quotes=at(w,a).winter.courses,prior=at(w,b)
+    assert.equal(quotes.runners.tide<quotes.cutter.tide,start!==8)
+    file(w,a,winter(course,course==='runners'?'frost':'drift'));assert.deepEqual(at(w,b),prior)
+    until(w,start+1);assert.throws(()=>file(w,a,salt),/capacity/)
+    const cold=JSON.parse(JSON.stringify(w))
+    until(w,quotes[course].tide);until(cold,quotes[course].tide)
+    assert.deepEqual(cold,w);assert.equal(at(w,a).own.credit,cfg.courses[course].fee)
+    assert.equal(at(w,a).own.winterReceipt.tide,quotes[course].tide)
+    assert.equal(at(w,a).winter.pitch,1);tick(w);assert.equal(at(w,a).own.credit,cfg.courses[course].fee)
+  }
+})
+test('pitch is worked into two nets and an extra smoked catch consumes real Galehaven salt',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  file(w,a,winter('runners'));file(w,b,salt);const control=structuredClone(w);file(control,a,null)
+  until(w,8);until(control,8)
+  assert.equal(at(w,a).winter.nets,2);assert.equal(at(w,a).winter.made,2)
+  until(w,10);until(control,10)
+  assert.equal(at(w,a).winter.extraCatch,1);assert.equal(at(w,a).winter.nets,1)
+  assert.equal(w.interregions.markets.ochre.cured,control.interregions.markets.ochre.cured+1)
+  assert.equal(w.interregions.markets.ochre.stock+1,control.interregions.markets.ochre.stock)
+})
+test('the works reserves only two berths, freezes terms and leaves the losing charter uncharged',()=>{
+  const {w,a,b}=create(),c=foundMerchant(w,'Third');openWinterRoads(w)
+  for(const [s,source] of [[a,'frost'],[b,'drift'],[c,'frost']])file(w,s,winter('cutter',source))
+  const control=structuredClone(w);file(control,c,null);tick(w);tick(control)
+  const loaded=[a,b,c].filter(s=>at(w,s).own?.cargo);assert.equal(loaded.length,2)
+  assert.equal(at(w,a).winter.berths,0);assert.equal(w.interregions.winter.purse,4)
+  const missed=[a,b,c].find(s=>!loaded.includes(s));assert.equal(at(w,missed).own.winterReceipt.result,'missed')
+  assert.equal(w.kingdoms[missed].stores,control.kingdoms[missed].stores)
+  assert.throws(()=>file(w,missed,winter('runners')),/berth/)
+  until(w,24);assert.equal(loaded.reduce((n,s)=>n+at(w,s).own.credit,0),2)
+})
+test('the north occupies a distinct footprint and its sheltered water course never crosses land between harbours',()=>{
+  const keys=rows=>rows.flatMap(r=>Array.from(r.shape,(_,i)=>[r.col+i,r.row].join()))
+  const old=new Set([...greatSites.map(t=>[t.col,t.row].join()),...keys(ochre.rows)])
+  const n=keys(cfg.rows);assert.equal(n.length,26);assert.equal(new Set(n).size,n.length);for(const xy of n)assert.ok(!old.has(xy))
+  for(const path of cfg.courses.cutter.via.slice(1))for(const cell of path)assert.ok(!old.has(cell.join())&&!n.includes(cell.join()))
+  for(let t=0;t<9;t++)assert.equal(hardIce(t),t>=5)
+})
+
+test('an unfunded late charter can crew the cutter while the private ice sled needs a provision',()=>{
+  const {w,a}=create();openWinterRoads(w);w.kingdoms[a].stores=0
+  assert.throws(()=>file(w,a,winter('runners')),/provisions/)
+  file(w,a,winter('cutter','drift'));until(w,8)
+  assert.equal(at(w,a).own.winterReceipt.amount,1);assert.equal(at(w,a).winter.pitch,1)
+})

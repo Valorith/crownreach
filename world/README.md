@@ -2,6 +2,19 @@
 
 The local flagship is one continuing world. The Pearl Narrows are its first region, and the Ochre March opens directly east of Galehaven. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Winter work in the White Reach
+
+Start the local three-region world with `npm.cmd run world:arctic`. The north fills 26 new land hexes across the strait from Marsh Fell. Cairnwick renders rimepine pitch from its snow-pine yard every four tides. Amber Strand salvages pitchwood on two breakup tides in nine. Each depot holds at most two kegs. Select **White Reach**, tap a yard and compare the two arrival tides before filing.
+
+| Course | Terms | Passage |
+|---|---|---|
+| Ice runners | Outfit the sled with one store. The loft reserves two credits for delivery. | Two stages. The crew waits safely at the source during breakup, then crosses to Blue Gate. |
+| Lee cutter | Crew a berth for one delivery credit. The cooperative covers provisions. | Three stages via Warden Steps and Bell Skerry. The sheltered water stays navigable when the ice road opens into a lead. |
+
+A keg occupies your shared freight capacity. The net loft can commit two receiving berths across shipments underway and kegs on the pier. It reserves the fee on pickup and pays on delivery. On even tides the loft turns a keg into two tarred nets when its rack has room. The off-cycle fishery can spend one net and one Galehaven salt to smoke an extra catch every third tide. The existing fishery and local brine still operate. The loft’s rack, works ledger and public cured-fish tally show those outcomes, while another player’s tender stays private.
+
+The local operator switch adds the region after overdue tides settle. Existing charters, pending orders, cargo and clocks carry forward. Both the SQLite entry point and isolated D1 emulator consume the same rules. `npm.cmd run world:arctic:browser -- --film` plays both courses and records the cutter run. Add `--worker` instead of `--film` for the isolated D1 playthrough.
+
 ## From the Pearl Narrows to the Ochre March
 
 From this checkout run `npm.cmd run world:regions` on Node 24, then open [the local world](http://127.0.0.1:4188). This starts the relief server with the regional extension enabled on its existing save. Use one server on that port. A fresh save starts at tide 4. On an existing save, overdue coastal tides settle under the existing rules before the inland markets open. The database, cookie, charters, coastal hex IDs, pending orders and journal stay in place. Once opened, the region lives in the saved world.

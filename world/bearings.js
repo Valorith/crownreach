@@ -56,7 +56,8 @@ function advice(v){
   const me=v.me, log=v.homecoming, o=me.order, next=v.tide+1
   if(o){
     let tile=me.home,kind='filed',port,preview
-    if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
+    if(o.type==='winter-run'){preview='Take rimepine pitch to the coastal net loft.'}
+    else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
     else if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}
     else if(o.type==='trade-draw'){preview='Transfer trading credit to the space in your treasury.'}
     else if(o.type==='packet'){

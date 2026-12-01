@@ -37,10 +37,10 @@ export function regionalDesk(el,{file,pick,plot}){
   function update(v,id){
     lastView=v;lastKey=id
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
-    const {own}=v.interregions,load=own?.cargo,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
+    const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
     const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor'].includes(pending?.type)
     stations.hidden=Boolean(load);chain.hidden=!load
-    const factor=own?.factor,canHire=home&&!pending&&!load&&!v.me?.cargo&&!factor&&own?.credit>=1
+    const factor=own?.factor,canHire=home&&!pending&&!own?.cargo&&!v.me?.cargo&&!factor&&own?.credit>=1
     factorBox.hidden=!factor&&!canHire;factorButton.hidden=!canHire;factorButton.disabled=running||!canHire
     factorBox.firstChild.textContent=factor?'Factor at '+ochre.nodes[factor.source].name+' · through T'+factor.until:
       'One spare load here if your other pan sells out. Local bids go first. Six tides.'
@@ -76,7 +76,7 @@ export function regionalDesk(el,{file,pick,plot}){
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}
-    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route};button.textContent=(pending?'Replace order':'Load rose salt')+' · 2';button.disabled||=!m.supply[id]||Boolean(v.me?.cargo)||(v.me?.stores??0)+(own?.credit??0)<2}
+    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route};button.textContent=(pending?'Replace order':'Load rose salt')+' · 2';button.disabled||=!m.supply[id]||Boolean(v.me?.cargo||own?.cargo)||(v.me?.stores??0)+(own?.credit??0)<2}
     else if(id==='market'&&own?.credit){
       const available=Math.min(v.interregions.drawRoom,own.credit)
       order={type:'trade-draw',region:ochre.id}

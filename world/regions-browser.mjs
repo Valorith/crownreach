@@ -8,8 +8,9 @@ import {serve} from './server.mjs'
 import {recordViewport} from './viewport-recording.mjs'
 import {localPreview} from './preview/local.mjs'
 import {PERIOD} from './engine.mjs'
+const north=process.argv.includes('--winter')
 const factor=process.argv.includes('--factor'),film=process.argv.includes('--film'),worker=process.argv.includes('--worker'),capture=film||process.argv.includes('--capture')
-const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-ochre-')),out=path.resolve(film?'outputs/ochre-voyage':'outputs/ochre-march')
+const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-ochre-')),out=path.resolve(north?'outputs/white-reach':film?'outputs/ochre-voyage':'outputs/ochre-march')
 const exe=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 let time=Date.UTC(2026,11,1)+1,app,browser,stopFilm
 const profile=[],pages=[],saved=[],errors=[]
@@ -28,7 +29,7 @@ async function step(p,tide){time+=PERIOD;await p.locator('#deck-refresh').click(
 async function image(p,name){if(capture){await p.waitForTimeout(750);await p.screenshot({path:path.join(out,name+'.png')})}}
 try{
   if(capture)await mkdir(out,{recursive:true})
-  app=await start(false);browser=await chromium.launch({executablePath:exe,headless:true})
+  app=await start(north);browser=await chromium.launch({executablePath:exe,headless:true})
   for(const [i,name] of ['Saffron Caravan','Harbour Watch'].entries()){
     const p=await open(i);await p.locator('#deck-found').click();await p.locator('#deck-charter-name').fill(name)
     if(!i)await p.locator('#deck-merchant').check()
@@ -36,6 +37,7 @@ try{
   }
   await pages[1].locator('#deck-nav').click();await pages[1].locator('#deck-action').getByText(/^Land /).click()
   await pages[1].getByRole('button',{name:'Withdraw order'}).waitFor()
+  if(north){await playNorth();assert.deepEqual(errors,[])}else{
   const old=await Promise.all([state(0),state(1)]);assert.ok(old[1].me.order);assert.equal(old[0].interregions,undefined)
   await close();await app.close();app=await start(true)
   let p=await open(0);await open(1,true)
@@ -105,6 +107,7 @@ try{
   }
   assert.deepEqual(errors,[])
   if(!factor)console.log((worker?'Worker/D1':'SQLite')+' migrated the two existing charters and a pending coastal landing. Private filing T4; loaded T5; well T6; barge T7; '+(film?'filmed the confirmed sling transfer and unloading.':'both closed before sale.')+' Cold T8 return credited 5 once and reduced the public bid from 5 to 3. Fennec loaded on trading credit and Galehaven cured a fish lot at T9.')
+  }
 }catch(error){
     if(profile[0]&&pages[0])console.error('Current instrument:',await pages[0].locator('#deck-context').innerText(),'Filed:',(await state(0)).me?.order)
     throw error
@@ -143,4 +146,79 @@ async function playFactor(p){
   }
   console.log(worker?'D1 retained the paid Fennec agent across workerd and fresh account profiles; an ordinary Rose win left the mandate available.':
     'Three independent browser charters tendered at Rose. Two ordinary bids won; the retained agent bought Fennec surplus for the third after a cold restart.')
+}
+
+async function playNorth(){
+  const a=pages[0],btn=(p,name)=>p.getByRole('button',{name,exact:true})
+  await a.locator('#deck-march').click()
+  await a.getByRole('button',{name:/Well & barge/}).click()
+  await a.locator('#march-slip .march-file').click()
+  await a.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()
+  const old=await Promise.all([state(0),state(1)])
+  assert.equal(old[0].me.order.course,'barge');assert.ok(old[1].me.order);assert.equal(old[0].interregions.winter,undefined)
+  await close();await app.close();app=await start('winter')
+  let salt=await open(0,true),ice=await open(1)
+  for(const i of [0,1]){
+    const v=await state(i),{winter:opened,...previous}=v.interregions
+    assert.ok(opened);assert.deepEqual(previous,old[i].interregions)
+    for(const k of ['me','owners','due','kingdoms','journal','relief'])assert.deepEqual(v[k],old[i][k])
+  }
+  await step(ice,5)
+  assert.equal((await state(1)).owners[old[1].me.order.to],old[1].me.seat)
+  await ice.locator('#deck-winter').click();await btn(ice,'Ice runners · T8').focus();await ice.keyboard.press('Space')
+  const privateBefore=await state(0)
+  await btn(ice,'Haul pitch · 1 provision').click();await btn(ice,'Withdraw pitch run').waitFor()
+  assert.deepEqual(await state(0),privateBefore);assert.equal((await state(1)).me.order.course,'runners')
+  await step(ice,6);await image(ice,'cairnwick-loaded')
+  const frameRate=await ice.locator('#coast-canvas').evaluate(async el=>{const before=+el.dataset.draws,start=performance.now();await new Promise(r=>setTimeout(r,1500));return Math.round((+el.dataset.draws-before)*1000/(performance.now()-start))})
+  await btn(ice,'Visit Blue Gate').click();await step(ice,7)
+  await ice.locator('#coast-canvas[data-winter-travel=sled]').waitFor();await ice.locator('#coast-canvas[data-winter-travel=settled]').waitFor()
+  assert.equal((await state(1)).interregions.own.cargo.at,'gate')
+  await ice.locator('#deck-wide').click();await ice.locator('#voyage[data-wide=true]').waitFor();await image(ice,'winter-chart')
+  await close();await app.close();time+=PERIOD;app=await start('winter')
+  salt=await open(0,true);ice=await open(1)
+  assert.equal((await state(0)).interregions.own.receipt.amount,5);assert.equal((await state(1)).interregions.own.winterReceipt.amount,2)
+  const before=await state(1);await ice.locator('#deck-refresh').click();assert.deepEqual((await state(1)).interregions,before.interregions)
+  await salt.locator('#deck-winter').tap();await btn(salt,'Visit Amber Strand').tap()
+  await btn(salt,'Lee cutter · T12').tap()
+  await btn(salt,'Haul pitch · crew berth').tap();await btn(salt,'Withdraw pitch run').waitFor()
+  assert.equal((await state(0)).me.order.source,'drift')
+  await ice.locator('#deck-march').click();await btn(ice,'Visit Fennec Pans').click()
+  await ice.getByRole('button',{name:/Well & barge/}).click();await ice.locator('#march-slip .march-file').click()
+  await ice.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()
+  for(const tide of [9,10,11,12]){
+    if(film&&tide===10){
+      await salt.setViewportSize({width:1000,height:613});await salt.emulateMedia({reducedMotion:'no-preference'})
+      await btn(salt,'Visit Warden Steps').click();await salt.waitForTimeout(600)
+      stopFilm=await recordViewport(profile[0],salt,path.join(out,'white-reach-cutter.webm'),{everyNthFrame:3,frameLimit:260})
+      await salt.waitForTimeout(380)
+    }
+    if(film&&tide===11){await btn(salt,'Visit Bell Skerry').click();await salt.waitForTimeout(480)}
+    if(film&&tide===12){await btn(salt,'Visit Marsh Net Loft').click();await salt.waitForTimeout(570)}
+    await step(salt,tide);const o=(await state(0)).interregions.own
+    if(tide<12)assert.equal(o.cargo.at,['drift','steps','skerry'][tide-9]);else assert.equal(o.winterReceipt.tide,12)
+    if(film&&tide>=10){
+      await salt.locator('#coast-canvas[data-winter-travel='+ (tide===10?'sled':'cutter')+']').waitFor()
+      await salt.locator('#coast-canvas[data-winter-travel=settled]').waitFor()
+    }else assert.equal(await salt.locator('#coast-canvas').getAttribute('data-winter-travel'),'settled')
+  }
+  await step(salt,13)
+  if(film){
+    await salt.waitForTimeout(900);const finish=stopFilm;stopFilm=null;await finish()
+    await salt.emulateMedia({reducedMotion:'reduce'});await salt.setViewportSize({width:390,height:844})
+  }
+  await salt.locator('#deck-winter').tap();await salt.locator('#deck-name').getByText('Marsh Net Loft').waitFor()
+  await salt.locator('#winter-slip .winter-terms').getByText(/1 tarred net · 1 extra smoked catch/).waitFor()
+  assert.equal(await salt.locator('#coast-canvas').getAttribute('data-winter-nets'),'1')
+  assert.ok(await salt.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await image(salt,'marsh-net-loft-phone')
+  const ledger=await profile[0].newPage()
+  await ledger.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args)}})
+  await ledger.goto(app.url);await ledger.locator('#winter-ledger').waitFor()
+  await ledger.locator('#winter-ledger').getByRole('button',{name:'Visit Marsh Net Loft'}).click()
+  await ledger.locator('#winter-ledger .winter-terms').getByText(/1 tarred net · 1 extra smoked catch/).waitFor();await ledger.close()
+  const collision=await salt.evaluate(()=>document.querySelector('#deck-march').getBoundingClientRect().right>document.querySelector('#deck-winter').getBoundingClientRect().left)
+  assert.equal(collision,false)
+  const end=await state(0);assert.equal(end.interregions.own.credit,6);assert.equal(end.interregions.winter.extraCatch,1)
+  console.log((worker?'Local D1':'SQLite')+' preserved two existing charters and pending orders. Sled T5→T8, both profiles closed before payment; cutter T8→T12 for one credit without provisioning. T13 tarred net + Galehaven salt made one additional catch. Close view '+frameRate+' fps; 390px reduced motion passed.')
 }
