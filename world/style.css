@@ -196,3 +196,23 @@ button:focus-visible,select:focus-visible,input:focus-visible {
     font-size:.74rem;
   }
 }
+
+#coast-report { background:#f6edd7; border:1px solid #ab9165; border-left:4px solid #96523c; padding:.65rem 1rem; margin:.5rem 0; }
+#coast-report h2 { margin:0; font-size:1.28rem; }
+#coast-report p { margin:.2rem 0 0; font-size:.91rem; }
+#watch-field[hidden], #scope[hidden], #coast-report[hidden] { display:none }
+.coast-ink,.coast-piece { pointer-events:none; }
+.fed-line { stroke:#ffe5a3; stroke-width:2.3; stroke-linecap:round; opacity:.9; }
+.ferry-border,.ferry-line { fill:none; stroke-linecap:round; }
+.ferry-border { stroke:#164750; stroke-width:5.5; }
+.ferry-line { stroke:#afdbd0; stroke-width:2.5; stroke-dasharray:4 3; }
+.ferry-line.running { stroke:#fff1a4; stroke-width:3.5; }
+.ferry-name,.coast-label { font:bold 8px Georgia,serif; fill:#fff4cf; text-anchor:middle; paint-order:stroke; stroke:#24464a; stroke-width:2px; stroke-linejoin:round; }
+.ferry-name { fill:#c9eddf; letter-spacing:.6px; }
+.raid-ring { fill:none; stroke:#873e32; stroke-width:2.7; stroke-dasharray:7 4; }
+.watch-pin { stroke:#432e20; fill:#ffcf78; stroke-width:1.4; }
+.cut-cross { stroke:#852f24; fill:none; stroke-width:4; stroke-linecap:round; }
+
+.narrows #map { height:clamp(300px,55vh,550px); }
+#coast-raid { display:block; color:#704331; font-weight:600; }
+@media (max-width:780px) { .narrows #map { height:auto; min-height:0; } }

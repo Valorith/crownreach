@@ -1,0 +1,65 @@
+import { greatSites as tiles } from '/geography.js'
+export const coastNames = {0:'HEARTH QUAY',35:'ALDER WEALD',36:'SPICE GARDENS',52:'CAIRN ROADS',58:'PEARL ROADS',59:'OCHRE WEALD',65:'PEARL LIGHT',70:'HEATHER ROADS'}
+const short = id => tiles[id].name.split(' · ')[0]
+const $ = id => document.getElementById(id)
+let close = true
+export function switchCoast(){close=!close}
+const crossing = 'M158.5 169 Q97 225 181 286'
+export function coastInk(state) {
+  const own = state.me?.seat
+  const supplied = new Set(state.me?.supplied)
+  const working = supplied.has(35) && supplied.has(58)
+  const markers = []
+  for (const c of state.contacts) {
+    const [x,y]=tiles[c.tile].xy
+    markers.push('<path class="raid-ring" transform="translate('+x+' '+y+')" d="M-19 -12 0 -23 19 -12 19 12 0 23 -19 12Z"/>')
+  }
+  if (state.me?.policy==='watch' && supplied.has(state.watchPost)) {
+    const [x,y]=tiles[state.watchPost].xy
+    markers.push('<g class="watch-pin" transform="translate('+(x+9)+' '+(y-10)+')"><path d="M0 1V-15l12 2-4 3 4 3-12-2"/><circle r="2"/></g>')
+  }
+  if(own!=null && state.owners[58]===own && !supplied.has(58)) {
+    markers.push('<path class="cut-cross" d="m169 272 24 26m0-26-24 26"/>')
+  }
+  const labels=[[0,189,108],[35,116,158],[36,234,173],[52,213,217],[58,166,313],[59,249,277],[65,281,340],[70,389,389]]
+  for (const [id,x,y] of labels) markers.push('<text class="coast-label" x="'+x+'" y="'+y+'">'+coastNames[id]+'</text>')
+  const supply = [[0,36],[36,52],[52,58],[0,35]].filter(([a,b])=>supplied.has(a)&&supplied.has(b))
+  return '<g class="coast-ink" aria-hidden="true">'+
+    supply.map(([a,b])=>'<path class="fed-line" d="M'+tiles[a].xy+'L'+tiles[b].xy+'"/>').join('')+
+    '<path class="ferry-border" d="'+crossing+'"/><path class="ferry-line '+(working?'running':'')+'" d="'+crossing+'"/>'+
+    '<text class="ferry-name" x="106" y="238">ALDER FERRY</text>'+markers.join('')+'</g>'
+}
+export function coastPanel(state) {
+  const on=Boolean(state.ferry), me=state.me
+  $('coast-report').hidden=!on
+  $('scope').hidden=!on
+  $('watch-field').hidden=!on || !me
+  document.body.classList.toggle('narrows',on)
+  if(!on)return
+  document.querySelector('h1').textContent=state.coast.name
+  $('map').setAttribute('viewBox',close?'82 84 470 355':'0 0 1000 640')
+  $('scope').setAttribute('aria-pressed',String(close))
+  $('scope').textContent=close?'Show whole sea':'Focus Pearl coast'
+  const supplied=new Set(me?.supplied)
+  let title='The harbour approaches', detail='Pearl Company approaches the depot from Ochre Weald. Heather League sails from Heather Roads toward Cairn Roads.'
+  if(me && me.seat===0){
+    if(state.owners[58]===me.seat){
+      if(!supplied.has(58)){title='Pearl Roads is cut off';detail='The depot is yours, but its stores cannot reach the capital. Reopen Cairn Roads or take Alder Weald to supply it by ferry.'}
+      else if(supplied.has(35)&&!supplied.has(52)){title='Alder Ferry is supplying Pearl Roads';detail='Stores are reaching your capital around the blockade at Cairn Roads.'}
+      else{title='Pearl Roads is supplied';detail=supplied.has(35)?'Both the ferry and Cairn Roads link the depot to your capital.':'The depot relies on Cairn Roads. A holding at Alder Weald opens a second supply route.'}
+    }else if(state.owners[58]!==null){title='Pearl Roads is occupied';detail='Recover the depot from a linked holding at Cairn Roads or Alder Weald.'}
+    const pressure=state.contacts.find(c=>c.cut.includes(58))??state.contacts.find(c=>c.tile===58)??state.contacts[0]
+    if(pressure){
+      const a=pressure.approaches[0]
+      detail+=' '+state.kingdoms[a.seat].name+' can reach '+short(pressure.tile)+' from tide '+a.earliest+'.'
+    }
+  }
+  const recent=state.journal.flatMap(entry=>entry.events.filter(e=>e.kind==='raid' && (e.defender===me?.seat || e.seat===me?.seat)).map(e=>{
+    const result=entry.events.find(r=>r.kind==='claim' && r.tile===e.tile)
+    return 'T'+entry.tide+' · '+state.kingdoms[e.seat].name+' raided '+short(e.tile)+' · '+(result ? 'taken by '+state.kingdoms[result.seat].name : 'held')
+  }))
+  $('coast-raid').textContent=recent.at(-1)??'The companies have reached their staging harbours.'
+  $('coast-status').textContent=title
+  $('coast-detail').textContent=detail
+  document.querySelector('.key').textContent='Gold: linked supply　 /　 Dashed curve: Alder Ferry　 /　 Red notches: hostile approach　 /　 Pennant: watch'
+}

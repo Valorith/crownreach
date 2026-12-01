@@ -3,13 +3,26 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createWorld, found, chart, setOrders, tick } from './engine.mjs'
 
 const digest = token => createHash('sha256').update(token).digest('hex')
-export function openSea(file, now = Date.now) {
+export function openSea(file, now = Date.now, initial = createWorld) {
   const db = new DatabaseSync(file)
   db.exec(`PRAGMA busy_timeout=3000;
     CREATE TABLE IF NOT EXISTS sea (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS charters (digest TEXT PRIMARY KEY, seat INTEGER UNIQUE NOT NULL);
     CREATE TABLE IF NOT EXISTS almanac (tide INTEGER PRIMARY KEY, entry TEXT NOT NULL);`)
-  db.prepare('INSERT OR IGNORE INTO sea VALUES(1,?)').run(JSON.stringify(createWorld(now())))
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    if (!db.prepare('SELECT id FROM sea WHERE id=1').get()) {
+      const world = initial(now())
+      db.prepare('INSERT INTO sea VALUES(1,?)').run(JSON.stringify(world))
+      const log = db.prepare('INSERT INTO almanac VALUES(?,?)')
+      for (const entry of world.journal) log.run(entry.tide,JSON.stringify(entry))
+    }
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    db.close()
+    throw error
+  }
   function change(fn) {
     db.exec('BEGIN IMMEDIATE')
     try {

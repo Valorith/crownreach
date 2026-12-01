@@ -8,55 +8,72 @@ import { serve } from './server.mjs'
 import { openSea } from './store.mjs'
 import { PERIOD } from './engine.mjs'
 
+const coast=process.argv.includes('--coast')
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser.')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-world-browser-'))
 const file=path.join(dir,'world.sqlite')
-const output=path.resolve('outputs','world-pilot')
+const output=path.resolve('outputs',coast ? 'pearl-narrows' : 'world-pilot')
 await mkdir(output,{recursive:true})
 const epoch=Date.UTC(2026,11,1)
 let time=epoch+1, app, browser
 const errors=[]
 try {
-  app=await serve({port:0,file,now:()=>time})
+  app=await serve({port:0,file,now:()=>time,coast})
   const port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
-  const desktop=await browser.newContext({viewport:{width:1440,height:900}})
-  const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
-  const a=await desktop.newPage(),b=await phone.newPage()
-  for(const page of [a,b]){page.on('pageerror',err=>errors.push(err.message));await page.goto(app.url)}
-  for(const [page,name] of [[a,'Kingdom of Tern'],[b,'Amber Sound']]){
-    await page.getByLabel('Kingdom name').fill(name)
-    await page.getByRole('button',{name:'Take a charter'}).click()
-    await page.locator('#realm:not([hidden])').waitFor()
-    assert.equal(await page.locator('#title').innerText(),name)
+  if(coast){
+    const {playBlockade}=await import('./coast-browser.mjs')
+    const clock=openSea(file,()=>time)
+    try {
+      const advance=n=>{
+        time+=n*PERIOD
+        assert.equal(clock.advance().ticks,n)
+        assert.equal(clock.advance().ticks,0)
+      }
+      assert.deepEqual(clock.history(),[1,2,3,4])
+      await playBlockade({browser,url:app.url,advance,output,errors})
+      assert.deepEqual(clock.history(),Array.from({length:12},(_,i)=>i+1))
+      assert.deepEqual(errors,[])
+    } finally {clock.close()}
+  }else{
+    const desktop=await browser.newContext({viewport:{width:1440,height:900}})
+    const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+    const a=await desktop.newPage(),b=await phone.newPage()
+    for(const page of [a,b]){page.on('pageerror',err=>errors.push(err.message));await page.goto(app.url)}
+    for(const [page,name] of [[a,'Kingdom of Tern'],[b,'Amber Sound']]){
+      await page.getByLabel('Kingdom name').fill(name)
+      await page.getByRole('button',{name:'Take a charter'}).click()
+      await page.locator('#realm:not([hidden])').waitFor()
+      assert.equal(await page.locator('#title').innerText(),name)
+    }
+    await a.locator('#refresh').click()
+    await a.getByText(/Amber Sound · 2 holdings/).waitFor()
+    const tile=await a.locator('#target option').nth(1).getAttribute('value')
+    await a.locator('#target').selectOption(tile);await a.locator('#policy').selectOption('shelter')
+    await a.locator('#send').focus();await a.keyboard.press('Enter')
+    await a.getByText('Orders saved for tide 1.').waitFor()
+    await a.reload();await a.locator('#realm:not([hidden])').waitFor()
+    assert.equal(await a.locator('#target').inputValue(),tile)
+    await b.locator('#refresh').tap()
+    assert.equal(await b.locator('#target').inputValue(),'')
+    await a.screenshot({path:path.join(output,'persistent-chart.png')})
+    await b.locator('#target').scrollIntoViewIfNeeded()
+    await b.screenshot({path:path.join(output,'standing-orders-phone.png')})
+    await app.close();app=null
+    time=epoch+PERIOD+1
+    // The due tide runs through the same standalone writer with the HTTP service stopped.
+    const clock=openSea(file,()=>time)
+    try {assert.equal(clock.advance().ticks,1);assert.equal(clock.advance().ticks,0)} finally {clock.close()}
+    app=await serve({port,file,now:()=>time})
+    for(const page of [a,b]) {await page.reload();await page.getByText(/^Tide 1 · next/).waitFor()}
+    assert.equal(await a.locator('#target').inputValue(),'')
+    assert.equal(await a.locator('#policy').inputValue(),'shelter')
+    assert.match(await b.locator('#houses').innerText(),/Kingdom of Tern · 3 holdings/)
+    assert.equal(await b.locator('#title').innerText(),'Amber Sound')
+    assert.deepEqual(errors,[])
+    console.log('Two independent kingdoms entered, saved private orders, and returned through a cold HTTP restart after one offline tick. Captures:',output)
   }
-  await a.locator('#refresh').click()
-  await a.getByText(/Amber Sound · 2 holdings/).waitFor()
-  const tile=await a.locator('#target option').nth(1).getAttribute('value')
-  await a.locator('#target').selectOption(tile);await a.locator('#policy').selectOption('shelter')
-  await a.locator('#send').focus();await a.keyboard.press('Enter')
-  await a.getByText('Orders saved for tide 1.').waitFor()
-  await a.reload();await a.locator('#realm:not([hidden])').waitFor()
-  assert.equal(await a.locator('#target').inputValue(),tile)
-  await b.locator('#refresh').tap()
-  assert.equal(await b.locator('#target').inputValue(),'')
-  await a.screenshot({path:path.join(output,'persistent-chart.png')})
-  await b.locator('#target').scrollIntoViewIfNeeded()
-  await b.screenshot({path:path.join(output,'standing-orders-phone.png')})
-  await app.close();app=null
-  time=epoch+PERIOD+1
-  // The due tide runs through the same standalone writer with the HTTP service stopped.
-  const clock=openSea(file,()=>time)
-  try {assert.equal(clock.advance().ticks,1);assert.equal(clock.advance().ticks,0)} finally {clock.close()}
-  app=await serve({port,file,now:()=>time})
-  for(const page of [a,b]) {await page.reload();await page.getByText(/^Tide 1 · next/).waitFor()}
-  assert.equal(await a.locator('#target').inputValue(),'')
-  assert.equal(await a.locator('#policy').inputValue(),'shelter')
-  assert.match(await b.locator('#houses').innerText(),/Kingdom of Tern · 3 holdings/)
-  assert.equal(await b.locator('#title').innerText(),'Amber Sound')
-  assert.deepEqual(errors,[])
-  console.log('Two independent kingdoms entered, saved private orders, and returned through a cold HTTP restart after one offline tick. Captures:',output)
 } finally {
   if(browser)await browser.close()
   if(app)await app.close()

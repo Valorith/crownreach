@@ -6,7 +6,7 @@ Crownreach is a simultaneous-turn strategy game for two to six human and compute
 
 ## Persistent world pilot
 
-The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. [Pilot rules, evidence and release gates](world/README.md).
+The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. The separate Pearl Narrows scenario starts two hostile charter companies near the harbour. Run `npm.cmd run world:coast` and open `http://127.0.0.1:4187`. [Pilot rules, evidence and release gates](world/README.md).
 
 ## Run on Windows
 

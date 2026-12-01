@@ -4,6 +4,8 @@
 
 The separate loopback game, its two-browser restart scenario, four-writer local D1 test, 60-tide economy checks, and public-launch gates are recorded in [the world pilot](world/README.md). Its SQLite file and experimental D1 schema are independent of all match saves. Run `npm.cmd run world:test` and `npm.cmd run world:browser` from the root.
 
+The Pearl Narrows adds a matched 22-tide coalition scenario at three arrival times. Run `npm.cmd run world:browser -- --coast` for the real browser blockade, four idle tides, ferry recovery and saved watch post. The exact positions are captured in `outputs/pearl-narrows/Pearl Narrows - blockaded harbour.png` and `outputs/pearl-narrows/Pearl Narrows - relief crossing.png`. The scripted encounters and remaining abuse gates are documented in the pilot rules.
+
 ## Expedition interception
 
 Run `node tests/browser.mjs --charter-window` from this checkout. The six-seat setup replays ten seasons of legal orders. In season eleven House Azure seals its petition privately. One opponent musters four additional companies at Tern Spice Gardens. When the declaration becomes public, two independent opponents can reach the same Cairn Roads roadstead from different directions. The desktop captain can follow the chart warning with the keyboard. The 390 px, reduced-motion captain can plot from the notice, adjust companies and submit by touch.

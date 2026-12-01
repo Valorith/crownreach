@@ -26,12 +26,18 @@
           The Shared Soundings
         </h1>
         <div class="ruler">
+          <button id="scope" hidden aria-pressed="true">Pearl coast</button>
           <span id="clock">
           </span>
           <button id="refresh">
             Refresh chart
           </button>
         </div>
+        <section id="coast-report" hidden aria-label="Coastal dispatch">
+          <h2 id="coast-status"></h2>
+          <p id="coast-detail"></p>
+          <small id="coast-raid"></small>
+        </section>
         <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
         </svg>
         <p class="key">
@@ -84,6 +90,9 @@
                   Shelter during surges
                 </option>
               </select>
+            </label>
+            <label id="watch-field" hidden>Watch station
+              <select id="watch-at"></select>
             </label>
             <small id="policy-note">
             </small>
