@@ -1,6 +1,6 @@
 # Crownreach
 
-Crownreach is a simultaneous-turn strategy game for two to six browser players. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
+Crownreach is a simultaneous-turn strategy game for two to six human and computer captains. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
 
 ## Run on Windows
 
@@ -13,9 +13,15 @@ npm.cmd start
 
 For a play-only installation, `npm.cmd ci --omit=dev` installs just the account library and its runtime dependencies. Use the full install above to run the development suites.
 
-Open **http://127.0.0.1:4173**. The default server binds to loopback in **Local playtest** mode. Choose **Practice · Lantern Sea** for a short introduction or **Practice · Great Soundings** for the full campaign against two automa without a deadline. To play a shared match on the same computer, select **Host a table**, open the address in another browser profile or private window, enter the five-character code, and select **Join**. The host selects **Set sail**. Multiple tabs of the same profile share a seat.
+Open **http://127.0.0.1:4173**. The default server binds to loopback in **Local playtest** mode. Under **Solo voyage**, choose **Computer captains** (one to five), optionally open **Choose strategies**, then select **Play solo · Great Soundings**. The default is one Trade rival and one Expansion rival. **Quick practice · Lantern Sea** uses the same selected rivals on the smaller chart. To play a shared match on the same computer, select **Host a table**, open the address in another browser profile or private window, enter the five-character code, and select **Join**. The host can choose **Computer strategy**, select **Add computer**, or **Remove** a computer before selecting **Set sail**. Leave berths free for invited humans. A mixed table uses the normal planning deadline. A lone human with computers plays at their own pace. Multiple tabs of the same profile share a seat.
 
 In Google mode, multiple devices can use the same configured Crownreach address. An authenticated captain can rejoin by entering the table code from a new device. Local playtest seats use a random browser-held ticket. Returning to the same origin and browser profile restores that seat. Google tables and playtest tables have separate storage directories.
+
+## Computer captains
+
+Expansion sends companies toward beacons and can march from two fronts in one season. Trade books affordable freight and can build estate markets. Discovery funds Banking, Cartography and Shipwrights early. Any style can contest a public expedition when a favourable scouted march is available. Every computer has the same treasury, two-order allowance, fog and combat rules as a human. Its orders are sealed by the local rules engine and saved with the table. Returning humans keep their seats.
+
+[Configure a solo crew](output/playwright/computer-solo-setup.png) · [Host a mixed table](output/playwright/computer-mixed-lobby.png)
 
 ## Choose a chart
 
@@ -71,6 +77,7 @@ See [Google’s OpenID Connect documentation](https://developers.google.com/iden
 npm.cmd test
 node scripts/soundings-audit.mjs
 node tests/browser.mjs --soundings
+node tests/browser.mjs --computers
 npm.cmd run test:browser
 npm.cmd run test:sites
 npm.cmd run test:reconnect

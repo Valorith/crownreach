@@ -6,7 +6,7 @@ A local release candidate must install from its lockfile on Windows and play fro
 
 ## Great Soundings flagship
 
-Launch `npm.cmd start` in the checkout and open `http://127.0.0.1:4173`. **Host a table** selects the 120-province flagship. Use **Practice · Great Soundings** to try it alone, or select a 24-province chart for a shorter match.
+Launch `npm.cmd start` in the checkout and open `http://127.0.0.1:4173`. **Host a table** selects the 120-province flagship. Use **Play solo · Great Soundings** to try it alone, or select a 24-province chart for a shorter match.
 
 | Gate | Reproduce and inspect |
 | --- | --- |
@@ -32,6 +32,20 @@ Actual gameplay captures are [desktop overview](output/playwright/soundings-over
 - `node tests/browser.mjs --charter-window` uses two copies of a season-eleven position reached by ten seasons of legal orders. The same cases passed in installed Chrome and Edge. Two independent browser profiles control Evensong and Kingsport. The four other seats pass through the authenticated local API. Evensong seals a declaration. The rival refreshes before resolution and sees nothing, then sees the public notice after combat. From the same position, passing allows a season-twelve expedition win; opening the notice from Market and marching to the scouted roadstead stops it and opens season thirteen. [Phone notice from the response season](output/playwright/soundings-charter-notice.png)
 - `npm.cmd test` verifies that a distant seat receives only the public house and due season, with the target and battle hidden. It checks a private failed petition, one payment, no repeat declaration, serialized pending state, the season 17/18 boundary, a pre-existing flagship lobby and immediate-launch saves. Older clients receive a reload message before joining a new-rules flagship.
 - The normal host/join/refresh flagship game reached season 18 with 54 sealed books, 13 marches, six freight bookings and a cold rejoin. All 41 engine/server tests, local Worker/D1 persistence and four Node/Worker browser reconnect cases passed. The matched freight comparison passed again with the original route captures preserved. See the [fixed and fresh policy comparison](BALANCE.md).
+
+## Computer captains
+
+Run `npm.cmd test`, `node tests/browser.mjs --computers` and `npm.cmd run test:sites`. The browser scenario works through the welcome and lobby controls, seals actual orders, closes the guest profile and rejoins the same human seat. Its postgame checks count the computer captains' settled freight receipts and final holdings in the disposable local save.
+
+| Browser | Great Soundings solo, one human and five computers | Great Soundings shared, two humans with Trade and Discovery computers |
+| --- | --- | --- |
+| Chrome | Season 16 expedition. Computers settled eight freight deliveries and held 8–17 tiles each. | Season 18 council. Computers settled nine deliveries and held 14 and 18 tiles. |
+| Edge | Season 14 expedition. Computers settled seven deliveries and held 8–16 tiles each. | Season 12 expedition. Computers settled six deliveries and held 12 and 13 tiles. |
+
+- All 44 engine and Node tests passed. They exercise one to five rivals, host-only roster changes, stale edits, capacity, distinct legal opening orders, visible charter responses and unchanged decisions when hidden holdings or an opponent's sealed orders change. An actual Node process restart preserves a sealed human plan, the second human's unsealed seat and both computer captains.
+- The local Sites Worker/D1 suite passed with an Edge client. It checks a solo Discovery opponent, a mixed table surviving Worker disposal and recreation, guest roster permissions, Banking and freight after resolution, and the existing all-human deadline and concurrency cases.
+- The separate three-human flagship regression reached the season 18 council with 54 sealed order books, 14 marches, six freight bookings and a cold rejoin. The touch practice opening, first-watch guide and merchant practice playthrough also passed. No physical-phone or human playtest was part of this pass.
+- [Solo strategy controls](output/playwright/computer-solo-setup.png) and [mixed lobby before setting sail](output/playwright/computer-mixed-lobby.png) are captures of the local game. The browser and D1 runs cover local runtimes only.
 
 ## Running record
 

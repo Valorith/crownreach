@@ -3,6 +3,7 @@ import {
   captain,
   roomCode,
   createRoom,
+  joinHuman,
   requireChartClient,
   snapshot,
   advanceRoom,
@@ -87,6 +88,7 @@ async function create(db, account, data, capability) {
           data.practice === true,
           SEASON_MS,
           data.chart ?? (['4','5'].includes(capability) ? undefined : 'lantern'),
+          data.opponents,
         ),
       )
     if (r.chart === 'soundings') rules(() => requireChartClient(r, capability))
@@ -128,7 +130,7 @@ async function operate(db, identity, action, data, url, capability) {
     if (action === 'join' && p < 0) {
       if (r.game || r.seats.length >= 6)
         throw new Problem(409, 'This chart table is already sailing or full.')
-      p = r.seats.push({ account: identity, name: rules(() => captain(data.name)), bot: false }) - 1
+      p = rules(() => joinHuman(r,{ account: identity, name: captain(data.name), bot: false }))
       if (await commit(db, r, row.revision)) return json({ state: snapshot(r, p) }, 201)
       continue
     }
@@ -179,7 +181,7 @@ export default {
           },
         })
       }
-      const action = route.match(/^\/api\/(create|join|state|start|bot|seal|chart)$/)?.[1]
+      const action = route.match(/^\/api\/(create|join|state|start|bot|unseat-bot|seal|chart)$/)?.[1]
       if (!action && route !== '/auth/me') throw new Problem(404, 'Unknown route.')
       if (request.method !== (action && action !== 'state' ? 'POST' : 'GET'))
         throw new Problem(405, 'Wrong method.')

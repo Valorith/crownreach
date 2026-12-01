@@ -2142,3 +2142,15 @@ dialog .primary {
 .expedition-notice .soft { min-height: 44px; margin-top: .25rem; background: #efe0b7; color: #213f3d; border-color: #cbad70; }
 .expedition-notice .soft:hover { background: #fff0c9; }
 .expedition-notice .soft:focus-visible { outline: 2px solid #fff4d0; outline-offset: 2px; }
+
+.solo-setup { padding-top: .75rem; }
+.crew-count, .crew-styles label { display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin: .45rem 0; }
+.crew-count label, .crew-styles label { font-size: .85rem; }
+.crew-count select, .crew-styles select { min-height: 40px; color: #193e3e; background: #f1ead6; border: 1px solid #b4a987; border-radius: 4px; padding: .28rem .5rem; font: inherit; }
+.solo-setup details { margin: .5rem 0 .65rem; }
+.crew-styles { padding: .25rem .5rem; }
+.roster .remove-crew { width: auto; margin-left: .5rem; padding: .2rem .5rem; min-height: 38px; font-size: .78rem; }
+
+@media (max-width: 700px) {
+  .crew-count select, .crew-styles select, .roster .remove-crew { min-height: 44px; }
+}

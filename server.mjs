@@ -14,6 +14,7 @@ import {
   captain,
   roomCode,
   createRoom,
+  joinHuman,
   requireChartClient,
   snapshot as snap,
   advanceRoom,
@@ -129,7 +130,7 @@ export function host({
         json(res, 401, { error: 'Sign in with Google to take your seat.' })
         return
       }
-      const route = url.pathname.match(/^\/api\/(create|join|state|start|bot|seal|chart)$/)
+      const route = url.pathname.match(/^\/api\/(create|join|state|start|bot|unseat-bot|seal|chart)$/)
       if (!route) {
         json(res, 404, { error: 'Unknown route.' })
         return
@@ -149,7 +150,7 @@ export function host({
           code = roomCode()
         } while (rooms.has(code))
         const seat = { name, bot: false, ...(account ? { account } : { key: token() }) }
-        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart ?? (['4','5'].includes(req.headers['x-crownreach-atlas']) ? undefined : 'lantern'))
+        const r = createRoom(code, seat, data.practice === true, seasonMs, data.chart ?? (['4','5'].includes(req.headers['x-crownreach-atlas']) ? undefined : 'lantern'), data.opponents)
         if (r.chart === 'soundings') requireChartClient(r, req.headers['x-crownreach-atlas'])
         save(r)
         json(res, 201, { key: seat.key, state: snap(r, 0) })
@@ -177,9 +178,9 @@ export function host({
           bot: false,
           ...(account ? { account } : { key: token() }),
         }
-        r.seats.push(seat)
+        const index = joinHuman(r,seat)
         save(r)
-        json(res, 201, { key: seat.key, state: snap(r, r.seats.length - 1) })
+        json(res, 201, { key: seat.key, state: snap(r, index) })
         return
       }
       const key = req.headers.authorization?.replace(/^Bearer /, '')

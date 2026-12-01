@@ -213,9 +213,19 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     const [host, guest] = clients
     await host.locator('[data-action=host]').click()
     const invite = await host.locator('#table-code').innerText()
+    await host.locator('#bot-style').selectOption('trade')
+    await host.locator('[data-action=bot]').click()
     await guest.locator('#joincode').fill(invite)
     await guest.locator('[data-action=join]').click()
-    await host.locator('.roster li').nth(1).waitFor()
+    await host.locator('.roster li').nth(2).waitFor()
+    assert.equal(await guest.locator('[data-action=unseat-bot]').count(),0)
+    assert.equal((await mf.dispatchFetch('http://crownreach.test/api/bot', {
+      method:'POST', headers:{...headers(7),'Content-Type':'application/json','X-Crownreach-Atlas':'5'},
+      body:JSON.stringify({code:invite,style:'trade'})
+    })).status,400)
+    await host.locator('#bot-style').selectOption('discovery')
+    await host.locator('[data-action=bot]').click()
+    await host.locator('.roster li').nth(3).waitFor()
     await host.locator('[data-action=start]').click()
     await guest.getByRole('heading', { name: 'Season 01' }).waitFor()
     await host.locator('[data-action=muster]').click()
@@ -235,14 +245,46 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     }
     const saved = await restoredView()
     assert.equal(saved.chart, 'soundings')
+    assert.deepEqual(saved.players.map(p => p.style ?? null),[null,null,'trade','discovery'])
+    assert(saved.players.slice(2).every(p => p.ready && !('plan' in p)))
+    assert.equal(saved.plan,null)
     assert.equal(saved.trade.ports.length, 12)
     assert.equal(saved.chronicle.length, 1)
     assert(saved.cells.some(c => c === null))
+    const soloContext=await browser.newContext({extraHTTPHeaders:headers(6)})
+    try {
+      const solo=await soloContext.newPage()
+      await solo.goto(address)
+      await solo.locator('#solo-count').selectOption('1')
+      await solo.locator('#solo-styles summary').click()
+      await solo.locator('[data-solo-style="0"]').selectOption('discovery')
+      await solo.locator('[data-action=great-practice]').click()
+      await solo.getByRole('heading',{name:'Season 01'}).waitFor()
+      await solo.locator('[data-action=muster]').click()
+      await solo.locator('[data-action=seal]').click()
+      await solo.getByRole('heading',{name:'Season 02'}).waitFor()
+      await solo.locator('[data-tab=houses]').click()
+      assert.equal(await solo.locator('.roster li').count(),2)
+      assert.match(await solo.locator('.roster li').nth(1).innerText(),/Computer.*Discovery/)
+    } finally { await soloContext.close() }
     await browser.close()
     browser = null
     await mf.dispose()
     mf = new Miniflare(options)
     assert.deepEqual(await restoredView(), saved)
+    for (const i of [6,7]) {
+      const response = await mf.dispatchFetch('http://crownreach.test/api/seal',{
+        method:'POST', headers:{...headers(i),'Content-Type':'application/json','X-Crownreach-Atlas':'5'},
+        body:JSON.stringify({code:invite,round:2,orders:[]})
+      })
+      assert.equal(response.status,200)
+    }
+    assert.equal((await restoredView()).round,3)
+    const tradedRoom = await (await mf.getD1Database('DB')).prepare('SELECT snapshot FROM rooms WHERE code=?').bind(invite).first()
+    const sailed = JSON.parse(tradedRoom.snapshot).game
+    assert(sailed.players[3].tech.includes('banking'))
+    assert(sailed.trade.ships[2].voyage || sailed.trade.ships[2].ledger?.length)
+
   } finally {
     await browser?.close()
     await mf.dispose()

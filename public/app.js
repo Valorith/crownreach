@@ -4,6 +4,7 @@ import { stamp } from './icons.js'
 import { atlas, atlasLibrary, route } from './atlas.js'
 import {
   charts,
+  computerStyles,
   seaPassages,
   boardSites,
   connections,
@@ -27,6 +28,10 @@ import {
 let selectedChart = 'soundings'
 let sites = boardSites({chart:selectedChart})
 let quickPractice = 'lantern'
+let soloCount = 2
+const soloStyles = ['trade','expansion','discovery','expansion','trade']
+let lobbyStyle = 'expansion'
+let soloExpanded = false
 let merchantChoice = null,
   merchantKey = '',
   animatedLeg = '',
@@ -532,6 +537,22 @@ function chartPicker(id, editable = true) {
     '</p></section>'
   )
 }
+function styleOptions(style) {
+  return Object.entries(computerStyles).map(([key,label]) =>
+    '<option value="' + key + '"' + (key === style ? ' selected' : '') + '>' + label + '</option>').join('')
+}
+function soloSetup() {
+  const flagship = selectedChart === 'soundings'
+  const countOptions = [1,2,3,4,5].map(n => '<option value="' + n + '"' +
+    (n === soloCount ? ' selected' : '') + '>' + n + (n === 1 ? ' opponent' : ' opponents') + '</option>').join('')
+  const styles = soloStyles.slice(0,soloCount).map((style,i) =>
+    '<label>Computer ' + (i+1) + '<select data-solo-style="' + i + '">' + styleOptions(style) + '</select></label>').join('')
+  return '<section class="practice solo-setup"><h3>Solo voyage</h3><div class="crew-count"><label for="solo-count">Computer captains</label>' +
+    '<select id="solo-count">' + countOptions + '</select></div><details id="solo-styles"' +
+    (soloExpanded ? ' open' : '') + '><summary>Choose strategies</summary><p class="small">Expansion sends companies for land. Trade books cargo. Discovery funds research first.</p><div class="crew-styles">' + styles + '</div></details>' +
+    primary(flagship ? 'great-practice' : 'practice','Play solo · ' + charts[selectedChart].name.replace(/^The /,'')) +
+    (flagship ? button('practice','Quick practice · Lantern Sea','soft topgap') : '') + '</section>'
+}
 function welcome() {
   if (profile?.mode === 'sites' && !profile.name)
     return (
@@ -562,21 +583,17 @@ function welcome() {
     chartPicker(selectedChart) +
     '<label class="field" for="captain">Captain’s name</label><input class="text-input" id="captain" maxlength="22" autocomplete="off" value="' +
     esc(name) +
-    '"><div class="topgap">' +
+    '">' + soloSetup() + divider + '<h3>Multiplayer</h3><div class="topgap">' +
     primary('host', 'Host a table') +
     '</div>' +
     '<label class="field" for="joincode">Join a friend’s table</label><div class="joinrow"><input class="text-input" id="joincode" maxlength="5" placeholder="Table code" autocomplete="off" value="' +
     esc(joinCode) +
     '">' +
     button('join', 'Join') +
-    '</div>' +
-    divider +
-    '<div class="practice"><h3>Solo voyage</h3><p class="small">Learn the waters against two rival captains, at your own pace.</p>' +
-    button('practice', quickPractice === 'lantern' ? 'Practice · Lantern Sea' : 'Practice · '+charts[quickPractice].name, 'secondary') + (selectedChart !== quickPractice ? button('great-practice','Practice · Great Soundings','soft topgap') : '') +
     '</div></div>'
   )
 }
-function roster(seats, me) {
+function roster(seats, me, editable = false) {
   return (
     '<ul class="roster">' +
     seats
@@ -586,8 +603,10 @@ function roster(seats, me) {
           swatch(i) +
           esc(h.name) +
           '<small>' +
-          (i === me ? 'You' : h.bot ? 'Automa' : h.ready ? 'Sealed' : 'Captain') +
-          '</small></li>',
+          (h.bot ? 'Computer' + (h.style ? ' · ' + computerStyles[h.style] : '') :
+            i === me ? 'You' : h.ready ? 'Sealed' : 'Human') +
+          '</small>' + (editable && h.bot ? button('unseat-bot','Remove','soft remove-crew',false,
+            'data-seat="' + i + '" aria-label="Remove computer ' + esc(h.name) + '"') : '') + '</li>',
       )
       .join('') +
     '</ul>'
@@ -607,9 +626,11 @@ function lobby() {
     '<div class="hrow"><h3>Houses aboard</h3><span class="chip">' +
     state.roster.length +
     ' / 6</span></div>' +
-    roster(state.roster, state.you) +
+    roster(state.roster, state.you, state.you === 0) +
     (state.you === 0
-      ? button('bot', 'Seat an automa', 'secondary', state.roster.length >= 6) +
+      ? '<div class="crew-count"><label for="bot-style">Computer strategy</label><select id="bot-style">' +
+        styleOptions(lobbyStyle) + '</select></div>' +
+        button('bot', 'Add computer', 'secondary', state.roster.length >= 6) +
         '<div class="topgap">' +
         primary('start', 'Set sail', state.roster.length < 2) +
         '</div>'
@@ -1139,7 +1160,7 @@ async function act(a, el) {
   if (busy) return
   if (a === 'select-chart' && !state) {
     selectedChart = el.dataset.chart
-    quickPractice = selectedChart
+    quickPractice = selectedChart === 'soundings' ? 'lantern' : selectedChart
     render()
     $('.chart-option[aria-pressed=true]')?.focus({ preventScroll: true })
     return
@@ -1318,6 +1339,7 @@ async function act(a, el) {
           name,
           chart: a === 'practice' ? quickPractice : selectedChart,
           practice: a === 'practice' || a === 'great-practice',
+          ...(['practice','great-practice'].includes(a) ? {opponents:soloStyles.slice(0,soloCount)} : {}),
           code: joinCode.trim().toUpperCase(),
         },
         null,
@@ -1329,7 +1351,9 @@ async function act(a, el) {
     } else if (a === 'select-chart') {
       newState(await api('chart', { chart: el.dataset.chart }))
       $('.chart-option[aria-pressed=true]')?.focus({ preventScroll: true })
-    } else if (a === 'start' || a === 'bot') {
+    } else if (a === 'bot' || a === 'unseat-bot') {
+      newState(await api(a, { rev:state.rev, ...(a === 'bot' ? {style:lobbyStyle} : {seat:Number(el.dataset.seat)}) }))
+    } else if (a === 'start') {
       newState(await api(a))
     } else if (a === 'seal') {
       newState(await api('seal', { round: g.round, orders: draft }))
@@ -1414,6 +1438,18 @@ document.addEventListener('keydown', (e) => {
 })
 document.addEventListener('change', (e) => {
   const ctl = e.target
+  if (ctl.id === 'solo-count') {
+    soloCount = Number(ctl.value)
+    soloExpanded = $('#solo-styles').open
+    panel()
+    $('#solo-count').focus()
+    return
+  }
+  if (ctl.dataset.soloStyle !== undefined) {
+    soloStyles[Number(ctl.dataset.soloStyle)] = ctl.value
+    return
+  }
+  if (ctl.id === 'bot-style') { lobbyStyle = ctl.value; return }
   if (ctl.id === 'sound-region' && ctl.value !== '') {
     zoom = true
     const id = Number(ctl.value)*4

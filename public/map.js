@@ -1,5 +1,6 @@
 import { greatSites, greatGraph, greatEdges, openEdges, oceanCut } from './great-chart.js'
 // Public geography is identical in every match. Ownership and garrisons live on the server.
+export const computerStyles = { expansion: 'Expansion', trade: 'Trade', discovery: 'Discovery' }
 export const houses = [
   ['House Solmere', '#e5a94f', 'Sun'],
   ['House Marrow', '#d77a76', 'Rose'],

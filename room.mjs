@@ -1,5 +1,5 @@
 import { createGame, seal, resolve, botPlan, view } from './engine.mjs'
-import { houses, chartId } from './public/map.js'
+import { computerStyles, chartId } from './public/map.js'
 export const SEASON_MS = 100000
 export const WEEK = 7 * 86400000
 export function captain(name) {
@@ -19,6 +19,26 @@ export function roomCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   return Array.from({ length: 5 }, () => alphabet[randomBelow(alphabet.length)]).join('')
 }
+const computerNames = ['Admiral Wren', 'Lady Corvin', 'Commodore Sedge', 'Pilot Grey', 'Captain Vale']
+const defaultRivals = ['trade', 'expansion']
+function addComputer(room, style) {
+  if (room.seats.length >= 6) throw Error('All six berths are occupied.')
+  if (typeof style !== 'string' || !Object.hasOwn(computerStyles, style)) throw Error('Choose a computer strategy.')
+  const name = computerNames.find(candidate => !room.seats.some(s => s.bot && s.name === candidate))
+  room.seats.push({name, bot:true, style})
+}
+export function joinHuman(room, seat) {
+  if (room.game || room.seats.length >= 6) throw Error('This chart table is already sailing or full.')
+  // New humans enter before the computer berths. Existing human seats keep their indices.
+  const index = room.seats.findLastIndex(s => !s.bot) + 1
+  room.seats.splice(index, 0, seat)
+  return index
+}
+function sealComputers(game) {
+  game.players.forEach((house,p) => {
+    if (house.bot && house.plan === null) seal(game,p,botPlan(game,p))
+  })
+}
 export function startRoom(r, seasonMs = SEASON_MS) {
   if (r.game || r.seats.length < 2) throw Error('Seat another house before setting sail.')
   const seating = r.seats.map((_, i) => i)
@@ -27,6 +47,8 @@ export function startRoom(r, seasonMs = SEASON_MS) {
     ;[seating[i], seating[j]] = [seating[j], seating[i]]
   }
   r.game = createGame(r.seats, randomBelow(6), seating, chartId(r.chart), r.publicCharter === true)
+  if (r.seats.filter(s => !s.bot).length === 1) r.practice = true
+  sealComputers(r.game)
   r.deadline = r.practice ? null : Date.now() + seasonMs
 }
 export function requireChartClient(r, capability) {
@@ -44,28 +66,29 @@ export function snapshot(r, p) {
     practice: r.practice,
     chart: r.chart ?? 'lantern',
     deadline: r.deadline,
-    roster: r.seats.map(({ name, bot }) => ({ name, bot })),
+    roster: r.seats.map(({ name, bot, style }) => ({ name, bot, ...(bot && style ? {style} : {}) })),
     game: r.game ? view(r.game, p) : null,
   }
 }
 export function advanceRoom(r, expired = false, seasonMs = SEASON_MS, now = Date.now()) {
   const g = r.game
   if (!g || g.finished) return
+  sealComputers(g)
   const missedDeadline = []
   g.players.forEach((h, p) => {
     if (h.plan !== null) return
-    if (h.bot) seal(g, p, botPlan(g, p))
-    else if (expired) {
+    if (expired) {
       seal(g, p, [])
       missedDeadline.push(p)
     }
   })
   if (g.players.every((h) => h.plan !== null)) {
     resolve(g, missedDeadline)
+    if (!g.finished) sealComputers(g)
     r.deadline = r.practice || g.finished ? null : now + seasonMs
   }
 }
-export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, chart = practice ? 'lantern' : 'soundings') {
+export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, chart = practice ? 'lantern' : 'soundings', opponents) {
   const r = {
     code,
     chart: chartId(chart),
@@ -77,7 +100,10 @@ export function createRoom(code, seat, practice = false, seasonMs = SEASON_MS, c
     practice,
   }
   if (practice) {
-    r.seats.push({ name: 'Admiral Wren', bot: true }, { name: 'Lady Corvin', bot: true })
+    const rivals = opponents === undefined ? defaultRivals : opponents
+    if (!Array.isArray(rivals) || rivals.length < 1 || rivals.length > 5)
+      throw Error('Choose one to five computer captains.')
+    for (const style of rivals) addComputer(r,style)
     startRoom(r, seasonMs)
   }
   return r
@@ -99,9 +125,16 @@ export function issueRoomAction(r, p, action, data, seasonMs = SEASON_MS) {
     startRoom(r, seasonMs)
     return
   }
-  if (action === 'bot' && r.seats.length < 6) {
-    r.seats.push({ name: houses[r.seats.length][0], bot: true })
+  if (action === 'bot' || action === 'unseat-bot') {
+    if ((action === 'unseat-bot' || data.rev !== undefined) && data.rev !== r.rev)
+      throw Error('The roster changed. Choose the berth again.')
+    if (action === 'bot') addComputer(r,data.style === undefined ? 'expansion' : data.style)
+    else {
+      if (!Number.isInteger(data.seat) || !r.seats[data.seat]?.bot)
+        throw Error('Only a computer berth can be removed.')
+      r.seats.splice(data.seat,1)
+    }
     return
   }
-  throw Error('The table is full.')
+  throw Error('Unknown table action.')
 }

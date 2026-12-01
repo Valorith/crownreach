@@ -972,7 +972,10 @@ try {
     for (const n of [3, 4, 5, 6]) await council(n)
     await googleSeats(browser, work)
   }
-  if (charterCheck) {
+  if (process.argv.includes('--computers')) {
+    const {computerTables} = await import('./computers-browser.mjs')
+    await computerTables({pageFor,season,out,work})
+  } else if (charterCheck) {
     await charterCheck.charterTrials({trials:charterFixtures,url,pageFor,season,ended,close,out})
   } else if (openingPair) {
     await openingPair.compareWeather({ fixtures: openingFixtures, pageFor, url, out })

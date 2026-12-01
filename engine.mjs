@@ -37,6 +37,7 @@ export function createGame(
     return {
       name: r.name,
       bot: !!r.bot,
+      ...(r.bot && r.style ? {style:r.style} : {}),
       home,
       coin: flanked ? 6 : 5,
       renown: 0,
@@ -106,7 +107,7 @@ export function view(g, p) {
     tech: me.tech,
     renown: me.renown,
     plan: me.plan,
-    players: g.players.map((h) => ({ name: h.name, bot: h.bot, ready: h.plan !== null })),
+    players: g.players.map((h) => ({ name: h.name, bot: h.bot, ...(h.bot && h.style ? {style:h.style} : {}), ready: h.plan !== null })),
     cells: g.cells.map((c, i) =>
       visible.has(i) ? { ...c, supplied: c.owner === p ? connected.has(i) : undefined } : null,
     ),
@@ -182,11 +183,10 @@ export function seal(g, p, orders) {
   g.players[p].plan = validate(g, p, orders)
 }
 export function botPlan(g, p) {
-  const sites = boardSites(g)
-  const neighbors = connections(g)
-  const v = view(g, p),
-    h = g.players[p],
-    plan = []
+  const v = view(g, p)
+  const sites = boardSites(v)
+  const neighbors = connections(v)
+  const plan = []
   function add(o) {
     try {
       validate(g, p, [...plan, o])
@@ -198,14 +198,19 @@ export function botPlan(g, p) {
   }
   const response = charterApproach(v)
   if (response?.margin > 0) add({ type: 'march', at: response.at, to: response.to, amount: response.amount })
-  if (h.tech.length === 3 && add({ type: 'expedition' })) return plan
-  if (h.bot && p % 2 === 1) {
+  if (v.tech.length === 3 && add({ type: 'expedition' })) return plan
+  const style = v.players[p].style
+  if (style === 'discovery') {
+    const next = ['banking','cartography','shipwrights'].find(tech => !v.tech.includes(tech))
+    if (next) add({type:'research',tech:next})
+  }
+  if (style === 'trade' || (!style && v.players[p].bot && p % 2 === 1)) {
     const booking = merchantOrder(v)
     if (booking) add(booking)
   }
   const owned = sites
     .filter((s) => v.cells[s.id]?.owner === p)
-    .sort((a, b) => ((a.id - h.home + sites.length) % sites.length) - ((b.id - h.home + sites.length) % sites.length))
+    .sort((a, b) => ((a.id - v.home + sites.length) % sites.length) - ((b.id - v.home + sites.length) % sites.length))
   const moves = owned
     .flatMap((s) =>
       neighbors[s.id]
@@ -226,13 +231,21 @@ export function botPlan(g, p) {
         }),
     )
     .filter((m) => m.a > 0)
-    .sort((a, b) => b.value - a.value || ((a.to - h.home + sites.length) % sites.length) - ((b.to - h.home + sites.length) % sites.length))
+    .sort((a, b) => b.value - a.value || ((a.to - v.home + sites.length) % sites.length) - ((b.to - v.home + sites.length) % sites.length))
   if (moves[0]?.value >= 16) {
     const m = moves[0]
     add({ type: 'march', at: m.at, to: m.to, amount: m.a })
   }
-  const unseen = Object.keys(techs).filter((t) => !h.tech.includes(t))
-  if (unseen.length && (p % 3 === 1 || g.round % 2 === 0 || !moves.length))
+  if (style === 'expansion' && moves[0]?.value >= 16) {
+    const flank = moves.find(m => m.value >= 16 && m.at !== moves[0].at && m.to !== moves[0].to)
+    if (flank) add({type:'march',at:flank.at,to:flank.to,amount:flank.a})
+  }
+  if (style === 'trade' && plan.length < 2) {
+    const estate = owned.find(s => s.estate && v.cells[s.id].supplied && !v.cells[s.id].market)
+    if (estate) add({type:'market',at:estate.id})
+  }
+  const unseen = Object.keys(techs).filter((t) => !v.tech.includes(t))
+  if (style !== 'discovery' && unseen.length && (p % 3 === 1 || g.round % 2 === 0 || !moves.length))
     add({ type: 'research', tech: unseen[(p + g.round) % unseen.length] })
   for (const s of [...owned].sort(
     (a, b) =>
@@ -241,7 +254,7 @@ export function botPlan(g, p) {
   )) {
     if (plan.length === 2) break
     if (
-      (h.tech.length < 3 || !owned.some((s) => s.kind === 3 && v.cells[s.id].supplied)) &&
+      (style || v.tech.length < 3 || !owned.some((s) => s.kind === 3 && v.cells[s.id].supplied)) &&
       v.cells[s.id].force < 7
     )
       add({ type: 'muster', at: s.id })

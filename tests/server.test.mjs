@@ -64,6 +64,19 @@ test('Independent credentials, private state, stale submissions, timeout and res
     await post('seal', { code: flagship.state.code, round: 1, orders: [{ type: 'research', tech: 'banking' }] }, flagship.key, '5')
     const [, flagshipBefore] = await get(flagship.state.code, flagship.key, '5')
     assert.equal(flagshipBefore.game.round, 2)
+    const [, mixHost] = await post('create', {name:'Mixed host',chart:'soundings'}, null, '5')
+    const mixed = mixHost.state.code
+    assert.equal((await post('bot',{code:mixed,style:'trade'},mixHost.key,'5'))[0],200)
+    const [, mixGuest] = await post('join',{code:mixed,name:'Mixed guest'},null,'5')
+    assert.equal(mixGuest.state.you,1)
+    assert.equal((await post('bot',{code:mixed,style:'discovery'},mixHost.key,'5'))[0],200)
+    assert.equal((await post('start',{code:mixed},mixHost.key,'5'))[0],200)
+    await post('seal',{code:mixed,round:1,orders:[{type:'muster',at:(await get(mixed,mixHost.key,'5'))[1].game.home}]},mixHost.key,'5')
+    const [, beforeRestart] = await get(mixed,mixGuest.key,'5')
+    assert.equal(beforeRestart.game.round,1)
+    assert.deepEqual(beforeRestart.game.players.map(p=>p.ready),[true,false,true,true])
+    assert.equal(beforeRestart.game.plan,null)
+    assert(!JSON.stringify(beforeRestart).includes(mixHost.key))
     await close()
     // Restore the schema of a saved merchant table from before regional weather.
     const saved = path.join(dir, 'playtest', code + '.json'),
@@ -74,6 +87,13 @@ test('Independent credentials, private state, stale submissions, timeout and res
     room.game.trade.phase %= 3
     await writeFile(saved, JSON.stringify(room))
     await listen(120)
+    const [, mixAfter] = await get(mixed,mixGuest.key,'5')
+    assert.equal(mixAfter.you,1)
+    assert.deepEqual(mixAfter.game,beforeRestart.game)
+    assert.equal((await post('seal',{code:mixed,round:1,orders:[]},mixGuest.key,'5'))[0],200)
+    const [, played] = await get(mixed,mixHost.key,'5')
+    assert.equal(played.game.round,2)
+    assert(played.game.players.slice(2).every(p=>p.ready && p.bot))
     const [, back] = await get(code, a.key)
     assert.equal(back.chart, 'lantern')
     assert.equal((await get(flagship.state.code, flagship.key, '3'))[0], 400)
