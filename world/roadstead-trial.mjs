@@ -11,8 +11,9 @@ function land(w,s,tiles,rest={}){
   }
   file(w,s,null,'shelter',rest)
 }
-export function blockade({paired=false,prepared=false,legacy=false,bothStations=false}={}){
+export function blockade({paired=false,prepared=false,legacy=false,bothStations=false,revision}={}){
   const w=legacy?createCoast(0,true):createReliefCoast(0),incumbent=found(w,'Hearth Admiralty')
+  if(revision!==undefined)w.coast.revision=revision
   const ally=prepared?found(w,'North Sound Guard'):null
   let east=null
   if(bothStations){

@@ -10,9 +10,8 @@ export function holdQuays(w,ally,east){
 }
 // Replays the 78 settled tides of the original occupation. The original
 // merchant still relocates on 51; a separate carrier tests the new job.
-export function occupation({revision=5,arrival=23,issuer,course,delay=0,ring=0,churn=false,independentMaySwitch=false,play=true,land=true,until=95}={}){
-  const {w,ally,east,seats}=blockade({paired:true,prepared:true,bothStations:true})
-  w.coast.revision=revision
+export function occupation({revision=5,arrival=23,issuer,course,delay=0,ring=0,churn=false,independentMaySwitch=false,exchangeAtSlate=false,play=true,land=true,until=95}={}){
+  const {w,ally,east,seats}=blockade({paired:true,prepared:true,bothStations:true,revision})
   const events=[],jobs=[],carriers=[],samples=[],newBids=new Set()
   for(;w.tide<until;){
     holdQuays(w,ally,east)
@@ -45,7 +44,8 @@ export function occupation({revision=5,arrival=23,issuer,course,delay=0,ring=0,c
       if(!v.me.cargo && qs.length){
         const q=qs[0]
         jobs.push({tide:w.tide,seat:s,id:q.call,port:q.port,from:q.from,course:q.course,arrival:q.arrival,wait:q.wait})
-        if(play)file(w,s,{type:'packet',course:q.course,call:q.call,from:q.from})
+        const sealed=exchangeAtSlate && s===carriers[0] && q.sponsor===4 && q.warrantAvailable && v.relief.exchange.next[4]==='warrant'
+        if(play)file(w,s,{type:'packet',course:q.course,call:q.call,from:q.from,...(sealed?{warrant:true}:{})})
       }
     }
     tick(w)

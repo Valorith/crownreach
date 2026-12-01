@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Earned exchange packets under charter churn
+
+Run `node --test world/exchange.test.mjs` and `npm.cmd run world:preview:browser -- --exchange --capture-exchange`. In the original six-job Slate contest, an ordinary Slate-only entrant delivered on tide 79 in both revisions. An entrant serving both ports without a warrant made five Meridian deliveries and zero Slate. Serving both and spending warrants yielded the same five Meridian deliveries and Slate on tides 57 and 79. A contested pack-road sailing showed the cost: after Reedward took Slate on tide 45, ordinary cargo diverted and paid on 46, while the sealed crate landed unpaid on 48.
+
+Three further 90-tide runs began at tides 161, 232 and 307. Under Slate-only competitors, an ordinary newcomer and an ordinary returning veteran each got their first Slate delivery after 4, 9 and 4 tides respectively, and two each over the full window. A repeat carrier serving both ports received 1/1/1 Slate jobs without warrants and 3/2/3 with them, alongside 7/7/8 Meridian jobs. When rivals served both companies, the exchange carrier won two Slate jobs and one Meridian job in each window. Fresh charter creation alone never earns a warrant. Exact account-level monopolization and perceived fairness under human coordination remain untested.
+
+Two independent local Chrome profiles filed against one job in the Worker/D1 preview. The trader earned the licence in play, closed the profile, returned from a database restart, filed a sealed packet and delivered on tide 43. Each of the 18 settled tides had one journal entry. Three revision 5 fixtures matched archived 5ced796 state, 16 additional tides and 16 private views per fixture.
+
 ## Displaced-company relief under the original occupation
 
 Run `node --test world/camps.test.mjs` for the deterministic comparisons. Both allies keep the original ports for all 78 settlements from tide 18 through 95. On revision 4 the last old call disappears on tide 23. A tide-23 entrant never sees a new relief job. On revision 5 the first available camp tender is on 25, the crate loads on 26, and Slate receives it on 29. The captain files articles, lands at Heather Watch on 31 and takes Keelbreaker Head on 38 after a separate Meridian delivery. By tide 95 the captain has made ten deliveries, keeps both titles, holds 19 relief standing and has 12 stores. At least one remote title was supplied for 27 planning windows. The two original anchorages stay closed.

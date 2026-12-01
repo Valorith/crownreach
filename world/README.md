@@ -2,6 +2,12 @@
 
 The proposed flagship is one continuing sea. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Sailing under exchange warrant
+
+On a new revision 6 coast, deliver two ordinary relief crates to earn the permanent packet licence. Your latest ordinary delivery then endorses one warrant for the other company. Open the relief manifest and choose an ordinary sailing for one store, or spend the warrant and two stores to seal the crate to the selected course and destination. Both draw on the same three-store pledge. A sealed crate cannot divert or renew the warrant. Losing or cancelling a tender costs nothing.
+
+When both kinds file for the same berth, the opposite of the last awarded kind has precedence. The first contested award defaults to ordinary. When only one kind files it can take the berth. Existing camp waiting and charter rotation apply within each kind. Earlier saved coasts keep their rules.
+
 ## Displaced companies and the camp register
 
 New revision 5 relief coasts can keep trading after an occupier takes Pearl Light and Reed Yards. Pearl Company can establish Meridian Light by a normal landing from its capital. Heather League can use Slate Downs while it holds that approach from Evensong. The atlas marks the receiving camps with tents. When its region surges, a displaced company consumes a stored ration first. With no ration, it can pledge three treasury stores for one physical Spice Gardens crate if it holds its camp, can afford the pledge and has no other outstanding job. A delivery fills one ration slot. A full purse can limit the carrier’s payout.

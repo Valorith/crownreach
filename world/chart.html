@@ -143,6 +143,10 @@
           <section id="packet-desk" tabindex="-1" hidden aria-label="Relief manifest">
             <h2>Relief manifest</h2>
             <p id="packet-receipt" role="status"></p>
+            <section id="exchange-ledger" hidden aria-label="Packet licence">
+              <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M4 9h45v30H4z"/><path d="m5 10 21 16 22-16M5 37l14-14m16 0 13 14"/><circle cx="41" cy="31" r="11"/><path d="M34 32h14l-4 4h-7zm6-2v-6l5 5"/></svg>
+              <div><h3 id="exchange-title"></h3><p id="exchange-reading"></p></div>
+            </section>
             <form id="packet-form">
               <label>Commission<select id="packet-call" aria-label="Commission"></select></label>
               <label>Loading quay<select id="packet-origin" aria-label="Loading quay"></select></label>
@@ -151,6 +155,7 @@
               </fieldset>
               <p id="packet-terms"></p><small id="packet-weather"></small>
               <button id="packet-submit">File relief sailing</button>
+              <div id="exchange-book" hidden><small id="exchange-terms"></small><button id="exchange-file" type="submit">File exchange packet</button></div>
             </form>
             <p id="packet-empty"></p>
             <section id="pilot-house" hidden><h2>Harbour pilots</h2><p id="pilot-news"></p>

@@ -381,7 +381,7 @@ $('pilot-form').onsubmit=async e=>{
 }
 $('packet-form').onsubmit=async e=>{
   e.preventDefault()
-  const order=packetOrder()
+  const order=packetOrder(e.submitter?.id==='exchange-file')
   if(!order)return
   try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}));$('message').textContent='Manifest sealed for tide '+(state.tide+1)+'.'}
   catch(error){showError(error);await refresh()}

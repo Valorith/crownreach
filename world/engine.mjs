@@ -179,7 +179,7 @@ export function createCoast(now, relief=false) {
 }
 export function createReliefCoast(now){
   const world=createCoast(now,true)
-  world.coast.revision=5
+  world.coast.revision=6
   return world
 }
 function coastBook(world,k) {

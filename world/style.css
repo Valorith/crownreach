@@ -429,6 +429,14 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .swell-chevron {fill:none;stroke:#f3d395;stroke-width:1.6}
 
 .packet-gauge text {fill:#ffebbd;stroke:#244443;stroke-width:3px;paint-order:stroke;font:bold 13px Georgia,serif}
+#exchange-ledger:not([hidden]) {display:flex;align-items:center;gap:.7rem;margin:.7rem 0;padding:.6rem .8rem;border-block:1px solid #ad9468;background:#efe4c7;color:#254642}
+#exchange-ledger svg {width:42px;flex:none;fill:#f8ebcc;stroke:#466961;stroke-width:1.7}
+#exchange-ledger svg circle {fill:#904b32;stroke:#c89b52}
+#exchange-ledger svg path:last-child {stroke:#fff0c8;fill:none}
+#exchange-ledger h3 {font:600 1.08rem Georgia,serif;margin:0}
+#exchange-ledger p {font-size:.88rem;margin:.15rem 0}
+#exchange-book:not([hidden]) {display:grid;gap:.4rem;border-left:3px solid #9a6548;padding:.35rem .65rem;margin:.45rem 0}
+#exchange-file {justify-self:start;min-height:44px}
 .ferry-gauge circle {fill:#2e5251;stroke:#f2d794;stroke-width:1.8}
 .ferry-gauge path {fill:none;stroke:#f5dfac;stroke-width:1.4;stroke-linecap:round}
 #flood-works:not([hidden]) {display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin:.6rem 0;padding:10px 13px;border-block:1px solid #a88b5f;background:#f3e7cd;color:#243e3a}

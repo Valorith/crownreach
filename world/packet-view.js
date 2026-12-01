@@ -15,9 +15,9 @@ export function pickPacket(key,value){
   if(key==='origin')source=Number(value)
   if(key==='course')course=value
 }
-export function packetOrder(){
+export function packetOrder(warrant=false){
   if(!chosen || chosen.keep)return null
-  return {type:'packet',call:chosen.call,from:chosen.from,course:chosen.course}
+  return {type:'packet',call:chosen.call,from:chosen.from,course:chosen.course,...(warrant?{warrant:true}:{})}
 }
 function select(id,list,value){
   const el=$(id)
@@ -29,7 +29,7 @@ function deliveryText(r,v){
   if(!r)return ''
   const t='Tide '+r.tide+' · '
   if(r.result==='delivered')return t+v.kingdoms[r.sponsor].name+' received the crate. +'+r.credited+' stores · +'+r.standing+' service seals.'+(r.returned?' '+r.returned+' unclaimed stores returned to the issuer.':'')+(v.me?.mooring!=null && v.relief.standing===2 && r.standing===2?' Bonded warehouse open · capacity 12.':'')
-  if(r.result==='camp held')return t+'The landing is barred. Your crate is still aboard. Divert now if another receiver is available.'
+  if(r.result==='camp held')return t+'The landing is barred. Your crate is still aboard. '+(v.relief.cargo?.sealed?'The seal holds. Another blocked attempt unloads it unpaid.':'Divert now if another receiver is available.')
   if(r.result==='cargo landed')return t+'The crew unloaded at '+tiles[r.tile].name+'. No delivery pay or articles. The issuer recovered its pledge.'
   if(r.result==='unfilled')return t+'Another sailing secured the cargo or commission. No stores spent.'
   if(r.result==='loaded')return t+'One crate aboard at '+quay[r.tile]+'.'
@@ -74,7 +74,7 @@ function berthRegister(v,selected){
   const last=selected&&(info.campTurns?.[selected.port]??info.berths[selected.port])
   const infoLine=$('berth-rule')
   let reading
-  if(selected?.camp){reading='Refile at the next camp loading to keep your place. The longest-waiting eligible charter goes first. Taking the berth uses that turn even if the crate is later lost.'}
+  if(selected?.camp){reading='Refile at the next camp loading to keep your place. '+(info.exchange?'Within each book the longest-waiting eligible charter goes first.':'The longest-waiting eligible charter goes first.')+' Taking the berth uses that turn even if the crate is later lost.'}
   else if(last && last.seat===v.me?.seat){
     reading='You made the last shared delivery to '+quay[selected.port]+'. Other filers have first call here. An unopposed bid can still sail.'
   }else if(last){
@@ -155,6 +155,14 @@ export function packetPanel(v){
     const saved=v.me?.order?.type==='pilot'?JSON.stringify(v.me.order):null
     select('pilot-window',offers.map((p,i)=>[values[i],p.leg+' · tide '+p.tide]),values.includes(saved)?saved:values.includes(el.value)?el.value:values[0])
   }
+  const licence=info.exchange
+  $('exchange-ledger').hidden=!licence?.completed
+  if(licence?.completed){
+    $('exchange-title').textContent=licence.completed===1?'Packet service · first delivery':'Exchange packet licence'
+    $('exchange-reading').textContent=licence.completed===1?'One more ordinary delivery earns your licence.':cargo?.sealed?'Warrant used. This crate is sealed to its destination.':licence.stamp==null?'Make an ordinary delivery to earn a new warrant.':
+      v.kingdoms[licence.stamp].name+' endorsed your last delivery. One warrant for '+v.kingdoms[licence.stamp===3?4:3].name+'.'
+  }
+  $('exchange-book').hidden=!chosen?.warrantAvailable
   if(!chosen)return
   select('packet-call',[...new Set(options.map(q=>q.call))].map(id=>{
     const c=calls.find(c=>c.id===id);return [id,v.kingdoms[c.sponsor].name+' · '+quay[c.port]]
@@ -177,18 +185,25 @@ export function packetPanel(v){
     const earlier=pair.find(q=>q.arrival<chosen.arrival)
     if(earlier)$('packet-weather').textContent+=' '+courseName[earlier.course]+' still arrives on tide '+earlier.arrival+(cargo?' if you spend your diversion.':'.')
   }
-  $('packet-terms').textContent=cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
+  $('packet-terms').textContent=cargo?.sealed?'Sealed to '+quay[cargo.port]+'. Course fixed.':cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
     'Spend 1 store and your tide order to load. Three stores pledged · '+chosen.standing+' service seals on arrival.'+(v.me.stores===12?' Your treasury is full. Unclaimed pay returns to the issuer up to its capacity.':'')
   const camp=v.diplomacy?.camps?.find(c=>c.port===chosen.port)
   if(camp){
     if(chosen.course==='sheltered')$('packet-weather').textContent='The Saltglass pack road bypasses open water and both occupied quays.'
-    $('packet-terms').textContent+=' '+(chosen.barred?'Passage barred. ETA assumes clearance. ':'')+'To receive pay, the issuer must hold '+quay[camp.port]+'. '+tiles[chosen.course==='sheltered'?camp.inland:camp.approach].name.split(' · ')[0]+' must be neutral, yours or the issuer’s. After one tide held, divert or risk losing the crate unpaid.'
+    $('packet-terms').textContent+=' '+(chosen.barred?'Passage barred. ETA assumes clearance. ':'')+'To receive pay, the issuer must hold '+quay[camp.port]+'. '+tiles[chosen.course==='sheltered'?camp.inland:camp.approach].name.split(' · ')[0]+' must be neutral, yours or the issuer’s. '+(cargo?.sealed?'A second blocked attempt unloads the crate unpaid.':'After one tide held, divert or risk losing the crate unpaid.')
   }
   const station=(camp?[camp]:v.diplomacy?.stations)?.find(p=>p.port===chosen.port && p.open && v.owners[p.tile]!==p.sponsor)
   if(station && !cargo)$('packet-terms').textContent+=' Deliver to earn a three-tide right to land and draw supply at '+tiles[station.tile].name.split(' · ')[0]+'. File within two tides of delivery for two stores and one order.'
   const saved=filed && filed.call===chosen.call && filed.from===chosen.from && filed.course===chosen.course
-  $('packet-submit').textContent=saved?'Sailing filed':cargo?(chosen.keep?'On course':'File diversion'):'File relief sailing'
-  $('packet-submit').disabled=Boolean(chosen.keep || saved)
+  const ordinaryFiled=saved && !filed.warrant
+  if(chosen.warrantAvailable){
+    const favoured=licence.next[chosen.sponsor]==='warrant'?'Exchange packets':'Ordinary packets'
+    $('exchange-terms').textContent=favoured+' have the next berth if both file. The books alternate. An exchange packet costs 2 stores, spends the warrant on loading and cannot divert. Same 3-store pledge.'
+    $('exchange-file').textContent=saved && filed.warrant?'Exchange packet filed':'File exchange packet · 2 stores'
+    $('exchange-file').disabled=Boolean(saved && filed.warrant)
+  }
+  $('packet-submit').textContent=ordinaryFiled?'Sailing filed':cargo?(chosen.keep?'On course':'File diversion'):'File relief sailing'
+  $('packet-submit').disabled=Boolean(chosen.keep || ordinaryFiled)
 }
 function drawLine(plan,cls){
   const ids=plan.legs.flatMap(l=>l.points)

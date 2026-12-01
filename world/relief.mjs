@@ -1,3 +1,4 @@
+import {hasExchange,mayUseWarrant,nextBook,takeBerth,endorse,exchangeView} from './exchange.mjs'
 import {campFor,campHeld,occupied,barred} from './camps.mjs'
 import {ferryClosed} from './freshet.mjs'
 import { forecast } from './weather.mjs'
@@ -101,7 +102,8 @@ export function pilotage(from,to,course,firstTide,pilots=[],w=null) {
 }
 function active(w,k,cmd) {
   const call=w.relief.calls.find(c=>c.id===cmd.call)
-  if(!call || call.sponsor===k.seat)return null
+  if(!call || call.sponsor===k.seat || (hasExchange(w) && k.cargo?.sealed))return null
+  if(cmd.warrant!==undefined && (cmd.warrant!==true || !mayUseWarrant(w,k,call)))return null
   if(call.camp && (k.cargo?.origin??cmd.from)!==36)return null
   const sailing=Boolean(k.cargo)
   if(call.carrier!=null && !(sailing && call.carrier===k.seat))return null
@@ -116,9 +118,9 @@ function active(w,k,cmd) {
 }
 export function validatePacket(w,k,cmd) {
   if(!w.relief || !cmd || cmd.type!=='packet' ||
-      Object.keys(cmd).some(x=>!['type','from','call','course'].includes(x)) || !active(w,k,cmd))
+      Object.keys(cmd).some(x=>!['type','from','call','course','warrant'].includes(x)) || !active(w,k,cmd))
     throw Error('This cargo, course or relief commission is no longer available.')
-  return {type:'packet',from:cmd.from,call:cmd.call,course:cmd.course}
+  return {type:'packet',from:cmd.from,call:cmd.call,course:cmd.course,...(cmd.warrant?{warrant:true}:{})}
 }
 function receipt(k,tide,result,details={}){
   k.packetReceipt={tide,result,...details}
@@ -136,7 +138,7 @@ export function packetQuotes(w,k) {
         const cmd={type:'packet',from,course,call:c.id}
         if(active(w,k,cmd)){
           const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2),w.relief.pilots,w)
-          quotes.push({...cmd,...(c.camp?{camp:true,barred:plan.legs.some(l=>barred(w,c,k.seat,course,l,l.from))}:{}),port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
+          quotes.push({...cmd,...(mayUseWarrant(w,k,c)?{warrantAvailable:true}:{}),...(c.camp?{camp:true,barred:plan.legs.some(l=>barred(w,c,k.seat,course,l,l.from))}:{}),port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
         }
       }
     }
@@ -163,9 +165,12 @@ function berthOrder(w,books){
   for(const [id,{filers}] of calls){
     const call=w.relief.calls.find(c=>c.id===id)
     const last=(call?.camp?w.relief.campTurns:w.relief.berths)?.[call?.port]
-    if(last && filers.length>1){
-      const since=k=>call.camp && k.campQueue?.[call.port]?.round===last.tide?k.campQueue[call.port].since:w.tide+1
-      filers.sort((a,b)=>since(a)-since(b) || Number(a.seat<=last.seat)-Number(b.seat<=last.seat) || a.seat-b.seat)
+    if(call && filers.length>1 && (last || hasExchange(w))){
+      const since=k=>last && call.camp && k.campQueue?.[call.port]?.round===last.tide?k.campQueue[call.port].since:w.tide+1
+      const preferred=hasExchange(w) && nextBook(w,call.sponsor)==='warrant'
+      const priority=k=>Number(Boolean(k.order.warrant)===preferred)
+      filers.sort((a,b)=>priority(b)-priority(a) || since(a)-since(b) ||
+        (last?Number(a.seat<=last.seat)-Number(b.seat<=last.seat) || a.seat-b.seat:0))
     }
   }
   return books.map(k=>{
@@ -189,7 +194,7 @@ export function movePackets(w,crowns,tide,events) {
   // berth competes in the same register as a new loading.
   for(const k of books.filter(k=>k.cargo)){
     const cmd=k.order,call=active(w,k,cmd)
-    if(call?.camp && call.id!==k.cargo.call)continue
+    if(call && (call.camp || hasExchange(w)) && call.id!==k.cargo.call)continue
     k.order=null
     if(!call){receipt(k,tide,'unfilled');continue}
     divert(r,k,cmd,call,tide)
@@ -213,9 +218,10 @@ export function movePackets(w,crowns,tide,events) {
       r.campTurns??={}
       r.campTurns[call.port]={seat:k.seat,tide}
     }
+    takeBerth(w,k,call,Boolean(cmd.warrant))
     if(k.cargo){divert(r,k,cmd,call,tide);continue}
-    r.stock[cmd.from]--;k.stores--;call.carrier=k.seat
-    k.cargo={origin:cmd.from,at:cmd.from,call:call.id,course:cmd.course,loaded:tide,diverted:false}
+    r.stock[cmd.from]--;k.stores-=cmd.warrant?2:1;call.carrier=k.seat
+    k.cargo={origin:cmd.from,at:cmd.from,call:call.id,course:cmd.course,loaded:tide,diverted:false,...(cmd.warrant?{sealed:true}:{})}
     receipt(k,tide,'loaded',{tile:cmd.from,port:call.port})
   }
   const limits=new Map(crowns.map(k=>[k.seat,liquidLimit(w,k.seat)]))
@@ -244,6 +250,7 @@ export function movePackets(w,crowns,tide,events) {
     ship.at=other(leg,ship.at)
     if(ship.at!==call.port){receipt(k,tide,'arrived at waypoint',{tile:ship.at,leg:leg.name});continue}
     if(r.berths && call.contested && !call.camp)r.berths[call.port]={seat:k.seat,tide}
+    endorse(w,k,call.sponsor,ship.sealed)
     const standing=reward(k,call.sponsor,tide)
     k.seals+=standing
     k.reliefStanding=(k.reliefStanding??0)+standing
@@ -254,7 +261,7 @@ export function movePackets(w,crowns,tide,events) {
     // The first successful delivery earns bonded capacity before the bounty is paid.
     k.stores=Math.min(limits.get(k.seat),k.stores+bounty)
     receipt(k,tide,'delivered',{tile:ship.at,leg:leg.name,sponsor:call.sponsor,standing,credited:k.stores-before})
-    events.push({kind:'relief',tile:ship.at,seat:k.seat,sponsor:call.sponsor,standing})
+    events.push({kind:'relief',tile:ship.at,seat:k.seat,sponsor:call.sponsor,standing,...(ship.sealed?{sealed:true}:{})})
     k.lastDelivery=k.packetReceipt
     rebates.push({issuer:w.kingdoms[call.sponsor],delivery:k.packetReceipt})
     r.calls=r.calls.filter(c=>c.id!==call.id);k.cargo=null
@@ -317,7 +324,8 @@ export function reliefView(w,k) {
     while(forecast(tide).region!==region)tide++
     return {seat,port,region,tide}
   })
-  return {...(r.berths?{berths:{...r.berths}}:{}),...(r.campTurns?{campTurns:r.campTurns}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
+  const exchange=exchangeView(w,k)
+  return {...(exchange?{exchange}:{}),...(r.berths?{berths:{...r.berths}}:{}),...(r.campTurns?{campTurns:r.campTurns}:{}),pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
     calls:r.calls.map(({carrier,contested,...c})=>({...c,booked:carrier!=null,...(c.camp?{barred:barred(w,c,k?.seat,'outside') && barred(w,c,k?.seat,'sheltered')}:{})})),
     cargo:ship?{...ship,...(call.camp?{camp:true,barred:course.legs.some(l=>barred(w,call,k.seat,ship.course,l,l.from))}:{}),port:call.port,sponsor:call.sponsor,...course}:null,
     receipt:k?.packetReceipt??null,delivery:k?.lastDelivery??null,standing:k?.reliefStanding??0,quotes:packetQuotes(w,k)}

@@ -59,7 +59,7 @@ function advice(v){
     if(o.type==='packet'){
       const q=v.relief.quotes.find(q=>q.call===o.call&&q.from===o.from&&q.course===o.course)
       tile=o.from;kind='packet';port=v.relief.calls.find(c=>c.id===o.call)?.port
-      preview=me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'
+      preview=o.warrant?'If awarded, the sealed packet spends your warrant and two stores. Its destination and course are fixed.':me.cargo?'Your packet will attempt its filed diversion.':q?'If your bid wins, load at '+quayName(tile)+' for '+quayName(q.port)+', due tide '+q.arrival+'.':'Your bid will be checked against the available commission and cargo.'
     }else if(o.type==='build'){tile=o.tile;preview='Your crew checks title, supply and funds at '+place(tile)+' before building.'}
     else if(o.type==='timber'){tile=58;preview='Offer two stores for one timber load. Only accepted loads are charged.'}
     else if(o.type==='articles'){tile=v.diplomacy.offer?.tile??me.home;preview='The station checks your delivery and two stores before granting three tides of pilotage.'}
@@ -70,7 +70,7 @@ function advice(v){
   }
   if(me.cargo){
     const c=v.relief.cargo,l=c.legs[0]
-    return {kind:'packet',tile:c.at,port:c.port,saved:true,title:'Crate aboard at '+quayName(c.at),note:l.wait?'Hold for '+(l.washout?'the flooded landing':'swell')+' at tide '+next+'. Expected delivery on tide '+c.arrival+'.':'Next tide cross '+l.name+' toward '+quayName(c.port)+'. Expected delivery on tide '+c.arrival+'.',button:'Inspect passage'}
+    return {kind:'packet',tile:c.at,port:c.port,saved:true,title:'Crate aboard at '+quayName(c.at),note:v.relief.receipt?.result==='camp held' && c.barred?(c.sealed?'Sealed packet.':'Divert if another receiver is open.')+' A second blocked attempt unloads the crate unpaid.':l.wait?'Hold for '+(l.washout?'the flooded landing':'swell')+' at tide '+next+'. Expected delivery on tide '+c.arrival+'.':'Next tide cross '+l.name+' toward '+quayName(c.port)+'. Expected delivery on tide '+c.arrival+'.',button:'Inspect passage'}
   }
   const lost=log?.lost?.at(-1)??log?.isolated?.at(-1)
   const last=v.relief.delivery,delivered=last&&log&&last.tide>log.since
