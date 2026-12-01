@@ -2,7 +2,7 @@
 
 Crownreach is a simultaneous-turn strategy game for two to six human and computer captains. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
 
-[Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). The private Site supports solo voyages under the owner’s Sites account. Human tables also require a linked Google account. [Hosted setup and access](SITES.md).
+[Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). Play solo as a guest or sign in with Google to host, join or rejoin human tables. [Hosted setup and access](SITES.md).
 
 ## Run on Windows
 
@@ -57,13 +57,13 @@ Open **Market** on a new table or practice voyage. Choose among twelve havens on
 
 ## ChatGPT Sites target
 
-The local build also produces a server-backed Sites Worker. Run `npm.cmd run test:sites` to build it and test it against local D1. Hosted identity linking is an open release gate. See [Sites architecture and release status](SITES.md).
+The local build also produces a server-backed Sites Worker. Run `npm.cmd run test:sites` to build it and test it against local D1. See [Sites architecture and release status](SITES.md).
 
 ## Google accounts
 
 Use a dedicated Crownreach OAuth client. Complete the setup in your own Google Cloud project.
 
-1. In **Google Auth Platform**, configure Branding and Audience for Crownreach. For an external app in Testing, add the Google accounts that will test it. Select only **openid**, **email**, and **profile** under Data Access.
+1. In **Google Auth Platform**, configure Branding and Audience for Crownreach. Select only **openid**, **email**, and **profile** under Data Access.
 2. Under **Clients**, create an OAuth client of type **Web application**. Register the exact local redirect URI **http://localhost:4173/auth/google/callback**. For a future hosted origin, register **https://YOUR-CROWNREACH-HOST/auth/google/callback**, replacing the host with the final name. This server flow uses a redirect URI and requires no JavaScript origin registration.
 3. Copy `.env.example` to `.env`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for this app and set `CROWNREACH_ORIGIN` to the exact origin without a path. Keep the credentials on the server.
 4. For a local real-account check, run `node --env-file=.env server.mjs` and open **http://localhost:4173**. Choose **Sign in with Google**. Create a match, sign out, then sign in from a second profile with the same Google account and enter the same code. Separate Google accounts occupy separate seats.

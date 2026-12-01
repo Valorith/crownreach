@@ -47,6 +47,10 @@ Run `npm.cmd test`, `node tests/browser.mjs --computers` and `npm.cmd run test:s
 - The separate three-human flagship regression reached the season 18 council with 54 sealed order books, 14 marches, six freight bookings and a cold rejoin. The touch practice opening, first-watch guide and merchant practice playthrough also passed. No physical-phone or human playtest was part of this pass.
 - [Solo strategy controls](output/playwright/computer-solo-setup.png) and [mixed lobby before setting sail](output/playwright/computer-mixed-lobby.png) are captures of the local game. The browser and D1 runs cover local runtimes only.
 
+## Google-only hosted authentication
+
+`npm.cmd run test:sites` covers the compiled public Worker with the Google code exchange and signed local issuer fixture, two browser identities sharing a display email, host/join/seal, legacy seat recovery, logout and expiry. It exercises guest muster, guest ticket recovery after refresh and the inability of a guest ticket to enter an account table. The reconnect suite uses the same callback-issued sessions in the Worker. Ordinary players use Google only; the native Sites gate is no longer part of the game.
+
 ## Owner-private Sites deployment, 2026-12-01
 
 Sites published version 1 at [Crownreach](https://crownreach.rgagnier06.chatgpt.site). Its access policy listed the owner alone and no groups. The deployed source commit `01b07e66abaea361ef949e906d8fc89cd6b4ecfb` and local commit `5a10ce6` have the same Git tree. The deployed Worker uses environment revision 1.

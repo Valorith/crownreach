@@ -8,16 +8,17 @@ export const rooms = sqliteTable(
     revision: integer('revision').notNull(),
     expires: integer('expires').notNull(),
     snapshot: text('snapshot').notNull(),
+    guest: integer('guest').notNull().default(0),
   },
   (table) => [index('rooms_expiry').on(table.expires)],
 )
-// Only a verified OIDC callback can bind a Site account to a Google subject.
+// Historic, verified Google links are read-only aliases for existing seats.
 export const accountLinks = sqliteTable('account_links', {
   siteUserId: text('site_user_id').primaryKey(),
   googleSubject: text('google_subject').notNull().unique(),
 })
 
-// One short-lived challenge per signed-in Site visitor. A second tab supersedes the first.
+// Legacy transactions cannot complete under the new cookie or session format.
 export const linkRequests = sqliteTable('link_requests', {
   siteUserId: text('site_user_id').primaryKey(),
   browserKey: text('browser_key').notNull(),
@@ -26,3 +27,18 @@ export const linkRequests = sqliteTable('link_requests', {
   nonce: text('nonce').notNull(),
   expires: integer('expires').notNull(),
 })
+
+export const loginRequests = sqliteTable('login_requests', {
+  digest: text('digest').primaryKey(),
+  verifier: text('verifier').notNull(),
+  state: text('state').notNull(),
+  nonce: text('nonce').notNull(),
+  expires: integer('expires').notNull(),
+}, table => [index('login_expiry').on(table.expires)])
+
+export const sessions = sqliteTable('sessions', {
+  digest: text('digest').primaryKey(),
+  subject: text('subject').notNull(),
+  name: text('name').notNull(),
+  expires: integer('expires').notNull(),
+}, table => [index('session_expiry').on(table.expires)])

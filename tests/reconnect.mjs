@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { Miniflare } from 'miniflare'
 import { host } from '../server.mjs'
+import { issuerFixture } from './fixtures/issuer.mjs'
+import { fixtureLogin } from './fixtures/google-session.mjs'
 import { sites } from '../public/map.js'
 import { offer } from '../public/trade.js'
 
@@ -54,14 +56,11 @@ async function runtime(label, dir) {
       const sql = await readFile(path.join(folder, name), 'utf8')
       await db.batch(sql.split('--> statement-breakpoint').map((s) => db.prepare(s.trim())))
     }
-    for (let i = 0; i < 3; i++)
-      await db
-        .prepare('INSERT INTO account_links VALUES (?,?)')
-        .bind('qa-' + i, 'qa-subject-' + i)
-        .run()
+    const issuer = issuerFixture(), cookies = []
+    for (let i = 0; i < 3; i++) cookies.push(await fixtureLogin(db, issuer, 'qa-' + i))
     return {
       url: (await mf.ready).href,
-      headers: (i) => ({ 'oai-authenticated-user-id': 'qa-' + i }),
+      headers: i => ({Cookie:cookies[i]}),
       close: () => mf.dispose(),
     }
   } catch (e) {

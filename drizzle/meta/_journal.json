@@ -15,6 +15,13 @@
       "when": 1796134228734,
       "tag": "0001_google_link_request",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796143110625,
+      "tag": "0002_independent_google_sessions",
+      "breakpoints": true
     }
   ]
 }

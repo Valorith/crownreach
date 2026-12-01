@@ -1,6 +1,6 @@
 # ChatGPT Sites runtime
 
-Crownreach runs as an owner-private Worker with the `DB` D1 binding. The registered origin is [Crownreach](https://crownreach.rgagnier06.chatgpt.site). The owner can play solo with the native Sites account. Human tables also require a verified Google account link.
+The [public game](https://crownreach.rgagnier06.chatgpt.site) uses a Worker, D1 and the dedicated Crownreach Google Web client. Visitors can play solo immediately. Google is the only game account.
 
 ## Build and verify on Windows
 
@@ -22,20 +22,18 @@ A submission reads revision R, validates the requested season and plan, and calc
 
 Deadlines are absolute timestamps. An authorized request settles expired seasons before reading or acting. The chart’s season limit bounds catch-up after inactivity. Two racing deadline requests use the same revision check. Expiry persists across Worker restarts. Without traffic the database remains idle until the next request. Active browsers poll at most once every three seconds on Sites. Hidden tabs and finished matches stop interval polling. Unchanged revisions return HTTP 204. Tables expire after seven days without an update. Room creation reclaims a bounded batch of expired rows and limits the live table count to 256.
 
-## Hosted identity decision
+## Player accounts and practice
 
-Sites dispatch owns ChatGPT sign-in, sign-out, its cookies and callback. The Worker reads the stable, Site-scoped authenticated user ID from dispatch and binds seats to that ID. The owner-private sharing policy controls entry to the atlas. Protected operations require a signed-in Site identity. Only expose this Worker through Sites dispatch, which controls the identity headers. The frontend uses top-level anchors for platform sign-in and sign-out.
+**Sign in with Google** starts the authorization-code flow. The Worker pins discovery to Google's issuer and uses a dedicated Web application with S256 PKCE, state, nonce and signed ID-token validation. The callback is exactly `https://crownreach.rgagnier06.chatgpt.site/auth/google/callback`. The three scopes are `openid email profile`. The callback and logout return to Crownreach; the app never accepts an external return URL. The Site's public access setting lets visitors reach the app without a platform account.
 
-### Google account linking for human tables
+The Google subject identifies a captain. A verified v1 link allows the same subject to keep the captain's established seat ID, including old practice saves. Display names and email addresses are never used to claim a seat. Pre-upgrade saves with no verified Google binding stay unclaimed. The Worker ignores all platform identity headers. It stores only a digest of each seven-day session cookie in D1 and revokes the session on sign-out. The cookie is host-only, Secure, HttpOnly and SameSite=Lax. A one-use, ten-minute browser transaction protects sign-in; provider tokens are discarded after validation.
 
-Use a dedicated **Web application** client in Google Auth Platform. Brand it Crownreach, configure the intended consent audience, and enable `openid email profile`. If the consent app is in Testing, include the intended Google account as a test user. Set the authorized redirect URI to `https://crownreach.rgagnier06.chatgpt.site/auth/google/callback`. This server-side redirect flow does not require an authorized JavaScript origin. The Site origin is `https://crownreach.rgagnier06.chatgpt.site`.
+Guest practice issues a random ticket valid only for its own single-human practice room. Reopening the same browser restores it. **Chart tables** returns to the welcome screen and **Resume guest voyage** recalls the last guest table on that browser. Google captains can rejoin by table code from a different browser. Guest and account tables have independent capacity limits.
 
-Set `CROWNREACH_ORIGIN` to that origin on the Site. Provision `GOOGLE_CLIENT_ID` and the secret `GOOGLE_CLIENT_SECRET` through the Sites runtime settings and deploy with that environment revision. Neither value belongs in source. The welcome screen offers **Link Google account** when all three settings match. Solo play uses the native Site session before or after linking. Owner-only sharing still controls who can visit.
-
-The Worker stores a ten-minute authorization request in D1, bound to the Site-scoped account ID and a Secure, HttpOnly, SameSite=Lax browser cookie. The callback consumes the request once. `openid-client` verifies state, S256 PKCE, nonce, issuer, audience and ID token signature. A verified Google subject can bind to one Site user; a second sign-in cannot replace either side of a link. The Worker discards provider tokens. Sites owns the sign-in session and sign-out. The game uses the stable Site user ID for seats and private saves. Display names and email addresses never authenticate a link.
+Keep the dedicated `GOOGLE_CLIENT_ID`, secret `GOOGLE_CLIENT_SECRET`, and exact `CROWNREACH_ORIGIN` in Sites runtime settings. Deploy a saved version after changing those settings. Preserve the public audience when shipping updates.
 
 ## Scope of verification
 
-The integration suite uses the compiled artifact with Miniflare/workerd and local D1. It applies the packaged SQL, creates a full table, races writes and deadlines, restarts the isolate against the same D1 files, verifies fog, and resolves the match to a council verdict. It then opens the actual Worker-served game in isolated browser contexts and checks refresh/rejoin. The tests exercise solo through a simulated unlinked Site identity, account linking with a signed OIDC provider fixture, conflicting subjects, callback replay and distinct human seats. A live Google consent test requires the dedicated Google client.
+The integration suite uses the compiled artifact with Miniflare/workerd and local D1. It applies the packaged SQL, creates a full table, races writes and deadlines, restarts the isolate against the same D1 files, verifies fog, and resolves the match to a council verdict. It then opens the actual Worker-served game in isolated browser contexts and checks refresh/rejoin. The tests drive the actual Google callback implementation with signed tokens from a local fixture, two independent accounts, same-email separation, existing seat recovery, revoked and expired cookies, guest isolation and restart. Live release observations are recorded in QA.md.
 
 D1 operations follow the [Cloudflare D1 API](https://developers.cloudflare.com/d1/worker-api/d1-database/). Local verification uses [Miniflare’s D1 binding](https://developers.cloudflare.com/workers/testing/miniflare/storage/d1/).

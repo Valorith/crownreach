@@ -164,7 +164,7 @@ function status(online) {
         : profile?.mode === 'google'
           ? 'Google accounts'
           : profile?.mode === 'sites'
-            ? 'ChatGPT Site'
+            ? 'Crownreach online'
             : 'Local playtest'
       : 'Reconnecting…')
 }
@@ -554,13 +554,6 @@ function soloSetup() {
     (flagship ? button('practice','Quick practice · Lantern Sea','soft topgap') : '') + '</section>'
 }
 function welcome() {
-  if (profile?.mode === 'sites' && !profile.name)
-    return (
-      art +
-      '<div class="eyebrow">Port authority</div><h2>The chart table</h2><p>Sign in to enter this Crownreach Site.</p>' +
-      divider +
-      '<a class="primary login" target="_top" href="/signin-with-chatgpt?return_to=%2F">Sign in with ChatGPT</a>'
-    )
   if (profile?.mode === 'google' && !profile.name)
     return (
       art +
@@ -572,16 +565,18 @@ function welcome() {
     '<div class="prelude">' +
     art +
     '<div class="eyebrow">' +
-    (profile?.mode !== 'playtest' ? 'Signed in · ' + esc(profile.name) : 'Local playtest') +
+    (profile?.name ? 'Signed in · ' + esc(profile.name) : profile?.mode === 'sites' ? 'Guest captain' : 'Local playtest') +
     '</div><h2>The chart table</h2><p>Raise a banner, command your fleet, and chart a course to the crown.</p>' +
     divider +
     chartPicker(selectedChart) +
     '<label class="field" for="captain">Captain’s name</label><input class="text-input" id="captain" maxlength="22" autocomplete="off" value="' +
     esc(name) +
-    '">' + soloSetup() + divider + '<h3>Multiplayer</h3>' +
+    '">' + soloSetup() +
+    (profile?.mode === 'sites' && read('cr.guestSolo')?.key
+      ? button('resume-guest','Resume guest voyage','soft topgap') : '') + divider + '<h3>Multiplayer</h3>' +
     (profile?.mode === 'sites' && !profile.eligible
       ? (profile.googleAvailable
-        ? '<p>Link your Google account to host or join a human table.</p><a class="primary login" target="_top" href="/auth/google">Link Google account</a>'
+        ? '<p>Sign in with Google to host or join a human table.</p><a class="primary login" target="_top" href="/auth/google">Sign in with Google</a>'
         : '<p>Solo voyages are open. Human tables open once Google sign-in is configured.</p>') + '</div>'
       : '<div class="topgap">' +
     primary('host', 'Host a table') +
@@ -1082,6 +1077,8 @@ function panel() {
   time()
 }
 function render() {
+  $('#tables').hidden = !state
+  $('#guest-login').hidden = !(state && profile?.mode === 'sites' && !profile.name && profile.googleAvailable)
   if (!state?.game) $('#reveal').replaceChildren()
   board()
   panel()
@@ -1152,7 +1149,13 @@ async function act(a, el) {
   }
   if (a === 'logout') {
     if (state?.game) write(draftKey(), null)
-    await fetch('/auth/logout', { method: 'POST' })
+    try {
+      const result = await fetch('/auth/logout', { method: 'POST' })
+      if (!result.ok) throw Error()
+    } catch {
+      tell('Could not sign out. Please try again.')
+      return
+    }
     write('cr.seat', null)
     location.reload()
     return
@@ -1316,6 +1319,12 @@ async function act(a, el) {
     )
     return
   }
+  if (a === 'resume-guest') {
+    ticket = read('cr.guestSolo')
+    write('cr.seat', ticket)
+    await refresh()
+    return
+  }
   if (a === 'again') {
     ticket = null
     state = null
@@ -1346,6 +1355,7 @@ async function act(a, el) {
       )
       ticket = { code: result.state.code, key: result.key }
       write('cr.seat', ticket)
+      if (profile?.mode === 'sites' && ticket.key) write('cr.guestSolo',ticket)
       write('cr.name', name)
       newState(result.state)
     } else if (a === 'select-chart') {
@@ -1379,6 +1389,7 @@ async function refresh() {
   } catch (e) {
     if (current !== ticket) return
     if ([401, 403, 404].includes(e.status)) {
+      if (current.key && current.code === read('cr.guestSolo')?.code) write('cr.guestSolo', null)
       ticket = null
       state = null
       write('cr.seat', null)
@@ -1535,15 +1546,14 @@ async function accountStatus() {
   const res = await fetch('/auth/me', { cache: 'no-store' })
   if (!res.ok) throw Error('Account service unavailable.')
   profile = await res.json()
-  $('#signout').hidden = !(profile.mode === 'google' && profile.name)
-  $('#sites-signout').hidden = !(profile.mode === 'sites' && profile.name)
+  $('#signout').hidden = !(['google','sites'].includes(profile.mode) && profile.name)
   if (!read('cr.name') && profile.name) name = profile.name.slice(0, 22)
   status(true)
   render()
 }
 try {
   await accountStatus()
-  if (profile.mode === 'playtest' || profile.name) await refresh()
+  if (profile.mode === 'playtest' || profile.name || (profile.mode === 'sites' && ticket?.key)) await refresh()
   if (location.search === '?signin=failed') {
     tell('Sign-in expired or was declined. Please try again.')
     history.replaceState(null, '', '/')

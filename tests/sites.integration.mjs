@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { exportGood, regionalFront } from '../public/trade.js'
 import { Miniflare } from 'miniflare'
 import { issuerFixture } from './fixtures/issuer.mjs'
-import { linkGoogle, googleEnabled } from '../worker/google.js'
+import { googleEnabled } from '../worker/google.js'
+import { fixtureLogin } from './fixtures/google-session.mjs'
 import { chromium } from 'playwright-core'
 const root = fileURLToPath(new URL('../', import.meta.url))
 test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop play', async () => {
@@ -26,13 +27,8 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
   let mf = new Miniflare(options),
     db = await mf.getD1Database('DB'),
     browser
-  const headers = (i) =>
-    i === null
-      ? {}
-      : {
-          'oai-authenticated-user-id': 'fixture-' + i,
-          'oai-authenticated-user-email': 'same@example.invalid',
-        }
+  const sessions = new Map()
+  const headers = i => sessions.has(i) ? { Cookie:sessions.get(i) } : {}
   const send = (route, i, body) =>
     mf.dispatchFetch('http://crownreach.test' + route, {
       method: body ? 'POST' : 'GET',
@@ -48,7 +44,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal((await send('/api/create', null, { name: 'Unseated' })).status, 401)
     assert.equal(
       (await send('/api/create', 88, { name: 'Unverified', googleSubject: 'client claim' })).status,
-      403,
+      401,
     )
     assert.equal((await send('/auth/me', 88).then((r) => r.json())).eligible, false)
     assert.equal((await send('/auth/google', 1)).status, 503)
@@ -57,35 +53,33 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal(googleEnabled({ GOOGLE_CLIENT_ID: 'dummy', GOOGLE_CLIENT_SECRET: 'dummy', CROWNREACH_ORIGIN: origin }, origin), true)
     assert.equal(googleEnabled({ GOOGLE_CLIENT_ID: 'dummy', GOOGLE_CLIENT_SECRET: 'dummy', CROWNREACH_ORIGIN: origin }, 'https://other.test'), false)
     const issuer = issuerFixture()
-    async function proveLink(siteId, subject, alteration = '', callbackId = siteId) {
-      const start = await linkGoogle(new Request(origin + '/auth/google'), db, siteId, issuer.config)
-      const params = new URL(start.headers.get('location')).searchParams
-      assert.equal(params.get('redirect_uri'),origin + '/auth/google/callback')
-      const cookie = start.headers.get('set-cookie')
-      assert.match(cookie,/Secure; HttpOnly; SameSite=Lax/)
-      const callback = issuer.issue(params, subject, 'Captain', alteration)
-      const req = new Request(callback, {headers:{Cookie:cookie.split(';')[0]}})
-      const response = await linkGoogle(req, db, callbackId, issuer.config)
-      assert.equal((await linkGoogle(req, db, callbackId, issuer.config)).headers.get('location'),'/?signin=failed')
-      return response.headers.get('location')
-    }
-    assert.equal(await proveLink('fixture-90','one','state'),'/?signin=failed')
-    assert.equal(await proveLink('fixture-90','one','nonce'),'/?signin=failed')
-    assert.equal(await proveLink('fixture-90','one','','fixture-91'),'/?signin=failed')
-    assert.equal(await proveLink('fixture-90','one'),'/')
-    assert.equal(await proveLink('fixture-91','one'),'/?signin=failed')
-    assert.equal(await proveLink('fixture-90','two'),'/?signin=failed')
-    assert.equal(await proveLink('fixture-91','two'),'/')
-    assert.equal((await send('/auth/me',90).then(r=>r.json())).eligible,true)
-    assert(issuer.stats.pkce >= 4 && issuer.stats.jwks > 0)
-    // Fixtures represent previously verified links in this disposable D1 database.
-    await db.batch(
-      Array.from({ length: 8 }, (_, i) =>
-        db
-          .prepare('INSERT INTO account_links(site_user_id,google_subject) VALUES (?,?)')
-          .bind('fixture-' + i, 'fixture-subject-' + i),
-      ),
-    )
+    await fixtureLogin(db, issuer, 'one', 'state')
+    await fixtureLogin(db, issuer, 'one', 'nonce')
+    for (let i = 0; i < 8; i++) sessions.set(i,await fixtureLogin(db, issuer, 'subject-' + i))
+    // A pre-upgrade seat can only be recovered through the verified subject-to-Sites link.
+    await db.prepare('INSERT INTO account_links VALUES (?,?)').bind('historic-owner','subject-0').run()
+    const original = await send('/api/create', 0, { name:'First captain' })
+    const oldCode = (await original.json()).state.code
+    const oldRow = await db.prepare('SELECT snapshot FROM rooms WHERE code=?').bind(oldCode).first()
+    assert.equal(JSON.parse(oldRow.snapshot).seats[0].account,'historic-owner')
+    assert.equal((await send('/api/state?code=' + oldCode, 1)).status,403)
+    assert.equal((await mf.dispatchFetch('http://crownreach.test/api/state?code=' + oldCode,{
+      headers:{'oai-authenticated-user-id':'historic-owner','oai-authenticated-user-email':'same@example.invalid'},
+    })).status,401)
+    assert.equal((await send('/auth/logout',0,{})).status,200)
+    assert.equal((await send('/api/state?code=' + oldCode,0)).status,401)
+    sessions.set(0, await fixtureLogin(db,issuer,'subject-0'))
+    assert.equal((await send('/api/join',0,{code:oldCode,name:'Returning'})).status,200)
+    assert(issuer.stats.pkce >= 8 && issuer.stats.jwks > 0)
+    await db.prepare('UPDATE sessions SET expires=0 WHERE subject=?').bind('subject-1').run()
+    assert.equal((await send('/auth/me',1).then(r=>r.json())).eligible,false)
+    sessions.set(1,await fixtureLogin(db,issuer,'subject-1'))
+    const anonymousRoom = await (await send('/api/create',null,{name:'Solo',practice:true})).json()
+    const guestHeaders = {Authorization:'Bearer ' + anonymousRoom.key,'X-Crownreach-Atlas':'3'}
+    const guestView = code => mf.dispatchFetch('http://crownreach.test/api/state?code=' + code,{headers:guestHeaders})
+    assert.equal((await guestView(anonymousRoom.state.code)).status,200)
+    assert.equal((await guestView(oldCode)).status,403)
+    assert.equal((await send('/api/state?code=' + anonymousRoom.state.code,1)).status,403)
     assert.equal((await send('/api/create', 0, { name: 'Old pilot', chart: 'soundings' })).status, 400)
     const first = await send('/api/create', 0, { name: 'Captain 0' })
     assert.equal(first.status, 201)
@@ -225,8 +219,8 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     const address = (await mf.ready).href
     const empty = await browser.newPage()
     await empty.goto(address)
-    const anchor = empty.getByRole('link', { name: 'Sign in with ChatGPT' })
-    assert.equal(await anchor.getAttribute('target'), '_top')
+    await empty.getByRole('button', {name:/Play solo/}).waitFor()
+    assert.equal(await empty.getByText(/Sign in with ChatGPT/).count(),0)
     await empty.close()
     const clients = await Promise.all(
       [6, 7].map(async (i) => {
@@ -283,7 +277,7 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
       const solo=await soloContext.newPage()
       await solo.goto(address)
       assert.equal(await solo.locator('[data-action=host]').count(),0)
-      assert.equal((await send('/api/join',88,{code:invite,practice:true,name:'Claim'})).status,403)
+      assert.equal((await send('/api/join',88,{code:invite,practice:true,name:'Claim'})).status,401)
       await solo.locator('#solo-count').selectOption('1')
       await solo.locator('#solo-styles summary').click()
       await solo.locator('[data-solo-style="0"]').selectOption('discovery')
@@ -291,6 +285,11 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
       await solo.getByRole('heading',{name:'Season 01'}).waitFor()
       await solo.locator('[data-action=muster]').click()
       await solo.locator('[data-action=seal]').click()
+      await solo.getByRole('heading',{name:'Season 02'}).waitFor()
+      await solo.reload()
+      await solo.getByRole('heading',{name:'Season 02'}).waitFor()
+      await solo.getByRole('button',{name:'Chart tables'}).click()
+      await solo.getByRole('button',{name:'Resume guest voyage'}).click()
       await solo.getByRole('heading',{name:'Season 02'}).waitFor()
       await solo.locator('[data-tab=houses]').click()
       assert.equal(await solo.locator('.roster li').count(),2)

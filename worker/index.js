@@ -1,5 +1,5 @@
 import assets from 'crownreach:assets'
-import { googleEnabled, googleConfig, linkGoogle } from './google.js'
+import { googleEnabled, googleConfig, googleLogin, currentUser, logout, digest } from './google.js'
 import {
   captain,
   roomCode,
@@ -26,19 +26,6 @@ function rules(fn) {
   } catch (e) {
     throw new Problem(400, e.message)
   }
-}
-function idFromDispatch(req) {
-  const id = req.headers.get('oai-authenticated-user-id')
-  if (!id) return null
-  let name = req.headers.get('oai-authenticated-user-full-name') || 'Captain'
-  if (req.headers.get('oai-authenticated-user-full-name-encoding') === 'percent-encoded-utf-8') {
-    try {
-      name = decodeURIComponent(name)
-    } catch {
-      name = 'Captain'
-    }
-  }
-  return { id, name: name.slice(0, 80) }
 }
 async function body(req) {
   const reader = req.body?.getReader()
@@ -73,7 +60,7 @@ async function body(req) {
     throw new Problem(400, 'Unreadable order book.')
   }
 }
-async function create(db, account, data, capability) {
+async function create(db, account, data, capability, guestKey) {
   const name = rules(() => captain(data.name)),
     now = Date.now()
   await db
@@ -96,11 +83,11 @@ async function create(db, account, data, capability) {
     r.rev = 1
     const insert = await db
       .prepare(
-        'INSERT OR IGNORE INTO rooms (code,revision,expires,snapshot) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM rooms WHERE expires>?)<256',
+        'INSERT OR IGNORE INTO rooms (code,revision,expires,snapshot,guest) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM rooms WHERE expires>? AND guest=?)<256',
       )
-      .bind(code, r.rev, now + WEEK, JSON.stringify(r), now)
+      .bind(code, r.rev, now + WEEK, JSON.stringify(r), Number(!!guestKey), now, Number(!!guestKey))
       .run()
-    if (insert.meta.changes === 1) return json({ state: snapshot(r, 0) }, 201)
+    if (insert.meta.changes === 1) return json({ state: snapshot(r, 0), key:guestKey }, 201)
   }
   throw new Problem(503, 'The harbour is busy. Try opening the table again.')
 }
@@ -112,11 +99,16 @@ async function commit(db, r, expected) {
     .run()
   return result.meta.changes === 1
 }
-async function operate(db, identity, action, data, url, capability, linked) {
+async function operate(db, user, action, data, url, capability, bearer) {
   if (action === 'create') {
-    if (!linked && data.practice !== true) throw new Problem(403, 'Link Google to open a human table.')
-    return create(db, identity, data, capability)
+    if (user) return create(db, user.id, data, capability)
+    if (data.practice !== true) throw new Problem(401, 'Sign in with Google to host a table.')
+    const key = crypto.randomUUID() + crypto.randomUUID()
+    return create(db, 'guest:' + await digest(key), data, capability, key)
   }
+  const guestId = bearer && /^Bearer [a-f0-9-]{72}$/.test(bearer)
+    ? 'guest:' + await digest(bearer.slice(7)) : null
+  if (!user && !guestId) throw new Problem(401, 'Sign in with Google to enter a human table.')
   const code = String(data.code ?? url.searchParams.get('code') ?? '').toUpperCase()
   if (!/^[A-Z2-9]{5}$/.test(code)) throw new Problem(404, 'No chart table has that code.')
   // A failed CAS discards the proposal, reloads the authoritative revision and revalidates.
@@ -124,15 +116,16 @@ async function operate(db, identity, action, data, url, capability, linked) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const now = Date.now(),
       row = await db
-        .prepare('SELECT revision,snapshot FROM rooms WHERE code=? AND expires>?')
+        .prepare('SELECT revision,snapshot,guest FROM rooms WHERE code=? AND expires>?')
         .bind(code, now)
         .first()
     if (!row) throw new Problem(404, 'No chart table has that code.')
     const r = JSON.parse(row.snapshot)
-    let p = r.seats.findIndex((s) => s.account === identity)
-    // Solo access is derived from the saved membership and game, never the request body.
-    if (!linked && !(r.practice && r.game && p >= 0 && r.seats.filter(s => !s.bot).length === 1))
-      throw new Problem(403, 'Link Google to enter a human table.')
+    const identity = row.guest ? guestId : user?.id
+    if (!identity) throw new Problem(403, 'This seat belongs to another captain.')
+    let p = r.seats.findIndex(s => s.account === identity)
+    if (row.guest && (p < 0 || !r.practice || !r.game))
+      throw new Problem(403, 'This practice voyage belongs to another captain.')
     if (action === 'join' || p >= 0) rules(() => requireChartClient(r, capability))
     if (action === 'join' && p < 0) {
       if (r.game || r.seats.length >= 6)
@@ -190,36 +183,24 @@ export default {
       }
       const action = route.match(/^\/api\/(create|join|state|start|bot|unseat-bot|seal|chart)$/)?.[1]
       const googleRoute = route === '/auth/google' || route === '/auth/google/callback'
-      if (!action && route !== '/auth/me' && !googleRoute) throw new Problem(404, 'Unknown route.')
-      if (request.method !== (action && action !== 'state' ? 'POST' : 'GET'))
+      const signingOut = route === '/auth/logout'
+      if (!action && route !== '/auth/me' && !googleRoute && !signingOut) throw new Problem(404, 'Unknown route.')
+      if (request.method !== (signingOut || (action && action !== 'state') ? 'POST' : 'GET'))
         throw new Problem(405, 'Wrong method.')
       if (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin)
         throw new Problem(403, 'Open this atlas directly.')
-      const user = idFromDispatch(request)
+      if (signingOut) return await logout(request, env.DB)
       const googleAvailable = googleEnabled(env, url.origin)
       if (googleRoute) {
-        if (!user) throw new Problem(401, 'Sign in to the Site first.')
-        if (!googleAvailable) throw new Problem(503, 'Google linking is awaiting Site configuration.')
-        return await linkGoogle(request, env.DB, user.id, await googleConfig(env))
+        if (!googleAvailable) throw new Problem(503, 'Google sign-in is unavailable.')
+        return await googleLogin(request, env.DB, await googleConfig(env))
       }
-      const linked =
-        user &&
-        (await env.DB.prepare('SELECT 1 AS verified FROM account_links WHERE site_user_id=?')
-          .bind(user.id)
-          .first())
+      const user = await currentUser(request, env.DB)
       if (route === '/auth/me')
-        return json({ mode: 'sites', name: user?.name || null, eligible: !!linked, googleAvailable })
-      if (!user) throw new Problem(401, 'Sign in with ChatGPT to enter the Site.')
+        return json({mode:'sites', name:user?.name || null, eligible:!!user, googleAvailable})
       const data = request.method === 'POST' ? await body(request) : {}
-      return await operate(
-        env.DB,
-        user.id,
-        action,
-        data,
-        url,
-        request.headers.get('x-crownreach-atlas'),
-        !!linked,
-      )
+      return await operate(env.DB, user, action, data, url, request.headers.get('x-crownreach-atlas'),
+        request.headers.get('Authorization'))
     } catch (e) {
       return json(
         {
