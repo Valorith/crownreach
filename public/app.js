@@ -1,5 +1,6 @@
 import { greatLibrary } from './soundings-atlas.js'
 import { regions, portTiles, expeditionReady, seaLink } from './great-chart.js'
+import { channelFrame } from './soundings-pilot.js'
 import { stamp } from './icons.js'
 import { atlas, atlasLibrary, route } from './atlas.js'
 import {
@@ -18,6 +19,8 @@ import {
 import { tradeTypes, freightCost, goods, portName, visibleCourse } from './trade.js'
 import {
   soundAnchors,
+  legs,
+  legWeather,
   exchangePanel,
   forecastSheet,
   exchangeOverlay,
@@ -51,6 +54,7 @@ function setPort(id) {
     s = g.trade.ship,
     c = merchant(g)
   if (id === s.port || (s.voyage?.amount && id === s.voyage.origin)) return
+  c.leg = null
   c.to = id
   if (marketClose) marketPort = id
   c.style = id === s.voyage?.to ? s.voyage.course : visibleCourse(g.trade, id, c.style)
@@ -59,6 +63,14 @@ function setPort(id) {
 }
 const $ = (s) => document.querySelector(s)
 $('#board').insertAdjacentHTML('beforebegin', atlasLibrary)
+$('#almanac').insertAdjacentHTML('beforebegin', `<nav id="course-reader" aria-label="Sailing route" hidden>
+          <button data-action="trace-course" aria-expanded="false" aria-controls="leg-tools">Trace course</button>
+          <div id="leg-tools" hidden>
+            <button data-action="previous-leg" aria-label="Previous sailing leg">‹</button>
+            <span id="leg-reading" aria-live="polite"></span>
+            <button data-action="next-leg" aria-label="Next sailing leg">›</button>
+          </div>
+        </nav>`)
 const esc = (x) =>
   String(x ?? '').replace(
     /[&<>"']/g,
@@ -424,8 +436,24 @@ function board() {
   $('#market-tools').hidden = !market
   $('#zoom').hidden = false
   $('.tools [data-action=homeport]').hidden = market
+  const trace = $('#course-reader')
+  trace.hidden = !(market && g.chart === 'soundings')
+  const choice = market ? merchant(g) : null
+  const courseLegs = !trace.hidden ? legs(g,choice,choice.style) : []
+  const leg = courseLegs[choice?.leg ?? -1]
+  const traceButton = trace.querySelector('[data-action=trace-course]')
+  traceButton.innerHTML = stamp('course') + (leg ? 'Whole course' : 'Trace course')
+  traceButton.setAttribute('aria-expanded', String(!!leg))
+  $('#leg-tools').hidden = !leg
+  if (leg) {
+    trace.querySelector('[data-action=previous-leg]').disabled = choice.leg === 0
+    trace.querySelector('[data-action=next-leg]').disabled = choice.leg === courseLegs.length-1
+    const detail = '<small>Leg '+(choice.leg+1)+' / '+courseLegs.length+' · Arrives S'+String(leg.arrive).padStart(2,'0')+
+      '</small><strong>'+portName(leg.from)+' → '+portName(leg.to)+'</strong><span>'+legWeather(leg,g.chart)+'</span>'
+    if ($('#leg-reading').innerHTML !== detail) $('#leg-reading').innerHTML = detail
+  }
   const sheet = $('#almanac')
-  sheet.hidden = !(market && g.trade.weatherVersion === 2 && merchant(g).weather)
+  sheet.hidden = !!leg || !(market && g.trade.weatherVersion === 2 && merchant(g).weather)
   sheet.innerHTML = sheet.hidden ? '' : forecastSheet(g, merchant(g))
   $('#market-legend').hidden = !market
   $('.chart-foot').classList.toggle('trading', market)
@@ -434,7 +462,7 @@ function board() {
   if (market) {
     const c = merchant(g),
       sailing = g.round + (g.trade.ship.voyage ? 0 : 1)
-    const preview = g.trade.weatherVersion === 2 ? g.round + c.look : sailing
+    const preview = leg?.round ?? (g.trade.weatherVersion === 2 ? g.round + c.look : sailing)
     $('#market-legend').textContent =
       'Bids per lot · ' +
       goods[c.good] +
@@ -461,11 +489,11 @@ function board() {
     : atlas(g, selected, dest, zoom, draft, chart, !g, matchMedia('(max-width:700px)').matches)
   if (market) {
     const c = merchant(g),
-      leg = g.trade.ship.lastLeg,
-      stamp = g.trade.ship.pulse?.round ?? leg?.round,
+      stamp = g.trade.ship.pulse?.round ?? g.trade.ship.lastLeg?.round,
       key = state.code + '-' + g.you + '-' + stamp,
       forecast = state.code + '-' + (g.round + c.look)
-    if (marketClose) frameMarketPort(marketPort ?? g.trade.ship.port)
+    if (leg) $('#chart').setAttribute('viewBox',channelFrame(leg.from,leg.to).join(' '))
+    else if (marketClose) frameMarketPort(marketPort ?? g.trade.ship.port)
     $('#board #chart').insertAdjacentHTML(
       'beforeend',
       exchangeOverlay(g, c, {
@@ -478,7 +506,7 @@ function board() {
     if (stamp) animatedLeg = key
     $('#weather-switch').setAttribute('aria-pressed', String(c.weather))
   }
-  const close = market ? marketClose : zoom
+  const close = market ? marketClose || !!leg : zoom
   $('#zoom').textContent = close ? '−' : '+'
   $('#zoom').setAttribute(
     'aria-label',
@@ -1124,7 +1152,9 @@ async function act(a, el) {
   }
   if (a === 'zoom') {
     if (tab === 'exchange' && state?.game?.trade && !state.game.finished) {
-      marketClose = !marketClose
+      const c = merchant(state.game)
+      marketClose = c.leg == null && !marketClose
+      c.leg = null
       marketPort = null
     } else zoom = !zoom
     board()
@@ -1194,7 +1224,21 @@ async function act(a, el) {
     if (a !== 'tab') $('#desk [data-tab="' + tab + '"]').focus()
     return
   }
+  if (['trace-course','previous-leg','next-leg'].includes(a)) {
+    const c = merchant(g)
+    const last = legs(g,c,c.style).length - 1
+    if (a === 'trace-course') c.leg = c.leg == null && last >= 0 ? 0 : null
+    else c.leg = Math.max(0, Math.min(last, c.leg + (a === 'next-leg' ? 1 : -1)))
+    marketClose = false
+    board()
+    if (el.disabled) {
+      const reverse = a === 'next-leg' ? 'previous-leg' : 'next-leg'
+      $('#course-reader [data-action=' + reverse + ']')?.focus({preventScroll:true})
+    }
+    return
+  }
   if (a === 'show-course') {
+    merchant(g).leg = null
     if (marketClose || matchMedia('(max-width:700px)').matches) {
       marketClose = true
       marketPort = merchant(g).to
@@ -1229,7 +1273,7 @@ async function act(a, el) {
     return
   }
   if (a === 'compare-buyer') {
-    Object.assign(merchant(g), { to: Number(el.dataset.id), style: visibleCourse(g.trade, Number(el.dataset.id), el.dataset.course) })
+    Object.assign(merchant(g), { leg:null, to: Number(el.dataset.id), style: visibleCourse(g.trade, Number(el.dataset.id), el.dataset.course) })
     board()
     panel()
     $('#trade-to').focus({ preventScroll: true })
@@ -1241,6 +1285,7 @@ async function act(a, el) {
     return
   }
   if (a === 'trade-route') {
+    merchant(g).leg = null
     merchant(g).style = el.dataset.style
     board()
     panel()

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createGame } from '../engine.mjs'
+import { voyageQuote } from '../public/trade.js'
 import { createRoom } from '../room.mjs'
 
 // Use the normal cold-resume entry point for two legitimate opening rotations with
@@ -59,6 +60,40 @@ async function edgeSelection(page) {
   assert.equal(await page.locator('.province.active').getAttribute('data-hex'), address)
   assert.equal(await page.locator(':focus').getAttribute('data-hex'), address)
 }
+async function traceCourse(page, game, c, out, capture) {
+  const steps = voyageQuote(game.trade,c,game.round).legs
+  const open = page.locator('[data-action=trace-course]')
+  await open.focus()
+  await page.keyboard.press('Enter')
+  for (const [i,leg] of steps.entries()) {
+    const selected = page.locator('.traced-crossing')
+    assert.equal(await selected.getAttribute('data-from'),String(leg.from))
+    assert.equal(await selected.getAttribute('data-to'),String(leg.to))
+    assert.match(await page.locator('#leg-reading').innerText(),new RegExp('Leg '+(i+1)+' / '+steps.length+' · Arrives S'+String(leg.arrive).padStart(2,'0')))
+    const reading=await page.locator('#leg-reading').innerText()
+    if (leg.wind) assert.match(reading,/Following wind/)
+    if (leg.delay) assert.match(reading,/Squall/)
+    const contained = await selected.locator('.channel-thread').evaluate(el=>{
+      const box=el.ownerSVGElement.viewBox.baseVal
+      for(let n=0;n<=20;n++) {
+        const p=el.getPointAtLength(el.getTotalLength()*n/20)
+        if(p.x<box.x || p.y<box.y || p.x>box.x+box.width || p.y>box.y+box.height) return false
+      }
+      return true
+    })
+    assert(contained)
+    if (capture && i===0) await page.locator('.atlas-section').screenshot({path:path.join(out,capture+'.png'),animations:'disabled'})
+    if (i<steps.length-1) {
+      const next=page.getByRole('button',{name:'Next sailing leg'})
+      await next.focus()
+      await page.keyboard.press('Enter')
+    }
+  }
+  assert(await page.getByRole('button',{name:'Next sailing leg'}).isDisabled())
+  await open.click()
+  assert.equal(await page.locator('.traced-crossing').count(),0)
+  assert.equal(await open.getAttribute('aria-expanded'),'false')
+}
 export async function compareWeather({ fixtures, pageFor, url, out }) {
   const markets = []
   for (const { code, seats, captain, rotation } of fixtures) {
@@ -100,6 +135,8 @@ export async function compareWeather({ fixtures, pageFor, url, out }) {
         assert.equal(Number(reported.match(/S(\d+)/)[1]), eta)
       }
       await page.locator('[data-style=' + best + ']').tap()
+      const choice={to:1,good:1,amount:2,style:best}
+      await traceCourse(page,initial,choice,out,rotation === 0 ? 'crossing-phone' : null)
       await page
         .locator('.route-pair')
         .screenshot({ path: path.join(out, 'soundings-forecast-' + best + '.png') })
@@ -118,6 +155,7 @@ export async function compareWeather({ fixtures, pageFor, url, out }) {
             const desktop = await pageFor(0, profile)
             try {
               await desktop.locator('[data-tab=exchange]').click()
+              await traceCourse(desktop,await getState(),choice,out,'crossing-desktop')
               const desktopCard = desktop.locator('.sailing-card')
               await desktopCard.scrollIntoViewIfNeeded()
               await desktop.screenshot({path:path.join(out,'sailing-orders-desktop.png')})

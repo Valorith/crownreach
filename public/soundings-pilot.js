@@ -81,3 +81,14 @@ export function buoySegment(from, to) {
     i = Math.floor((points.length - 1) / 2)
   return [points[i], points[i + 1]]
 }
+
+// Frame the entire engraved water channel, including offshore bends and both harbour labels.
+export function channelFrame(from,to) {
+  const points = [...pilotPoints(from,to), ...[from,to].map(p=>greatSites[portTiles[p]].xy)]
+  const xs = points.map(p=>p[0]), ys = points.map(p=>p[1])
+  const left=Math.min(...xs), right=Math.max(...xs), top=Math.min(...ys), bottom=Math.max(...ys)
+  const width=Math.min(1000,Math.max(285,right-left+100,(bottom-top+112)*1.5))
+  const height=Math.min(660,width/1.5)
+  return [Math.max(0,Math.min(1000-width,(left+right-width)/2)),
+    Math.max(0,Math.min(660-height,(top+bottom-height)/2)),width,height]
+}

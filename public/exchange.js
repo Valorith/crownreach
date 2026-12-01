@@ -253,7 +253,7 @@ function packetCall(g, c, button, remaining) {
     'data-id="' + best.to + '" data-course="' + best.style + '"')
 }
 
-function legs(g, c, style) {
+export function legs(g, c, style) {
   return voyageQuote(g.trade, { ...c, style }, g.round).legs
 }
 
@@ -635,12 +635,16 @@ function sailingTrack({ from, via, to }, anchors) {
   }
   return d
 }
-function regionalInk(round, phase, anchors, chart) {
+function regionalInk(round, phase, anchors, chart, ownPort) {
   const { rain, wind } = regionalFront(round, phase, chart)
   const [x, y] = anchors[rain]
+  const [shipX,shipY] = berth(ownPort,anchors)
+  const coversShip = anchors === soundAnchors && Math.abs(shipX-x)<72 && Math.abs(shipY-(y-41))<42
+  const cloudX = coversShip ? x + (shipX <= x ? 70 : -70) : x
+  const leader = coversShip ? '<path class="rain-leader" d="M'+x+' '+(y-16)+' L'+cloudX+' '+(y-41)+'"/>' : ''
   let ink =
-    '<g class="regional-ink" aria-hidden="true"><g class="rainbank" transform="translate(' +
-    x +
+    '<g class="regional-ink" aria-hidden="true">' + leader + '<g class="rainbank" transform="translate(' +
+    cloudX +
     ' ' +
     (y - 41) +
     ')"><path class="rain-cloud" d="M-46 2q-2-12 12-12 4-15 19-10 12-10 23 1 15-3 20 8 15-2 17 10Z"/><path class="rain-hatch" d="m-32 4-5 9m17-10-6 11m18-9-6 10m18-11-6 10m17-10-5 9m17-9-4 7"/><text y="-3">RAIN</text></g>'
@@ -671,19 +675,40 @@ function regionalInk(round, phase, anchors, chart) {
   }
   return ink + '</g>'
 }
+export function legWeather(leg, chart) {
+  if (leg.delay) return 'Squall · shelter one tide'
+  if (leg.rough) return 'Cleared squall'
+  if (leg.wind) return 'Following wind · two calls this tide'
+  return isOpen(leg.from,leg.to,chart) ? 'Clear passage' : 'Sheltered coast'
+}
+function crossingMark(leg, index) {
+  const [a,b] = buoySegment(leg.from,leg.to)
+  const angle = Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI
+  return '<g class="bearing-mark" aria-hidden="true" transform="translate('+
+    ((a[0]+b[0])/2)+' '+((a[1]+b[1])/2)+')"><g transform="rotate('+angle+
+    ')"><path d="M-17-6 8-6 17 0 8 6-17 6-12 0Z"/></g><circle r="7"/><text y="3">'+(index+1)+'</text></g>'
+}
+function cargoOnDeck(cargo) {
+  if (!cargo?.amount) return ''
+  const bundles = Array.from({length:cargo.amount},(_,i)=>'<g transform="translate(' + (i*6-7) +
+    ' 0)"><path d="m0-3 3-2 4 2v5l-4 1-3-2z" fill="' + inks[cargo.good] +
+    '"/><path d="m1-3 3 2 2-1m-2 1v4" fill="none"/></g>').join('')
+  return '<g class="deck-cargo">'+bundles+'</g>'
+}
 export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast }) {
   const still = reducedMotion || !showEvent
   const m = g.trade,
     s = m.ship,
     steps = legs(g, c, c.style),
-    round = g.round + (m.weatherVersion === 2 ? c.look : s.voyage ? 0 : 1)
+    inspected = steps[c.leg ?? -1],
+    round = inspected?.round ?? (g.round + (m.weatherVersion === 2 ? c.look : s.voyage ? 0 : 1))
   const large = m.chart === 'soundings', anchors = large ? soundAnchors : quickAnchors
   const bearing = s.lastLeg && anchors[s.lastLeg.to][0] < anchors[s.lastLeg.from][0] ? -1 : 1
   let art =
       '<g id="merchant-layer" style="--ensign:' +
       houses[g.you][1] +
       '" class="' +
-      (freshForecast ? 'fresh-front' : '') +
+      (freshForecast ? 'fresh-front ' : '') + (inspected ? 'reading-crossing' : '') +
       '">',
     fronts = ''
   const ring = large ? portRing : [0,1,2,3,4,5]
@@ -718,8 +743,14 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       portName(s.lastLeg.to) +
       '</title></path>'
   }
-  if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase, anchors,m.chart)
+  if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase, anchors,m.chart,s.port)
   art += fronts
+  if (inspected) {
+    const d = segment(inspected.from,inspected.to,anchors)
+    art += '<g class="traced-crossing" data-from="'+inspected.from+'" data-to="'+inspected.to+
+      '"><path class="channel-shadow" d="'+d+'"/><path class="channel-thread" d="'+d+'"/>' +
+      crossingMark(inspected,c.leg)+'</g>'
+  }
   anchors.forEach(([x, y], i) => {
     const chosen = i === c.to,
       origin = i === s.port,
@@ -758,7 +789,8 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
       '</text>' + seal + '</g>'
     if (origin)
       art +=
-        '<g aria-hidden="true" class="merchant-vessel ' +
+        '<g role="img" aria-label="Your ship at ' + portName(s.port) +
+        (s.voyage?.amount ? ', carrying ' + s.voyage.amount + ' ' + goods[s.voyage.good] : '') + '" class="merchant-vessel ' +
         (!still && s.lastLeg
           ? 'sailing-in'
           : !still && s.pulse?.type === 'departure'
@@ -768,7 +800,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
         berth(i, anchors).join(' ') +
         ')"><path class="berth-wash" d="M-23 10q19 8 46-1m-41 5q15 4 30 0"/><use href="#ship" transform="scale(' +
         bearing +
-        ' 1)"/></g>'
+        ' 1)"/>' + cargoOnDeck(s.voyage) + '</g>'
   })
   if (s.pulse) {
     const [x, y] = anchors[s.port],
@@ -795,7 +827,7 @@ export function exchangeOverlay(g, c, { reducedMotion, showEvent, freshForecast 
     art +=
       '<g class="freighter-underway" aria-hidden="true"><g transform="scale(' +
       bearing +
-      ' 1)"><path class="stern-wake" d="M-12 10q-9 1-18 5t-14 3m30-7q-7 4-16 5"/><use href="#ship"/></g><animateMotion dur="1.1s" path="' +
+      ' 1)"><path class="stern-wake" d="M-12 10q-9 1-18 5t-14 3m30-7q-7 4-16 5"/><use href="#ship"/>' + cargoOnDeck(s.voyage ?? (s.receipt?.round === s.lastLeg.round ? s.receipt : null)) + '</g><animateMotion dur="1.1s" path="' +
       sailingTrack(s.lastLeg, anchors) +
       '" fill="freeze"/></g>'
   }

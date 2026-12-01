@@ -170,3 +170,14 @@ test('the Beacon League crosses regions; expeditions require twelve linked tiles
   }
   assert.equal(council.finished.winners[0].reason, 'Council of Renown')
 })
+
+test('framing an authored coast or shortcut contains the complete engraved water path in both directions', async () => {
+  const {pilotPoints,channelFrame}=await import('../public/soundings-pilot.js')
+  const {portRing,freightCuts}=await import('../public/great-chart.js')
+  for(const [a,b] of [...portRing.map((p,i)=>[p,portRing[(i+1)%portRing.length]]),...freightCuts]) {
+    assert.deepEqual(channelFrame(a,b),channelFrame(b,a))
+    const [x,y,w,h]=channelFrame(a,b)
+    assert(w<=1000 && h<=660 && w>=285)
+    for(const [px,py] of pilotPoints(a,b)) assert(px>=x && py>=y && px<=x+w && py<=y+h)
+  }
+})

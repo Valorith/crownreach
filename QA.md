@@ -67,7 +67,11 @@ Public version 4 deployed from Sites source `841da539e3d4b432c96895e5a1164b857e2
 
 The dedicated Google project showed External / Testing. The game requests only openid, email and profile. Google's [audience documentation](https://support.google.com/cloud/answer/15549945) explicitly exempts this identity-only flow from the test-user list requirement. The Cloud audience was inspected read-only.
 
-**Iteration backlog.** Test selected crossings and moving ship silhouettes at phone width, then assess whether rival discovery progress gives enough warning before the public declaration. Physical-phone and human table testing remain separate gates.
+**Crossing legibility.** The v4 Market showed a Kingsport coastal ETA but did not identify the intermediate calls. Trace course now frames one complete legal leg, draws a numbered directional marker and gives both named ports, the scheduled arrival and the sailing weather. The narrower view keeps the route visible through its offshore bends. A rain label that previously obscured the captain's ship now sits beside it. A loaded vessel carries one deck bundle per actual lot. Only a captain's own cargo is drawn.
+
+The two matched Great Soundings browser voyages verified every displayed endpoint and tide against the route quote, checked that sampled points on every inspected curve stayed within the camera, then completed the original purchases. Coastal +2 arrived in S04; passage +2 arrived in S02. All 21 flagship freight links fit in either direction in deterministic geometry checks. The phone test used 390 × 844 with touch and reduced motion. [Phone route](output/sailing-orders/crossing-phone.png) · [Desktop route and cargo](output/sailing-orders/crossing-desktop.png). No rules or seat data changed.
+
+**Iteration backlog.** Assess whether rival discovery progress gives enough warning before the public declaration and whether an independent player can identify a legal interception from the chart. Physical-phone and human table testing remain separate gates.
 
 ## Google-only hosted authentication
 
