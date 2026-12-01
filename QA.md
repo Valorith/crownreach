@@ -2,7 +2,7 @@
 
 ## Definition of done
 
-A local release candidate must install from its lockfile on Windows and play from the normal server entry. Independent browser profiles must be able to create, join, plan simultaneously, reconnect, resolve contested provinces and finish matches. Every victory route needs a full browser match. The server must enforce orders, accounts, visibility and deadlines. Desktop and touch layouts need visual inspection. Production Google verification requires dedicated credentials and the intended origin.
+A local release candidate must install from its lockfile on Windows and play from the normal server entry. Independent browser profiles must be able to create, join, plan simultaneously, reconnect, resolve contested provinces and finish matches. Every victory route needs a full browser match. The server must enforce orders, accounts, visibility and deadlines. Desktop and touch layouts need visual inspection. The board must support distinct approaches to a contested objective and a played recovery after territorial loss. Check opening policies from rotated seats at two and six players, then verify the strategic choices in independent browser profiles. A sealed seat must survive offline resolution on both Node and the local Sites Worker, including a closed phone, with fog and a readable return report. Production Google verification requires dedicated credentials and the intended origin.
 
 ## Running record
 
@@ -29,13 +29,22 @@ A local release candidate must install from its lockfile on Windows and play fro
 
 The tests use one Chromium browser with at most six simultaneous match contexts. The suite creates private temporary tables and removes its own temporary directories. The atlas uses inline SVG and local assets. Unchanged room revisions return an empty HTTP 204 response. Finished games stop polling.
 
-## Latest Windows run
+## Initial Windows milestone
 
 - All 14 engine, server, account and balance tests passed.
 - The browser suite completed one practice and six multiplayer matches. It also signed in, signed out and reclaimed a sealed seat from a fresh profile in Google mode using a local test issuer.
 - In the six-seat match, two players sent three companies each into the same highland. The chronicle recorded the tie and the defender held. A third captain sealed while the first adjusted a march, and the selected force size survived the readiness update.
 - The desktop sample contained 1,079 SVG elements. Twelve selections took 23–33 ms through two animation frames on this PC. The browser recorded 59,642 encoded application asset bytes. Gameplay loaded its assets locally with zero external asset requests. These timings describe a local Chromium sample.
 - The compiled Sites Worker was tested in workerd with a temporary D1 database. Five concurrent joins, six occupied seats, simultaneous submissions, duplicate seals, ten simultaneous deadline polls, a cold restart with a sealed plan, and a complete season-12 result were checked. Two independent Chromium clients also played through a shared season and refreshed a sealed seat through the Worker. Identity and Google links in this test were synthetic fixtures.
+
+## Open-water and reconnect verification · December 1, 2026
+
+- All 17 automated rules, topology, policy, account and Node server tests passed. The policy suite also checked rotated positions and reversed submissions on both charts. [Balance results and limits](BALANCE.md)
+- The Node browser suite completed a practice voyage, four duels and one season-twelve match at each of three, four, five and six seats. Both disputed-roadstead scenarios used the ordinary order book. One captain recaptured a lost port and won by expedition. In a second game two attacking columns restored a cut supply line. The suite also exercised a refreshed peer, a restored closed context and a Google-mode sign-out and rejoin with the local issuer. No uncaught page errors were observed.
+- Three independent browser profiles on Node, and then three on the local Sites Worker with D1, sealed separate private march and research orders. One captain went offline after sealing. Its peers resolved the season. On return, each client received its own visible garrisons, battle detail, voyage and research report. The absent seat's march applied once. In the next season a sealed phone closed offline, its peers advanced, and the reopened phone restored the same seat, garrison and missed muster report. Refreshing again did not replay the report.
+- Before the fix, the phone's offline label was hidden and reopening after an unseen resolution produced an empty reveal. Both scenarios now pass on both runtimes. The bounded replay names the province and victor. The chronicle shows opposing strengths and visible survivor counts. Reduced motion keeps the static route and battle marker. Keyboard checks follow a march from source selection through destination, force slider and sealing.
+- Desktop and touch screenshots were inspected. A 1,082-element atlas loaded locally, with 67,641 encoded application asset bytes in the desktop browser sample. Twelve selections took approximately 17–33 ms through two animation frames on this PC. The 390-pixel touch viewport had no page-width overflow. These checks used Chromium touch emulation.
+- The compiled Sites entry passed the D1 contention, deadline, restart, six-seat and two-browser integration suite. Hosted identity and consent still require a supported Sites integration, dedicated Google client and authorized hosted environment. Human group balance and physical handset testing remain open.
 
 ## Evidence to inspect
 
@@ -45,3 +54,6 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - [Mobile order book](output/playwright/04-mobile.png)
 - [Six-house match](output/playwright/05-six-houses.png)
 - [Contested highlands and chronicle](output/playwright/06-contested-highlands.png)
+- [Desktop tide dispatch and open-water chart](output/playwright/07-tide-dispatch.png)
+- [Touch-sized reduced-motion dispatch](output/playwright/08-mobile-dispatch.png)
+- [Recapturing the expedition port](output/playwright/09-roadstead-recovery.png)

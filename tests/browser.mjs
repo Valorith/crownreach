@@ -1,6 +1,7 @@
 // Uses the normal server entry and visible controls. Every seat has an isolated cookie/storage context.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { sites } from '../public/map.js'
 import { googleSeats } from './account-browser.mjs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -10,7 +11,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
-const out = path.join(root, 'output', 'playwright')
+const out = process.env.CROWNREACH_QA_OUTPUT || path.join(root, 'output', 'playwright')
 const chrome =
   process.env.CHROME_PATH ||
   [
@@ -120,10 +121,12 @@ async function sealAll(ps) {
   await Promise.all(ps.map((p) => click(p, 'seal')))
 }
 async function ended(ps, reason) {
-  await Promise.all(ps.map(async p => {
-    await action(p, 'again').waitFor()
-    await p.locator('#desk').getByText(reason, {exact:false}).first().waitFor()
-  }))
+  await Promise.all(
+    ps.map(async (p) => {
+      await action(p, 'again').waitFor()
+      await p.locator('#desk').getByText(reason, { exact: false }).first().waitFor()
+    }),
+  )
   assert.equal(await ps[0].locator('.report li').count(), ps.length)
 }
 async function close(ps) {
@@ -196,6 +199,131 @@ async function lanterns() {
   await ended(ps, 'Three Lanterns')
   await close(ps)
   console.log('2 seats · Three Lanterns · 5 seasons')
+}
+async function localOrder(p, at, type) {
+  await select(p, at)
+  await click(p, type)
+}
+async function tacticalRoutes(flank) {
+  const ps = await lobby(2),
+    [a, b] = ps,
+    h = await home(a),
+    op = await home(b)
+  const site = (offset) => (h + offset) % 24
+  assert.equal(op, site(12))
+  async function tide(k, orders) {
+    await season(ps, k)
+    await orders()
+    await sealAll(ps)
+  }
+  async function report(p, expected) {
+    await p.locator('[data-tab=report]').click()
+    const battle = p
+      .locator('.battle-dispatch')
+      .filter({ has: p.getByText(sites[site(15)].name, { exact: true }) })
+    assert.deepEqual(await battle.locator('.strength-list strong').allTextContents(), expected)
+    return battle
+  }
+  await tide(1, async () => {
+    await march(a, h, site(flank ? 22 : 3))
+    await learn(a, 'cartography')
+    await march(b, op, site(15))
+    await learn(b, 'banking')
+  })
+  if (!flank) {
+    await tide(2, async () => {
+      await localOrder(a, site(3), 'muster')
+      await localOrder(b, op, 'muster')
+    })
+    await tide(3, async () => {
+      await march(a, site(3), site(15))
+      await localOrder(a, h, 'market')
+      await learn(b, 'cartography')
+    })
+    await season(ps, 4)
+    await select(b, site(15))
+    assert.match(await b.locator('.pick').innerText(), /Rowan/)
+    await tide(4, async () => {
+      await march(a, site(15), site(13))
+      await localOrder(a, site(3), 'muster')
+      await localOrder(b, op, 'muster')
+      await learn(b, 'shipwrights')
+    })
+    await tide(5, async () => {
+      await march(a, site(3), site(15))
+      await localOrder(a, site(13), 'muster')
+      await march(b, op, site(15))
+    })
+    await season(ps, 6)
+    const battle = await report(b, ['7', '4'])
+    assert.match(await battle.innerText(), /Captured by Mira/)
+    await click(b, 'replay')
+    if (process.env.CROWNREACH_CAPTURE_TACTICS)
+      await b.screenshot({
+        path: path.join(root, 'output/playwright/09-roadstead-recovery.png'),
+        animations: 'disabled',
+        fullPage: true,
+      })
+    await b.locator('[data-tab=orders]').click()
+    await tide(6, async () => {
+      await march(a, site(13), site(15))
+      await click(b, 'expedition')
+    })
+    await ended(ps, 'Grand Expedition')
+    assert.match(await b.locator('#desk h2').innerText(), /yours/)
+    console.log(
+      'Direct crossing: a lost roadstead recovered against reinforcement; defender survives a second attack and wins by expedition.',
+    )
+  } else {
+    await tide(2, async () => {
+      await march(a, site(22), site(23))
+      await localOrder(a, h, 'muster')
+      await localOrder(b, site(15), 'muster')
+    })
+    await tide(3, async () => {
+      await localOrder(a, site(23), 'muster')
+      await march(a, h, site(3))
+      await localOrder(b, op, 'market')
+      await learn(b, 'shipwrights')
+    })
+    await tide(4, async () => {
+      await march(a, site(23), site(11))
+      await localOrder(a, site(3), 'muster')
+      await localOrder(b, op, 'muster')
+    })
+    await tide(5, async () => {
+      await localOrder(a, site(11), 'muster')
+      await march(b, op, site(10))
+    })
+    await tide(6, async () => {
+      await march(a, site(11), site(13))
+      await localOrder(a, site(3), 'muster')
+      await march(b, site(10), site(11))
+      await localOrder(b, op, 'muster')
+    })
+    await season(ps, 7)
+    await select(a, site(13))
+    assert.match(await a.locator('.pick').innerText(), /Isolated/)
+    await tide(7, async () => {
+      await march(a, site(13), site(15))
+      await march(a, site(3), site(15))
+      await march(b, op, site(15), 1)
+    })
+    await season(ps, 8)
+    await report(a, ['9', '8'])
+    await a.locator('[data-tab=orders]').click()
+    await select(a, site(13))
+    assert.match(await a.locator('.pick').innerText(), /Supplied/)
+    for (let k = 8; k <= 12; k++) {
+      await season(ps, k)
+      await sealAll(ps)
+    }
+    await ended(ps, 'Council of Renown')
+    console.log(
+      'Flanking crossing: an isolated inland force and a direct fleet attacked the same defended roadstead, won 9–8, and restored the cut supply line.',
+    )
+  }
+  await close(ps)
 }
 async function council(n) {
   const ps = await lobby(n)
@@ -314,12 +442,14 @@ try {
   await action(intro, 'again').waitFor()
   await intro.context().close()
   console.log('Practice completed through the UI.')
+  await tacticalRoutes(false)
+  await tacticalRoutes(true)
   await expedition()
   await lanterns()
   for (const n of [3, 4, 5, 6]) await council(n)
   await googleSeats(browser, work)
   assert.deepEqual(errors, [])
-  console.log('No uncaught page errors. Screenshots saved in output/playwright/.')
+  console.log('No uncaught page errors. Screenshots saved in ' + out + '.')
 } finally {
   await browser?.close()
   const done = child.exitCode === null ? once(child, 'exit') : Promise.resolve()

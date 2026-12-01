@@ -1,5 +1,5 @@
-import { atlas } from './atlas.js'
-import { sites, neighbors, houses, kinds, isles } from './map.js'
+import { atlas, route } from './atlas.js'
+import { sites, connections, isPassage, houses, kinds, isles } from './map.js'
 const $ = (s) => document.querySelector(s)
 const esc = (x) =>
   String(x ?? '').replace(
@@ -71,6 +71,16 @@ function tell(message) {
   tipTimer = setTimeout(() => (t.hidden = true), 3500)
 }
 function status(online) {
+  const notice = $('#offline-note')
+  online = online && navigator.onLine
+  notice.hidden = online
+  if (!online) {
+    const message =
+      state?.game?.plan != null
+        ? 'Connection lost. Your sealed orders are at the table.'
+        : 'Connection lost. Reconnecting to the chart table.'
+    if (notice.textContent !== message) notice.textContent = message
+  }
   $('#connection').classList.toggle('off', !online)
   $('#connection').innerHTML =
     '<b></b>' +
@@ -102,6 +112,7 @@ async function api(action, data = {}, auth = ticket) {
     },
     body: get ? undefined : JSON.stringify({ ...data, code: data.code ?? auth?.code }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
   })
   if (res.status === 204) return null
   const result = await res.json()
@@ -149,52 +160,127 @@ function newState(next) {
   if (next.game?.plan) draft = next.game.plan
   render()
   status(true)
-  if (changed) reveal(next.game, prior.game.round)
+  const latestRound = next.game?.chronicle?.at(-1)?.round
+  if (latestRound) {
+    const seenKey = 'cr.dispatch.' + next.code + '.' + next.you
+    if (changed || read(seenKey, 0) < latestRound) {
+      reveal(next.game, latestRound)
+      write(seenKey, latestRound)
+    }
+  }
+}
+const houseName = (g, house) => (house === null ? 'Free guard' : g.players[house].name)
+const bannerColour = (house) => (house === null ? '#a59e83' : houses[house][1])
+function battleDispatch(g, battle, round, compact) {
+  const site = sites[battle.site].name
+  const victor = houseName(g, battle.winner)
+  const result = battle.held
+    ? victor + (battle.tied ? ' held on a tie' : ' held the province')
+    : 'Captured by ' + victor
+  const sigil =
+    '<svg class="dispatch-sigil" viewBox="0 0 48 54" aria-hidden="true"><path d="M7 3h34v28q-3 9-17 19Q10 40 7 31Z" fill="currentColor" stroke="#9e8961"/><path d="M10 6h28v24q-3 8-14 16-11-8-14-16Z" fill="none" stroke="#efe7bc"/><path d="m24 12 3 9 9 3-9 3-3 10-3-10-9-3 9-3Z" fill="#f5edca" stroke="#655a44"/><circle cx="24" cy="24" r="3" fill="#675d45"/></svg>'
+  const head =
+    '<div class="dispatch-head">' +
+    sigil +
+    '<div><span class="dispatch-kicker">Season ' +
+    String(round).padStart(2, '0') +
+    ' · Battle dispatch</span><strong>' +
+    esc(site) +
+    '</strong><span class="dispatch-verdict">' +
+    esc(result) +
+    '</span></div></div>'
+  if (compact)
+    return (
+      '<div class="dispatch-toast" style="--banner:' +
+      bannerColour(battle.winner) +
+      '">' +
+      head +
+      '</div>'
+    )
+  const max = Math.max(...battle.strengths.map((s) => s.power))
+  const rows = battle.strengths
+    .map(
+      (s) =>
+        '<li><span>' +
+        esc(houseName(g, s.house)) +
+        '</span><i aria-hidden="true"><b style="width:' +
+        Math.round((100 * s.power) / max) +
+        '%;background:' +
+        bannerColour(s.house) +
+        '"></b></i><strong>' +
+        s.power +
+        '</strong></li>',
+    )
+    .join('')
+  const force = g.cells[battle.site]?.force
+  const detail =
+    (sites[battle.site].kind === 1 ? 'High ground added one defence. ' : '') +
+    (force != null ? force + (force === 1 ? ' company remains.' : ' companies remain.') : '')
+  return (
+    '<article class="battle-dispatch" style="--banner:' +
+    bannerColour(battle.winner) +
+    '">' +
+    head +
+    '<div class="dispatch-key">Combat strength</div><ul class="strength-list">' +
+    rows +
+    '</ul><p class="dispatch-detail">' +
+    esc(detail) +
+    '</p></article>'
+  )
 }
 function reveal(g, round) {
   const el = $('#reveal')
-  el.innerHTML = '<div class="report-flash">Season ' + round + ' resolved</div>'
+  const battle =
+    g.battles?.find((b) => b.strengths.some((s) => s.house === g.you)) || g.battles?.[0]
+  el.innerHTML = battle
+    ? battleDispatch(g, battle, round, true)
+    : '<div class="report-flash"><span class="dispatch-kicker">Season ' +
+      String(round).padStart(2, '0') +
+      ' · Tide report</span><strong>' +
+      esc(g.events?.[0] || 'Quiet waters') +
+      '</strong></div>'
   const svg = $('#chart')
-  let art = ''
-  for (const m of matchMedia('(prefers-reduced-motion:reduce)').matches ? [] : g.voyages || []) {
-    const [x, y] = sites[m.at].xy,
-      [u, v] = sites[m.to].xy
-    art +=
-      '<path class="voyage" pathLength="100" d="M' +
-      x +
-      ' ' +
-      y +
-      ' Q' +
-      ((x + u) / 2 + (v - y) * 0.1) +
-      ' ' +
-      ((y + v) / 2 - (u - x) * 0.1) +
-      ' ' +
-      u +
-      ' ' +
-      v +
-      '"/>'
-    art +=
-      '<g class="sailing-piece"><use href="#ship" transform="scale(.48)"/><animateMotion dur="1s" path="M' +
-      x +
-      ' ' +
-      y +
-      ' Q' +
-      ((x + u) / 2 + (v - y) * 0.1) +
-      ' ' +
-      ((y + v) / 2 - (u - x) * 0.1) +
-      ' ' +
-      u +
-      ' ' +
-      v +
-      '" fill="freeze"/></g>'
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+  layer.setAttribute('pointer-events', 'none')
+  layer.setAttribute('aria-hidden', 'true')
+  let drawing = ''
+  for (const m of g.voyages || []) {
+    const d = route(m.at, m.to)
+    drawing +=
+      '<path class="' + (still ? 'voyage-still' : 'voyage') + '" pathLength="100" d="' + d + '"/>'
+    if (!still)
+      drawing +=
+        '<g class="sailing-piece"><use href="#ship" transform="scale(.48)"/><animateMotion dur="1s" path="' +
+        d +
+        '" fill="freeze"/></g>'
   }
-  for (const i of g.clashes || []) {
-    const [x, y] = sites[i].xy
-    art += '<circle class="battle-ring" cx="' + x + '" cy="' + y + '" r="22"/>'
+  for (const id of g.clashes || []) {
+    const [x, y] = sites[id].xy
+    drawing += '<circle class="battle-ring" cx="' + x + '" cy="' + y + '" r="22"/>'
+    const result = g.battles?.find((b) => b.site === id)
+    if (result) {
+      drawing +=
+        '<g class="battle-pennant" data-battle-site="' +
+        id +
+        '" transform="translate(' +
+        x +
+        ' ' +
+        y +
+        ')"><path d="M-4-10v-20" stroke="#f3e9bf" stroke-width="2"/><path d="M-5-41h38l-4 7 4 6H-5z" fill="#23423c" stroke="#dac999"/><path d="M-4-40h4v11h-4z" fill="' +
+        bannerColour(result.winner) +
+        '"/><text x="15" y="-31.8" text-anchor="middle">' +
+        (result.held ? 'HELD' : 'TAKEN') +
+        '</text></g>'
+    }
   }
-  svg.insertAdjacentHTML('beforeend', '<g pointer-events="none">' + art + '</g>')
+  layer.innerHTML = drawing
+  svg.append(layer)
   clearTimeout(flashTimer)
-  flashTimer = setTimeout(() => el.replaceChildren(), 2350)
+  flashTimer = setTimeout(() => {
+    el.replaceChildren()
+    layer.remove()
+  }, 6500)
 }
 function board() {
   const focus = document.activeElement?.dataset?.site
@@ -203,6 +289,7 @@ function board() {
   $('#zoom').setAttribute('aria-label', zoom ? 'Zoom out of chart' : 'Zoom in on chart')
   if (focus !== undefined) $('#board [data-site="' + focus + '"]')?.focus({ preventScroll: true })
   $('#tip').hidden = true
+  $('#passage-key').hidden = !!state?.game && state.game.chartVersion < 2
 }
 function welcome() {
   if (profile?.mode === 'sites' && !profile.name)
@@ -394,8 +481,16 @@ function province(g, remaining, full) {
       '</div><p class="small">From ' +
       s.name +
       ' · choose a connected province.</p><div class="routes-list">' +
-      neighbors[s.id]
-        .map((n) => button('dest', sites[n].name, 'soft', n === dest, 'data-id="' + n + '"'))
+      connections(g)
+        [s.id].map((n) =>
+          button(
+            'dest',
+            sites[n].name + (isPassage(s.id, n) ? ' · open water' : ''),
+            'soft',
+            n === dest,
+            'data-id="' + n + '"',
+          ),
+        )
         .join('') +
       '</div>' +
       (dest !== null
@@ -436,6 +531,16 @@ function province(g, remaining, full) {
         (own ? ' · ' + (c.supplied ? 'Supplied' : 'Isolated') : '') +
         (c.market ? ' · Market' : '')) +
     '</div>' +
+    (s.kind === 1
+      ? '<p class="passage-note">High ground adds one defence.</p>'
+      : s.kind === 2
+        ? '<p class="passage-note">A supplied beacon earns two renown each season.</p>'
+        : '') +
+    (g.chartVersion >= 2 && s.kind === 3
+      ? '<p class="passage-note"><i class="passage-key"></i> Open water to ' +
+        sites[(s.id + 12) % 24].name +
+        '</p>'
+      : '') +
     (own
       ? '<div class="orders">' +
         order('march', 'March', 0, full || used || c.force < 2) +
@@ -539,6 +644,7 @@ function game(g) {
       (g.round > 1
         ? button('replay', 'Replay last tide', 'soft topgap')
         : '<p class="small topgap">Your first orders have yet to resolve.</p>') +
+      (g.battles || []).map((b) => battleDispatch(g, b, g.chronicle.at(-1).round, false)).join('') +
       [...(g.chronicle || [])]
         .reverse()
         .map(
@@ -613,6 +719,8 @@ function time() {
   t.classList.toggle('time-low', sec < 15)
 }
 function panel() {
+  const keyboard =
+    $('#desk').contains(document.activeElement) && document.activeElement.matches(':focus-visible')
   const active = document.activeElement?.dataset || {}
   const a = active.action,
     sub = active.tech || active.tab || active.id
@@ -623,11 +731,25 @@ function panel() {
         b.dataset.action === a &&
         (!sub || [b.dataset.tech, b.dataset.tab, b.dataset.id].includes(sub)),
     )
-    next?.focus({ preventScroll: true })
+    const continuation = {
+      march: '[data-action=dest]:not(:disabled)',
+      dest: '#amount',
+      research: '[data-action=learn]:not(:disabled)',
+      back: '.orders button:not(:disabled)',
+      'queue-march': '[data-action=seal]',
+      muster: '[data-action=seal]',
+      market: '[data-action=seal]',
+      learn: '[data-action=seal]',
+      remove: '[data-action=seal]',
+      seal: '[data-tab=report]',
+    }[a]
+    const focus = next || (keyboard && continuation ? $('#desk').querySelector(continuation) : null)
+    focus?.focus({ preventScroll: true })
   }
   time()
 }
 function render() {
+  if (!state?.game) $('#reveal').replaceChildren()
   board()
   panel()
   $('#foot-status').textContent = state
@@ -639,7 +761,7 @@ function render() {
 }
 function choose(id) {
   if (mode === 'march') {
-    if (!neighbors[selected]?.includes(id)) {
+    if (!connections(state?.game)[selected]?.includes(id)) {
       tell('Choose a highlighted neighbour or go back.')
       return
     }
@@ -703,7 +825,7 @@ async function act(a, el) {
   const g = state?.game
   if (a === 'replay') {
     board()
-    reveal(g, g.round - 1)
+    reveal(g, g.chronicle?.at(-1)?.round ?? g.round - 1)
     return
   }
   if (a === 'tab') {
@@ -891,6 +1013,11 @@ try {
 } catch {
   tell('Could not reach the harbour. Reload to reconnect.')
 }
+window.addEventListener('offline', () => status(false))
+window.addEventListener('online', () => {
+  if (ticket) refresh()
+  else accountStatus().catch(() => status(false))
+})
 let lastPoll = 0
 setInterval(() => {
   const cadence = profile?.mode === 'sites' ? 2500 : 1000

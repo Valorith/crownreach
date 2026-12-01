@@ -53,6 +53,7 @@
             </button>
           </div>
         </div>
+        <div id="offline-note" role="status" hidden></div>
         <div class="chart-stage">
           <div id="board"></div>
           <div id="reveal" aria-live="polite"></div>
@@ -61,6 +62,7 @@
         <div class="chart-foot">
           <span><i class="beacon-key">♜</i> Beacon</span
           ><span><i class="route-key"></i> Sea lane</span
+          ><span id="passage-key"><i class="passage-key"></i> Open water</span
           ><span><i class="flag-key"></i> House banner</span><small>Mercator’s Guild</small>
         </div>
       </section>
@@ -96,6 +98,15 @@
           Supply follows friendly provinces along charted routes from your home harbour. Only
           supplied provinces can muster or build. Each isolated garrison loses one company per
           season, down to one. Markets and beacons need supply to score.
+        </p>
+      </details>
+      <details>
+        <summary>Routes across the Lantern Sea</summary>
+        <p>
+          Each neighbouring pair of islands shares two coastal lanes. New charts also carry three
+          open-water passages, one between each pair of opposite roadsteads. Each passage takes one
+          march and carries friendly supply. Ships change routes only in a province. Select a
+          roadstead to highlight its far shore.
         </p>
       </details>
       <details>

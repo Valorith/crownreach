@@ -1,4 +1,4 @@
-import { sites, neighbors } from './public/map.js'
+import { sites, connections } from './public/map.js'
 export const LIMIT = 12
 export const techs = { shipwrights: 4, cartography: 4, banking: 4 }
 export const prices = { muster: 2, market: 3, research: 4, expedition: 7, march: 0 }
@@ -29,9 +29,18 @@ export function createGame(roster, rotation = 0, seating = roster.map((_, i) => 
       plan: null,
     }
   })
-  return { round: 1, players, cells, events: [], chronicle: players.map(() => []), finished: null }
+  return {
+    round: 1,
+    chartVersion: 2,
+    players,
+    cells,
+    events: [],
+    chronicle: players.map(() => []),
+    finished: null,
+  }
 }
 export function supply(g, p) {
+  const neighbors = connections(g)
   const home = g.players[p].home
   const seen = new Set(),
     todo = g.cells[home].owner === p ? [home] : []
@@ -44,6 +53,7 @@ export function supply(g, p) {
   return seen
 }
 function vision(g, p) {
+  const neighbors = connections(g)
   const v = new Set()
   g.cells.forEach((c, i) => {
     if (c.owner === p) {
@@ -67,6 +77,7 @@ export function view(g, p) {
   return {
     round: g.round,
     limit: LIMIT,
+    chartVersion: g.chartVersion ?? 1,
     you: p,
     home: me.home,
     coin: me.coin,
@@ -82,12 +93,16 @@ export function view(g, p) {
       .filter((m) => m.audience.includes(p))
       .map(({ at, to }) => ({ at, to })),
     clashes: (g.clashes || []).filter((m) => m.audience.includes(p)).map((m) => m.id),
+    battles: (g.clashes || [])
+      .filter((c) => c.outcome && c.audience.includes(p))
+      .map((c) => c.outcome),
     chronicle: g.chronicle?.[p] || [],
     events: g.events.filter((e) => e.audience.includes(p)).map((e) => e.text),
     finished: g.finished,
   }
 }
 export function validate(g, p, orders) {
+  const neighbors = connections(g)
   const h = g.players[p]
   if (g.finished || !h || h.plan !== null) throw Error('This house cannot seal orders now.')
   if (!Array.isArray(orders) || orders.length > 2) throw Error('Choose up to two orders.')
@@ -135,6 +150,7 @@ export function seal(g, p, orders) {
   g.players[p].plan = validate(g, p, orders)
 }
 export function botPlan(g, p) {
+  const neighbors = connections(g)
   const v = view(g, p),
     h = g.players[p],
     plan = []
@@ -255,11 +271,20 @@ export function resolve(g) {
       note(sites[id].name + ' received reinforcements.', id, top.p)
       continue
     }
-    clashes.push(id)
     const tied = top.power === second.power,
       win = tied ? def : top.p
     c.owner = win === -1 ? null : win
     c.force = tied ? 1 : Math.max(1, top.units - Math.ceil(second.power / 2))
+    clashes.push({
+      id,
+      outcome: {
+        site: id,
+        winner: c.owner,
+        held: win === def,
+        tied,
+        strengths: powers.map(({ p, power }) => ({ house: p === -1 ? null : p, power })),
+      },
+    })
     const title = win === -1 ? 'The free cities' : g.players[win].name
     note(
       title +
@@ -297,8 +322,9 @@ export function resolve(g) {
     to: m.to,
     audience: observers((p) => p === m.p || (before[p].has(m.at) && before[p].has(m.to))),
   }))
-  g.clashes = clashes.map((id) => ({
+  g.clashes = clashes.map(({ id, outcome }) => ({
     id,
+    outcome,
     audience: observers((p) => before[p].has(id) || after[p].has(id)),
   }))
   g.events = log.map((e) => ({

@@ -20,10 +20,12 @@ In Google mode, multiple devices can use the same configured Crownreach address.
 ## Playing
 
 - **Plan together.** Choose up to two orders. Each province can issue one local order. Select a harbour, choose **March**, pick a highlighted neighbour, set the size of your force, and seal the order book. An unsealed book passes at the 100-second deadline.
-- **Read the atlas.** Solid gold links connect supplied holdings. Selecting a province highlights its routes. A plotted march has a gold dashed line. Banners identify houses, numbers are companies, and crossed blades mark the last tide’s battles. Only nearby garrisons and relevant battle reports reach your browser.
+- **Read the atlas.** Solid gold links connect supplied holdings. Selecting a province highlights its routes. Three open-water lanes connect opposite roadsteads in a single march. Selecting a roadstead names the far shore. A plotted march has a gold dashed line. Banners identify houses, numbers are companies, and crossed blades mark the last tide’s battles. Only nearby garrisons and relevant battle reports reach your browser.
 - **Build or fight.** Muster recruits, build a market, or invest in banking, shipwrights and cartography. All departures happen before arrivals. Friendly arrivals combine, highlands add defence, and equal top strengths preserve the prior owner with one guard. Battle outcomes are deterministic. Open **Chronicle** for strengths, participants and a replay of the last tide.
 - **Choose a crown.** Keep three beacons supplied, or complete all discoveries and launch a seven-coin expedition from a supplied roadstead. The expedition still needs a supplied roadstead after combat. If neither wins by season 12, the council chooses the house with the highest renown. See **Field guide** for costs, income and tiebreaks.
 - **Navigate by keyboard.** Tab to the map, use arrow keys to move between province markers, and Enter or Space to select. The province panel also provides destination buttons. Escape closes the handbook. Mobile matches begin zoomed to the home harbour. Use the minus control for the full sea.
+
+Older saved tables retain the original coastal chart. See [strategy, route comparisons and measured opening results](BALANCE.md).
 
 The six island graphs have matching adjacencies, home forces and neutral garrisons. The server rotates the chart and shuffles house assignments. In a five-house game the three houses flanked by occupied islands start with one extra coin.
 
@@ -50,6 +52,9 @@ See [Google’s OpenID Connect documentation](https://developers.google.com/iden
 ```powershell
 npm.cmd test
 npm.cmd run test:browser
+npm.cmd run test:sites
+npm.cmd run test:reconnect
+npm.cmd run audit:balance -- 24
 ```
 
 The browser suite uses a locally installed Chrome or Edge. If autodetection misses your installation, set `$env:CHROME_PATH` to its executable. It starts a temporary loopback server, plays complete matches in independent browser contexts, exercises account rejoin against a simulated issuer, and writes PNG evidence under [output/playwright](output/playwright). It closes its browser and servers on exit. See [the release checklist and results](QA.md).

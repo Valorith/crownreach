@@ -61,6 +61,23 @@ for (let i = 0; i < 6; i++) {
     edges.push([a + x, a + y])
   edges.push([a + 2, b], [a + 3, b + 1])
 }
-export const neighbors = sites.map((s) =>
-  edges.filter((e) => e.includes(s.id)).map((e) => (e[0] === s.id ? e[1] : e[0])),
-)
+function adjacency(routes) {
+  return sites.map((s) =>
+    routes.filter((e) => e.includes(s.id)).map((e) => (e[0] === s.id ? e[1] : e[0])),
+  )
+}
+export const coastalEdges = [...edges]
+const coastalNeighbors = adjacency(coastalEdges)
+export const passages = [
+  [3, 15],
+  [7, 19],
+  [11, 23],
+]
+edges.push(...passages)
+export const neighbors = adjacency(edges)
+export function connections(chart) {
+  return chart && (chart.chartVersion ?? 1) < 2 ? coastalNeighbors : neighbors
+}
+export function isPassage(a, b) {
+  return sites[a]?.kind === 3 && sites[b]?.kind === 3 && Math.abs(a - b) === 12
+}

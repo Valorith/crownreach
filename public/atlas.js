@@ -1,4 +1,14 @@
-import { isles, sites, offsets, point, edges, neighbors, houses } from './map.js'
+import {
+  isles,
+  sites,
+  offsets,
+  point,
+  edges,
+  coastalEdges,
+  connections,
+  isPassage,
+  houses,
+} from './map.js'
 const f = (n) => Math.round(n * 10) / 10
 const path = (poly) => 'M' + poly.map((p) => p.map(f).join(',')).join('L') + 'Z'
 function rng(seed) {
@@ -62,18 +72,51 @@ const provinces = sites.map((s) => {
   for (let k = 0; k < 4; k++) if (k !== s.kind) poly = clip(poly, offsets[s.kind], offsets[k])
   return path(poly.map(([x, y]) => point(s.isle, x, y)))
 })
-function route(a, b) {
+export function route(a, b) {
   const [x, y] = sites[a].xy,
     [u, v] = sites[b].xy
+  if (isPassage(a, b)) {
+    const min = Math.min(a, b)
+    const controls = {
+      3: [
+        [288, 425],
+        [690, 334],
+      ],
+      7: [
+        [370, 284],
+        [311, 574],
+      ],
+      11: [
+        [759, 365],
+        [366, 415],
+      ],
+    }[min]
+    const [start, end] = a < b ? controls : [controls[1], controls[0]]
+    return (
+      'M' +
+      f(x) +
+      ' ' +
+      f(y) +
+      'C' +
+      start.join(' ') +
+      ' ' +
+      end.join(' ') +
+      ' ' +
+      f(u) +
+      ' ' +
+      f(v)
+    )
+  }
+  const direction = a < b ? 1 : -1
   return (
     'M' +
     f(x) +
     ' ' +
     f(y) +
     ' Q' +
-    f((u + x) / 2 + (v - y) * 0.1) +
+    f((u + x) / 2 + direction * (v - y) * 0.1) +
     ' ' +
-    f((v + y) / 2 - (u - x) * 0.1) +
+    f((v + y) / 2 - direction * (u - x) * 0.1) +
     ' ' +
     f(u) +
     ' ' +
@@ -288,7 +331,7 @@ const baseArt = background(),
   details = isles.map((_, i) => art(i)).join('')
 const glyph = ['port', 'mount', 'tower', 'road']
 export function atlas(g, selected, dest, zoom = false, draft = []) {
-  const reachable = Number.isInteger(selected) ? neighbors[selected] : [],
+  const reachable = Number.isInteger(selected) ? connections(g)[selected] : [],
     anchor = sites[selected]?.xy || [500, 330]
   let land = '',
     markers = '',
@@ -374,13 +417,14 @@ export function atlas(g, selected, dest, zoom = false, draft = []) {
       s.name +
       '</title></path>'
   }
-  for (const [a, b] of edges) {
+  for (const [a, b] of g && (g.chartVersion ?? 1) < 2 ? coastalEdges : edges) {
     const sea = sites[a].isle !== sites[b].isle,
       from = a === selected || b === selected
     const supplied = g?.cells[a]?.supplied && g?.cells[b]?.supplied
     if (!sea && !from && !supplied) continue
     routes +=
       '<path class="lane ' +
+      (isPassage(a, b) ? 'passage ' : '') +
       (from ? 'lit' : supplied ? 'supply' : sea ? 'sea' : '') +
       '" d="' +
       route(a, b) +

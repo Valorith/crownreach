@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createGame, botPlan, seal, resolve, supply } from '../engine.mjs'
+import { topology, tournament } from '../scripts/balance.mjs'
 const rows = (n) => Array.from({ length: n }, (_, i) => ({ name: 'House ' + i }))
 function play(g) {
   while (!g.finished) {
@@ -10,6 +11,25 @@ function play(g) {
   }
   return { round: g.round, wins: g.finished.winners, scores: g.finished.scores }
 }
+test('Open-water passages shorten the opposite approach and preserve alternate coastal routes', () => {
+  const current = topology()
+  const old = topology(true)
+  assert.equal(current.edges - old.edges, 3)
+  assert.equal(current.homeToOpposite, 3)
+  assert.equal(old.homeToOpposite, 6)
+  assert.equal(current.singleProvinceCuts + current.twoProvinceCuts + current.bridges, 0)
+  assert.equal(current.peakTransitTies, 6)
+  assert.equal(current.adjacentHomesWithBothDirectLanesClosed, 5)
+})
+test('Seeded opposing policies reproduce under seat rotation and either submission order', () => {
+  const replay = tournament(1, false, 17)
+  assert.deepEqual(replay, tournament(1, false, 17))
+  for (const report of Object.values(replay)) {
+    assert.equal(report.matches, 12)
+    assert.equal(report.mirroredMismatches, 0)
+    assert.equal(report.reverseOrderMismatches, 0)
+  }
+})
 test('Rotating identical strategies across all six island layouts yields the same result', () => {
   for (let n = 2; n <= 6; n++) {
     const baseline = play(createGame(rows(n)))

@@ -28,6 +28,19 @@ test('All player counts, rotated seats, equal initial opportunities and a connec
   for (const n of got) neighbors[n].forEach((i) => got.add(i))
   assert.equal(got.size, 24)
 })
+test('Open water is a symmetric march, scouting and supply route on new charts; saved coastal charts retain their old network', () => {
+  const g = game()
+  g.cells[3] = { owner: 0, force: 5, market: false }
+  assert(view(g, 0).cells[15])
+  const old = structuredClone(g)
+  delete old.chartVersion
+  assert.equal(view(old, 0).cells[15], null)
+  assert.throws(() => validate(old, 0, [move(3, 15, 4)]))
+  season(g, [[move(3, 15, 4)]])
+  assert.equal(g.cells[15].owner, 0)
+  assert(supply(g, 0).has(15))
+  assert.doesNotThrow(() => validate(g, 0, [move(15, 3, 1)]))
+})
 test('Fog conceals armies, rival plans, research, distant movements and reports', () => {
   const g = game()
   seal(g, 1, [tech('banking'), move(12, 15, 4)])
@@ -39,6 +52,18 @@ test('Fog conceals armies, rival plans, research, distant movements and reports'
   resolve(g)
   assert.deepEqual(view(g, 0).voyages, [])
   assert.deepEqual(view(g, 0).clashes, [])
+  assert.deepEqual(view(g, 0).battles, [])
+  const [battle] = view(g, 1).battles
+  assert.deepEqual(battle, {
+    site: 15,
+    winner: 1,
+    held: false,
+    tied: false,
+    strengths: [
+      { house: 1, power: 4 },
+      { house: null, power: 1 },
+    ],
+  })
   assert.deepEqual(view(g, 0).events, [])
 })
 test('Restrictions preserve original state on invalid atomic plan and reject duplicate seal', () => {
@@ -70,6 +95,8 @@ test('Simultaneous conflict, previous owner holds ties and reinforcements merge'
   season(g, [[move(0, 1, 4)], [move(2, 1, 4)]])
   assert.equal(g.cells[1].owner, null)
   assert.equal(g.cells[1].force, 1)
+  assert.equal(view(g, 0).battles[0].tied, true)
+  assert.equal(view(g, 1).battles[0].held, true)
   g.cells[3] = { owner: 0, force: 5, market: false }
   season(g, [[move(3, 1, 4), move(0, 1, 1)]])
   assert.equal(g.cells[1].owner, 0)
