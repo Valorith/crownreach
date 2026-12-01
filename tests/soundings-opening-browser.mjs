@@ -106,6 +106,33 @@ export async function compareWeather({ fixtures, pageFor, url, out }) {
       await page.locator('[data-action=trade-order]').tap()
       const arrival = expected[best][1]
       for (let round = 1; round <= arrival; round++) {
+        if (round === 2) {
+          const card = page.getByRole('region', {name:'Pilot’s sailing orders'})
+          await card.waitFor()
+          assert.match(await card.innerText(), /Stay on course/)
+          assert.match(await card.innerText(), /Wait one tide/)
+          const signal = card.getByRole('button', {name:/Inspect diversion/})
+          if (rotation === 0) {
+            await card.scrollIntoViewIfNeeded()
+            await page.screenshot({path:path.join(out,'sailing-orders-phone.png')})
+            const desktop = await pageFor(0, profile)
+            try {
+              await desktop.locator('[data-tab=exchange]').click()
+              const desktopCard = desktop.locator('.sailing-card')
+              await desktopCard.scrollIntoViewIfNeeded()
+              await desktop.screenshot({path:path.join(out,'sailing-orders-desktop.png')})
+            } finally { await desktop.context().close() }
+          }
+          if (await signal.count()) {
+            await signal.focus()
+            await page.keyboard.press('Enter')
+            assert.equal(await page.locator(':focus').getAttribute('id'),'trade-to')
+            await page.getByRole('button',{name:'Queue new course'}).tap()
+            await page.getByRole('button',{name:'Undo',exact:true}).tap()
+            await page.locator('#trade-to').selectOption('1')
+            await page.locator('[data-style=' + best + ']').tap()
+          }
+        }
         await page.locator('[data-action=seal]').tap()
         await page.getByText('Orders sealed.', { exact: false }).first().waitFor()
         for (const [p, seat] of seats.entries())

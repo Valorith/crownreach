@@ -15,7 +15,7 @@ import {
   kinds,
   isles,
 } from './map.js'
-import { tradeTypes, freightCost, goods, portName } from './trade.js'
+import { tradeTypes, freightCost, goods, portName, visibleCourse } from './trade.js'
 import {
   soundAnchors,
   exchangePanel,
@@ -53,7 +53,7 @@ function setPort(id) {
   if (id === s.port || (s.voyage?.amount && id === s.voyage.origin)) return
   c.to = id
   if (marketClose) marketPort = id
-  if (Math.abs(id - s.port) === 1 || Math.abs(id - s.port) === 5) c.style = 'coast'
+  c.style = id === s.voyage?.to ? s.voyage.course : visibleCourse(g.trade, id, c.style)
   board()
   panel()
 }
@@ -1229,7 +1229,7 @@ async function act(a, el) {
     return
   }
   if (a === 'compare-buyer') {
-    Object.assign(merchant(g), { to: Number(el.dataset.id), style: el.dataset.course })
+    Object.assign(merchant(g), { to: Number(el.dataset.id), style: visibleCourse(g.trade, Number(el.dataset.id), el.dataset.course) })
     board()
     panel()
     $('#trade-to').focus({ preventScroll: true })
@@ -1244,6 +1244,7 @@ async function act(a, el) {
     merchant(g).style = el.dataset.style
     board()
     panel()
+    $('#desk [data-style="' + el.dataset.style + '"]')?.focus({ preventScroll: true })
     return
   }
   if (a === 'trade-quay') {

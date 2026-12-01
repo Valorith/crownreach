@@ -27,7 +27,7 @@ export function freightCost(m, o) {
       : 0
 }
 // Current-stock estimate used by the exchange, the server's booking slip and the practice captain.
-export function voyageQuote(m, c, round) {
+export function voyageQuote(m, c, round, waitOneTide = false) {
   const s = m.ship,
     v = s.voyage,
     unchanged = v && c.to === v.to && c.style === v.course
@@ -35,7 +35,7 @@ export function voyageQuote(m, c, round) {
   const legs = schedule(
     s.port,
     path,
-    round + (v ? 0 : 1),
+    round + (v ? Number(waitOneTide) : 1),
     m.phase,
     s.specialty,
     v?.cleared === path[0],
@@ -79,6 +79,39 @@ export function voyageQuote(m, c, round) {
     net: gross - paid,
   }
 }
+// Only the captain's own bill of lading and the public port bulletins enter this comparison.
+export function sailingOptions(m, round, limit) {
+  const ship = m.ship, cargo = ship.voyage
+  if (!cargo) return null
+  const booked = { to: cargo.to, style: cargo.course }
+  const sail = voyageQuote(m, booked, round)
+  const wait = voyageQuote(m, booked, round, true)
+  let alternate = null
+  for (let to = 0; cargo.amount && to < m.ports.length; to++) {
+    if (to === ship.port || to === cargo.origin) continue
+    for (const style of ['coast', 'passage']) {
+      const path = course(ship.port, to, style, m.chart)
+      if (to === cargo.to && (style === cargo.course || path.join(',') === cargo.legs.join(','))) continue
+      const quote = voyageQuote(m, { to, style }, round)
+      // A diversion may rescue a late shipment. Never recommend missing council or
+      // pushing the delivery further away just to chase a distant advertised bid.
+      if (quote.eta > Math.min(sail.eta, limit)) continue
+      if (!alternate || quote.net > alternate.net || (quote.net === alternate.net && quote.eta < alternate.eta)) {
+        alternate = { ...quote, to, style }
+      }
+    }
+  }
+  return { sail, wait, alternate }
+}
+
+export function visibleCourse(m, to, style) {
+  if (style !== 'passage') return style
+  if (m.ship.voyage?.to === to && m.ship.voyage.course === style) return style
+  const path = course(m.ship.port, to, style, m.chart)
+  const calls = [m.ship.port, ...path]
+  return path.some((stop,i) => isOpen(calls[i], stop, m.chart)) ? 'passage' : 'coast'
+}
+
 export function course(from, to, style, chart) {
   if (from === to) return []
   if (chart === 'soundings') {

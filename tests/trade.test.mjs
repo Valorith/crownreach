@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createGame, seal, resolve, validate, view, botPlan } from '../engine.mjs'
 import { merchantOrder } from '../trade.mjs'
-import { ask, offer, course, schedule, voyageQuote } from '../public/trade.js'
+import { ask, offer, course, schedule, voyageQuote, sailingOptions, visibleCourse } from '../public/trade.js'
 const create = () => createGame([{ name: 'Rowan' }, { name: 'Mira' }])
 const load = (to, good = 0, amount = 2, style = 'passage') => ({
   type: 'freight',
@@ -218,4 +218,39 @@ test('One permanent commission trades a book slot and money for a distinct ship 
   const g = create()
   assert.throws(() => validate(g, 0, [load(3), { type: 'research', tech: 'banking' }]))
   assert.throws(() => validate(g, 0, [load(0)]))
+})
+
+test('Flagship sailing orders predict actual sail, shelter and divert settlements using the captain view', () => {
+  const responses = new Set()
+  let compared = 0
+  for (const rotation of [0, 2, 4]) {
+    for (const to of [1, 3, 7, 9]) {
+      const g = createGame([{name:'Pilot'}, {name:'Rival'}], rotation, undefined, 'soundings')
+      const ship = g.trade.ships[0]
+      if (ship.port === to) continue
+      const good = g.trade.ports[ship.port].stock.indexOf(8)
+      const choice = visibleCourse(view(g, 0).trade, to, 'passage')
+      tide(g, [load(to, good, 2, choice)])
+      const v = view(g, 0), options = sailingOptions(v.trade, g.round, v.limit)
+      assert.equal(v.trade.ships, undefined)
+      const instruction = merchantOrder(v)
+      responses.add(instruction?.type ?? 'sail')
+      for (const [name, quote] of Object.entries(options)) {
+        if (!quote) continue
+        const copy = structuredClone(g)
+        const action = name === 'sail' ? [] : name === 'wait' ? [{type:'layover'}] :
+          [{type:'divert', to:quote.to, course:quote.style}]
+        tide(copy, action)
+        while (!copy.trade.ships[0].receipt && copy.round <= quote.eta) tide(copy)
+        const receipt = copy.trade.ships[0].receipt
+        assert.equal(receipt.round, quote.eta)
+        assert.equal(receipt.gross - receipt.paid, quote.net)
+        assert.equal(receipt.handling, quote.handling)
+        assert.equal(copy.trade.ships[0].ledger.length, 1)
+        compared++
+      }
+    }
+  }
+  assert(compared >= 25)
+  assert(responses.has('sail') && responses.has('divert'))
 })

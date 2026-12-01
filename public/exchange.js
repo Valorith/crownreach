@@ -7,6 +7,8 @@ import {
   specialties,
   concessions,
   voyageQuote,
+  sailingOptions,
+  visibleCourse,
   portName,
   exportGood,
   demandGood,
@@ -36,7 +38,7 @@ function icon(i) {
   )
 }
 const specText = {
-  pilotage: 'Sail storm passages on time. Save up to 2 coin on each rough crossing.',
+  pilotage: 'Sail storm passages on time. Avoid the 2-coin storm charge on a laden voyage.',
   hold: 'Add a third lot. Earn more on wide price gaps, while a large delivery can lower its own bid.',
   factor: 'Guarantee a bid one below today’s destination bid. Diverting cancels the guarantee.',
 }
@@ -56,11 +58,12 @@ export function freightLabel(o) {
 export function defaultChoice(g) {
   const s = g.trade.ship,
     v = s.voyage
+  const to = v?.to ?? (g.trade.chart === 'soundings' ? portRing[(portRing.indexOf(s.port)+2)%12] : (s.port + (g.trade.chart === 'straits' ? 2 : 3)) % 6)
   return {
-    to: v?.to ?? (g.trade.chart === 'soundings' ? portRing[(portRing.indexOf(s.port)+2)%12] : (s.port + (g.trade.chart === 'straits' ? 2 : 3)) % 6),
+    to,
     good: v?.good ?? exportGood(s.port, g.trade.chart),
     amount: v?.amount ?? 1,
-    style: v?.course ?? 'passage',
+    style: v?.course ?? visibleCourse(g.trade, to, 'passage'),
     weather: true,
     look: s.voyage ? 0 : 1,
   }
@@ -204,6 +207,28 @@ function otherBuyer(g, c, button) {
         'data-id="' + best.to + '" data-course="' + best.style + '"',
       )
     : ''
+}
+function sailingCard(g, button) {
+  const m = g.trade, cargo = m.ship.voyage
+  if (!cargo?.amount) return ''
+  const { sail, wait, alternate } = sailingOptions(m, g.round, g.limit)
+  const figures = (q) => q.eta > g.limit
+    ? '<em>After council</em>'
+    : '<b>' + signed(q.net) + '</b> coin <i>·</i> S' + String(q.eta).padStart(2, '0')
+  const line = (die, title, note, q) =>
+    '<div class="sailing-line">' + stamp(die) + '<span><strong>' + title + '</strong><small>' + note +
+    '</small></span><span class="pilot-figures">' + figures(q) + '</span></div>'
+  const waitNote = sail.handling > wait.handling ? 'Avoids storm handling' :
+    wait.eta === sail.eta ? 'Same arrival tide' : 'Hold this cargo in port'
+  const slip = line('helm', 'Stay on course', portName(cargo.to) + ' · no order needed', sail) +
+    line('mooring', 'Wait one tide', waitNote + ' · 1 order', wait)
+  const signal = alternate ? button('compare-buyer',
+    stamp('pennants') + '<span><strong>' + portName(alternate.to) + '</strong><small>Inspect diversion' +
+    (cargo.floor ? ' · releases bid guarantee' : ' · 1 order') +
+    '</small></span><span class="pilot-figures">' + figures(alternate) + ' ›</span>',
+    'sailing-line signal-route', false, 'data-id="' + alternate.to + '" data-course="' + alternate.style + '"') : ''
+  return '<section class="sailing-card" aria-label="Pilot’s sailing orders"><h4>' + stamp('helm') +
+    'Pilot’s sailing orders</h4>' + slip + signal + '<p>Estimated net at delivery. Other fleets can move the bid.</p></section>'
 }
 function legs(g, c, style) {
   return voyageQuote(g.trade, { ...c, style }, g.round).legs
@@ -376,7 +401,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
             : c.amount
               ? 'Book cargo · ' + price + ' coin'
               : 'Depart in ballast',
-        'primary',
+        v && !change ? 'soft' : 'primary',
         blocked ||
           (!v && (price > remaining || c.amount > port.stock[c.good] || g.round >= g.limit)),
         'data-type="' + action + '"',
@@ -508,7 +533,7 @@ export function exchangePanel(g, c, remaining, draft, button) {
     routes +
     '</div>' +
     quote +
-    otherBuyer(g, c, button) +
+    (v?.amount ? sailingCard(g, button) : otherBuyer(g, c, button)) +
     button('show-course', 'Locate destination on atlas', 'market-jump soft') +
     dispatch +
     (queued && draft.length === 1 && g.plan === null
@@ -521,9 +546,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
           draft.length
             ? 'Seal orders (' + draft.length + '/2)'
             : v
-              ? 'Sail planned course'
+              ? 'Seal &amp; sail'
               : 'Pass season',
-          'soft topgap',
+          v && !change ? 'primary topgap' : 'soft topgap',
         )) +
     (fresh ? '' : log) +
     (s.pulse ? button('trade-replay', 'Replay last ship report', 'soft topgap') : '') +

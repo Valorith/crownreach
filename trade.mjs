@@ -16,6 +16,7 @@ import {
   squall,
   tradeTypes,
   voyageQuote,
+  sailingOptions,
 } from './public/trade.js'
 export function createTrade(players, rotation, chart) {
   const ports = Array.from({ length: chart === 'soundings' ? 12 : 6 }, (_, p) => {
@@ -26,6 +27,7 @@ export function createTrade(players, rotation, chart) {
   })
   return {
     weatherVersion: 2,
+    ...(chart === 'soundings' ? { sailingOrders: 1 } : {}),
     ...(chart !== 'lantern' && chart ? { chart } : {}),
     phase: chart === 'soundings' ? (12 - 2*rotation) % 12 : (6 - (rotation % 6)) % 6,
     ports,
@@ -49,6 +51,7 @@ export function tradeView(g, p, visible, connected) {
     phase: m.phase,
     ...(m.chart ? { chart: m.chart } : {}),
     ...(m.weatherVersion ? { weatherVersion: m.weatherVersion } : {}),
+    ...(m.sailingOrders ? { sailingOrders: m.sailingOrders } : {}),
     ports: m.ports,
     ship: m.ships[p],
     canBuild: licensed(connected, m.ships[p].port, m.chart),
@@ -146,8 +149,19 @@ function makeVoyage(ship, o, units, paid, m) {
 // The practice captain has exactly the public bulletin, its own fleet and its seat's fog.
 export function merchantOrder(v) {
   const m = v.trade
-  if (!m || v.round >= v.limit) return null
+  if (!m) return null
   const s = m.ship
+  if (m.sailingOrders && s.voyage) {
+    const { sail, wait, alternate } = sailingOptions(m, v.round, v.limit)
+    const betterWait = wait.eta <= Math.min(v.limit, sail.eta) && wait.net > sail.net
+    const staying = betterWait ? wait : sail
+    if (alternate && (staying.eta > v.limit || alternate.net >= staying.net + 2 ||
+        (alternate.net >= staying.net && alternate.eta + 1 < staying.eta))) {
+      return { type: 'divert', to: alternate.to, course: alternate.style }
+    }
+    return betterWait ? { type: 'layover' } : null
+  }
+  if (v.round >= v.limit) return null
   if (s.voyage) {
     const cargo = s.voyage,
       q = voyageQuote(m, { to: cargo.to, style: cargo.course }, v.round)

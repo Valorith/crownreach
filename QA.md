@@ -47,9 +47,21 @@ Run `npm.cmd test`, `node tests/browser.mjs --computers` and `npm.cmd run test:s
 - The separate three-human flagship regression reached the season 18 council with 54 sealed order books, 14 marches, six freight bookings and a cold rejoin. The touch practice opening, first-watch guide and merchant practice playthrough also passed. No physical-phone or human playtest was part of this pass.
 - [Solo strategy controls](output/playwright/computer-solo-setup.png) and [mixed lobby before setting sail](output/playwright/computer-mixed-lobby.png) are captures of the local game. The browser and D1 runs cover local runtimes only.
 
+## Pilot’s sailing orders
+
+On a real season-two ship the Market offered Wait one tide without its delivery estimate. The main action also suggested waiting, although the booked route sailed automatically. A captain now compares continuing, sheltering and inspecting an alternate port from the same bill of lading. The card uses only the public market and the captain’s own ship. The flagship trade bot may act on a materially better diversion; existing saves retain their original bot policy.
+
+The matched six-seat Chrome scenarios reached Sunport at +2 on two different tides. From Briar in one of those scenarios the alternative Kingsport delivery quoted +6 in S02, the booked Sunport shipment +2 in S04, and shelter +2 in S06. Touch and keyboard selection, order undo and the actual Sunport receipt passed. The engine also resolved alternate actions independently and checked the predicted net, ETA, handling and single receipt. [Desktop game](output/sailing-orders/sailing-orders-desktop.png) · [Phone-width game](output/sailing-orders/sailing-orders-phone.png).
+
+The paired policy comparison runs with `node scripts/sailing-audit.mjs`. Across 96 games, two seeds, duels and six-seat tables, the old and new bots had identical outcomes. None chose to divert on those openings. Trading captains booked profitable short runs (450/444 net across the duel samples and 998/1122 in the six-seat samples), but won none of the 48 new-policy games. This sample measures these bots and openings. It does not establish human win rates. Longer, legitimately booked shipments in the deterministic tests did trigger diversions.
+
+**Iteration backlog.** First, test why looped short deliveries bring wealth without a credible council position, and whether a mutually exclusive regional trade specialty would create a worthwhile alternative. Next, test whether selected crossings and miniature cargo on a moving ship remain legible on a phone. Keep the existing Google release as the rollback point.
+
 ## Google-only hosted authentication
 
 `npm.cmd run test:sites` covers the compiled public Worker with the Google code exchange and signed local issuer fixture, two browser identities sharing a display email, host/join/seal, legacy seat recovery, logout and expiry. It exercises guest muster, guest ticket recovery after refresh and the inability of a guest ticket to enter an account table. The reconnect suite uses the same callback-issued sessions in the Worker. Ordinary players use Google only; the native Sites gate is no longer part of the game.
+
+The public Sites version 2 deployment succeeded on environment revision 5. Its source `d34d174` and local commit `f652510` have the same Git tree. In Chrome, before upgrading, the v1 identity endpoint showed no Site identity. After upgrading, the same browser signed in through the real Google chooser, created a table, refreshed, signed out, signed back in and used its code to reclaim the sole host seat. The same account recovered its pre-upgrade hosted lobby and its original solo voyage in season 02 with 10 companies at Sunport. The 44 engine/Node tests, four browser reconnect cases, and compiled Worker tests passed. Second-account live Google multiplayer remains unverified.
 
 ## Owner-private Sites deployment, 2026-12-01
 
