@@ -249,6 +249,175 @@ main {
 .weather-switch[aria-pressed='false'] {
   opacity: 0.62;
 }
+#almanac:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(10px, 2vw, 28px);
+  align-items: center;
+  padding: 10px clamp(14px, 2vw, 30px);
+  border-top: 1px solid #afae7d77;
+  background: #1c3d40;
+  color: #f4ebd0;
+}
+.weather-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.weather-date svg {
+  width: 37px;
+  stroke: #e1c989;
+  fill: none;
+  stroke-width: 1.4;
+}
+.weather-date strong {
+  font: italic 18px var(--serif);
+}
+.tide-tabs {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+.tide-tabs button {
+  min-height: 30px;
+  padding: 3px 7px;
+  background: transparent;
+  color: #d9e0ca;
+  border: 1px solid #8ba69688;
+  border-radius: 2px;
+  font: 600 11px system-ui;
+}
+.tide-tabs button[aria-pressed='true'] {
+  background: #e2d4a1;
+  color: #173b3c;
+  border-color: #e2d4a1;
+}
+.front-reading {
+  border-left: 1px solid #9bb39d66;
+  padding-left: 12px;
+  line-height: 1.2;
+}
+.front-reading strong,
+.front-reading span,
+.front-reading small {
+  display: block;
+}
+.front-reading strong {
+  font: 600 11px system-ui;
+  letter-spacing: 0.04em;
+  color: #b9e5cf;
+}
+.rain-reading strong {
+  color: #c2dbef;
+}
+.front-reading span {
+  font: 15px var(--serif);
+  margin: 3px 0;
+}
+.front-reading small {
+  color: #e0e4cf;
+  font-size: 11px;
+}
+.regional-ink {
+  pointer-events: none;
+}
+.rain-cloud {
+  fill: #496476;
+  stroke: #d4e8ec;
+  stroke-width: 1.6;
+}
+.rainbank text {
+  font: 700 10px system-ui;
+  letter-spacing: 2px;
+  text-anchor: middle;
+  fill: white;
+}
+.rain-hatch {
+  stroke: #c6e7f5;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.wind-stroke path {
+  stroke: #9de4c7;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.wind-stroke .wind-drift {
+  stroke: #eefad5;
+  stroke-width: 2;
+  stroke-dasharray: 9 62;
+}
+.buyer-link {
+  display: block;
+  border: 0;
+  border-bottom: 1px solid #95a991;
+  background: transparent;
+  padding: 6px 0;
+  color: #254b44;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: 600 0.8rem system-ui;
+}
+.buyer-link:hover {
+  color: #78471d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wind-drift {
+    animation: windtrace 2.6s ease-out 1;
+  }
+  @keyframes windtrace {
+    from {
+      stroke-dashoffset: 65;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+@media (max-width: 900px) {
+  .weather-date svg {
+    display: none;
+  }
+  .front-reading {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 700px) {
+  #almanac:not([hidden]) {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 12px;
+    padding: 8px 14px;
+  }
+  .weather-date {
+    grid-column: 1/-1;
+  }
+  .weather-date > div {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tide-tabs {
+    margin: 0;
+  }
+  .tide-tabs button {
+    min-height: 36px;
+    min-width: 38px;
+  }
+  .front-reading {
+    border: 0;
+    padding: 0;
+  }
+  .front-reading span {
+    font-size: 14px;
+  }
+  .weather-date strong {
+    font-size: 17px;
+  }
+}
 .market-chart .province {
   display: none;
 }

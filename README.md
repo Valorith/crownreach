@@ -31,7 +31,7 @@ The six island graphs have matching adjacencies, home forces and neutral garriso
 
 ## Merchant voyages
 
-Open **Market** on a new table or practice voyage. Choose among six havens, compare commodity bids and forecast sea conditions, and book a finite cargo. Your ship advances across seasons as military orders resolve. A specialty and a supplied quayside concession can shape your trading house independently. [Market rules and worked voyage](TRADE.md)
+Open **Market** on a new table or practice voyage. Choose among six havens, compare commodity bids and forecast sea conditions, and book a finite cargo. Your ship advances across seasons as military orders resolve. On new tables, the Tide almanac shows where following winds accelerate the coast and which export road will close in the rain. Compare buyers and their forecast margins before sealing. A specialty and a supplied quayside concession can shape your trading house independently. [Market rules and worked voyage](TRADE.md)
 
 ## ChatGPT Sites target
 

@@ -91,3 +91,15 @@ Each entry is the focal captain's crown share across 72 matches, 24 in each fiel
 In a separate freight experiment, a six-seat Exchange captain earned six crowns in 24 when it commissioned a deep hold after its first delivery and zero when it commissioned the same hold at the opening. Freight competes for the orders that establish research and territorial position. The paired duels were especially costly for captains who sailed every profitable route. [Commission timing, profits and matchup limits](TRADE.md#commission-timing-experiment)
 
 These fields deliberately stress fast opponents. Each uses a deterministic policy, sampled seat arrangements and seeded choices. Their frequency in human games is unknown. The remaining human playtest question is whether several expedition threats can be read and contested in time at a full table, particularly when a neighbouring rival benefits from someone else's intervention.
+
+## Regional weather pressure
+
+Run `node scripts/weather-audit.mjs` for six rotating six-captain trading tables. At each docked decision, the same captain also considers the same purse, specialty and posted stocks with the front shifted three islands. Offshore squalls stay on the same crossings. The shifted choice is a counterfactual. Only the original choice advances the table.
+
+Of 201 paired decisions, nine changed buyer and six of those also changed course type. None changed commodity or switched from booking to waiting. The six played tables logged seven two-leg wind runs. The warehouses released 144 lots in aggregate; 24 lots of all stock flows exceeded local storage. In the opening at Hearth Quay, the same saffron went to Galehaven by coast in one forecast and Kingsport by passage in the other.
+
+A separate engine scenario isolates the rain effect on adjacent buyers. One indigo lot costs four at Sunport. In dry weather both Galehaven and Hearth Quay clear at five. With the rainbank at Galehaven, warehouse arrivals lower its next bid to four. Hearth Quay still clears at five. Both alternatives were played to settlement.
+
+A four-lot warehouse release was also run in memory using the same six tables. It produced nine changed buyers in 200 decisions, zero changed commodities and seven wind runs. Total storage overflow rose from 24 to 34 and warehouse releases doubled from 144 to 288. We kept the two-lot release. To reproduce the discarded variant, change only the rainy warehouse multiplier in `marketCycle` to four in a disposable copy and rerun the audit.
+
+The fronts changed marginal destinations while established export loops often stayed attractive. Extra receipts from warehouse goods could depress secondary bids in quiet ports. A match won early can end before all harbours see both wind directions. We have yet to measure how often human captains switch cargo or how much the timing of their first window matters. The 24-seed six-seat Exchange comparison still yielded six crowns without freight, five with an uncommissioned merchant, zero with an immediate deep hold and six with a hold bought after the first sale. Those scripted counts do not estimate human win rates.

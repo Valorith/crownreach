@@ -3,6 +3,7 @@ import { sites, connections, isPassage, reliefProvinces, houses, kinds, isles } 
 import { tradeTypes, freightCost, goods, portName } from './trade.js'
 import {
   exchangePanel,
+  forecastSheet,
   exchangeOverlay,
   defaultChoice,
   freightLabel,
@@ -267,6 +268,9 @@ function reveal(g, round) {
         ? (pulse.type === 'diversion' ? 'Changed course' : 'Sailed') +
           ' from ' +
           portName(ship.lastLeg.from) +
+          (ship.lastLeg.via === undefined
+            ? ''
+            : ' via ' + portName(ship.lastLeg.via) + ' on the following wind') +
           ' to ' +
           portName(ship.lastLeg.to) +
           ' · ' +
@@ -357,15 +361,23 @@ function board() {
   $('#market-tools').hidden = !market
   $('#zoom').hidden = market
   $('.tools [data-action=homeport]').hidden = market
+  const sheet = $('#almanac')
+  sheet.hidden = !(market && g.trade.weatherVersion === 2 && merchant(g).weather)
+  sheet.innerHTML = sheet.hidden ? '' : forecastSheet(g, merchant(g))
   $('#market-legend').hidden = !market
   $('.chart-foot').classList.toggle('trading', market)
   $('#chart-folio').textContent = market ? 'Mercantile atlas' : 'Nautical atlas'
-  if (market)
+  if (market) {
+    const c = merchant(g),
+      sailing = g.round + (g.trade.ship.voyage ? 0 : 1)
+    const preview = g.trade.weatherVersion === 2 ? g.round + c.look : sailing
     $('#market-legend').textContent =
       'Bids per lot · ' +
-      goods[merchant(g).good] +
-      '　 ━ Course　 ≈ Front · S' +
-      String(g.round + (g.trade.ship.voyage ? 0 : 1)).padStart(2, '0')
+      goods[c.good] +
+      '　━ Course' +
+      (c.weather ? '　≈ Weather S' + String(preview).padStart(2, '0') : '') +
+      (c.weather && preview !== sailing ? ' · Sailing S' + String(sailing).padStart(2, '0') : '')
+  }
   $('#board').innerHTML = market
     ? atlas(null, null, null, false, [])
     : atlas(g, selected, dest, zoom, draft)
@@ -1000,6 +1012,20 @@ async function act(a, el) {
   }
   if (a === 'trade-port') {
     setPort(Number(el.dataset.id))
+    return
+  }
+  if (a === 'look-tide') {
+    const look = Number(el.dataset.look)
+    merchant(g).look = look
+    board()
+    $('#almanac [data-look="' + look + '"]').focus({ preventScroll: true })
+    return
+  }
+  if (a === 'compare-buyer') {
+    Object.assign(merchant(g), { to: Number(el.dataset.id), style: el.dataset.course })
+    board()
+    panel()
+    $('#trade-to').focus({ preventScroll: true })
     return
   }
   if (a === 'trade-weather') {

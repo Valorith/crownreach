@@ -218,6 +218,19 @@ for (const label of ['Node', 'Sites'])
         assert(await a.p.locator('.market-bulletin').evaluate((el) => el.open))
         assert.deepEqual(a.latest.game.trade.ship, ledgerBefore)
         await a.p.emulateMedia({ reducedMotion: 'reduce' })
+        // Keep the final leg for the offline seal even if a following wind could finish early.
+        if (
+          (await a.p.locator('.trade-route[data-style=coast]').innerText()).includes(
+            'Following wind',
+          )
+        ) {
+          await btn(a.p, 'trade-order').click()
+          await btn(a.p, 'seal').click()
+          round++
+          await wait()
+          assert.equal(a.latest.game.trade.ship.pulse.type, 'hold')
+          await btn(b.p, 'seal').click()
+        }
         await btn(a.p, 'seal').click()
         round++
         await wait()

@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { exportsByPort } from '../public/trade.js'
+import { exportsByPort, regionalFront } from '../public/trade.js'
 import { Miniflare } from 'miniflare'
 import { chromium } from 'playwright-core'
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -114,33 +114,42 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
     assert.equal(expired.game.round, 3)
     assert.equal(expired.rev, advanced.rev + 1)
     assert.equal(expired.game.chronicle.length, 2)
-    const trader = (await state(1)).game.trade.ship.port
+    const { wind } = regionalFront(4, expired.game.trade.phase)
+    const trader = wind[0]
+    const seat = (await Promise.all([0, 1, 2, 3, 4, 5].map(state))).findIndex(
+      (s) => s.game.trade.ship.port === trader,
+    )
+    assert(seat >= 0)
     const booking = {
       type: 'freight',
       good: exportsByPort[trader],
       amount: 2,
-      to: (trader + 1) % 6,
+      to: wind[2],
       course: 'coast',
     }
     let loadedCoin
     for (let season = 3; season <= 12; season++) {
       const rs = await Promise.all(
         [0, 1, 2, 3, 4, 5].map((i) =>
-          post('seal', i, { round: season, orders: season === 3 && i === 1 ? [booking] : [] }),
+          post('seal', i, { round: season, orders: season === 3 && i === seat ? [booking] : [] }),
         ),
       )
       assert(rs.every((r) => r.status === 200))
       if (season === 3) {
-        const loaded = (await state(1)).game
+        const loaded = (await state(seat)).game
         loadedCoin = loaded.coin
         assert.equal(loaded.trade.ship.voyage.amount, 2)
         await mf.dispose()
         mf = new Miniflare(options)
         db = await mf.getD1Database('DB')
-        assert.deepEqual((await state(1)).game.trade.ship, loaded.trade.ship)
+        const restored = (await state(seat)).game.trade
+        assert.equal(restored.weatherVersion, 2)
+        assert.deepEqual(restored.ports, loaded.trade.ports)
+        assert.deepEqual(restored.ship, loaded.trade.ship)
       }
       if (season === 4) {
-        const delivered = (await state(1)).game
+        const delivered = (await state(seat)).game
+        assert.equal(delivered.trade.ship.lastLeg.via, wind[1])
         assert.equal(delivered.trade.ship.voyage, null)
         assert.equal(
           delivered.coin,
@@ -148,8 +157,8 @@ test('Built Worker, durable D1 seats, concurrency, restart, deadline and desktop
         )
         assert.equal(delivered.trade.ship.ledger.length, 1)
         assert.equal(delivered.trade.ship.ledger[0].booked.round, 3)
-        assert.deepEqual((await state(1)).game.trade.ship.ledger, delivered.trade.ship.ledger)
-        assert.equal((await state(1)).game.coin, delivered.coin)
+        assert.deepEqual((await state(seat)).game.trade.ship.ledger, delivered.trade.ship.ledger)
+        assert.equal((await state(seat)).game.coin, delivered.coin)
       }
     }
     const final = await state(0)

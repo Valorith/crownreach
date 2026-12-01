@@ -74,6 +74,15 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - The full regression passed all 27 engine, strategy, authentication and server tests. Automated browser tables completed all three victories, practice and all supported counts from two to six. Four Node/Worker reconnect scenarios and the D1 restart scenario passed. The desktop chart sample recorded 106,767 local resource bytes, zero external requests and 18–50 ms from selection to two rendered frames in this run.
 - For the 24-seed matched commission comparisons and their limits, see [the timing experiment](TRADE.md#commission-timing-experiment).
 
+## Regional weather regression
+
+- Run `npm.cmd run test:weather` to book a two-leg coastal wind run in two independent browser profiles, inspect another buyer, switch forecast seasons by keyboard, toggle fronts and reconnect to the settled receipt. The phone view uses a 360 × 800 viewport and reduced motion. Set `$env:CROWNREACH_CAPTURE_WEATHER='1'` to refresh the two real captures. Room rotation can change their geography.
+- In the captured booking, Sunport → Hearth Quay → Briar Quay by coast arrived in season four. The open passage arrived in season five. Both modes estimated break-even on the two indigo lots. The same booking screen offered Hearth Quay at **+6 net in season four**. The captain chose the wind run and received the projected four coin at Briar Quay. The phone capture shows the current rainbank at Kingsport releasing two cedar while its indigo road is closed.
+- The deterministic tests compare identical wallets, stock and squalls under different rain/wind positions. They check both directions at all six ports, a saved single-leg voyage, real clearing prices under two alternative bookings, public inventory, private receipts and a restored wind run. The Node restart test reads a merchant save without the version field and preserves its ordinary production.
+- The D1 integration restarts the Worker with two lots aboard before the coast accelerates. The restored version, public stocks and private cargo agree. Six concurrent seals then record the actual intermediate haven, one delivery, one credit and one ledger entry. Node and local Worker offline/reconnect scenarios retain fog and private manifests.
+- All 31 engine, strategy, authentication and server tests passed. The final two-profile run settled two indigo lots via Evensong in one tide. The private receipt named that intermediate haven after refresh. The touch-enabled, reduced-motion profile changed forecast seasons by tap and had no animated wind trace.
+- Six browser captains equipped every build, contested ten lots at one quay, delivered them and reached council. Practice completed with a merchant opponent winning a Grand Expedition. The separate no-freight victory regression exercises Three Lanterns, Grand Expedition and Council of Renown. [Matched decision counts and remaining balance questions](BALANCE.md#regional-weather-pressure)
+
 ## Six-human table and physical phone gate
 
 Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.
@@ -102,3 +111,5 @@ This is a future moderated playtest. The local Chromium checks use independent p
 - [Mobile delivery receipt after reconnecting](output/playwright/12-freight-receipt.png)
 - [Desktop booking with the two courses and their forecast margins](output/playwright/13-first-booking.png)
 - [Phone-sized settlement with the original quote and clearing price](output/playwright/14-practice-settlement.png)
+- [The following wind, forecast delivery and alternate buyer](output/playwright/15-following-wind.png)
+- [Current rainbank and coastal run at 360 × 800](output/playwright/16-phone-almanac.png)

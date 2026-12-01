@@ -36,6 +36,7 @@ export function voyageQuote(m, c, round) {
     m.phase,
     s.specialty,
     v?.cleared === path[0],
+    m.weatherVersion,
   )
   const amount = v?.amount ?? c.amount,
     good = v?.good ?? c.good
@@ -48,7 +49,15 @@ export function voyageQuote(m, c, round) {
     : s.specialty === 'factor'
       ? Math.max(1, offer(stock) - 1)
       : 0
-  const bid = Math.max(floor, offer(stock + Math.floor(amount / 2)))
+  const eta = legs.at(-1)?.arrive ?? round
+  let arrivalStock = stock
+  if (m.weatherVersion === 2) {
+    for (let tide = round; tide < eta; tide++) {
+      const { production, consumption } = marketCycle(m, c.to, good, tide)
+      arrivalStock = Math.max(0, Math.min(10, arrivalStock + production - consumption))
+    }
+  }
+  const bid = Math.max(floor, offer(arrivalStock + Math.floor(amount / 2)))
   const handling = amount && (v?.handling || legs.some((l) => l.delay)) ? 2 : 0
   const premium = Number(
     amount >= 2 && m.licensed && s.quay?.kind === 'auction' && s.quay.port === c.to,
@@ -56,7 +65,8 @@ export function voyageQuote(m, c, round) {
   const gross = Math.max(0, amount * bid - handling) + premium
   return {
     legs,
-    eta: legs.at(-1)?.arrive ?? round,
+    eta,
+    arrivalStock,
     bid,
     paid,
     handling,
@@ -87,16 +97,57 @@ export const isOpen = (a, b) => Math.abs(a - b) === 3
 export function squall(a, b, round, phase) {
   return isOpen(a, b) && (Math.min(a, b) + round + phase) % 3 === 0
 }
-export function schedule(start, path, round, phase, specialty, cleared = false) {
+// The rain bank moves one island per tide. The following wind reverses after each circuit.
+export function regionalFront(round, phase) {
+  const clock = round + phase
+  const rain = (6 - (clock % 6)) % 6,
+    direction = Math.floor(clock / 6) % 2 === 0 ? 1 : -1
+  const start = (rain + 2 * direction + 6) % 6
+  return { rain, wind: [start, (start + direction + 6) % 6, (start + 2 * direction + 6) % 6] }
+}
+// Of the three goods (0 + 1 + 2), the bonded stores carry the one neither grown nor sought locally.
+export const warehouseGood = (port) => 3 - exportsByPort[port] - demandGood(port)
+export function marketCycle(m, port, good, round) {
+  const rain = m.weatherVersion === 2 && regionalFront(round, m.phase).rain === port
+  return {
+    production: rain
+      ? 2 * Number(good === warehouseGood(port))
+      : Number(good === exportsByPort[port]),
+    consumption: Number(
+      good === demandGood(port) ||
+        (good !== exportsByPort[port] && (port + good + round) % 4 === 0),
+    ),
+  }
+}
+export function windRun(version, phase, round, start, next, after) {
+  if (version !== 2 || after === undefined) return false
+  const { wind } = regionalFront(round, phase)
+  return start === wind[0] && next === wind[1] && after === wind[2]
+}
+export function schedule(start, path, round, phase, specialty, cleared = false, version) {
   const legs = []
   let at = start,
     tide = round
-  for (const to of path) {
+  for (let i = 0; i < path.length; i++) {
+    const to = path[i]
     const rough = squall(at, to, tide, phase),
       delay = rough && specialty !== 'pilotage' && !cleared
-    legs.push({ from: at, to, round: tide, rough, delay, arrive: tide + Number(delay) })
-    tide += 1 + Number(delay)
+    const wind = windRun(version, phase, tide, at, to, path[i + 1])
+    legs.push({ from: at, to, round: tide, rough, delay, arrive: tide + Number(delay), wind })
     at = to
+    if (wind) {
+      at = path[++i]
+      legs.push({
+        from: to,
+        to: at,
+        round: tide,
+        rough: false,
+        delay: false,
+        arrive: tide,
+        wind: true,
+      })
+    }
+    tide += 1 + Number(delay)
     cleared = false
   }
   return legs

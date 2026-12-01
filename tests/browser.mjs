@@ -47,11 +47,11 @@ async function shot(p, file) {
     fullPage: true,
   })
 }
-async function pageFor(i, store) {
+async function pageFor(i, store, touch = false) {
   const mobile = i === 5
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-    hasTouch: mobile,
+    hasTouch: mobile || touch,
     isMobile: mobile,
     reducedMotion: mobile ? 'reduce' : 'no-preference',
     storageState: store,
@@ -65,8 +65,8 @@ async function pageFor(i, store) {
 async function menu(p) {
   await action(p, 'host').waitFor()
 }
-async function lobby(n) {
-  const pages = await Promise.all(Array.from({ length: n }, (_, i) => pageFor(i)))
+async function lobby(n, touch = false) {
+  const pages = await Promise.all(Array.from({ length: n }, (_, i) => pageFor(i, undefined, touch)))
   await Promise.all(pages.map(menu))
   const host = pages[0]
   await host.locator('#captain').fill(names[0])
@@ -350,6 +350,105 @@ async function tacticalRoutes(flank) {
     )
   }
   await close(ps)
+}
+async function seasonalVoyage() {
+  const ps = await lobby(2, true),
+    homes = await Promise.all(ps.map(home))
+  const ports = sites.filter((s) => s.id % 4 === 0).map((s) => s.name)
+  await Promise.all(ps.map((p) => p.locator('[data-tab=exchange]').click()))
+  let n = 1,
+    index,
+    wind
+  while (n < 11) {
+    wind = (await ps[0].locator('.front-reading span').first().innerText())
+      .split(' → ')
+      .map((name) => ports.indexOf(name))
+    index = homes.findIndex((h) => h / 4 === wind[0])
+    if (index >= 0) break
+    await sealAll(ps)
+    await season(ps, ++n)
+  }
+  assert(index >= 0)
+  const captain = ps[index],
+    observer = ps[1 - index]
+  await expectForecast(captain, n)
+  await captain.locator('#trade-to').selectOption(String(wind[2]))
+  await captain.locator('[data-style=coast]').click()
+  await captain.locator('#trade-amount').selectOption('2')
+  const card = await captain.locator('[data-style=coast].trade-route').innerText()
+  assert.match(card, /Following wind/)
+  assert(card.includes('S' + String(n + 1).padStart(2, '0')))
+  const alternate = action(captain, 'compare-buyer')
+  if (await alternate.count()) {
+    await alternate.click()
+    assert.notEqual(await captain.locator('#trade-to').inputValue(), String(wind[2]))
+    assert(await action(captain, 'trade-order').isEnabled())
+    await captain.locator('#trade-to').selectOption(String(wind[2]))
+    await captain.locator('[data-style=coast].trade-route').click()
+  }
+  if (process.env.CROWNREACH_CAPTURE_WEATHER) {
+    await captain.locator('[data-style=coast].trade-route').scrollIntoViewIfNeeded()
+    await shot(captain, '15-following-wind')
+  }
+  await click(captain, 'trade-order')
+  await sealAll(ps)
+  await season(ps, ++n)
+  await observer.setViewportSize({ width: 360, height: 800 })
+  await observer.emulateMedia({ reducedMotion: 'reduce' })
+  assert(await observer.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await expectForecast(observer, n)
+  await observer.locator('.tide-tabs button').first().tap()
+  assert(
+    await observer.evaluate(
+      () =>
+        navigator.maxTouchPoints > 0 &&
+        getComputedStyle(document.querySelector('.wind-drift')).animationName === 'none',
+    ),
+  )
+  assert.match(await observer.locator('#market-legend').innerText(), /Sailing S/)
+  if (process.env.CROWNREACH_CAPTURE_WEATHER) {
+    await observer.locator('#reveal .report-flash').waitFor({ state: 'hidden', timeout: 8000 })
+    await observer.locator('header').scrollIntoViewIfNeeded()
+    await observer.screenshot({
+      path: path.join(out, '16-phone-almanac.png'),
+      animations: 'disabled',
+    })
+  }
+  await sealAll(ps)
+  await season(ps, ++n)
+  assert.match(await captain.locator('.waybill').innerText(), /Delivered 2/)
+  const bill = await captain.locator('.waybill').innerText()
+  assert(bill.includes(ports[wind[2]]))
+  assert(bill.includes('Following wind via ' + ports[wind[1]]))
+  await captain.reload()
+  await season([captain], n)
+  await captain.locator('[data-tab=exchange]').click()
+  assert.equal(await captain.locator('.waybill').innerText(), bill)
+  console.log(
+    'Two-profile coastal run:',
+    wind.map((id) => ports[id]).join(' → '),
+    card.replaceAll('\n', ' '),
+    bill.replaceAll('\n', ' '),
+  )
+  await close(ps)
+}
+async function expectForecast(p, round) {
+  const tabs = p.locator('.tide-tabs button')
+  await tabs.first().focus()
+  await p.keyboard.press('Enter')
+  assert.equal(await tabs.first().getAttribute('aria-pressed'), 'true')
+  const earlier = await p.locator('.rain-reading strong').innerText()
+  await tabs.nth(1).click()
+  assert.notEqual(await p.locator('.rain-reading strong').innerText(), earlier)
+  assert.equal(await p.locator('.rainbank').count(), 1)
+  assert.equal(await p.locator('.wind-stroke').count(), 2)
+  await p.locator('#weather-switch').click()
+  assert.equal(await p.locator('.regional-ink').count(), 0)
+  await p.locator('#weather-switch').click()
+  assert.equal(
+    await tabs.nth(1).getAttribute('aria-label'),
+    'Show weather for season ' + (round + 1),
+  )
 }
 async function merchantPractice() {
   const p = await pageFor(5)
@@ -684,6 +783,7 @@ try {
     await googleSeats(browser, work)
   }
   if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else if (process.argv.includes('--fronts')) await seasonalVoyage()
   else if (process.argv.includes('--merchant-practice')) await merchantPractice()
   else if (process.argv.includes('--merchants')) await merchantTable()
   else await fullSuite()

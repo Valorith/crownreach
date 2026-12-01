@@ -12,6 +12,8 @@ import {
   offer,
   course,
   squall,
+  regionalFront,
+  warehouseGood,
   tradeTypes,
 } from './trade.js'
 const inks = ['#bc7330', '#6574a8', '#537a64']
@@ -56,7 +58,43 @@ export function defaultChoice(g) {
     amount: v?.amount ?? 1,
     style: v?.course ?? 'passage',
     weather: true,
+    look: s.voyage ? 0 : 1,
   }
+}
+export function forecastSheet(g, c) {
+  const tide = g.round + c.look,
+    { rain, wind } = regionalFront(tide, g.trade.phase)
+  const needles =
+    '<svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><path d="M20 1v5m0 28v5M1 20h5m28 0h5M10 29l6-13 14-6-7 14Z"/><path d="m16 16 7 8"/></svg>'
+  const tabs = [0, 1, 2]
+    .map(
+      (i) =>
+        '<button data-action="look-tide" data-look="' +
+        i +
+        '" aria-label="Show weather for season ' +
+        (g.round + i) +
+        '" aria-pressed="' +
+        (i === c.look) +
+        '">S' +
+        String(g.round + i).padStart(2, '0') +
+        '</button>',
+    )
+    .join('')
+  return (
+    '<div class="weather-date">' +
+    needles +
+    '<div><strong>Tide almanac</strong><div class="tide-tabs">' +
+    tabs +
+    '</div></div></div><div class="front-reading"><strong>Following wind</strong><span>' +
+    wind.map(portName).join(' → ') +
+    '</span><small>Two coastal legs in one tide.</small></div><div class="front-reading rain-reading"><strong>Rain at ' +
+    portName(rain) +
+    '</strong><span>' +
+    goods[exportsByPort[rain]] +
+    ' road closed</span><small>Warehouses release 2 ' +
+    goods[warehouseGood(rain)] +
+    '.</small></div>'
+  )
 }
 const signed = (n) => (n >= 0 ? '+' : '') + n
 const uses = [
@@ -64,10 +102,23 @@ const uses = [
   'Dye houses buy indigo for cloth.',
   'Shipyards buy cedar for hulls and spars.',
 ]
-function marketBulletin(m, to, good) {
+function marketBulletin(m, to, good, round) {
   const port = m.ports[to],
     f = port.flows?.[good],
     here = portName(to)
+  let rainNote = ''
+  if (m.weatherVersion === 2) {
+    let tide = round
+    while (regionalFront(tide, m.phase).rain !== to) tide++
+    rainNote =
+      ' Rain in S' +
+      String(tide).padStart(2, '0') +
+      ' closes the ' +
+      goods[exportsByPort[to]] +
+      ' road. Two ' +
+      goods[warehouseGood(to)] +
+      ' lots reach the quay instead.'
+  }
   const demand =
     good === demandGood(to)
       ? 'Local buyers use one lot each season.'
@@ -108,11 +159,47 @@ function marketBulletin(m, to, good) {
     ' ' +
     here +
     ' · ' +
-    demand +
+    (m.weatherVersion === 2
+      ? 'Usually, ' + demand.charAt(0).toLowerCase() + demand.slice(1)
+      : demand) +
+    rainNote +
     '</p><p>' +
     line +
     ' Scarcer lots fetch a higher bid.</p></details>'
   )
+}
+// Compare only the chosen cargo and load. The captain still chooses whether to queue the route.
+function otherBuyer(g, c, button) {
+  const m = g.trade,
+    s = m.ship
+  if (m.weatherVersion !== 2 || !(s.voyage?.amount ?? c.amount)) return ''
+  let best
+  for (let to = 0; to < m.ports.length; to++) {
+    if (to === c.to || to === s.port || to === s.voyage?.origin) continue
+    for (const style of ['coast', 'passage']) {
+      const q = voyageQuote(m, { ...c, to, style }, g.round)
+      if (
+        q.eta <= g.limit &&
+        q.net > 0 &&
+        (!best || q.net > best.net || (q.net === best.net && q.eta < best.eta))
+      )
+        best = { ...q, to, style }
+    }
+  }
+  return best
+    ? button(
+        'compare-buyer',
+        'Compare ' +
+          portName(best.to) +
+          ' · ' +
+          signed(best.net) +
+          ' net in S' +
+          String(best.eta).padStart(2, '0'),
+        'buyer-link',
+        false,
+        'data-id="' + best.to + '" data-course="' + best.style + '"',
+      )
+    : ''
 }
 function legs(g, c, style) {
   return voyageQuote(g.trade, { ...c, style }, g.round).legs
@@ -243,13 +330,15 @@ export function exchangePanel(g, c, remaining, draft, button) {
       const open = steps.some((l) => Math.abs(l.from - l.to) === 3)
       if (style === 'passage' && !open && !(v && v.course === 'passage' && c.to === v.to)) return ''
       const rough = steps.find((l) => l.rough)
-      const meta = rough
-        ? rough.delay
-          ? 'Squall · 1 tide' + (c.amount ? ' / 2 coin' : '')
-          : 'Pilot clears squall'
-        : open
-          ? 'Clear passage'
-          : 'Sheltered waters'
+      const meta = steps.some((l) => l.wind)
+        ? 'Following wind · two coastal legs in one tide'
+        : rough
+          ? rough.delay
+            ? 'Squall · 1 tide' + (c.amount ? ' / 2 coin' : '')
+            : 'Pilot clears squall'
+          : open
+            ? 'Clear passage'
+            : 'Sheltered waters'
       return button(
         'trade-route',
         '<b>' +
@@ -305,7 +394,12 @@ export function exchangePanel(g, c, remaining, draft, button) {
     price +
     ' cargo cost' +
     (q.handling ? ' · includes 2 coin storm handling' : '') +
-    '. Bids clear when fleets arrive.</p></div>'
+    (m.weatherVersion === 2
+      ? '. Expected arrival bid ' +
+        q.bid +
+        ' per lot after local supply and use. Other fleets can change it.'
+      : '. Bids clear when fleets arrive.') +
+    '</p></div>'
   const quote =
     (v
       ? '<p class="cargo-notice">Aboard · ' +
@@ -338,6 +432,9 @@ export function exchangePanel(g, c, remaining, draft, button) {
       (receipt.handling ? ' · handling ' + receipt.handling : '') +
       (receipt.premium ? ' · quay premium ' + receipt.premium : '') +
       '</span>' +
+      (receipt.windCalls?.length
+        ? '<span>Following wind via ' + receipt.windCalls.map(portName).join(', ') + '</span>'
+        : '') +
       (receipt.booked
         ? '<span class="receipt-compare">Booked ' +
           signed(receipt.booked.net) +
@@ -408,13 +505,14 @@ export function exchangePanel(g, c, remaining, draft, button) {
     (fresh ? log : '') +
     choosePort +
     prices +
-    marketBulletin(m, c.to, c.good) +
+    marketBulletin(m, c.to, c.good, g.round) +
     alongside +
     (v ? '' : controls) +
     '<div class="route-pair">' +
     routes +
     '</div>' +
     quote +
+    otherBuyer(g, c, button) +
     button('show-course', 'Locate destination on atlas', 'market-jump soft') +
     dispatch +
     (queued && draft.length === 1 && g.plan === null
@@ -458,11 +556,46 @@ function segment(a, b) {
     v
   )
 }
+function regionalInk(round, phase) {
+  const { rain, wind } = regionalFront(round, phase)
+  const [x, y] = anchors[rain]
+  let ink =
+    '<g class="regional-ink" aria-hidden="true"><g class="rainbank" transform="translate(' +
+    x +
+    ' ' +
+    (y - 41) +
+    ')"><path class="rain-cloud" d="M-46 2q-2-12 12-12 4-15 19-10 12-10 23 1 15-3 20 8 15-2 17 10Z"/><path class="rain-hatch" d="m-32 4-5 9m17-10-6 11m18-9-6 10m18-11-6 10m17-10-5 9m17-9-4 7"/><text y="-3">RAIN</text></g>'
+  for (let i = 0; i < 2; i++) {
+    const [sx, sy] = anchors[wind[i]],
+      [tx, ty] = anchors[wind[i + 1]]
+    const dx = tx - sx,
+      dy = ty - sy,
+      length = Math.hypot(dx, dy),
+      angle = (Math.atan2(dy, dx) * 180) / Math.PI
+    const midX = (sx + tx) / 2,
+      midY = (sy + ty) / 2
+    // Keep the wind engraving near the island rim and away from open-sea route labels.
+    const vx = midX - 495,
+      vy = midY - 350,
+      k = 26 / Math.hypot(vx, vy)
+    ink +=
+      '<g class="wind-stroke" transform="translate(' +
+      (midX + vx * k) +
+      ' ' +
+      (midY + vy * k) +
+      ') rotate(' +
+      angle +
+      ')"><path d="M-' +
+      Math.min(length * 0.22, 58) +
+      ' 4Q-26 -6 16 0l12 1m-10-7 10 7-11 5M-36 12q22-7 42-5"/><path class="wind-drift" d="M-48 4q27-8 64-4"/></g>'
+  }
+  return ink + '</g>'
+}
 export function exchangeOverlay(g, c, still) {
   const m = g.trade,
     s = m.ship,
     steps = legs(g, c, c.style),
-    round = g.round + (s.voyage ? 0 : 1)
+    round = g.round + (m.weatherVersion === 2 ? c.look : s.voyage ? 0 : 1)
   let art = '<g id="merchant-layer">',
     fronts = ''
   for (let i = 0; i < 6; i++) {
@@ -488,6 +621,7 @@ export function exchangeOverlay(g, c, still) {
     }
   }
   for (const leg of steps) art += '<path class="course-ink" d="' + segment(leg.from, leg.to) + '"/>'
+  if (m.weatherVersion === 2 && c.weather) fronts += regionalInk(round, m.phase)
   art += fronts
   anchors.forEach(([x, y], i) => {
     const chosen = i === c.to,
@@ -555,7 +689,11 @@ export function exchangeOverlay(g, c, still) {
       '</text></g>'
   }
   if (s.lastLeg && !still) {
-    const d = segment(s.lastLeg.from, s.lastLeg.to)
+    const { from, via, to } = s.lastLeg
+    const d =
+      via === undefined
+        ? segment(from, to)
+        : segment(from, via) + segment(via, to).replace(/^M[^Q]+/, '')
     art +=
       '<g class="freighter-underway"><use href="#ship" transform="translate(-48 -26) scale(.92)"/><animateMotion dur="1.1s" path="' +
       d +

@@ -4,6 +4,8 @@ import {
   concessions,
   exportsByPort,
   demandGood,
+  marketCycle,
+  windRun,
   portName,
   capacity,
   offer,
@@ -21,7 +23,8 @@ export function createTrade(players, rotation) {
     return { stock, previous: stock.map(offer) }
   })
   return {
-    phase: (6 - (rotation % 6)) % 3,
+    weatherVersion: 2,
+    phase: (6 - (rotation % 6)) % 6,
     ports,
     ships: players.map((h) => ({
       port: h.home / 4,
@@ -40,6 +43,7 @@ export function tradeView(g, p, visible, connected) {
   if (!m) return null
   return {
     phase: m.phase,
+    ...(m.weatherVersion ? { weatherVersion: m.weatherVersion } : {}),
     ports: m.ports,
     ship: m.ships[p],
     canBuild: licensed(connected, m.ships[p].port),
@@ -237,6 +241,7 @@ export function settleTrade(g, note, linked) {
       const market = {
         ship,
         ports: opening,
+        weatherVersion: m.weatherVersion,
         phase: m.phase,
         licensed: !!ship.quay && licensed(linked[p], ship.quay.port),
       }
@@ -307,16 +312,36 @@ export function settleTrade(g, note, linked) {
       )
       return
     }
-    ship.lastLeg = { from: ship.port, to: next, round: g.round }
+    const wind = windRun(m.weatherVersion, m.phase, g.round, ship.port, next, v.legs[1])
+    const destination = wind ? v.legs[1] : next
+    ship.lastLeg = {
+      from: ship.port,
+      to: destination,
+      ...(wind ? { via: next } : {}),
+      round: g.round,
+    }
+    if (wind) {
+      v.windCalls ??= []
+      v.windCalls.push(next)
+      note(
+        'Following wind carried the ship through ' +
+          portName(next) +
+          ' to ' +
+          portName(destination) +
+          '.',
+        null,
+        p,
+      )
+    }
     ship.pulse = {
       round: g.round,
       type: o?.type === 'divert' ? 'diversion' : 'progress',
-      port: next,
+      port: destination,
     }
-    ship.port = next
-    v.legs.shift()
+    ship.port = destination
+    v.legs.splice(0, wind ? 2 : 1)
     v.cleared = false
-    if (!v.legs.length) sales.push({ p, port: next, v })
+    if (!v.legs.length) sales.push({ p, port: destination, v })
   })
   // Every shipment at one call clears at the same volume-adjusted bid. A glut lowers all bids.
   for (let port = 0; port < 6; port++)
@@ -340,6 +365,7 @@ export function settleTrade(g, note, linked) {
         ship.ledger ??= ship.receipt ? [ship.receipt] : []
         ship.receipt = {
           booked: v.booked,
+          ...(v.windCalls ? { windCalls: v.windCalls } : {}),
           bid: Math.max(bid, v.floor),
           round: g.round,
           port,
@@ -370,11 +396,7 @@ export function settleTrade(g, note, linked) {
           p,
         )
       }
-      const production = Number(good === exportsByPort[port]),
-        consumption = Number(
-          good === demandGood(port) ||
-            (good !== exportsByPort[port] && (port + good + g.round) % 4 === 0),
-        )
+      const { production, consumption } = marketCycle(m, port, good, g.round)
       const before = opening[port].stock[good],
         loaded = before - stock[good]
       const consumed = Math.min(consumption, stock[good] + total + production)
