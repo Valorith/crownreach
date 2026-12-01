@@ -1,7 +1,7 @@
 import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
 import {forecast} from './weather.mjs'
-import {emptyRelief, validatePacket, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
+import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
 
 export {forecast}
 export const PERIOD = 6 * 60 * 60 * 1000
@@ -126,15 +126,15 @@ export function setOrders(world, seat, change) {
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
   const order = change.order
-  const packet=order?.type==='packet' ? validatePacket(world,k,order) : null
-  if (order !== null && !packet) {
+  const service=order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
     if (!r || ![1,2,3].includes(order.effort) || order.effort + r.fee > k.stores)
       throw Error('That voyage is unavailable or exceeds your stores.')
   }
   if (k.mooring != null) {
-    const berth = order && !packet && routes(world,seat).find(r=>r.to===order.to && r.viaQuay)
+    const berth = order && !service && routes(world,seat).find(r=>r.to===order.to && r.viaQuay)
     if (!berth) { delete k.ticket; delete k.expectedOwner }
     else {
       if (k.ticket == null) {
@@ -146,7 +146,7 @@ export function setOrders(world, seat, change) {
   }
   if (post !== undefined) k.watchAt = post
   k.policy = change.policy
-  k.order = packet ?? (order === null ? null : { to: order.to, effort: order.effort })
+  k.order = service ?? (order === null ? null : { to: order.to, effort: order.effort })
 }
 export function createCoast(now, relief=false) {
   // Two established charter companies reach the approaches through paid, legal voyages.

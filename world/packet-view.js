@@ -65,6 +65,21 @@ export function packetPanel(v){
   $('packet-receipt').hidden=!receipt
   $('packet-form').hidden=!chosen
   $('packet-empty').textContent=chosen?'':calls.some(c=>!c.booked)?'No affordable cargo at a different port. Inspect the numbered depots for stock.':'No open commission. A flooded producer can fund the next sailing.'
+  const pilotHouse=$('pilot-house')
+  pilotHouse.hidden=!info.pilots || (!info.standing && !info.pilots.length)
+  const offers=info.pilotOffers??[]
+  $('pilot-form').hidden=!offers.length
+  const hired=(info.pilots??[]).filter(p=>p.tide>=v.tide)
+  const privateResult=v.me?.pilotReceipt
+  $('pilot-news').textContent=[...hired.map(p=>p.leg+' · pilots retained for tide '+p.tide+'.'),
+    privateResult?.accepted===false && privateResult.tide===v.tide?'Another charter retained that window. No stores were spent.':'',
+    v.me?.pilotPass?.tide===v.tide?'Your packet crossed the swell with local pilots.':''].filter(Boolean).join(' ') ||
+    (info.standing?'Your bonded charter can hire pilots to reopen one crossing during the swell.':'')
+  if(offers.length){
+    const el=$('pilot-window'),values=offers.map(p=>JSON.stringify(p))
+    const saved=v.me?.order?.type==='pilot'?JSON.stringify(v.me.order):null
+    select('pilot-window',offers.map((p,i)=>[values[i],p.leg+' · tide '+p.tide]),values.includes(saved)?saved:values.includes(el.value)?el.value:values[0])
+  }
   if(!chosen)return
   select('packet-call',[...new Set(options.map(q=>q.call))].map(id=>{
     const c=calls.find(c=>c.id===id);return [id,v.kingdoms[c.sponsor].name+' · '+quay[c.port]]
@@ -79,6 +94,12 @@ export function packetPanel(v){
   const delayed=chosen.legs.filter(l=>l.wait)
   $('packet-weather').textContent=delayed.length?delayed.map(l=>l.name+' holds '+l.wait+' tide'+(l.wait===1?'':'s')+' for swell in '+v.regions[l.sea]+'.').join(' '):
     chosen.legs.some(l=>l.sea!=null)?'Open crossings are clear when your packet reaches them.':'Sheltered stretches run through the surge.'
+  const guided=chosen.legs.find(l=>info.pilots?.some(p=>p.leg===l.name && p.tide===l.tide))
+  if(guided){
+    $('packet-weather').textContent+=' Harbour pilots guide '+guided.name+' on tide '+guided.tide+'.'
+    const earlier=pair.find(q=>q.arrival<chosen.arrival)
+    if(earlier)$('packet-weather').textContent+=' '+courseName[earlier.course]+' still arrives on tide '+earlier.arrival+(cargo?' if you spend your diversion.':'.')
+  }
   $('packet-terms').textContent=cargo?(chosen.keep?'Already bound for '+quay[chosen.port]+'. '+(cargo.diverted?'Diversion used.':'No order needed.'):'Redirect the crate once. This uses your tide order.'):
     'Spend 1 store and your tide order to load. Three stores pledged · '+chosen.standing+' service seals on arrival.'+(v.me.stores===12?' Your treasury is full. Unclaimed pay returns to the issuer up to its capacity.':'')
   const saved=filed && filed.call===chosen.call && filed.from===chosen.from && filed.course===chosen.course
@@ -95,7 +116,8 @@ export function packetInk(v){
   const animate=lastTide===v.tide-1 && receipt?.tide===v.tide && track && !matchMedia('(prefers-reduced-motion: reduce)').matches
   lastTide=v.tide
   const alt=chosen && options.find(q=>q.call===chosen.call&&q.from===chosen.from&&q.course!==chosen.course)
-  const coords=Object.keys(quay).map(Number).concat(...[chosen,alt].filter(Boolean).map(q=>q.legs.flatMap(l=>l.points))).map(id=>tiles[id].xy)
+  const pilots=v.relief.pilots??[]
+  const coords=Object.keys(quay).map(Number).concat(pilots.flatMap(p=>p.points),...[chosen,alt].filter(Boolean).map(q=>q.legs.flatMap(l=>l.points))).map(id=>tiles[id].xy)
   const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
   const left=Math.min(...xs)-49,top=Math.min(...ys)-47
   $('map').setAttribute('viewBox',[left,top,Math.max(...xs)-left+50,Math.max(...ys)-top+38].join(' '))
@@ -109,5 +131,8 @@ export function packetInk(v){
   const piece='<use href="#ship" transform="translate(12 -9) scale(.85)"/>'
   const ship=at==null?'':animate?'<g>'+piece+'<animateMotion dur=".6s" fill="freeze" path="M'+track.map(id=>tiles[id].xy).join('L')+'"/></g>':'<g transform="translate('+tiles[at].xy+')">'+piece+'</g>'
   return '<defs>'+cutter+'</defs><g class="packet-ink" aria-hidden="true">'+(alt?drawLine(alt,'packet-alternate'):'')+
-    (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+depots+ship+'</g>'
+    (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+pilots.map(p=>{
+      const [x,y]=tiles[p.points[Math.floor(p.points.length/2)]].xy
+      return '<g class="pilot-mark" transform="translate('+x+' '+y+')"><path d="M0 3v-18h29l-4 5 4 5H1"/><text x="13" y="-8">P '+p.tide+'</text></g>'
+    }).join('')+depots+ship+'</g>'
 }

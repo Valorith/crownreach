@@ -9,13 +9,14 @@ import { openSea } from './store.mjs'
 import { PERIOD } from './engine.mjs'
 
 const returning=process.argv.includes('--return')
-const relief=process.argv.includes('--relief')
+const pilots=process.argv.includes('--pilots')
+const relief=pilots || process.argv.includes('--relief')
 const coast=relief || returning || process.argv.includes('--coast')
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser.')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-world-browser-'))
 const file=path.join(dir,'world.sqlite')
-const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
+const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',pilots ? 'harbour-pilots' : relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
 await mkdir(output,{recursive:true})
 const epoch=Date.UTC(2026,11,1)
 let time=epoch+1, app, browser
@@ -25,7 +26,7 @@ try {
   const port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
   if(coast){
-    const voyage=relief ? (await import('./relief-browser.mjs')).playRelief : returning ? (await import('./return-browser.mjs')).playReturn : (await import('./coast-browser.mjs')).playBlockade
+    const voyage=pilots ? (await import('./pilot-browser.mjs')).playPilots : relief ? (await import('./relief-browser.mjs')).playRelief : returning ? (await import('./return-browser.mjs')).playReturn : (await import('./coast-browser.mjs')).playBlockade
     const clock=openSea(file,()=>time)
     try {
       const advance=n=>{
@@ -35,7 +36,7 @@ try {
       }
       assert.deepEqual(clock.history(),[1,2,3,4])
       await voyage({browser,url:app.url,advance,elapse:n=>{time+=n*PERIOD},output,errors})
-      assert.deepEqual(clock.history(),Array.from({length:relief?9:returning?48:12},(_,i)=>i+1))
+      assert.deepEqual(clock.history(),Array.from({length:pilots?34:relief?9:returning?48:12},(_,i)=>i+1))
       assert.deepEqual(errors,[])
     } finally {clock.close()}
   }else{

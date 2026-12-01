@@ -274,3 +274,9 @@ button:focus-visible,select:focus-visible,input:focus-visible {
  #packet-banner:not([hidden]) {display:block}
  #packet-jump:not([hidden]) {display:inline-flex;align-items:center}
 }
+
+#pilot-house {margin-top:1rem;padding:.7rem 0;border-top:3px double #a88e62}
+#pilot-house small {display:block;margin:.4rem 0}
+#pilot-house p {font-size:.91rem}
+.pilot-mark path {fill:#284c62;stroke:#ffe7ad;stroke-width:1}
+.pilot-mark text {fill:#fff0c6;text-anchor:middle;font:bold 8px Georgia,serif}

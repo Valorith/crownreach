@@ -10,7 +10,7 @@
     "world:coast": "node world/server.mjs --coast",
     "world:local": "node world/server.mjs",
     "world:tick": "node world/server.mjs --tick",
-    "world:test": "node --test world/world.test.mjs world/coast.test.mjs world/harbours.test.mjs world/relief.test.mjs world/d1.test.mjs",
+    "world:test": "node --test world/world.test.mjs world/coast.test.mjs world/harbours.test.mjs world/relief.test.mjs world/pilots.test.mjs world/clock-trial/trial.test.mjs world/d1.test.mjs",
     "world:browser": "node world/browser.mjs",
     "test": "node --test tests/*.test.mjs",
     "audit:freight": "node scripts/freight-audit.mjs",

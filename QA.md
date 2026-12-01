@@ -10,6 +10,8 @@ Full and dormant berths, same-identity retries, cross-port fairness, legacy save
 
 The relief pilot adds a seven-test economic and recovery suite in `world/relief.test.mjs`. Run `npm.cmd run world:browser -- --relief` for a keyboard booking, refresh, touch diversion and absent return. The real captures are in `outputs/storm-relief/`. Paired route timings, paid versus returned escrow, affiliated charter pressure and remaining playtest questions are in [Storm relief](world/README.md#storm-relief).
 
+The separate owner-private [clock trial and restore evidence](world/clock-trial/EVIDENCE.md) records the actual scheduled receipt, missed deadline, replay, both reopened fixture briefings and confirmed pause. Run `node --test world/clock-trial/trial.test.mjs` for reproducible Worker and D1 checks. `npm.cmd run world:browser -- --pilots` exercises a bonded landless charter spending six stores on a public crossing and a second charter using it by touch.
+
 ## Expedition interception
 
 Run `node tests/browser.mjs --charter-window` from this checkout. The six-seat setup replays ten seasons of legal orders. In season eleven House Azure seals its petition privately. One opponent musters four additional companies at Tern Spice Gardens. When the declaration becomes public, two independent opponents can reach the same Cairn Roads roadstead from different directions. The desktop captain can follow the chart warning with the keyboard. The 390 px, reduced-motion captain can plot from the notice, adjust companies and submit by touch.

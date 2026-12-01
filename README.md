@@ -6,7 +6,7 @@ Crownreach is a simultaneous-turn strategy game for two to six human and compute
 
 ## Persistent world pilot
 
-To play a merchant on the same coast, run `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Choose a storm commission, compare the two tide estimates and file a relief sailing. A landless charter can open its own bonded warehouse through deliveries. This variant has its own local save.
+To play a merchant on the same coast, run `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Choose a storm commission, compare the two tide estimates and file a relief sailing. A landless charter can open its own bonded warehouse through deliveries. On new coasts, a bonded charter can then retain harbour pilots to guide any kingdom’s packet across a named post-storm swell. This variant has its own local save.
 
 The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. When the capital berths fill, new kingdoms can share a working quay and establish their own holdings. Return after an absence to see changes and two map actions. The separate Pearl Narrows scenario starts two hostile charter companies near the harbour. Run `npm.cmd run world:coast` and open `http://127.0.0.1:4187`. [Pilot rules, evidence and release gates](world/README.md).
 

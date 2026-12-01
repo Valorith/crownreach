@@ -18,10 +18,45 @@ const purseCap=12, bounty=3
 export function liquidLimit(w,seat){
   return w.relief?.calls.some(c=>c.sponsor===seat)?purseCap-bounty:purseCap
 }
-export const emptyRelief=()=>({stock:{36:0,65:0,108:0},calls:[],reserve:{},lastLoss:{}})
+export const emptyRelief=()=>({stock:{36:0,65:0,108:0},calls:[],reserve:{},lastLoss:{},pilots:[]})
 function other(leg,at){return leg.points[0]===at?leg.points.at(-1):leg.points[0]}
-function rough(leg,tide){
-  return leg.sea!=null && (forecast(tide).region===leg.sea || (tide>1 && forecast(tide-1).region===leg.sea))
+const recovering=(region,tide)=>tide>1 && forecast(tide-1).region===region && forecast(tide).region!==region
+function rough(leg,tide,pilots=[]){
+  return leg.sea!=null && (forecast(tide).region===leg.sea || (recovering(leg.sea,tide) && !pilots.some(p=>p.leg===leg.name && p.tide===tide)))
+}
+export function pilotOffers(w,k){
+  const funded=w.relief?.pilots
+  if(!funded || !k?.reliefStanding || k.stores<6 || funded.some(p=>p.seat===k.seat && p.tide>w.tide))return []
+  const offers=[]
+  for(const leg of stretches.filter(l=>l.sea!=null)){
+    for(let t=w.tide+1;t<=w.tide+6;t++){
+      if(recovering(leg.sea,t) && !funded.some(p=>p.leg===leg.name && p.tide===t)){
+        offers.push({type:'pilot',leg:leg.name,tide:t});break
+      }
+    }
+  }
+  return offers.sort((a,b)=>a.tide-b.tide)
+}
+export function validatePilot(w,k,cmd){
+  const offer=pilotOffers(w,k).find(p=>p.leg===cmd.leg && p.tide===cmd.tide)
+  if(!offer || Object.keys(cmd).some(key=>!['type','leg','tide'].includes(key)))throw Error('Choose an available pilot window with six stores and a bonded charter.')
+  return offer
+}
+function commissionPilots(w,crowns,tide,events){
+  const booked=w.relief.pilots
+  if(!booked)return
+  w.relief.pilots=booked.filter(p=>p.tide>=tide)
+  const requests=crowns.filter(k=>k.order?.type==='pilot')
+  const first=requests.length?tide%requests.length:0
+  for(const k of [...requests.slice(first),...requests.slice(0,first)]){
+    const cmd=k.order;k.order=null
+    const accepted=pilotOffers(w,k).some(p=>p.leg===cmd.leg && p.tide===cmd.tide)
+    k.pilotReceipt={tide,leg:cmd.leg,window:cmd.tide,accepted}
+    if(!accepted)continue
+    k.stores-=6
+    w.relief.pilots.push({seat:k.seat,leg:cmd.leg,tide:cmd.tide})
+    events.push({kind:'pilots-funded',seat:k.seat,leg:cmd.leg,window:cmd.tide})
+  }
 }
 function path(from,to,course){
   const paths=[[from,[]]],seen=new Set([from])
@@ -36,11 +71,11 @@ function path(from,to,course){
   }
   throw Error('The packet line does not reach this port.')
 }
-export function pilotage(from,to,course,firstTide) {
+export function pilotage(from,to,course,firstTide,pilots=[]) {
   let at=from,tide=firstTide
   const legs=path(from,to,course).map(index=>{
     const leg=stretches[index],start=tide
-    while(rough(leg,tide))tide++
+    while(rough(leg,tide,pilots))tide++
     const points=leg.points[0]===at?leg.points:[...leg.points].reverse()
     at=other(leg,at)
     return {name:leg.name,points,sea:leg.sea??null,from:points[0],to:at,wait:tide-start,tide:tide++}
@@ -82,7 +117,7 @@ export function packetQuotes(w,k) {
       for(const course of ['outside','sheltered']){
         const cmd={type:'packet',from,course,call:c.id}
         if(active(w,k,cmd)){
-          const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2))
+          const plan=pilotage(from,c.port,course,w.tide+(k.cargo?1:2),w.relief.pilots)
           quotes.push({...cmd,port:c.port,sponsor:c.sponsor,...plan,standing:reward(k,c.sponsor,plan.arrival)})
         }
       }
@@ -99,6 +134,7 @@ export function rivalPacket(w,k,book) {
 }
 export function movePackets(w,crowns,tide,events) {
   const r=w.relief
+  commissionPilots(w,crowns,tide,events)
   const books=crowns.filter(k=>k.order?.type==='packet')
   // Resolve redirects before loading; rotate the first applicant within the competing books.
   for(const k of books.filter(k=>k.cargo)){
@@ -125,7 +161,8 @@ export function movePackets(w,crowns,tide,events) {
     if(!ship || ship.loaded===tide)continue
     const call=r.calls.find(c=>c.id===ship.call)
     const leg=stretches[path(ship.at,call.port,ship.course)[0]]
-    if(rough(leg,tide)){receipt(k,tide,'swell',{tile:ship.at,leg:leg.name});continue}
+    if(rough(leg,tide,r.pilots)){receipt(k,tide,'swell',{tile:ship.at,leg:leg.name});continue}
+    if(r.pilots?.some(p=>p.leg===leg.name && p.tide===tide))k.pilotPass={tide,leg:leg.name}
     ship.at=other(leg,ship.at)
     if(ship.at!==call.port){receipt(k,tide,'arrived at waypoint',{tile:ship.at,leg:leg.name});continue}
     const standing=reward(k,call.sponsor,tide)
@@ -185,8 +222,8 @@ export function reliefView(w,k) {
     while(forecast(tide).region!==region)tide++
     return {seat,port,region,tide}
   })
-  return {fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
+  return {pilots:r.pilots?.map(p=>({...p,points:stretches.find(l=>l.name===p.leg).points}))??null,pilotOffers:pilotOffers(w,k),fronts,track,stock:{...r.stock},reserve:{...r.reserve},lastLoss:{...r.lastLoss},
     calls:r.calls.map(({carrier,...c})=>({...c,booked:carrier!=null})),
-    cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1)}:null,
+    cargo:ship?{...ship,port:call.port,sponsor:call.sponsor,...pilotage(ship.at,call.port,ship.course,w.tide+1,r.pilots)}:null,
     receipt:k?.packetReceipt??null,delivery:k?.lastDelivery??null,standing:k?.reliefStanding??0,quotes:packetQuotes(w,k)}
 }
