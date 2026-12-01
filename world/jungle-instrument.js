@@ -1,4 +1,4 @@
-import {rainward as cfg,braidOrders} from '/jungle-catalog.js'
+import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
 const art={
  loom:'<path d="M4 21V5m15 16V4M3 7h18M6 16l11-7m-8 9 10-7"/><path fill="#d8a159" d="m7 5 9-3 2 2-10 3z"/>',
  plait:'<path fill="#9da95b" d="M4 19Q6 4 19 3q-1 13-15 16Z"/><path d="M4 21 16 6m-6 9-1-5m4 2 4-1"/>',
@@ -6,12 +6,81 @@ const art={
  sill:'<path fill="#8daeb3" d="M3 13q4-4 8 0t10 0v6q-5 3-9 0t-9 0z"/><path d="M9 12V3m-2 3h5m-4 3h3"/>',
  quick:'<path d="m3 17 17-9m-14 4 13-7"/><path fill="#d7a156" d="M3 18q-1-4 3-5t4 2q1 3-4 5z"/>',
  double:'<path d="m2 13 17-9m-15 13 17-9"/><path fill="#d2a45e" d="M2 14q0-4 4-5t4 2q0 3-4 5zm4 4q0-4 4-5t4 2q0 3-4 5z"/>',
+ carry:'<path fill="#c79c62" d="m3 15 5 1 3-4 4-6 4 2-3 6-5 6-6 1-3-2z"/><path d="m8 12-4-2 2-4 5 2m4 0 3 2m-5 1 3 2"/>',
  canoe:'<path fill="#ad7452" d="M2 15q10 4 20-3-2 8-14 8z"/><path d="m8 15 7-11m-3 3 4-4"/>'
 }
 export const reedSign=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+art[k]+'</svg>'
+function sillTicket(box,{pick,file,plot}){
+  box.innerHTML='<div class="sill-level" role="status"></div><div class="sill-routes" role="group" aria-label="Compare hawser passages"></div><p class="sill-reading" role="status"></p><div class="sill-tools"><button class="sill-yard" type="button"></button><button class="sill-post" type="button"></button></div>'
+  const [gauge,lanes,reading,tools]=box.children,[yard,post]=tools.children
+  let chosen=null,chosenAt=-1,latest,source,busy=false
+  const options=[['carry','Footpath','carry'],['chute','Canoe','canoe']]
+  for(const [key,label,icon] of options){
+    const button=document.createElement('button');button.type='button'
+    button.innerHTML=reedSign(icon)+'<span>'+label+'</span><b></b>'
+    button.onclick=()=>{chosen=key;chosenAt=latest.tide;update(latest,source)}
+    lanes.append(button)
+  }
+  function update(v,from){
+    latest=v;source=from
+    const a=v.interregions,m=a.jungle,own=a.own,j=own?.braid,r=own?.reedReceipt,order=v.me?.order
+    const cargo=own?.cargo?.region===cfg.id?own.cargo:null,booked=order?.type==='braid-ship'
+    const key=cargo?.course??(booked?order.course:chosen??(m.chute||from!=='loom'?'chute':'carry')),cutoff=v.tide+1
+    const quotes=j?.ready>cutoff?sillPassages(j.ready):m.passages
+    const phase=m.high?'Flooded · gravel returns T'+m.passages.carry.boards:'Gravel bar · flood T'+m.passages.chute.boards
+    if(gauge.textContent!==phase)gauge.textContent=phase
+    plot(from,key,key!=='meander')
+    for(const [i,b] of Array.from(lanes.children).entries()){
+      const [k,label]=options[i],q=quotes[k]
+      const unavailable=k==='carry'&&(from!=='loom'||j?.coils>1)?(from!=='loom'?'Crownleaf only':'one coil only'):j&&q.boards>j.expires?'collection expires':''
+      b.lastChild.textContent=unavailable?'—':'T'+q.arrives;b.disabled=Boolean(cargo||booked)
+      b.setAttribute('aria-pressed',String(key===k))
+      b.setAttribute('aria-label',label+', '+(unavailable||'earliest arrival tide '+q.arrives))
+    }
+    lanes.hidden=Boolean(cargo)
+    const carry=key==='carry',expiry=j&&cutoff>j.expires
+    const limit=carry?portageLimit(j??{site:from,coils:1},m.chute,v.me?.stores??0):!m.chute?'Canoe boards T'+m.nextFlood:''
+    const terms=key==='meander'?'Outer ferries via Kingfisher Bend':carry?'Carry T'+quotes.carry.boards+' · 1 store':'Board T'+quotes.chute.boards+' · no stores'
+    let note=terms,reason=''
+    if(cargo)note=cfg.nodes[cargo.at].name+' → Alder T'+(v.tide+cfg.courses[cargo.course].stops.length-cargo.step)
+    else if(booked)note='Filed for T'+cutoff+' · '+cfg.courses[key].name
+    else if(r?.result==='delivered'&&r.tide===v.tide&&chosenAt!==v.tide)note='Alder received '+r.coils+' · +'+(r.coils*2)+' credits'
+    else if(limit)note=limit
+    else if(j?.ready>cutoff)note='On the loom until T'+j.ready
+    if(!j)reason='Visit commissioning loom'
+    else if(expiry)reason='Coils reclaimed'
+    else if(j.ready>cutoff)reason='Braid ready T'+j.ready
+    else if(limit)reason=limit
+    else if(own?.cargo||v.me?.cargo)reason='Already carrying freight'
+    else if(m.space<j.coils)reason='Alder rack full'
+    else if(own.credit+2*j.coils>8)reason='Draw credit first'
+    if(reading.textContent!==note)reading.textContent=note
+    if(yard.dataset.site!==from){yard.innerHTML=reedSign(from);yard.dataset.site=from}
+    yard.setAttribute('aria-label','Return to '+cfg.nodes[from].name)
+    yard.onclick=e=>{pick(from);if(!e.detail)box.parentElement.querySelector('[data-site=sill]')?.focus({preventScroll:true})}
+    post.hidden=Boolean(cargo)
+    post.disabled=busy||(!booked&&Boolean(j&&reason))||(!booked&&!v.me)
+    post.textContent=booked?'Withdraw order':reason||((order?'Replace · ':'')+(carry?'Hire carrier':'Board canoe')+' · +'+2*j.coils)
+    const files=Boolean(j&&!reason)
+    post.title=booked?'Withdraw order':files?((order?'Replace order and send':'Send')+' by '+(carry?'footpath':'flood canoe')+' for '+2*j.coils+' credits'):reason
+    post.setAttribute('aria-label',post.title)
+    post.onclick=async e=>{
+      if(busy)return
+      if(!j&&!booked){yard.onclick(e);return}
+      busy=true;post.disabled=true
+      let failure
+      try{await file(booked?null:{type:'braid-ship',region:cfg.id,course:key})}
+      catch(err){failure=err.message}
+      finally{busy=false;update(latest,source);if(failure)reading.textContent=failure}
+    }
+  }
+  return {update}
+}
 export function jungleDesk(el,{file,pick,plot}){
   el.innerHTML='<div class="jungle-stations"></div><div class="jungle-choices"></div><b class="reed-front"></b><p class="reed-terms"></p><p class="reed-status" role="status"></p><button class="reed-file" type="button"></button>'
   const [nav,choices,front,terms,status,action]=el.children
+  const box=document.createElement('div');box.className='sill-ticket';el.append(box)
+  const crossing=sillTicket(box,{pick,file,plot});let yard='loom'
   let latest,place,pattern='quick',course='chute',cmd,working=false,branch='',navKey=''
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
   action.onclick=async()=>{if(working)return;working=true;action.disabled=true;let error
@@ -22,9 +91,13 @@ export function jungleDesk(el,{file,pick,plot}){
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
     const filed=['braid','braid-ship'].includes(me?.order?.type),timber=me?.order?.type==='timber'
     const site=cfg.nodes[id],producer=site.role==='loom',atJob=j?.site===id
-    const stops=load?[load.source,...(load.course==='chute'?['sill']:[]),...cfg.courses[load.course].stops]:['loom','plait','sill','winch']
+    if(producer)yard=id
+    const atSill=id==='sill'&&m.passages
+    box.hidden=!atSill;el.classList.toggle('at-sill',atSill)
+    if(atSill){crossing.update(v,load?.source??j?.site??yard);return}
+    const stops=load?[load.source,...(['chute','carry'].includes(load.course)?['sill']:[]),...cfg.courses[load.course].stops]:['loom','plait','sill','winch']
     if(stops.join('/')!==navKey){navKey=stops.join('/');nav.replaceChildren()
-      for(const s of stops){const b=create(nav,{loom:'Loom',plait:'Sedge',sill:'Gauge',bend:'Bend',winch:'Alder'}[s],art[s]?s:'canoe',()=>pick(s));b.dataset.site=s;b.setAttribute('aria-label','Visit '+cfg.nodes[s].name)}}
+      for(const s of stops){const b=create(nav,{loom:'Loom',plait:'Sedge',sill:'Sill routes',bend:'Bend',winch:'Alder'}[s],art[s]?s:'canoe',e=>{pick(s);if(s==='sill'&&!e.detail)box.querySelector('.sill-routes [aria-pressed=true]:not(:disabled),.sill-yard').focus({preventScroll:true})});b.dataset.site=s;b.setAttribute('aria-label','Visit '+cfg.nodes[s].name)}}
     for(const b of nav.children){b.setAttribute('aria-pressed',String(b.dataset.site===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
     const mode=producer&&!filed&&!load?(atJob?'ship':j?'':'weave'):''
     if(mode!==branch){branch=mode;choices.replaceChildren()

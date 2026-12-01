@@ -1,3 +1,4 @@
+const lowerChannel=[[-2,7],[-1,6],[0,6],[1,6],[2,6]]
 export const rainward={
   id:'rainward',name:'The Rainward Weald',
   // Broad upland ridge, with the tidal cut left open between its two banks.
@@ -10,8 +11,24 @@ export const rainward={
     sill:{name:'The Heron Sill',col:-3,row:7,role:'gauge'},
     bend:{name:'Kingfisher Bend',col:-1,row:7,role:'relay'},
     winch:{name:'Alder Rope Stage',tile:58,offset:[-1.21,.62],elevation:.20,role:'works'}},
-  courses:{chute:{name:'Flood chute',stops:['winch'],via:[[[-3,7],[-2,7],[-1,6],[0,6],[1,6],[2,6]]]},
+  courses:{chute:{name:'Flood chute',stops:['winch'],via:[[[-3,7],...lowerChannel]]},
+    carry:{name:'Gravel portage',embark:'sill',stops:['winch'],via:[lowerChannel]},
     meander:{name:'Reed ferries',stops:['bend','winch'],via:[[[-3,8],[-2,7]],[[0,7],[1,7],[2,7],[2,6]]]}}
 }
 export const highWater=tide=>[6,7,0].includes(tide%8)
 export const braidOrders={quick:{name:'Hand lay',cost:1,coils:1,tides:1},double:{name:'Paired lay',cost:2,coils:2,tides:2}}
+
+// A booking is checked at pickup. Both direct passages then take one more tide to Alder.
+export function sillPassages(firstBoarding){
+  let dry=firstBoarding,flood=firstBoarding
+  while(highWater(dry))dry++
+  while(!highWater(flood))flood++
+  return {carry:{boards:dry,arrives:dry+1},chute:{boards:flood,arrives:flood+1}}
+}
+export function portageLimit(job,flood,stores){
+  if(job.site!=='loom')return 'Starts at Crownleaf'
+  if(job.coils!==1)return 'One coil per carrier'
+  if(flood)return 'Footpath floods at boarding'
+  if(stores<1)return 'Needs 1 store for the carrier'
+  return ''
+}

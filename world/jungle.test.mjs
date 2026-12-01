@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
 import {openJungleRoads,openWinterRoads} from './regional-trade.mjs'
+import {settleJungle} from './jungle-economy.mjs'
 import {rainward,highWater} from './jungle-catalog.js'
 import {whiteReach} from './winter-catalog.js'
 import {ochre} from './regional-catalog.js'
@@ -79,4 +80,50 @@ test('a twin tender falls back to the ordinary price after a prior single lift a
   tick(w);tick(control)
   assert.deepEqual(w.ferryWorks,control.ferryWorks);assert.equal(w.ferryWorks.loads,2)
   assert.equal(w.kingdoms[second].stores,control.kingdoms[second].stores);assert.equal(at(w,a).jungle.rack,1)
+})
+
+test('a dry portage can supply the twin lift one tide ahead of the reed ferries',()=>{
+  const {w,a,b}=setup();openJungleRoads(w);until(w,8)
+  file(w,a,loom());until(w,12)
+  const ferry=structuredClone(w),privateBook=chart(w,b);file(w,a,ship('carry'));assert.deepEqual(chart(w,b),privateBook)
+  file(ferry,a,ship('meander'))
+  // Isolate the shipping charge from the ordinary home income on this tide.
+  const charge=structuredClone(w),stores=charge.kingdoms[a].stores
+  settleJungle(charge,[charge.kingdoms[a]],13);assert.equal(charge.kingdoms[a].stores,stores-1)
+  tick(w);assert.equal(at(w,a).own.cargo.at,'sill')
+  const cold=JSON.parse(JSON.stringify(w));until(cold,14);until(w,14);assert.deepEqual(cold,w)
+  until(ferry,14);assert.equal(at(ferry,a).own.cargo.at,'bend')
+  assert.equal(at(w,a).own.credit,2);assert.equal(at(ferry,a).own.credit,0)
+  const lift={type:'timber',crest:15,rig:true};file(w,b,lift);assert.throws(()=>file(ferry,b,lift),/hawser/)
+  tick(w);tick(ferry);file(ferry,b,lift);tick(ferry)
+  assert.deepEqual([w.ferryWorks.opens,ferry.ferryWorks.opens],[16,17])
+  until(w,18);until(ferry,18)
+  for(const table of [w,ferry])assert.deepEqual([at(table,a).own.credit,at(table,a).jungle.rack,at(table,a).jungle.used],[2,0,1])
+})
+test('the footpath takes a single Crownleaf coil and one store on a dry boarding tide',()=>{
+  for(const [site,pattern] of [['loom','quick'],['loom','double'],['plait','quick']]){
+    const {w,a}=setup();openJungleRoads(w);until(w,8);file(w,a,loom(site,pattern));until(w,11)
+    if(site!=='loom'||pattern==='double'){assert.throws(()=>file(w,a,ship('carry')),/sailing water/);file(w,a,ship('meander'));continue}
+    const empty=structuredClone(w);empty.kingdoms[a].stores=0
+    assert.throws(()=>file(empty,a,ship('carry')),/sailing water/);file(empty,a,ship('meander'))
+    file(w,a,ship('carry'));file(w,a,null);until(w,13)
+    assert.equal(highWater(w.tide),false);assert.equal(at(w,a).jungle.chute,true)
+    assert.throws(()=>file(w,a,ship('carry')),/sailing water/)
+    file(w,a,ship('chute'));until(w,15)
+    assert.deepEqual([at(w,a).own.reedReceipt.tide,at(w,a).own.credit],[15,2])
+  }
+})
+
+test('one open rack place accepts one carrier and charges only the loaded crew',()=>{
+  const {w,a,b}=setup();openJungleRoads(w);until(w,6);file(w,a,loom());until(w,8)
+  file(w,b,loom());until(w,12);w.interregions.jungle.rack=1
+  for(const s of [a,b])file(w,s,ship('carry'))
+  const balances=[a,b].map(s=>w.kingdoms[s].stores)
+  settleJungle(w,[w.kingdoms[a],w.kingdoms[b]],13)
+  const loaded=[a,b].filter(s=>at(w,s).own.cargo);assert.equal(loaded.length,1)
+  for(const [i,s] of [a,b].entries()){
+    const won=s===loaded[0]
+    assert.equal(w.kingdoms[s].stores,balances[i]-(won?1:0))
+    assert.equal(!!at(w,s).own.braid,!won)
+  }
 })

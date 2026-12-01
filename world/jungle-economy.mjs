@@ -1,4 +1,4 @@
-import {rainward as cfg,highWater,braidOrders} from './jungle-catalog.js'
+import {rainward as cfg,highWater,braidOrders,portageLimit,sillPassages} from './jungle-catalog.js'
 export function extendRainward(w){
   if(!w.interregions?.winter||w.interregions.jungle)return false
   w.interregions.jungle={fiber:{loom:2,plait:2},rack:0,delivered:0,used:0,last:-1}
@@ -15,7 +15,8 @@ function canWeave(a,k,job,cutoff){
 function canShip(a,k,t,cmd,cutoff){
   const j=t?.braid
   return j&&j.ready<=cutoff&&j.expires>=cutoff&&!k.cargo&&!t.cargo&&space(a)>=j.coils&&
-    t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))
+    t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))&&
+    (cmd.course!=='carry'||!portageLimit(j,highWater(cutoff),k.stores))
 }
 export function jungleOrder(w,k,cmd){
   const a=w.interregions
@@ -31,9 +32,10 @@ export function jungleOrder(w,k,cmd){
 }
 export function jungleView(w){
   const a=w.interregions,m=a.jungle,cutoff=w.tide+1
-  return {fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+  const passages=sillPassages(cutoff)
+  return {passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
     rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
-    nextFlood:Array.from({length:8},(_,i)=>cutoff+i).find(highWater)}
+    nextFlood:passages.chute.boards}
 }
 export function settleJungle(w,crowns,tide){
   const a=w.interregions,m=a?.jungle;if(!m)return
@@ -64,7 +66,9 @@ export function settleJungle(w,crowns,tide){
       k.stores-=spec.cost;m.fiber[cmd.site]-=spec.coils;m.last=k.seat
       t.braid={site:cmd.site,pattern:cmd.pattern,coils:spec.coils,ready,expires:ready+6};t.reedReceipt={result:'commissioned',tide}
     }else if(cmd.type==='braid-ship'&&canShip(a,k,t,cmd,tide)){
-      const j=t.braid;t.cargo={region:cfg.id,good:'raincord',source:j.site,course:cmd.course,coils:j.coils,at:j.site,step:0}
+      const j=t.braid,embark=cfg.courses[cmd.course].embark??j.site
+      if(cmd.course==='carry')k.stores--
+      t.cargo={region:cfg.id,good:'raincord',source:j.site,course:cmd.course,coils:j.coils,at:embark,step:0}
       delete t.braid;t.reedReceipt={result:'loaded',tide};m.last=k.seat
     }else t.reedReceipt={result:'missed',tide}
   }

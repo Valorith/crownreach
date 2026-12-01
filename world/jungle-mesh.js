@@ -87,9 +87,6 @@ export function buildRainward(){
       if(noise(seed+8)>.54)fern(b,x+.43,y,z+.21,.30,seed)
     }else{fern(b,x-.26,y,z-.19,.44,seed);fern(b,x+.24,y,z+.19,.31,seed+1)}
   }
-  const g=regionalPosition(rainward.nodes.sill);b.id='sill'
-  beam(b,[g.x+.36,-.04,g.z],[g.x+.36,.82,g.z],.034,'#6c5845')
-  for(let i=1;i<5;i++)beam(b,[g.x+.29,i*.145,g.z],[g.x+.44,i*.145,g.z],.021,i%2?'#f0ce82':'#aa634d')
   const p=regionalPosition(rainward.nodes.winch);b.id='winch'
   for(const dx of [-.35,.37])for(const dz of [-.21,.21])beam(b,[p.x+dx,-.07,p.z+dz],[p.x+dx,.22,p.z+dz],.040,'#7c6650')
   for(let i=0;i<8;i++){const u=p.x-.43+.106*i;b.quad([u,p.y,p.z-.27],[u+.103,p.y,p.z-.27],[u+.103,p.y,p.z+.30],[u,p.y,p.z+.30],'#ac936d')}
@@ -97,16 +94,88 @@ export function buildRainward(){
   beam(b,[p.x-.06,p.y+.28,p.z],[p.x+.46,p.y+.28,p.z],.021,'#c39a60')
   const mesh=b.mesh();mesh.userData.march=true;return {mesh,points}
 }
-export function floodSill(high){
-  const b=new Surface(),p=regionalPosition(rainward.nodes.sill);b.id='sill'
-  if(!high)rings(b,p.x,-.02,p.z,[[.96,0,.39],[.89,.055,.35],[.63,.10,.24]],7,'#aa956e',.16,.13,19)
-  for(let i=0;i<7;i++){
-    const x=p.x+(i-3)*.21,z=p.z+Math.sin(i*1.4)*.15
-    if(!high)rings(b,x,-.02,z,[[.24,0,.23],[.21,.10,.17],[.11,.17,.11]],6,i%2?'#ac9366':'#94855d',i,.13,i)
-    else for(let j=0;j<2;j++)beam(b,[x-.07,.038,z+j*.12],[x+.14,.039,z+j*.12-.07],.013,'#99c5b2')
+// Coordinates shared by the gravel steps, the porter, and the two mooring piles.
+export function sillWalk(){
+  const l=regionalPosition(rainward.nodes.loom),g=regionalPosition(rainward.nodes.sill)
+  return [[l.x+1.01,.16,l.z+.27],[l.x+1.28,.14,l.z+.32],[g.x-.85,.13,g.z-.82],[g.x-.66,.145,g.z-.45],
+    [g.x-.30,.155,g.z-.21],[g.x+.07,.17,g.z-.10],[g.x+.39,.14,g.z+.03],[g.x+.60,.094,g.z+.14]]
+}
+export function floodSill(waterMaterial){
+  const b=new Surface(),flood=new Surface(),foam=new Surface(),collar=new Surface();b.id=flood.id=foam.id=collar.id='sill'
+  const g=regionalPosition(rainward.nodes.sill),walk=sillWalk(),sx=g.x+.13,sz=g.z-.53
+  // A continuous lens of gravel rests between the two banks. Coarser pale
+  // stones form a walkable crown; the wet shingle darkens toward the water.
+  let last
+  for(const [i,[x,h,z]] of walk.entries()){
+    const taper=i===0 ? .40 : i===walk.length-1 ? .45 : 1,w=(.32+.055*Math.sin(i*2.2))*taper
+    const rib=[[-1,-.018],[-.74,.037],[-.37,h-.032],[.20,h-.013],[.68,.067],[1,-.018]].map(([d,y])=>[x-w*.57*d,y,z+w*d])
+    if(last)for(let j=0;j<5;j++)b.quad(last[j],rib[j],rib[j+1],last[j+1],['#726e58','#a88b62','#c7a273','#ba996e','#837657'][j])
+    last=rib
+    rings(b,x+.035,h-.044,z,[[.18,0,.115],[.14,.057,.090],[.066,.077,.053]],6,i%3?'#d5bb90':'#a59e7a',.39*i,.12,7+i)
+    for(let j=0;j<3;j++){
+      const dx=.27*Math.sin(i+j*2),dz=(j%2?-.27:.21)
+      rings(b,x+dx,.016,z+dz,[[.098,0,.068],[.073,.06,.047],[.023,.075,.028]],5,j%2?'#7b7561':'#b7a17e',j+i)
+    }
   }
-  rings(b,p.x+.36,high ? .42 : .10,p.z,[[.075,0],[.075,.06]],8,'#d99048')
-  const mesh=b.mesh();mesh.userData.march=true;return mesh
+  // The local tongue of river water tapers into the surrounding river at its edges.
+  // Only its height changes: the stones and timber keep their physical positions.
+  const sweep=[[-1.67,-1.27,.15],[-1.23,-.87,.53],[-.73,-.47,.72],[-.19,-.23,.81],[.38,-.03,.73],[.95,.20,.58],[1.43,.33,.19]]
+  let prev
+  for(const [i,[u,v,w]] of sweep.entries()){
+    const h=i===0||i===sweep.length-1 ? .015 : .25
+    const cross=[[-1,.005],[-.58,h*.83],[.04,h],[.55,h*.88],[1,.005]].map(([k,y])=>[g.x+u-.37*w*k,y,g.z+v+w*k])
+    if(prev)for(let j=0;j<4;j++)flood.quad(prev[j],prev[j+1],cross[j+1],cross[j],'#ffffff')
+    prev=cross
+  }
+  for(const [i,u] of [-1.01,-.43,.22,.69].entries()){
+    const x=g.x+u,z=g.z+u*.44-.17
+    beam(foam,[x,.253,z],[x+.20,.251,z+.035],.011,'#d0dbc0')
+    beam(foam,[x+.20,.251,z+.035],[x+.30,.245,z+.007],.009,'#c0d6bb')
+  }
+  // The white heron weathercock can be read against the canopy in silhouette.
+  rings(b,sx,-.03,sz,[[.115,0],[.12,.20],[.073,.25],[.068,.90],[.088,.95]],6,'#71513d')
+  for(let i=1;i<=4;i++)beam(b,[sx-.09,.14*i+.04,sz],[sx+.09,.14*i+.04,sz],.024,i%2?'#f1c976':'#b86b50')
+  beam(b,[sx,.91,sz],[sx,.998,sz],.027,'#705f48')
+  rings(b,sx,1,sz,[[.10,0,.066],[.175,.074,.089],[.13,.128,.052]],6,'#e6dec3',.12)
+  beam(b,[sx+.09,1.075,sz],[sx+.185,1.21,sz],.047,'#e3dfc6')
+  rings(b,sx+.18,1.17,sz,[[.078,0,.058],[.083,.059,.064],[.042,.091,.047]],6,'#e5ddc1')
+  b.tri([sx+.23,1.235,sz+.016],[sx+.45,1.205,sz],[sx+.23,1.185,sz-.017],'#bf8842')
+  b.tri([sx-.22,1.16,sz],[sx+.025,1.095,sz+.08],[sx-.09,1.018,sz+.07],'#66817b')
+  rings(collar,sx,.067,sz,[[.15,0],[.17,.038],[.15,.10],[.106,.12]],8,'#dfa64e')
+  const [endX,,endZ]=walk.at(-1)
+  for(const dz of [-.18,.18]){
+    beam(b,[endX+.15,-.02,endZ+dz],[endX+.15,.32,endZ+dz],.044,'#705641')
+    rings(b,endX+.15,.235,endZ+dz,[[.056,0],[.055,.062]],6,'#dbc497')
+  }
+  const mesh=b.mesh(),water=flood.mesh(),float=collar.mesh()
+  const flecks=foam.mesh();flecks.castShadow=false;water.add(flecks)
+  for(const part of [mesh,water,float,flecks])part.userData.march=true
+  water.material.dispose();water.material=waterMaterial
+  water.castShadow=false;mesh.add(water,float);mesh.userData.gauge={water,float}
+  return mesh
+}
+export function setSillHeight(mesh,level){
+  const {water,float}=mesh.userData.gauge
+  water.visible=level>.025;water.scale.y=Math.max(.02,level);float.position.y=level*.42
+}
+export function coilCarrier(){
+  const b=new Surface()
+  rings(b,0,.19,0,[[.105,0,.096],[.128,.17,.108],[.073,.26,.063]],6,'#548375')
+  rings(b,.02,.43,0,[[.067,0],[.087,.055],[.063,.13]],7,'#b67e58')
+  rings(b,.02,.53,0,[[.15,0],[.102,.033],[.032,.088]],7,'#d4ad69')
+  beam(b,[-.14,.39,0],[.21,.41,0],.022,'#8b683f')
+  coil(b,-.135,.19,0,.094)
+  beam(b,[-.095,.45,.066],[.08,.23,.084],.024,'#e0be78')
+  const mesh=b.mesh(),legs=[]
+  for(const [x,z] of [[-.063,.083],[.063,-.069]]){
+    const leg=new Surface()
+    beam(leg,[0,0,0],[.016,-.094,0],.041,'#705742')
+    beam(leg,[.016,-.094,0],[-.052,-.17,0],.035,'#956c4d')
+    rings(leg,-.025,-.20,0,[[.083,0,.042],[.081,.046,.044]],5,'#674a34')
+    const limb=leg.mesh();limb.position.set(x,.22,z);mesh.add(limb);legs.push(limb)
+  }
+  mesh.userData.stride=legs
+  return mesh
 }
 export function reedWorks(m,job,tide){
   const b=new Surface(),p=regionalPosition(rainward.nodes.winch);b.id='winch'
@@ -132,6 +201,9 @@ export function reedCanoe(count){
   for(let i=0;i<count;i++)coil(b,i*.22-.04,.136,0,.091)
   rings(b,-.22,.13,0,[[.067,0],[.070,.11],[.042,.16]],7,'#57747b')
   rings(b,-.22,.28,0,[[.061,0],[.058,.065]],7,'#cb9d6d')
-  beam(b,[-.24,.24,-.03],[-.10,.02,-.25],.015,'#d4b581')
-  const mesh=b.mesh();return mesh
+  const oar=new Surface()
+  beam(oar,[0,.08,.04],[.17,-.19,-.22],.016,'#cfab75')
+  oar.quad([.13,-.13,-.15],[.18,-.12,-.16],[.25,-.23,-.26],[.19,-.25,-.25],'#ae835a')
+  const mesh=b.mesh(),paddle=oar.mesh();paddle.position.set(-.24,.24,-.03);mesh.add(paddle);mesh.userData.paddle=paddle
+  return mesh
 }

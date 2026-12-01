@@ -9,7 +9,7 @@ import path from 'node:path'
 import {chromium} from 'playwright-core'
 
 // Launch the same executable and arguments as npm run world:play. All tides are wall-clock tides.
-const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-working-quay-')),seconds=12
+const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-working-quay-')),seconds=process.argv.includes('--sill')?8:12
 const browserPath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync)
 let server,browser,url,port='0';const sessions=[],pages=[],cookies=[],errors=[]
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -145,7 +145,10 @@ async function merchantCampaign(){
 }
 try{
   browser=await chromium.launch({executablePath:browserPath,headless:true});await start(true)
-  if(process.argv.includes('--breakup')){
+  if(process.argv.includes('--sill')){
+    const {sillPassage}=await import('./sill-passage-browser.mjs')
+    await sillPassage({open,sessions,state,tide,errors})
+  }else if(process.argv.includes('--breakup')){
     const {icePassage}=await import('./ice-passage-browser.mjs')
     await icePassage({open,sessions,state,tide,errors})
   }else if(process.argv.includes('--crown'))await crownOpening();else await merchantCampaign()

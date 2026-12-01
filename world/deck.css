@@ -206,3 +206,17 @@
 #winter-slip .gate-book,#winter-ledger .gate-book{background:#355a5a;color:#fff1cc;font-size:11px}
 .gate-tools svg,.winter-crossing svg{width:24px;height:24px}
 .ice-comparison button:focus-visible,.winter-crossing:focus-visible{outline:3px solid #bd7c32;outline-offset:1px}
+
+/* River ticket sits below the sounding stone, leaving the gravel and loader in view. */
+#jungle-slip.at-sill>:not(.sill-ticket),#jungle-ledger .at-sill>:not(.sill-ticket){display:none}
+#voyage #deck-context.sill-desk:not(.chart-tag){width:192px;padding:7px 9px}
+#voyage .sill-desk:not(.chart-tag) #deck-caption{display:none}
+#voyage .sill-desk:not(.chart-tag) #deck-name{font:600 17px/1.2 Georgia,serif;margin:0 25px 3px 0}
+.sill-level{font:600 12px/1.3 Georgia,serif;color:#45654c}
+.sill-routes,.sill-tools{display:flex;gap:4px;margin-top:4px}
+#jungle-slip .sill-routes button,#jungle-ledger .sill-routes button{display:grid;grid-template-columns:23px auto;gap:0 4px;text-align:left}
+.sill-routes svg{grid-row:span 2;width:23px;height:23px}
+.sill-routes b{font:700 14px Georgia,serif}.sill-reading{margin:4px 0;font:12px/1.3 system-ui,sans-serif}
+#jungle-slip .sill-yard,#jungle-ledger .sill-yard{max-width:44px}
+#jungle-slip .sill-post,#jungle-ledger .sill-post{background:#3d624f;color:#fff1cc}
+.sill-yard svg{width:24px;height:24px}.sill-ticket button:focus-visible{outline:3px solid #b07732;outline-offset:1px}

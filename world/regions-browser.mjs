@@ -256,7 +256,7 @@ async function playWeald(){
   if(film){await b.waitForTimeout(720);await btn(b,'Visit The Heron Sill').click();await b.waitForTimeout(700)}
   await refresh(a,8);await a.locator('#deck-jungle').tap();await btn(a,'Visit Sedge House').tap();await btn(a,'Commission · 1 store').tap()
   await btn(a,'Withdraw order').waitFor();await step(b,9)
-  await b.locator('#coast-canvas[data-jungle-travel=canoe][data-sill=flood]').waitFor()
+  await b.locator('#coast-canvas[data-jungle-travel=canoe][data-sill=shoal]').waitFor()
   await b.locator('#coast-canvas[data-jungle-travel=settled][data-sill=shoal]').waitFor();await b.locator('#deck-jungle').click()
   await b.locator('#jungle-slip .reed-terms').getByText(/1\/2 hawsers/).waitFor()
   if(film){await b.waitForTimeout(1250);const finish=stopFilm;stopFilm=null;await finish()}

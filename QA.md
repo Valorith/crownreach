@@ -1,5 +1,16 @@
 # Crownreach release checklist
 
+## Heron Sill portage and flood canoe
+
+`npm.cmd run world:play:sill -- --film` starts the normal four-region server with a fresh SQLite save and eight-second tides. Two independent captains commission hand-laid coils at Crownleaf. The route ticket and the exposed or flooded bank use the same boarding forecast. Low water on tide 13 still permits booking the tide-14 flood canoe. The expiring coil cannot wait for the next dry boarding on 17.
+
+The race for one remaining rack space charges only the successful carrier and leaves the other charter's coil at the loom. The deterministic split from tide 12 sends the same coil by portage or by the outer ferries. The portage delivers on 14 and the free ferries on 15. That one tide lets a second captain supply both timber positions in time to reopen Alder on 16 instead of 17. Waiting for floodwater avoids the portage's additional store. Existing chute and outer-ferry orders keep their original cost, arrival and payout. Existing saves need no record rewrite.
+
+
+In the live local run the keyboard captain carried the coil across the bar on tide 13 and received two credits at Alder on 14. The independent touch captain booked the rising water, boarded on 14, and received two credits on 15. Both coils occupied the rack. After refresh, one coil powered the twin timber lift and reopened the ferry on 17. The posted natural reopening had been 20. Later reads preserved both balances. The 390 × 844 reduced-motion chart drew zero new frames in a quiet 300 ms sample and agreed with the engraved ledger after forced WebGL loss. On the 1240 × 760 desktop, the 1.1-second flood and voyage sample measured 59 fps. Keyboard filing through acknowledgment took 37 ms. Physical phones, screen readers and hosted performance were untested.
+
+The local suites passed 93 world tests and 5 Worker tests. The existing four-region browser regression recovered two old orders, settled the chute and outer ferries on their original schedules, and consumed the hawser once. The private Worker build also succeeded. Independent playback decoded `outputs/heron-portage/gravel-to-flood.webm` at 1000 × 613 for 11.267 seconds. The recording shows the actual carry, handoff, rise and canoe selection. `outputs/heron-portage/boarding-window-phone.png` is the second captain's boarding decision.
+
 ## Blue Gate breakup on the four-region chart
 
 `npm.cmd run world:play:ice -- --film` starts the normal `world:play` server with a disposable SQLite world and 12-second tides. Two independent merchant charters enter from the harbour. Chrome's 390 × 844 touch profile uses reduced motion. The 1240 × 760 profile uses the keyboard. No clock or order is injected.

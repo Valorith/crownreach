@@ -67,7 +67,7 @@ export function deck({submit,found,reload}){
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
-  const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{jungleStation=id;paint()},plot:()=>{}})
   $('deck-jungle').innerHTML=reedSign('plait')+'<span>Rainward</span>'
   $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?'winch':'loom'))}
@@ -100,7 +100,7 @@ export function deck({submit,found,reload}){
       }
     }
     if(v.interregions?.jungle&&!regionPins.has('loom')){
-      for(const id of ['loom','plait','winch']){
+      for(const id of ['loom','plait','winch','sill']){
         const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=reedSign(id)
         b.title='Inspect '+allStops[id].name;b.setAttribute('aria-label',b.title);b.onclick=()=>pickMarch(id)
         $('march-pennants').append(b);regionPins.set(id,b)
@@ -141,7 +141,7 @@ export function deck({submit,found,reload}){
     const used=[]
     for(const [id,b] of regionPins){
       const p=coast.marchPin(id)
-      b.hidden=(mode==='march'&&(station===id||station==='gate'&&!wide&&whiteReach.nodes[id]))||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
+      b.hidden=(mode==='march'&&(station===id||!wide&&(station==='gate'&&whiteReach.nodes[id]||station==='sill'&&rainward.nodes[id])))||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
       if(!b.hidden){b.style.left=p.x+'px';b.style.top=p.y+'px';used.push(p)}
     }
     for(const [id,b] of portButtons){
@@ -165,7 +165,7 @@ export function deck({submit,found,reload}){
     const useLeft=dock&&dock.x>pt.x&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
@@ -196,6 +196,7 @@ export function deck({submit,found,reload}){
     if(!$('fishery-ledger').hidden)berthLedger.update(v)
     $('berth-slip').hidden=!(fish&&mode==='march'&&station==='loft')
     ctx.classList.toggle('ice-desk',mode==='march'&&station==='gate')
+    ctx.classList.toggle('sill-desk',mode==='march'&&station==='sill'&&v.interregions?.jungle?.passages)
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)
