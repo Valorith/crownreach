@@ -99,6 +99,15 @@ The tests use one Chromium browser with at most six simultaneous match contexts.
 - All 33 local engine, authentication and server regression tests passed. The local Sites build validated its Worker entry point and bundled the revised chart text. Browser matches in this pass used Node.
 - Microsoft Edge and Google Chrome on this PC use Chromium. No runnable Firefox or Playwright WebKit browser was found in the installed browser locations or Playwright cache. Gecko, WebKit, real iOS touch and six independent human decisions remain unverified. When those browsers or devices are available, repeat chart selection, a guest refresh and a first-market sale through the final receipt.
 
+## First session in a fresh profile
+
+At `d57ee02`, a new captain saw the two-order allowance, March and the first-export link in the opening practice panel. The victory criteria were in the handbook. Houses showed progress without explaining how the council picks its winner. Removing a queued march emptied the book but left its plotted route on the atlas.
+
+- `npm.cmd run test:first-watch` opens a fresh Chrome profile at 360 × 800 with reduced motion. The optional **How to win** link opens the house charter, which explains all three paths alongside the captain’s progress. Enter opens it and Tab reaches **Return to orders**. The captain can also go directly to March or Market. Opening the charter issues no orders.
+- The browser tried a disconnected destination and saw the neighbour prompt. It queued a legal march, removed it by keyboard and verified the route disappeared, both slots reopened and focus returned to March. It then queued four companies to a different destination and discovered Banking. Both orders survived a refresh. Sealing took the table to season two. The battle report named the captor, and the charter showed one discovery and a supplied roadstead.
+- In a separate fresh practice game, the captain opened Market from the first-season prompt and shipped two Indigo. The receipt matched the quoted six-coin net. The game continued to a rival’s Three Lanterns victory. Both hosted chart matches finished at council after a booking, a contested landing and a round-two refresh. All 33 engine and server regressions passed. The local Sites Worker passed its D1 concurrency, restart, deadline and desktop check.
+- For the human session, give a first-time captain an untouched profile. Before explaining the game, ask what would win it, how many orders they can give and how they would change one. Record the first control they choose and any prompt they need. Human discoverability, a physical phone and independent Gecko and WebKit runs remain open.
+
 ## Six-human table and physical phone gate
 
 Allow 30–45 minutes and record one line per decision. One observer can also captain a seat. On the Windows PC, start `npm.cmd start`, open `http://127.0.0.1:4173`, choose **Host a table**, and have five independent profiles select **Join** with the code. For a separate physical phone, use an approved device-accessible authenticated test origin. All six captains must open that same origin and use separate accounts. A phone’s loopback address points at the phone. Hosted identity and device access must be ready before running that version.
@@ -112,6 +121,8 @@ Allow 30–45 minutes and record one line per decision. One observer can also ca
 This is a future moderated playtest. The local Chromium checks use independent profiles, phone-sized viewports, emulated touch and automated input.
 
 ## Evidence to inspect
+
+- [Season-two charter after a roadstead capture and first discovery](output/playwright/18-captains-charter.png)
 
 - [Needle Straits lobby with the Brinecourt–Stormglass crossing marked](output/playwright/17-needle-straits.png)
 

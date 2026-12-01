@@ -541,6 +541,68 @@ async function expectForecast(p, round) {
     'Show weather for season ' + (round + 1),
   )
 }
+async function firstWatch() {
+  const p = await pageFor(5)
+  await p.setViewportSize({ width: 360, height: 800 })
+  await menu(p)
+  await action(p, 'practice').press('Enter')
+  await season([p], 1)
+  assert.equal(await p.locator('dialog[open]').count(), 0)
+  assert.match(await p.locator('.notice').innerText(), /two orders/)
+  assert(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
+  await action(p, 'charter').press('Enter')
+  assert(await p.locator('#charter-heading').evaluate((e) => e === document.activeElement))
+  assert.equal(await p.locator('.charter dt').count(), 3)
+  assert.match(await p.locator('.charter').innerText(), /highest renown wins/)
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator(':focus').getAttribute('data-action'), 'house-order')
+  await p.keyboard.press('Enter')
+  assert.equal(await p.locator(':focus').getAttribute('data-tab'), 'orders')
+
+  const port = Number(await p.locator('.province.active').getAttribute('data-site'))
+  await action(p, 'march').press('Enter')
+  await select(p, (port + 12) % 24)
+  assert.match(await p.locator('#toast').innerText(), /highlighted neighbour/)
+  assert.equal(await action(p, 'queue-march').count(), 0)
+  await p.locator('[data-action=dest][data-id="' + (port + 1) + '"]').press('Enter')
+  await action(p, 'queue-march').press('Enter')
+  assert.equal(await p.locator('.plotted').count(), 1)
+  await action(p, 'remove').press('Enter')
+  assert.equal(await p.locator('.ledger li').count(), 0)
+  assert.equal(await p.locator('.plotted').count(), 0)
+  assert.match(await p.locator('#toast').innerText(), /2 orders available/)
+  assert.equal(await p.locator(':focus').getAttribute('data-action'), 'march')
+
+  const destination = port + 3
+  await march(p, port, destination, 4)
+  await learn(p, 'banking')
+  assert.equal(await p.locator('.chip').innerText(), '2 / 2')
+  await p.reload()
+  await season([p], 1)
+  assert.equal(await p.locator('.ledger li').count(), 2)
+  assert.equal(await p.locator('.plotted').count(), 1)
+  await action(p, 'seal').press('Enter')
+  await season([p], 2)
+  await select(p, destination)
+  assert.match(await p.locator('.pick').innerText(), /Your province.*Supplied/)
+  await p.locator('[data-tab=report]').press('Enter')
+  const battle = p
+    .locator('.battle-dispatch')
+    .filter({ has: p.getByText(sites[destination].name, { exact: true }) })
+  assert.match(await battle.locator('.dispatch-verdict').innerText(), /Captured by/)
+  await p.locator('[data-tab=houses]').press('Enter')
+  assert.match(await p.locator('.charter').innerText(), /1 \/ 3 discoveries/)
+  assert.match(await p.locator('.charter').innerText(), /Roadstead supplied/)
+  if (process.env.CROWNREACH_CAPTURE_CHARTER) {
+    await p.setViewportSize({ width: 1440, height: 900 })
+    await shot(p, '18-captains-charter')
+  }
+  await close([p])
+  console.log(
+    'Fresh practice · invalid destination recovered, undone route cleared, two revised orders restored and resolved; charter reports the supplied roadstead and discovery.',
+  )
+}
 async function merchantPractice() {
   const p = await pageFor(5)
   await p.setViewportSize({ width: 1440, height: 900 })
@@ -874,6 +936,7 @@ try {
     await googleSeats(browser, work)
   }
   if (process.argv.includes('--supply')) await tacticalRoutes(true)
+  else if (process.argv.includes('--first-watch')) await firstWatch()
   else if (process.argv.includes('--charts')) await chartMatches()
   else if (process.argv.includes('--fronts')) await seasonalVoyage()
   else if (process.argv.includes('--merchant-practice')) await merchantPractice()

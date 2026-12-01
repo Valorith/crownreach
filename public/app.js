@@ -747,7 +747,12 @@ function province(g, remaining, full) {
       ? '<div class="orders">' +
         order('march', 'March', 0, full || used || c.force < 2) +
         order('muster', 'Muster', 2, full || used || !c.supplied || remaining < 2) +
-        order('market', 'Market', 3, full || used || !c.supplied || remaining < 3 || c.market) +
+        order(
+          'market',
+          'Build market',
+          3,
+          full || used || !c.supplied || remaining < 3 || c.market,
+        ) +
         button(
           'research',
           'Discover <small>4 coin</small>',
@@ -777,6 +782,21 @@ function province(g, remaining, full) {
         '</div>'
       : '')
   )
+}
+function charter(g) {
+  const supplied = (kind) =>
+    g.cells.filter((c, id) => c?.supplied && sites[id].kind === kind).length
+  return `<section class="charter" aria-labelledby="charter-heading">
+    <h3 id="charter-heading" tabindex="-1">Three ways to win</h3>
+    <dl>
+      <dt>Three Lanterns <span>${supplied(2)} / 3 beacons</span></dt>
+      <dd>Hold three beacons linked to your home harbour at season’s end.</dd>
+      <dt>Grand Expedition <span>${g.tech.length} / 3 discoveries</span></dt>
+      <dd>Make three discoveries, then spend 7 coin to launch. Keep a roadstead supplied through that season. <b>${supplied(3) ? 'Roadstead supplied.' : 'Roadstead needed.'}</b></dd>
+      <dt>Council of Renown <span>${g.renown} renown</span></dt>
+      <dd>If the council meets after season ${g.limit}, highest renown wins. Each season, a supplied beacon earns 2 renown and a supplied market earns 1.</dd>
+    </dl>
+  </section>`
 }
 function game(g) {
   if (g.finished) return finish(g)
@@ -826,17 +846,9 @@ function game(g) {
     return (
       header +
       tabs +
-      '<h3>Your charter</h3><ul class="report"><li>' +
-      g.cells.filter((c, i) => c?.supplied && sites[i].kind === 2).length +
-      ' / 3 supplied beacons</li><li>' +
-      g.tech.length +
-      ' / 3 discoveries · ' +
-      (g.cells.some((c, i) => c?.supplied && sites[i].kind === 3)
-        ? 'roadstead supplied'
-        : 'roadstead needed') +
-      '</li><li>' +
-      g.renown +
-      ' renown · council in season 12</li></ul><h3>Houses at sea</h3>' +
+      charter(g) +
+      (state.practice && g.round === 1 ? button('house-order', 'Return to orders', 'soft') : '') +
+      '<h3>Houses at sea</h3>' +
       roster(g.players, g.you) +
       '<p class="small">Chart table ' +
       state.code +
@@ -878,7 +890,9 @@ function game(g) {
             button('first-export', 'open Market', 'inline-market') +
             ' to carry your first export.'
           : '') +
-        ' You may issue two orders this season.</p>'
+        ' You may issue two orders this season.' +
+        (state.practice ? ' ' + button('charter', 'How to win', 'inline-market') : '') +
+        '</p>'
       : ''
   const ledger =
     '<div class="hrow"><h3>Order book</h3><span class="chip">' +
@@ -964,7 +978,7 @@ function panel() {
       muster: '[data-action=seal]',
       market: '[data-action=seal]',
       learn: '[data-action=seal]',
-      remove: '[data-action=seal]',
+      remove: '.orders button:not(:disabled), [data-action=trade-order]:not(:disabled)',
       seal: '[data-tab=report]',
     }[a]
     const focus = next || (keyboard && continuation ? $('#desk').querySelector(continuation) : null)
@@ -1058,10 +1072,18 @@ async function act(a, el) {
     reveal(g, g.chronicle?.at(-1)?.round ?? g.round - 1)
     return
   }
+  if (a === 'charter') {
+    tab = 'houses'
+    board()
+    panel()
+    $('#charter-heading').focus()
+    return
+  }
   if (a === 'tab' || a === 'first-export' || a === 'house-order') {
     tab = a === 'first-export' ? 'exchange' : a === 'house-order' ? 'orders' : el.dataset.tab
     board()
     panel()
+    if (a !== 'tab') $('#desk [data-tab="' + tab + '"]').focus()
     return
   }
   if (a === 'show-course') {
@@ -1159,9 +1181,17 @@ async function act(a, el) {
     return
   }
   if (a === 'remove') {
-    draft.splice(Number(el.dataset.id), 1)
+    const [removed] = draft.splice(Number(el.dataset.id), 1)
     saveDraft()
+    if (removed.type === 'march') board()
     panel()
+    tell(
+      'Removed ' +
+        orderText(removed) +
+        '. ' +
+        (2 - draft.length) +
+        (draft.length ? ' order available.' : ' orders available.'),
+    )
     return
   }
   if (a === 'again') {

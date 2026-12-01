@@ -10,6 +10,7 @@
     "audit:freight": "node scripts/freight-audit.mjs",
     "audit:strategy": "node scripts/strategy-audit.mjs",
     "audit:balance": "node scripts/balance.mjs",
+    "test:first-watch": "node tests/browser.mjs --first-watch",
     "test:charts": "node tests/browser.mjs --charts",
     "test:weather": "node tests/browser.mjs --fronts",
     "test:merchant-practice": "node tests/browser.mjs --merchant-practice",

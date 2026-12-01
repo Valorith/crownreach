@@ -1207,6 +1207,29 @@ p {
 .ledger button {
   margin-left: auto;
 }
+.charter dl {
+  margin: 8px 0 18px;
+}
+.charter dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+  border-top: 1px solid #c4c5b1;
+  padding-top: 10px;
+  font: 17px var(--serif);
+}
+.charter dt span {
+  color: #385c50;
+  font: 600 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.charter dd {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .code {
   font: normal 29px var(--serif);
   letter-spacing: 5px;
