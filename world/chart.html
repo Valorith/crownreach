@@ -60,6 +60,16 @@
         </section>
         <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
         </svg>
+        <details id="passages" hidden>
+          <summary><span>Compare passages</span><small id="passage-ports"></small></summary>
+          <div class="passage-sheet">
+            <div id="passage-options" role="group" aria-label="Preview a course">
+              <button type="button" data-course="outside"><b>Outer waters</b><strong></strong><small></small></button>
+              <button type="button" data-course="sheltered"><b>Inside passage</b><strong></strong><small></small></button>
+            </div>
+            <div class="passage-foot"><span id="passage-difference"></span><a href="#packet-desk">Review manifest ↓</a></div>
+          </div>
+        </details>
         <section id="berth-register" hidden aria-label="Commission berths">
           <div class="berth-list"></div>
           <p id="berth-rule" role="status"></p>

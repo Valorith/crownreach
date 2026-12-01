@@ -405,3 +405,25 @@ button:focus-visible,select:focus-visible,input:focus-visible {
  @keyframes crossing-crest {0%,100%{transform:translateX(0)}40%{transform:translate(1.6px,-1.6px)}75%{transform:translateX(-1px)}}
  @keyframes crossing-backwash {0%,100%{transform:translateX(0);opacity:.9}50%{transform:translate(-2px,1px);opacity:.4}}
 }
+
+#passages {margin:0 0 .5rem;background:#f8efd9;border:1px solid #b19b71;border-top:0;color:#213e3e}
+#passages[hidden] {display:none}
+#passages summary {display:flex;align-items:center;gap:.55rem;padding:.25rem .7rem;min-height:44px;cursor:pointer;list-style:none}
+#passages summary::-webkit-details-marker {display:none}
+#passages summary::before {content:'';width:.45rem;height:.45rem;border:solid #806637;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#passages[open] summary::before {transform:rotate(45deg)}
+#passages summary span {font:600 1rem Georgia,serif;white-space:nowrap}
+#passages summary small {margin-left:auto;text-align:right;color:#4e5548;font-size:.77rem;line-height:1.25}
+.passage-sheet {border-top:1px solid #cabb99;padding:.45rem .65rem 0}
+#passage-options {display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#passage-options button {-webkit-tap-highlight-color:transparent;background:transparent;color:#294845;text-align:left;margin:0;min-height:56px;padding:.35rem .6rem;border:1px dashed #70847a;line-height:1.15}
+#passage-options button[aria-pressed=true] {background:#25494a;color:#fff3ce;border:1px solid #25494a;box-shadow:inset 3px 0 #d8ae5e}
+#passage-options b {display:block;font:600 .86rem Georgia,serif}
+#passage-options strong {font:1.18rem Georgia,serif}
+#passage-options small {display:inline-block;margin-left:.4rem;color:inherit;font-size:.73rem}
+.passage-foot {display:flex;align-items:center;justify-content:space-between;gap:.55rem;font-size:.8rem}
+.passage-foot a {display:inline-flex;align-items:center;min-height:44px;color:#274e4c;white-space:nowrap}
+.swell-seal[data-compare-swell] {cursor:pointer}
+.swell-seal .swell-hit {fill:transparent;stroke:none;pointer-events:all}
+.swell-seal:focus-visible .swell-disc,.swell-seal:hover .swell-disc {stroke:#ffedb4;stroke-width:2.2}
+.swell-chevron {fill:none;stroke:#f3d395;stroke-width:1.6}

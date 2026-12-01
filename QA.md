@@ -1,5 +1,17 @@
 # Crownreach release checklist
 
+## Owner playtest release candidate
+
+**Local candidate.** Start with `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Found a crown in one browser profile and a free merchant in another. Preserve both profiles to return to their charters. All automated release checks below use disposable databases.
+
+- `npm.cmd run world:browser -- --atlas` and `--atlas --reverse --proof-temp` tested both opening paths, with 1440 × 920 desktop Chrome and 390 × 844 touch emulation trading roles. The Outer Sound pennant opened a two-course comparison. Selecting the sheltered route preserved the map position and left the pending order unchanged. The manifest filed the selected course, and the crate reached Pearl Light on tide 52. Desktop keyboard activation and Escape restored focus, the touch target measured at least 44 × 44 CSS pixels, both routes stayed readable with reduced motion, and console and layout checks passed.
+- `npm.cmd run world:browser -- --first-session --proof-temp` tested simultaneous private books. The crown filed and revised a landing twice. The merchant filed both freight courses in turn. Each revision left the **entire other profile's state response equal**. With both profiles closed, the server restarted before cutoff. The same browser identities recovered Cairn Roads and the original sealed freight course. Both profiles later closed across a second cold restart and four missed tides. The crown returned to secure the Alder ferry approach and the merchant retained a pilot after its delivery.
+- Both the legacy match and persistent-world suites passed (48 and 40 tests). The separate freight diversion and paid pilot browser scenarios also passed. These checks establish local Chrome behavior with independent test profiles. Physical phones and live hosted player recovery remain unverified.
+
+**Hosted gate.** Read-only owner inventory found two relevant Sites: the public match game and the paused clock fixture. Neither is an authorized destination for this playtest. No separate world preview was registered or deployed. The playable HTTP app currently binds to loopback, uses SQLite and identifies local charters with browser cookies. The existing D1 clock code only advances tides; the terminal fixture has its own purpose-limited writers. Before hosting, authorize a distinct owner-private Site and its own D1, then implement and exercise owner-gated founding, private orders and charter recovery through the game Worker. Verify an outside viewer cannot enter, a closed browser recovers the same charter, and simultaneous orders and visit-triggered tides settle once. A scheduled writer can be evaluated separately. The public game, OAuth configuration, existing play saves and paused schedule were untouched.
+
+Local gameplay captures: `outputs/passage-comparison/01-alder-ferry-recovery-desktop.png` and `outputs/passage-comparison/02-compare-passages-phone.png`.
+
 ## Living coast atlas
 
 From a fresh local Pearl Narrows world, run `npm.cmd run world:browser -- --atlas`. Run again with `--atlas --reverse --proof-temp` to swap the desktop (1440 × 920) and touch-emulated phone (390 × 844) between founding crown and free merchant. Each run opens two independent Chrome profiles. The clock advances through ordinary settlement and checks each tide for duplicate advancement.

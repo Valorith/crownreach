@@ -10,7 +10,7 @@ The tide note marks a projected landing or freight passage. **Plot** pencils it 
 
 The chart gives each of the six founding harbours its own waterfront silhouette. A shield marks a protected capital. Follow the knotted cord back to your capital to trace supply. A parted cord marks a holding that is still yours but cannot send stores. A notched rim marks known hostile reach, and crossed oars date a raid to the last settled tide. Select a tile to read its status and earliest known threat.
 
-In the freight chart, the wave pennant sits at the entrance to the first crossing where swell will hold the selected packet. Its tide range is the wait before departure. Compare the other course in the manifest. If that course avoids the hold, the pennant changes to **Bypass** and the arrival quote shows whether the detour actually saves time. The marks remain visible with reduced motion.
+In the freight chart, the wave pennant sits at the entrance to the first crossing where swell will hold the selected packet. Its tide range is the wait before departure. Tap the pennant or open **Compare passages** below the chart to see both arrival tides for this cargo. Choose either passage to trace it on the map. **Review manifest** takes you to the filing controls. Previewing costs nothing. A filed sailing can be revised before cutoff. If that course avoids the hold, the pennant changes to **Bypass** and the arrival quote shows whether the detour actually saves time. The marks remain visible with reduced motion.
 
 ## Play the isolated pilot
 

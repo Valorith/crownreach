@@ -73,6 +73,27 @@ function berthRegister(v,selected){
   }
   if(infoLine.textContent!==reading)infoLine.textContent=reading
 }
+let comparisonKey
+function comparePassages(v,chosen,pair=[]){
+  const sheet=$('passages')
+  const routes=Object.keys(courseName).map(course=>pair.find(q=>q.course===course))
+  const key=chosen && routes.every(Boolean)?[v.tide,chosen.call,chosen.from].join('/'):''
+  if(comparisonKey!==key)sheet.open=false
+  comparisonKey=key
+  sheet.hidden=!key
+  if(!key)return
+  const port=id=>quay[id]??tiles[id].name.split(' · ')[0]
+  $('passage-ports').textContent=port(chosen.from)+' → '+port(chosen.port)
+  for(const [i,button] of Array.from($('passage-options').children).entries()){
+    const q=routes[i]
+    button.setAttribute('aria-pressed',String(q.course===chosen.course))
+    button.querySelector('strong').textContent='Tide '+q.arrival
+    button.querySelector('small').textContent=q.wait?'Held '+q.wait+' tide'+(q.wait===1?'':'s'):'Clear passage'
+  }
+  const [outer,inside]=routes
+  const delta=Math.abs(outer.arrival-inside.arrival)
+  $('passage-difference').textContent=delta?courseName[(outer.arrival<inside.arrival?outer:inside).course]+' arrives '+delta+' tide'+(delta===1?'':'s')+' earlier.':'Both arrive on the same tide.'
+}
 export function packetPanel(v){
   const info=v.relief,on=packetMode(v)
   $('packet-mode').hidden=!info
@@ -80,7 +101,7 @@ export function packetPanel(v){
   $('packet-mode').textContent=on?'Coastal orders':'Relief chart'
   $('packet-banner').hidden=!on;$('packet-desk').hidden=!on
   document.body.classList.toggle('relief-atlas',on)
-  if(!on){$('berth-register').hidden=true;return}
+  if(!on){$('berth-register').hidden=true;comparePassages(v,null);return}
   $('scope').hidden=true
   const {cargo,quotes,receipt,calls,stock}=info
   options=cargo?[{...cargo,from:cargo.at,keep:true},...quotes]:quotes
@@ -93,6 +114,7 @@ export function packetPanel(v){
   if(!routes.some(q=>q.from===source))source=routes[0]?.from
   const pair=routes.filter(q=>q.from===source)
   chosen=pair.find(q=>q.course===course)??pair[0]
+  comparePassages(v,chosen,pair)
   if(chosen)course=chosen.course
   const call=calls.find(c=>c.id===callId)??calls.find(c=>!c.booked)??calls[0]
   berthRegister(v,call)
@@ -175,15 +197,17 @@ function swellPlate(v,plan,alternate){
   const first=leg.tide-leg.wait,last=leg.tide-1
   const interval=first===last?'T'+first:'T'+first+'–'+last
   const markText=(wait?'Hold ':'Bypass ')+interval
-  const width=Math.ceil(Math.max(leg.name.length,markText.length)*7.1)+15
+  const width=Math.ceil(Math.max(leg.name.length,markText.length)*7.1)+(alternate?25:15)
   const px=(cx-frame.x)*scale+(rect.width-frame.width*scale)/2
   const dir=px+width+18<rect.width?1:-1
   const left=dir===1?16:-width-16
   const wave='<path d="M-9 1q4 1 6-4 2-4 6-3-3 3 0 5 2 2 6 1"/>'
-  const mark='<g class="swell-ink swell-seal '+level+(animate?' arriving':'')+'" data-wait="'+leg.wait+'" data-port="'+leg.from+'" aria-hidden="true" transform="translate('+cx+' '+cy+') scale('+1/scale+')">'+
+  const toggle=alternate?' role="button" tabindex="0" data-compare-swell aria-label="Compare passages at '+leg.name+'" aria-controls="passages" aria-expanded="'+$('passages').open+'"':' aria-hidden="true"'
+  const hit=alternate?'<rect class="swell-hit" x="'+Math.min(left,-16)+'" y="-14" width="'+(width+32)+'" height="50" rx="2"/>':''
+  const mark='<g class="swell-ink swell-seal '+level+(animate?' arriving':'')+'" data-wait="'+leg.wait+'" data-port="'+leg.from+'"'+toggle+' transform="translate('+cx+' '+cy+') scale('+1/scale+')">'+
     '<path class="swell-lead" d="M0 0l'+(dir*12)+' 15h'+(dir*5)+'"/><path class="swell-disc" d="M0-12q7 1 13 6v11q-6 4-13 8-7-4-13-8V-6Q-7-11 0-12Z"/>'+
     '<g class="swell-breaker">'+wave+'</g><g class="swell-recede" transform="translate(0 4) scale(.8)">'+wave+'</g>'+
-    '<rect x="'+left+'" y="2" width="'+width+'" height="33" rx="2"/><text x="'+(left+6)+'" y="15">'+leg.name+'</text><text class="swell-times" x="'+(left+6)+'" y="29">'+markText+'</text></g>'
+    '<rect x="'+left+'" y="2" width="'+width+'" height="33" rx="2"/><text x="'+(left+6)+'" y="15">'+leg.name+'</text><text class="swell-times" x="'+(left+6)+'" y="29">'+markText+'</text>'+(alternate?'<path class="swell-chevron" d="m'+(left+width-14)+' 16 3 3 3-3"/>':'')+hit+'</g>'
   return {water,mark}
 }
 export function packetInk(v){
@@ -215,5 +239,5 @@ export function packetInk(v){
     (chosen?drawLine(chosen,'packet-under')+drawLine(chosen,'packet-route'):'')+pilots.map(p=>{
       const [x,y]=tiles[p.points[Math.floor(p.points.length/2)]].xy
       return '<g class="pilot-mark" transform="translate('+x+' '+y+')"><path d="M0 3v-18h29l-4 5 4 5H1"/><text x="13" y="-8">P '+p.tide+'</text></g>'
-    }).join('')+depots+ship+swell.mark+'</g>'
+    }).join('')+depots+ship+'</g>'+swell.mark
 }

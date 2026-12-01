@@ -59,9 +59,10 @@ export async function playFirstSession({browser,url,advance,rebootWhileAway,outp
     await a.getByRole('button',{name:'Read tide note'}).click()
     await act(a,'Plot a landing');assert.equal((await read(0)).me.order,null)
     assert.equal(await a.locator('#target').inputValue(),'52')
+    const merchantBefore=await read(1)
     await act(a,'File landing')
     await a.locator('#bearing-title').getByText('Filed for tide 5').waitFor()
-    assert.ok(!(await read(1)).kingdoms[0].order)
+    assert.deepEqual(await read(1),merchantBefore)
     await act(a,'Review order')
     assert.equal(await a.evaluate(()=>document.activeElement.id),'target')
     for(const destination of [35,52]){
@@ -69,7 +70,27 @@ export async function playFirstSession({browser,url,advance,rebootWhileAway,outp
       await a.locator('#send').click()
       await a.waitForFunction(id=>document.querySelector('#filed').textContent.includes(id===35?'Alder Weald':'Cairn Roads'),destination)
       assert.equal((await read(0)).me.order.to,destination)
+      assert.deepEqual(await read(1),merchantBefore)
     }
+    const crownBefore=await read(0)
+    const original=merchantBefore.me.order
+    const alternative=original.course==='outside'?'sheltered':'outside'
+    for(const course of [alternative,original.course]){
+      await b.locator('#packet-courses [data-course="'+course+'"]').tap()
+      await b.getByRole('button',{name:'File relief sailing'}).tap()
+      await b.getByRole('button',{name:'Sailing filed'}).waitFor()
+      assert.equal((await read(1)).me.order.course,course)
+      assert.deepEqual(await read(0),crownBefore)
+    }
+    const beforeCutoff=await Promise.all(profiles.map(c=>c.storageState()))
+    for(const c of profiles)await c.close()
+    profiles.length=0
+    await rebootWhileAway(0)
+    a=await enter(0,beforeCutoff[0]);b=await enter(1,beforeCutoff[1])
+    await a.locator('#filed').getByText(/Cairn Roads/).waitFor()
+    await b.getByRole('button',{name:'Sailing filed'}).waitFor()
+    assert.deepEqual((await read(0)).me.order,crownBefore.me.order)
+    assert.deepEqual((await read(1)).me.order,original)
     advance(1);await clock(a,5)
     assert.equal((await read(0)).owners[52],0)
     await act(a,'Plot a landing');assert.equal(await a.locator('#target').inputValue(),'58')

@@ -20,7 +20,7 @@ const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/A
 if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser.')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-world-browser-'))
 const file=path.join(dir,'world.sqlite')
-const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',atlas?'living-coast':firstSession?'first-session':berths?'berth-register':houses ? 'granary-charters' : pilots ? 'harbour-pilots' : relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
+const output=process.argv.includes('--proof-temp') ? path.join(dir,'captures') : path.resolve('outputs',atlas?'passage-comparison':firstSession?'first-session':berths?'berth-register':houses ? 'granary-charters' : pilots ? 'harbour-pilots' : relief ? 'storm-relief' : returning ? 'harbour-returns' : coast ? 'pearl-narrows' : 'world-pilot')
 await mkdir(output,{recursive:true})
 const epoch=Date.UTC(2026,11,1)
 let time=epoch+1, app, browser

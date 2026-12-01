@@ -48,6 +48,7 @@ function readTile(id) {
 }
 function renderMap() {
   const mapFocused=$('map').contains(document.activeElement)
+  const swellFocused=document.activeElement.hasAttribute('data-compare-swell')
   marks=parcelMarks(state)
   const radius=state.ferry?25.4:23
   const hull=Array.from({length:6},(_,i)=>{
@@ -74,7 +75,11 @@ function renderMap() {
   $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
   $('map').insertAdjacentHTML('beforeend',bearingInk(state,packetMode(state),houseMode(state)))
   readTile(selected)
-  if(mapFocused) $('map').querySelector('[tabindex="0"]').focus({preventScroll:true})
+  if(mapFocused) {
+    const focus=swellFocused && $('map').querySelector('[data-compare-swell]')
+    const target=focus||$('map').querySelector('.tile[tabindex="0"]')
+    target.focus({preventScroll:true})
+  }
 }
 function quote() {
   const me=state.me
@@ -189,8 +194,8 @@ $('bearing-act').onclick=async()=>{
 }
 $('bearing-fold').onclick=()=>{fold(state,true);render(state,false);$('bearing-reopen').focus()}
 $('bearing-reopen').onclick=()=>{fold(state,false);render(state,false);$('bearing-act').focus()}
-for(const id of ['map','orders','packet-form','works-mode','packet-mode','scope','berth-register','works-site','return-actions','pilot-form']){
-  $(id).addEventListener('click',()=>{forgetDraft();if(state)bearings(state)},true)
+for(const id of ['map','orders','packet-form','passage-options','works-mode','packet-mode','scope','berth-register','works-site','return-actions','pilot-form']){
+  $(id).addEventListener('click',e=>{if(!e.target.closest('[data-compare-swell]')){forgetDraft();if(state)bearings(state)}},true)
   $(id).addEventListener('change',()=>{forgetDraft();if(state)bearings(state)},true)
 }
 $('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try{
@@ -276,7 +281,33 @@ $('berth-register').onclick=e=>{
   const b=e.target.closest('button[data-call]')
   if(b?.dataset.call){pickPacket('call',b.dataset.call);packetPanel(state);renderMap()}
 }
-$('packet-courses').onclick=e=>{
+const passages=$('passages')
+function toggleFromPennant(e){
+  if(!e.target.closest('[data-compare-swell]') || passages.hidden)return
+  e.preventDefault()
+  passages.open=!passages.open
+  e.target.closest('[data-compare-swell]').setAttribute('aria-expanded',String(passages.open))
+  if(passages.open){
+    passages.querySelector('summary').focus({preventScroll:true})
+    passages.scrollIntoView({block:'nearest'})
+  }
+}
+$('map').addEventListener('click',toggleFromPennant)
+$('map').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' ')toggleFromPennant(e)
+})
+passages.ontoggle=()=>{
+  $('map').querySelector('[data-compare-swell]')?.setAttribute('aria-expanded',String(passages.open))
+}
+passages.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && passages.open){
+    passages.open=false
+    const trigger=$('map').querySelector('[data-compare-swell]')??passages.querySelector('summary')
+    if(trigger.hasAttribute('data-compare-swell'))trigger.setAttribute('aria-expanded','false')
+    trigger.focus({preventScroll:true})
+  }
+})
+$('passage-options').onclick=$('packet-courses').onclick=e=>{
   const button=e.target.closest('button[data-course]')
   if(button){pickPacket('course',button.dataset.course);packetPanel(state);renderMap()}
 }
