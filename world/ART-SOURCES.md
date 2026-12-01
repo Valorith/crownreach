@@ -4,6 +4,7 @@ The local Git revision identifies the art. The terrain, animation, models and sy
 
 | Versioned source | What to preserve |
 |---|---|
+| `world/foothold.js` | Original pier-and-pennant SVG, working-berth title and conditional map leads. The net loft's matching three-dimensional burgee is in `world/winter-mesh.js`; `world/coast-camera.js` applies the public holder's livery. `world/chart.html`, `world/deck.js` and `world/deck.css` place the control beside the selected loft. The world rules in `world/fishery.mjs` supply the holder and term. |
 | `world/coast-mesh.js` | Original coastal terrain, vegetation, buildings, ferry, cutters, ochre freighter, cart, wharves, rigged pannier train, canopied salt lighter, sling bales, dock shear legs, mesas, salt pans, the local factor’s bronze beam balance, canopies, palms and smokehouse. Contains their material colours and dimensions. |
 | `world/jungle-mesh.js` | Original Rainward relief, canopy crowns, buttressed trunks, ferns, stilted loomhouses, warp, finished rope coils, gauge shoal, paddler, canoe and working capstan. Requires `world/coast-mesh.js` for the shared coloured geometry. |
 | `world/jungle-catalog.js` and `world/jungle-instrument.js` | Authored watershed footprint and routes, original loom, plait, channel, vessel and rigging icons, and the contextual work slip. `world/jungle-economy.mjs` and `world/freshet.mjs` drive workshop and rig states. |

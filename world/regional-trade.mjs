@@ -1,5 +1,6 @@
 import {regionalCatalog,producers,arrival,dustAt,passageClosed} from './regional-catalog.js'
 
+import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
 import {extendWinter,winterView,settleWinter} from './winter-economy.mjs'
 export function openWinterRoads(w){
@@ -10,7 +11,12 @@ export function openJungleRoads(w){
   const opened=openWinterRoads(w)
   return extendRainward(w)||opened
 }
+export function openAtlas(w){
+  const opened=openJungleRoads(w)
+  return openFishery(w)||opened
+}
 export function regionalExtension(preset){
+  if(preset==='play')return openAtlas
   if(preset==='rainward')return openJungleRoads
   if(preset==='winter')return openWinterRoads
   return preset?openRegionalRoads:null
@@ -46,7 +52,7 @@ export function regionalOrder(w,k,cmd,limit){
 export function regionalView(w,k,limit){
   const atlas=w.interregions
   if(!atlas)return null
-  return {...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
+  return {...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
     return {id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2)])),
@@ -66,8 +72,8 @@ export function moveRegionalCargo(w,crowns,tide,limit){
   for(const [key,m] of Object.entries(atlas.markets)){
     const cfg=regionalCatalog[key],buyer=cfg.nodes.market
     // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
-    if(tide%buyer.consume===0 && m.stock>0){m.stock--;m.cured++;m.till=Math.min(12,m.till+3)}
-    if(tide%buyer.substitute===0)m.stock=Math.min(buyer.capacity,m.stock+1)
+    if(tide%buyer.consume===0 && m.stock>0){m.stock--;useLot(atlas.fishery,'salt',tide);m.cured++;m.till=Math.min(12,m.till+3)}
+    if(tide%buyer.substitute===0&&m.stock<buyer.capacity){m.stock++;atlas.fishery?.salt.push(null)}
     for(const id of producers(cfg)){
       const p=cfg.nodes[id]
       if(tide%p.restock===p.phase)m.supply[id]=Math.min(2,m.supply[id]+1)
@@ -100,7 +106,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
         const reason=m.stock>=buyer.capacity?'yard':m.till<price||price===0?'purse':trader.credit>=capacity?'account':null
         if(reason){load.step--;trader.receipt={result:'waiting',reason,tide,at:load.at};continue}
         const settled=Math.min(price,m.till,capacity-trader.credit)
-        m.stock++;m.till-=settled;trader.credit+=settled;trader.cargo=null
+        m.stock++;atlas.fishery?.salt.push(k.seat);m.till-=settled;trader.credit+=settled;trader.cargo=null
         trader.receipt={result:'sold',region:key,good:load.good,tide,at:load.at,source:load.source,course:load.course,amount:settled,price}
         continue
       }

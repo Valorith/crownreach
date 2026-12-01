@@ -9,11 +9,17 @@ import { createReliefCoast, createCoast, createWorld } from './engine.mjs'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
-const data = path.join(root,'.crownreach','world-lab')
+const data=process.env.CROWNREACH_WORLD_DIR||path.join(root,'.crownreach','world-lab')
 function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
-export async function serve({ regions = false, relief = regions, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now } = {}) {
+export async function serve({ regions = false, relief = regions, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds } = {}) {
   if (!file) await mkdir(data,{recursive:true})
-  const sea = openSea(file ?? path.join(data,worldFile(coast,relief)),now,relief ? createReliefCoast : coast ? createCoast : createWorld,regionalExtension(regions))
+  const create=relief?createReliefCoast:coast?createCoast:createWorld
+  if(tideSeconds!==undefined&&(!Number.isInteger(tideSeconds)||tideSeconds<5||tideSeconds>86400))throw Error('New local tables support tides from 5 to 86400 seconds.')
+  const sea=openSea(file??path.join(data,worldFile(coast,relief)),now,time=>{
+    const w=create(time)
+    if(tideSeconds!==undefined){w.tideLength=tideSeconds*1000;w.due=time+w.tideLength}
+    return w
+  },regionalExtension(regions))
   const server = http.createServer(async (req,res) => {
     const send = (code,data,type='application/json') => {
       res.writeHead(code,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
@@ -58,7 +64,7 @@ export async function serve({ regions = false, relief = regions, coast = relief,
   }}
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const regions=process.argv.includes('--jungle')?'rainward':process.argv.includes('--arctic')?'winter':process.argv.includes('--regions')
+  const regions=process.argv.includes('--play')?'play':process.argv.includes('--jungle')?'rainward':process.argv.includes('--arctic')?'winter':process.argv.includes('--regions')
   const relief = regions || process.argv.includes('--relief')
   const coast = relief || process.argv.includes('--coast')
   if (process.argv.includes('--tick')) {
@@ -66,7 +72,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const sea=openSea(path.join(data,worldFile(coast,relief)),Date.now,relief ? createReliefCoast : coast ? createCoast : createWorld,regionalExtension(regions))
     try {console.log(sea.advance())} finally {sea.close()}
   } else {
-    const pilot=await serve({coast,relief,regions})
+    const pace=process.argv.find(arg=>arg.startsWith('--tide-seconds='))
+    const port=process.env.CROWNREACH_WORLD_PORT
+    const pilot=await serve({coast,relief,regions,...(port?{port:Number(port)}:{}),...(pace?{tideSeconds:Number(pace.split('=')[1])}:{})})
     console.log('Shared Soundings world pilot: '+pilot.url)
   }
 }

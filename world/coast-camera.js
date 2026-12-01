@@ -192,10 +192,11 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(ice){scene.remove(ice);disposeObject(ice)}
       ice=blueGate(m.hard);scene.add(ice);icePhase=m.hard
     }
-    const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift].join('/')
+    const berthSeat=v.interregions.fishery?.berth?.seat
+    const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift,berthSeat].join('/')
     if(signature!==loftSignature){
       if(rack){scene.remove(rack);disposeObject(rack)}
-      rack=winterWork(m);scene.add(rack);loftSignature=signature;canvas.dataset.winterNets=String(m.nets)
+      rack=winterWork({...m,berthSeat});scene.add(rack);loftSignature=signature;canvas.dataset.winterNets=String(m.nets)
     }
   }
   function updateRegionalUnit(v,prior){

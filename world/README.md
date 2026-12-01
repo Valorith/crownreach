@@ -2,6 +2,22 @@
 
 The local flagship is one continuing world. The Pearl Narrows are its first region, and the Ochre March opens directly east of Galehaven. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+## Finding a foothold on the four-region atlas
+
+With Node 24, run `npm.cmd run world:play` and open `http://127.0.0.1:4188`. The old `world:jungle` command is an alias. After founding a crown or a free merchant, **Harbour bearings** charts an affordable local landing and a real freight opportunity when available. Reopen it with **Find a foothold** or **Fishery stamp** at the foot of the map. **Regions** unfolds the full index at any time.
+
+Galehaven's smokehouse stamps the carrier of imported salt when it cures a catch. Marsh Net Loft stamps the carrier of northern pitch when a net made with that pitch actually fishes. Local brine and stocks predating the upgrade have no carrier. A captain holds one stamp, renewed by further work and valid for an award up to eight tides after the work. At the net loft, file that stamp and one trade credit for four tides of access. Filing uses the normal order slot. Contested applications rotate by seat after the previous winner. The winner spends the credit and stamp. Other applicants retain both unless their stamp expires.
+
+The working pier provides a paid approach to **Marsh Fell**. Send a crew on a later tide to take the hill under the usual territorial rules. The pier can supply the hill and holdings linked through it while you hold the berth. The outgoing crew supplies its final working interval. When the berth expires you retain title, but an isolated hill loses that supply. A rival still needs to land and win. Heather League charters the same funded cutter, supplies fishing nets, and can use that opportunity against a player. Growing from your home or another harbour remains available.
+
+### Replaying the local candidate
+
+Run `npm.cmd run world:play:browser -- --capture` for two fresh Chrome profiles and a real-clock contest. It starts the normal game process twice against its own temporary SQLite database and removes that database afterward. The shorter `npm.cmd run world:play:browser -- --crown` check settles a keyboard-filed local landing and reopens the same charter in the WebGL-disabled ledger. Both checks use 12-second tides for a new table. The regular campaign uses six-hour tides. `CROWNREACH_WORLD_DIR` can separate local saves and `CROWNREACH_WORLD_PORT` selects the loopback port. A saved deadline and pace survive reopening. Opening the unified atlas catches up outstanding tides before enabling working-berth rules. Old goods, charters and pending books survive.
+
+### Gate for a hosted world
+
+The local Worker bundles and an isolated D1 upgrade/restart test passes. A hosted rehearsal still needs an approved, separate private Site and world database, an explicit binding for the regional rules, and authorized captains recovering their own seats on separate devices. Node pilot cookies alone supply no verified online account binding. Rehearse export and restore into a second empty database, comparing ownership, account bindings, private pending books, deadlines and stock provenance before resuming settlement. An older binary cannot interpret working-berth orders. A rollback must restore the matching snapshot and binary together under a paused writer. Agree a write cutoff and recovery procedure before any transfer. The candidate catches up on visits; an unattended writer for this world still needs its own scheduled invocation and duplicate/missed-cutoff rehearsal. The hosted match database and the paused historical clock fixture are separate from this candidate.
+
 ## Commissioning raincord in the Rainward Weald
 
 `npm.cmd run world:jungle` opens the western watershed on the same local save. After outstanding tides settle, the operator adds Crownleaf Loomhouse, Sedge House, the Heron Sill gauge, Kingfisher Bend and the rope stage beside the existing Alder ferry.

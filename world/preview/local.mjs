@@ -73,7 +73,7 @@ export async function localPreview(dir,{port=0,now,fixtureAccounts=false,regions
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const fixtureAccounts=process.argv.includes('--fixture-accounts')
   const folder=fixtureAccounts?'private-world-fixture-accounts':'private-world-preview'
-  const app=await localPreview(path.resolve(here,'../../.crownreach',folder,'d1'),{port:4190,fixtureAccounts,regions:process.argv.includes('--regions')})
+  const app=await localPreview(path.resolve(here,'../../.crownreach',folder,'d1'),{port:4190,fixtureAccounts,regions:process.argv.includes('--play')?'play':process.argv.includes('--regions')})
   console.log('Private-world Worker on local D1: '+app.url+'.')
   process.once('SIGINT',()=>app.close())
 }

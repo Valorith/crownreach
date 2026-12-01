@@ -1,5 +1,5 @@
 import {whiteReach} from '/winter-catalog.js'
-import {Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition} from '/coast-mesh.js'
+import {Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
 
 function snowFir(b,x,y,z,h,seed){
   const turn=noise(seed)*3
@@ -95,6 +95,12 @@ export function winterWork(m){
     for(let i=0;i<m.stock[id];i++)pitchKeg(b,site.x+.14+i*.24,site.y,site.z+.34,1.1)
   }
   b.id='loft'
+  if(m.berthSeat!=null){
+    const x=p.x-.42,z=p.z-.15
+    beam(b,[x,p.y,z],[x,p.y+1.01,z],.024,'#856951')
+    b.quad([x,p.y+.96,z],[x+.39,p.y+.91,z+.016],[x+.33,p.y+.72,z+.033],[x,p.y+.75,z],seatInks[m.berthSeat%seatInks.length])
+    b.tri([x+.06,p.y+.92,z+.015],[x+.16,p.y+.85,z+.025],[x+.06,p.y+.78,z+.015],'#f7df9e')
+  }
   for(let i=0;i<m.pitch;i++)pitchKeg(b,p.x+.34+i*.19,p.y,p.z+.24)
   for(let i=0;i<Math.min(m.nets,4);i++){
     const u=p.x-.40+i*.106,z=p.z+.39+i*.008

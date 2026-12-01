@@ -1,3 +1,4 @@
+import {useLot} from './fishery.mjs'
 import {whiteReach,hardIce} from './winter-catalog.js'
 import {arrival} from './regional-catalog.js'
 const cfg=whiteReach
@@ -37,8 +38,8 @@ export function settleWinter(w,crowns,tide){
   if(!m)return
   const fish=a.markets.ochre
   // Each pair of tarred nets works one extra catch apiece. Smoking still needs salt.
-  if(tide%3===1&&m.nets&&fish.stock){m.nets--;fish.stock--;fish.cured++;fish.till=Math.min(12,fish.till+3);m.extraCatch++}
-  if(tide%2===0&&m.pitch&&m.nets<=2){m.pitch--;m.nets+=2;m.made+=2;m.purse=Math.min(6,m.purse+pressingIncome)}
+  if(tide%3===1&&m.nets&&fish.stock){m.nets--;fish.stock--;useLot(a.fishery,'nets',tide);useLot(a.fishery,'salt',tide);fish.cured++;fish.till=Math.min(12,fish.till+3);m.extraCatch++}
+  if(tide%2===0&&m.pitch&&m.nets<=2){m.pitch--;m.nets+=2;m.made+=2;if(a.fishery){const carrier=a.fishery.pitch.shift();a.fishery.nets.push(carrier,carrier)}m.purse=Math.min(6,m.purse+pressingIncome)}
   for(const id of Object.keys(m.stock))if(gathers(cfg.nodes[id].gather,tide))m.stock[id]=Math.min(2,m.stock[id]+1)
   const distanceFromLast=k=>(k.seat-m.last-1+w.kingdoms.length)%w.kingdoms.length
   const seats=[...crowns].sort((x,y)=>distanceFromLast(x)-distanceFromLast(y))
@@ -51,7 +52,7 @@ export function settleWinter(w,crowns,tide){
       if(course.hazards[load.step]&&!hardIce(tide)){t.winterReceipt={result:'held',at:load.at,tide};continue}
       load.at=course.stops[load.step++]
       if(load.step<course.stops.length){t.winterReceipt={result:'moved',at:load.at,tide};continue}
-      m.pitch++;t.credit+=course.fee;t.cargo=null
+      m.pitch++;a.fishery?.pitch.push(k.seat);t.credit+=course.fee;t.cargo=null
       t.winterReceipt={result:'delivered',at:'loft',source:load.source,course:load.course,amount:course.fee,tide}
     }else if(own){
       t??=(a.traders[k.seat]={credit:0,cargo:null,receipt:null})

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
+import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
+import {leads} from './foothold.js'
+const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
+const cargo=source=>({type:'regional-load',region:'ochre',source,course:'barge'})
+const lease={type:'loft-berth'}
+const until=(w,t)=>{while(w.tide<t)tick(w)}
+function checkLots(w){
+  const a=w.interregions
+  assert.equal(a.fishery.salt.length,a.markets.ochre.stock)
+  assert.equal(a.fishery.pitch.length,a.winter.pitch);assert.equal(a.fishery.nets.length,a.winter.nets)
+}
+test('upgrade retains old fish, pitch, claims, orders and due time without attributing previous stock to anyone',()=>{
+  const w=createReliefCoast(0),a=found(w,'Amber',0,'merchant');openJungleRoads(w)
+  put(w,a,cargo('rose'));until(w,8)
+  put(w,a,{type:'winter-run',region:'white',course:'cutter',source:'drift'})
+  const old=structuredClone(w);assert.equal(regionalExtension('play'),openAtlas);assert.ok(openAtlas(w));assert.equal(openAtlas(w),false)
+  const copy=structuredClone(w);delete copy.interregions.fishery;assert.deepEqual(copy,old)
+  assert.deepEqual(w.interregions.fishery.salt,[null]);tick(w)
+  assert.equal(chart(w,a).interregions.fishery.stamp,null);assert.equal(w.interregions.traders[a].cargo.region,'white')
+})
+test('two independent exporters and an incumbent contest actual processed goods, a berth, supply and the same parcel',()=>{
+  const w=createReliefCoast(0),a=found(w,'Glass',0,'merchant'),b=found(w,'Foam',0,'merchant');openAtlas(w)
+  assert.deepEqual(leads(chart(w,a)).map(x=>x.kind),['land','trade'])
+  assert.ok(!chart(w,a).routes.some(r=>r.to===3));assert.throws(()=>put(w,a,lease),/stamp/)
+  put(w,a,cargo('rose'));put(w,b,cargo('fennec'));until(w,8);assert.equal(chart(w,a).interregions.fishery.stamp,null)
+  until(w,9);assert.equal(chart(w,a).interregions.fishery.stamp.kind,'salt')
+  const visible=chart(w,b);put(w,a,lease);assert.deepEqual(chart(w,b),visible)
+  const cold=JSON.parse(JSON.stringify(w));tick(cold);tick(w);assert.deepEqual(cold,w)
+  assert.equal(w.interregions.fishery.berth.seat,a);assert.equal(chart(w,a).interregions.own.credit,4)
+  const poor=chart(w,a);poor.me.stores=2
+  assert.ok(leads(poor).some(q=>q.kind==='land'&&q.tile!==3),'an expensive berth must not hide a cheaper local landing')
+  put(w,a,{to:3,effort:1});tick(w);assert.equal(w.owners[3],a);assert.ok(chart(w,a).me.supplied.includes(3))
+  until(w,13);assert.equal(chart(w,4).interregions.fishery.stamp.kind,'nets')
+  assert.ok(chart(w,b).interregions.fishery.canFile)
+  const uncontested=structuredClone(w)
+  put(w,b,lease);tick(w);tick(uncontested)
+  assert.equal(w.interregions.fishery.berth.seat,b)
+  assert.equal(w.kingdoms[a].stores,uncontested.kingdoms[a].stores,'the last interval of an outgoing lease settles before either new winner takes over')
+  assert.equal(chart(w,4).interregions.own.berthNotice.accepted,false)
+  assert.equal(chart(w,4).interregions.fishery.stamp.kind,'nets')
+  assert.equal(w.owners[3],a);assert.ok(!chart(w,a).me.supplied.includes(3))
+  put(w,b,{to:3,effort:3});tick(w);assert.equal(w.owners[3],b)
+  until(w,18);assert.equal(w.interregions.fishery.berth.seat,4);assert.equal(w.owners[3],b)
+  tick(w);assert.equal(w.owners[3],4);checkLots(w)
+})
+test('long-lived provenance stays bounded, unclaimed stamps expire, and fresh arrivals retain normal landing access',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  let occupied=0,run=0,longest=0
+  for(let i=0;i<96;i++){
+    tick(w);checkLots(w);const f=chart(w,-1).interregions.fishery
+    assert.equal(f.stamp,null);assert.ok(!f.canFile)
+    run=f.berth?run+1:0;longest=Math.max(longest,run);occupied+=Number(Boolean(f.berth))
+    for(const s of Object.values(w.interregions.fishery.stamps))assert.ok(s.tide+8>=w.tide)
+  }
+  const a=found(w,'Late hand',0,'merchant'),v=chart(w,a)
+  assert.ok(leads(v).some(x=>x.kind==='land'));assert.ok(leads(v).some(x=>x.kind==='trade'))
+  assert.ok(occupied>0&&occupied<96);console.log('96 unattended simulation tides: berth occupied',occupied,'longest run',longest)
+})

@@ -185,3 +185,29 @@ test('the local adapter exposes no synthetic sign-in until explicitly enabled',a
     assert.equal((await fetch(app.url+'/state')).status,401)
   }finally{await app?.close();await rm(dir,{recursive:true,force:true})}
 })
+
+test('four-region revision reopens one old pilot DB and awards a working berth once across concurrent D1 reads',async()=>{
+  const dir=await temp(),start=Date.UTC(2026,11,1)+1
+  let a,time=start;const now=()=>time
+  const read=async h=>(await request(a.mf,'/state',h)).json()
+  const post=async(route,h,body)=>{const r=await request(a.mf,route,h,body);assert.ok(r.ok,await r.text())}
+  try{
+    a=await emulator(dir,{now,regions:'rainward'})
+    const left=await profile(a,'fishery-left'),right=await profile(a,'fishery-right')
+    await post('/found',left,{name:'One',path:'merchant',mooring:0})
+    await post('/found',right,{name:'Two',path:'merchant',mooring:0})
+    const tender={tide:4,policy:'shelter',order:{type:'regional-load',region:'ochre',source:'rose',course:'barge'}}
+    await post('/orders',left,tender);const old=await read(left)
+    assert.equal(old.interregions.fishery,undefined)
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'})
+    const after=await read(left);assert.deepEqual(after.me,old.me);assert.equal(after.due,old.due)
+    assert.equal(after.interregions.fishery.version,2);time=start+5*PERIOD
+    const v=await read(left);assert.equal(v.tide,9);assert.equal(v.interregions.fishery.stamp.kind,'salt')
+    const hidden=await read(right);await post('/orders',left,{...tender,tide:9,order:{type:'loft-berth'}})
+    assert.deepEqual(await read(right),hidden)
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'});time+=PERIOD
+    const [winner,publicView]=await Promise.all([read(left),read(right)])
+    assert.equal(winner.interregions.fishery.berth.seat,v.me.seat);assert.deepEqual(winner.interregions.fishery.berth,publicView.interregions.fishery.berth)
+    assert.equal(winner.interregions.own.credit,v.interregions.own.credit-1);assert.deepEqual((await read(left)).interregions,winner.interregions)
+  }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})

@@ -7,6 +7,7 @@ import {forecast} from './weather.mjs'
 import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
 import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
 
+import {berthOrder,hasLoft,loftTile,fisheryBook,settleBerth} from './fishery.mjs'
 import {jungleOrder} from './jungle-economy.mjs'
 import {winterOrder} from './winter-economy.mjs'
 import {regionalOrder,regionalView,moveRegionalCargo} from './regional-trade.mjs'
@@ -87,6 +88,7 @@ export function shiftMooring(world,seat,home,tide) {
 }
 function linked(world, seat, cut = null) {
   const group = new Set([capital(world,seat)])
+  if(hasLoft(world,world.kingdoms[seat])&&cut!==loftTile&&world.owners[loftTile]===seat)group.add(loftTile)
   const berth=warrant(world,world.kingdoms[seat])
   if(berth?.open && berth.tile!==cut && berth.port!==cut && world.owners[berth.tile]===seat)group.add(berth.tile)
   for (const tile of group) {
@@ -123,6 +125,8 @@ export function routes(world, seat) {
   const berth=warrant(world,world.kingdoms[seat])
   const stationOnly=berth?.open && !targets.has(berth.tile)?berth.tile:null
   if(stationOnly!=null)targets.add(stationOnly)
+  const loftOnly=hasLoft(world,world.kingdoms[seat])&&!targets.has(loftTile)
+  if(loftOnly)targets.add(loftTile)
   const load = burden(world, seat)
   return [...targets].filter(id => {
     const other = world.owners[id]
@@ -131,9 +135,9 @@ export function routes(world, seat) {
     return other !== seat && !capitals(world).includes(id) && world.respite[id] <= world.tide &&
       !reserved(world,id) &&
       (other === null || (!shell(world, seat) && !shell(world, other)))
-  }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null) + Number(to===stationOnly), holding: world.owners[to],
-    ...(to===stationOnly?{station:berth.port}:{}),
-    viaQuay:to!==stationOnly && world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
+  }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null) + Number(to===stationOnly||loftOnly&&to===loftTile), holding: world.owners[to],
+    ...(to===stationOnly?{station:berth.port}:{}),...(loftOnly&&to===loftTile?{fishery:true}:{}),
+    viaQuay:!(loftOnly&&to===loftTile)&&to!==stationOnly && world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
 }
 function regionalLimit(world,k){
   return k.mooring!=null&&!world.owners.includes(k.seat)&&!k.reliefStanding?6:liquidLimit(world,k.seat)
@@ -151,7 +155,7 @@ export function setOrders(world, seat, change) {
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
   const regional=['regional-load','trade-draw','regional-factor'].includes(order?.type)
-  const service=['braid','braid-ship'].includes(order?.type)?jungleOrder(world,k,order):order?.type==='winter-run'?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship'].includes(order?.type)?jungleOrder(world,k,order):order?.type==='winter-run'?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -226,7 +230,10 @@ export function tick(world) {
   const events = []
   const crowns = world.kingdoms.filter(Boolean)
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
-  for (const k of crowns) if (k.npc) setOrders(world,k.seat,rivalPacket(world,k,npcBook(world,k)))
+  for(const k of crowns)if(k.npc){
+    const book=rivalPacket(world,k,npcBook(world,k))
+    setOrders(world,k.seat,world.interregions?.fishery?fisheryBook(world,k,book,routes(world,k.seat)):book)
+  }
   if(world.relief)movePackets(world,crowns,tide,events)
   moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
   settleFerry(world,crowns,tide,events)
@@ -235,7 +242,7 @@ export function tick(world) {
     return {k,cmd}
   })
   const departures = new Set()
-  const books = crowns.filter(k=>k.order).sort((a,b)=>(a.ticket ?? Number.MAX_SAFE_INTEGER)-(b.ticket ?? Number.MAX_SAFE_INTEGER) || a.seat-b.seat)
+  const books = crowns.filter(k=>k.order&&k.order.type!=='loft-berth').sort((a,b)=>(a.ticket ?? Number.MAX_SAFE_INTEGER)-(b.ticket ?? Number.MAX_SAFE_INTEGER) || a.seat-b.seat)
   for (const k of books) {
     const { to, effort } = k.order
     const r = routes(world, k.seat).find(r => r.to === to)
@@ -312,8 +319,10 @@ export function tick(world) {
     if (working.length) k.seals++
   }
   closeLost(world,tide,events)
+  // The outgoing crew supplies the interval it worked. The incoming term starts at this cutoff.
+  settleBerth(world,crowns,tide,events)
   world.tide = tide
-  world.due += PERIOD
+  world.due += (world.tideLength ?? PERIOD)
   world.journal.push({tide, front:front.region, events})
   if (world.journal.length > 4) world.journal.shift()
 }

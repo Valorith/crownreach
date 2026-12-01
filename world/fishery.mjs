@@ -1,0 +1,64 @@
+// Version two ties real cured lots to the public landing attached to the net loft.
+export const loftTile=3
+const term=4,claimWindow=8
+export function openFishery(w){
+  const a=w.interregions
+  if(!a?.jungle||a.fishery)return false
+  a.fishery={version:2,opened:w.tide,salt:Array(a.markets.ochre.stock).fill(null),pitch:Array(a.winter.pitch).fill(null),
+    nets:Array(a.winter.nets).fill(null),stamps:{},berth:null,last:null}
+  return true
+}
+export function useLot(f,kind,tide){
+  if(!f)return
+  const seat=f[kind].shift()
+  if(seat!=null)f.stamps[seat]={tide,kind}
+}
+export function hasLoft(w,k){
+  const b=w.interregions?.fishery?.berth
+  return Boolean(k&&b?.seat===k.seat&&b.issued<=w.tide&&b.until>w.tide)
+}
+function canFile(w,k){
+  const a=w.interregions,f=a?.fishery,s=f?.stamps[k.seat]
+  return Boolean(s&&s.tide+claimWindow>=w.tide+1&&(!f.berth||f.berth.until<=w.tide+1)&&a.traders[k.seat]?.credit>=1)
+}
+export function berthOrder(w,k,cmd){
+  if(Object.keys(cmd).length!==1||!canFile(w,k))throw Error('File with one trade credit and a recent fishery stamp when the berth opens.')
+  return {type:'loft-berth'}
+}
+export function berthView(w,k){
+  const f=w.interregions.fishery,s=k&&f.stamps[k.seat]
+  return {version:f.version,berth:f.berth&&f.berth.until>w.tide?{...f.berth}:null,tile:loftTile,
+    stamp:s&&s.tide+claimWindow>=w.tide+1?{...s,expires:s.tide+claimWindow}:null,canFile:k?canFile(w,k):false}
+}
+export function settleBerth(w,seats,tide,events){
+  const f=w.interregions?.fishery;if(!f)return
+  const bids=seats.filter(k=>k.order?.type==='loft-berth')
+  const count=w.kingdoms.length,first=f.last==null?tide%count:(f.last+1)%count
+  const rank=k=>(k.seat-first+count)%count
+  const winner=bids.filter(k=>canFile(w,k)).sort((a,b)=>rank(a)-rank(b))[0]
+  for(const k of bids){k.order=null;w.interregions.traders[k.seat].berthNotice={tide,accepted:k===winner}}
+  if(winner){
+    w.interregions.traders[winner.seat].credit--;delete f.stamps[winner.seat]
+    f.berth={seat:winner.seat,issued:tide,until:tide+term};f.last=winner.seat
+    events.push({kind:'fishery-berth',seat:winner.seat,tile:loftTile,until:tide+term})
+  }
+  for(const [seat,stamp] of Object.entries(f.stamps))if(stamp.tide+claimWindow<tide)delete f.stamps[seat]
+}
+// Heather buys passage and files under the same public terms as a player.
+// The fallback book remains available for territorial and relief commitments.
+export function fisheryBook(w,k,book,legal){
+  const a=w.interregions,f=a?.fishery
+  if(!f||k.seat!==4||w.tide<=f.opened)return book
+  if(canFile(w,k))return {...book,order:{type:'loft-berth'}}
+  if(hasLoft(w,k)){
+    const landing=legal.find(r=>r.to===loftTile)
+    const effort=landing?.holding==null?1:3
+    if(landing&&k.stores>=effort+landing.fee)return {...book,policy:'shelter',order:{to:loftTile,effort}}
+  }
+  const t=a.traders[k.seat],m=a.winter
+  if(k.cargo||t?.cargo)return book.order?.type==='packet'&&t?.cargo?{...book,order:null}:book
+  const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white').length
+  if(m.nets+m.pitch*2+shipped*2>=3||m.purse<1||(t?.credit??0)>7)return book
+  const source=['drift','frost'].find(id=>m.stock[id]>0)
+  return source?{...book,order:{type:'winter-run',region:'white',source,course:'cutter'}}:book
+}

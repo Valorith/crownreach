@@ -139,11 +139,16 @@ function render(next,reset=true) {
     li.textContent=k.name+(k.npc?' · NPC · '+(state.coast ? (k.seat===3?'contests Pearl Roads':'contests Cairn Roads and the estates') : interests[k.seat]):'')+' · '+state.owners.filter(s=>s===k.seat).length+' holdings · '+k.seals+' service seals'
     return li
   }))
-  $('register').textContent=state.journal.length?state.journal.slice().reverse().map(e=>'Tide '+e.tide+' · '+e.events.filter(i=>i.kind==='claim'||i.kind==='lapsed').length+' holdings changed hands').join(' / '):'The first tide is ahead.'
+  $('register').textContent=state.journal.length?state.journal.slice().reverse().map(entry=>{
+    const changes=entry.events.filter(event=>event.kind==='claim'||event.kind==='lapsed').length
+    const berth=entry.events.find(event=>event.kind==='fishery-berth')
+    const holder=berth&&state.kingdoms[berth.seat]
+    return 'Tide '+entry.tide+' · '+changes+' holdings changed hands'+(holder?' · '+holder.name+' won the loft berth until T'+berth.until:'')
+  }).join(' / '):'The first tide is ahead.'
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?'Rose salt tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='loft-berth'?'Net loft berth application filed.':['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?'Rose salt tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -194,6 +199,11 @@ $('bearing-act').onclick=async()=>{
   const action=bearingAction(state);if(!action)return
   const item=action.file??action.plot??action.review
   try{
+    if(action.review && item.order?.type==='loft-berth'){
+      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-nav').click()}
+      else $('fishery-ledger').scrollIntoView()
+      return
+    }
     if(action.review && ['braid','braid-ship'].includes(item.order?.type)){
       if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-jungle').click()}
       else $('jungle-ledger').scrollIntoView()
