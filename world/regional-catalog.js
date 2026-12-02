@@ -25,7 +25,12 @@ export const ochre={
   }
 }
 // The civic rack stands at the inland end of Galehaven's existing estate road.
-export const reedbankWard={quay:8,estate:48,timber:47,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+export const reedbankWard={quay:8,estate:48,timber:47,weighhouse:56,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+// The roof opens a receiving bench. Display the first stored lot there and the next on the drying floor.
+export function rowanBay(m){
+  if(m?.uplandRack!==2)return null
+  return m.stock>0?'occupied':'open'
+}
 // Two paid loads and the public floor establish the dispatch yard on Brass Downs.
 export function hasTimberYard(lots,ward){return lots>=2&&ward>=1}
 // An empty parcel can offer the ordinary plan and one edition-specific alternative.

@@ -1,6 +1,6 @@
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {ochre,reedbankWard,hasTimberYard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -32,12 +32,17 @@ export function registerPlate(el,edition,id,cargo){
   const caption=item.label+(count?' · '+count+' '+item.unit+(count===1?'':'s')+' aboard':'')
   if(plate.lastChild.textContent!==caption)plate.lastChild.textContent=caption
 }
-export function wardDesk(el,file,visit){
+export function wardDesk(el,file,visit,visitRowan){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')
   stageLine.className='ward-stage';stageLine.append(badge,summary)
   summary.tabIndex=-1;summary.setAttribute('role','status')
   button.type='button';el.classList.add('ward-desk');el.append(stageLine,button)
+  let rowan
+  if(visitRowan){
+    rowan=document.createElement('button');rowan.type='button';rowan.onclick=visitRowan
+    rowan.innerHTML=markSvg('awning')+'<span></span>';el.append(rowan)
+  }
   let order=null,alternative=null
   button.onclick=()=>visit?visit():file(order)
   return (v,m,active)=>{
@@ -58,6 +63,9 @@ export function wardDesk(el,file,visit){
     const stage=level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
     const focused=document.activeElement,readingWork=!visit&&(focused===button||focused===alternative)
     let description=stage+' · '+m.capacity+' public racks'
+    const bay=rowanBay(m)
+    if(rowan){rowan.hidden=level<1;rowan.lastChild.textContent=bay?'Visit Rowan weighhouse':'Survey Rowan Roads'}
+    if(bay)description+=' · Rowan bay '+(bay==='occupied'?'holds 1 load':'open')
     button.hidden=!visit&&!filed&&level===2
     button.disabled=!visit&&!filed&&(Boolean(pending)||!legal)
     const build=plan=>({type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next,...(plan==='reedbank-rack'?{}:{structure:plan})})
@@ -66,7 +74,7 @@ export function wardDesk(el,file,visit){
     else if(filed)button.textContent='Withdraw construction'
     else{
       button.textContent=(item?.site?(level?'Roof ':'Build ')+item.label:next===1?'Build drying floor':'Roof the salt loft')+cost
-      if(level<2)description+=m.riverLots<next?' · needs a second paid salt load':' · adds one rack for everyone'
+      if(level<2)description+=m.riverLots<next?' · needs a second paid salt load':(level===1?' · opens Rowan’s public bay':' · adds one rack for everyone')
       const receipt=v.interregions.own?.wardReceipt
       if(receipt?.tide===v.tide)description+=receipt.accepted?' · your work opened':' · bid uncharged'
     }

@@ -10,7 +10,7 @@ import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
-import {ochre,reedbankWard,hasTimberYard,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
+import {ochre,reedbankWard,hasTimberYard,rowanBay,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
 import {wardDesk,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
@@ -36,7 +36,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
   let followingSalt=false
-  const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))())
+  function visitParcel(id){pick(id,null,true);$('deck-name').focus({preventScroll:true})}
+  const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))(),null,()=>visitParcel(reedbankWard.weighhouse))
+  const scale=$('rowan-scale')
+  scale.innerHTML=sign('stock')+'<span></span>'
+  scale.onclick=()=>{
+    if(rowanBay(state.interregions.regions[0])){pickMarch('rose');$('deck-name').focus({preventScroll:true})}
+    else visitParcel(reedbankWard.estate)
+  }
   const timberBerth=$('timber-berth')
   timberBerth.innerHTML=sign('timber')+'<span></span>'
   timberBerth.onclick=()=>{
@@ -515,6 +522,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     showReturnPost(v)
     const ochreMarket=v.interregions?.regions.find(m=>m.id==='ochre')
     showWard(v,ochreMarket,mode==='tile'&&choice===reedbankWard.estate)
+    scale.hidden=!(mode==='tile'&&choice===reedbankWard.weighhouse&&ochreMarket?.uplandRack>=1)
+    if(!scale.hidden)scale.lastChild.textContent=rowanBay(ochreMarket)?'Review Rose salt loads':'Review roof at Amber'
     timberBerth.hidden=!(mode==='tile'&&choice===reedbankWard.timber&&hasTimberYard(ochreMarket?.riverLots,ochreMarket?.uplandRack))
     if(!timberBerth.hidden){
       const works=ochreMarket.towpath,phase=towpathPhase(works,v.tide)
@@ -640,6 +649,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
       const publicWorks=choice===reedbankWard.estate&&v.interregions?.regions[0]?.uplandRack
       let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')
+      if(!scale.hidden){
+        const bay=rowanBay(ochreMarket)
+        detail=(owner?.name??'Unclaimed land')+' · '+(bay?'Public weighhouse · '+(bay==='occupied'?'1 load on bench':'empty bench'):'Surveyed verge · opens with Amber roof')
+      }
       if(k?.millReceipt?.tile===choice&&k.millReceipt.tide===v.tide)detail='Mill grain received · 1 store'
       if(route?.viaPool)detail+=' · Via Millpool ferry'
       if(k?.supplied.includes(choice))detail+=' · Supplied'

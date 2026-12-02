@@ -3,6 +3,8 @@ import test from 'node:test'
 import {createReliefCoast,found,chart,tick,setOrders,shiftMooring} from './engine.mjs'
 import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
 import {checkpoint,homecoming,needsReturnReport} from './homecoming.mjs'
+import {rowanBay,reedbankWard} from './regional-catalog.js'
+import {greatGraph} from '../public/great-chart.js'
 import {leads,berthSignal,returnBearing,returnBerths} from './foothold.js'
 const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
 const cargo=source=>({type:'regional-load',region:'ochre',source,course:'barge'})
@@ -428,4 +430,10 @@ test('the roof buys a real seventh unloading place, with the same purse and bid'
   const own=chart(roof,s).interregions.own
   assert.equal(own.receipt.result,'sold');assert.equal(own.receipt.amount,1)
   assert.equal(roof.interregions.markets.ochre.stock,7)
+  assert.ok(greatGraph[reedbankWard.estate].includes(reedbankWard.weighhouse))
+  assert.equal(rowanBay(m),null)
+  assert.equal(rowanBay(roof.interregions.markets.ochre),'occupied')
+  assert.equal(rowanBay({uplandRack:2,stock:1}),'occupied')
+  assert.equal(rowanBay({uplandRack:2,stock:0}),'open')
+  assert.equal(rowanBay({stock:2}),null)
 })
