@@ -741,3 +741,20 @@ The gameplay captures are `outputs/alder-watch/downs-watch.png`, `weald-challeng
 The watch control retains keyboard focus when the standing policy changes. On the phone all three crew controls measured at least 44 × 44 CSS pixels. The contested free port took one extra ledger visit to reach: the 3D founding view prefers an open mooring, and moving to a fully occupied one requires the territorial ledger. This is the next discoverability issue observed in the playthrough. The terrain interaction was tested on local Chrome with emulated touch and reduced motion. Physical-phone and unaided human play remain open.
 
 All 106 world tests and six local D1 tests passed. Two independently signed local sessions for the same synthetic captain verified that a standing-watch change preserves a voyage filed on the other device through Worker restart and overlapping reads. The returning Marsh Fell captain and the four-region salt-crossing browser regressions passed. Both Worker bundles built locally.
+
+### First mooring, first foothold and first sale
+
+On the previous build, a second free merchant arriving at tide 6 was assigned Sunport. The register gave no way to inspect occupied Hearth Quay. At 390 px, hit-testing the center of the visible logbook button returned the overlaid Home control. The fix offers an optional port survey beside the actual quay and separates the bottom controls. The four-region chart now reports nearby open and held approaches and the earliest possible contest settlement. Looking around changes no order, claim or treasury.
+
+Run `npm.cmd run world:play:moorings` for two empty Chrome profiles, the regular world entry page, disposable SQLite storage and controlled tides. The desktop keyboard captain founds a merchant charter and takes a first foothold at T5, then a second at T6. The touch captain compares occupied Hearth Quay (zero open, two held, first filing T8 for settlement T9), cancels with their typed name retained, chooses Briar Quay and files a salt barge. Both profiles, the Chrome process and the SQLite-backed server close after loading. The same charter reopens at T10 to a four-credit sale at Galehaven. The survey stays closed. Inspecting and cancelling another port preserves the next filed order. Confirming the move to Hearth Quay costs one store, withdraws the filing and preserves the four credits. The captain then wins a supplied holding at Alder Weald at T11. The automated route and settlement checks do not establish how quickly an unaided person will discover those choices.
+
+Captures from the local game:
+
+- `outputs/first-mooring/first-port-phone.png` — “Can I land here?” Occupied Hearth Quay in the 390 × 844 touch viewport, with the crossed mooring ring and the earliest contest tide.
+- `outputs/first-mooring/first-sale-return.png` — “Paid while away.” Returning captain’s four-credit sale beside Galehaven Smokehouse in the 1100 × 740 desktop viewport.
+
+For the overnight recap, `outputs/heather-league/heather-cutter.webm` shows the working NPC freight crew and `outputs/alder-watch/weald-taken-phone.png` shows the late captain’s supplied foothold after the contest.
+
+All 107 world tests and six local D1 preview tests passed. The port survey test checks founding protection against actual legal routes, identical readings before and after a private filing, and the legacy chart shape. The focused Chrome run exercised keyboard focus return, three 44-pixel-or-larger survey buttons, the logbook tap target, reduced motion and a refresh from the ledger after losing WebGL. Both local Worker builds passed.
+
+The separate ten-minute `npm.cmd run world:playtest:check` run used the real local launcher. The crown took its selected holding at T8. The independent merchant sold at T11, returned, and later earned five credits from a second sale at T16 while the crown reopened the public ferry. The world reached T20; restarting the disposable launcher restored its starting state. These are automated Chrome runs with emulated touch. Unaided first-time players and a physical phone remain the next playtest gate.

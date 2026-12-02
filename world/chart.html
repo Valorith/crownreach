@@ -34,7 +34,9 @@
         <button type="button" id="deck-close"></button><button type="button" id="deck-unfold" aria-label="Open selected orders" hidden></button><small id="deck-caption"></small><h2 id="deck-name" tabindex="-1" aria-live="polite"></h2><p id="deck-detail"></p>
         <div id="deck-effort" role="group" aria-label="Crew committed" hidden><span>Crew</span><button type="button" aria-label="Commit one crew" value="1">I</button><button type="button" aria-label="Commit two crew" value="2">II</button><button type="button" aria-label="Commit three crew" value="3">III</button></div>
         <div id="watch-tools" hidden><button id="watch-policy" type="button"></button><button id="watch-other" type="button" hidden></button></div>
-        <div id="footing-choices" hidden></div><div id="berth-slip" hidden></div><div id="march-slip" hidden></div><div id="winter-slip" hidden></div><div id="jungle-slip" hidden></div>
+        <div id="footing-choices" hidden></div>
+        <button type="button" id="moor-open" class="moor-entry" hidden></button>
+        <div id="moor-dial" role="group" aria-labelledby="deck-name" aria-describedby="deck-detail" hidden><button id="moor-prev" type="button" aria-label="Previous free port"></button><button type="button" id="moor-use"></button><button id="moor-next" type="button" aria-label="Next free port"></button></div><div id="berth-slip" hidden></div><div id="march-slip" hidden></div><div id="winter-slip" hidden></div><div id="jungle-slip" hidden></div>
         <div id="packet-instrument" hidden>
           <div id="packet-choices" role="group" aria-label="Receiving harbour"></div>
           <div id="packet-receipt" hidden><span></span><span></span></div>
@@ -46,7 +48,7 @@
         <div id="crest-offers" role="group" hidden></div><button type="button" id="deck-rig" hidden>Inspect rope stage</button><button type="button" id="deck-action" hidden></button>
         <form id="deck-founder" hidden><label for="deck-charter-name">Charter name</label><input id="deck-charter-name" maxlength="32" required autocomplete="off">
         <div class="charter-types"><label><input id="deck-crown" name="sea-path" type="radio" checked> Founding crown</label><label><input id="deck-merchant" name="sea-path" type="radio"> Free merchant</label></div>
-        <button type="submit">Found charter</button></form>
+        <button type="button" id="moor-found-open" class="moor-entry" hidden></button><button type="submit">Found charter</button></form>
       </div><output id="deck-notice" aria-live="polite"></output>
     </div>
     <header>

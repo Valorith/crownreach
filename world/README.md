@@ -305,3 +305,9 @@ New fisheries give Heather a reason to spend a provision. When Galehaven has sal
 ### A watch on the outer holdings
 
 Open **Find a foothold** to scout an affordable landing. When the approaches are occupied, the chart shows up to two places to challenge, with the crew commitment and total cost. The selected tile shows when a surge weakens the landing. The rival’s watch station stays private. On a supplied outer holding, **Post watch here** brings guard strength to three. Ties hold. The watch can staff one holding at a time. **Switch to harvest** restores the chance to earn the additional store from a working producer. Either change leaves an already filed voyage in place.
+
+### Choose a first mooring
+
+On the regional map, **Choose a charter** opens the register. A crown starts with a protected capital and an estate. A free merchant starts without land. Select **Moor at** to visit the suggested port, then use the arrows beside the quay to compare landings. A brass ring with crossed slats marks a port whose available approaches are all held. The dial shows the first tide you could file a challenge and the tide when it could settle under current protections. The captain still has to pay the crew and win the landing.
+
+**Choose this port** returns to the register with your name intact. Once you sign, **Harbour bearings** offers a landing or paying work when either is available. A landless captain can use **Compare moorings** again. Moving costs one store and withdraws a filed order. Looking at another port costs nothing.

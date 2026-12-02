@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,coastalWatch,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,coastalWatch,harbourRing,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -513,6 +513,18 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
     dirty=true
   }
+  let surveyMark=null,surveyKey=''
+  function surveyMooring(port){
+    const crossed=port?.open===0&&port?.held>0,key=port?port.home+'/'+crossed:''
+    if(key===surveyKey)return
+    surveyKey=key
+    if(surveyMark){scene.remove(surveyMark);disposeObject(surveyMark);surveyMark=null}
+    if(port){
+      surveyMark=harbourRing(port.home,crossed);scene.add(surveyMark)
+      canvas.dataset.mooring=String(port.home)
+    }else delete canvas.dataset.mooring
+    renderer.shadowMap.needsUpdate=true;wake()
+  }
   let watchModel=null,watchTile=null
   function updateWatch(v){
     const target=v.interregions?.fishery&&v.me?.policy==='watch'&&v.me.supplied.includes(v.watchPost)?v.watchPost:null
@@ -814,6 +826,6 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
-    markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
+    surveyMooring,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

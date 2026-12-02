@@ -842,3 +842,21 @@ export function coastalWatch(tile){
   const m=b.mesh();m.userData.tile=tile;m.userData.unit='Coastal watch'
   return m
 }
+
+export function harbourRing(id,occupied){
+  const b=new Surface(),p=geography[id],side=shoreSide(id)??[.6,.1]
+  const x=p.x+side[0]*.86,z=p.z+side[1]*.86,y=p.y,at=(u,h,v)=>[x+u,y+h,z+v]
+  b.id=id
+  // A portable harbor survey mark: an open brass ring, or two slats across its opening.
+  for(const dx of [-.18,.18]){
+    beam(b,at(dx,-.03,.06),at(dx,.48,.02),.040,'#7f5d42')
+    beam(b,at(dx,.04,-.16),at(dx,.30,.02),.026,'#957351')
+  }
+  beam(b,at(-.26,.42,.02),at(.26,.42,.02),.05,'#4b7976')
+  const rim=i=>{const a=i*Math.PI/6;return at(Math.cos(a)*.21,.67+Math.sin(a)*.21,.035)}
+  for(let i=0;i<12;i++)beam(b,rim(i),rim(i+1),.038,i<6?'#efc47c':'#b7894d')
+  if(occupied){
+    for(const d of [-1,1])beam(b,at(-.15,.67-d*.13,.052),at(.15,.67+d*.13,.052),.028,'#8b5544')
+  }
+  return b.mesh()
+}

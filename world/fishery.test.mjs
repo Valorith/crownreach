@@ -290,3 +290,26 @@ test('one watch holds the Weald or the Downs; pushing inland can leave a capture
   setOrders(held,holder,{tide:held.tide,standing:true,policy:'watch',watchAt:35});tick(held);tick(harvest)
   assert.equal(harvest.kingdoms[holder].stores,held.kingdoms[holder].stores+1)
 })
+
+test('the free-port survey dates public holdings without disclosing private filings or modifying old coasts',()=>{
+  const w=createReliefCoast(0)
+  const original=chart(w,-1).entrance.ports
+  assert.ok(original.length && original.every(port=>!('challenge' in port)))
+  openAtlas(w)
+  const owner=found(w,'High Bank',0,'merchant')
+  for(const to of [24,35]){put(w,owner,{to,effort:1});tick(w)}
+  const readings=()=>chart(w,-1).entrance.ports
+  const snapshot=structuredClone(w),ports=readings()
+  assert.deepEqual(snapshot,w)
+  const hearth=ports.find(port=>port.home===0)
+  assert.deepEqual([hearth.open,hearth.held,hearth.challenge],[0,2,9])
+  assert.ok(ports.some(port=>port.open>0 && port.challenge===null))
+  const entrant=found(w,'Lantern Tern',0,'merchant')
+  put(w,owner,cargo('rose'))
+  assert.deepEqual(readings(),ports)
+  until(w,hearth.challenge-2)
+  assert.ok(!chart(w,entrant).routes.some(r=>[24,35].includes(r.to)))
+  tick(w)
+  assert.ok(chart(w,entrant).routes.some(r=>r.holding===owner && [24,35].includes(r.to)))
+  assert.equal(chart(w,entrant).moorings.find(p=>p.home===0).challenge,w.tide+1)
+})

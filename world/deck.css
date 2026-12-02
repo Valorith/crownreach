@@ -133,6 +133,24 @@
 #voyage #deck-context.watch-station:not(.chart-tag){width:min(208px,calc(100% - 16px));padding:8px 10px}
 #voyage .watch-station #deck-name{font-size:21px}
 #voyage #watch-tools #watch-other{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+#voyage .moor-entry:not([hidden]){display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 7px;color:#345852;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;font:650 12px system-ui}
+.moor-entry svg,#moor-dial svg{width:19px;height:19px}
+#voyage #deck-context.mooring-survey{width:min(210px,calc(100% - 18px));padding:8px 10px}
+#moor-dial:not([hidden]){display:grid;grid-template-columns:44px 1fr 44px;gap:3px;margin-top:6px}
+#voyage #moor-dial button{min-width:44px;min-height:44px;padding:3px;background:#e9dabc;color:#35524a;border:1px solid #b59b73;border-radius:4px;font:650 12px/1.1 system-ui}
+#voyage #moor-dial #moor-use{color:#fff0ce;background:#35564f}
+#moor-prev svg{transform:rotate(180deg)}
+@media(max-width:440px){
+  .deck-port #deck-nav span{display:none}
+  #voyage .deck-port #deck-nav::after{content:attr(data-short);font:650 11px system-ui}
+  #voyage .deck-port #deck-nav,#voyage .deck-port #deck-found{padding:0 6px!important;gap:3px}
+  #voyage .deck-port #deck-balance{padding:0 4px}
+}
+@media(max-width:365px){
+  #voyage .deck-port #deck-nav::after,.deck-port #deck-found span{display:none}
+  #voyage .deck-port #deck-found::after{content:'Charter';font:650 11px system-ui}
+  #voyage .deck-lens>span{display:none}
+}
 #watch-policy svg{width:19px;height:19px}
 #winter-slip,#winter-ledger{color:#304c50}
 .winter-stations,.winter-courses{display:flex;gap:3px;margin:3px 0}

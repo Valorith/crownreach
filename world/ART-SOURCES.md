@@ -76,3 +76,9 @@ Against the previously reviewed HomeGrown frame at 8:34, the first phone capture
 ### The coastal watch
 
 The original private watch beacon in `world/coast-mesh.js` is a timber tripod with a braced iron fire basket, cut flame and split shield. `world/coast-camera.js` places one on the captain’s supplied watch tile and removes it when the post loses its crew or supply. `world/deck.js` contains the corresponding shield icon. `world/chart.html` and `world/deck.css` place the keyboard and touch controls at the holding. These are source assets with no external model or texture dependencies. The two Alder captures were reviewed against the previously observed station-side interaction and clustered silhouettes in [HomeGrown at 8:34](https://youtu.be/WTUB5HXJs94?t=514).
+
+### Free-port mooring ring
+
+The brass hoop, crossed slats and two timber uprights are original procedural geometry in `world/coast-mesh.js` (`harbourRing`). `world/coast-camera.js` places the marker on the selected port’s shoreline and removes it when the survey closes. The anchor pictogram and port dial use `world/deck.js`, `world/chart.html` and `world/deck.css`. The readings come from `world/engine.mjs`. No external model, image or texture is needed for this addition.
+
+On the 390 px capture the crossed slats sit in silhouette against the water beyond the tower. The compact dial leaves both the tower and landing pier visible, using the object-side feedback previously reviewed in [ThinMatrix’s HomeGrown at 8:34](https://youtu.be/WTUB5HXJs94?t=514).

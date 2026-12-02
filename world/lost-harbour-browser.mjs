@@ -18,6 +18,7 @@ async function start(port=0){
 }
 async function open(i){
   contexts[i]=await browser.newContext({storageState:profiles[i],viewport:i?{width:1100,height:740}:{width:390,height:844},hasTouch:!i,reducedMotion:'reduce'})
+  if(process.argv.includes('--moorings')&&!profiles[i])assert.deepEqual(await contexts[i].storageState(),{cookies:[],origins:[]})
   const page=pages[i]=await contexts[i].newPage();page.setDefaultTimeout(8000)
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(host.url);await page.locator('.bridge-ready').waitFor()
@@ -130,7 +131,10 @@ try{
     const port=Number(new URL(host.url).port)
     await browser.close();browser=null;await host.close();host=null;await start(port)
   }
-  if(process.argv.includes('--watch')){
+  if(process.argv.includes('--moorings')){
+    const {firstMooring}=await import('./first-mooring-browser.mjs')
+    await firstMooring({open,close,reach,view,restart})
+  }else if(process.argv.includes('--watch')){
     const {borderWatch}=await import('./border-watch-browser.mjs')
     await borderWatch({open,close,reach,view,restart})
   }else if(process.argv.includes('--league')){

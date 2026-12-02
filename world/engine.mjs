@@ -365,13 +365,31 @@ function coastalIntelligence(world,seat) {
       cut:[...own].filter(tile=>tile!==id && !without.has(tile))}
   }).sort((a,b)=>Math.min(...a.approaches.map(c=>c.earliest))-Math.min(...b.approaches.map(c=>c.earliest)) || b.cut.length-a.cut.length || a.tile-b.tile)
 }
+// Public pilotage for the free-port survey. The date is a settlement tide, not a promise of victory.
+function portReadings(world,captain,early){
+  const ports=openMoorings(world,early)
+  if(!world.interregions?.fishery)return ports
+  const protectedHomes=new Set(capitals(world))
+  const agreement=warrant(world,captain)
+  const firstContest=(captain?.founded??world.tide)+2
+  return ports.map(port=>{
+    const tides=[]
+    for(const id of neighbors(world,port.home)){
+      const owner=world.owners[id]
+      if(owner==null || owner===captain?.seat || protectedHomes.has(id) || reserved(world,id))continue
+      const treatyEnd=agreement?.tile===id && agreement.sponsor===owner?agreement.until:0
+      tides.push(1+Math.max(world.tide,firstContest,world.kingdoms[owner].founded+2,world.respite[id],treatyEnd))
+    }
+    return {...port,held:tides.length,challenge:tides.length?Math.min(...tides):null}
+  })
+}
 export function chart(world, seat) {
   const me = world.kingdoms[seat]
   const own = me && {...me}
   if(own){delete own.ticket;delete own.expectedOwner}
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
   const seatAvailable=world.kingdoms.indexOf(null)
-  const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:openMoorings(world,true)}:null
+  const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:portReadings(world,null,true)}:null
   const freshet=freshetView(world)
   const diplomacy=roadsteadView(world,me)
   return { ...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
@@ -382,7 +400,7 @@ export function chart(world, seat) {
       // Supply and rival watch placements remain private.
       approach:{name:tiles[r.to].name,loss:Number(me.policy!=='shelter'&&exposed(r.to,forecast(world.tide+1),world))}
     }:r) : [],
-    moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? openMoorings(world,Boolean(me)) : [],
+    moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? portReadings(world,me,Boolean(me)) : [],
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,
     ferry:narrows(world) ? ferry : null,
     watchPost:me && narrows(world) ? watchPost(world,seat) : null,

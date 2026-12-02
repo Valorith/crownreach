@@ -14,6 +14,7 @@ const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
 const glyphs={
  watch:'<path fill="#c3a063" d="M5 7 12 3l7 4v7q-2 4-7 7-5-3-7-7z"/><path d="M12 7v10M8 11h8"/>',
+ mooring:'<circle cx="12" cy="5" r="2.5" fill="#dbb775"/><path d="M12 8v12m-4-9h8M3 13q1 6 9 8 8-2 9-8m-18 0 3 2m15-2-3 2"/>',
  helm:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l5 5m4 4 5 5M19 5l-5 5m-4 4-5 5"/>',
  crown:'<path d="m3 7 4 3 5-6 5 6 4-3-2 11H5zM6 21h12"/>',
  chart:'<path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2zm7-2v15m6-12v15"/>',
@@ -27,7 +28,7 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,standWatch,found,reload,acknowledge}){
+export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bearing=null
@@ -86,6 +87,45 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
     else{pick(move.tile,null,true);if(move.effort){effort=move.effort;paint()}}
     $('deck-name').focus({preventScroll:true})
   }
+  let charterPort=null
+  const ports=()=>state.me?state.moorings:state.entrance?.ports??[]
+  function startingPort(){
+    const options=ports()
+    return options.find(p=>p.home===charterPort)??options.find(p=>p.home===choice&&p.open>0)??options[0]
+  }
+  function surveyPort(home){
+    const port=ports().find(p=>p.home===home)
+    if(!port)return
+    stow();folded=false;mode='moor';regionsOpen=false;choice=home;unit=null;notice=''
+    coast?.markMarch(null,null);coast?.choose(home,true);paint()
+  }
+  function leaveSurvey(){
+    if(state.me){showFooting();$('moor-open').focus({preventScroll:true})}
+    else{mode='found';paint();$('moor-found-open').focus({preventScroll:true})}
+  }
+  function turnPort(step){
+    const list=ports(),index=list.findIndex(p=>p.home===choice)
+    if(list.length)surveyPort(list[(index+step+list.length)%list.length].home)
+  }
+  $('moor-prev').innerHTML=icon('arrow');$('moor-next').innerHTML=icon('arrow')
+  $('moor-prev').onclick=()=>turnPort(-1);$('moor-next').onclick=()=>turnPort(1)
+  $('moor-open').innerHTML=icon('mooring')+'<span>Compare moorings</span>'
+  $('moor-found-open').innerHTML=icon('mooring')+'<span></span>'
+  function openSurvey(){
+    if(!state.me)charterPort=startingPort()?.home??null
+    surveyPort(state.me?.mooring??charterPort)
+    if(mode==='moor')$('deck-name').focus({preventScroll:true})
+  }
+  $('moor-open').onclick=openSurvey;$('moor-found-open').onclick=openSurvey
+  $('moor-use').onclick=busyRun(async()=>{
+    if(state.me){
+      if(choice!==state.me.mooring)await moveMooring(choice)
+      showFooting();$('deck-name').focus({preventScroll:true})
+    }else{
+      charterPort=choice;mode='found';paint();$('deck-founder').querySelector('[type=submit]').focus({preventScroll:true})
+    }
+  })
+  $('deck-founder').addEventListener('change',()=>paint())
   function showFooting(){
     stow()
     if(!state?.me)return
@@ -264,7 +304,7 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
     }
   }
   function anchorCard(){
-    if(!coast||(mode!=='march'&&(!['tile','footing'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
+    if(!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
@@ -318,7 +358,12 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     $('watch-tools').hidden=!atWatch;ctx.classList.toggle('watch-station',atWatch)
     $('footing-choices').hidden=mode!=='footing'
+    $('moor-open').hidden=!(fish&&k?.mooring!=null&&v.moorings.length>1&&(mode==='footing'||mode==='tile'&&choice===k.home))
+    $('moor-dial').hidden=mode!=='moor';ctx.classList.toggle('mooring-survey',mode==='moor')
+    coast?.surveyMooring(mode==='moor'?ports().find(p=>p.home===choice):null)
+    $('deck-nav').dataset.short=fish?(fish.canFile?'Stamp':'Bearings'):'Landings'
     const navLabel=fish?(fish.canFile?'Fishery stamp':'Find a foothold'):'Landings'
+    $('deck-nav').setAttribute('aria-label',fish?navLabel+' · '+$('deck-nav').dataset.short:navLabel)
     if($('deck-nav').lastElementChild.textContent!==navLabel)$('deck-nav').lastElementChild.textContent=navLabel
     const polar=Boolean(whiteReach.nodes[station]),winterM=v.interregions?.winter
     const verdant=Boolean(rainward.nodes[station]),jm=v.interregions?.jungle
@@ -362,11 +407,29 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
     if(mode==='footing'){
       $('deck-caption').textContent=title(k.home);$('deck-name').textContent='Harbour bearings';$('deck-detail').hidden=true
       paintLeads(v);action('',null,null)
+    }else if(mode==='moor'){
+      const port=ports().find(p=>p.home===choice)
+      if(!port){if(k)showFooting();else begin();return}
+      const here=k?.mooring===choice,canShift=!k||k.stores>0&&k.shifted!==v.tide
+      $('deck-caption').textContent=here?'Your mooring':k?'Free port':'Prospective mooring'
+      $('deck-name').textContent=title(choice)
+      const open=port.open+' open landing'+(port.open===1?'':'s')
+      const land=port.held?port.held+' held · file challenge T'+(port.challenge-1)+' for T'+port.challenge:port.producers?port.producers+' productive':''
+      $('deck-detail').textContent=[open,land].filter(Boolean).join(' · ')+(k&&!here?(k.order?' · Moving withdraws your filed order.':!canShift?(k.shifted===v.tide?' · Already moved this tide.':' · Needs one store.'):''):'')
+      const use=$('moor-use');use.textContent=!k?'Choose this port':here?'Back to bearings':'Move · 1 store'
+      use.disabled=busy||Boolean(k&&!here&&!canShift);action('',null,null)
     }else if(mode==='found'){
       $('deck-caption').textContent='Harbour register';$('deck-name').textContent='Take a charter'
       $('deck-merchant').closest('label').hidden=!v.relief
       $('deck-crown').disabled=v.entrance?.capital==null && Boolean(v.entrance)
       if($('deck-crown').disabled)$('deck-merchant').checked=true
+      const port=fish&&$('deck-merchant').checked&&startingPort()
+      $('moor-found-open').hidden=!port
+      if(fish)$('deck-caption').textContent=$('deck-merchant').checked?'Free port · start without land':'Protected capital and estate'
+      if(port){
+        $('moor-found-open').lastChild.textContent='Moor at '+title(port.home)+' ↗'
+        $('moor-found-open').setAttribute('aria-label','Moor at '+title(port.home)+'. Compare starting moorings')
+      }
       action('',null,null)
     }else if(mode==='march'){
       $('deck-caption').textContent=['market','loft','winch'].includes(station)?'Pearl Narrows':verdant?rainward.name:polar?whiteReach.name:ochre.name
@@ -499,7 +562,7 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
   $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{el.scrollIntoView();canvas.focus({preventScroll:true})}
   $('deck-nav').innerHTML=icon('flag')+'<span>Landings</span>';$('deck-nav').onclick=()=>state?.interregions?.fishery?showFooting():plot()
   $('deck-found').innerHTML=icon('crown')+'<span>Choose a charter</span>';$('deck-found').onclick=begin
-  $('deck-close').onclick=()=>{pick(null);canvas.focus({preventScroll:true})}
+  $('deck-close').onclick=()=>{if(mode==='moor'){leaveSurvey();return}pick(null);canvas.focus({preventScroll:true})}
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
@@ -509,7 +572,7 @@ export function deck({submit,standWatch,found,reload,acknowledge}){
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}
   $('deck-founder').onsubmit=e=>{e.preventDefault();busyRun(async()=>{
     const path=$('deck-merchant').checked?'merchant':'crown',name=$('deck-charter-name').value.trim()
-    const port=state.entrance?.ports.find(p=>p.home===choice && p.open>0)??state.entrance?.ports.find(p=>p.open>0)
+    const port=startingPort()
     await found({name,...(state.relief?{path}:{}),...(path==='merchant'&&port?{mooring:port.home}:{})});if(state.interregions?.fishery)showFooting();else pick(state.me.home,null,true)
   })()}
   open()
