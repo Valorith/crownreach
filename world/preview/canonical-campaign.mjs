@@ -87,7 +87,9 @@ async function privateOrder(i,file){
 async function salt(source,course,i=1){
   const p=pages[i];await region(i,'march')
   const desk=p.locator('#march-slip')
-  await act(i,desk.getByRole('button',{name:'Visit '+source}));await act(i,desk.getByRole('button',{name:course}))
+  if(await p.locator('#return-market').isVisible())await act(i,p.locator('#return-market'))
+  if(await p.locator('#deck-name').textContent()!==source)await act(i,desk.getByRole('button',{name:'Visit '+source}))
+  await act(i,desk.getByRole('button',{name:course}))
   return privateOrder(i,()=>act(i,desk.locator('.march-file')))
 }
 async function reach(tide){
@@ -119,6 +121,7 @@ async function away(target){
 async function yard(i){
   await region(i,'march')
   const desk=pages[i].locator('#march-slip')
+  if(await pages[i].locator('#return-market').isVisible())await act(i,pages[i].locator('#return-market'))
   await act(i,desk.getByRole('button',{name:/^(Visit|Watch) Galehaven Smokehouse$/}))
   return desk
 }
@@ -286,6 +289,7 @@ async function returnPost(){
   console.log('T5 quiet return; T'+end+' own T16 sale, '+calls.length+' available relief berth(s), private acknowledgment through cold D1 reopen.')
 }
 async function cityWard(stage){
+  const unbuilt=process.argv.includes('--skidway=unbuilt')
   const dir=path.join('outputs','reedbank-ward')
   if(captures)await mkdir(dir,{recursive:true})
   async function foundAt(i){
@@ -310,22 +314,28 @@ async function cityWard(stage){
   await foundAt(1)
   if(stage)await salt('Rose Steps',/^Well & barge/)
   await reach(8)
-  if(stage)await works(1)
+  if(stage&&!unbuilt)await works(1)
   await reach(9);await foundAt(0)
   if(stage===2)await salt('Fennec Pans',/^Well & barge/,0)
   await reach(13)
   if(stage===2){
     assert.equal((await read(0)).interregions.own.receipt.result,'sold')
-    await works(2)
+    if(!unbuilt)await works(2)
   }
   const views=await away(14)
   for(const v of views){
-    assert.equal(market(v).uplandRack,stage)
-    assert.equal(market(v).capacity,[4,5,7][stage])
+    assert.equal(market(v).uplandRack,unbuilt?0:stage)
+    assert.equal(market(v).capacity,unbuilt?5:[4,5,7][stage])
     assert.equal(market(v).riverLots,stage)
     assert.equal(v.me.order,null)
   }
-  if(stage===2)assert.equal(views[1].interregions.own.credit,2)
+  if(stage===2&&!unbuilt)assert.equal(views[1].interregions.own.credit,2)
+  const skid=process.argv.find(arg=>/^--skidway=(repair|sale|wait|unbuilt)$/.test(arg))
+  if(skid){
+    const {skidway}=await import('./skidway-browser.mjs')
+    await skidway({branch:skid.split('=')[1],pages,act,read,market,yard,salt,reach,away,privateOrder,captures})
+    assert.deepEqual(errors,[]);return
+  }
   if(process.argv.includes('--busy-ward')){await busyWard({pages,act,read,region,salt,reach,away,captures,setTime:value=>{time=value}});assert.deepEqual(errors,[]);return}
   const p=pages[0];await yard(0);await p.locator('#deck-close').press('Enter')
   await p.waitForTimeout(550)
@@ -348,14 +358,25 @@ async function cityWard(stage){
       const granary=estateGranary({tile,kind:'estate',keeper:0,stock:3}),flag=picket(tile,'#986849')
       const crew=companyMesh('#986849');crew.scale.setScalar(.72);crew.position.set(ground.x-.28,ground.y+.025,ground.z+.20)
       flag.position.set(ground.x+.37,ground.y,ground.z+.14)
-      const vertices=city.geometry.getAttribute('position'),base=foot.geometry.getAttribute('position').count
-      const box=new T.Box3(),vertex=new T.Vector3()
-      for(let i=base;i<vertices.count;i++)box.expandByPoint(vertex.fromBufferAttribute(vertices,i).add(city.position))
+      // Compare new faces on the actual estate. A neighbouring civic parcel is not part of the loft footprint.
+      const existing=new Set(),box=new T.Box3(),vertex=new T.Vector3()
+      let builtTriangles=0
+      for(const mesh of [foot,city]){
+        const vertices=mesh.geometry.getAttribute('position')
+        for(const [face,parcel] of mesh.userData.tiles.entries()){
+          if(parcel!==tile)continue
+          const key=vertices.array.subarray(face*9,face*9+9).join(',')
+          if(mesh===foot){existing.add(key);continue}
+          if(existing.has(key))continue
+          builtTriangles++
+          for(let j=0;j<3;j++)box.expandByPoint(vertex.fromBufferAttribute(vertices,face*3+j).add(mesh.position))
+        }
+      }
       const gap=model=>new T.Box3().setFromObject(model).min.z-box.max.z
       const stock={supply:{rose:0,fennec:0},stock:1,cured:0,riverLots:2,uplandRack:2}
       const bundle=marketLoads(stock,null)
       const bags=new T.Box3().setFromObject(bundle),inside=box.containsBox(bags)
-      const fit={stockOnFloor:inside,granaryGap:gap(granary),flagGap:gap(flag),crewGap:gap(crew),builtTriangles:(vertices.count-base)/3}
+      const fit={stockOnFloor:inside,granaryGap:gap(granary),flagGap:gap(flag),crewGap:gap(crew),builtTriangles}
       for(const m of [foot,city,granary,flag,crew,bundle]){m.geometry.dispose();m.material.dispose()}
       return fit
     })
@@ -387,7 +408,7 @@ async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
   const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
-  if(process.argv.includes('--busy-ward'))return cityWard(2)
+  if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
   for(const [i,name] of ['Willow Ward','Lantern Packet'].entries()){
     const p=pages[i];await act(i,p.locator('#deck-found'));await p.locator('#deck-charter-name').fill(name)

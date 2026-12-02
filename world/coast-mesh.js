@@ -1,5 +1,5 @@
 import * as T from '/three.module.min.js'
-import {ochre,reedbankWard} from '/regional-catalog.js'
+import {ochre,reedbankWard,hasTimberYard} from '/regional-catalog.js'
 import {greatSites as sites} from '/geography.js'
 
 export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
@@ -1108,11 +1108,64 @@ export function saltTrain(boat,laden=true){
   root.add(b.mesh());root.userData.walk=walk;return root
 }
 
+function timberSkidway(b,origin,surface,loaded){
+  const downs=geography[reedbankWard.timber],x=downs.x-origin.x+.20,z=downs.z-origin.z+.50
+  // Twin drag tracks curve off the quay lane and over the actual parcel boundary.
+  let previous=null
+  for(let i=0;i<=10;i++){
+    const t=i/10,u=.28+(x+.25-.28)*t+.25*Math.sin(Math.PI*t),v=.31+(z-.14-.31)*t
+    const row=[-.075,-.038,.041,.078].map(dx=>[u+dx,surface(u+dx,v).y+.024,v])
+    b.id=surface(u,v).id
+    if(previous)for(const j of [0,2])b.quad(previous[j],row[j],row[j+1],previous[j+1],'#bba277')
+    previous=row
+  }
+  const y=surface(x,z-.16).y+.018,pt=(u,h,v)=>[x+u,y+h,z+v-u*.30]
+  b.id=reedbankWard.timber
+  // Receiving skids and a red shear frame. The loading side stays open to the cart track.
+  for(const u of [-.30,.31]){
+    for(const v of [-.20,.20]){
+      const [px,,pz]=pt(u,0,v)
+      beam(b,[px,surface(px,pz).y-.02,pz],pt(u,.13,v),.038,'#806447')
+    }
+    beam(b,pt(u,.09,-.25),pt(u,.13,.23),.041,'#8c6b46')
+  }
+  for(const v of [-.19,.18])beam(b,pt(-.37,.075,v),pt(.38,.075,v),.037,'#ae885a')
+  beam(b,pt(-.33,0,-.26),pt(-.24,.61,.01),.042,'#97573d')
+  beam(b,pt(-.33,0,.27),pt(-.24,.61,-.01),.042,'#ad6a48')
+  beam(b,pt(-.43,.53,0),pt(.11,.60,0),.037,'#c6a26c')
+  rings(b,x+.08,y+.48,z-.024,[[.042,0],[.045,.085]],7,'#695942')
+  if(loaded){
+    // One raft, shown here until it sells at the cooper or becomes planking at the bend.
+    for(const [v,h,end] of [[-.106,.19,.40],[.080,.19,.35],[-.018,.33,.43]]){
+      const ring=(u,r)=>Array.from({length:7},(_,i)=>pt(u,h+r*Math.cos(i*tau/7),v+r*Math.sin(i*tau/7)))
+      const a=ring(-.41,.093),c=ring(end,.087),heart=ring(end+.004,.037)
+      for(let i=0;i<7;i++){
+        const k=(i+1)%7
+        b.quad(a[i],a[k],c[k],c[i],['#bc895c','#a2764d','#885e40','#81593e','#936747','#a97950','#c39568'][i])
+        b.quad(c[i],c[k],heart[k],heart[i],'#ecc691')
+        b.tri(heart[i],heart[k],pt(end+.005,h,v),'#bd8b56')
+        b.tri(a[k],a[i],pt(-.41,h,v),'#d7b180')
+      }
+    }
+    for(const u of [-.16,.18]){
+      const hoop=[[-.16,.15],[-.18,.22],[-.081,.38],[-.01,.423],[.054,.39],[.16,.23],[.15,.15]]
+      for(let i=1;i<hoop.length;i++){
+        const [v,h]=hoop[i-1],[w,j]=hoop[i]
+        b.quad(pt(u-.018,h,v),pt(u+.018,h,v),pt(u+.018,j,w),pt(u-.018,j,w),'#65503b')
+      }
+    }
+    beam(b,pt(.08,.48,0),pt(.08,.32,-.005),.012,'#756146')
+  }else{
+    // Coil the tackle on its peg while the slings and skids stand clear.
+    beam(b,pt(.08,.48,0),pt(-.23,.32,.05),.010,'#8d7755')
+  }
+}
+
 // The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
-function reedbankWardMesh(b,origin,level,style,parts){
+function reedbankWardMesh(b,origin,level,style,parts,yard){
   // Spans address only the boards or canopy. The road, stone feet and earlier floor stay fixed.
   function mark(start){parts.push([start,b.positions.length])}
-  const parcels=[reedbankWard.quay,reedbankWard.estate,47]
+  const parcels=[reedbankWard.quay,reedbankWard.estate,reedbankWard.timber]
   const faces=[]
   for(const id of parcels){
     const p=geography[id],centre=[p.x,p.y,p.z],edge=Array.from({length:6},(_,i)=>perimeter(p,i))
@@ -1146,6 +1199,7 @@ function reedbankWardMesh(b,origin,level,style,parts){
       last=row
     }
   }
+  if(yard)timberSkidway(b,origin,surface,yard==='loaded')
   b.id=reedbankWard.estate
   const x=fx+.035,z=fz-.51,y=farm.y+.035
   // Retain the field rows and the cottage. Even the unbuilt headrig has a small handcart.
@@ -1330,14 +1384,15 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
       beam(b,[x+.66,.18,z+.02],[x+.66,.39,z+.02],.020,'#785a40')
       beam(b,[x+.56,.38,z-.36],[x+.66,.38,z+.02],.014,'#ddcda1')
     }
-    if(!timberUse||timberUse==='sale'){
+    if(timberUse==='sale'||(!timberUse&&!hasTimberYard(lots,ward))){
       const tx=timberUse==='sale'?-.64:-1.55,tz=timberUse==='sale'?-1.28:-.82
       for(const [dx,h] of [[0,0],[.09,0],[.045,.085]])
         beam(b,[tx+dx,.18+h,tz],[tx+dx+.09,.18+h,tz+.31],.050,'#bd8b52')
     }
   }
   const parts=[]
-  if(lots>0)reedbankWardMesh(b,origin,ward,style,parts)
+  const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
+  if(lots>0)reedbankWardMesh(b,origin,ward,style,parts,yard)
   const mesh=b.mesh();mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh
 }

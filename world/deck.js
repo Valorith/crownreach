@@ -10,7 +10,7 @@ import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
-import {ochre,reedbankWard,dustAt,reedbankMark} from '/regional-catalog.js'
+import {ochre,reedbankWard,hasTimberYard,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
 import {wardDesk,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
@@ -37,6 +37,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   let bankReading=null,bearing=null
   let followingSalt=false
   const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))())
+  const timberBerth=$('timber-berth')
+  timberBerth.innerHTML=sign('timber')+'<span></span>'
+  timberBerth.onclick=()=>{
+    pickMarch('market')
+    const tender=$('march-slip').querySelector('.river-tenders')
+    const target=tender.hidden?$('deck-name'):tender.querySelector('small')
+    target.focus({preventScroll:true})
+  }
   const granaryControl=$('estate-granary')
   const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot)
   function visitPlot(id){
@@ -230,7 +238,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     }
   }
   const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt,reload}
-  const desk=regionalDesk($('march-slip'),{visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const desk=regionalDesk($('march-slip'),{visitTimberYard:()=>{pick(reedbankWard.timber,null,true);$('deck-name').focus({preventScroll:true})},visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{winterStation=id;paint()},plot:()=>{}})
@@ -495,7 +503,15 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
     showReturnPost(v)
-    showWard(v,v.interregions?.regions.find(m=>m.id==='ochre'),mode==='tile'&&choice===reedbankWard.estate)
+    const ochreMarket=v.interregions?.regions.find(m=>m.id==='ochre')
+    showWard(v,ochreMarket,mode==='tile'&&choice===reedbankWard.estate)
+    timberBerth.hidden=!(mode==='tile'&&choice===reedbankWard.timber&&hasTimberYard(ochreMarket?.riverLots,ochreMarket?.uplandRack))
+    if(!timberBerth.hidden){
+      const works=ochreMarket.towpath,phase=towpathPhase(works,v.tide)
+      timberBerth.lastChild.textContent=phase==='broken'&&!works.used&&v.tide+1<works.opens?'Review timber haul · 1 store':
+        phase==='warning'?'Timber on skids · surge T'+works.crest:
+        works?.used==='sale'?'Timber sold · visit quay':works?.used==='repair'?'Towpath rebuilt · visit quay':'Timber yard · visit quay'
+    }
     showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)
     $('granary-survey').hidden=mode!=='footing'||!firstPlot(v)
     surveyPlot()

@@ -1,5 +1,5 @@
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {ochre,reedbankWard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,reedbankWard,hasTimberYard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -77,7 +77,7 @@ export function wardDesk(el,file,visit){
     }else if(alternative){alternative.remove();alternative=null}
   }
 }
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,reload}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,reload}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const docket=document.createElement('div'),signature=document.createElement('div'),discard=document.createElement('button')
@@ -131,6 +131,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   }
   const ward=document.createElement('div');el.append(ward)
   const showWard=wardDesk(ward,cmd=>send(cmd),visitWard)
+  const skidway=document.createElement('button');skidway.type='button';skidway.hidden=true
+  skidway.textContent='Visit Brass Downs timber yard';skidway.onclick=visitTimberYard??null;ward.append(skidway)
   const factorButton=factorBox.lastChild
   let route='ridge',order=null,running=false,chainKey=''
   const add=(parent,name,symbol,fn)=>{
@@ -178,6 +180,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     lastView=v;lastKey=id;delete moving.dataset.failed
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     showWard(v,m,id==='market')
+    skidway.hidden=!visitTimberYard||id!=='market'||!hasTimberYard(m.riverLots,m.uplandRack)
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
     const offer=m.offers?.[home?id:load?.source??r?.source],price=offer?.price??m.price
     const salt=v.interregions.itemEdition?.items[offer?.good??'salt']

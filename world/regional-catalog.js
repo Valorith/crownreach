@@ -25,7 +25,9 @@ export const ochre={
   }
 }
 // The civic rack stands at the inland end of Galehaven's existing estate road.
-export const reedbankWard={quay:8,estate:48,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+export const reedbankWard={quay:8,estate:48,timber:47,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+// Two paid loads and the public floor establish the dispatch yard on Brass Downs.
+export function hasTimberYard(lots,ward){return lots>=2&&ward>=1}
 // An empty parcel can offer the ordinary plan and one edition-specific alternative.
 export function wardPlans(edition,market){
   const ordinary='reedbank-rack'

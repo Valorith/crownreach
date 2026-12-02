@@ -1423,3 +1423,21 @@ The shipped Reedbank plan and cargo marks work without a catalog edition. The Ha
 The phone test exercises touch and reduced motion in desktop Chrome emulation. Physical-phone input, real Google consent, actual Sites ingress, hosted D1 contention and an unattended hosted tide still require separately authorized validation. The packaging check previously waited for a receipt on the departure stall. It now follows the actual shipment and reads the receipt at the buyer.
 
 The checked public Worker SHA-256 is `47f46c8440ca2f51aba5a79b9b075210c9ead41b5999edca659aca438cd830c6`. The private Worker SHA-256 is `86bd848d98f4ad0a1059888acf63dfb804d86d4b0a826bc9b7dd65b5cdf91824`. Selected captures are `outputs/release-rehearsal/phone-first-sale.png`, `historical-solo-loft.png`, `fresh-phone-solo-loft.png` and `private-d1-phone-loft.png` in the same directory.
+
+### Reedbank’s third parcel · Brass Downs timber yard
+
+Brass Downs (P4, tile 47) shares land edges with the market at Galehaven and Amber Dye Gardens. Two paid salt deliveries and a funded public drying floor establish its timber yard. Twin tracks branch from the quay lane to timber skids and a shear frame on the meadow’s seaward edge. The existing orchard, loft and quay stay in place. Cargo appears on the skids when the public Willow Cut raft is available. When it leaves, its destination shows the result in the form of timber at the cooper after a sale, planking at the damaged bend after a repair.
+
+From **Galehaven Smokehouse → Visit Brass Downs timber yard**, or by picking the frame on the map, open the existing timber tenders. Selecting the yard only inspects it. The captain chooses whether to commit one store and one tide order. The original quayside and accessible ledger tenders remain available even without the district. Owners receive no rent, extra harvest, reserved job or automatic repair. Older charts derive the yard from their settled market and construction records. There are no new save fields, tiles or economic rules.
+
+| T23 on the same surge | Late captain’s credit | Other captain’s Rose barge | Public reopening |
+| --- | --- | --- | --- |
+| Leave the raft on the skids | 5 | Held at Sirocco Slip | T26 |
+| Haul the raft to the cooper | 8 | Held at Sirocco Slip | T26 |
+| Haul the raft to the breach | 5 | Sold for 5 credits at Galehaven | T23 |
+
+Run `node world/preview/canonical-campaign.mjs --skidway=repair --capture` for the two-account local Worker/D1 rehearsal. Use `wait` or `sale` for the other outcomes and `unbuilt` for the two-delivery control. The late merchant did not own Brass Downs. With two paid deliveries but no funded floor, the control world retained five racks and the original meadow at tide 23. The public quay still offered repairs. Filing left the other captain’s view identical. The test closed the browser and Worker before resolution, reopened both accounts and delivered duplicate callbacks to disposable D1. One callback advanced the tide, its duplicate advanced zero, and replay left the row and journal intact. Desktop keyboard navigation and a mouse click on the shear frame selected Brass Downs. At 390 px, the neighbour reached the same parcel by touch. The original quay and roof picking checks and measured estate clearances also passed.
+
+Compared with the same `5ba2e7e` Reedbank mesh, the loaded yard brings the closed-bend scene from 1,670 to 1,953 triangles. The repaired bend goes from 1,673 to 1,830. Both versions use one merged settlement mesh. The two reduced-motion Chrome profiles rendered zero extra frames over their 400 ms settled samples. This measures geometry and idle submissions. Physical phone input and GPU frame time remain unverified.
+
+The original procedural art is in `world/coast-mesh.js` under `timberSkidway`. The edition-independent display condition lives in `world/regional-catalog.js`. Matched real views in `outputs/reedbank-skidway/` include `unbuilt-desktop-t23.png`, `wait-desktop-t23.png` and `repair-desktop-t23.png`. `three-parcel-bend.png` shows their connection to the rest of the town and `repair-phone-t23.png` shows the touch view.
