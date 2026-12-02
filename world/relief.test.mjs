@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {chartShipment} from './shipment-chart.js'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -25,7 +26,12 @@ test('the same funded shipment reverses its best course under forecast swell; bo
     const pair=routes(w,s,65,108)
     assert.deepEqual(pair.map(q=>q.arrival),arrivals)
     for(const q of pair){
-      const copy=structuredClone(w);file(copy,s,q);proceed(copy,q.arrival)
+      const copy=structuredClone(w);file(copy,s,q)
+      assert.equal(chartShipment(chart(copy,s)),null)
+      tick(copy);const trip=chartShipment(chart(copy,s))
+      assert.deepEqual([trip.at,trip.end,trip.arrival],[65,108,q.arrival])
+      assert.equal(chartShipment(chart(copy,-1)),null)
+      proceed(copy,q.arrival)
       assert.equal(copy.kingdoms[s].packetReceipt?.result,'delivered')
       assert.equal(copy.kingdoms[s].packetReceipt.tide,q.arrival)
       assert.equal(copy.owners.includes(s),false)

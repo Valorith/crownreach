@@ -36,3 +36,7 @@ For a compact milestone backup, keep the listed source files from the specified 
 ### Alder crest tickets
 
 The paired slip reuses the original salt crystal in `world/regional-instrument.js` and hand-laid rope in `world/jungle-instrument.js`. The ticket arrangement and styling are in `world/crest-ticket.js` and `world/deck.css`. The chart placements are in `world/deck.js` and `world/chart.html`. No new model, raster texture or outside illustration was authored for this pass.
+
+### Strategic shipment marks
+
+The original map marks (the parcel stamp, pale course, direction arrow, receiver ring and printed regional names) are drawn and placed by `world/strategic-atlas.js` and styled in `world/deck.css`. `world/coast-camera.js` projects the same leg geometry used by the moving cargo. `world/deck.js` and `world/chart.html` integrate the marks with the map and logbook. `world/shipment-chart.js` supplies the private itinerary and public weather reading from the existing regional catalogs. This pass adds no external image, model or texture.

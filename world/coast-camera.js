@@ -322,6 +322,21 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }
     dirty=true;wake()
   }
+  let itinerary=null,chartPath=[]
+  function shipmentPoints(load){
+    if(itinerary!==load){
+      itinerary=load
+      if(load.region){
+        const region=load.region==='white'?whiteReach:load.region==='rainward'?rainward:ochre
+        const leg=region===ochre?legPoints:region===rainward?reedPoints:winterPoints
+        chartPath=region.courses[load.course].stops.slice(load.step).flatMap((_,i)=>leg(load.source,load.course,load.step+i))
+      }else chartPath=load.legs.flatMap(leg=>leg.points.map(id=>geography[id]))
+    }
+    return chartPath.map(p=>{
+      const pt=new T.Vector3(p.x,p.y+.08,p.z).project(camera)
+      return {x:(pt.x+1)*w/2,y:(1-pt.y)*h/2}
+    })
+  }
   function marchPin(id,water=false){
     const p=water?relayPoint(id,true):nodePoint(id);p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
   }
@@ -410,11 +425,13 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   }
   function wide(){return chart.span}
   const isWide=()=>span>wide()*.77
+  let cameraRevision=0,showLanes=true
   function recamera(){
+    cameraRevision++
     const t=clamp((span-6)/(wide()-6),0,1),el=.64+t*.60,az=.46+t*(chart.az-.46)
     camera.position.set(focus.x+67*Math.sin(az)*Math.cos(el),67*Math.sin(el),focus.y+67*Math.cos(az)*Math.cos(el))
     camera.lookAt(focus.x,0,focus.y);camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top
-    camera.updateProjectionMatrix();camera.updateMatrixWorld();lanes.visible=isWide();onCamera?.(isWide())
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();lanes.visible=isWide()&&showLanes;trail.visible=!isWide()||showLanes;onCamera?.(isWide())
   }
   function local(x,y){const box=canvas.getBoundingClientRect();return new T.Vector2((x-box.left)/w*2-1,1-(y-box.top)/h*2)}
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
@@ -714,6 +731,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   resize();wake()
   return {update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
+    get revision(){return cameraRevision},shipmentPoints,chartLanes:show=>{
+      if(showLanes===show)return
+      showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
+    },
     marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

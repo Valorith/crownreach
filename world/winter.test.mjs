@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {chartShipment} from './shipment-chart.js'
 import test from 'node:test'
 import {createReliefCoast,chart,found,setOrders,tick} from './engine.mjs'
 import {openRegionalRoads,openWinterRoads} from './regional-trade.mjs'
@@ -30,6 +31,10 @@ test('the same keg takes either the faster firm crossing or the quicker lee boat
     assert.equal(quotes.runners.tide<quotes.cutter.tide,start!==8)
     file(w,a,winter(course,course==='runners'?'frost':'drift'));assert.deepEqual(at(w,b),prior)
     until(w,start+1);assert.throws(()=>file(w,a,salt),/capacity/)
+    const trip=chartShipment(chart(w,a))
+    assert.equal(chartShipment(chart(w,b)),null)
+    assert.deepEqual([trip.end,trip.arrival],['loft',quotes[course].tide])
+    assert.equal(trip.warning?.site,quotes[course].held?'gate':undefined)
     const cold=JSON.parse(JSON.stringify(w))
     until(w,quotes[course].tide);until(cold,quotes[course].tide)
     assert.deepEqual(cold,w);assert.equal(at(w,a).own.credit,cfg.courses[course].fee)

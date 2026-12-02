@@ -15,6 +15,7 @@
     "world:coast": "node world/server.mjs --coast",
     "world:play": "node world/server.mjs --play",
     "world:play:competition": "node world/coast-competition.mjs",
+    "world:play:wide": "node world/working-berth-browser.mjs --wide",
     "world:play:crest": "node world/working-berth-browser.mjs --crest",
     "world:play:sill": "node world/working-berth-browser.mjs --sill",
     "world:play:ice": "node world/working-berth-browser.mjs --breakup",

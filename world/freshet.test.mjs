@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {chartShipment} from './shipment-chart.js'
 import assert from 'node:assert/strict'
 import {createReliefCoast,createCoast,found,chart,tick,setOrders,shiftMooring} from './engine.mjs'
 import {defenderBook} from './coast-trials.mjs'
@@ -95,13 +96,16 @@ test('a funded crate can wait safely, use the outside course, or sail the rebuil
     const delayed=!repaired && course==='sheltered'
     assert.equal(q.legs.some(l=>l.washout),delayed)
     file(w,m,{type:'packet',course,call:q.call,from:q.from})
-    const events=[],holds=[]
+    const events=[],holds=[],warnings=[]
     while(w.tide<23){
       tick(w)
       const k=w.kingdoms[m]
+      const trip=chartShipment(chart(w,m))
+      if(trip?.warning?.works)warnings.push(trip.warning.site)
       if(k.packetReceipt?.result==='washout' && k.packetReceipt.tide===w.tide){holds.push(w.tide);assert.ok(k.cargo)}
       events.push(...w.journal.at(-1).events.filter(e=>e.kind==='relief' && e.seat===m))
     }
+    assert.deepEqual([...new Set(warnings)],delayed?[58]:[])
     assert.deepEqual(holds,delayed?[19]:[])
     assert.equal(w.kingdoms[m].lastDelivery.tide,q.arrival)
     assert.equal(q.arrival,delayed?21:course==='sheltered'?20:19)

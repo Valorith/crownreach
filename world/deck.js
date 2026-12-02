@@ -1,4 +1,6 @@
 import {greatSites as tiles} from '/geography.js'
+import {strategicAtlas} from '/strategic-atlas.js'
+import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
 import {leads,berthIcon,berthSlip} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
@@ -27,7 +29,7 @@ const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,found,reload}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
-  let returnedCargo=null,berthFlash=null
+  let returnedCargo=null,berthFlash=null,focusAfterZoom=false
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
@@ -63,6 +65,26 @@ export function deck({submit,found,reload}){
     if(!options.length)box.textContent='No affordable opening this tide.'
   }
   const allStops={...ochre.nodes,...whiteReach.nodes,...rainward.nodes}
+  const atlas=strategicAtlas($('strategic-atlas'),$('shipment-ledger'),{
+    redraw:()=>positions(wide),
+    name:id=>typeof id==='number'?portName(id):allStops[id].name,
+    visit:(id,works)=>{
+      focusAfterZoom=true
+      if(typeof id==='number')pick(id,works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
+    },
+    goLedger:(id,works)=>{
+      if(typeof id==='number'){
+        const panel=$(works?'flood-works':'packet-desk')
+        panel.scrollIntoView({block:'center'});panel.focus({preventScroll:true});return
+      }
+      const jungle=Boolean(rainward.nodes[id]),winter=Boolean(whiteReach.nodes[id])
+      if(jungle)jungleStation=id;else if(winter)winterStation=id;else station=id
+      paint()
+      const panel=$(jungle?'jungle-ledger':winter?'winter-ledger':'march-ledger')
+      panel.scrollIntoView({block:'center'})
+      const title=panel.querySelector('h3');title.tabIndex=-1;title.focus({preventScroll:true})
+    }
+  })
   const regionPins=new Map()
   const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
@@ -133,10 +155,18 @@ export function deck({submit,found,reload}){
   }
   function positions(isWide){
     wide=isWide;el.dataset.wide=String(wide);$('deck-wide').setAttribute('aria-pressed',String(wide))
-    if(!coast)return
+    if(!coast||disabled)return
     const tag=wide&&folded&&['tile','march'].includes(mode)
     ctx.classList.toggle('chart-tag',tag);$('deck-unfold').hidden=!tag
+    atlas.draw(wide,coast)
+    const charting=wide&&Boolean(state?.interregions?.fishery)
+    el.classList.toggle('world-overview',charting)
+    ctx.classList.toggle('under-chart',charting&&(mode==='footing'||mode!=='found'&&$('strategic-atlas').dataset.tracking==='true'))
+    if(charting){if(tag&&!ctx.classList.contains('under-chart'))anchorCard();return}
     anchorCard()
+    if(focusAfterZoom&&!ctx.hidden){
+      focusAfterZoom=false;$('deck-name').focus({preventScroll:true})
+    }
     const marker=$('deck-unit'),pin=coast.unitPin()
     marker.hidden=!pin || pin.x<0 || pin.x>el.clientWidth-8 || pin.y<108 || pin.y>el.clientHeight-110 || (!wide&&mode==='tile'&&unit===pin.unit&&choice===pin.id&&pin.unit!=='Packet landing')
     if(!marker.hidden){
@@ -187,7 +217,7 @@ export function deck({submit,found,reload}){
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state)paint();document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true);paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   async function open(){
     if(disabled||coast)return
@@ -398,6 +428,7 @@ export function deck({submit,found,reload}){
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled)
     posts(v);coast?.update(v);paint()
     if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own

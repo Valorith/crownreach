@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {chartShipment} from './shipment-chart.js'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
 import {openJungleRoads,openWinterRoads} from './regional-trade.mjs'
 import {settleJungle} from './jungle-economy.mjs'
@@ -26,6 +27,7 @@ test('commission, wait or launch in high water; a delivered hawser enables one t
   file(w,a,loom());assert.deepEqual(chart(w,b),privateBefore);tick(w)
   assert.equal(at(w,a).own.braid.ready,6);assert.throws(()=>file(w,b,ship('chute')),/braid/)
   file(w,a,ship('chute'));tick(w);assert.equal(at(w,a).own.cargo.at,'loom')
+  const trip=chartShipment(chart(w,a));assert.deepEqual([trip.end,trip.arrival,trip.warning],['winch',7,null]);assert.equal(chartShipment(chart(w,b)),null)
   const cold=JSON.parse(JSON.stringify(w));until(w,12);until(cold,12);assert.deepEqual(w,cold)
   assert.equal(at(w,a).own.credit,2);assert.equal(at(w,a).jungle.rack,1)
   const ordinary=structuredClone(w)

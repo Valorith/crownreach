@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Strategic four-region freight chart
+
+`npm.cmd run world:play:wide` plays a local merchant from founding through closing its browser context and reopening its saved local session with cargo in motion. The second profile is a new landless charter on a 390 × 844 touch viewport with reduced motion. On revision `539d04e`, the matched T6 view had 11 regional or relief pins on desktop with no selected destination, and 13 pins behind a harbour card on the phone. The revised phone overview has four regional entry points. A tracked shipment has a current-position crate, a direction arrow, a destination and a warning only when applicable. Waiting private orders never create a trace. The route geometry cache refreshes on a new personal shipment snapshot, and screen placement refreshes when the camera or shipment changes.
+
+The wide-chart test books a ridge caravan on T5, reopens the captain’s chart after loading, and checks two tides of dust at Red Notch. The caravan sold for four credits at Galehaven on its predicted T10. With a full treasury, its captain used one of those credits to retain a factor through the logbook. The other charter tapped White Reach, booked the ice runners and saw a five-tide breakup hold at Blue Gate. Its own keg earned two credits on the predicted T15 at Marsh Net Loft. It follows both the warning and the receiver with the keyboard. On the phone the two targets have separate hit areas of at least 44 px height and leave the crate visible. In the stationary reduced-motion sample the WebGL frame count stays flat for 450 ms. Context loss exposes the same destination in the logbook. Coastal relief, northern pitch and jungle rope forecasts are also exercised against actual engine settlements in the world suite.
+
+Matched captures are `outputs/strategic-freight/before-desktop.png` and `after-desktop.png` for the returning captain, and `before-phone.png` and `after-phone.png` for the new charter. `freight-phone.png` shows the returning captain’s tracked shipment at the same phone width. These are local Chrome captures and scripted choices. Physical-phone usability and hosted behavior require separate verification.
+
 ## Salt bid or public ferry repair
 
 Run `npm.cmd run world:play:crest -- --film` from the repo root with Node 24. It drives two independent Chrome profiles through the normal four-region entry on one disposable SQLite world, using eight-second wall-clock tides. Crownleaf Cordage commissions one coil and dispatches it over the outer reed ferries. The open rack receives it and pays the ordinary two credits. From the same T14 forecast, this captain sees a two-credit salt loading cost while the other sees two stores. Selecting either quote opens the ordinary order desk.

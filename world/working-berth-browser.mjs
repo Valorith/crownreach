@@ -154,7 +154,15 @@ async function merchantCampaign(){
 }
 try{
   browser=await chromium.launch({executablePath:browserPath,headless:true});await start(true)
-  if(process.argv.includes('--crest')){
+  if(process.argv.includes('--wide')||process.argv.includes('--wide-before')){
+    const {strategicRun}=await import('./strategic-browser.mjs')
+    const reopen=async i=>{
+      cookies[i]=await sessions[i].storageState()
+      await sessions[i].close()
+      return open(i)
+    }
+    await strategicRun({open,reopen,state,tide,errors})
+  }else if(process.argv.includes('--crest')){
     const {crestChoice}=await import('./crest-browser.mjs')
     await crestChoice({open,sessions,state,tide,errors})
   }else if(process.argv.includes('--sill')){
