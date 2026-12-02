@@ -11,9 +11,9 @@ const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
 const data=process.env.CROWNREACH_WORLD_DIR||path.join(root,'.crownreach','world-lab')
 function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
-export async function serve({ regions = false, relief = regions, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds } = {}) {
+export async function serve({ regions = false, relief = regions, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds, initial, trialCookie = false } = {}) {
   if (!file) await mkdir(data,{recursive:true})
-  const create=relief?createReliefCoast:coast?createCoast:createWorld
+  const create=initial??(relief?createReliefCoast:coast?createCoast:createWorld)
   if(tideSeconds!==undefined&&(!Number.isInteger(tideSeconds)||tideSeconds<5||tideSeconds>86400))throw Error('New local tables support tides from 5 to 86400 seconds.')
   const sea=openSea(file??path.join(data,worldFile(coast,relief)),now,time=>{
     const w=create(time)
@@ -28,13 +28,14 @@ export async function serve({ regions = false, relief = regions, coast = relief,
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       if (req.headers.host !== new URL(origin).host) return send(403,{error:'Use the loopback chart.'})
-      const cookie = relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
+      const cookie = trialCookie ? 'cr_soundings_trial_'+server.address().port : relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
       const token = (req.headers.cookie ?? '').split(';').map(part=>part.trim()).find(part=>part.startsWith(cookie+'='))?.slice(cookie.length+1)
       if (req.method === 'GET' && assets.has(req.url)) {
         const [file,type] = assets.get(req.url)
         return send(200,await readFile(path.join(root,file)),type)
       }
-      const identityCookie=key=>res.setHeader('Set-Cookie',cookie+'='+key+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000')
+      const cookieLife=trialCookie?86400:31536000
+      const identityCookie=key=>res.setHeader('Set-Cookie',cookie+'='+key+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+cookieLife)
       if (req.method === 'GET' && ['/state','/state?visit=1'].includes(req.url)) {
         if (!sea.knownIdentity(token)) identityCookie(sea.issueGuest())
         const view=sea.read(token,req.url.endsWith('?visit=1'))

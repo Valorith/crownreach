@@ -282,6 +282,8 @@ export function deck({submit,found,reload}){
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
     $('deck-nav').hidden=!k;$('deck-found').hidden=Boolean(k)
+    const charterLabel=fish?'Choose a charter':'Found a kingdom'
+    if(!k&&$('deck-found').lastElementChild.textContent!==charterLabel)$('deck-found').lastElementChild.textContent=charterLabel
     $('deck-notice').textContent=notice
     ctx.hidden=mode==='idle';$('deck-founder').hidden=mode!=='found'
     $('deck-detail').hidden=mode==='found';$('deck-effort').hidden=true
@@ -386,7 +388,7 @@ export function deck({submit,found,reload}){
   $('deck-unit').onclick=()=>{const pin=coast.unitPin();if(pin)pick(pin.id,pin.unit,!wide||pin.unit==='Packet landing')}
   $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{el.scrollIntoView();canvas.focus({preventScroll:true})}
   $('deck-nav').innerHTML=icon('flag')+'<span>Landings</span>';$('deck-nav').onclick=()=>state?.interregions?.fishery?showFooting():plot()
-  $('deck-found').innerHTML=icon('crown')+'<span>Found a kingdom</span>';$('deck-found').onclick=begin
+  $('deck-found').innerHTML=icon('crown')+'<span>Choose a charter</span>';$('deck-found').onclick=begin
   $('deck-close').onclick=()=>{pick(null);canvas.focus({preventScroll:true})}
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)

@@ -527,7 +527,9 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       renderer.shadowMap.needsUpdate=true
     }
     if(!initialized || (!prior?.me&&v.me)){
-      go(v.me?.home??v.entrance?.capital??0);focus.copy(goal);span=targetSpan;recamera();initialized=true
+      if(!v.me&&v.interregions?.fishery)overview()
+      else go(v.me?.home??v.entrance?.capital??0)
+      focus.copy(goal);span=targetSpan;recamera();initialized=true
     }
     const nextKey=v.owners.join(',')+'|'+v.kingdoms.map(k=>k?.home).join(',')
     if(markKey!==nextKey){

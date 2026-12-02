@@ -4,6 +4,8 @@ The local flagship is one continuing world. The Pearl Narrows are its first regi
 
 For a reproducible 56-tide contest between an established crown, two merchant charters and the NPCs, run `npm.cmd run world:play:competition`. The [campaign report](COMPETITION.md) compares gross receipts, spendable balances, connected holdings and flood recovery.
 
+For a fresh, disposable table on one laptop, run `npm.cmd run world:playtest`. The [two-captain playtest sheet](LOCAL-PLAYTEST.md) covers opening the two profiles, the ten-minute session, returning, stopping and resetting.
+
 ## Follow freight on the strategic chart
 
 Choose **Strategic overview** to see the four regions. Select a region name to zoom to its working quay, yard or loom. Once your own freight has loaded, the wide chart instead traces its remaining course. The crate is the present position, the arrow points along the journey, and the dark destination ticket gives the expected arrival tide. Select the ticket to inspect the receiver. An amber warning marks a delayed crossing or a threatened landing. **Show regions** and **Track freight** switch between the two views. Without WebGL, the same shipment and warning open their desks from the logbook.

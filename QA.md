@@ -631,3 +631,9 @@ This is a future moderated playtest. The local Chromium checks use independent p
 - [Phone-sized settlement with the original quote and clearing price](output/playwright/14-practice-settlement.png)
 - [The following wind, forecast delivery and alternate buyer](output/playwright/15-following-wind.png)
 - [Current rainbank and coastal run at 360 × 800](output/playwright/16-phone-almanac.png)
+
+## First local table — two independent captains
+
+`npm.cmd run world:playtest:check -- --capture` passed in real Chrome over ten wall-clock minutes. Both profiles entered through the game landing and saw the four regions at first entry. The keyboard crown gained its selected holding on tide 8. The 390 px touch merchant loaded the well-and-barge route, closed its profile and returned to its own tide-11 sale. At the tide-12 warning both saw the same terms and independently chose salt and the public hawser. The ferry opened on tide 16 and the second salt voyage settled for 5 credits on tide 16. The clock reached tide 20. A new launch reset the trial and preserved the regular-world control cookie. Ctrl+C released the actual launcher's loopback port.
+
+The disposable launcher passed cookie/storage isolation and rack checks. First-entry phone capture: `outputs/first-local-table/first-visit-phone.png`. Human choice and physical-phone touch remain unmeasured. See [the two-player facilitator sheet](world/LOCAL-PLAYTEST.md).
