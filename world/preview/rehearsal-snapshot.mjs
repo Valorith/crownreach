@@ -1,3 +1,4 @@
+import {requireWorldStorage} from './storage-boundary.mjs'
 // Offline fixture operator only. This module is absent from the Site bundle.
 import {createHash} from 'node:crypto'
 import {greatSites} from '../../public/great-chart.js'
@@ -47,6 +48,7 @@ function verify(data,scope){
 }
 
 export async function snapshot(db,scope){
+  await requireWorldStorage(db)
   const names=Object.keys(tables)
   const reads=names.map(n=>db.prepare('SELECT '+tables[n].join(',')+' FROM '+n+' ORDER BY '+tables[n][0]))
   const result=await db.batch(reads)
@@ -58,6 +60,7 @@ export async function snapshot(db,scope){
 }
 
 export async function restore(db,archive,scope){
+  await requireWorldStorage(db)
   requireValid(typeof archive?.document==='string'&&checksum(archive.document)===archive.sha256,'checksum')
   const data=JSON.parse(archive.document),world=verify(data,scope)
   // This first insert and every restored row share one D1 transaction. A racing

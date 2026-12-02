@@ -1,4 +1,5 @@
 import assets from 'soundings:preview-assets'
+import {requireWorldStorage} from './storage-boundary.mjs'
 import {visit,ChartError} from './sea.mjs'
 
 import {currentUser,digest,googleEnabled,googleConfig,googleLogin,logout} from '../../worker/google.js'
@@ -34,6 +35,9 @@ export async function handle(request,env,now=Date.now){
   const redirect=(cookie)=>new Response(null,{status:303,headers:{...responses,Location:'/',...(cookie?{'Set-Cookie':cookie}:{})}})
   if(request.method==='POST' && request.headers.get('Origin')!==url.origin)return reply(403,{error:'File orders from this chart.'})
   try{
+    const asset=Object.hasOwn(assets,url.pathname)?assets[url.pathname]:null
+    if(request.method==='GET' && asset && route!=='')return new Response(asset[1],{headers:{...responses,'Content-Type':asset[0]+'; charset=utf-8'}})
+    await requireWorldStorage(db)
     const config={CROWNREACH_ORIGIN:env.PREVIEW_ORIGIN,GOOGLE_CLIENT_ID:env.PREVIEW_GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:env.PREVIEW_GOOGLE_CLIENT_SECRET}
     const available=googleEnabled(config,url.origin)
     if(request.method==='GET' && ['auth/google','auth/google/callback'].includes(route)){
@@ -44,8 +48,6 @@ export async function handle(request,env,now=Date.now){
       const result=await logout(request,db)
       return redirect(result.headers.get('Set-Cookie'))
     }
-    const asset=Object.hasOwn(assets,url.pathname)?assets[url.pathname]:null
-    if(request.method==='GET' && asset && route!=='')return new Response(asset[1],{headers:{...responses,'Content-Type':asset[0]+'; charset=utf-8'}})
     const reading=route==='state' && request.method==='GET',home=route==='' && request.method==='GET'
     if(!home && !reading && !(request.method==='POST' && ['found','orders','moor','ack','account/link'].includes(route)))return reply(404,{error:'Unknown chart route.'})
     const user=await currentUser(request,db)

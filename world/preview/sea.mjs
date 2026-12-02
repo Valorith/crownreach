@@ -1,4 +1,5 @@
 import {createReliefCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
+import {requireWorldStorage} from './storage-boundary.mjs'
 import {regionalExtension} from '../regional-trade.mjs'
 import {checkpoint,homecoming,nextMoves} from '../homecoming.mjs'
 
@@ -9,6 +10,7 @@ const retryLimit=8
 const revisionGuard='EXISTS (SELECT 1 FROM preview_sea WHERE id=1 AND revision=?)'
 
 export async function initialize(db,world){
+  await requireWorldStorage(db)
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO preview_sea (id,revision,state) VALUES(1,0,?)').bind(JSON.stringify(world)),
     ...world.journal.map(e=>db.prepare('INSERT OR IGNORE INTO preview_tides(tide,record) VALUES(?,?)').bind(e.tide,JSON.stringify(e)))
@@ -30,6 +32,7 @@ async function catchUp(db,world,revision,time){
 // For a separately bound timer. No charter lookup, visitor checkpoint, or initialization.
 export async function advanceDue(db,cutoff){
   if(!Number.isSafeInteger(cutoff)||cutoff<0||cutoff>Date.now())throw Error('Invalid clock cutoff.')
+  await requireWorldStorage(db)
   for(let attempt=0;attempt<retryLimit;attempt++){
     const row=await db.prepare('SELECT state,revision FROM preview_sea WHERE id=1').first()
     if(!row)throw Error('The scheduled world is missing.')

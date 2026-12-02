@@ -4,9 +4,20 @@ import {fileURLToPath} from 'node:url'
 import {readFile,readdir} from 'node:fs/promises'
 import {Miniflare} from 'miniflare'
 import {bundle} from './build.mjs'
+import {requireWorldStorage} from './storage-boundary.mjs'
 
 const here=path.dirname(fileURLToPath(import.meta.url))
 export const origin='https://soundings-preview.invalid',owner='local-preview-owner'
+export async function applyLocalPreviewMigrations(db){
+  await requireWorldStorage(db,{beforeMigration:true})
+  await db.prepare('CREATE TABLE IF NOT EXISTS preview_local_migrations(name TEXT PRIMARY KEY)').run()
+  for(const file of (await readdir(path.join(here,'drizzle'))).filter(s=>s.endsWith('.sql')).sort()){
+    if(await db.prepare('SELECT 1 FROM preview_local_migrations WHERE name=?').bind(file).first())continue
+    const sql=await readFile(path.join(here,'drizzle',file),'utf8')
+    await db.batch([...sql.split('--> statement-breakpoint').map(q=>db.prepare(q.trim())),
+      db.prepare('INSERT INTO preview_local_migrations VALUES(?)').bind(file)])
+  }
+}
 export async function emulator(dir,{script,now,regions=false}={}){
   const mf=new Miniflare({host:'127.0.0.1',cf:false,modules:true,script:script??await bundle({clockFixture:Boolean(now)}),
     compatibilityDate:'2026-05-15',d1Persist:dir,d1Databases:['WORLD_DB'],
@@ -14,13 +25,7 @@ export async function emulator(dir,{script,now,regions=false}={}){
     ...(now?{serviceBindings:{FIXTURE_TIME:()=>new Response(String(now()))}}:{})})
   try{
     const db=await mf.getD1Database('WORLD_DB')
-    await db.prepare('CREATE TABLE IF NOT EXISTS preview_local_migrations(name TEXT PRIMARY KEY)').run()
-    for(const file of (await readdir(path.join(here,'drizzle'))).filter(s=>s.endsWith('.sql')).sort()){
-      if(await db.prepare('SELECT 1 FROM preview_local_migrations WHERE name=?').bind(file).first())continue
-      const sql=await readFile(path.join(here,'drizzle',file),'utf8')
-      await db.batch([...sql.split('--> statement-breakpoint').map(q=>db.prepare(q.trim())),
-        db.prepare('INSERT INTO preview_local_migrations VALUES(?)').bind(file)])
-    }
+    await applyLocalPreviewMigrations(db)
     return {mf,db}
   }catch(e){await mf.dispose();throw e}
 }
