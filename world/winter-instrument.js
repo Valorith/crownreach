@@ -50,6 +50,7 @@ function crossingCard(box,{file,pick,plot,chosen,choose}){
       const crossing=v.tide+2+m.courses.runners.held
       passage=key==='runners'?(eta.held?'Wait '+eta.held+(eta.held===1?' tide':' tides')+' · cross T'+crossing:'Cross on firm ice T'+crossing):'Via Bell Skerry · no ice wait'
     }
+    if(!cargo&&key==='runners')passage=(eta.held?'One lamp':'Two lamps')+' · '+passage
     if(reading.textContent!==passage)reading.textContent=passage
     let blocked=''
     if(!v.me)blocked='Found a charter first'

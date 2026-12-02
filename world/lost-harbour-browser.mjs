@@ -144,6 +144,9 @@ try{
   }else if(process.argv.includes('--league')){
     const {leaguePassage}=await import('./league-browser.mjs')
     await leaguePassage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--cairnwick')){
+    const {wickVoyage}=await import('./cairnwick-browser.mjs')
+    await wickVoyage({open,close,reach,view,restart})
   }else if(process.argv.includes('--rose-steps')){
     const {roseVoyage}=await import('./rose-steps-browser.mjs')
     await roseVoyage({open,close,reach,view,restart})

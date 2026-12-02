@@ -36,6 +36,7 @@
     "world:play:salt-yard": "node world/lost-harbour-browser.mjs --rose-steps",
     "world:play:loom": "node world/crownleaf-browser.mjs",
     "world:play:sill": "node world/working-berth-browser.mjs --sill",
+    "world:play:cairnwick": "node world/lost-harbour-browser.mjs --cairnwick",
     "world:play:ice": "node world/working-berth-browser.mjs --breakup",
     "world:play:browser": "node world/working-berth-browser.mjs",
     "world:jungle": "node world/server.mjs --play",

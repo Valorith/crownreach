@@ -18,6 +18,48 @@ function staveHall(b,x,y,z,size){
 function pitchKeg(b,x,y,z,s=1){
   rings(b,x,y,z,[[.105*s,0],[.126*s,.034*s],[.13*s,.126*s,undefined,0,0,'#a17b52'],[.12*s,.18*s,undefined,0,0,'#4a5456'],[.11*s,.19*s,undefined,0,0,'#d7974a']],8,'#6e5140',.3)
 }
+function cairnwickKiln(b,p){
+  const {x,y,z}=p
+  // A squat sod-backed cookhouse, split spruce billets and the iron pitch retort.
+  staveHall(b,x-.40,y,z-.30,.67)
+  const u=x+.19,v=z-.19
+  rings(b,u,y-.06,v,[[.42,0,.32],[.40,.15,.30],[.36,.30,.27,.01,0,'#65747b'],
+    [.35,.32,.27,.01,0,'#cadbdc'],[.31,.38,.24,.02,.01,'#859296'],
+    [.26,.50,.21,.03,.01,'#756c60'],[.20,.56,.17,.04,.01,'#beced0']],8,'#647079',.18,.09,14)
+  const mouth=v+.28
+  slit(b,u,y+.035,mouth,1,0,.094,.17,'#3c4145')
+  slit(b,u,y+.04,mouth+.005,1,0,.057,.068,'#db995c')
+  rings(b,u+.025,y+.46,v,[[.20,0,.16],[.18,.16,.15],[.095,.24,.091],[.076,.27,.075],
+    [.071,.46,.068],[.092,.47,.086],[.086,.51,.08,0,0,'#d8dfe1']],7,'#414e55',.2)
+  beam(b,[u+.14,y+.55,v+.04],[u+.32,y+.48,v+.20],.028,'#af825a')
+  beam(b,[u+.32,y+.48,v+.20],[u+.32,y+.33,v+.26],.026,'#8c694a')
+  for(let j=0;j<4;j++){
+    const a=x+.44+j*.076
+    beam(b,[a,y+.01,z-.58],[a-.055,y+.065,z-.31],.052,'#92684c')
+  }
+  // A split pine burn and a felt-capped tar drawer give the working face a human scale.
+  const hand=x+.54,side=z+.11
+  for(const dx of [-.046,.046])beam(b,[hand+dx,y-.06,side],[hand+dx,y+.12,side],.029,'#4c5962')
+  rings(b,hand,y+.06,side,[[.09,0,.066],[.075,.12,.054],[.082,.19,.068]],7,'#7d483a',.2)
+  rings(b,hand,y+.24,side,[[.063,0,.052],[.084,.07,.072],[.061,.12,.066]],7,'#dbceb1')
+  slit(b,hand,y+.258,side+.056,1,0,.034,.044,'#825f4c')
+  beam(b,[hand-.044,y+.20,side],[u+.29,y+.28,v+.24],.024,'#bba585')
+  // Low drifts bank against the shed on its uphill side without crossing the sled way.
+  for(const [dx,dz,size] of [[-.62,-.57,.35],[.55,-.39,.27]]){
+    rings(b,x+dx,y-.10,z+dz,[[size*1.45,0,size*.74],[size,.16,size*.52,.06,0,'#bed6dd'],
+      [size*.60,.20,size*.30,.12,.02,'#ebeeeb']],7,'#9ebdc9',.32,.17,12)
+  }
+  // The way slopes to the rear runner of the waiting sledge.
+  for(const zz of [.22,.44]){
+    beam(b,[x-.13,y+.19,z+zz],[x+.72,y+.28,z+zz],.044,'#9a785a')
+    for(const dx of [.11,.65])beam(b,[x+dx,y-.16,z+zz],[x+dx,y+.22,z+zz],.044,'#69645d')
+  }
+  for(let j=0;j<7;j++){
+    const a=x-.11+j*.127,h=y+.206+j*.012
+    b.quad([a,h,z+.19],[a,h,z+.48],[a+.116,h+.011,z+.48],[a+.116,h+.011,z+.19],j%3?'#c0a485':'#b39574')
+  }
+  for(const [dx,dz,h] of [[-.74,-.40,.64],[.31,-.64,.86],[.61,-.51,.65]])snowFir(b,x+dx,y,z+dz,h,13+Math.round(10*dx))
+}
 export function buildWhiteReach(){
   const b=new Surface(),points=[],keys=new Set()
   const cfg=whiteReach,sites=Object.entries(cfg.nodes).filter(([,n])=>n.col!=null)
@@ -30,7 +72,7 @@ export function buildWhiteReach(){
     const y=isStation ? .40 : .37+.09*noise(seed)
     for(let j=0;j<6;j++){
       const a=corner(sp,j),c=corner(sp,j+1),p=[a[0],.33,a[1]],q=[c[0],.33,c[1]]
-      b.tri([x,y,z],q,p,color(kind==='^'?'#c7dce6':'#e0e8ec',.965+noise(seed+j)*.055))
+      b.tri([x,y,z],p,q,color(kind==='^'?'#c7dce6':'#e0e8ec',.965+noise(seed+j)*.055))
       const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,row=Math.round(mz/1.5+6.5),column=Math.round(mx/Math.sqrt(3)+10.5-Math.abs(row%2)*.5)
       if(keys.has([column,row].join()))continue
       const edge=(pt,f,h)=>[x+(pt[0]-x)*f,h,z+(pt[1]-z)*f]
@@ -47,11 +89,7 @@ export function buildWhiteReach(){
     }else if(!isStation&&noise(seed)>.31){
       for(let j=0;j<3;j++)snowFir(b,x-.36+j*.21,y,z-.25+noise(seed+j)*.24,.46+.46*noise(seed+5*j),seed+j)
     }else if(isStation&&b.id==='frost'){
-      staveHall(b,x-.17,y,z-.24,.75)
-      for(let j=0;j<4;j++)snowFir(b,x-.51+j*.26,y,z-.55,.64+.32*noise(j),j)
-      rings(b,x+.45,y,z+.05,[[.20,0],[.18,.12],[.14,.15,undefined,0,0,'#efa33e']],9,'#625853')
-      beam(b,[x+.26,y+.22,z+.05],[x+.64,y+.30,z+.05],.018,'#6a5749')
-      for(const dz of [-.08,.09])beam(b,[x+.31,y+.028,z+.12+dz],[x+.62,y+.035,z+.20+dz],.035,'#ab8461')
+      cairnwickKiln(b,sp)
     }else if(isStation&&b.id==='drift'){
       for(let j=0;j<4;j++)beam(b,[x-.35,y+.05+j*.035,z-.20+j*.13],[x+.38-j*.1,y+.09,z+.13+j*.09],.078,'#ad8868')
       staveHall(b,x+.31,y,z-.36,.44)
@@ -86,6 +124,16 @@ export function winterBerth(id){
   const p=regionalPosition(whiteReach.nodes[id])
   return {x:p.x+(id==='steps'?-1.24:1.10),y:.085,z:p.z+.16}
 }
+// A tilted slab has a sheer blue upwind face and an overhanging lip of snow.
+function pressureSlab(b,x,y,z,w,h,lean){
+  const a=[x-w,y,z-.074],c=[x+w,y,z-.10],d=[x+w*.71+lean,y+h,z+.042],e=[x-w*.62+lean,y+h*.78,z+.09]
+  const back=q=>[q[0]+.016,q[1]-.015,q[2]+.092]
+  b.quad(a,e,d,c,'#689ba9');b.quad(back(c),back(d),back(e),back(a),'#a6cbd0')
+  b.quad(a,back(a),back(e),e,'#82b9c4');b.quad(c,d,back(d),back(c),'#588796')
+  b.quad(e,back(e),back(d),d,'#dcece8')
+  const lip=q=>[q[0],q[1]-.037,q[2]-.022]
+  b.quad(e,lip(e),lip(d),d,'#c6e4e4')
+}
 // The ice road follows the actual sled waypoints. Each plate carries its own
 // tracks so the trail visibly breaks with the ice rather than crossing water.
 export function blueGate(){
@@ -96,11 +144,32 @@ export function blueGate(){
     const section=Math.min(2,Math.floor(t*3)),f=t*3-section,a=spine[section],b=spine[section+1]
     return [a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f]
   }
-  const gate=along(.25),gx=gate[0]-.53,gz=gate[1]
-  for(const dx of [0,1.08]){
-    rings(pier,gx+dx,.01,gz,[[.11,0],[.10,.13],[.071,.17],[.043,.18],[.043,.66],[.054,.70]],6,'#925c42')
-    beam(pier,[gx+dx,.52,gz],[gx+dx,.62,gz],.054,'#f5dfaa')
+  const gate=along(.25)
+  // Both halves of the pilot cairn are built onto the fixed shore beside the runner tracks.
+  const gx=gate[0]-.62,gz=gate[1]-.07
+  for(const [dx,dz,r,h] of [[-.18,-.14,.42,.37],[-.46,-.09,.27,.26],[.02,.15,.24,.15],[1.31,-.03,.31,.41],[1.50,-.23,.30,.22]]){
+    rings(pier,gx+dx,.005,gz+dz,[[r,0,r*.64],[r*.78,h*.45,r*.61,.045,0,'#6298a6'],
+      [r*.67,h*.68,r*.50,.08,-.02,'#90c6ce'],[r*.58,h*.75,r*.43,.10,-.02,'#dbebdf'],
+      [r*.19,h,r*.21,.16,-.04,'#e9ede2']],5,'#568d9e',dx,.20,4)
   }
+  for(const [dx,dz,w,h] of [[-.38,-.26,.21,.56],[-.69,-.15,.23,.33],[1.42,.06,.24,.48],[1.70,.13,.18,.32]])
+    pressureSlab(pier,gx+dx,.043,gz+dz,w,h,dx<0?-.13:.10)
+  rings(pier,gx,.08,gz,[[.26,0,.22],[.25,.21,.20],[.21,.24,.18,.01,0,'#e0e5d9'],
+    [.18,.42,.15],[.19,.45,.16,.01,0,'#c4d3d3'],[.13,.59,.12]],7,'#5f7079',.19,.15,9)
+  const lamp=(s,x,y,z)=>{
+    rings(s,x,y,z,[[.118,0,.10],[.156,.047,.135],[.105,.083,.092,0,0,'#75593f'],
+      [.121,.17,.108,0,0,'#ffdf88'],[.088,.27,.082,0,0,'#ffe8ae'],[.156,.28,.139,0,0,'#715a48'],
+      [.128,.32,.12],[.039,.38,.036,0,0,'#d0ba8c']],7,'#495761',.2)
+    for(const dx of [-.092,.092])beam(s,[x+dx,y+.075,z+.065],[x+dx*.88,y+.272,z+.064],.009,'#504e46')
+  }
+  lamp(pier,gx,.62,gz+.065)
+  for(const dx of [-.19,.19])
+    beam(pier,[gx+dx,.42,gz-.015],[gx+dx*.63,1.46,gz-.04],.027,'#625a4b')
+  beam(pier,[gx-.23,1.45,gz-.04],[gx+.21,1.48,gz-.04],.04,'#a47c52')
+  beam(pier,[gx-.11,.95,gz-.045],[gx+.12,1.19,gz-.04],.016,'#856f57')
+  // The second lamp stays raised only for a booking whose first crossing has no wait.
+  const upper=new Surface();upper.id='gate';lamp(upper,0,0,0)
+  const lens=upper.mesh();lens.position.set(gx,1.055,gz+.05);lens.userData.regionNode='gate'
   // Timber loading stage at Warden Steps, with a lit pilot lantern over the lee landing.
   const quay=winterBerth('steps');pier.id='steps'
   for(let i=0;i<9;i++){
@@ -112,14 +181,6 @@ export function blueGate(){
   const lx=quay.x+.12,lz=quay.z+.23
   beam(pier,[lx,.28,lz],[lx,.73,lz],.036,'#6b5948')
   rings(pier,lx,.65,lz,[[.12,0],[.10,.045],[.091,.15,undefined,0,0,'#f9cf79'],[.13,.17,undefined,0,0,'#89654b'],[.021,.27]],5,'#795d48')
-  const bar=new Surface();bar.id='gate'
-  beam(bar,[0,0,0],[1.03,0,0],.049,'#cf774b')
-  for(const x of [.18,.51,.85])beam(bar,[x,0,0],[x+.12,0,0],.053,'#ffdf9d')
-  const arm=bar.mesh();arm.position.set(gx,.45,gz);arm.userData.march=true
-  const alert=new Surface();alert.id='gate'
-  for(const dy of [0,.14])alert.tri([gx,.87+dy,gz],[gx-.32,.77+dy,gz+.035],[gx,.72+dy,gz],'#c97935')
-  beam(alert,[gx,.64,gz],[gx,1.06,gz],.022,'#805d44')
-  const flags=alert.mesh();flags.userData.march=true
   // Port and starboard fairway marks sit on the charted lee passage.
   pier.id='skerry'
   for(const [i,[col,row]] of [[7,-3],[8,-2],[9,-1]].entries()){
@@ -128,7 +189,7 @@ export function blueGate(){
     beam(pier,[x,.13,z],[x,.43,z],.023,'#eac48e')
     rings(pier,x,.40,z,[[.091,0],[.08,.048],[0,.16]],4,i===1?'#f1cc7a':'#cf764b',.3)
   }
-  const mesh=pier.mesh();mesh.userData.march=true;mesh.add(arm,flags)
+  const mesh=pier.mesh();mesh.userData.march=true;mesh.add(lens)
   const plates=[]
   for(let i=0;i<6;i++){
     const start=.13+i*.124,end=start+.122,[ax,az]=along(start),[bx,bz]=along(end)
@@ -139,28 +200,36 @@ export function blueGate(){
     const height=.098+(i%2)*.012
     for(let j=0;j<rim.length;j++){
       const [x,z]=rim[j],[u,v]=rim[(j+1)%rim.length]
-      s.tri([0,height+.019,0],[x,height,z],[u,height,v],j%4?'#cfdfdc':'#dceae2')
+      s.tri([0,height+.019,0],[u,height,v],[x,height,z],j%4?'#bcdadd':'#d4e8e5')
       s.quad([x,height,z],[u,height,v],[u*.97,-.012,v*.97],[x*.97,-.012,z*.97],j%2?'#7babb4':'#91bec1')
     }
     for(const dx of [-.115,.115]){
       beam(s,[x0+dx,height+.019,z0],[x1+dx,height+.019,z1],.016,'#76949a')
     }
+    // Pressure has piled angular rafts outside the sled tracks. They part with the supporting floe.
+    if(i===1||i===2||i===4){
+      const side=i===2?-1:1
+      pressureSlab(s,side*.42,height,-.015,.10,.32,side*.09)
+      for(const [off,dz,h] of [[.32,-.08,.16],[.42,.025,.24],[.37,.13,.11]]){
+        rings(s,side*off,height-.012,dz,[[.13,0,.095],[.12,h*.30,.08,.018,0,'#73aab5'],
+          [.09,h*.74,.06,.04*side,.013,'#a1d0d2'],[.053,h,.042,.07*side,.025,'#e3eee5']],5,'#86b8bf',.3,.14,i+3)
+      }
+    }
     if(i%2===0)rings(s,x0+.35,height,z0+.13,[[.108,0,.06],[.081,.062,.054],[.022,.13,.023]],5,'#b1ccd1',i)
     const piece=s.mesh();piece.userData.march=true;mesh.add(piece)
     plates.push({piece,cx,cz,side:i%2?1:-1,index:i})
   }
-  mesh.userData.road={plates,arm,flags}
+  mesh.userData.road={plates,lens}
   return mesh
 }
-export function setIcePosition(mesh,broken,warning){
-  const {plates,arm,flags}=mesh.userData.road
+export function setIcePosition(mesh,broken,bookingWait){
+  const {plates,lens}=mesh.userData.road
   for(const {piece,cx,cz,side,index} of plates){
     piece.position.set(cx+side*(.32+.09*(index%3))*broken,0,cz+(index-2.5)*.10*broken)
     piece.rotation.y=side*(.12+(index%3)*.075)*broken
     piece.rotation.z=side*.054*broken
   }
-  arm.rotation.z=(1-broken)*1.26
-  flags.visible=warning
+  lens.visible=!bookingWait
 }
 // The loft uses harbour daymarks: an empty hoop, one ensign, or crossed blades for a divided shore.
 function workingPier(b,p,signal){
@@ -256,7 +325,10 @@ export function winterWork(m){
     const site=regionalPosition(whiteReach.nodes[id]);b.id=id
     const model=dispatchModel(m)
     if(model&&m.stock[id])dispatchStand(b,site,model,m.catchShare)
-    for(let i=0;i<m.stock[id];i++)pitchKeg(b,site.x+.14+i*.24,site.y,site.z+.34,1.1)
+    for(let i=0;i<m.stock[id];i++){
+      const {x,y,z}=pitchStockPosition(id,i)
+      pitchKeg(b,x,y,z,1.1)
+    }
   }
   b.id='loft'
   const daymark=m.signal?workingPier(b,p,m.signal):null
@@ -310,6 +382,26 @@ export function winterWork(m){
     }
   }
   return mesh
+}
+// During a witnessed departure the single public keg leaves the yard and rides onto its sledge.
+function pitchStockPosition(id,index){
+  const p=regionalPosition(whiteReach.nodes[id])
+  return {x:p.x+(id==='frost'?.37:.14)+index*.24,y:p.y+(id==='frost'?.25+index*.024:0),z:p.z+.34}
+}
+export function loadingSledge(sledPoint,remaining){
+  const sled=winterCarrier(false,false,true),b=new Surface()
+  pitchKeg(b,0,0,0,1.12)
+  const keg=b.mesh();keg.userData.regionNode='frost';sled.add(keg)
+  const stock=pitchStockPosition('frost',Math.min(1,remaining))
+  sled.userData.stow=t=>{
+    // Coordinates are relative to polarPoint('frost'). Tip the keg over the skids and stand it in the lashings.
+    const f=t*t*(3-2*t)
+    keg.position.set((stock.x-sledPoint.x)*(1-f)+.08*f,
+      (stock.y-sledPoint.y)*(1-f)+.16*f+.042*Math.sin(Math.PI*f),(stock.z-sledPoint.z)*(1-f))
+    keg.rotation.z=.61*Math.sin(Math.PI*f)
+  }
+  sled.userData.stow(0)
+  return sled
 }
 export function winterCarrier(sailing,league=false,empty=false){
   const b=new Surface()

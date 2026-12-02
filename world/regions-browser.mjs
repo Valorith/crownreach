@@ -209,7 +209,7 @@ async function playNorth(){
     await salt.emulateMedia({reducedMotion:'reduce'});await salt.setViewportSize({width:390,height:844})
   }
   await salt.locator('#deck-winter').tap();await salt.locator('#deck-name').getByText('Marsh Net Loft').waitFor()
-  await salt.locator('#winter-slip .winter-terms').getByText(/1 tarred net · 1 extra smoked catch/).waitFor()
+  await salt.locator('#winter-slip .winter-terms').getByText(/1 fishing net · 1 extra smoked catch/).waitFor()
   assert.equal(await salt.locator('#coast-canvas').getAttribute('data-winter-nets'),'1')
   assert.ok(await salt.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await image(salt,'marsh-net-loft-phone')
   const ledger=await profile[0].newPage()
@@ -217,7 +217,7 @@ async function playNorth(){
     HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args)}})
   await ledger.goto(app.url);await ledger.locator('#winter-ledger').waitFor()
   await ledger.locator('#winter-ledger').getByRole('button',{name:'Visit Marsh Net Loft'}).click()
-  await ledger.locator('#winter-ledger .winter-terms').getByText(/1 tarred net · 1 extra smoked catch/).waitFor();await ledger.close()
+  await ledger.locator('#winter-ledger .winter-terms').getByText(/1 fishing net · 1 extra smoked catch/).waitFor();await ledger.close()
   const collision=await salt.evaluate(()=>document.querySelector('#deck-march').getBoundingClientRect().right>document.querySelector('#deck-winter').getBoundingClientRect().left)
   assert.equal(collision,false)
   const end=await state(0);assert.equal(end.interregions.own.credit,6);assert.equal(end.interregions.winter.extraCatch,1)

@@ -1,7 +1,7 @@
 import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
-import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier} from '/winter-mesh.js'
+import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
@@ -261,19 +261,19 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(!raft){raft=mode==='porter'?coilCarrier():mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
   }
-  let hoistStart=null,catchStart=null,iceShift=null,iceWarning=false
+  let hoistStart=null,catchStart=null,iceShift=null,iceBookingWait=false
   function updateWinter(v,prior){
     const m=v.interregions?.winter;if(!m)return
     if(!north){north=buildWhiteReach();scene.add(north.mesh);fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points],72)
       renderer.shadowMap.needsUpdate=true}
     if(!ice){ice=blueGate();scene.add(ice)}
-    const road=iceRoadState(m),warning=road==='last-ice'
-    if(icePhase!==m.hard||iceWarning!==warning){
+    const road=iceRoadState(m),bookingWait=m.courses.runners.held>0
+    if(icePhase!==m.hard||iceBookingWait!==bookingWait){
       const from=icePhase===false?1:0,to=m.hard?0:1
       iceShift=icePhase!==undefined&&from!==to&&seen&&!reduced.matches?{from,to,start:performance.now()}:null
-      icePhase=m.hard;iceWarning=warning
-      setIcePosition(ice,iceShift?from:to,warning)
+      icePhase=m.hard;iceBookingWait=bookingWait
+      setIcePosition(ice,iceShift?from:to,bookingWait)
       canvas.dataset.iceRoad=road
       renderer.shadowMap.needsUpdate=true
     }
@@ -307,6 +307,13 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     const course=cfg.courses[load?.course??r.course],at=load?.at??course.stops.at(-1),count=load?.coils??r?.coils??1
     const position=river?riverLanding:polarPoint,points=river?reedPoints:winterPoints
     const nextMode=river?'canoe':load?course.legs[load.step]:course.legs.at(-1)
+    const p=at==='frost'?polarPoint(at):null
+    if(p&&r?.result==='loaded'&&r.tide===v.tide&&prior?.tide+1===v.tide&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span){
+      if(raft){scene.remove(raft);disposeObject(raft)}
+      raft=loadingSledge(p,v.interregions.winter.stock.frost);raftKey='loading';raft.userData.regionNode=at;raft.position.copy(p);scene.add(raft)
+      carrierLeg={start:performance.now(),duration:790,at,mode:nextMode,count,position,tag:'winterTravel',loading:true}
+      canvas.dataset.winterTravel='loading';return
+    }
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&(portaged||last?.region===cfg.id&&last.at!==at)){
       let ps=portaged?crownleafPortage().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,last.course,last.step)
@@ -324,7 +331,13 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(!carrierLeg)return
     const {curve,start,duration,mode,at,landed,count,position,tag}=carrierLeg
     // A tide can arrive after this frame's timestamp but before its callback.
-    const t=reduced.matches?1:clamp((now-start)/duration,0,1),d=curve.getTangent(Math.min(t,.998))
+    const t=reduced.matches?1:clamp((now-start)/duration,0,1)
+    if(carrierLeg.loading){
+      raft.userData.stow(t)
+      if(t===1){carrierLeg=null;showRegionalUnit(mode,at,count);raft.position.copy(position(at));canvas.dataset[tag]='settled'}
+      return
+    }
+    const d=curve.getTangent(Math.min(t,.998))
     raft.position.copy(curve.getPoint(t));raft.rotation.y=-Math.atan2(d.z,d.x)
     if(raft.userData.stride){
       const gait=Math.sin(t*Math.PI*8)
@@ -388,6 +401,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
     }
+    if(id==='frost'&&travel){goal.y-=.12;targetSpan=w<620?4.85:4.0}
     if(id==='rose'&&travel){goal.x-=w<620?.42:.18;goal.y-=.30;targetSpan=w<620?4.95:3.75}
     if(id==='market'&&travel&&village){
       const p=nodePoint('market')
@@ -398,7 +412,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       targetSpan=Math.max(4.65,(w<620?4.8:4.45)*h/w)
     }
     if(id==='gate'&&travel){
-      const p=seaStep([10,-3]).lerp(seaStep([7,-2]),.46)
+      const p=seaStep([10,-3]).lerp(seaStep([7,-2]),w<620?.39:.37)
       goal.set(p.x,p.z);targetSpan=Math.max(5.9,(w<620?7.45:6.15)*h/w)
     }
     dirty=true;wake()
@@ -538,6 +552,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     ray.setFromCamera(local(x,y),camera)
     const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
+      if(!o.visible)continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
       if(o.userData.march){if(id)return {region:id};return null}
       if(id>=0)return {id,unit:o.userData.unit}}
@@ -772,7 +787,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       }
       if(iceShift){
         const t=reduced.matches?1:clamp((now-iceShift.start)/1100,0,1)
-        setIcePosition(ice,T.MathUtils.lerp(iceShift.from,iceShift.to,t*t*(3-2*t)),iceWarning)
+        setIcePosition(ice,T.MathUtils.lerp(iceShift.from,iceShift.to,t*t*(3-2*t)),iceBookingWait)
         if(t===1){iceShift=null;renderer.shadowMap.needsUpdate=true}
       }
       if(hoistStart!==null&&rack?.userData.daymark){
