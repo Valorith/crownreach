@@ -5,7 +5,7 @@ import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
-import {leads,landingTerms,berthIcon,berthSlip,returnBearing,stampWork} from '/foothold.js'
+import {leads,landingTerms,berthIcon,berthSlip,returnBearing,returnBerths,stampWork} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
@@ -247,6 +247,47 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     const fish=v.interregions.fishery
     return fish?.canFile&&v.homecoming&&fish.stamp?.tide>v.homecoming.since&&!v.me.order&&!v.me.cargo&&!v.interregions.own?.cargo
   }
+  const post=$('return-post'),postLinks=post.querySelector('div')
+  function showReturnPost(v){
+    const receipt=mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&v.homecoming?.delivery
+    const calls=receipt?returnBerths(v,v.homecoming.since):[]
+    const previous=post.contains(document.activeElement)?document.activeElement.dataset.call:null
+    post.hidden=calls.length===0
+    const sale=receipt?.sale!=null&&station==='market'
+    ctx.classList.toggle('return-market',Boolean(sale&&calls.length))
+    $('return-market').hidden=!sale
+    const ids=calls.map(c=>c.id).join('/')
+    if(post.dataset.calls!==ids){
+      postLinks.replaceChildren(...calls.map(c=>{
+        const b=document.createElement('button');b.type='button';b.dataset.call=c.id
+        b.innerHTML=stamp(c.sponsor===3?'meridian':'slate')+'<span></span><small></small>'
+        b.querySelector('span').textContent=portName(c.port)
+        b.querySelector('small').textContent='Before T'+c.expires
+        b.setAttribute('aria-label','Inspect '+portName(c.port)+' relief berth, file before tide '+c.expires)
+        return b
+      }))
+      post.dataset.calls=ids
+      if(previous)(Array.from(postLinks.children).find(b=>b.dataset.call===previous)??$('deck-name')).focus({preventScroll:true})
+    }
+    const close=$('deck-close'),meaning=receipt?'Mark return report read and close':'Close selection'
+    if(close.title!==meaning){close.title=meaning;close.setAttribute('aria-label',meaning)}
+  }
+  $('return-market').onclick=busyRun(async()=>{
+    await acknowledge()
+    $('deck-name').focus({preventScroll:true})
+  })
+  post.onclick=e=>{
+    const id=e.target.closest('button')?.dataset.call
+    if(!id||!state.homecoming)return
+    const since=state.homecoming.since
+    busyRun(async()=>{
+      await acknowledge()
+      const berth=returnBerths(state,since).find(c=>c.id===id)
+      if(berth)pick(berth.port,'Receiving quay',true)
+      else{notice='That berth is no longer available.';paint()}
+      $('deck-name').focus({preventScroll:true})
+    })()
+  }
   function visitStamp(v){
     const stamp=v.interregions.fishery.stamp
     returnReceipt={site:'loft',tide:stamp.tide,label:stampWork(stamp),stamp:true}
@@ -435,6 +476,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp))
     ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
+    showReturnPost(v)
     showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
@@ -524,6 +566,10 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       $('deck-caption').textContent=['market','loft','winch'].includes(station)?'Pearl Narrows':verdant?rainward.name:polar?whiteReach.name:ochre.name
       if(returnReceipt?.site===station)$('deck-caption').textContent=returnReceipt.label+' · tide '+returnReceipt.tide
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
+      if(returnReceipt?.site===station&&returnReceipt.sale!=null){
+        $('deck-detail').textContent='Salt sold · '+returnReceipt.sale+(returnReceipt.sale===1?' credit':' credits')
+        $('deck-detail').hidden=false
+      }
       const selectedDesk=verdant?jungle:polar?winter:desk
       selectedDesk.update(v,station)
       if(inspecting){
@@ -672,7 +718,11 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   }
   $('deck-nav').innerHTML=icon('flag')+'<span>Landings</span>';$('deck-nav').onclick=()=>state?.interregions?.fishery?showFooting():plot()
   $('deck-found').innerHTML=icon('crown')+'<span>Choose a charter</span>';$('deck-found').onclick=begin
-  $('deck-close').onclick=()=>{if(mode==='moor'){leaveSurvey();return}pick(null);canvas.focus({preventScroll:true})}
+  $('deck-close').onclick=busyRun(async()=>{
+    if(mode==='moor'){leaveSurvey();return}
+    if(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&state.homecoming?.delivery)await acknowledge()
+    pick(null);canvas.focus({preventScroll:true})
+  })
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
@@ -686,7 +736,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     await found({name,...(state.relief?{path}:{}),...(path==='merchant'&&port?{mooring:port.home}:{})});if(state.interregions?.fishery)showFooting();else pick(state.me.home,null,true)
   })()}
   open()
-  return v=>{
+  return (v,visit=false)=>{
     const old=state;state=v
     if(!old&&!v.me&&v.coast?.chart==='merehaven-v1')$('deck-merchant').checked=true
     if(v.me?.order||!v.homecoming)returnReceipt=null
@@ -728,21 +778,16 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       else if(at!==station){station=at;coast?.followStop(at)}
     }
     paint()
-    const returning=(!old&&mode==='idle')||bearing
+    const arriving=mode==='idle'&&(!old||(visit&&v.homecoming?.delivery?.tide>old.tide))
+    const returning=arriving||bearing
     if(returning){
       const next=returnBearing(v)
       if(next){displayBearing(next,!bearing||next.tile!==bearing.tile||next.change!==bearing.change);return}
       stow()
     }
-    if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
+    if(arriving&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own
-      const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered',own?.reedReceipt?.course==='seine'?'loft':'winch']]
-      const receipts=arrivals.filter(([r,result])=>r?.result===result)
-        .map(([r,,site])=>({site,tide:r.tide,label:'Delivered while away'}))
-      const timber=own?.timberReceipt
-      if(timber?.accepted)receipts.push({site:'market',tide:timber.tide,
-        label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
-      const latest=receipts.filter(r=>r.tide>v.homecoming.since).sort((a,b)=>b.tide-a.tide)[0]
+      const latest=v.homecoming.delivery
       if(latest){returnReceipt=latest;pickMarch(latest.site)}
       else if(canVisitEarnedBerth(v))visitStamp(v)
       else if(!own?.cargo&&!v.me.cargo){

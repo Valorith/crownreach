@@ -185,6 +185,75 @@ async function playCordTrace(){
   assert.deepEqual(errors,[])
   console.log('T5: both outlets open. Marsh selected by keyboard; private filing survived restart. T6: frame booked, Sedge traced the Alder flood chute at 390px and dispatched in the fallback ledger. T8: one net, one hawser; +1 and +2 credits; duplicate callback advanced zero.')
 }
+async function returnPost(){
+  const ordinary=await away(5)
+  assert.ok(ordinary.every(v=>v.homecoming==null))
+  await reach(12)
+  await salt('Rose Steps',/^Well & barge/)
+  const revisit=process.argv.includes('--open-chart'),short=revisit||process.argv.includes('--one-tide')
+  if(short){
+    await reach(15)
+    const p=pages[1]
+    await p.locator('#deck-close').press('Enter')
+    await p.locator('#deck-ledger').press('Enter')
+    await p.locator('#ack-return').waitFor()
+    const [marked]=await Promise.all([
+      p.waitForResponse(r=>new URL(r.url()).pathname==='/ack'),
+      p.locator('#ack-return').tap()
+    ])
+    assert.equal(marked.status(),200)
+    assert.equal((await marked.json()).homecoming,null)
+  }
+  const end=short?16:17
+  if(revisit){
+    time=(await read(1)).due
+    await pages[1].locator('#refresh').press('Enter')
+    await pages[1].locator('#return-post').waitFor()
+  }
+  const [crown,merchant]=revisit?await pair():await away(end)
+  const p=pages[1],other=pages[0],slip=p.locator('#return-post')
+  const calls=merchant.relief.calls.filter(c=>!c.booked&&merchant.relief.quotes.some(q=>q.call===c.id&&!q.barred))
+  assert.equal(merchant.interregions.own.receipt.amount,5);assert.equal(merchant.interregions.own.receipt.tide,16)
+  assert.equal(calls.length,short?1:2)
+  assert.ok(!crown.interregions.own?.receipt)
+  await slip.waitFor()
+  await p.getByText('Salt sold · 5 credits',{exact:true}).waitFor()
+  assert.match(await p.locator('#return-summary').textContent(),/Salt sold for 5 credits on tide 16/)
+  assert.ok(!await other.locator('#return-post').isVisible())
+  assert.equal(merchant.homecoming.since,short?15:12)
+  const options=slip.locator('[data-call]')
+  assert.equal(await options.count(),calls.length)
+  for(const c of calls)assert.match(await slip.locator('[data-call="'+c.id+'"]').innerText(),new RegExp('T'+c.expires))
+  assert.equal(merchant.me.order,null)
+  if(captures&&!short){
+    const dir=path.join('outputs','return-post');await mkdir(dir,{recursive:true})
+    await p.screenshot({path:path.join(dir,'galehaven-return.png')})
+  }
+  const selected=calls.at(-1)
+  let peerBefore=crown
+  if(!short){
+    const [peer,later]=await reach(20)
+    peerBefore=peer
+    assert.ok(later.relief.calls.find(c=>c.id===calls[0].id)?.booked)
+    await p.waitForFunction(()=>document.querySelectorAll('#return-post [data-call]').length===1)
+    assert.equal(await options.first().getAttribute('data-call'),selected.id)
+  }
+  if(short)await p.locator('#deck-close').press('Enter')
+  else await slip.locator('[data-call="'+selected.id+'"]').tap()
+  if(!short){
+    await p.locator('#packet-instrument').waitFor()
+    assert.equal(await p.locator('#packet-instrument button[value="'+selected.port+'"][aria-pressed=true]').count(),1)
+  }
+  assert.equal((await read(1)).me.order,null)
+  assert.equal((await read(1)).homecoming,null)
+  assert.deepEqual(await read(0),peerBefore)
+  await close();await start()
+  assert.ok(!await pages[1].locator('#return-post').isVisible())
+  assert.equal((await read(1)).homecoming,null)
+  assert.equal((await read(1)).interregions.own.credit,5)
+  assert.deepEqual(errors,[])
+  console.log('T5 quiet return; T'+end+' own T16 sale, '+calls.length+' available relief berth(s), private acknowledgment through cold D1 reopen.')
+}
 async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
@@ -193,6 +262,7 @@ async function playCampaign(){
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  if(process.argv.includes('--return-post'))return returnPost()
   if(process.argv.includes('--cord-trace'))return playCordTrace()
   const first=await pair();common(first)
   const seats=first.map(v=>v.me.seat)

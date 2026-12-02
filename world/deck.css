@@ -401,3 +401,15 @@
 #estate-granary p{font-size:12px;line-height:1.3;margin:2px 0 6px}
 #estate-granary summary:focus-visible{outline:2px solid #815c28}
 #voyage #estate-granary button{width:100%;min-height:44px;background:#34574a;color:#fbebc5;border-radius:4px;margin:0 0 5px}
+
+#voyage #deck-context.return-market #march-slip{display:none}
+#voyage #deck-context.return-market #deck-detail{display:block;font-weight:650}
+#voyage #deck-context.return-market #deck-caption{padding-right:25px;text-wrap:balance}
+#voyage #return-post #return-market{display:block;width:100%;min-height:44px;margin-top:3px;text-align:center;background:transparent;border-color:transparent}
+#return-post{border-top:1px solid #baa981;margin-top:5px;padding-top:4px}
+#return-post>small{font:small-caps 600 12px Georgia,serif;color:#435a50}
+#return-post>div{display:flex;gap:4px}
+#voyage #return-post button{display:grid;grid-template-columns:20px 1fr;align-content:center;align-items:center;column-gap:3px;flex:1;min-height:44px;padding:3px 5px;text-align:left;border:1px solid #b5a47d;border-radius:4px;background:#f3e7ca;color:#2b443d}
+#return-post button svg{width:20px;height:23px;grid-row:span 2}
+#return-post button span{font:600 12px Georgia,serif}
+#return-post button small{font:10px system-ui}

@@ -237,6 +237,7 @@ button:focus-visible,select:focus-visible,input:focus-visible {
 .return-pin .pin-hit,.return-pin:focus .pin-hit {fill:transparent;stroke:none;pointer-events:all}
 
 .relief-atlas #orders,.relief-atlas #relocate,.relief-atlas #coast-report,.relief-atlas #return-panel {display:none}
+.relief-atlas.has-return #return-panel:not([hidden]) {display:block}
 #packet-banner {margin:.6rem 0;padding:.7rem 1rem;background:#25494b;color:#fcf0cf;border-left:4px solid #bd9754}
 #packet-banner h2 {margin:0;font-size:1.45rem}
 #packet-banner p {font-size:.87rem;margin:.25rem 0 0}

@@ -1,5 +1,24 @@
 # Crownreach release checklist
 
+## Returning to the smokehouse
+
+A signed-in local fixture captain booked Rose Steps → Galehaven by well and barge at T12. Before the change, a fresh profile returning from T15 at T16 had no object selected, even though the sale had earned five credits. A profile returning from T12 at T17 opened the receiving market but showed neither of its two newly available relief jobs. The new receipt at the smokehouse gives the amount actually credited, the settlement tide and up to two commissioned berths this captain can still file for. The earliest deadline appears first. Inspecting a berth opens its existing manifest. Inspecting the market or closing the receipt files the return report as read. An unresolved territorial loss keeps its existing priority.
+
+Run each command in the project directory with local Chrome or Edge available.
+
+```powershell
+node world/preview/canonical-campaign.mjs --return-post --one-tide
+node world/preview/canonical-campaign.mjs --return-post --open-chart
+node world/preview/canonical-campaign.mjs --return-post --capture
+```
+
+The two-profile Worker/D1 rehearsal uses synthetic accounts, disposable storage, a fresh browser and a cold Worker after each absence. A quiet T4→5 produced no report. The single-tide sale brought the carrier back to Galehaven. The open-chart variant uses the ordinary logbook refresh at T16. The default relief logbook now keeps an unread dispatch and its Mark read action visible, including the five-credit settlement. At T17 Pearl Light was open until T24 and Reed Yards until T25, both shown to the carrier. A T20 refresh removed the booked Pearl Light job. The carrier inspected the remaining Reed Yards manifest without filing an order. The other captain's chart was unchanged by inspection. Closing with Enter and following a berth by touch each survived another cold sign-in without repeating the report or changing the five-credit balance. Overlapping local callbacks settled each due tide once. Engine coverage includes the exact filing cutoff, a barred approach, a pre-checkpoint commission and privacy when another captain files.
+
+Regression runs passed 130 world tests, eight private-preview Worker/D1 tests and the canonical repair and career browser campaigns. The Sites bundle was built locally.
+
+The 390 × 844 reduced-motion capture is `outputs/return-post/galehaven-return.png`. These are scripted local browser entries with emulated touch. Physical phones, human comprehension, live Google sessions and hosted scheduling remain separate checks.
+
+
 ## Strategic four-region freight chart
 
 `npm.cmd run world:play:wide` plays a local merchant from founding through closing its browser context and reopening its saved local session with cargo in motion. The second profile is a new landless charter on a 390 × 844 touch viewport with reduced motion. On revision `539d04e`, the matched T6 view had 11 regional or relief pins on desktop with no selected destination, and 13 pins behind a harbour card on the phone. The revised phone overview has four regional entry points. A tracked shipment has a current-position crate, a direction arrow, a destination and a warning only when applicable. Waiting private orders never create a trace. The route geometry cache refreshes on a new personal shipment snapshot, and screen placement refreshes when the camera or shipment changes.

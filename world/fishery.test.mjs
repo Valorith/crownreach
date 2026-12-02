@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createReliefCoast,found,chart,tick,setOrders,shiftMooring} from './engine.mjs'
 import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
-import {leads,berthSignal,returnBearing} from './foothold.js'
+import {checkpoint,homecoming,needsReturnReport} from './homecoming.mjs'
+import {leads,berthSignal,returnBearing,returnBerths} from './foothold.js'
 const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
 const cargo=source=>({type:'regional-load',region:'ochre',source,course:'barge'})
 const lease={type:'loft-berth'}
@@ -357,4 +358,29 @@ test('the free-port survey dates public holdings without disclosing private fili
   tick(w)
   assert.ok(chart(w,entrant).routes.some(r=>r.holding===owner && [24,35].includes(r.to)))
   assert.equal(chart(w,entrant).moorings.find(p=>p.home===0).challenge,w.tide+1)
+})
+
+test('return post uses the earned receipt and only still-fileable new commissions',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const crown=found(w,'Cairn'),carrier=found(w,'Lantern',0,'merchant')
+  until(w,12);put(w,carrier,cargo('rose'));until(w,15)
+  const before=checkpoint(chart(w,carrier)),peer=checkpoint(chart(w,crown))
+  until(w,16)
+  const landed=chart(w,carrier)
+  assert.equal(needsReturnReport(landed,before),true)
+  assert.deepEqual(homecoming(landed,before,[]).delivery,{site:'market',tide:16,label:'Delivered while away',sale:5})
+  assert.equal(homecoming(chart(w,crown),peer,[]).delivery,undefined)
+  assert.equal(needsReturnReport(landed,checkpoint(landed)),false)
+  until(w,17)
+  const v=chart(w,carrier),offers=returnBerths(v,12)
+  assert.deepEqual(offers.map(c=>[c.port,c.expires]),[[65,24],[108,25]])
+  assert.deepEqual(returnBerths(v,16),offers.slice(1))
+  assert.deepEqual(returnBerths({...v,tide:24},12),offers.slice(1))
+  assert.deepEqual(returnBerths({...v,me:{...v.me,order:{type:'watch'}}},12),[])
+  assert.deepEqual(returnBerths({...v,relief:{...v.relief,quotes:v.relief.quotes.map(q=>({...q,barred:true}))}},12),[])
+  const frozen=JSON.stringify(v.relief)
+  put(w,crown,cargo('fennec'))
+  assert.equal(JSON.stringify(chart(w,carrier).relief),frozen)
+  until(w,21)
+  assert.equal(returnBerths(chart(w,carrier),12).some(c=>offers.some(prior=>prior.id===c.id)),false)
 })

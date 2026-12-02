@@ -136,7 +136,7 @@ function armBerthAlarm(){
   const wait=state.due-Date.now()
   if(wait>0&&wait<2147483000)berthAlarm=setTimeout(()=>{if(!document.hidden)refresh()},wait+80)
 }
-function render(next,reset=true) {
+function render(next,reset=true,visit=false) {
   const prior=state;state=next;rendered++
   if(prior?.due!==next.due||Boolean(prior?.me)!==Boolean(next.me))armBerthAlarm()
   if(prior && JSON.stringify(prior.me?.order)!==JSON.stringify(state.me?.order))forgetDraft()
@@ -194,7 +194,7 @@ function render(next,reset=true) {
     }
     quote()
   }
-  floodPanel(state);packetPanel(state);roadsteadPanel(state);bearings(state);renderMap();updateDeck(state)
+  floodPanel(state);packetPanel(state);roadsteadPanel(state);bearings(state);renderMap();updateDeck(state,visit)
 }
 $('map').addEventListener('click',e=>{
   const el=e.target.closest('[data-id]'); if(!el)return
@@ -287,7 +287,7 @@ async function refresh(visit=false) {
       const next=await call(visit?'/state?visit=1':'/state')
       if(generation!==rendered)return
       if(!next.settling){
-        if(JSON.stringify(next)!==JSON.stringify(state))render(next,false)
+        if(JSON.stringify(next)!==JSON.stringify(state))render(next,false,visit)
         if(catchingUp)$('message').textContent=''
         return
       }

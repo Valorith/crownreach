@@ -64,6 +64,12 @@ export function leads(v,name=id=>'Tile '+id){
   }
   return choices
 }
+export function returnBerths(v,since){
+  if(!v.relief||!v.me||v.me.order||v.me.cargo||v.interregions?.own?.cargo)return []
+  return v.relief.calls.filter(c=>!c.booked&&c.issued>since&&c.expires>v.tide&&
+    v.relief.quotes.some(q=>q.call===c.id&&!q.barred))
+    .sort((a,b)=>a.expires-b.expires||a.port-b.port).slice(0,2)
+}
 // A return bearing is derived entirely from this captain's checkpoint and current public terrain.
 export function returnBearing(v){
   const log=v.homecoming

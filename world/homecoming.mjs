@@ -3,9 +3,25 @@ export function checkpoint(v) {
   return {tide:v.tide, holdings:v.owners.flatMap((p,i)=>p===v.me.seat?[i]:[]),
     linked:v.me.supplied, seals:v.me.seals}
 }
+function lastDelivery(v,since){
+  const own=v.interregions?.own
+  if(!own)return null
+  const candidates=[
+    [own.receipt,'sold','market'],
+    [own.winterReceipt,'delivered','loft'],
+    [own.reedReceipt,'delivered',own.reedReceipt?.course==='seine'?'loft':'winch']
+  ]
+  const receipts=candidates.filter(([r,result])=>r?.result===result&&r.tide>since)
+    .map(([r,result,site])=>({site,tide:r.tide,label:'Delivered while away',
+      ...(result==='sold'?{sale:r.amount}:{})}))
+  const timber=own.timberReceipt
+  if(timber?.accepted&&timber.tide>since)receipts.push({site:'market',tide:timber.tide,
+    label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
+  return receipts.sort((a,b)=>b.tide-a.tide)[0]??null
+}
 export function needsReturnReport(v,before){
   if(!before||v.tide<=before.tide)return false
-  if(v.tide-before.tide>=2)return true
+  if(v.tide-before.tide>=2||lastDelivery(v,before.tide))return true
   return before.holdings.some(id=>v.owners[id]!==v.me.seat)||
     before.linked.some(id=>v.owners[id]===v.me.seat&&!v.me.supplied.includes(id))
 }
@@ -26,7 +42,8 @@ export function homecoming(v, before, recent) {
   const change=grain.filter(e=>e.kind==='house-built'||e.kind==='house-closed').at(-1)
   const purchases=grain.filter(e=>e.kind==='grain-bought').length
   const ferry=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='ferry-flood'||e.kind==='ferry-open')).at(-1)
-  return {...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+  const delivery=lastDelivery(v,before.tide)
+  return {...(delivery?{delivery}:{}),...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
     seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
 }
 export function nextMoves(v,log) {
