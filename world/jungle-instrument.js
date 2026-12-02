@@ -1,3 +1,4 @@
+import {loomManifest} from '/loom-manifest.js'
 import {bookingSlip} from '/booking-slip.js'
 import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
@@ -86,17 +87,18 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   const [nav,choices,front,terms,status,action]=el.children
   const box=document.createElement('div');box.className='sill-ticket';el.append(box)
   const ticket=bookingSlip(el,{readChart,file,reload})
-  const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   let latest,place,pattern='quick',course='chute',cmd,working=false,branch='',navKey=''
+  const manifest=loomManifest(el,ticket,key=>{course=key;update(latest,place)})
+  const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
   action.onclick=async()=>{if(working)return
     if(cmd?.type==='braid'||cmd?.type==='braid-ship'){ticket.review(latest,cmd,action);return}
     working=true;action.disabled=true;let error
     try{await file(cmd)}catch(e){error=e.message}finally{working=false;update(latest,place);if(error)status.textContent=error}}
   function update(v,id){
-    latest=v;place=id;ticket.sync(v,id)
+    latest=v;place=id;ticket.sync(v,id);manifest.update(v,id)
     const a=v.interregions,m=a?.jungle;if(!m)return
-    registerPlate(el,a.itemEdition,'raincord',a.own?.cargo)
+    registerPlate(el,a.itemEdition,'raincord',null)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
     const filed=['braid','braid-ship'].includes(me?.order?.type),timber=me?.order?.type==='timber'
     const site=cfg.nodes[id],producer=site.role==='loom',atJob=j?.site===id
@@ -155,5 +157,5 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
       status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
-  return {update,discard:ticket.close,chooseCourse(value){course=value}}
+  return {update,discard(){ticket.close();manifest.close()},chooseCourse(value){course=value}}
 }

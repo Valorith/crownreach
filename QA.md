@@ -1365,3 +1365,13 @@ The rehearsal rotates the open Rainward slip to 844 × 390, seals by touch, clos
 For the quote, pinned-edition and receipt regressions run `npm.cmd run world:catalog:test`. The existing `world:test` and `world:preview:test` commands cover the economies and local Worker/D1 restore. These checks use browser emulation and synthetic local worlds. Physical-phone touch and live hosted latency remain unmeasured.
 
 The local run passed 12 catalog tests, 132 world tests and eight Worker/D1 preview tests. The separate real-time Heron Sill browser run landed the porter on tide 14 and the canoe on tide 15, then used a delivered hawser to reopen Alder on tide 17 instead of 20. The packaged solo Rose Steps regression paid five on tide 8, and the historical maker-mark rehearsal delivered a cutter keg for one credit.
+
+### From a Rainward parcel to its buyer
+
+At the commissioning loom, select the stamped coil to inspect your lot. Workshop bast is listed separately. Choose Alder or Marsh to trace the passage and review the existing booking slip. Back or Escape leaves the commission at the workshop. Only the seal files a tender. Once collected, the manifest travels with the load and shows its recipient and arrival tide. Alder's public rack and the Marsh net frame continue to use their existing settlement rules.
+
+Run `node world/catalog/browser.mjs --parcel` for a disposable two-captain Chrome rehearsal. Both captains commissioned one coil and tendered it to Marsh. Crownleaf loaded at tide 6. Sedge kept its coil, saw the occupied frame and chose the flood chute to Alder. After a cold server restart at tide 7, the Crownleaf captain inspected the net boat at Kingfisher Bend on the 3D map and then in the graphics-loss ledger. Tide 8 paid one credit at Marsh and two at Alder. The receiving rack held one hawser. The test checks Escape and focus, touch targets, both pending tenders, both deliveries, and the separate cargo quantities in the two private charters.
+
+In a pre-fishery world, the parcel shows only Alder. Historical worlds without a published register use the original coil mark and name. A pinned edition supplies its own raincord name and mark. The manifest reads the existing commission, cargo and destination state and needs no save migration.
+
+Two 390 px captures from the rehearsal are in `outputs/loom-parcel/workshop-outlets.png` (Sedge after the missed pickup) and `outputs/loom-parcel/net-boat-manifest.png` (Crownleaf's actual cargo after restart). Physical-phone ergonomics remain a separate check.

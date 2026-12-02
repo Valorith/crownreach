@@ -693,7 +693,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     activated=null
     const button=e.target.closest('button')
     // Controls that disappear or move on activation need the native click to finish the focus handoff.
-    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.matches('.salt-relay')&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.matches('.salt-relay,.loom-manifest button,.booking-tools button')&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
   })
   el.addEventListener('pointercancel',()=>{tap=null})
   el.addEventListener('pointerup',e=>{

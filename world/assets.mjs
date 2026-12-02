@@ -15,6 +15,7 @@ export const assets = new Map([
   ['/winter-instrument.js',['world/winter-instrument.js','text/javascript']],
   ['/regional-catalog.js',['world/regional-catalog.js','text/javascript']],
   ['/freight-receipts.js',['world/freight-receipts.js','text/javascript']],
+  ['/loom-manifest.js',['world/loom-manifest.js','text/javascript']],
   ['/booking-terms.js',['world/booking-terms.js','text/javascript']],
   ['/booking-slip.js',['world/booking-slip.js','text/javascript']],
   ['/item-marks.js',['world/item-marks.js','text/javascript']],

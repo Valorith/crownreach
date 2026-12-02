@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {coilParcel} from './loom-manifest.js'
 import {cordOutlets} from './cord-outlets.js'
 import {chartShipment} from './shipment-chart.js'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
@@ -251,4 +252,27 @@ test('the raincord survey quotes real outlets, follows boarding water and keeps 
   file(w,b,ship(dry.ends.winch.course));until(w,11)
   assert.equal(at(w,b).own.reedReceipt.tide,dry.ends.winch.arrival)
   assert.equal(at(w,b).own.credit,dry.ends.winch.pay)
+})
+
+test('a legacy commission has one outlet and appears only at its own loom or current carrier',()=>{
+  const {w,a,b}=setup();openJungleRoads(w);file(w,a,loom());tick(w)
+  const view=chart(w,a),old=JSON.stringify(w)
+  assert.equal(coilParcel(view,'plait'),null)
+  assert.equal(coilParcel(chart(w,b),'loom'),null)
+  assert.equal(coilParcel(chart(w,-1),'loom'),null)
+  const item=coilParcel(view,'loom')
+  assert.deepEqual([item.label,item.icon,item.count,item.stock],['Crownleaf hawser','coil',1,view.interregions.jungle.fiber.loom])
+  assert.deepEqual(Object.keys(item.ends),['winch'])
+  assert.equal(cordOutlets(view),null)
+  assert.equal(JSON.stringify(w),old)
+  view.interregions.itemEdition={items:{raincord:{label:'Crown cord',icon:'linen'}}}
+  assert.equal(coilParcel(view,'loom').label,'Crown cord');assert.equal(coilParcel(view,'loom').icon,'linen')
+  file(w,a,ship('meander'));assert.equal(coilParcel(chart(w,a),'loom').ends,undefined)
+  tick(w);assert.equal(coilParcel(chart(w,a),'loom').line,'In your hold');tick(w)
+  const restored=JSON.parse(JSON.stringify(w))
+  assert.equal(coilParcel(chart(restored,a),'loom'),null)
+  const moving=coilParcel(chart(restored,a),'bend')
+  assert.equal(moving.count,1);assert.equal(moving.stock,undefined);assert.match(moving.note,/Alder Rope Stage · T8/)
+  tick(restored);assert.equal(coilParcel(chart(restored,a),'winch'),null)
+  assert.equal(at(restored,a).jungle.rack,1);assert.equal(at(restored,a).own.credit,2)
 })

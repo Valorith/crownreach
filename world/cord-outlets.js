@@ -1,9 +1,9 @@
 import {rainward} from './jungle-catalog.js'
 
 // Only a captain's commissioned cord has two outlets. Quotes describe filing for the next tide.
-export function cordOutlets(v){
+export function cordOutlets(v,{includeSingleOutlet=false}={}){
   const a=v?.interregions,job=a?.own?.braid,j=a?.jungle
-  if(!v?.me||!job||!j?.seine||v.me.cargo||a.own.cargo)return null
+  if(!v?.me||!job||!j||(!includeSingleOutlet&&!j.seine)||v.me.cargo||a.own.cargo)return null
   const cutoff=v.tide+1
   const common=job.ready>cutoff?'On loom until T'+job.ready:job.expires<cutoff?'Collection expired':''
   const alderCourse=j.chute?'chute':'meander'
@@ -20,6 +20,6 @@ export function cordOutlets(v){
   const marshLimit=job.coils!==1?'Single coil only':marshClosed[j.seine]||(a.own.credit>=8?'Draw credit first':'')
   return {source:job.site,ends:{
     winch:quote(alderCourse,alderPay,alderLimit,rack,j.chute?'Flood chute':'Reed ferries'),
-    loft:quote('seine',1,marshLimit,'Stamp when fished','Kingfisher Bend')
+    ...(j.seine?{loft:quote('seine',1,marshLimit,'Stamp when fished','Kingfisher Bend')}:{})
   }}
 }

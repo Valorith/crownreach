@@ -15,8 +15,8 @@ export function bookingSlip(el,{readChart,file,reload}){
   confirm.innerHTML=sign('seal')+'<span><b></b><small></small></span>';back.innerHTML=sign('back')
   let current=null,site=null
   function close(focus=false){
-    const origin=current?.origin;current=null;panel.hidden=true;delete el.dataset.reviewing
-    if(focus&&origin?.isConnected&&!origin.hidden&&!origin.disabled)origin.focus({preventScroll:true})
+    const origin=current?.origin,fallback=current?.fallback;current=null;panel.hidden=true;delete el.dataset.reviewing
+    if(focus){const target=origin?.getClientRects().length&&!origin.disabled?origin:fallback;target?.focus({preventScroll:true})}
   }
   function changed(){
     if(!current)return
@@ -38,10 +38,10 @@ export function bookingSlip(el,{readChart,file,reload}){
     }
     if(current&&!current.filing&&!current.expired&&current.signature!==JSON.stringify(bookingTerms(v,current.cmd)))changed()
   }
-  function review(v,cmd,origin){
+  function review(v,cmd,origin,fallback){
     const quote=bookingTerms(v,cmd)
     if(!quote?.available)return
-    current={cmd,origin,signature:JSON.stringify(quote),quote}
+    current={cmd,origin,fallback,signature:JSON.stringify(quote),quote}
     panel.hidden=false;el.dataset.reviewing='true'
     head.firstChild.innerHTML=markSvg(quote.mark);head.querySelector('b').textContent=quote.name
     head.querySelector('small').textContent=quote.stock;route.textContent=quote.route;result.textContent=quote.result

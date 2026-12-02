@@ -7,11 +7,12 @@ import {chromium} from 'playwright-core'
 import {startLab} from './lab.mjs'
 import {freightRehearsal} from './freight-browser.mjs'
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-catalog-browser-'))
+const parcelStudy=process.argv.includes('--parcel')
 const routeStudy=process.argv.includes('--routes')
 const markStudy=process.argv.includes('--marks')
 const works=process.argv.includes('--works')
 const freight=process.argv.includes('--freight')
-const out=path.resolve('outputs',routeStudy?'regional-bookings':markStudy?'workshop-marks':works?'catalog-works':freight?'catalog-freight':'harbour-register')
+const out=path.resolve('outputs',parcelStudy?'loom-parcel':routeStudy?'regional-bookings':markStudy?'workshop-marks':works?'catalog-works':freight?'catalog-freight':'harbour-register')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(s=>s&&existsSync(s))
 let time=Date.now(),host,browser,port=0
 const open=async name=>{host=await startLab({directory,name,port,now:()=>time,tideSeconds:30});port=+new URL(host.url).port}
@@ -23,10 +24,15 @@ async function rehearse(){
   }
   await open('first')
   browser=await chromium.launch({executablePath,headless:true})
-  const owner=await browser.newContext({hasTouch:routeStudy,viewport:{width:1080,height:860},reducedMotion:'reduce'})
-  const normal=await browser.newContext({hasTouch:routeStudy,viewport:{width:1030,height:740},reducedMotion:'reduce'})
+  const owner=await browser.newContext({hasTouch:routeStudy||parcelStudy,viewport:{width:1080,height:860},reducedMotion:'reduce'})
+  const normal=await browser.newContext({hasTouch:routeStudy||parcelStudy,viewport:{width:1030,height:740},reducedMotion:'reduce'})
   const admin=await owner.newPage(),player=await normal.newPage(),errors=[]
   for(const page of [admin,player]){page.setDefaultTimeout(9500);page.on('pageerror',err=>errors.push(err.message))}
+  if(parcelStudy){
+    const {parcelRehearsal}=await import('./parcel-browser.mjs')
+    await parcelRehearsal({pages:[admin,player],out,open,stop,url:()=>host.url,timeAt:t=>{time=t}})
+    assert.deepEqual(errors,[]);return
+  }
   if(routeStudy){
     const {routeRehearsal}=await import('./routes-browser.mjs')
     await routeRehearsal({admin,player,out,open,stop,url:()=>host.url,timeAt:t=>{time=t}})

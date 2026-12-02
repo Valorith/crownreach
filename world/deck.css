@@ -480,3 +480,26 @@
 #voyage .booking-confirm,.booking-confirm{flex:1;background:#37594e;color:#fff4d4;border:1px solid #29493e}
 #voyage .booking-back,.booking-back{min-width:44px;flex:0 0 44px;background:#f2e5c6;border:1px solid #a99a77}
 .regional-receipt{margin:4px 0;font:600 11px/1.4 system-ui;color:#475c4c}.regional-receipt summary{cursor:pointer}
+
+/* The captain's stamped parcel stays attached to its loom or its current carrier. */
+#jungle-slip[data-has-parcel]>.item-plate,#jungle-ledger [data-has-parcel]>.item-plate{display:none}
+#jungle-slip[data-open-parcel]:not([data-reviewing])>:not(.loom-manifest),
+#jungle-ledger [data-open-parcel]:not([data-reviewing])>:not(.loom-manifest){display:none}
+#jungle-slip.at-sill>.loom-manifest:not([hidden]),#jungle-ledger .at-sill>.loom-manifest:not([hidden]){display:block}
+.loom-manifest{border-block:1px solid #b4a07c;margin:3px 0 5px;padding:3px 0}
+#jungle-slip .loom-manifest button,#jungle-ledger .loom-manifest button{
+  display:grid;grid-template-columns:28px 1fr auto;width:100%;min-height:44px;gap:6px;
+  padding:4px 7px;text-align:left;background:#f5e9cf;color:#364b40;border-color:#b5a481
+}
+.loom-manifest [hidden]{display:none!important}
+.loom-manifest button b,.loom-manifest button small{display:block}
+.loom-manifest button b{font:600 13px Georgia,serif}.loom-manifest button small{font:550 10px/1.35 system-ui}
+.loom-manifest button strong{font:650 15px Georgia,serif;font-variant-numeric:tabular-nums}
+.loom-manifest .parcel-inspect strong::after{content:'';display:inline-block;width:5px;height:5px;margin:0 2px 3px 5px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg)}
+.loom-manifest .parcel-inspect[aria-expanded=true] strong::after{transform:rotate(225deg);vertical-align:-2px}
+.loom-manifest i{display:flex}
+#voyage .loom-manifest svg,.loom-manifest svg{width:26px;height:26px}
+.loom-manifest .parcel-tray p{margin:6px 0;font:600 11px/1.2 system-ui}
+.parcel-outlets{display:grid;gap:3px}
+#jungle-slip .parcel-outlets button,#jungle-ledger .parcel-outlets button{border-left:3px solid #598270;background:#e9e4ca}
+#jungle-slip .parcel-outlets button:disabled,#jungle-ledger .parcel-outlets button:disabled{border-left-color:#aa916c;background:#ebe3d1;color:#675c49;opacity:.85}
