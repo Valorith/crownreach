@@ -186,7 +186,7 @@ test('the local adapter exposes no synthetic sign-in until explicitly enabled',a
   }finally{await app?.close();await rm(dir,{recursive:true,force:true})}
 })
 
-test('four-region revision reopens one old pilot DB and awards a working berth once across concurrent D1 reads',async()=>{
+test('old pilot DB preserves a berth and one Reedbank repair across concurrent D1 reads and restart',async()=>{
   const dir=await temp(),start=Date.UTC(2026,11,1)+1
   let a,time=start;const now=()=>time
   const read=async h=>(await request(a.mf,'/state',h)).json()
@@ -209,5 +209,19 @@ test('four-region revision reopens one old pilot DB and awards a working berth o
     const [winner,publicView]=await Promise.all([read(left),read(right)])
     assert.equal(winner.interregions.fishery.berth.seat,v.me.seat);assert.deepEqual(winner.interregions.fishery.berth,publicView.interregions.fishery.berth)
     assert.equal(winner.interregions.own.credit,v.interregions.own.credit-1);assert.deepEqual((await read(left)).interregions,winner.interregions)
+    time=start+14*PERIOD
+    assert.equal((await read(left)).interregions.regions[0].towpath.crest,21)
+    await post('/orders',left,{...tender,tide:18})
+    time=start+17*PERIOD
+    const convoy=await read(left);assert.equal(convoy.interregions.own.cargo.at,'slip')
+    await post('/orders',right,{tide:21,policy:'shelter',order:{type:'river-timber',region:'ochre',crest:21,use:'repair'}})
+    assert.deepEqual(await read(left),convoy)
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'});time+=PERIOD
+    const [carrier,repairer]=await Promise.all([read(left),read(right)])
+    assert.equal(carrier.interregions.own.receipt.tide,22);assert.equal(carrier.interregions.own.receipt.result,'sold')
+    assert.equal(repairer.interregions.own.timberReceipt.accepted,true)
+    assert.equal(carrier.interregions.regions[0].towpath.opens,22)
+    assert.deepEqual((await read(left)).interregions,carrier.interregions)
+    assert.deepEqual((await read(right)).interregions,repairer.interregions)
   }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })

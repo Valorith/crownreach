@@ -24,6 +24,13 @@ function verify(data,scope){
   requireValid(w.version===1&&w.coast?.revision===6&&f?.version===2&&a.jungle&&a.winter,'unsupported coast')
   const yard=a.markets?.ochre
   requireValid(yard&&(!Object.hasOwn(yard,'riverLots')||[0,1,2].includes(yard.riverLots)),'river works')
+  if(Object.hasOwn(yard,'towpath')){
+    const p=yard.towpath
+    requireValid(p&&yard.riverLots>=1&&Number.isSafeInteger(p.crest)&&p.crest>=21&&(p.crest-21)%36===0&&
+      w.tide>=p.crest-4&&w.tide<=p.crest+5&&[null,'sale','repair'].includes(p.used)&&
+      (!p.used||w.tide>p.crest)&&Number.isSafeInteger(p.opens)&&
+      (p.used==='repair'?p.opens>p.crest&&p.opens<p.crest+5&&p.opens<=w.tide:p.opens===p.crest+5),'towpath')
+  }
   requireValid(Number.isSafeInteger(yard.stock)&&yard.stock>=0&&yard.stock<=(yard.riverLots===2?5:4),'salt racks')
   requireValid(Number.isSafeInteger(w.due)&&w.due>0&&Number.isSafeInteger(w.tide)&&w.tide>=4,'deadline')
   requireValid(w.tideLength===undefined||(Number.isSafeInteger(w.tideLength)&&w.tideLength>=5000&&w.tideLength<=86400000),'tide length')

@@ -127,7 +127,7 @@ async function playLostHarbour(){
 try{
   await start()
   if(process.argv.includes('--reedbank')){
-    await playReedbank({open,close,view,reach,salt,berth,pages,mkdir,output:path.resolve('outputs','reedbank'),idle:process.argv.includes('--idle'),
+    await playReedbank({open,close,view,reach,salt,berth,pages,mkdir,output:path.resolve('outputs',process.argv.includes('--towpath')?'towpath':'reedbank'),timber:process.argv.includes('--towpath')?(process.argv.includes('--sell')?'sale':'repair'):null,idle:process.argv.includes('--idle'),
       restart:async()=>{
         const port=Number(new URL(host.url).port)
         await browser.close();browser=null;await host.close();host=null;await start(port)

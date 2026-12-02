@@ -1,4 +1,4 @@
-import {regionalCatalog,producers,arrival,dustAt,passageClosed} from './regional-catalog.js'
+import {regionalCatalog,producers,arrival,dustAt,passageClosed,towpathPhase} from './regional-catalog.js'
 
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
@@ -27,6 +27,33 @@ const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
 function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)}
 const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
+// The inland cutting yields one saleable log raft per announced downstream surge.
+const firstWarning=17,notice=4,stormCycle=36,timberBid=3
+function canHaul(m,k,trader,use,tide){
+  const works=m.towpath
+  return works&&!works.used&&tide>=works.crest&&tide+1<works.opens&&k.stores>=1&&!k.cargo&&!trader?.cargo&&
+    (use==='repair'||(use==='sale'&&m.till>=timberBid&&(trader?.credit??0)+timberBid<=capacity))
+}
+function settleTowpath(w,m,crowns,tide){
+  if(tide>=firstWarning&&(tide-firstWarning)%stormCycle===0&&m.riverLots>=1)
+    m.towpath={crest:tide+notice,opens:tide+notice+5,used:null}
+  const works=m.towpath
+  if(!works)return
+  const first=Math.floor((works.crest-firstWarning-notice)/stormCycle)%w.kingdoms.length
+  const rank=k=>(k.seat-first+w.kingdoms.length)%w.kingdoms.length
+  const bids=crowns.filter(k=>k.order?.type==='river-timber').sort((a,b)=>rank(a)-rank(b))
+  for(const k of bids){
+    const cmd=k.order;k.order=null
+    const traders=w.interregions.traders,t=traders[k.seat]??={credit:0,cargo:null,receipt:null}
+    const accepted=cmd.crest===works.crest&&canHaul(m,k,t,cmd.use,tide-1)
+    t.timberReceipt={tide,use:cmd.use,accepted}
+    if(!accepted)continue
+    k.stores--;works.used=cmd.use
+    if(cmd.use==='repair')works.opens=tide
+    else{m.till-=timberBid;t.credit+=timberBid}
+  }
+  if(tide>works.crest+5)delete m.towpath
+}
 export function openRegionalRoads(w){
   if(!w.relief||w.interregions)return false
   w.interregions={revision:1,opened:w.tide,markets:{},traders:{}}
@@ -37,6 +64,12 @@ export function openRegionalRoads(w){
 }
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
+  if(cmd.type==='river-timber'){
+    if(cmd.region!=='ochre'||!m||!w.interregions.fishery||Object.keys(cmd).length!==4||
+      cmd.crest!==m.towpath?.crest||!canHaul(m,k,trader,cmd.use,w.tide))
+      throw Error('This timber raft needs an open contract, a free crew and one store.')
+    return {type:cmd.type,region:'ochre',crest:cmd.crest,use:cmd.use}
+  }
   if(!m||!cfg||Object.keys(cmd).some(key=>!['type','region','source','course'].includes(key)))throw Error('Unknown regional contract.')
   if(cmd.type==='regional-factor'){
     if(Object.keys(cmd).length!==3||!producers(cfg).includes(cmd.source))throw Error('Choose a salt pan for the factor.')
@@ -56,9 +89,12 @@ export function regionalView(w,k,limit){
   if(!atlas)return null
   return {...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
-    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,capacity:rackCapacity(cfg.nodes.market,m)}:{}
+    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
+      towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
+        canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
+    }:{})}:{}
     return {...river,id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
-      courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2)])),
+      courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
 }
@@ -74,6 +110,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
   if(!atlas)return
   for(const [key,m] of Object.entries(atlas.markets)){
     const cfg=regionalCatalog[key],buyer=cfg.nodes.market
+    if(atlas.fishery&&key==='ochre')settleTowpath(w,m,crowns,tide)
     // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
     if(tide%buyer.consume===0 && m.stock>0){m.stock--;useLot(atlas.fishery,'salt',tide);m.cured++;m.till=Math.min(12,m.till+3)}
     if(tide%buyer.substitute===0&&m.stock<rackCapacity(buyer,m)){m.stock++;atlas.fishery?.salt.push(null)}
@@ -102,6 +139,9 @@ export function moveRegionalCargo(w,crowns,tide,limit){
       const load=trader.cargo
       if(load&&load.region===key){
         const course=cfg.courses[load.course],at=load.step
+        if(load.course==='barge'&&course.stops[at]==='market'&&load.at!=='market'&&towpathPhase(m.towpath,tide)==='broken'){
+          trader.receipt={result:'held',reason:'towpath',tide,at:load.at};continue
+        }
         if(passageClosed(cfg,course.hazards[at],tide)){trader.receipt={result:'held',tide,at:load.at};continue}
         load.at=course.stops[at];load.step++
         if(load.step<course.stops.length){trader.receipt={result:'moved',tide,at:load.at};continue}

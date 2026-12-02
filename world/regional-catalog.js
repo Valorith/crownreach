@@ -31,10 +31,27 @@ export const regionalCatalog={ochre}
 export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
 export const dustAt=(region,tide)=>region.weather.closed.includes(tide%region.weather.cycle)
 export const passageClosed=(region,hazard,tide)=>hazard===region.weather.key&&dustAt(region,tide)
-export function arrival(region,course,index,tide){
+export function towpathPhase(works,tide){
+  if(!works)return 'clear'
+  if(tide<works.crest)return 'warning'
+  if(tide<works.opens)return 'broken'
+  return works.used==='repair'?'patched':'clear'
+}
+export function reedbankMark(m,tide){
+  const mark=reedbankStages[m?.riverLots]
+  if(!mark)return null
+  const phase=towpathPhase(m.towpath,tide)
+  if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
+  if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}
+  return mark
+}
+export function arrival(region,course,index,tide,works){
   const route=region.courses[course];let held=0
   for(let step=index;step<route.stops.length;step++,tide++){
     while(passageClosed(region,route.hazards[step],tide)){held++;tide++}
   }
-  return {tide:tide-1,held}
+  const landing=tide-1
+  if(course==='barge'&&towpathPhase(works,landing)==='broken')
+    return {tide:works.opens,held:works.opens-landing,towpath:true}
+  return {tide:landing,held}
 }

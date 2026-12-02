@@ -3,7 +3,7 @@ import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,sillWalk,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
-import {ochre,dustAt} from '/regional-catalog.js'
+import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
 import {reedbank,returnStandard,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
@@ -109,15 +109,16 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
-  let village=null,villageStage=-1
+  let village=null,villageStage=''
   let yardLoads=null,loadSignature='',dustStream=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null
   function clearShift(){clearGroup(transfer);liftSalt=null}
   function setYardLoads(m){
-    if(m.riverLots!=null&&m.riverLots!==villageStage){
+    const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,phase,m.towpath?.used].join('/')
+    if(m.riverLots!=null&&key!==villageStage){
       if(village){scene.remove(village);disposeObject(village)}
-      village=reedbank(m.riverLots);scene.add(village);villageStage=m.riverLots
+      village=reedbank(m.riverLots,phase,m.towpath?.used);scene.add(village);villageStage=key
       renderer.shadowMap.needsUpdate=true
     }
     const factor=view?.interregions?.own?.factor?.source

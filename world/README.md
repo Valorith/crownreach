@@ -285,3 +285,9 @@ Local captures from the two-profile run are in `outputs/world-pilot/persistent-c
 ### Reedbank at Galehaven
 
 Visit the Galehaven Smokehouse or select Pearl Narrows on the strategic chart to see Reedbank. A paid salt delivery from either pan lays the towpath and opens the cooperage. The next paid delivery opens the riverside market. Its fifth rack can buy one more cargo before curing frees space. Its purse, bidding rules and charter credit limit still apply. Any captain can sell, including a newcomer while another crew holds the fishery berth. The buildings stay when the yard empties. An older four-region save starts counting its next paid arrivals because previous saves did not record how many consignments funded public works.
+
+### The Willow Cut timber decision
+
+A settled Reedbank gets four tides of notice before a downstream surge. The first watch is tide 17 for the crest on tide 21, then every 36 tides. The broken towpath holds incoming barges at Sirocco Slip. Ridge carts can still unload at Galehaven. If the coast missed the watch before a save upgrade, it waits for the next forecast.
+
+From the Pearl Narrows chart mark, open Galehaven Smokehouse. While the path is out, one team can haul the Willow Cut timber raft for one store and its tide order. Sell it to the cooper for three credits from the market till, or lay it as public decking so every waiting barge can unload at the next cutoff. The last useful filing is two tides before natural reopening. A newly arrived captain can file on the same terms as the local berth holder. Coincident tenders use a rotating seat priority and only the accepted crew pays. Without repair, water recedes after five tides. The towpath, cooperage and earned market capacity survive the flood.

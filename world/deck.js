@@ -7,7 +7,7 @@ import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
-import {ochre,dustAt,reedbankStages} from '/regional-catalog.js'
+import {ochre,dustAt,reedbankMark} from '/regional-catalog.js'
 import {regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
@@ -31,6 +31,8 @@ export function deck({submit,found,reload,acknowledge}){
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bearing=null
   let returnedCargo=null,berthFlash=null,focusAfterZoom=false
+  // A captain can reach the ticket before the camera finishes traveling from the strategic view.
+  ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
@@ -170,7 +172,7 @@ export function deck({submit,found,reload,acknowledge}){
         $('march-pennants').append(b);regionPins.set(id,b)
       }
     }
-    const stage=reedbankStages[v.interregions?.regions[0]?.riverLots],market=regionPins.get('market')
+    const stage=reedbankMark(v.interregions?.regions[0],v.tide),market=regionPins.get('market')
     if(stage&&market&&market.title!==stage.name){
       market.innerHTML=sign(stage.glyph);market.title=stage.name
       market.setAttribute('aria-description',stage.name)
@@ -272,7 +274,7 @@ export function deck({submit,found,reload,acknowledge}){
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,state.interregions?.regions[0]?.riverLots);paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   async function open(){
     if(disabled||coast)return
@@ -489,7 +491,7 @@ export function deck({submit,found,reload,acknowledge}){
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,v.interregions?.regions[0]?.riverLots)
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide))
     posts(v);coast?.update(v);paint()
     const returning=(!old&&mode==='idle')||bearing
     if(returning){

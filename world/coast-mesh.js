@@ -644,7 +644,7 @@ export function saltTrain(boat,laden=true){
 }
 
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
-export function reedbank(lots){
+export function reedbank(lots,phase='clear',timberUse=null){
   const b=new Surface(),origin=regionalPosition(ochre.nodes.market)
   b.id='market'
   const channel=[[-1.70,-2.02],[-1.47,-1.64],[-1.18,-1.35],[-1.04,-1.00],[-1.13,-.63],[-1.01,-.32],[-.78,-.08]]
@@ -665,7 +665,11 @@ export function reedbank(lots){
       path.push([pt(lip+w*.41,.154),pt(lip+w*.72,.156)])
     }
     strip(bank,['#c9b993','#917b5e','#a7ae73','#899e6f','#c9bc92'])
-    if(lots>=1&&side===1)strip(path,['#d7b785'])
+    if(lots>=1&&side===1){
+      if(phase==='broken'){
+        strip(path.slice(0,4),['#d7b785']);strip(path.slice(5),['#d7b785'])
+      }else strip(path,['#d7b785'])
+    }
   }
   const piling=(x,z)=>beam(b,[x,-.025,z],[x,.21,z],.025,'#705845')
   function jetty(x,z,n){
@@ -713,6 +717,36 @@ export function reedbank(lots){
     }
     beam(b,[-.52,.16,-.90],[-.52,.86,-.90],.021,'#8d714d')
     b.tri([-.52,.84,-.90],[-.28,.78,-.85],[-.52,.68,-.90],'#b85f43')
+  }
+  // The outer landing faces the player. A closed boom cuts across the channel;
+  // after repair the timber forms a raised plank run beside the original cottages.
+  if(phase!=='clear'){
+    const x=-1.20,z=-.30
+    beam(b,[x,.04,z],[x-.04,.64,z],.036,'#715339')
+    if(phase==='warning'||phase==='broken'){
+      b.tri([x-.04,.62,z],[x-.32,.55,z-.02],[x-.04,.44,z],'#e1a24f')
+      if(phase==='broken'){
+        beam(b,[x-.02,.31,z],[x+.56,.10,z-.20],.051,'#8b5040')
+        for(const t of [.17,.50,.80]){
+          const a=[x+.56*t,.31-.21*t,z-.20*t]
+          beam(b,a,[a[0]+.065,a[1]-.024,a[2]-.023],.054,'#efd69e')
+        }
+        for(const [dx,dz] of [[.22,-.28],[.29,-.19]])beam(b,[x+dx,.04,z+dz],[x+dx+.09,.23,z+dz+.04],.034,'#a57954')
+      }
+    }else if(phase==='patched'){
+      for(let i=0;i<6;i++){
+        const u=x+.31+i*.022,v=z-.32+i*.077
+        beam(b,[u,.19,v],[u+.22,.19,v-.064],.038,i%2?'#e0b174':'#cda06a')
+      }
+      beam(b,[x+.56,.18,z-.36],[x+.56,.39,z-.36],.020,'#785a40')
+      beam(b,[x+.66,.18,z+.02],[x+.66,.39,z+.02],.020,'#785a40')
+      beam(b,[x+.56,.38,z-.36],[x+.66,.38,z+.02],.014,'#ddcda1')
+    }
+    if(!timberUse||timberUse==='sale'){
+      const tx=timberUse==='sale'?-.64:-1.55,tz=timberUse==='sale'?-1.28:-.82
+      for(const [dx,h] of [[0,0],[.09,0],[.045,.085]])
+        beam(b,[tx+dx,.18+h,tz],[tx+dx+.09,.18+h,tz+.31],.050,'#bd8b52')
+    }
   }
   const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh

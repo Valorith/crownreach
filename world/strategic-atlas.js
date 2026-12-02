@@ -1,4 +1,3 @@
-import {reedbankStages} from '/regional-catalog.js'
 import {sign} from '/regional-instrument.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const positions=[['loom','Rainward Weald'],['frost','White Reach'],['market','Pearl Narrows'],['rose','Ochre March']]
@@ -25,8 +24,7 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
   const toggle=make(box,'',()=>{tracked=!tracked;revision=null;redraw()},'switch')
   const coast=regions[positions.findIndex(([id])=>id==='market')]
   let available=false
-  function sync(next,enabled,fallback,riverLots){
-    const stage=reedbankStages[riverLots]
+  function sync(next,enabled,fallback,stage){
     if(stage&&coast.title!==stage.name){
       coast.firstChild.innerHTML=sign(stage.glyph)+'Pearl Narrows';coast.title=stage.name
       coast.setAttribute('aria-description',stage.name);revision=null

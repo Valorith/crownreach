@@ -136,3 +136,62 @@ test('the fifth rack buys a physical arrival with a finite bid; a full or unfund
   assert.equal(open.m.stock,5);assert.equal(open.m.riverLots,2)
   assert.equal(open.trader.receipt.amount,1);assert.equal(open.m.till,4)
 })
+
+test('one Willow Cut raft can fund its hauler or open the public towpath four tides early',()=>{
+  const initial=createReliefCoast(0);openAtlas(initial)
+  const carrier=found(initial,'Willow',0,'merchant'),hauler=found(initial,'Late Cut',0,'merchant')
+  put(initial,carrier,cargo('fennec'));until(initial,18)
+  const yard=(w)=>w.interregions.markets.ochre
+  assert.deepEqual(yard(initial).towpath,{crest:21,opens:26,used:null})
+  const timber=use=>({type:'river-timber',region:'ochre',crest:21,use})
+  assert.throws(()=>put(initial,hauler,timber('sale')),/open contract/)
+  put(initial,carrier,cargo('rose'))
+  assert.equal(chart(initial,carrier).interregions.regions[0].courses.barge.tide,26)
+  const overland=structuredClone(initial);tick(overland)
+  put(overland,hauler,{...cargo('fennec'),course:'ridge'})
+  until(initial,21)
+  assert.equal(initial.interregions.traders[carrier].cargo.at,'slip')
+  assert.throws(()=>put(initial,hauler,{...timber('repair'),crest:57}),/contract/)
+  assert.throws(()=>put(initial,carrier,timber('sale')),/contract/)
+  for(const use of ['sale','repair']){
+    const w=structuredClone(initial),before=chart(w,carrier)
+    put(w,hauler,timber(use));assert.deepEqual(chart(w,carrier),before)
+    const cold=JSON.parse(JSON.stringify(w));tick(cold);tick(w);assert.deepEqual(cold,w)
+    assert.equal(yard(w).towpath.used,use)
+    const own=w.interregions.traders[hauler]
+    assert.equal(own.credit,use==='sale'?3:0)
+    assert.ok(own.timberReceipt.accepted)
+    assert.throws(()=>put(w,hauler,timber(use)),/contract/)
+    const cargo=w.interregions.traders[carrier]
+    if(use==='repair'){
+      assert.equal(cargo.receipt.result,'sold');assert.equal(cargo.receipt.tide,22)
+      assert.equal(yard(w).towpath.opens,22);assert.equal(yard(w).riverLots,2)
+    }else{
+      assert.equal(cargo.cargo.at,'slip');assert.equal(cargo.receipt.reason,'towpath')
+      assert.equal(yard(w).riverLots,1)
+      until(w,26);assert.equal(cargo.receipt.result,'sold');assert.equal(cargo.receipt.tide,26)
+    }
+    until(w,27);assert.equal(yard(w).towpath,undefined);assert.equal(yard(w).riverLots,2)
+    assert.equal(own.credit,use==='sale'?3:0)
+  }
+  // Two unladen captains can file. Only the accepted team pays for the haul.
+  const w=structuredClone(initial),second=found(w,'Beach Cutter',0,'merchant')
+  put(w,hauler,timber('sale'));put(w,second,timber('repair'));tick(w)
+  const receipts=[hauler,second].map(s=>w.interregions.traders[s].timberReceipt)
+  assert.equal(receipts.filter(r=>r.accepted).length,1)
+  const loser=receipts[0].accepted?second:hauler
+  const unbid=structuredClone(initial);found(unbid,'Beach Cutter',0,'merchant');tick(unbid)
+  assert.equal(w.kingdoms[loser].stores,unbid.kingdoms[loser].stores)
+
+  // A captain can ignore the timber, bypass the damaged tow with a ridge caravan, and still get paid.
+  until(overland,26)
+  const cart=overland.interregions.traders[hauler].receipt
+  assert.equal(cart.result,'sold');assert.equal(cart.tide,22)
+  assert.equal(yard(overland).towpath.used,null)
+  assert.equal(overland.interregions.traders[carrier].receipt.tide,26)
+
+  // An old world reopened mid-warning does not acquire an unannounced closure.
+  const legacy=structuredClone(initial);delete yard(legacy).towpath
+  tick(legacy);assert.equal(legacy.interregions.traders[carrier].receipt.tide,22)
+  until(legacy,53);assert.equal(yard(legacy).towpath.crest,57)
+})

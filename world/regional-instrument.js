@@ -1,4 +1,4 @@
-import {ochre,producers,reedbankStages} from '/regional-catalog.js'
+import {ochre,producers,reedbankStages,towpathPhase} from '/regional-catalog.js'
 const draw={
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
@@ -10,6 +10,8 @@ const draw={
  mesa:'<path fill="#c08767" d="m2 19 4-8 2-8h7l2 8 5 8z"/><path d="M6 11h10M4 16h15"/>',
  keg:'<path fill="#be8e5c" d="M7 3q5-2 10 0 5 9 0 18-5 2-10 0-5-9 0-18z"/><path d="m6 7 12 .2M5 16l14 .2M11 4q-3 8 0 16"/>',
  awning:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>',
+ timber:'<path fill="#c49a63" d="m3 14 12-9 5 3-12 9z"/><path fill="#a07851" d="m8 17 12-9v4L8 21z"/><path fill="#e8c78a" d="m3 14 5 3v4l-5-3z"/>',
+ break:'<path d="M2 18v-7l6-2 2 3m4-4 2-4 6-1v9M2 21l6-2m8-4 6-2"/><path stroke="#efbc86" d="m13 2-3 6 4 1-4 7"/>',
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
@@ -23,6 +25,10 @@ export function regionalDesk(el,{file,pick,plot}){
   const factorBox=document.createElement('div');factorBox.className='march-factor'
   factorBox.innerHTML='<small></small><button type="button">'+sign('scales')+'<span>Hire factor · 1 credit</span></button>'
   el.append(factorBox)
+  const timber=document.createElement('div');timber.className='river-tenders';timber.hidden=true
+  timber.innerHTML='<small></small><button type="button"></button><button type="button"></button>'
+  el.append(timber)
+  const [riverNote,sell,repair]=timber.children
   const factorButton=factorBox.lastChild
   let route='ridge',order=null,running=false,chainKey=''
   const add=(parent,name,symbol,fn)=>{
@@ -32,15 +38,27 @@ export function regionalDesk(el,{file,pick,plot}){
   const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
   const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>{route=id;update(lastView,lastKey)})])
   async function send(cmd){if(running)return;running=true;button.disabled=true;factorButton.disabled=true
+    const focusTender=cmd?.type==='river-timber'&&timber.contains(document.activeElement)
     let failure
-    try{await file(cmd)}catch(e){failure=e.message}finally{running=false;button.disabled=false;if(lastView)update(lastView,lastKey);if(failure)moving.textContent=failure}}
+    try{await file(cmd)}catch(e){failure=e.message}
+    finally{
+      running=false;button.disabled=false
+      if(lastView)update(lastView,lastKey)
+      if(failure)moving.textContent=failure
+      else if(focusTender&&!button.hidden)button.focus({preventScroll:true})
+    }
+  }
+  for(const [b,use,glyph] of [[sell,'sale','coin'],[repair,'repair','timber']]){
+    b.innerHTML=sign(glyph)+'<span></span>'
+    b.onclick=()=>send({type:'river-timber',region:'ochre',crest:lastView.interregions.regions[0].towpath.crest,use})
+  }
   button.onclick=()=>send(order)
   factorButton.onclick=()=>send({type:'regional-factor',region:ochre.id,source:lastKey})
   function update(v,id){
     lastView=v;lastKey=id
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
-    const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor'].includes(pending?.type)
+    const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor','river-timber'].includes(pending?.type)
     stations.hidden=Boolean(load);chain.hidden=!load
     const factor=own?.factor,canHire=home&&!pending&&!own?.cargo&&!v.me?.cargo&&!factor&&own?.credit>=1
     factorBox.hidden=!factor&&!canHire;factorButton.hidden=!canHire;factorButton.disabled=running||!canHire
@@ -71,10 +89,10 @@ export function regionalDesk(el,{file,pick,plot}){
     plot(load?.source??(regional?pending.source:home?id:null),now)
     const eta=m.courses[route]
     terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · 2 to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
-    moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?'Dust hold · ':'Cargo at ')+ochre.nodes[load.at].name):
+    moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':
-      home?(route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
+      home?(eta.towpath?'Towpath out · barge waits for T'+eta.tide:route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
     if(id==='market'&&m.riverLots!=null){
       const stage=reedbankStages[m.riverLots].name
       terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'
@@ -84,6 +102,25 @@ export function regionalDesk(el,{file,pick,plot}){
         'The fifth rack takes cargo from any captain.'
       ][m.riverLots]
     }
+    const works=m.towpath,phase=towpathPhase(works,v.tide)
+    timber.hidden=id!=='market'||!works
+    if(!timber.hidden){
+      if(!regional&&!load&&r?.tide!==v.tide&&(phase==='broken'||phase==='warning'))moving.textContent='Ridge carts can still unload.'
+      const taking=works.used,canBook=phase==='broken'&&!taking&&v.tide+1<works.opens
+      const receipt=own?.timberReceipt
+      riverNote.textContent=phase==='warning'?'Surge T'+works.crest+' · barges wait until T'+works.opens:
+        phase==='broken'?(taking==='sale'?'Timber sold · ':'Willow Cut timber · ')+(canBook?'1 store to haul · ':'')+'barges resume T'+works.opens:
+        phase==='patched'?'Towpath rebuilt · freight open to all':'Towpath dry · freight open to all'
+      if(receipt?.tide===v.tide)riverNote.textContent+=receipt.accepted?(receipt.use==='sale'?' · earned '+works.bid:' · your raft laid the deck'):' · raft claimed, store kept'
+      sell.hidden=repair.hidden=!canBook||pending?.type==='river-timber'
+      sell.disabled=running||!works.canSell;repair.disabled=running||!works.canRepair
+      const prefix=pending?'Replace · ':''
+      sell.lastChild.textContent=prefix+'Sell · '+works.bid+' credits'
+      repair.lastChild.textContent=prefix+'Reopen · T'+(v.tide+1)
+      sell.title='Sell Willow Cut timber to the cooper for '+works.bid+' credits. Costs one store.'
+      repair.title='Haul the timber for one store. Every barge may unload next tide.'
+    }
+    if(pending?.type==='river-timber')moving.textContent=(pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}

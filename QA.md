@@ -682,3 +682,16 @@ Willow Hands shipped the first load and held the fishery berth at tide 10. Glass
 The D1 restore rehearsal separately observed one cooperage and one five-credit sale. Overlapping callbacks applied three missed tides and zero duplicates. Two replays after restoring the paid snapshot applied zero tides. A snapshot with an impossible third improvement was rejected. The 56-tide seed-143 competition pair also passed in both arrival orders. The late trader earned 21 or 22 gross credits and held three supplied parcels in either rotation. This single seed does not establish long-campaign balance.
 
 At 1100 × 740, the close-view samples stayed near the chart's 30 draws/second budget at both stages, and resting reduced-motion samples drew zero frames. These are 1.2-second local headless Chrome samples. The 390 × 844 profile used the strategic Pearl Narrows mark to open the settlement by keyboard. After losing its WebGL context, the restored chart also exposed the same growth stage through the keyboard-operated market ledger. Fixed-angle captures are `outputs/reedbank/landing-t14.png` and `outputs/reedbank/market-t14.png`. Physical phones, human recognition and a real hosted clock remain untested.
+
+## Reedbank towpath and the Willow Cut raft
+
+Run `npm.cmd run world:play:reedbank -- --towpath --sell` and `npm.cmd run world:play:reedbank -- --towpath`. Each starts a fresh four-region world and two isolated Chrome profiles. Willow built the cooperage, Glasswake joined later and helped establish the market. Both trials filed the same barge order on tide 18. The offer showed the delayed ETA before dispatch. On tide 21 the late captain could allocate the single raft. The rival's complete chart response stayed equal across that private filing.
+
+| Tide-21 order | Glasswake's credit after settlement | Willow's barge unloads | Willow's salt payment |
+| --- | ---: | ---: | ---: |
+| Sell to the cooper | 8, up from 5 | Tide 26 | 5 credits |
+| Repair the public towpath | 5 | Tide 22 | 5 credits |
+
+Both orders cost one store. Both charts retained the level-two settlement and fifth rack. The profiles and server closed before settlement and again after payment. Same-cutoff reads and reopens preserved the receipt, balance and shared works. The local D1 test restored an older pilot, settled a repair and paid the carrier once across concurrent reads. The independent rules test also delivered an unassisted ridge caravan on tide 22, let an unpaid towpath reopen naturally, rejected a stale tender, left an unsuccessful bidder's stores untouched, and waited until a future four-tide watch before applying the rule to a legacy world. All 102 world and five private D1 tests passed.
+
+On 390 px Chrome with reduced motion, the late captain used the regional chart mark and filed by touch or keyboard. After keyboard filing, focus moved to Withdraw order. Losing WebGL exposed the same outcome in the market ledger. Local headless desktop samples ran around 30 draws per second, with zero resting draws under reduced motion. The fixed-camera examples are `outputs/towpath/sale-t22.png` and `outputs/towpath/repair-t22.png`. These runs used synthetic captains and accelerated local cutoffs. They do not establish how often human captains would sacrifice the three credits, or how the choice feels on a physical phone.

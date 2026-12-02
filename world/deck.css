@@ -291,3 +291,8 @@
 }
 #return-standard button:focus-visible {outline:2px solid #ffe5a5;outline-offset:-2px}
 #strategic-atlas .atlas-region svg {width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+.river-tenders:not([hidden]){display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.river-tenders small{flex-basis:100%;color:inherit;font:600 11px/1.35 system-ui}
+.river-tenders button{display:inline-flex;align-items:center;gap:3px;min-height:44px;flex:1;padding:2px 5px}
+.river-tenders svg{width:16px;height:16px;flex:none}
+.river-tenders button[hidden]{display:none}
