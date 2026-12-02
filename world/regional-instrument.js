@@ -1,4 +1,4 @@
-import {ochre,producers,reedbankStages,towpathPhase} from '/regional-catalog.js'
+import {ochre,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
@@ -13,11 +13,12 @@ const draw={
  canopy:'<path fill="#76a384" d="m2 11 2-5 4-1 3-3 3 2 5 1 3 6-4 3-5-1-5 2z"/><path d="m8 12 3 4v4m5-8-3 4v5M4 21h15"/>',
  floe:'<path fill="#bedbdf" d="m2 15 6-8 3 3 4-7 7 12-6 2-4-2-5 3z"/><path d="m6 13 2-3 2 3m3-3 2-4 2 5M3 20l5 1 4-2 6 1"/>',
  timber:'<path fill="#c49a63" d="m3 14 12-9 5 3-12 9z"/><path fill="#a07851" d="m8 17 12-9v4L8 21z"/><path fill="#e8c78a" d="m3 14 5 3v4l-5-3z"/>',
+ towSignal:'<path d="M19 22V3L5 2m4 1v3"/><path fill="#eed196" d="m9 6 6 7-6 7-6-7zm0 5-2 2 2 3 2-3z" fill-rule="evenodd"/>',
  break:'<path d="M2 18v-7l6-2 2 3m4-4 2-4 6-1v9M2 21l6-2m8-4 6-2"/><path stroke="#efbc86" d="m13 2-3 6 4 1-4 7"/>',
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
-export function regionalDesk(el,{file,pick,plot,onCourse}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const chain=document.createElement('div'),tally=document.createElement('div')
@@ -31,6 +32,22 @@ export function regionalDesk(el,{file,pick,plot,onCourse}){
   timber.innerHTML='<small></small><button type="button"></button><button type="button"></button>'
   el.append(timber)
   const [riverNote,sell,repair]=timber.children
+  const hoist=document.createElement('button')
+  hoist.type='button';hoist.hidden=true;hoist.innerHTML=sign('towSignal')+'<span>Hoist public tow signal</span>'
+  hoist.title='Tell all captains that a barge needs timber. Your name and filed order stay private.'
+  timber.append(hoist)
+  riverNote.tabIndex=-1;riverNote.setAttribute('role','status')
+  let publishing=false
+  hoist.onclick=async()=>{
+    if(publishing)return
+    publishing=true;hoist.disabled=true
+    try{
+      await signalTow()
+      if(lastKey==='slip')pick('market')
+      riverNote.focus({preventScroll:true})
+    }catch(error){riverNote.textContent=error.message}
+    finally{publishing=false;hoist.disabled=false}
+  }
   const factorButton=factorBox.lastChild
   let route='ridge',order=null,running=false,chainKey=''
   const add=(parent,name,symbol,fn)=>{
@@ -111,7 +128,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse}){
       ][m.riverLots]
     }
     const works=m.towpath,phase=towpathPhase(works,v.tide)
-    timber.hidden=id!=='market'||!works
+    const waiting=canCallForTow(works,own,v.tide)
+    timber.hidden=!works||(id!=='market'&&!(id==='slip'&&waiting))
     if(!timber.hidden){
       if(!regional&&!load&&r?.tide!==v.tide&&(phase==='broken'||phase==='warning'))moving.textContent='Ridge carts can still unload.'
       const taking=works.used,canBook=phase==='broken'&&!taking&&v.tide+1<works.opens
@@ -120,7 +138,10 @@ export function regionalDesk(el,{file,pick,plot,onCourse}){
         phase==='broken'?(taking==='sale'?'Timber sold · ':'Willow Cut timber · ')+(canBook?'1 store to haul · ':'')+'barges resume T'+works.opens:
         phase==='patched'?'Towpath rebuilt · freight open to all':'Towpath dry · freight open to all'
       if(receipt?.tide===v.tide)riverNote.textContent+=receipt.accepted?(receipt.use==='sale'?' · earned '+works.bid:' · your raft laid the deck'):' · raft claimed, store kept'
-      sell.hidden=repair.hidden=!canBook||pending?.type==='river-timber'
+      hoist.hidden=!waiting||Boolean(works.towSignal)
+      if(works.towSignal)riverNote.textContent='Tow signal raised · barge needs timber. '+(waiting?'':'1 store to haul · ')+'opens T'+works.opens+' unaided.'
+      else if(waiting)riverNote.textContent='Signal only that a barge is waiting. Opens T'+works.opens+' unaided.'
+      sell.hidden=repair.hidden=!canBook||id!=='market'||waiting||pending?.type==='river-timber'
       sell.disabled=running||!works.canSell;repair.disabled=running||!works.canRepair
       const prefix=pending?'Replace · ':''
       sell.lastChild.textContent=prefix+'Sell · '+works.bid+' credits'

@@ -292,6 +292,8 @@ A settled Reedbank gets four tides of notice before a downstream surge. The firs
 
 From the Pearl Narrows chart mark, open Galehaven Smokehouse. While the path is out, one team can haul the Willow Cut timber raft for one store and its tide order. Sell it to the cooper for three credits from the market till, or lay it as public decking so every waiting barge can unload at the next cutoff. The last useful filing is two tides before natural reopening. A newly arrived captain can file on the same terms as the local berth holder. Coincident tenders use a rotating seat priority and only the accepted crew pays. Without repair, water recedes after five tides. The towpath, cooperage and earned market capacity survive the flood.
 
+When your own barge is held, select **Hoist public tow signal** at Sirocco Slip or Galehaven. A timber diamond rises over the broken boom. Other captains can select **Timber requested** on the strategic map to visit the works. Hoisting shares one fact: a waiting barge is asking for repair. It leaves your tide order in place. The signal comes down when the raft is used or an early repair can no longer help. Waiting for the water to recede still costs no timber.
+
 ### Scout a salt crossing
 
 At Rose Steps or Fennec Pans, zoom out with the telescope. The dotted ridge road and dashed barge course both lead to Galehaven. Select Red Notch or Sirocco Slip to visit the crossing and see the forecast arrival. **Book at** takes you back to the supplier with that course selected. **Load rose salt** files the order. **Show regions** restores the four-region chart and keeps your selected station when you return to its region. In the ledger you can compare the same arrivals at either supplier.

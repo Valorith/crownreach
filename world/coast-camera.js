@@ -121,10 +121,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   let liftSalt=null
   function clearShift(){clearGroup(transfer);liftSalt=null}
   function setYardLoads(m){
-    const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,phase,m.towpath?.used].join('/')
+    const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal].join('/')
     if(m.riverLots!=null&&key!==villageStage){
       if(village){scene.remove(village);disposeObject(village)}
-      village=reedbank(m.riverLots,phase,m.towpath?.used);scene.add(village);villageStage=key
+      village=reedbank(m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal);scene.add(village);villageStage=key
       renderer.shadowMap.needsUpdate=true
     }
     const factor=view?.interregions?.own?.factor?.source

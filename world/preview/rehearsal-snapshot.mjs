@@ -1,3 +1,4 @@
+import {canCallForTow} from '../regional-catalog.js'
 import {requireWorldStorage} from './storage-boundary.mjs'
 // Offline fixture operator only. This module is absent from the Site bundle.
 import {createHash} from 'node:crypto'
@@ -26,6 +27,10 @@ function verify(data,scope){
   requireValid(yard&&(!Object.hasOwn(yard,'riverLots')||[0,1,2].includes(yard.riverLots)),'river works')
   if(Object.hasOwn(yard,'towpath')){
     const p=yard.towpath
+    if(p&&Object.hasOwn(p,'towSignal')){
+      const waiting=Object.values(a.traders??{}).some(trader=>canCallForTow(p,trader,w.tide))
+      requireValid(p.towSignal===true&&waiting,'tow signal without a held barge')
+    }
     requireValid(p&&yard.riverLots>=1&&Number.isSafeInteger(p.crest)&&p.crest>=21&&(p.crest-21)%36===0&&
       w.tide>=p.crest-4&&w.tide<=p.crest+5&&[null,'sale','repair'].includes(p.used)&&
       (!p.used||w.tide>p.crest)&&Number.isSafeInteger(p.opens)&&

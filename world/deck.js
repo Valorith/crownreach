@@ -28,7 +28,7 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
+export function deck({submit,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bearing=null
@@ -173,8 +173,8 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     }
   })
   const regionPins=new Map()
-  const desk=regionalDesk($('march-slip'),{file:submit,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
-  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
+  const desk=regionalDesk($('march-slip'),{file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,signalTow,pick:id=>{station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
   const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})

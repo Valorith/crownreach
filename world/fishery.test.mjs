@@ -196,6 +196,51 @@ test('one Willow Cut raft can fund its hauler or open the public towpath four ti
   until(legacy,53);assert.equal(yard(legacy).towpath.crest,57)
 })
 
+test('the Reedbank tow signal is voluntary, storm-bound and independent of sealed orders',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const carrier=found(w,'Lamp Boat',0,'merchant'),helper=found(w,'Shore Crew',0,'merchant')
+  const yard=w.interregions.markets.ochre
+  const signal=(seat,extra={})=>setOrders(w,seat,{tide:w.tide,towSignal:true,...extra})
+  put(w,carrier,cargo('fennec'));until(w,18)
+  put(w,carrier,cargo('rose'));until(w,21)
+  assert.throws(()=>signal(carrier),/barge held/)
+  tick(w)
+  assert.equal(yard.towpath.towSignal,undefined)
+  assert.throws(()=>signal(helper),/barge held/)
+  assert.throws(()=>signal(carrier,{tide:21}),/Tide changed/)
+  assert.throws(()=>signal(carrier,{order:null}),/separately/)
+  const late=found(w,'Late Rope',0,'merchant')
+  const landing=chart(w,carrier).routes.find(r=>r.fee+1<=w.kingdoms[carrier].stores)
+  put(w,carrier,{to:landing.to,effort:1})
+  const before=structuredClone(w),other=chart(w,helper)
+  signal(carrier);signal(carrier)
+  const expected=structuredClone(before)
+  expected.interregions.markets.ochre.towpath.towSignal=true
+  assert.deepEqual(w,expected)
+  other.interregions.regions[0].towpath.towSignal=true
+  assert.deepEqual(chart(w,helper),other)
+
+  const unserved=structuredClone(w)
+  until(unserved,25)
+  assert.equal(unserved.interregions.markets.ochre.towpath.towSignal,undefined)
+  assert.equal(unserved.interregions.traders[carrier].receipt.reason,'towpath')
+  until(unserved,26);assert.equal(unserved.interregions.traders[carrier].receipt.result,'sold')
+
+  const repair={type:'river-timber',region:'ochre',crest:21,use:'repair'}
+  const noOffers=structuredClone(w)
+  put(w,helper,repair);put(w,late,repair)
+  const restored=JSON.parse(JSON.stringify(w))
+  tick(restored);tick(w);tick(noOffers)
+  assert.deepEqual(restored,w)
+  assert.equal(yard.towpath.towSignal,undefined);assert.equal(yard.towpath.opens,23)
+  const claims=[helper,late].map(s=>w.interregions.traders[s].timberReceipt.accepted)
+  assert.equal(claims.filter(Boolean).length,1)
+  const loser=claims[0]?late:helper
+  assert.equal(w.kingdoms[loser].stores,noOffers.kingdoms[loser].stores)
+  assert.equal(w.interregions.traders[carrier].receipt.tide,23)
+  assert.throws(()=>signal(carrier),/barge held/)
+})
+
 test('Heather funds a faster crossing only against salt waiting for fresh nets and a usable ice window',()=>{
   const base=createReliefCoast(0);openAtlas(base);tick(base)
   function sail({salt=0,tide=5,stores=4,version=3,richYard=false}={}){

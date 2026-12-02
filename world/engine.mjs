@@ -11,7 +11,7 @@ import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, pr
 import {berthOrder,hasLoft,loftTile,fisheryBook,settleBerth} from './fishery.mjs'
 import {jungleOrder} from './jungle-economy.mjs'
 import {winterOrder} from './winter-economy.mjs'
-import {regionalOrder,regionalView,moveRegionalCargo} from './regional-trade.mjs'
+import {raiseTowSignal,regionalOrder,regionalView,moveRegionalCargo} from './regional-trade.mjs'
 export {forecast}
 export const PERIOD = 6 * 60 * 60 * 1000
 export const policies = ['watch', 'harvest', 'shelter']
@@ -149,6 +149,11 @@ function regionalLimit(world,k){
 export function setOrders(world, seat, change) {
   const k = world.kingdoms[seat]
   if (!k || change?.tide !== world.tide) throw Error('Tide changed. Read the new chart.')
+  if(Object.hasOwn(change,'towSignal')){
+    if(change.towSignal!==true||Object.keys(change).length!==2)throw Error('Raise the tow signal separately from a sealed order.')
+    raiseTowSignal(world,seat)
+    return
+  }
   const standing=world.interregions?.fishery&&change.standing===true
   if (world.coast && Object.keys(change).some(key => !['tide','policy','watchAt','order'].includes(key)&&!(standing&&key==='standing')))
     throw Error('The charter accepts a policy, watch station and voyage only.')

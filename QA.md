@@ -1003,3 +1003,24 @@ With all profiles and the gateway closed, two concurrent local writer calls at e
 Reproduce the repair with `npm.cmd run world:preview:campaign -- --capture` and the counterfactual with `npm.cmd run world:preview:campaign -- --sell`. The tide-24 pair is `outputs/canonical-campaign/crown-repair.png` and `outputs/canonical-campaign/merchant-delivery.png`. Both are reopened gameplay views. No new art assets were introduced.
 
 Regression results on this checkout: 120 persistent-world tests, eight preview/D1 tests, one multiplayer storage-isolation test and 48 match tests passed. Both Worker bundles built locally. The runs used synthetic sign-ins, an emulated touch viewport and explicit local cutoff invocations. Real Google consent, human interpretation on a physical phone and an unattended hosted scheduler are separate gates.
+
+## Reedbank public tow signal
+
+At `4c7d9de` every captain could see the broken boom. Only the carrier knew whether a barge had actually been held there. The new timber diamond lets the carrier volunteer that single fact during a useful repair window. It appears at Galehaven and changes the Pearl Narrows strategic marker to **Timber requested**. The landed crew can follow the marker, haul the raft, sell it, or keep its tide for another order. The working model retains the newly laid planks after a repair.
+
+Two independent local Worker/D1 accounts reached the site through different routes. At tide 22 the phone captain selected **Hoist public tow signal** at Sirocco Slip. Until that tap the helper’s view contained no request. After the tap the helper’s entire response differed by exactly one boolean. Closing both profiles and the gateway preserved the signal. The crown’s fresh desktop profile found it via keyboard at strategic zoom. Filing the crown's choice still produced no change to the merchant’s view before cutoff.
+
+| Response to the same tide-22 signal | Outcome |
+| --- | --- |
+| Repair | One store and the crown's tide order reopened the path at tide 23. The merchant received three credits once. |
+| Sell | The crown received three credits at tide 23. The diamond came down because the only raft was taken. The merchant kept its cargo and received three credits at the natural opening on tide 26. |
+| No tender (rules test) | The diamond came down at tide 25, when filing could no longer help. Natural reopening paid the barge at tide 26. |
+| Two repair tenders (rules test) | One crew supplied the raft, the other kept its store. Replay gave the same outcome. |
+
+The rules test also checks that an unladen captain and a moving barge cannot make a request, a second hoist adds nothing, and hoisting preserves a previously filed landing and standing policy. Accounts and cargo stay out of the public marker. In a small world other players may still infer who signaled. This slice does not identify donors publicly or reserve a repair for a particular crew.
+
+Reproduce the matched browser runs with `npm.cmd run world:preview:campaign -- --signal --capture` and `npm.cmd run world:preview:campaign -- --signal --sell`. Both use reduced motion, keyboard at 1120 × 760, touch at 390 × 844, fresh synthetic profiles and disposable local D1. Duplicate callbacks and stale replays leave one journal row per tide and one payout. The scene capture is `outputs/canonical-campaign/reedbank-tow-signal.png`. Original procedural daymark geometry is in `world/coast-mesh.js`, its state binding in `world/coast-camera.js`, and the companion pictogram in `world/regional-instrument.js`. The new geometry is batched with the existing village mesh and has no animation loop.
+
+The run validated a D1 snapshot with the diamond raised. The 121 persistent-world, eight private-preview and 48 match tests passed. The private Worker built locally. The separate timed recovery rehearsal restored the original charter and paid world to empty D1, rejected seven invalid or occupied restore cases, and rolled back an interrupted write.
+
+These are scripted independent captains. Unaided discovery by two people, physical-phone legibility, and a real hosted clock remain unmeasured.

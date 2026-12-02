@@ -23,8 +23,9 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
   }
   let trip,priorWide,revision,drawnTrip,tracked=true,selected=null,homeRegion=null,plan=null,showPlan=true
   const marks={loom:'canopy',frost:'floe',rose:'mesa'}
+  let towRequested=false
   const regions=positions.map(([id,label])=>{
-    const b=make(box,label,()=>visit(homeRegion===id?selected:id),'region')
+    const b=make(box,label,()=>visit(id==='market'&&towRequested?id:homeRegion===id?selected:id),'region')
     if(marks[id])b.firstChild.innerHTML=sign(marks[id])+label
     return b
   })
@@ -54,7 +55,8 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
   let available=false
   function sync(next,enabled,fallback,stage){
     if(stage&&coast.title!==stage.name){
-      coast.firstChild.innerHTML=sign(stage.glyph)+'Pearl Narrows';coast.title=stage.name
+      towRequested=stage.glyph==='towSignal'
+      coast.firstChild.innerHTML=sign(stage.glyph)+(towRequested?'Timber requested':'Pearl Narrows');coast.title=stage.name
       coast.setAttribute('aria-description',stage.name);revision=null
     }
     if(!trip||!next||next.load.loaded!==trip.load.loaded||next.load.source!==trip.load.source||next.load.course!==trip.load.course)tracked=true
@@ -119,7 +121,7 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     regions.forEach((b,i)=>{
       const id=positions[i][0],current=homeRegion===id
       b.hidden=tracking||planning;b.setAttribute('aria-pressed',String(current))
-      if(!b.hidden)lines.push(label(b,pin(current?selected:id)))
+      if(!b.hidden)lines.push(label(b,pin(current&&!(towRequested&&id==='market')?selected:id)))
     })
     origin.hidden=!planning
     if(planning){

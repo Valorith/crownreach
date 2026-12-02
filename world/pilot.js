@@ -21,6 +21,7 @@ let marks
 let state, selected=0, refreshPending=false, rendered=0
 const updateDeck=deck({
   submit:async order=>render(await call('/orders',{tide:state.tide,policy:state.me.policy,order})),
+  signalTow:async()=>render(await call('/orders',{tide:state.tide,towSignal:true})),
   moveMooring:async home=>render(await call('/moor',{tide:state.tide,home})),
   standWatch:async(policy,watchAt)=>render(await call('/orders',{tide:state.tide,policy,...(watchAt==null?{}:{watchAt}),standing:true})),
   found:async input=>render(await call('/found',input)),

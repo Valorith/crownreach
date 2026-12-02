@@ -37,10 +37,19 @@ export function towpathPhase(works,tide){
   if(tide<works.opens)return 'broken'
   return works.used==='repair'?'patched':'clear'
 }
+// Only a barge already held at the boom can ask the public for a timber haul.
+export function canCallForTow(works,trader,tide){
+  const load=trader?.cargo,receipt=trader?.receipt
+  return towpathPhase(works,tide)==='broken'&&!works.used&&tide+1<works.opens&&
+    load?.region==='ochre'&&load.course==='barge'&&load.at==='slip'&&
+    receipt?.result==='held'&&receipt.reason==='towpath'&&receipt.tide===tide
+}
 export function reedbankMark(m,tide){
   const mark=reedbankStages[m?.riverLots]
   if(!mark)return null
   const phase=towpathPhase(m.towpath,tide)
+  if(phase==='broken'&&m.towpath.towSignal)return {name:'Reedbank · barge requests timber',glyph:'towSignal'}
+  if(phase==='patched')return {name:'Reedbank · timber laid, towpath open',glyph:'timber'}
   if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
   if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}
   return mark

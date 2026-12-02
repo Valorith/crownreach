@@ -910,7 +910,7 @@ export function saltTrain(boat,laden=true){
 }
 
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
-export function reedbank(lots,phase='clear',timberUse=null){
+export function reedbank(lots,phase='clear',timberUse=null,towSignal=false){
   const b=new Surface(),origin=regionalPosition(ochre.nodes.market)
   b.id='market'
   const channel=[[-1.70,-2.02],[-1.47,-1.64],[-1.18,-1.35],[-1.04,-1.00],[-1.13,-.63],[-1.01,-.32],[-.78,-.08]]
@@ -991,6 +991,15 @@ export function reedbank(lots,phase='clear',timberUse=null){
     beam(b,[x,.04,z],[x-.04,.64,z],.036,'#715339')
     if(phase==='warning'||phase==='broken'){
       b.tri([x-.04,.62,z],[x-.32,.55,z-.02],[x-.04,.44,z],'#e1a24f')
+      if(towSignal&&phase==='broken'){
+        // A slung, open diamond of pale timber is visible edge-on as well as from above.
+        const top=[x-.40,1.31,z+.06],left=[x-.64,1.03,z+.09],bottom=[x-.40,.74,z+.06],right=[x-.16,1.03,z+.03]
+        beam(b,[x,.17,z],[x,1.53,z],.045,'#76533d')
+        beam(b,[x+.04,1.52,z],[x-.43,1.47,z+.06],.033,'#9d754c')
+        beam(b,[x-.40,1.48,z+.06],top,.013,'#594b3b')
+        for(const [a,c] of [[top,left],[left,bottom],[bottom,right],[right,top]])beam(b,a,c,.050,'#f1cd85')
+        beam(b,[x-.51,1.03,z+.08],[x-.29,1.03,z+.04],.033,'#73472f')
+      }
       if(phase==='broken'){
         beam(b,[x-.02,.31,z],[x+.56,.10,z-.20],.051,'#8b5040')
         for(const t of [.17,.50,.80]){

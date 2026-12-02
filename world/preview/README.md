@@ -59,4 +59,6 @@ From the checkout root, run `npm.cmd run world:preview:campaign -- --capture` fo
 
 The desktop crown uses keyboard controls. The 390 px merchant uses touch controls. Both file through the chart. At the selected missed cutoffs the harness closes both profiles and the HTTP gateway, starts a new local Worker emulator over the same D1 files, and races two calls to the preview's actual `advanceDue` adapter. A third call at the same cutoff must leave the stored revision and world identical. Fresh profiles sign in again, see the public outcome and get their own map receipt. The canonical chart has 120 coastal holdings and all four regions. The optional frontier stays outside this scenario.
 
+Add `--signal` to either campaign branch to have the phone captain hoist a public tow signal from a held barge. A fresh desktop profile then locates it on the strategic map. The fixture compares the observer’s entire view before and after disclosure and checks that the signal falls when the raft is claimed. With `--signal --capture`, the repair run saves `outputs/canonical-campaign/reedbank-tow-signal.png`.
+
 The fixture supplies timestamps to exercise several six-hour tides in one run. The calls exercise the local writer and storage boundary. Verification of a hosted scheduler, private ingress and real Google consent still requires the separate hosted checks above.

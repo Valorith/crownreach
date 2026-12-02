@@ -4,13 +4,15 @@ import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
-import {localPreview,emulator} from './local.mjs'
+import {snapshot} from './rehearsal-snapshot.mjs'
+import {localPreview,emulator,owner,origin} from './local.mjs'
 import {advanceDue} from './sea.mjs'
 import {PERIOD} from '../engine.mjs'
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'crownreach-canonical-campaign-')),dir=path.join(temp,'d1')
 const captures=process.argv.includes('--capture'),out=path.join('outputs','canonical-campaign')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
+const signaling=process.argv.includes('--signal')
 const contexts=[],pages=[],errors=[]
 let app,browser,port=0,time=Date.UTC(2020,0,1)
 async function start(){
@@ -141,7 +143,33 @@ try{
   const [,stalled]=await away(22)
   assert.equal(stalled.interregions.own.receipt.result,'held');assert.equal(stalled.interregions.own.receipt.reason,'towpath')
   assert.equal(market(stalled).towpath.opens,26);assert.equal(market(stalled).towpath.used,null)
-  const tenders=(await yard(0)).locator('.river-tenders')
+  let tenders
+  if(signaling){
+    const before=await read(0)
+    assert.equal(market(before).towpath.towSignal,undefined)
+    // The held load and its private receipt alone must not publish a request.
+    await region(1,'march')
+    const phone=pages[1].locator('#march-slip')
+    await phone.getByRole('button',{name:'Hoist public tow signal'}).tap()
+    await phone.locator('.river-tenders small').getByText(/Tow signal raised/).waitFor()
+    const expected=structuredClone(before);market(expected).towpath.towSignal=true
+    assert.deepEqual(await read(0),expected,'The only new information is the voluntary, site-wide signal')
+    await snapshot(app.database(),{owner,origin})
+    const otherOrder=await read(1)
+    assert.deepEqual(otherOrder.me.order,stalled.me.order)
+    await close();await start()
+    assert.deepEqual(await read(0),expected)
+    const p=pages[0]
+    await p.locator('#deck-wide').press('Enter')
+    const post=p.getByRole('button',{name:'Timber requested',exact:true})
+    await post.waitFor();await post.press('Enter')
+    tenders=p.locator('#march-slip .river-tenders')
+    await tenders.locator('small').getByText(/Tow signal raised/).waitFor()
+    if(captures){
+      await p.waitForTimeout(250)
+      await p.screenshot({path:path.join(out,'reedbank-tow-signal.png')})
+    }
+  }else tenders=(await yard(0)).locator('.river-tenders')
   const selling=process.argv.includes('--sell')
   const choice=tenders.getByRole('button',{name:selling?/^Sell .*3/:/^Reopen .*T23/})
   const timberOrder=await privateOrder(0,()=>choice.press('Enter'))
@@ -149,6 +177,7 @@ try{
   let [helper,carrier]=await away(24)
   assert.deepEqual(helper.interregions.own.timberReceipt,{tide:23,use:timberOrder.use,accepted:true})
   assert.equal(market(carrier).towpath.opens,selling?26:23);assert.equal(market(carrier).riverLots,2)
+  assert.equal(market(helper).towpath.towSignal,undefined)
   assert.deepEqual([helper.me.seat,carrier.me.seat],seats)
   const receiptCaption=pages[0].locator('#deck-caption')
   await receiptCaption.getByText((selling?'Your timber sold':'Your timber reopened the towpath')+' · tide 23',{exact:true}).waitFor()
@@ -161,7 +190,7 @@ try{
   }else{
     await pages[1].locator('#deck-caption').getByText('Delivered while away · tide 23',{exact:true}).waitFor()
     await pages[1].locator('#march-slip .river-tenders small').getByText(/Towpath rebuilt/).waitFor()
-    if(captures){
+    if(captures&&!signaling){
       for(const [i,file] of ['crown-repair','merchant-delivery'].entries()){
         await pages[i].waitForTimeout(160);await pages[i].screenshot({path:path.join(out,file+'.png')})
       }

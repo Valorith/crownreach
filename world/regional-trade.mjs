@@ -1,4 +1,4 @@
-import {regionalCatalog,producers,arrival,dustAt,passageClosed,towpathPhase} from './regional-catalog.js'
+import {regionalCatalog,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
@@ -34,6 +34,12 @@ function canHaul(m,k,trader,use,tide){
   return works&&!works.used&&tide>=works.crest&&tide+1<works.opens&&k.stores>=1&&!k.cargo&&!trader?.cargo&&
     (use==='repair'||(use==='sale'&&m.till>=timberBid&&(trader?.credit??0)+timberBid<=capacity))
 }
+export function raiseTowSignal(w,seat){
+  const atlas=w.interregions,works=atlas?.markets.ochre?.towpath
+  if(!atlas?.fishery||!canCallForTow(works,atlas.traders[seat],w.tide))
+    throw Error('Only a barge held at the boom can signal while a repair can still help.')
+  works.towSignal=true
+}
 function settleTowpath(w,m,crowns,tide){
   if(tide>=firstWarning&&(tide-firstWarning)%stormCycle===0&&m.riverLots>=1)
     m.towpath={crest:tide+notice,opens:tide+notice+5,used:null}
@@ -52,6 +58,7 @@ function settleTowpath(w,m,crowns,tide){
     if(cmd.use==='repair')works.opens=tide
     else{m.till-=timberBid;t.credit+=timberBid}
   }
+  if(works.towSignal&&(works.used||tide+1>=works.opens))delete works.towSignal
   if(tide>works.crest+5)delete m.towpath
 }
 export function openRegionalRoads(w){
