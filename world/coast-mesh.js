@@ -1033,6 +1033,11 @@ function saltBales(b,x,y,z,size=1){
     const u=x+sign*.075*size
     rings(b,u,y,z,[[.082*size,0,.089*size],[.091*size,.09*size,.085*size],[.066*size,.16*size,.062*size],[.032*size,.169*size,.027*size,0,0,'#d09b82']],8,'#ead1a5',.22)
     beam(b,[u-.078*size,y+.09*size,z],[u+.078*size,y+.09*size,z],.017*size,'#966446')
+    // Across the crown and down the near side, so a bag reads equally on deck or on the jetty.
+    b.quad([u-.020*size,y+.171*size,z-.035*size],[u+.020*size,y+.171*size,z-.035*size],
+      [u+.020*size,y+.161*size,z+.058*size],[u-.020*size,y+.161*size,z+.058*size],'#386c66')
+    b.quad([u-.020*size,y+.161*size,z+.058*size],[u+.020*size,y+.161*size,z+.058*size],
+      [u+.020*size,y+.075*size,z+.089*size],[u-.020*size,y+.075*size,z+.089*size],'#386c66')
   }
 }
 export function hoistedSalt(sling=true){
@@ -1040,6 +1045,18 @@ export function hoistedSalt(sling=true){
   if(sling)for(const x of [-.17,.17])for(const z of [-.065,.065])
     beam(b,[x,.075,z],[0,.37,0],.010,'#826648')
   return b.mesh()
+}
+// A forked sea-green pennon with a wheat-gold chevron travels with the salt relay.
+function relayPennon(b,x,y,z){
+  const p=(u,v)=>[x+u,y+v,z+u*.67]
+  beam(b,p(0,-.33),p(0,.025),.013,'#805c40')
+  b.quad(p(0,0),p(-.34,-.035),p(-.245,-.095),p(0,-.084),'#36736c')
+  b.quad(p(0,-.084),p(-.245,-.095),p(-.34,-.176),p(0,-.146),'#39786f')
+  for(const side of [-.003,.003]){
+    const q=(u,v)=>{const a=p(u,v);a[2]+=side;return a}
+    b.quad(q(-.083,-.008),q(-.125,-.012),q(-.18,-.088),q(-.137,-.084),'#f3cc83')
+    b.quad(q(-.137,-.084),q(-.18,-.088),q(-.12,-.155),q(-.077,-.152),'#f3cc83')
+  }
 }
 function saltLighter(laden){
   const b=new Surface(),sections=[[-.61,.025,.20],[-.44,.19,.16],[-.18,.21,.13],[.20,.21,.13],[.43,.14,.17],[.59,.035,.25]]
@@ -1058,7 +1075,7 @@ function saltLighter(laden){
     b.quad([x,.49,0],[x+.105,.49,0],[x+.105,.43,.18],[x,.43,.18],c)
   }
   beam(b,[.37,.18,-.085],[.39,.73,-.085],.014,'#866747')
-  b.quad([.39,.72,-.085],[.19,.69,-.064],[.19,.60,-.05],[.39,.63,-.085],'#a85e4b')
+  relayPennon(b,.39,.78,-.085)
   if(laden)saltBales(b,.12,.148,.025,1.18)
   return b.mesh()
 }
@@ -1086,6 +1103,7 @@ export function saltTrain(boat,laden=true){
       const rig=legs.mesh();rig.position.set(x,.205,0);root.add(rig);walk.push({rig,phase:(phase+a)*Math.PI})
     }
   }
+  relayPennon(b,-.43,.78,-.044)
   beam(b,[-.15,.49,.012],[.17,.30,.018],.008,'#806a4e')
   root.add(b.mesh());root.userData.walk=walk;return root
 }

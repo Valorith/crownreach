@@ -1,5 +1,6 @@
 import {ochre,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
+ relay:'<path d="M5 21V3"/><path fill="#376d6b" d="m6 4 15 2-4 4 3 4-14-2z"/><path fill="#f3cd87" d="m10 5 3 4-3 3-2-.3 2.6-3L8 4.6z"/>',
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
  wind:'<path d="M2 9h13q6 0 5-4-1-3-4-1M3 13h13m-12 4h7q4 0 3 3"/><path fill="#cd9877" d="m16 19 3-3 3 3z"/>',
@@ -18,9 +19,14 @@ const draw={
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
+  const pennant=document.createElement('button')
+  pennant.type='button';pennant.className='salt-relay';pennant.hidden=true
+  pennant.innerHTML=sign('relay')+'<span></span>';el.insertBefore(pennant,button)
+  pennant.onclick=()=>follow?.()
+  moving.setAttribute('role','status')
   const chain=document.createElement('div'),tally=document.createElement('div')
   chain.className='march-chain';chain.setAttribute('role','group');chain.setAttribute('aria-label','Voyage stops')
   tally.className='march-tally';tally.innerHTML='<span>'+sign('coin')+'<b></b></span><span>'+sign('wind')+'<b></b></span>'
@@ -78,6 +84,13 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
     const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor','river-timber'].includes(pending?.type)
+    const booked=pending?.type==='regional-load'&&pending.region==='ochre'
+    const paid=!pending&&!own?.cargo&&r?.result==='sold'
+    const watching=Boolean(isFollowing?.())
+    pennant.hidden=!follow||!(booked||load||paid&&(id!=='market'||watching))
+    pennant.lastChild.textContent=watching?'Leave relay':paid?'Visit paid landing':'Follow salt relay'
+    pennant.setAttribute('aria-pressed',String(watching))
+    el.dataset.following=String(watching)
     stations.hidden=Boolean(load);chain.hidden=!load
     const factor=own?.factor,canHire=home&&!pending&&!own?.cargo&&!v.me?.cargo&&!factor&&own?.credit>=1
     factorBox.hidden=!factor&&!canHire;factorButton.hidden=!canHire;factorButton.disabled=running||!canHire
@@ -111,17 +124,17 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
     plot(load?.source??(regional?pending.source:home?id:null),now)
     const eta=m.courses[route]
     terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · 2 to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
-    moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
+    let report=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':
       home?(eta.towpath?'Towpath out · barge waits for T'+eta.tide:route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
     if(id==='rose'&&route==='ridge'&&!load&&!regional&&!r){
-      moving.textContent=eta.held?'Ridge arm down · '+eta.held+' dust '+(eta.held===1?'tide':'tides'):'Ridge arm up · clear at crossing'
+      report=eta.held?'Ridge arm down · '+eta.held+' dust '+(eta.held===1?'tide':'tides'):'Ridge arm up · clear at crossing'
     }
     if(id==='market'&&m.riverLots!=null){
       const stage=reedbankStages[m.riverLots].name
       terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'
-      if(!load&&!regional&&r?.result!=='sold')moving.textContent=[
+      if(!load&&!regional&&r?.result!=='sold')report=[
         'First paid salt load lays the towpath.',
         'One more paid salt load opens a fifth rack.',
         'The fifth rack takes cargo from any captain.'
@@ -131,7 +144,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
     const waiting=canCallForTow(works,own,v.tide)
     timber.hidden=!works||(id!=='market'&&!(id==='slip'&&waiting))
     if(!timber.hidden){
-      if(!regional&&!load&&r?.tide!==v.tide&&(phase==='broken'||phase==='warning'))moving.textContent='Ridge carts can still unload.'
+      if(!regional&&!load&&r?.tide!==v.tide&&(phase==='broken'||phase==='warning'))report='Ridge carts can still unload.'
       const taking=works.used,canBook=phase==='broken'&&!taking&&v.tide+1<works.opens
       const receipt=own?.timberReceipt
       riverNote.textContent=phase==='warning'?'Surge T'+works.crest+' · barges wait until T'+works.opens:
@@ -149,7 +162,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow}){
       sell.title='Sell Willow Cut timber to the cooper for '+works.bid+' credits. Costs one store.'
       repair.title='Haul the timber for one store. Every barge may unload next tide.'
     }
-    if(pending?.type==='river-timber')moving.textContent=(pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
+    if(pending?.type==='river-timber')report=(pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
+    if(moving.textContent!==report)moving.textContent=report
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}

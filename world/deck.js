@@ -34,6 +34,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
+  let followingSalt=false
   let returnReceipt=null,berthFlash=null,focusAfterZoom=false
   // A captain can reach the ticket before the camera finishes traveling from the strategic view.
   ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
@@ -182,8 +183,35 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     }
   })
   const regionPins=new Map()
-  const desk=regionalDesk($('march-slip'),{file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
-  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,signalTow,pick:id=>{station=id;paint()},plot:()=>{}})
+  function stopSalt(){
+    followingSalt=false;coast?.followSalt(false)
+  }
+  function toggleSalt(){
+    if(followingSalt){
+      stopSalt();paint()
+      const button=(disabled?$('march-ledger'):$('march-slip')).querySelector('.salt-relay')
+      if(button.hidden){
+        const heading=disabled?$('march-ledger').querySelector('h3'):$('deck-name')
+        heading.tabIndex=-1;heading.focus({preventScroll:true})
+      }
+      return
+    }
+    const own=state.interregions?.own
+    const at=own?.cargo?.region==='ochre'?own.cargo.at:state.me?.order?.type==='regional-load'?state.me.order.source:
+      own?.receipt?.result==='sold'?'market':null
+    if(!at)return
+    if(disabled)station=at
+    else pickMarch(at)
+    followingSalt=at!=='market'||Boolean(own?.cargo)
+    coast?.followSalt(followingSalt);paint()
+    if(!followingSalt){
+      const heading=disabled?$('march-ledger').querySelector('h3'):$('deck-name')
+      heading.tabIndex=-1;heading.focus({preventScroll:true})
+    }
+  }
+  const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt}
+  const desk=regionalDesk($('march-slip'),{...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
   const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
@@ -222,6 +250,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   }
   function pickMarch(id){
     if(!allStops[id])return
+    stopSalt()
     if(survey&&id!==survey.site)survey=null
     stow()
     regionsOpen=false
@@ -346,7 +375,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   }
   async function open(){
     if(disabled||coast)return
-    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback})
+    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback,onPan:()=>{if(followingSalt){stopSalt();paint()}}})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
       if(state)coast.update(state)
       if(mode==='march')coast.marchFocus(station)
@@ -354,7 +383,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';const route=state?.routes.find(r=>r.to===id);effort=route?.approach?landingTerms(route,state.me.stores).crew:1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){stopSalt();stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';const route=state?.routes.find(r=>r.to===id);effort=route?.approach?landingTerms(route,state.me.stores).crew:1;notice='';coast?.choose(id,travel,kind);paint()}
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
@@ -583,8 +612,8 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   el.addEventListener('pointerdown',e=>{
     activated=null
     const button=e.target.closest('button')
-    // The return placard disappears on activation. Let its native click finish before handing off focus.
-    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+    // Controls that disappear or move on activation need the native click to finish the focus handoff.
+    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.matches('.salt-relay')&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
   })
   el.addEventListener('pointercancel',()=>{tap=null})
   el.addEventListener('pointerup',e=>{
@@ -650,7 +679,15 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
     atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide),cordOutlets(v))
-    posts(v);coast?.update(v);paint()
+    posts(v);coast?.update(v)
+    if(followingSalt){
+      const own=v.interregions?.own,c=own?.cargo
+      const sold=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide
+      const at=c?.region==='ochre'?c.at:v.me?.order?.type==='regional-load'?v.me.order.source:sold?'market':null
+      if(!at||(!disabled&&mode!=='march'))stopSalt()
+      else if(at!==station){station=at;coast?.followStop(at)}
+    }
+    paint()
     const returning=(!old&&mode==='idle')||bearing
     if(returning){
       const next=returnBearing(v)

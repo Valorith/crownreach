@@ -15,6 +15,9 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
   now.setAttribute('r',8);quay.setAttribute('r',4)
   const crate=svgNode(svg,'g'),stamp=svgNode(crate,'path')
   stamp.setAttribute('d','M-5 -2 0 -5 5 -2 5 3 0 6 -5 3Z M-5 -2 0 1 5 -2 M0 1V6')
+  const relay=svgNode(crate,'g');relay.classList.add('relay-mark')
+  relay.innerHTML=sign('relay')
+  const flag=relay.firstChild;flag.setAttribute('x',-9);flag.setAttribute('y',-17);flag.setAttribute('width',22);flag.setAttribute('height',22)
   const arrow=svgNode(svg,'polygon')
   arrow.setAttribute('points','-6,-5 7,0 -6,5 -3,0')
   const make=(parent,label,fn,kind)=>{
@@ -215,6 +218,9 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       }
     }
     if(tracking){
+      const salt=trip.load.region==='ochre'
+      stamp.style.display=salt?'none':''
+      relay.style.display=salt?'':'none'
       const end=pin(trip.end)
       d=points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('')
       for(const [circle,p] of [[now,points[0]??pin(trip.at)],[quay,end]]){

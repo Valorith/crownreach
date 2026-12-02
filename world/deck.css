@@ -356,3 +356,13 @@
 #voyage .chart-tag .bank-line{display:none}
 #voyage .supply-dependent #bank-line button,#voyage #bank-line[data-state=cut] button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;border:1px solid #284a40;border-bottom:2px solid #ba9b62;padding:4px 9px;background:#35534e;color:#fff0ce}
 #voyage .supply-dependent #watch-tools #watch-policy{background:transparent;border:0;color:#65583f;text-decoration:underline;text-underline-offset:3px}
+
+/* The relay keeps its flag and receipt beside the load while the captain rides along. */
+#march-slip .salt-relay,#march-ledger .salt-relay{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%;margin:3px 0;color:#234b45;background:#f3e6c9;border:1px solid #9f9470;border-radius:5px}
+#march-slip .salt-relay[hidden],#march-ledger .salt-relay[hidden]{display:none}
+#march-slip[data-following=true] :is(.march-stations,.march-chain,.march-courses,.march-tally,.march-factor,.march-terms){display:none}
+#march-slip[data-following=true] .march-moving{font-weight:650}
+#strategic-atlas .relay-mark svg{position:static;width:22px;height:22px}
+#strategic-atlas .relay-mark path:first-child{fill:none;stroke:#402f22}
+#strategic-atlas .relay-mark path:nth-child(2){fill:#376d6b;stroke:#f1d49a}
+#strategic-atlas .relay-mark path:last-child{fill:#f3cd87;stroke:none}
