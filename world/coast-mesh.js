@@ -821,3 +821,24 @@ export function returnStandard(id,change,seat){
   }
   return b.mesh()
 }
+
+export function coastalWatch(tile){
+  const b=new Surface(),p=geography[tile],x=p.x-.31,z=p.z+.48,y=p.y
+  b.id=tile
+  const at=(u,h,v)=>[x+u,y+h,z+v]
+  // A removable timber fire basket on splayed legs marks the captain's one staffed post.
+  for(const [u,v] of [[-.19,-.12],[.19,-.12],[0,.21]]){
+    beam(b,at(u,0,v),at(u*.63,.57,v*.63),.035,'#75543a')
+    beam(b,at(u,.09,v),at(-u*.54,.39,-v*.54),.019,'#bd945c')
+  }
+  rings(b,x,y+.41,z,[[.11,0],[.19,.14],[.18,.19,undefined,0,0,'#a68659']],7,'#495653')
+  rings(b,x,y+.57,z,[[.14,0,.115],[.13,.09,.10,.01,0,'#c97941'],[.043,.22,.045,-.02,0,'#e8ae60'],[.012,.30,.01,.04,0,'#f3d78e']],6,'#c77341')
+  for(const [u,v] of [[-.16,-.08],[.16,-.08],[0,.17]])
+    beam(b,at(u*.87,.49,v*.87),at(u,.73,v),.022,'#494e4b')
+  // A slung split shield distinguishes the beacon from the crowns of the autumn trees.
+  const left=at(-.14,.42,.15),right=at(.12,.42,.15),tip=at(-.01,.12,.19),mid=at(-.01,.43,.17)
+  b.tri(left,mid,tip,'#eee0ac');b.tri(mid,right,tip,'#547a7b')
+  beam(b,at(-.17,.43,.16),at(.14,.43,.16),.019,'#6a5140')
+  const m=b.mesh();m.userData.tile=tile;m.userData.unit='Coastal watch'
+  return m
+}

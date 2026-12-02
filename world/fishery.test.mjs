@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
+import {createReliefCoast,found,chart,tick,setOrders,shiftMooring} from './engine.mjs'
 import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
 import {leads,berthSignal,returnBearing} from './foothold.js'
 const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
@@ -256,4 +256,37 @@ test('later merchants can still earn their first pitch fare at five distinct poi
     assert.equal(r.result,'delivered');firstSales.push([r.tide,r.amount])
   }
   assert.deepEqual(firstSales,[[8,2],[18,2],[29,1],[39,2],[49,3]])
+})
+
+test('one watch holds the Weald or the Downs; pushing inland can leave a captured title cut off',()=>{
+  const base=createReliefCoast(0);openAtlas(base)
+  const holder=found(base,'Alder Ward',0,'merchant')
+  const order=(w,s,to,effort)=>setOrders(w,s,{tide:w.tide,policy:w.kingdoms[s].policy,order:{to,effort}})
+  for(const to of [24,35]){order(base,holder,to,1);tick(base)}
+  const challenger=found(base,'Birch Oar',4,'merchant')
+  shiftMooring(base,challenger,0,base.tide);tick(base);tick(base)
+  const from=chart(base,challenger)
+  assert.deepEqual(from.routes.map(r=>[r.to,r.fee]),[[24,2],[35,2]])
+  for(const [post,stretch,crew,expected] of [[35,false,3,holder],[24,false,3,challenger],[24,true,3,challenger],[24,true,1,holder]]){
+    const w=structuredClone(base),watch={tide:w.tide,standing:true,policy:'watch',watchAt:post}
+    if(stretch)order(w,holder,52,1)
+    const previous=structuredClone(w.kingdoms[holder].order)
+    setOrders(w,holder,watch)
+    assert.deepEqual(w.kingdoms[holder].order,previous)
+    assert.deepEqual(chart(w,challenger),from)
+    const before=structuredClone(w)
+    for(const invalid of [{...watch,watchAt:52},{...watch,tide:7},{...watch,order:null}])
+      assert.throws(()=>setOrders(w,holder,invalid))
+    assert.deepEqual(w,before)
+    const privateView=chart(w,holder);order(w,challenger,35,crew);assert.deepEqual(chart(w,holder),privateView)
+    const cold=JSON.parse(JSON.stringify(w));tick(cold);tick(w);assert.deepEqual(w,cold)
+    assert.equal(w.owners[35],expected);assert.equal(w.owners[24],holder)
+    if(stretch){assert.equal(w.owners[52],holder);assert.equal(chart(w,holder).me.supplied.includes(52),expected===holder)}
+    if(expected===challenger)assert.ok(chart(w,challenger).me.supplied.includes(35))
+  }
+  const held=structuredClone(base),harvest=structuredClone(base)
+  // Give each identical treasury space so the storage ceiling cannot hide the standing-policy cost.
+  for(const w of [held,harvest])w.kingdoms[holder].stores=4
+  setOrders(held,holder,{tide:held.tide,standing:true,policy:'watch',watchAt:35});tick(held);tick(harvest)
+  assert.equal(harvest.kingdoms[holder].stores,held.kingdoms[holder].stores+1)
 })

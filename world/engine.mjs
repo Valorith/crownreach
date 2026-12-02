@@ -145,13 +145,22 @@ function regionalLimit(world,k){
 export function setOrders(world, seat, change) {
   const k = world.kingdoms[seat]
   if (!k || change?.tide !== world.tide) throw Error('Tide changed. Read the new chart.')
-  if (world.coast && Object.keys(change).some(key => !['tide','policy','watchAt','order'].includes(key)))
+  const standing=world.interregions?.fishery&&change.standing===true
+  if (world.coast && Object.keys(change).some(key => !['tide','policy','watchAt','order'].includes(key)&&!(standing&&key==='standing')))
     throw Error('The charter accepts a policy, watch station and voyage only.')
   if (!policies.includes(change.policy)) throw Error('Choose a standing policy.')
   const post = change.watchAt
   if (post !== undefined && (!narrows(world) || !Number.isInteger(post) ||
       post === capital(world,seat) || !linked(world,seat).has(post)))
     throw Error('Station the watch at a linked outer holding.')
+  // Change only the watch, even if the captain has since filed a voyage from another device.
+  if(standing){
+    if(Object.hasOwn(change,'order')||!(change.policy==='watch'&&post!==undefined||change.policy==='harvest'&&post===undefined))
+      throw Error('Choose one supplied watch post or stand down to harvest.')
+    if(post!==undefined)k.watchAt=post
+    k.policy=change.policy
+    return
+  }
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
   const regional=['regional-load','trade-draw','regional-factor','river-timber'].includes(order?.type)
@@ -368,7 +377,11 @@ export function chart(world, seat) {
   return { ...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
-    routes:me ? routes(world,seat) : [],
+    routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,
+      // Use only the terrain, public title, forecast, and the filing captain's own policy.
+      // Supply and rival watch placements remain private.
+      approach:{name:tiles[r.to].name,loss:Number(me.policy!=='shelter'&&exposed(r.to,forecast(world.tide+1),world))}
+    }:r) : [],
     moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? openMoorings(world,Boolean(me)) : [],
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,
     ferry:narrows(world) ? ferry : null,

@@ -225,3 +225,32 @@ test('old pilot DB preserves a berth and one Reedbank repair across concurrent D
     assert.deepEqual((await read(right)).interregions,repairer.interregions)
   }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })
+
+test('a standing watch from another device preserves the charter’s filed landing across D1 restart',async()=>{
+  const dir=await temp()
+  let a,time=Date.UTC(2026,11,1)+1
+  const now=()=>time
+  const read=async h=>(await request(a.mf,'/state',h)).json()
+  const post=async(route,h,input)=>{
+    const response=await request(a.mf,route,h,input)
+    assert.ok(response.ok,await response.text())
+  }
+  try{
+    a=await emulator(dir,{now,regions:'play'})
+    const main=await profile(a,'alder'),second=await profile(a,'alder'),observer=await profile(a,'birch')
+    await post('/found',main,{name:'Alder',path:'merchant',mooring:0})
+    await post('/orders',main,{tide:4,policy:'harvest',order:{to:24,effort:1}})
+    time+=PERIOD
+    const landed=await read(main);assert.deepEqual(landed.me.supplied,[24])
+    await post('/orders',main,{tide:5,policy:'harvest',order:{to:35,effort:1}})
+    const visible=await read(observer)
+    await post('/orders',second,{tide:5,standing:true,policy:'watch',watchAt:24})
+    assert.deepEqual(await read(observer),visible)
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'})
+    const back=await read(main);assert.equal(back.watchPost,24);assert.deepEqual(back.me.order,{to:35,effort:1})
+    time+=PERIOD
+    const [one,two]=await Promise.all([read(main),read(second)])
+    assert.equal(one.owners[35],one.me.seat);assert.equal(one.watchPost,24)
+    assert.deepEqual(one,two)
+  }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})

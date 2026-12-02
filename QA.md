@@ -722,3 +722,22 @@ In an otherwise identical tide-14 fixture with three salt lots waiting, the old 
 `outputs/heather-league/warden-steps-phone.png` shows the loaded cutter beside the quay at 390 px. `outputs/heather-league/bell-skerry.png` shows it at the next mooring. Keyboard and reduced-motion touch emulation used separate profiles. The ledger shares the same public manifest. No human cargo or pending tender is projected in that manifest.
 
 The recorded gameplay clip is `outputs/heather-league/heather-cutter.webm` (61 captured viewport frames over two seconds). Losing WebGL at Warden Steps still let the late captain follow the same voyage in the keyboard-operated ledger. The run passed 105 world tests, five local D1 tests, the previous four-region crossing test and both local Worker builds. The cold D1 rehearsal restored a four-region snapshot, settled overlapping missed tides as 3 + 0, and replayed the restored settled snapshot as 0 + 0. This used two synthetic local identities and disposable storage.
+
+## One watch on two Alder approaches
+
+On `4f1e98d`, two local Chrome profiles played into an occupied Alder mooring. The land suggestion selected one crew at Alder Downs and displayed a three-store landing. A single crew cannot take even an unsupplied occupied tile because the defender holds ties. The old touch-width decision is recorded in `outputs/alder-watch/before-challenge.png`. The current bearings filter out offers where the captain cannot afford even the minimum viable effort. They use public title, terrain, weather and the acting captain’s policy. They do not report an opponent’s actual guard or watch location.
+
+Run `npm.cmd run world:play:watch` and `npm.cmd run world:play:watch -- --hold` from the Windows checkout. Alder Ward took the Downs and the Weald on tides 5 and 6. Birch Oar joined on tide 6, paid one store to move its mooring, then committed three crew and two stores in fees against the Weald. Both profiles and the server closed before settlement. Keyboard and 390 × 844 emulated touch used the normal chart and recovered the same filed orders.
+
+| Tide-8 choice | Tide-9 settlement |
+| --- | --- |
+| Watch the Weald, stay compact | The five-store challenge tied guard three. Alder Ward kept both holdings. Birch Oar ended the tide with three stores and no land. |
+| Watch the Downs, reach for Cairn Roads | Birch Oar took the Weald and could supply it. Alder Ward kept the Downs and acquired title to Cairn Roads, but lost the supply path through the Weald. |
+
+A matched rules control kept the watch at the Downs and filed no expansion. The Weald still fell, isolating the effect of watch placement. A one-crew challenge failed even on that unwatched approach. With identical treasury room and a working producer, harvest earned one more store than watch. The ordinary attack remained private before resolution. Changing only the watch left an existing voyage intact, and stale or invalid changes left the whole world equal. JSON cold replay produced the same settled world. The check tests one contested crossing and two captains. It does not establish human preferences or balance across the full chart.
+
+The gameplay captures are `outputs/alder-watch/downs-watch.png`, `weald-challenge-phone.png` and `weald-taken-phone.png` in that directory. The last shows the newcomer’s flag, restored supply and the option to invest their own watch after the capture.
+
+The watch control retains keyboard focus when the standing policy changes. On the phone all three crew controls measured at least 44 × 44 CSS pixels. The contested free port took one extra ledger visit to reach: the 3D founding view prefers an open mooring, and moving to a fully occupied one requires the territorial ledger. This is the next discoverability issue observed in the playthrough. The terrain interaction was tested on local Chrome with emulated touch and reduced motion. Physical-phone and unaided human play remain open.
+
+All 106 world tests and six local D1 tests passed. Two independently signed local sessions for the same synthetic captain verified that a standing-watch change preserves a voyage filed on the other device through Worker restart and overlapping reads. The returning Marsh Fell captain and the four-region salt-crossing browser regressions passed. Both Worker bundles built locally.

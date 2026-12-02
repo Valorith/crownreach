@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,coastalWatch,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -497,7 +497,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(o.userData.regionNode)return {region:o.userData.regionNode}
       if(o.userData.march){if(id)return {region:id};return null}
@@ -512,6 +512,17 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       selection.add(line(pts,white))
     }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
     dirty=true
+  }
+  let watchModel=null,watchTile=null
+  function updateWatch(v){
+    const target=v.interregions?.fishery&&v.me?.policy==='watch'&&v.me.supplied.includes(v.watchPost)?v.watchPost:null
+    if(target===watchTile)return
+    if(watchModel){scene.remove(watchModel);disposeObject(watchModel);watchModel=null}
+    watchTile=target
+    if(target!=null){
+      watchModel=coastalWatch(target);scene.add(watchModel);canvas.dataset.watchTile=String(target)
+    }else delete canvas.dataset.watchTile
+    renderer.shadowMap.needsUpdate=true
   }
   let lossStandard=null
   function markReturn(tile,change,seat){
@@ -573,7 +584,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     return {x:(pt.x+1)*w*.5,y:(1-pt.y)*h*.5,id:obj.userData.tile,unit:lift&&obj===packet?'Relief packet':obj.userData.unit}
   }
   function update(v){
-    const prior=view;view=v;wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
+    const prior=view;view=v;updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
     const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
     const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
     if(keyLanding!==landingKey){

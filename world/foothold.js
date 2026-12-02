@@ -1,10 +1,32 @@
 export const berthIcon='<svg viewBox="0 0 30 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path fill="#d0a359" d="m3 20 13-5 11 3-14 6z"/><path d="M6 21v4m15-6v5M10 19V3"/><path fill="#77a498" d="m10 4 13 1-3 3 2 4-12-2z"/><path d="m4 26 6-2 5 2 6-2"/></svg>'
-export function leads(v){
+export function landingTerms(r,stores){
+  const loss=r.approach?.loss??0,min=(r.holding==null?1:2)+loss
+  const crew=Math.max(1,Math.min(3,stores-r.fee,r.holding==null?min:3))
+  return {min,crew,cost:r.fee+crew,viable:crew>=min&&stores>=r.fee+crew}
+}
+export function leads(v,name=id=>'Tile '+id){
   const a=v.interregions,k=v.me,f=a?.fishery,t=a?.own
   if(!f||!k)return []
-  const choices=[],affordable=v.routes.filter(r=>r.fee+1<=k.stores)
+  const choices=[],affordable=v.routes.filter(r=>landingTerms(r,k.stores).viable)
   const route=affordable.find(r=>r.to===f.tile&&f.berth?.seat===k.seat)??affordable.find(r=>r.holding==null)??affordable[0]
-  if(route)choices.push({tile:route.to,kind:'land',title:route.fishery?'Land at Marsh Fell':'Scout a landing',hint:(route.fee+1)+' stores for one crew'})
+  function landing(r){
+    const {crew,cost}=landingTerms(r,k.stores)
+    const title=r.fishery?'Land at Marsh Fell':r.holding==null?'Scout a landing':'Challenge '+(r.approach?.name??'a holding')
+    choices.push({tile:r.to,kind:'land',title,hint:cost+' stores · '+crew+' crew'})
+  }
+  if(route){
+    landing(route)
+    if(route.holding!=null){
+      const alternative=affordable.find(r=>r.to!==route.to)
+      if(alternative)landing(alternative)
+    }
+  }
+  const risk=v.contacts?.find(c=>k.supplied.includes(c.tile)&&c.approaches.some(p=>p.earliest<=v.tide+2))
+  const gained=v.journal?.at(-1)?.events.find(e=>e.kind==='claim'&&e.seat===k.seat&&k.supplied.includes(e.tile))
+  if(risk||gained){
+    const tile=risk?.tile??gained.tile
+    choices.push({tile,kind:'watch',title:risk?'Inspect the watch':'Inspect your foothold',hint:name(tile)+' · '+(risk?'one watch station':'newly supplied')})
+  }
   const cargo=t?.cargo
   if(f.canFile||k.order?.type==='loft-berth'||f.berth?.seat===k.seat||f.stamp){
     const ours=f.berth?.seat===k.seat

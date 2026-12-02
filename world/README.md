@@ -301,3 +301,7 @@ At Rose Steps or Fennec Pans, zoom out with the telescope. The dotted ridge road
 At either White Reach yard, select the forked pennon to visit Heather’s working crew. It appears once a keg is loaded and stays through the tide it reaches Marsh Net Loft. The ochre lug sail carries a plum stripe. The sled carries the same forked standard. If another carrier takes the last keg, the yard buttons show which other supplier still has stock.
 
 New fisheries give Heather a reason to spend a provision. When Galehaven has salt, the loft has no nets or pitch and no pitch is underway, the League will take the ice road if it saves a tide and leaves one provision in reserve. Otherwise it favors the provision-free cutter. Both consume real pitch stock and a funded berth. Existing version-two fisheries retain their original dispatch rules.
+
+### A watch on the outer holdings
+
+Open **Find a foothold** to scout an affordable landing. When the approaches are occupied, the chart shows up to two places to challenge, with the crew commitment and total cost. The selected tile shows when a surge weakens the landing. The rival’s watch station stays private. On a supplied outer holding, **Post watch here** brings guard strength to three. Ties hold. The watch can staff one holding at a time. **Switch to harvest** restores the chance to earn the additional store from a working producer. Either change leaves an already filed voyage in place.

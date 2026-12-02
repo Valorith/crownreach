@@ -2,7 +2,7 @@ import {greatSites as tiles} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
-import {leads,berthIcon,berthSlip,returnBearing} from '/foothold.js'
+import {leads,landingTerms,berthIcon,berthSlip,returnBearing} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
@@ -13,6 +13,7 @@ import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
 const glyphs={
+ watch:'<path fill="#c3a063" d="M5 7 12 3l7 4v7q-2 4-7 7-5-3-7-7z"/><path d="M12 7v10M8 11h8"/>',
  helm:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l5 5m4 4 5 5M19 5l-5 5m-4 4-5 5"/>',
  crown:'<path d="m3 7 4 3 5-6 5 6 4-3-2 11H5zM6 21h12"/>',
  chart:'<path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2zm7-2v15m6-12v15"/>',
@@ -26,7 +27,7 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,found,reload,acknowledge}){
+export function deck({submit,standWatch,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bearing=null
@@ -92,12 +93,12 @@ export function deck({submit,found,reload,acknowledge}){
     coast?.markMarch(null,null);coast?.choose(choice,true);paint()
   }
   function paintLeads(v){
-    const options=leads(v),key=JSON.stringify(options)
+    const options=leads(v,title),key=JSON.stringify(options)
     if(key===leadKey)return
     leadKey=key;const box=$('footing-choices');box.replaceChildren()
     for(const q of options){
       const btn=document.createElement('button');btn.type='button'
-      btn.innerHTML=(q.kind==='land'?icon('flag'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
+      btn.innerHTML=(q.kind==='land'?icon('flag'):q.kind==='watch'?icon('watch'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
       btn.querySelector('b').textContent=q.title;btn.querySelector('small').textContent=q.hint
       btn.onclick=e=>{
         if(q.site)pickMarch(q.site);else pick(q.tile,null,true)
@@ -291,7 +292,7 @@ export function deck({submit,found,reload,acknowledge}){
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';const route=state?.routes.find(r=>r.to===id);effort=route?.approach?landingTerms(route,state.me.stores).crew:1;notice='';coast?.choose(id,travel,kind);paint()}
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
@@ -314,6 +315,8 @@ export function deck({submit,found,reload,acknowledge}){
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)
+    const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
+    $('watch-tools').hidden=!atWatch;ctx.classList.toggle('watch-station',atWatch)
     $('footing-choices').hidden=mode!=='footing'
     const navLabel=fish?(fish.canFile?'Fishery stamp':'Find a foothold'):'Landings'
     if($('deck-nav').lastElementChild.textContent!==navLabel)$('deck-nav').lastElementChild.textContent=navLabel
@@ -387,9 +390,26 @@ export function deck({submit,found,reload,acknowledge}){
       $('deck-name').textContent=title(choice)
       let detail=owner?.name??'Open ground'
       if(k?.supplied.includes(choice))detail+=' · Supplied'
-      if(v.forecast[0].region===t.isle)detail+=' · Surge next tide'
+      else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
+      if(v.forecast[0].region===t.isle)detail+=' · Regional surge'
+      const last=v.journal.at(-1)
+      if(last?.events.some(e=>e.tile===choice&&['claim','held'].includes(e.kind)))detail+=' · '+(last.events.some(e=>e.tile===choice&&e.kind==='claim')?'Taken':'Held')+' T'+v.tide
       $('deck-detail').textContent=detail
       action('',null,null)
+      if(atWatch){
+        const watched=k.policy==='watch'&&v.watchPost===choice,active=k.policy==='watch'&&k.supplied.includes(v.watchPost)
+        const post=$('watch-policy'),other=$('watch-other')
+        post.innerHTML=icon('watch')+'<span>'+(watched?'Switch to harvest':active?'Move watch here':'Post watch here')+'</span>'
+        post.setAttribute('aria-pressed',String(watched));post.setAttribute('aria-disabled',String(busy))
+        post.onclick=busyRun(()=>standWatch(watched?'harvest':'watch',watched?null:choice))
+        const alt=v.contacts.find(c=>c.tile!==choice&&k.supplied.includes(c.tile))
+        other.hidden=!alt
+        if(alt){other.textContent=title(alt.tile)+' ↗';other.setAttribute('aria-label','Inspect '+title(alt.tile));other.onclick=()=>{pick(alt.tile,null,true);$('deck-name').focus({preventScroll:true})}}
+        $('deck-detail').textContent=detail+(watched?' · Guard 3. Ties hold.':active?' · Guard 2. Watch at '+title(v.watchPost)+'.':' · Guard 2. Watch adds one here.')+
+          (watched?' No harvest bonus.':!active?' Replaces '+k.policy+'.':'')
+        const cut=v.contacts.find(c=>c.tile===choice)?.cut.length
+        if(cut)$('deck-detail').textContent+=' Supplies '+cut+' more.'
+      }
       if(!k)action('Found a kingdom','crown',()=>begin())
       else if(k.order?.to===choice){
         $('deck-detail').textContent=detail+' · '+k.order.effort+' crew filed for tide '+(v.tide+1)
@@ -399,7 +419,13 @@ export function deck({submit,found,reload,acknowledge}){
         for(const b of $('deck-effort').querySelectorAll('button')){
           b.setAttribute('aria-pressed',String(+b.value===effort));b.disabled=route.fee+Number(b.value)>k.stores
         }
-        action('Land · '+(route.fee+effort)+' stores','flag',()=>submit({to:choice,effort}))
+        if(route.approach){
+          const {min}=landingTerms(route,k.stores)
+          const report=effort<min?'Too few crew to take this ground.':route.holding==null?'Equal bids hold.':
+            effort-route.approach.loss<3?'A supplied garrison holds.':'A posted watch can hold.'
+          $('deck-detail').textContent=detail+' · '+(route.approach.loss?'Surge costs 1 strength. ':'')+report
+        }
+        action((route.holding==null?'Land':'Challenge')+' · '+(route.fee+effort)+' stores','flag',()=>submit({to:choice,effort}))
         $('deck-action').disabled=busy||route.fee+effort>k.stores
       }else{
         const q=v.relief?.quotes.filter(q=>q.port===choice && !q.barred).sort((a,b)=>a.arrival-b.arrival)[0]
@@ -408,7 +434,7 @@ export function deck({submit,found,reload,acknowledge}){
           if(k.cargo)action('Divert packet','ship',()=>submit({type:'packet',from:q.from,course:q.course,call:q.call}))
           else action('Plot relief sailing','ship',()=>pick(choice,'Receiving quay'))}
         else if(unit==='Relief packet' && v.relief?.cargo)$('deck-detail').textContent='Bound for '+title(v.relief.cargo.port)+' · Due '+v.relief.cargo.arrival
-        else if(k && (k.home===choice||k.supplied.includes(choice)) && v.routes.length)action('Plot a landing','scope',plot)
+        else if(k && $('watch-tools').hidden && (k.home===choice||k.supplied.includes(choice)) && v.routes.length)action('Plot a landing','scope',plot)
       }
     }
     const reading=mode==='tile' && freight.update(v,unit,choice,action)

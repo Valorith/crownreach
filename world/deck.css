@@ -126,6 +126,14 @@
 #winter-slip .league-pennon:not([hidden]),#winter-ledger .league-pennon:not([hidden]){display:flex;gap:8px;min-height:44px;width:100%;padding:4px 8px;background:#efe4d1;border:1px solid #b39b85;text-align:left;color:#503f50}
 .league-pennon>svg{width:22px;height:22px;flex:none}.league-pennon span{font:600 14px Georgia,serif}.league-pennon small{display:block;font:550 11px/1.2 system-ui,sans-serif}
 #winter-slip.company-stop .winter-stations,#winter-slip.company-stop .winter-status,#winter-slip.company-stop .winter-terms,#winter-slip.company-stop .ice-watch{display:none}
+#watch-tools:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 0}
+#voyage #watch-tools button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:3px 10px;border:1px solid #a8885d;background:#f0e3bf;color:#324b46;font:650 12px/1.2 system-ui}
+#voyage #watch-tools #watch-policy{background:#35534e;color:#fff0ce}
+#voyage #watch-tools #watch-other[hidden],#voyage .chart-tag #watch-tools{display:none}
+#voyage #deck-context.watch-station:not(.chart-tag){width:min(208px,calc(100% - 16px));padding:8px 10px}
+#voyage .watch-station #deck-name{font-size:21px}
+#voyage #watch-tools #watch-other{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+#watch-policy svg{width:19px;height:19px}
 #winter-slip,#winter-ledger{color:#304c50}
 .winter-stations,.winter-courses{display:flex;gap:3px;margin:3px 0}
 #winter-slip button,#winter-ledger button{display:flex;justify-content:center;align-items:center;gap:3px;flex:1;min-width:0;min-height:44px;padding:3px 5px;border:1px solid #9eaead;border-radius:5px;background:#e5e5d6;color:#314e50;font:600 11px/1.14 system-ui,sans-serif}
