@@ -1,5 +1,9 @@
 # Crownreach release checklist
 
+## Four-region competitive campaign
+
+Six 56-tide rotations and a separate ferry-service comparison ran against the local SQLite game. Each cold restart preserved filed orders and the due time. A continuous replay matched every recorded tide of the first campaign. Two independent Chrome profiles verified a current berth holder could choose **Carry rose salt** from the map, file and withdraw the order by keyboard, and continue contesting Marsh Fell. The same run exercised 390 px touch, reduced motion and NPC recapture. The world suite passed 93 tests, the local Worker/D1 preview passed five, and the preview bundle built. See the [campaign evidence and commands](world/COMPETITION.md).
+
 ## Heron Sill portage and flood canoe
 
 `npm.cmd run world:play:sill -- --film` starts the normal four-region server with a fresh SQLite save and eight-second tides. Two independent captains commission hand-laid coils at Crownleaf. The route ticket and the exposed or flooded bank use the same boarding forecast. Low water on tide 13 still permits booking the tide-14 flood canoe. The expiring coil cannot wait for the next dry boarding on 17.

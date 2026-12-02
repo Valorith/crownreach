@@ -7,8 +7,18 @@ export function leads(v){
   if(route)choices.push({tile:route.to,kind:'land',title:route.fishery?'Land at Marsh Fell':'Scout a landing',hint:(route.fee+1)+' stores for one crew'})
   const cargo=t?.cargo
   if(f.canFile||k.order?.type==='loft-berth'||f.berth?.seat===k.seat||f.stamp){
-    choices.push({site:'loft',kind:'berth',title:f.berth?.seat===k.seat?'Your working berth':'Visit the working berth',hint:f.stamp?'Fishery stamp earned T'+f.stamp.tide:'Landing and supply at Marsh Fell'})
-  }else if(cargo){choices.push({site:cargo.at,kind:'trade',title:'Find your freight',hint:{white:'Rimepine pitch',ochre:'Rose salt',rainward:'Raincord'}[cargo.region]})}
+    const ours=f.berth?.seat===k.seat
+    let hint='Landing and supply at Marsh Fell'
+    if(!ours&&f.stamp){
+      if(f.canFile)hint='Apply for tide '+(v.tide+1)+' · 1 credit'
+      else if(f.berth&&f.stamp.expires<f.berth.until)hint='Fresh stamp needed for tide '+f.berth.until
+      else if(f.berth)hint='Applications T'+(f.berth.until-1)+' · 1 credit'
+      else hint='Earn 1 trade credit to apply'
+    }
+    choices.push({site:'loft',kind:'berth',title:ours?'Your working berth':'Visit the working berth',hint})
+    if(f.canFile||k.order?.type==='loft-berth')return choices
+  }
+  if(cargo){choices.push({site:cargo.at,kind:'trade',title:'Find your freight',hint:{white:'Rimepine pitch',ochre:'Rose salt',rainward:'Raincord'}[cargo.region]})}
   else if(t?.braid){choices.push({site:t.braid.site,kind:'trade',title:'Visit your loom',hint:'Collect by T'+t.braid.expires})}
   else if(!k.cargo){
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]

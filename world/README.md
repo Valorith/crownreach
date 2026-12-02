@@ -2,6 +2,8 @@
 
 The local flagship is one continuing world. The Pearl Narrows are its first region, and the Ochre March opens directly east of Galehaven. A captain returns to a capital, an estate and the public history of their house. Other players can contest outer holdings, interrupt supply and change who controls a scarce coast. Service seals commemorate productive tides. They do not buy military power. The existing match game remains available as a sandbox, with separate saves.
 
+For a reproducible 56-tide contest between an established crown, two merchant charters and the NPCs, run `npm.cmd run world:play:competition`. The [campaign report](COMPETITION.md) compares gross receipts, spendable balances, connected holdings and flood recovery.
+
 ## Finding a foothold on the four-region atlas
 
 With Node 24, run `npm.cmd run world:play` and open `http://127.0.0.1:4188`. The old `world:jungle` command is an alias. After founding a crown or a free merchant, **Harbour bearings** charts an affordable local landing and a real freight opportunity when available. Reopen it with **Find a foothold** or **Fishery stamp** at the foot of the map. **Regions** unfolds the full index at any time.

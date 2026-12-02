@@ -116,7 +116,16 @@ async function merchantCampaign(){
   assert.equal(await pages[0].locator('#coast-canvas').getAttribute('data-pier-signal'),'held')
   if(capture){await tide(1,10);await phoneSignal()}
   const awarded=await tide(0,10);assert.equal(awarded.interregions.fishery.berth.seat,A)
-  assert.equal(awarded.interregions.own.credit,4);await land(0,1)
+  assert.equal(awarded.interregions.own.credit,4)
+  // A current berth and the next paying voyage are both available on the harbour map.
+  const p=pages[0];await p.locator('#deck-nav').press('Enter')
+  await p.locator('#footing-choices').getByRole('button',{name:/Your working berth/}).waitFor()
+  await p.locator('#footing-choices').getByRole('button',{name:/Carry rose salt/}).press('Enter')
+  const salt=p.locator('#march-slip .march-file')
+  await salt.press('Enter');await salt.getByText('Withdraw order').waitFor()
+  assert.equal((await state(0)).me.order.type,'regional-load')
+  await salt.press('Enter');await salt.getByText(/Load rose salt/).waitFor()
+  await land(0,1)
   const foothold=await tide(0,11);assert.equal(foothold.owners[3],A);assert.ok(foothold.me.supplied.includes(3))
   const failed=await tide(1,13);assert.equal(failed.interregions.fishery.stamp.kind,'salt');await apply(1)
   const rival=await tide(1,14);assert.equal(rival.interregions.fishery.berth.seat,B)
