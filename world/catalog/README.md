@@ -22,7 +22,15 @@ Choose **New definition**, enter a permanent ID and display name, and pick a mak
 
 In that edition the selected pan packs its normal finite stock as the registered cure. The other pan still packs ordinary salt. Each cargo occupies the captain's hold, pays the existing loading cost, and clears against the smokehouse's stock, rack capacity and purse. The displayed bid is current. Payment uses the arrival bid subject to the contract ceiling and the captain's remaining credit space. One delivered load supplies one fish-curing lot. At most one active curing contract can supply an edition. Retire it or activate a reference-only revision before offering another. A salt factor cannot substitute freight between pans selling different products.
 
-Custom goods without this pattern and custom structures remain reference entries. Existing placed buildings keep their authored rules. Inventory labels and unit names do not change cargo quantities.
+Custom goods without this pattern remain reference entries. Existing placed buildings keep their authored rules. Inventory labels and unit names do not change cargo quantities.
+
+## Put a new building on a parcel
+
+In **New definition**, choose **Placeable structure**, enter a permanent ID and display name, then choose a mark. Select **Amber Dye Gardens · public rack** under **Construction site**. The editor fits the one-tile footprint and the required pair of original models. Save and activate the draft. A world created afterward can offer this pattern alongside the original Reedbank works.
+
+To build from the map, deliver one load of curing freight to Galehaven. At the smokehouse choose **Visit Amber Dye Gardens**, then choose the plan to file. At the next tide a successful floor costs one store and one trade credit. After a second paid delivery, a captain with one store and two credits can roof the winning floor. Each stage adds one usable rack for all captains. These costs, prerequisites and capacity effects are fixed. Holding the estate gives no exclusive right to build or use the racks.
+
+The register allows one alternate pattern for the parcel per edition. Bids stay private. The first legally settled floor fixes the plan for the tile, and a competing bidder keeps their resources. A future retirement removes the alternate from new editions. Existing worlds retain their stages, filed orders and upgrade rights. Choose **Reference only** for a structure that should appear solely in the edition ledger. Run `node world/catalog/browser.mjs --works` for the complete local rehearsal.
 
 ## Durability and boundaries
 

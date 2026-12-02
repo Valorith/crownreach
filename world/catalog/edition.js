@@ -14,6 +14,7 @@ ledger.addEventListener('toggle',async()=>{
       const held=world.interregions.own?.cargo
       const amount=held?.good===item.id?' · '+(held.coils??1)+' aboard':''
       row.append(stamp,' ',name,' · '+(item.type==='structure'?item.footprint+' tile, '+item.stages.length+' build stage'+(item.stages.length>1?'s':''):item.unit)+amount)
+      if(item.site)row.append(' · Amber Dye Gardens · one public rack per stage')
       if(item.trade)row.append(' · '+ochre.nodes[item.trade.supplier].name+' → '+ochre.nodes[item.trade.outlet].name+' · up to '+item.trade.bidLimit+' credits')
       rows.append(row)
     }

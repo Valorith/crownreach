@@ -28,7 +28,9 @@ export function openCatalog(file){
       }else if(action==='activate'){
         if(!old?.draft||old.retired)throw Error('Save a valid draft first.')
         const next=validate(JSON.parse(old.draft))
-        if(next.trade&&db.prepare('SELECT active FROM catalog_items WHERE retired=0 AND active IS NOT NULL AND id<>?').all(id).some(row=>JSON.parse(row.active).trade))
+        const others=db.prepare('SELECT active FROM catalog_items WHERE retired=0 AND active IS NOT NULL AND id<>?').all(id).map(row=>JSON.parse(row.active))
+        if(next.site&&others.some(item=>item.site===next.site))throw Error('Amber Dye Gardens already has an alternate plan. Withdraw that binding before activating another.')
+        if(next.trade&&others.some(item=>item.trade))
           throw Error('One pan must keep ordinary salt. Retire the current contract or activate it as reference only first.')
         db.prepare('UPDATE catalog_items SET active=draft,draft=NULL,rev=rev+1 WHERE id=?').run(id)
       }else if(action==='retire'){

@@ -4,6 +4,8 @@ export const models={
   'hoisted-salt':{kind:'goods',name:'Salt sling',builder:'coast-mesh.js#hoistedSalt'},
   'pitch-sledge':{kind:'goods',name:'Laden pitch sledge',builder:'winter-mesh.js#winterCarrier'},
   'coil-carrier':{kind:'goods',name:'Hawser carrier',builder:'jungle-mesh.js#coilCarrier'},
+  'sail-rack':{kind:'structure',name:'Sailmaker’s trestles',builder:'coast-mesh.js#reedbank',ward:1,style:'sail'},
+  'sail-hall':{kind:'structure',name:'Canvas drying hall',builder:'coast-mesh.js#reedbank',ward:2,style:'sail'},
   'estate-granary':{kind:'structure',name:'Staddle-stone granary',builder:'coast-mesh.js#estateGranary'},
   'reedbank-floor':{kind:'structure',name:'Amber drying floor',builder:'coast-mesh.js#reedbank',ward:1},
   'reedbank-loft':{kind:'structure',name:'Roofed salt loft',builder:'coast-mesh.js#reedbank',ward:2}
@@ -45,6 +47,11 @@ export function validate(item){
     if(item.footprint!==1)throw Error('The available buildings occupy one playable tile.')
     if(!Array.isArray(item.stages)||item.stages.length<1||item.stages.length>2||item.stages.some(k=>typeof k!=='string'||models[k]?.kind!=='structure')||new Set(item.stages).size!==item.stages.length)
       throw Error('Each construction stage needs its own registered structure model.')
+    if(!builtin&&item.site!==undefined){
+      fields.push('site')
+      if(item.site!=='reedbank-public-rack')throw Error('Choose a registered building site.')
+      if(item.stages[0]!=='sail-rack'||item.stages[1]!=='sail-hall')throw Error('This parcel requires the sail trestles and canvas hall in that order.')
+    }
     if(builtin&&JSON.stringify(item.stages)!==JSON.stringify(builtin.stages))throw Error('This site requires its existing construction models in stage order.')
   }else throw Error('Choose goods or structure.')
   if(Object.keys(item).some(k=>!fields.includes(k)))throw Error('Unexpected field for this definition.')

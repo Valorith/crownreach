@@ -153,3 +153,52 @@ test('a curing commission competes for existing loads, travels and clears agains
     }
   }finally{db.close()}
 })
+
+const sailHouse={id:'sail-house',label:'Sailmakers’ Hall',type:'structure',icon:'awning',footprint:1,
+  stages:['sail-rack','sail-hall'],site:'reedbank-public-rack'}
+test('only a validated two-stage public parcel plan can occupy the alternate catalog slot',()=>{
+  for(const bad of [{site:48},{site:'capital'},{site:null},{footprint:2},{capacity:99},{cost:-1},{script:'free'},
+    {stages:['sail-rack']},{stages:['sail-hall','sail-rack']},{stages:['estate-granary','sail-hall']}])
+    assert.throws(()=>validate({...sailHouse,...bad}))
+  assert.throws(()=>validate({...seeds.at(-1),site:sailHouse.site}))
+  const db=openCatalog(':memory:')
+  try{
+    draft(db,sailHouse,0);assert.ok(!db.snapshot().items[sailHouse.id]);action(db,'activate',sailHouse.id,1)
+    const other={...sailHouse,id:'linen-dryers'}
+    draft(db,other,0);assert.throws(()=>action(db,'activate',other.id,1),/already has/)
+    assert.ok(!db.snapshot().items[other.id]);action(db,'retire',sailHouse.id,2);action(db,'activate',other.id,1)
+  }finally{db.close()}
+})
+test('either plan can win the parcel once; a later bidder can roof only the winning plan',()=>{
+  const db=openCatalog(':memory:')
+  try{
+    draft(db,sailHouse,0);action(db,'activate',sailHouse.id,1)
+    const w=createReliefCoast(0);openAtlas(w);w.itemEdition=db.snapshot()
+    const first=found(w,'First bidder',0,'merchant'),second=found(w,'Second bidder',4,'merchant')
+    const put=(world,seat,order)=>setOrders(world,seat,{tide:world.tide,policy:world.kingdoms[seat].policy,order})
+    const floor={type:'ward-build',region:'ochre',tile:48,level:1},sail={...floor,structure:sailHouse.id}
+    for(const seat of [first,second])w.interregions.traders[seat]={credit:5,cargo:null}
+    assert.throws(()=>put(w,first,sail),'No paid deliveries means no construction')
+    w.interregions.markets.ochre.riverLots=2
+    for(const order of [{...sail,structure:'unknown'},{...sail,region:'white'},{...sail,tile:8},{...sail,level:2},{...sail,bonus:100}])assert.throws(()=>put(w,first,order))
+    const noPlan=structuredClone(w);delete noPlan.itemEdition;assert.throws(()=>put(noPlan,first,sail))
+    const winners=new Set()
+    for(const preferred of [sail,floor]){
+      const run=structuredClone(w),before=chart(run,second)
+      put(run,first,preferred);assert.deepEqual(chart(run,second),before)
+      put(run,second,preferred===sail?floor:sail);const replay=structuredClone(run);tick(run);tick(replay);assert.deepEqual(run,replay)
+      const trades=run.interregions.traders,m=run.interregions.markets.ochre
+      const winner=[first,second].find(s=>trades[s].wardReceipt.accepted),loser=winner===first?second:first
+      assert.equal(trades[winner].credit,4);assert.equal(trades[loser].credit,5);assert.equal(m.uplandRack,1)
+      const selected=winner===first?preferred:preferred===sail?floor:sail
+      assert.equal(m.wardItem,selected.structure)
+      winners.add(m.wardItem??'reedbank-rack')
+      assert.throws(()=>put(run,loser,{...(selected===sail?floor:sail),level:2}))
+      put(run,loser,{...selected,level:2});tick(run);assert.equal(trades[loser].credit,3)
+      assert.equal(m.uplandRack,2);assert.equal(chart(run,first).interregions.regions[0].capacity,7)
+      assert.throws(()=>put(run,winner,{...selected,level:2}))
+      tick(run);assert.equal(trades[loser].credit,3)
+    }
+    assert.deepEqual(winners,new Set([sailHouse.id,'reedbank-rack']))
+  }finally{db.close()}
+})

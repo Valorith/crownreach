@@ -2,7 +2,7 @@
 import * as T from '/three.module.min.js'
 export async function specimen(canvas,model){
   const [file,entry]=model.builder.split('#'),build=(await import('/'+file))[entry]
-  const object=model.ward?build(2,'clear',null,false,model.ward):entry==='estateGranary'?build({tile:48,kind:'parish',keeper:0}):entry==='winterCarrier'?build(false):build()
+  const object=model.ward?build(2,'clear',null,false,model.ward,model.style):entry==='estateGranary'?build({tile:48,kind:'parish',keeper:0}):entry==='winterCarrier'?build(false):build()
   const eyes=new T.Vector3(1,.7,1).normalize(),right=new T.Vector3(1,0,-1).normalize(),up=eyes.clone().cross(right)
   const lamp=new T.Vector3(-.4,1,.8).normalize(),faces=[]
   object.updateMatrixWorld(true)

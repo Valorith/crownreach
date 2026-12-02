@@ -1,4 +1,4 @@
-import {ochre,reedbankWard,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,reedbankWard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  coil:'<path fill="#af9162" d="M3 13c0-8 18-10 18-2s-15 10-15 4 11-8 11-4-7 6-7 3"/><path d="m4 15 2 5 11-2 4 3"/>',
  granary:'<path fill="#c69b64" d="M2 10 12 3l10 7-2 2H4z"/><path fill="#7d9580" d="M5 12h14v7H5z"/><path d="M7 19v3m10-3v3M9 14h6v5"/>',
@@ -35,6 +35,7 @@ export function registerPlate(el,edition,id,cargo){
     plate=document.createElement('div');plate.className='catalog-manifest item-plate';plate.dataset.itemId=id
     plate.innerHTML=sign(item.icon);plate.append(document.createElement('span'));el.append(plate)
   }
+  if(plate.dataset.itemId!==id){plate.dataset.itemId=id;plate.firstElementChild.outerHTML=sign(item.icon)}
   const count=cargo?.good===id?(cargo.coils??1):0
   const caption=item.label+(count?' · '+count+' '+item.unit+(count===1?'':'s')+' aboard':'')
   if(plate.lastChild.textContent!==caption)plate.lastChild.textContent=caption
@@ -42,26 +43,42 @@ export function registerPlate(el,edition,id,cargo){
 export function wardDesk(el,file,visit){
   const summary=document.createElement('span'),button=document.createElement('button')
   button.type='button';el.classList.add('ward-desk');el.append(summary,button)
-  let order=null
+  let order=null,alternative=null
   button.onclick=()=>visit?visit():file(order)
   return (v,m,active)=>{
-    el.hidden=!active||!m?.riverLots||Boolean(v.interregions?.itemEdition&&!v.interregions.itemEdition.items['reedbank-rack'])
+    const edition=v.interregions?.itemEdition
+    const plans=active&&m?.riverLots?wardPlans(edition,m):[]
+    el.hidden=!plans.length
     if(el.hidden)return
-    registerPlate(el,v.interregions.itemEdition,'reedbank-rack')
     const level=m.uplandRack??0,next=level+1,pending=v.me?.order
-    const filed=pending?.type==='ward-build'
-    summary.textContent=reedbankWard.names[level]+' · '+m.capacity+' public racks'
+    const filed=pending?.type==='ward-build',primary=plans[0]
+    const id=filed?(pending.structure??primary):primary
+    const item=edition?.items[id]
+    registerPlate(el,edition,id)
+    const cost=' · 1 store + '+next+(next===1?' credit':' credits')
+    const legal=next===wardPermit(m,v.me,v.interregions.own)
+    const stage=level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
+    summary.textContent=stage+' · '+m.capacity+' public racks'
     button.hidden=!visit&&!filed&&level===2
-    button.disabled=!visit&&!filed&&(Boolean(pending)||next!==wardPermit(m,v.me,v.interregions.own))
-    order=filed?null:{type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next}
+    button.disabled=!visit&&!filed&&(Boolean(pending)||!legal)
+    const build=plan=>({type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next,...(plan==='reedbank-rack'?{}:{structure:plan})})
+    order=filed?null:build(primary)
     if(visit)button.textContent='Visit Amber Dye Gardens'
     else if(filed)button.textContent='Withdraw construction'
     else{
-      button.textContent=(next===1?'Build drying floor':'Roof the salt loft')+' · 1 store + '+next+(next===1?' credit':' credits')
+      button.textContent=(item?.site?(level?'Roof ':'Build ')+item.label:next===1?'Build drying floor':'Roof the salt loft')+cost
       if(level<2)summary.textContent+=m.riverLots<next?' · needs a second paid salt load':' · adds one rack for everyone'
       const receipt=v.interregions.own?.wardReceipt
       if(receipt?.tide===v.tide)summary.textContent+=receipt.accepted?' · your work opened':' · bid uncharged'
     }
+    if(!visit&&!pending&&plans.length===2){
+      if(!alternative){alternative=document.createElement('button');alternative.type='button';button.after(alternative)}
+      summary.textContent+=' · first settled plan chooses the roof'
+      const plan=edition.items[plans[1]]
+      alternative.textContent='Build '+plan.label+cost;alternative.disabled=!legal
+      alternative.title='Alternative plan for this parcel. The first settled floor determines its roof.'
+      alternative.onclick=()=>file(build(plan.id))
+    }else if(alternative){alternative.remove();alternative=null}
   }
 }
 export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,reload}){

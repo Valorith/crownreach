@@ -24,6 +24,16 @@ export const ochre={
 }
 // The civic rack stands at the inland end of Galehaven's existing estate road.
 export const reedbankWard={quay:8,estate:48,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+// An empty parcel can offer the ordinary plan and one edition-specific alternative.
+export function wardPlans(edition,market){
+  const ordinary='reedbank-rack'
+  if(!edition)return [ordinary]
+  if(market.uplandRack)return [market.wardItem??ordinary].filter(id=>Object.hasOwn(edition.items,id))
+  const alternate=Object.values(edition.items).find(item=>item.site==='reedbank-public-rack')
+  const offered=edition.items[ordinary]?[ordinary]:[]
+  if(alternate)offered.push(alternate.id)
+  return offered
+}
 export function wardPermit(m,k,own){
   const level=(m.uplandRack??0)+1
   return level<=2&&m.riverLots>=level&&k?.stores>=1&&own?.credit>=level&&!k.cargo&&!own.cargo?level:null
@@ -50,7 +60,7 @@ export function canCallForTow(works,trader,tide){
     load?.region==='ochre'&&load.course==='barge'&&load.at==='slip'&&
     receipt?.result==='held'&&receipt.reason==='towpath'&&receipt.tide===tide
 }
-export function reedbankMark(m,tide){
+export function reedbankMark(m,tide,edition){
   const mark=reedbankStages[m?.riverLots]
   if(!mark)return null
   const phase=towpathPhase(m.towpath,tide)
@@ -58,6 +68,8 @@ export function reedbankMark(m,tide){
   if(phase==='patched')return {name:'Reedbank · timber laid, towpath open',glyph:'timber'}
   if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
   if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}
+  const item=edition?.items[m.wardItem]
+  if(item?.site)return {name:item.label+' · '+(m.uplandRack===1?'trestles':'roofed hall'),glyph:item.icon}
   if(m.uplandRack===2)return {name:reedbankWard.names[2],glyph:'saltLoft'}
   if(m.uplandRack===1)return {name:reedbankWard.names[1],glyph:'keg'}
   return mark

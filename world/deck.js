@@ -315,7 +315,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
         $('march-pennants').append(b);regionPins.set(id,b)
       }
     }
-    const stage=reedbankMark(v.interregions?.regions[0],v.tide),market=regionPins.get('market')
+    const stage=reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),market=regionPins.get('market')
     if(stage&&market&&market.title!==stage.name){
       market.innerHTML=sign(stage.glyph);market.title=stage.name
       market.setAttribute('aria-description',stage.name)
@@ -423,7 +423,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   function graphicsLost(){
     const hadFocus=el.contains(document.activeElement)
@@ -594,7 +594,8 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       $('deck-caption').textContent=gained?'Newly supplied since T'+v.homecoming.since:t.address+' / '+(unit??names[t.kind])
       $('deck-name').textContent=title(choice)
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
-      let detail=owner?.name??frontierTerrain[t.landmark]??'Open ground'
+      const publicWorks=choice===reedbankWard.estate&&v.interregions?.regions[0]?.uplandRack
+      let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')
       if(k?.millReceipt?.tile===choice&&k.millReceipt.tide===v.tide)detail='Mill grain received · 1 store'
       if(k?.supplied.includes(choice))detail+=' · Supplied'
       else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
@@ -714,7 +715,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       document.body.classList.add('bridge-ready');coast.resume()
       if(state){
         coast.update(state)
-        atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),false,reedbankMark(state.interregions?.regions[0],state.tide),cordOutlets(state))
+        atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),false,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state))
         paint()
       }
     }
@@ -772,7 +773,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide),cordOutlets(v))
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),cordOutlets(v))
     posts(v);if(!disabled)coast?.update(v)
     if(followingSalt){
       const own=v.interregions?.own,c=own?.cargo

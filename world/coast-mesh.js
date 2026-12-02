@@ -1109,7 +1109,7 @@ export function saltTrain(boat,laden=true){
 }
 
 // The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
-function reedbankWardMesh(b,origin,level){
+function reedbankWardMesh(b,origin,level,style){
   const parcels=[reedbankWard.quay,reedbankWard.estate,47]
   const faces=[]
   for(const id of parcels){
@@ -1166,6 +1166,32 @@ function reedbankWardMesh(b,origin,level){
     beam(b,[x-.26,y+.17,z+dz],[x+.14,y+.17,z+dz],.019,'#927352')
     for(const dx of [-.25,.13])beam(b,[x+dx,y+.17,z+dz],[x+dx,y+.17,z+dz+.07],.016,'#927352')
   }
+  if(style==='sail'){
+    // The low trestles remain visible under the later, streaked sailcloth canopy.
+    const pt=(u,h,v)=>[x+u,y+h,z+v]
+    for(const u of [-.23,.18]){
+      beam(b,pt(u,.15,-.18),pt(u,.32,-.07),.024,'#735838')
+      beam(b,pt(u,.15,.16),pt(u,.32,-.07),.024,'#735838')
+    }
+    beam(b,pt(-.32,.32,-.07),pt(.29,.32,-.07),.025,'#b29670')
+    b.quad(pt(-.22,.31,-.09),pt(.17,.31,-.09),pt(.17,.19,.09),pt(-.22,.19,.09),'#799d95')
+    if(level===2){
+      for(const u of [-.29,.29]){
+        beam(b,pt(u,.15,0),pt(u,.76,0),.032,'#795f42')
+        beam(b,pt(u,.56,-.23),pt(u,.75,0),.021,'#b29468')
+        beam(b,pt(u,.75,0),pt(u,.56,.23),.021,'#b29468')
+      }
+      for(let i=0;i<5;i++){
+        const left=-.365+i*.146,right=left+.146,cloth=i%2?'#627f77':'#eed6a7'
+        for(const side of [-1,1]){
+          b.quad(pt(left,.76,0),pt(right,.76,0),pt(right,.605,side*.16),pt(left,.605,side*.16),cloth)
+          b.quad(pt(left,.605,side*.16),pt(right,.605,side*.16),pt(right,.55,side*.275),pt(left,.55,side*.275),cloth)
+          b.tri(pt(left,.55,side*.275),pt(right,.55,side*.275),pt((left+right)/2,.48,side*.275),cloth)
+        }
+      }
+    }
+    return
+  }
   if(level===1)return
   // A high ventilated salt loft. Split clay roof, pale vent and indigo shutters face the river.
   const point=(dx,dy,dz)=>[x+dx,y+dy,z+dz]
@@ -1188,7 +1214,7 @@ function reedbankWardMesh(b,origin,level){
 }
 
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
-export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=0){
+export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=0,style=null){
   const b=new Surface(),origin=regionalPosition(ochre.nodes.market)
   b.id='market'
   const channel=[[-1.70,-2.02],[-1.47,-1.64],[-1.18,-1.35],[-1.04,-1.00],[-1.13,-.63],[-1.01,-.32],[-.78,-.08]]
@@ -1301,7 +1327,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
         beam(b,[tx+dx,.18+h,tz],[tx+dx+.09,.18+h,tz+.31],.050,'#bd8b52')
     }
   }
-  if(lots>0)reedbankWardMesh(b,origin,ward)
+  if(lots>0)reedbankWardMesh(b,origin,ward,style)
   const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh
 }

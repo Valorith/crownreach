@@ -1,4 +1,4 @@
-import {regionalCatalog,reedbankWard,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
+import {regionalCatalog,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
@@ -27,7 +27,6 @@ function panGood(contract,source){return contract&&contract.trade.supplier===sou
 function saleBid(price,contract,good){return contract&&good===contract.id?Math.min(price,contract.trade.bidLimit):price}
 const capacity=8
 const saltCost=w=>w.itemEdition?.items.salt?.loadCost??2
-const wardAvailable=w=>!w.itemEdition||Boolean(w.itemEdition.items['reedbank-rack'])
 const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
 function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)+(market.uplandRack??0)}
@@ -77,9 +76,11 @@ export function openRegionalRoads(w){
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
   if(cmd.type==='ward-build'){
-    if(!wardAvailable(w)||!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||Object.keys(cmd).length!==4||
+    const id=Object.hasOwn(cmd,'structure')?cmd.structure:'reedbank-rack'
+    if(!m||!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||
+      Object.keys(cmd).some(key=>!['type','region','tile','level','structure'].includes(key))||!wardPlans(w.itemEdition,m).includes(id)||
       ![1,2].includes(cmd.level)||cmd.level!==wardPermit(m,k,trader))throw Error('This public rack needs a paid delivery per stage, one store and the quoted trade credit.')
-    return {type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:cmd.level}
+    return {type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:cmd.level,...(id==='reedbank-rack'?{}:{structure:id})}
   }
   if(cmd.type==='river-timber'){
     if(cmd.region!=='ochre'||!m||!w.interregions.fishery||Object.keys(cmd).length!==4||
@@ -111,7 +112,7 @@ export function regionalView(w,k,limit){
   const contract=commission(w)
   return {...(w.itemEdition?{itemEdition:w.itemEdition}:{}),...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
-    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
+    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,...(m.wardItem?{wardItem:m.wardItem}:{}),capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
       towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
@@ -154,10 +155,11 @@ export function moveRegionalCargo(w,crowns,tide,limit){
       if(order?.type!=='ward-build'||order.region!==key)continue
       k.order=null
       const trader=atlas.traders[k.seat]
-      const accepted=wardAvailable(w)&&order.level===wardPermit(m,k,trader)
+      const accepted=wardPlans(w.itemEdition,m).includes(order.structure??'reedbank-rack')&&order.level===wardPermit(m,k,trader)
       if(trader)trader.wardReceipt={level:order.level,tide,accepted}
       if(!accepted)continue
       k.stores--;trader.credit-=order.level;m.uplandRack=order.level
+      if(order.structure)m.wardItem=order.structure
     }
     const openingBid=bid(cfg,m),missed=[]
     for(const k of sorted){
