@@ -41,6 +41,7 @@ function readTile(id) {
   $('tile-reading').textContent=[owner ? owner.name : 'Unclaimed', state.regions[tile.isle],
     state.ferry && id===58 ? 'Harbour depot · produces when linked' : state.coast && id===65 ? 'Pilot station · produces when linked' : tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
     (state.me?.mooring===id?'Your shared home quay':!state.ferry && state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
+    state.me?.millReceipt?.tile===id&&state.me.millReceipt.tide===state.tide?'Mill grain received this tide': '',
     state.ferry ? parcelNote(state,id,marks) : '',
     ...(state.diplomacy?.public??[]).filter(a=>a.tile===id).map(a=>state.kingdoms[a.seat].name+' holds pilotage through tide '+a.until),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',

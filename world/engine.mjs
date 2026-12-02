@@ -1,6 +1,6 @@
 import { greatSites as originalTiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
-import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven} from '../public/merehaven-chart.js'
+import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven,rillwaterMill} from '../public/merehaven-chart.js'
 import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
 import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
@@ -245,6 +245,9 @@ function npcBook(world, k) {
   const r = picks[0]
   return { tide: world.tide, policy, order: r ? {to:r.to, effort:3} : null }
 }
+function tideIncome(working,replacement,policy){
+  return 2+Math.min(3,working+replacement)+Number(policy==='harvest'&&working>0)
+}
 export function tick(world) {
   const tide = world.tide + 1, front = forecast(tide), bids = new Map()
   const events = []
@@ -320,7 +323,7 @@ export function tick(world) {
     const {link,territory,productive,working,natural}=economies.get(k.seat)
     restock(world,k,tide,link,natural,events)
     const replacement=world.relief?provision(world,k,productive,working,tide,events):0
-    const income = 2 + Math.min(3,working.length+replacement) + Number(k.policy === 'harvest' && working.length > 0)
+    const income = tideIncome(working.length,replacement,k.policy)
     const balance = k.stores + income - burden(world,k.seat)
     const marginal = balance <= 0 ? outermost(world,k.seat) : null
     if (marginal !== null && k.arrears === marginal) {
@@ -335,6 +338,13 @@ export function tick(world) {
     const smallQuay = k.mooring != null && territory.length===0 && !k.reliefStanding
     const capacity = smallQuay ? 6 : liquidLimit(world,k.seat)
     k.stores = Math.max(0,Math.min(capacity,balance))
+    // Issue one private tally only when this estate contributed a spendable store.
+    // Test the settled balance including ordinary upkeep, reserves and the purse cap.
+    if(isFrontier(world)&&working.includes(rillwaterMill)&&(k.policy==='shelter'||!exposed(rillwaterMill,front,world))){
+      const otherIncome=tideIncome(working.length-1,replacement,k.policy)
+      const withoutMill=Math.max(0,Math.min(capacity,balance-income+otherIncome))
+      if(k.stores>withoutMill)k.millReceipt={tile:rillwaterMill,tide}
+    }
     // Seals record service; they can never be spent to amplify military strength.
     if (working.length) k.seals++
   }

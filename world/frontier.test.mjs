@@ -47,10 +47,30 @@ test('Two supplied walks converge at a productive mill; the late river captain c
   }
   const mill=tile('Rillwater Mill')
   assert.equal(w.tide,8);assert.equal(w.owners[mill],late)
+  assert.deepEqual(chart(w,late).me.millReceipt,{tile:mill,tide:8})
+  assert.ok(!('millReceipt' in chart(w,ridge).kingdoms[late]))
+  assert.ok(!JSON.stringify(chart(w,null)).includes('millReceipt'))
+  // Same holding and harvest, but no inventory space: the mill cannot stamp another delivery.
+  const full=structuredClone(w);full.kingdoms[late].stores=12;tick(full)
+  assert.equal(full.kingdoms[late].millReceipt.tide,8)
+  // A parish can replace income during the surge without running the stopped wheel.
+  const flooded=structuredClone(w);tick(flooded);flooded.kingdoms[late].stores=4
+  const sheltered=structuredClone(flooded)
+  setOrders(sheltered,late,{tide:9,policy:'shelter',order:null});tick(sheltered)
+  assert.equal(sheltered.kingdoms[late].millReceipt.tide,10)
+  flooded.storehouses??={}
+  flooded.storehouses[mill]={kind:'parish',tile:mill,keeper:late,stock:1,commissioned:8}
+  tick(flooded)
+  assert.ok(flooded.journal.at(-1).events.some(e=>e.kind==='grain-issued'&&e.tile===mill))
+  assert.equal(flooded.kingdoms[late].millReceipt.tide,8)
+  // Break the river supply link, leaving the rival in control of the high road.
+  const cut=structuredClone(w);cut.owners[tile('Willow Causeway')]=null;tick(cut)
+  assert.equal(cut.kingdoms[late].millReceipt.tide,8)
   assert.deepEqual([w.kingdoms[ridge].stores,w.kingdoms[late].stores],[8,10])
   assert.deepEqual([chart(w,ridge).me.supplied.length,chart(w,late).me.supplied.length],[4,3])
   assert.ok(!chart(w,ridge).routes.some(r=>r.to===mill))
   tick(w);tick(w)
+  assert.ok(w.kingdoms[late].millReceipt.tide<10,'A flooded mill does not stamp a delivery')
   land(w,ridge,'Rillwater Mill',3)
   const copy=structuredClone(w)
   tick(w);tick(copy);assert.deepEqual(copy,w)

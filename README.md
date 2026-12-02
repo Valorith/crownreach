@@ -28,6 +28,8 @@ The Shared Soundings is a separate local prototype for returning kingdoms, stand
 
 Run `npm.cmd run world:frontier` with Node 24, then open `http://127.0.0.1:4191`. In **Take a charter**, the merchant option starts at Merehaven. **Find a foothold** compares the low river road and sheltered high road to Rillwater Mill. **Rillwater Reach** on the strategic map returns you to the shared mooring. You can still found a crown or sail from another free port.
 
+Follow the timber causeway for the shorter, exposed route or the stone-edged ridge for shelter. When the mill contributes to your stores, its wheel turns and a sack appears on the receiving bench.
+
 This opt-in coast has 153 land hexes. It keeps its own `.crownreach/world-lab/merehaven-frontier-v1.sqlite` and charter cookie. Run `npm.cmd run world:frontier -- --tide-seconds=30` when creating a new world for a short local playtest. Restart with the same command to resume. Ctrl+C stops the server.
 
 ## Run on Windows

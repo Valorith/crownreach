@@ -896,3 +896,26 @@ The local frontier appends 33 coastal land hexes to the original 120. Thirty-two
 In the added region, the close desktop Merehaven composition submitted 66,875 coastal triangles and 30 scene draws. The phone Hook Weir composition submitted 51,398 and 15. On the larger chart, measured median intervals were 16.7 ms during zoom and 33.3 ms at rest on both viewport sizes. Reduced-motion idle released the animation callback. A territory race and a GPU-equipped desktop establish feasibility for this extension. Larger empires, human route preferences, physical phone thermals and further board growth still need testing.
 
 **Reproduce.** Run `npm.cmd run world:test`, `npm.cmd run world:frontier:check`, and `npm.cmd run world:profile:coast -- --frontier`. All 120 world tests, all 48 match tests, the original `npm.cmd run world:bridge` flow and the local preview build passed. A separate CLI launch created only `merehaven-frontier-v1.sqlite` in its temporary directory and returned 153 land hexes from the loopback host. The scoped original art sources for backup are `public/merehaven-chart.js` (authored terrain and landmark layout) and `world/coast-mesh.js` (procedural wheel, mill and flood poles). The frontier uses the existing Crownreach painted terrain, boats, vegetation and lighting.
+
+## Rillwater Mill in the working landscape
+
+**What the player can see.** On the T8 capture at `0dd9c57`, the mill was hard to distinguish from an estate cottage. Its side-mounted wheel was nearly edge-on, and the harbour’s high and low approaches looked like separate patches of fields. The revised chart follows the same seven landings around the same inlet. A shared weighing gate marks Merehaven. Timber sleepers lead past the flood poles on the low road. A stone-edged road passes between the crags. Both meet at a gabled mill with a front-facing paddle wheel, a receiving bench and a grain tally. Road vertices follow the underlying terrain triangles. The architecture and roads are original procedural meshes.
+
+The reference was the previously verified gameplay at 5:08, 8:34 and 13:43 in [ThinMatrix’s HomeGrown devlog](https://www.youtube.com/watch?v=WTUB5HXJs94). Its compact silhouettes and feedback at the working object informed the comparison. This pass compared fixed-camera local gameplay against those recorded observations. The video could not be replayed here.
+
+**What triggers the work.** After upkeep and storage limits have settled, the owner receives a private dated tally when the supplied mill contributed at least one spendable store. The receipt records existing harvest income. The owner sees the wheel turn once, a flour sack move to the bench and the tally rise, over 840 ms. A flooded mill fed from a parish reserve earns no mill tally. Shelter can keep the mill working. A full purse or severed supply link also suppresses the receipt. The rival sees the public territorial claim. A same-tide refresh and cold reopen restore the credited pose. Reduced motion goes straight to it.
+
+**Evidence and reproduction.** Run these sequentially in the project checkout:
+
+```powershell
+npm.cmd run world:frontier:check -- --mill-before
+npm.cmd run world:frontier:check -- --mill --film
+npm.cmd run world:frontier:check -- --mill --reduced
+npm.cmd run world:profile:coast -- --frontier
+```
+
+The first command loads the original client modules from local Git commit `0dd9c57` in the test browser. Both clients complete the same paid landings on isolated SQLite worlds. The later river captain receives the mill at T8 with 10 stores and three supplied holdings. The rival has eight stores and four. Reloading the private receipt leaves those balances intact. Tests also distinguish naturally worked land from a parish reserve, a capped purse and a broken supply link. All 120 world tests passed along with the original coast browser regression and the local preview build.
+
+The accepted desktop mill view submitted 37,385 static coastal triangles and 22 total scene draws. The matched original submitted 38,911 and 19. The moving wheel, sack and tally are counted in scene draws separately from the static terrain. The tracked overview submitted 118,117 static triangles and 71 draws, previously 119,643 and 70. The unchanged Marsh Net Loft close-up retained 23 desktop draws and 13 at phone width. The existing two-cutter voyage reached T73 on both. Median intervals were 16.7 ms during desktop approach, 33.3 ms during phone-width approach and 33.3 ms at rest on this i9-14900KF / RTX 4070 SUPER / Chrome 158 machine. Mobile emulation shares that GPU. The 390 px reduced-motion run rendered one wheel pose and stopped drawing once settled. No new recurring animation callback was added.
+
+Matched captures are in `outputs/rillwater-work/before/` and `outputs/rillwater-work/after/` under the same names: `river-fork.png`, `mill-close.png` and `mill-phone.png`. The local clip `after/first-mill-grain.webm` records the actual T7–T8 settlement. Original art and motion sources for backup are `world/coast-mesh.js` and `world/coast-camera.js`; the authored chart dependency is `public/merehaven-chart.js`. Physical-phone legibility and whether a first-time human can infer both routes unaided remain open.

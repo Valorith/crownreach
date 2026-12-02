@@ -205,6 +205,118 @@ function chalkTexture(mat){
     `)
   }
 }
+// Follow only consecutive landmarks on each of the two authoritative land approaches.
+const reachLanes=new Map()
+for(const lane of ['river','ridge']){
+  const way=sites.filter(s=>s.landmark===lane).sort((a,b)=>a.step-b.step)
+  if(!way.length)continue
+  const path=[sites.find(s=>s.landmark==='quay'),...way,sites.find(s=>s.landmark==='mill')]
+  for(const [at,s] of path.entries()){
+    if(!reachLanes.has(s.id))reachLanes.set(s.id,[])
+    for(const near of [path[at-1],path[at+1]].filter(Boolean))reachLanes.get(s.id).push({id:near.id,lane})
+  }
+}
+function approachRoad(b,p,id,edge,mid){
+  for(const next of reachLanes.get(id)??[]){
+    const side=edge.findIndex((_,j)=>[j,(j+1)%6].every(k=>shores.get(cornerKey(...corner(p,k))).includes(next.id)))
+    if(side<0)continue
+    const k=(side+1)%6,high=next.lane==='ridge'
+    const centre=(a,c)=>a.map((n,i)=>(n+c[i])/2)
+    const from=[p.x,p.y+.025,p.z],inner=centre(mid[side],mid[k]),end=centre(edge[side],edge[k])
+    inner[1]+=.025;end[1]+=.025
+    const dx=end[0]-from[0],dz=end[2]-from[2],len=Math.hypot(dx,dz),width=high?.105:.083
+    // Sample the actual fan triangles under both verges, including the steep outer apron.
+    const triangles=[[[p.x,p.y,p.z],mid[side],mid[k]],[mid[side],edge[side],edge[k]],[mid[side],edge[k],mid[k]]]
+    function offset(q,w,h=0){
+      const x=q[0]+dz/len*w,z=q[2]-dx/len*w
+      for(const [a,b,c] of triangles){
+        const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2]
+        const det=ux*vz-uz*vx,s=((x-a[0])*vz-(z-a[2])*vx)/det,t=(ux*(z-a[2])-uz*(x-a[0]))/det
+        if(s>=-.012&&t>=-.012&&s+t<=1.012)return [x,a[1]+s*(b[1]-a[1])+t*(c[1]-a[1])+.025+h,z]
+      }
+      return [x,q[1]+h,z]
+    }
+    const apron=inner.map((n,i)=>(n+end[i])*.5)
+    const road=[from,inner,apron,end]
+    for(let i=0;i<road.length-1;i++){
+      const a=road[i],c=road[i+1]
+      b.quad(offset(a,-width),offset(a,width),offset(c,width),offset(c,-width),high?'#c0ac88':'#af895a')
+      if(high){
+        for(const sign of [-1,1])b.quad(offset(a,sign*width,.003),offset(c,sign*width,.003),
+          offset(c,sign*(width-.018),.003),offset(a,sign*(width-.018),.003),'#ded0aa')
+      }else{
+        for(const t of [.28,.74]){
+          const q=a.map((n,j)=>n+(c[j]-n)*t)
+          beam(b,offset(q,-width*1.12),offset(q,width*1.12),.020,'#cda777')
+        }
+      }
+    }
+  }
+}
+function quayExchange(b,x,y,z){
+  // The double-span weighing gate is recognizable from either bank.
+  for(const u of [-.31,.31]){
+    rings(b,x+u,y,z,[[.12,0,.14],[.10,.11,.12]],6,'#a8a08a')
+    beam(b,[x+u,y+.06,z],[x+u,y+.67,z],.064,'#78543d')
+    beam(b,[x+u,y+.33,z],[x+u*.36,y+.63,z],.038,'#af8154')
+  }
+  home(b,x-.21,y,z-.25,.42,0,'#a86542','#ead3a6')
+  beam(b,[x-.41,y+.68,z],[x+.41,y+.68,z],.066,'#526e68')
+  for(const u of [-.17,0,.17]){
+    const tint=u===0?'#ead099':'#547f79'
+    b.quad([x+u-.085,y+.75,z-.12],[x+u+.085,y+.75,z-.12],[x+u+.085,y+.62,z+.16],[x+u-.085,y+.62,z+.16],tint)
+    b.tri([x+u-.085,y+.62,z+.16],[x+u+.085,y+.62,z+.16],[x+u,y+.52,z+.16],tint)
+  }
+}
+function millHouse(b,x,y,z){
+  rings(b,x,y,z-.06,[[.49,-.035,.35],[.47,.12,.33]],8,'#aa9d83',Math.PI/8)
+  home(b,x,y+.09,z-.12,.72,0,'#4a736c','#f1d49d')
+  // The projecting sack-hoist loft breaks the roofline above the receiving bench.
+  home(b,x+.145,y+.60,z-.045,.24,Math.PI/2,'#9e6143','#dfc18a')
+  beam(b,[x-.43,y+.948,z-.12],[x+.43,y+.948,z-.12],.029,'#7f9585')
+  beam(b,[x+.14,y+.80,z+.02],[x+.14,y+.80,z+.20],.022,'#6c523e')
+  home(b,x+.31,y+.06,z+.02,.34,Math.PI/2,'#a85e40','#d8bb8f')
+  for(const dx of [-.31,.03,.29])beam(b,[x+dx,y+.12,z+.165],[x+dx,y+.63,z+.165],.023,'#795b40')
+  // Raised launder, outfall and loading bench.
+  for(const dx of [-.36,-.20])beam(b,[x+dx,y+.67,z-.38],[x+dx,y+.62,z+.36],.037,'#8b6646')
+  b.quad([x-.35,y+.656,z-.35],[x-.21,y+.656,z-.35],[x-.21,y+.605,z+.36],[x-.35,y+.605,z+.36],'#80aaa1')
+  for(const u of [.10,.38])for(const v of [.24,.44])beam(b,[x+u,y,z+v],[x+u,y+.14,z+v],.031,'#654f3c')
+  for(let j=0;j<4;j++)beam(b,[x+.045,y+.15,z+.23+.07*j],[x+.44,y+.15,z+.23+.07*j],.043,'#b48b62')
+}
+export function rillwaterWorks(id){
+  const p=geography[id],wheel=new Surface(),sack=new Surface(),seal=new Surface()
+  const rim=(t,r,z)=>[Math.cos(t)*r,Math.sin(t)*r,z]
+  for(let j=0;j<10;j++){
+    const a=j*tau/10,c=(j+1)*tau/10
+    for(const z of [-.071,.071]){
+      beam(wheel,rim(a,.045,z),rim(a,.226,z),.017,'#b58a54')
+      beam(wheel,rim(a,.23,z),rim(c,.23,z),.031,'#72523d')
+    }
+    beam(wheel,rim(a,.247,-.087),rim(a,.247,.087),.033,'#ab7949')
+  }
+  beam(wheel,[0,0,-.11],[0,0,.105],.047,'#c69753')
+  rings(sack,0,0,0,[[.065,0,.063],[.096,.042,.073],[.094,.113,.070],[.048,.155,.045],[.034,.167,.033],[.048,.19,.04]],8,'#e6c58b',.23,.1,17)
+  beam(sack,[-.028,.155,.018],[.035,.153,.02],.013,'#635744')
+  // A broad branded band on the flour sack reads at touch width.
+  sack.quad([-.05,.055,.069],[.05,.055,.069],[.046,.092,.073],[-.05,.092,.073],'#55807a')
+  // Hinged mill tally: an ear of grain carved into the face.
+  beam(seal,[0,0,0],[0,.31,0],.03,'#76583e')
+  seal.quad([-.12,.15,0],[.12,.15,0],[.12,.34,0],[-.12,.34,0],'#4f7870')
+  beam(seal,[0,.17,.012],[0,.31,.012],.009,'#efcd85')
+  for(const h of [.20,.25])for(const sign of [-1,1])
+    beam(seal,[0,h,.014],[sign*.043,h+.041,.014],.012,'#efcd85')
+  const rotor=wheel.mesh(),load=sack.mesh(),tally=seal.mesh(),group=new T.Group()
+  group.position.set(p.x,p.y,p.z);rotor.position.set(-.235,.355,.306);tally.position.set(.19,.16,.29)
+  for(const m of [rotor,load,tally]){m.userData.tile=id;group.add(m)}
+  load.visible=tally.visible=false
+  function pose(t,paid){
+    rotor.rotation.z=t*Math.PI*1.2
+    load.visible=tally.visible=paid
+    load.position.set(.15+.20*t,.192+Math.sin(t*Math.PI)*.092,.20+.19*t)
+    tally.rotation.x=(1-Math.max(0,Math.min(1,(t-.52)/.48)))*-1.25
+  }
+  return {group,pose}
+}
 export function buildLand(){
   const blocks=new Map(),reef=new Surface()
   for(const s of sites){
@@ -241,8 +353,19 @@ export function buildLand(){
       reef.quad(lerp(v0,v1,lo),lerp(v0,v1,hi),lerp(expand(a,1.151,.013),expand(c,1.151,.013),hi-.08),lerp(expand(a,1.144,.013),expand(c,1.144,.013),lo+.03),'#d9e7c6')
       if((id+j)%3===0)inlet(b,x,y,z,id,j,a,c)
     }
-    if(s.kind!==1)longgrass(b,x,y,z,id+4)
-    if(s.kind===1){
+    if(s.landmark)approachRoad(b,p,id,edge,mid)
+    if(s.kind!==1&&!s.landmark)longgrass(b,x,y,z,id+4)
+    if(s.landmark==='quay'){
+      quayExchange(b,x,y,z)
+      const a=shoreSide(id)
+      if(a)pier(b,x+a[0]*.86,.175,z+a[1]*.86,...a)
+    }else if(s.landmark==='ridge'){
+      // Leave the trail clear. Standing stones bracket the saddle; coppice grows to one side.
+      if(s.kind===1){
+        for(const side of [-1,1])rings(b,x+side*.41,y-.035,z+.04,[[.24,0,.29],[.19,.41,.22],[.09,.64,.13],[.04,.74,.06]],6,'#a59e89',.2)
+      }else for(let j=0;j<(s.kind===5?5:2);j++)pine(b,x-.37+.08*j,y-.02,z-.32-.07*(j%2),.38+.05*j,id+j)
+      for(const u of [-.24,.24])rings(b,x+u,y,z+.29,[[.07,0],[.055,.14],[.06,.16],[.042,.20]],5,'#d6c7a2')
+    }else if(s.kind===1){
       for(let n=0;n<3;n++){
         const u=x+(n-1)*.29,v=z+(noise(id+n)-.5)*.3,h=(n===1?.92:.57)+noise(id*3+n)*.32
         rings(b,u,y-.045,v,[[.42,0,.34],[.30,h*.38,.26,.04],[.14,h*.76,.13,-.02,0,'#a39f8b'],[.065,h*.93,.07,.015,0,'#ded8c2'],[0,h,0,.04,0,'#ece4ce']],6,'#868a78',id+n,.40,id+n)
@@ -262,14 +385,7 @@ export function buildLand(){
     }else if(s.kind===2){
       beacon(b,x,y,z,.85+noise(id)*.30);home(b,x+.27,y,z+.04,.22,.7,'#9a5e44')
     }else if(s.landmark==='mill'){
-      home(b,x,y,z,.52,-.12,'#976146')
-      const u=x+.28,v=z+.05,hub=y+.25
-      for(let n=0;n<8;n++){
-        const a=n*tau/8,c=(n+1)*tau/8
-        const rim=t=>[u,hub+.23*Math.cos(t),v+.23*Math.sin(t)]
-        beam(b,[u,hub,v],rim(a),.02,'#b28b5d')
-        beam(b,rim(a),rim(c),.049,'#624c36')
-      }
+      millHouse(b,x,y,z)
     }else if(s.landmark==='river'){
       field(b,x,y,z,id)
       for(const dx of [-.32,.32]){

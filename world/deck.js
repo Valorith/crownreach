@@ -456,6 +456,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
       $('deck-name').textContent=title(choice)
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
       let detail=owner?.name??frontierTerrain[t.landmark]??'Open ground'
+      if(k?.millReceipt?.tile===choice&&k.millReceipt.tide===v.tide)detail='Mill grain received · 1 store'
       if(k?.supplied.includes(choice))detail+=' · Supplied'
       else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
       if(v.forecast[0].region===t.isle&&t.landmark!=='ridge')detail+=' · Regional surge'
@@ -589,6 +590,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
       const id=old.me.order.to
       notice=v.owners[id]===v.me.seat?title(id)+' secured · tide '+v.tide:'Landing resolved · '+title(id)
     }
+    if(old?.tide+1===v.tide&&v.me?.millReceipt?.tide===v.tide)notice='Rillwater Mill · grain received'
     if(old?.me&&v.me&&old.tide<v.tide&&v.interregions?.fishery){
       const before=old.interregions?.fishery?.berth?.seat===old.me.seat,fish=v.interregions.fishery
       const after=fish.berth?.seat===v.me.seat
