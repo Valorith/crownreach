@@ -46,3 +46,38 @@ Public version 6 adds a device-saved solo practice chart at `/soundings/`. It us
 Sites source `92af7b6d7b622c63ddf5e587ef653d8b540f6aeb` was saved as `appgprj_6b0ed47bcd8c8191993ac08da2e25c04~appgver_ddbd5a5829cc8191857c23188f0150eb`. Deployment `appgdep_6b0f69354f448191be4aa1e372f20282` succeeded at runtime settings revision 5. Saved archive checksum (Sites) `sha256:2e61139eb073dcdda2858d4504084f555d03528fcb7f7f41d76dda4053b94b65`. Rollback is saved version 5, `appgprj_6b0ed47bcd8c8191993ac08da2e25c04~appgver_a1f803ea69b881918db21cc9c659c506`. Its source is `6451859b8ccbd6aeeef556ae8613df261736a575`. Both releases use the same three D1 migrations.
 
 A hosted shared four-region world still requires isolated storage and recovery, player admission, and a verified unattended tide writer. The local two-human rehearsal stays a separate launch mode.
+
+## Local release rehearsal at 52e33e5
+
+**Public solo passed the local release gate. Private multiplayer still needs a separate hosted trial.** This rehearsal used headless Windows Chrome 158.0.8127.37, local workerd/D1 and disposable browser profiles. It made no requests to the public Site or Google.
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Public packaging | Green | The nine-file package retained its existing Site ID, `DB` binding, three SQL migrations and migration metadata. Manifest and migration bytes matched the historical local build. The archive-built Worker matched the normal public build byte for byte. |
+| First play | Green | A signed-out 1120 × 760 player founded a crown and landed on tile 9 at tide 5. A fresh 390 × 844 touch profile found all four regions, filed a Rose Steps barge order from the map and sold at Galehaven for five credits on tide 8. The package served the new coastal beds and ground wash. |
+| Upgrade and rollback | Green for the exercised saves | An order filed in the historical solo build survived a full close and same-origin Worker swap, departed at tide 5, and paid five credits at tide 8. The older Worker reopened that state unchanged. It also reopened a candidate-born merchant and advanced to tide 9 with one paid delivery. Both directions used real IndexedDB and real game actions. |
+| Public isolation | Green | Across the solo sessions, zero cookie credentials, remote browser requests, browser errors or mutating HTTP requests. Audit triggers counted zero inserts, updates or deletes across all five public D1 tables. Anonymous table creation was refused. Seven fixture, clock, state, order or debug paths returned 404 for both GET and POST. |
+| Private artifact and identity | Green locally | Independent Worker and two world migrations, with no Site project manifest. Owner, HTTPS origin and Google session checks run before play. A signed fixture identity founded a crown in a separate four-region `WORLD_DB`; wrong owner/origin, missing session, unconfigured Google and cross-origin mutation were rejected. The build exports only `fetch` and exposes no fixture login, restore or clock endpoint. |
+| Private storage and recovery | Green locally | All 10 public integration, private isolation and preview tests passed. A returning fixture identity recovered its seat while the second identity had no charter or private cargo. Overlapping delayed calls applied 3 + 0 tides, then 0 + 0 after restoring the paid snapshot. One payment and one cooperage survived. Seven invalid or occupied restores failed safely. |
+| Hosted release and private clock | Red / unverified | The historical comparison used local source `ae5efea`. The native v6 source archive was not available in this checkout. Before an authorized public release, verify the recorded v6 rollback target, active settings and real Google consent on the intended origin. A private shared world additionally needs its own owner-private origin, dedicated D1, verified identity configuration, hosted restore and independently authorized scheduled writer. The callback here was a local child process. A physical phone remains untested. |
+
+From this checkout with Node 24, Git, the locked dependencies and installed Chrome (or set `CHROME_PATH`):
+
+```powershell
+node tests/local-release.mjs 52e33e5
+npm.cmd run test:sites
+npm.cmd run world:preview:isolation
+npm.cmd run world:preview:test
+npm.cmd run world:preview:rehearse
+```
+
+The first command builds from immutable revisions, applies packaged migrations, swaps Workers on one loopback origin and removes its temporary profiles, databases and archives. It uses a browser-controlled date to exercise ordinary one-minute solo tides. It retains two direct screenshots under `outputs/release-rehearsal`: `desktop-coast.png` shows Hearth Quay after the landing and `phone-first-sale.png` shows the merchant's receipt.
+
+The normal build commands are `npm.cmd run build:sites` and `npm.cmd run world:preview:build`. On this checkout their Worker hashes matched the copies exercised by the rehearsal:
+
+| Worker | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Public, `dist/server/index.js` | 1,629,890 | `e97feb23e29d5af05e097818a7674fc9040d1adcc7ff3df4084b07733841bf6e` |
+| Private, `world/preview/dist/server/index.js` | 1,406,258 | `30eeb527baa7620d63c5e9578d385cd2f74e20d6211352f4531484f7323beca5` |
+
+For a future public candidate the rollback target is **saved v6** (`appgver_ddbd5a5829cc8191857c23188f0150eb`), with its recorded archive checksum and settings revision 5 above. For the private trial, the tested recovery inputs are a scoped snapshot and an empty dedicated database. Local fixtures provide no hosted deployment ID, snapshot or schedule authorization.
