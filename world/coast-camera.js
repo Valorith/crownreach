@@ -1,6 +1,6 @@
 import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
-import {buildRainward,floodSill,setSillHeight,sillWalk,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
+import {buildRainward,floodSill,setSillHeight,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
@@ -207,6 +207,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     if(t===1){const angle=company.rotation.y;showLeague(mode,run);company.position.copy(curve.getPoint(1));company.rotation.y=angle;companyLeg=null}
   }
   let weald=null,sill=null,rigging=null,waterPhase,riverRise=null,riverHeight=0,cordState=''
+  let loomWork=null,loomStart=null,loomPhase='empty',loomCount=0,loomKey=''
   function riverLevel(high,continuous){
     if(high===waterPhase)return
     if(!sill){sill=floodSill(waterMat);scene.add(sill)}
@@ -217,14 +218,26 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   }
   function updateWeald(v,prior){
     const m=v.interregions?.jungle;if(!m)return
-    if(!weald){weald=buildRainward();scene.add(weald.mesh);fitChart()
+    if(!weald){weald=buildRainward();loomWork=crownleafGear()
+      scene.add(weald.mesh,loomWork.shuttle,...loomWork.hanks);fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points,...weald.points],80)
       waterMat.uniforms.chartWidth.value=80;renderer.shadowMap.needsUpdate=true}
     riverLevel(m.high,prior?.tide+1===v.tide)
     const job=v.interregions.own?.braid
-    const signature=[m.rack,m.used,job?.site,job?.coils,job&&v.tide>=job.ready].join('/')
+    const phase=job?.site!=='loom'?'empty':v.tide<job.ready?'weaving':'coiled'
+    const workKey=phase==='empty'?'':job.ready+'/'+job.coils+'/'+phase
+    if(workKey!==loomKey){
+      loomKey=workKey
+      const p=regionalPosition(rainward.nodes.loom)
+      const nearby=!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span
+      const consecutive=prior?.tide+1===v.tide
+      loomPhase=phase;loomCount=job?.coils??0
+      loomStart=consecutive&&phase!=='empty'&&nearby&&seen&&!document.hidden&&!reduced.matches?performance.now():null
+      loomWork.pose(phase,loomStart===null?1:0,loomCount);renderer.shadowMap.needsUpdate=true
+    }
+    const signature=[m.rack,m.used,m.fiber.loom,job?.site,job?.coils,job&&v.tide>=job.ready].join('/')
     if(signature!==cordState){if(rigging){scene.remove(rigging);disposeObject(rigging)}
-      rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
+      rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }
   function riverLanding(id){
     if(id==='loft')return polarPoint('loft')
@@ -296,7 +309,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     const nextMode=river?'canoe':load?course.legs[load.step]:course.legs.at(-1)
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&(portaged||last?.region===cfg.id&&last.at!==at)){
-      let ps=portaged?sillWalk().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,last.course,last.step)
+      let ps=portaged?crownleafPortage().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,last.course,last.step)
       // A boat that sailed with yesterday's flood is downstream of the drying bar.
       if(river&&landed&&last?.course==='chute'&&!waterPhase)ps=ps.slice(2)
       const curve=new T.CurvePath()
@@ -405,8 +418,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       return {x:(pt.x+1)*w/2,y:(1-pt.y)*h/2}
     })
   }
-  function marchPin(id,water=false){
-    const p=water?relayPoint(id,true):!isWide()&&(id==='steps'||id==='skerry')?polarPoint(id):nodePoint(id);p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
+  function marchPin(id,water=false,marker=false){
+    const p=water?relayPoint(id,true):!isWide()&&(id==='steps'||id==='skerry')?polarPoint(id):nodePoint(id)
+    if(marker&&id==='loom'&&!isWide()){p.x+=.62;p.y+=.53;p.z-=.12}
+    p.y+=.37;p.project(camera);return {x:(p.x+1)*w/2,y:(1-p.y)*h/2}
   }
   function updateMarch(v,prior){
     if(!v.interregions)return
@@ -505,7 +520,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(o.userData.regionNode)return {region:o.userData.regionNode}
       if(o.userData.march){if(id)return {region:id};return null}
@@ -724,6 +739,11 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(loomStart!==null){
+        const t=reduced.matches?1:clamp((now-loomStart)/770,0,1)
+        loomWork.pose(loomPhase,t*t*(3-2*t),loomCount)
+        if(t===1){loomStart=null;renderer.shadowMap.needsUpdate=true}
+      }
       if(millStart!==null){
         const t=reduced.matches?1:clamp((now-millStart)/840,0,1)
         mill.pose(t*t*(3-2*t),millPaid)

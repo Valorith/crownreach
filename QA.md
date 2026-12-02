@@ -919,3 +919,28 @@ The first command loads the original client modules from local Git commit `0dd9c
 The accepted desktop mill view submitted 37,385 static coastal triangles and 22 total scene draws. The matched original submitted 38,911 and 19. The moving wheel, sack and tally are counted in scene draws separately from the static terrain. The tracked overview submitted 118,117 static triangles and 71 draws, previously 119,643 and 70. The unchanged Marsh Net Loft close-up retained 23 desktop draws and 13 at phone width. The existing two-cutter voyage reached T73 on both. Median intervals were 16.7 ms during desktop approach, 33.3 ms during phone-width approach and 33.3 ms at rest on this i9-14900KF / RTX 4070 SUPER / Chrome 158 machine. Mobile emulation shares that GPU. The 390 px reduced-motion run rendered one wheel pose and stopped drawing once settled. No new recurring animation callback was added.
 
 Matched captures are in `outputs/rillwater-work/before/` and `outputs/rillwater-work/after/` under the same names: `river-fork.png`, `mill-close.png` and `mill-phone.png`. The local clip `after/first-mill-grain.webm` records the actual T7–T8 settlement. Original art and motion sources for backup are `world/coast-mesh.js` and `world/coast-camera.js`; the authored chart dependency is `public/merehaven-chart.js`. Physical-phone legibility and whether a first-time human can infer both routes unaided remain open.
+
+## Rainward Weald · Crownleaf ropewalk
+
+Start a local four-region world with `npm.cmd run world:play`. Open the map's strategic view and select **Rainward Weald** to reach Crownleaf Loomhouse. A merchant can commission a coil for one store. The working frame moves when the order takes effect, and a tied hawser hangs from its rail when ready. The sheltered boardwalk leads the loaded porter down to the existing Sill footpath. The same cord can instead equip the Marsh fishery.
+
+The matched close camera at `1e42d66` showed a generic shelter and a flat ring. The new stepped shore, buttressed figs and grouped undergrowth frame an open-sided ropewalk. The red shuttle, drying bast and vertical cord are recognizable at different stages. A resolved personal commission triggers one short pass. Existing public bast stocks determine the bundles on deck. Cold entry and reduced motion display the current pose immediately. The prior review of ThinMatrix's [HomeGrown devlog](https://www.youtube.com/watch?v=WTUB5HXJs94) at 5:08, 8:34 and 13:43 informed the grouped vegetation, object-level feedback and clear silhouette. Video playback was unavailable for a fresh independent comparison during this pass. All new geometry and animation were authored in the project.
+
+| Local check | Observed outcome |
+| --- | --- |
+| Fresh merchant, desktop keyboard | Commission resolved T5, public raw stock fell from two to one. The shuttle showed 24 positions and one finished coil appeared T6. Clicking its geometry reopened the station. |
+| SQLite cold reopen and return | Closed the browser context and server, reopened the database, restored the same charter and compared its ready order. An independent anonymous read saw no personal braid or cargo. |
+| Two outlets | Alder footpath boarded T9 and delivered T10, leaving two credits and one public hawser. Separate Marsh charter boarded T7, crossed Kingfisher Bend T8 and finished T9 with one credit and one installed net. Alder's rack stayed empty in that run. |
+| 390 × 844 touch and reduced motion | Tapped the projected shuttle on the canvas, filed real orders on both routes, saw a single shuttle position, and observed zero renders during the settled close and strategic sampling windows. |
+| Regressions | All 120 world tests passed. The existing Rainward browser scenario retained both old orders, exercised a second loom, high and low water, fallback ledger and the T16 ferry reopening. The private preview Worker built locally. |
+
+Matched measurements used real game actions in headless Chrome on the same Windows i9-14900KF / RTX 4070 SUPER desktop. Each cell gives renderer draw calls and submitted scene triangles. The desktop viewport was 1280 × 800. The phone viewport shared the desktop GPU. Desktop median frame intervals during the 950 ms samples were 33.3 ms close in both builds and 16.7–16.8 ms at strategic scale across runs. Median CPU time inside the draw submission was 0.2 ms close and 0.2–0.3 ms strategic. These samples include the game's frame pacing and do not measure GPU time or physical-phone performance.
+
+| View | Before | After |
+| --- | ---: | ---: |
+| Desktop ready cord | 9 / 20,796 | 11 / 22,164 |
+| Desktop strategic cargo | 48 / 115,974 | 49 / 117,398 |
+| Phone ready cord | 6 / 7,645 | 8 / 9,013 |
+| Phone strategic cargo | 47 / 115,934 | 48 / 117,326 |
+
+Reproduce with `npm.cmd run world:play:loom -- --before`, then `-- --film`, `-- --phone` and `-- --phone --marsh`. The harness uses disposable loopback worlds and removes its SQLite files after closing Chrome and the server. Matched local images sit in `outputs/crownleaf-work/{before,after}/`; the 2.1-second working-to-ready clip is `after/from-reed-to-cord.webm`. Source artwork is in `world/jungle-mesh.js`, with motion, picking and scene integration in `world/coast-camera.js` and object-pin placement in `world/deck.js`. Reproduction also uses the existing `world/jungle-catalog.js` and `world/coast-mesh.js`. Unaided station recognition, physical-phone rendering and human touch accuracy remain playtest questions.

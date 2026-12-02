@@ -291,7 +291,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     if(!ferry.hidden){ferry.style.left=fp.x+'px';ferry.style.top=fp.y+'px'}
     const used=[]
     for(const [id,b] of regionPins){
-      const p=coast.marchPin(id)
+      const p=coast.marchPin(id,false,true)
       b.hidden=(mode==='march'&&(station===id||!wide&&(station==='gate'&&whiteReach.nodes[id]||station==='sill'&&rainward.nodes[id])))||p.x<24||p.x>el.clientWidth-24||p.y<90||p.y>el.clientHeight-76
       if(!b.hidden){b.style.left=p.x+'px';b.style.top=p.y+'px';used.push(p)}
     }

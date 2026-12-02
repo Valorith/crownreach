@@ -48,6 +48,140 @@ function coil(b,x,y,z,size){
     beam(b,[x+Math.cos(a)*size,y+.02+j*.03,z+Math.sin(a)*size*.77],[x+Math.cos(c)*size,y+.02+j*.03,z+Math.sin(c)*size*.77],.022,'#d49a53')
   }
 }
+// Crownleaf is an open ropewalk: workers, bast and the trail share the front edge.
+function fanPalm(b,x,y,z,h,turn){
+  const crown=[x-.10*h,y+.56*h,z+.045*h]
+  beam(b,[x,y-.08,z],crown,.053*h,'#817251')
+  rings(b,x-.04*h,y+.07*h,z+.03*h,[[.083*h,0,.065*h],[.059*h,.26*h,.048*h,-.024*h]],6,'#9a8a5e',turn)
+  for(let j=0;j<7;j++){
+    const a=turn+j*.90,len=h*(.58+.105*(j%3)),dx=Math.cos(a),dz=Math.sin(a)
+    const pt=(r,up,side)=>[crown[0]+(r*dx-side*dz)*len,crown[1]+up*len,crown[2]+(r*dz+side*dx)*len]
+    const stem=pt(0,0,0),fold=pt(.52,.33,0),tip=pt(1,-.11-.045*(j%2),0)
+    const tint=['#477e5c','#729455','#669b68','#8ba35a'][j%4]
+    for(const side of [-1,1]){
+      const shoulder=pt(.36,.22,side*.205),lobe=pt(.77,.13,side*.17)
+      b.tri(stem,shoulder,fold,tint);b.tri(shoulder,fold,lobe,color(tint,.92))
+      b.tri(fold,tip,lobe,j%3?tint:'#83a262')
+    }
+  }
+}
+function riverFig(b,x,y,z,h,seed){
+  // Buttresses meet the bank and fork below a broad, stepped crown.
+  for(let j=0;j<5;j++){
+    const a=seed*.17+j*1.257,dx=Math.cos(a),dz=Math.sin(a)
+    const tip=[x+.36*h*dx,y-.052,z+.36*h*dz]
+    b.tri(tip,[x+.10*h*dz,y+.42*h,z-.10*h*dx],[x-.10*h*dz,y-.04,z+.10*h*dx],'#8c7650')
+    beam(b,[x,y+.33*h,z],tip,.033*h,'#a08d62')
+  }
+  rings(b,x,y-.035,z,[[.15*h,0,.13*h],[.085*h,.35*h,.08*h],[.062*h,.74*h,.063*h,.065*h]],7,'#917857')
+  for(const [j,a] of [.24,2.39,4.42].entries()){
+    const u=x+Math.cos(a)*.25*h,v=z+Math.sin(a)*.23*h,base=y+h*(.68+j*.056)
+    beam(b,[x+.04*h,y+.52*h,z],[u,base+.07*h,v],.058*h,'#927c57')
+    const tint=['#477e65','#638d58','#8ca45c'][j]
+    rings(b,u,base,v,[[.24*h,0,.17*h],[.43*h,.06*h,.32*h],[.39*h,.15*h,.30*h],[.19*h,.22*h,.15*h]],8,tint,a,.14,seed+j)
+    if(j===0){
+      const end=[u+.12*h,base-.22*h,v+.12*h]
+      beam(b,[u+.24*h,base+.06*h,v],end,.017*h,'#668350')
+      leaf(b,...end,.7,.19*h,.045*h,'#82a251')
+    }
+  }
+}
+// Sample the same raised triangles used by the rendered bank, once during mesh construction.
+function bankHeight(faces,x,z,fallback){
+  for(const [a,b,c] of faces){
+    const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2],det=ux*vz-uz*vx
+    const s=((x-a[0])*vz-(z-a[2])*vx)/det,t=(ux*(z-a[2])-uz*(x-a[0]))/det
+    if(s>=-.001&&t>=-.001&&s+t<=1.001)return a[1]+s*(b[1]-a[1])+t*(c[1]-a[1])
+  }
+  return fallback
+}
+function fallenLimb(b,x,y,z,turn){
+  const tip=[x+.39*Math.cos(turn),y+.09,z+.39*Math.sin(turn)]
+  beam(b,[x-.08,y+.035,z],tip,.06,'#6b6045')
+  for(let j=0;j<3;j++){
+    const u=x+(tip[0]-x)*j/4,v=z+(tip[2]-z)*j/4
+    rings(b,u,y+.08+j*.01,v,[[.039,0,.054],[.057,.018,.064],[.031,.031,.039]],6,'#bb9568',j)
+  }
+  leaf(b,x+.05,y+.075,z,turn+1.6,.23,.052,'#759454')
+}
+function ropewalk(b,x,z){
+  const deck=.69,wood='#805840',bamboo='#d2a86a'
+  for(let i=0;i<9;i++){
+    const u=x-.57+i*.123
+    b.quad([u,deck,z-.37],[u,deck,z+.42],[u+.119,deck,z+.42],[u+.119,deck,z-.37],i%2?'#bd9569':'#b18b5f')
+  }
+  for(const dx of [-.44,.34]){
+    for(const dz of [-.28,.24])beam(b,[x+dx,.21,z+dz],[x+dx,deck+.15,z+dz],.046,wood)
+    beam(b,[x+dx,deck,z-.24],[x+dx-.055,1.48,z-.08],.044,wood)
+    beam(b,[x+dx,deck+.04,z+.26],[x+dx-.055,1.48,z-.08],.038,bamboo)
+  }
+  // A shallow peaked canopy curves up at each end. The warp faces the river.
+  for(let j=0;j<8;j++){
+    const u=-.62+j*.15
+    const roof=(dx,v)=>[x+dx,1.39+.14*Math.pow(Math.abs(dx)/.62,2)-(v+.12)*(v+.12)*1.6,z+v]
+    const tint=['#c5ae78','#ddc78d','#c3ab70','#d2bb80'][j%4]
+    for(const [l,r] of [[-.48,-.16],[-.16,.12]])b.quad(roof(u,l),roof(u,r),roof(u+.153,r),roof(u+.153,l),tint)
+    b.tri(roof(u,.12),roof(u+.15,.12),[x+u+.075,roof(u,.12)[1]-.082,z+.17],j%3?'#548776':'#b68d59')
+  }
+  beam(b,[x-.54,1.48,z-.14],[x+.52,1.48,z-.14],.026,'#ad8b55')
+  for(const dx of [-.48,.29]){
+    beam(b,[x+dx,deck,z+.17],[x+dx,1.15,z+.21],.042,wood)
+    rings(b,x+dx,1.12,z+.21,[[.064,0],[.064,.058]],7,'#c9955e')
+  }
+  beam(b,[x-.49,1.10,z+.18],[x+.31,1.10,z+.18],.04,wood)
+  beam(b,[x-.47,.79,z+.33],[x+.30,.79,z+.33],.052,'#a37950')
+  for(const dx of [-.36,-.22,-.08,.06,.20]){
+    beam(b,[x+dx,.80,z+.31],[x+dx,1.08,z+.20],.014,'#d2bd83')
+  }
+}
+// The loaded porter steps from the same landing and sloping treads that are drawn.
+function crownleafStair(){
+  const p=regionalPosition(rainward.nodes.loom)
+  return Array.from({length:8},(_,j)=>[p.x+.38+j*.09,.68-j*.067,p.z+.28+j*.007])
+}
+function landingStair(b){
+  const pts=crownleafStair(),first=pts[0],last=pts.at(-1)
+  for(const dz of [-.14,.14]){
+    beam(b,[first[0],first[1]-.065,first[2]+dz],[last[0]+.06,last[1]-.065,last[2]+dz],.039,'#73583e')
+    for(const j of [1,5,7]){
+      const [x,y,z]=pts[j];beam(b,[x,-.015,z+dz],[x,y+.045,z+dz],.031,'#856b49')
+    }
+  }
+  for(const [i,[x,y,z]] of pts.entries())beam(b,[x,y,z-.16],[x,y,z+.16],.058,i%2?'#bc945f':'#c8a36e')
+}
+export function crownleafPortage(){return [...crownleafStair(),...sillWalk()]}
+function boundHank(b,x,y,z,r){
+  // A tied skein stays recognizable on the loading rail and the carrier's back.
+  for(const depth of [-.027,0,.027]){
+    let last
+    for(let i=0;i<=10;i++){
+      const a=i*Math.PI/5,point=[x+Math.sin(a)*r*(.86-.18*Math.cos(a)),y+r*(1.25+Math.cos(a)*1.15),z+depth]
+      if(last)beam(b,last,point,.023,'#d9a04d')
+      last=point
+    }
+  }
+  beam(b,[x-.074,y+1.9*r,z+.031],[x+.071,y+2.03*r,z+.031],.026,'#96604a')
+}
+export function crownleafGear(){
+  const p=regionalPosition(rainward.nodes.loom),tool=new Surface(),rope=new Surface()
+  // A boat-shaped scarlet shuttle carries a pale bobbin through the warp.
+  rings(tool,0,0,0,[[.12,0,.034],[.15,.043,.049],[.12,.064,.035]],6,'#ae5339')
+  beam(tool,[-.055,.071,0],[.055,.071,0],.030,'#ecca84')
+  boundHank(rope,0,0,0,.112)
+  const shuttle=tool.mesh(),hanks=[rope.mesh(),null]
+  hanks[1]=hanks[0].clone()
+  for(const m of [shuttle,...hanks])m.userData.regionNode='loom'
+  function pose(stage,t,count){
+    const pass=stage==='weaving'?Math.sin(t*Math.PI*3.5):0
+    shuttle.position.set(p.x-.08+.25*pass,.94+.017*Math.abs(pass),p.z+.29)
+    for(const [i,m] of hanks.entries()){
+      m.visible=stage==='coiled'&&i<count
+      if(m.visible)m.position.set(p.x+.08+i*.23,.71+Math.sin(t*Math.PI)*.07,p.z+.14+t*.23)
+    }
+  }
+  pose('empty',1,0)
+  return {shuttle,hanks,pose}
+}
 export function buildRainward(){
   const b=new Surface(),points=[],cells=new Set(),rimHeights=new Map(),sites=Object.entries(rainward.nodes).filter(([,n])=>n.col!=null)
   const rimKey=p=>[Math.round(p[0]*1000),Math.round(p[1]*1000)].join()
@@ -61,19 +195,47 @@ export function buildRainward(){
     const col=r.col+i,p=regionalPosition({col,row:r.row}),{x,z}=p,kind=r.shape[i],seed=177+col*6+r.row*13
     const nearest=sites.map(([id,n])=>[id,Math.hypot(col-n.col,r.row-n.row)]).sort((a,d)=>a[1]-d[1])[0]
     const named=nearest[1]===0;b.id=nearest[0];points.push(p)
+    const grove=Math.abs(col+4)<=2&&Math.abs(r.row-6)<=2,faces=[]
     const y=kind==='H' ? .76+noise(seed)*.34:kind==='s' ? .17:kind==='u' ? .47:.38+noise(seed)*.13
     for(let j=0;j<6;j++){
       const a=corner(p,j),c=corner(p,j+1)
       const aa=[a[0],rim(a),a[1]],cc=[c[0],rim(c),c[1]]
       const tint=kind==='s'?'#a19765':kind==='H'?'#869361':kind==='u'?'#c1a875':'#9aa373'
-      b.tri([x,y,z],cc,aa,color(tint,.96+.046*noise(seed+j)))
+      if(grove){
+        const terrace=d=>[x+(d[0]-x)*.53,y+(d[1]-y)*.24,z+(d[2]-z)*.53]
+        const u=terrace(aa),v=terrace(cc)
+        const loam=kind==='u'?'#c0a779':kind==='H'?'#758b63':'#859765'
+        faces.push([[x,y,z],u,v],[u,aa,cc],[u,cc,v])
+        b.tri([x,y,z],u,v,color(loam,.97+.04*noise(seed+j)))
+        b.quad(u,aa,cc,v,color(loam,.91+.07*noise(seed+j+3)))
+      }else b.tri([x,y,z],cc,aa,color(tint,.96+.046*noise(seed+j)))
       const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,row=Math.round(mz/1.5+6.5),column=Math.round(mx/Math.sqrt(3)+10.5-Math.abs(row%2)*.5)
-      if(!cells.has([column,row].join()))b.quad(aa,cc,[c[0]+(c[0]-x)*.09,-.03,c[1]+(c[1]-z)*.09],[a[0]+(a[0]-x)*.09,-.03,a[1]+(a[1]-z)*.09],kind==='s'?'#877e58':'#ad8860')
+      if(!cells.has([column,row].join())){
+        const ledge=(d,f,h)=>[x+(d[0]-x)*f,h,z+(d[2]-z)*f]
+        const footA=ledge(aa,1.09,-.03),footC=ledge(cc,1.09,-.03)
+        if(grove){
+          const capA=ledge(aa,1.025,aa[1]-.058),capC=ledge(cc,1.025,cc[1]-.058)
+          const mudA=ledge(aa,1.065,.077),mudC=ledge(cc,1.065,.077)
+          b.quad(aa,cc,capC,capA,'#9b9e68');b.quad(capA,capC,mudC,mudA,'#ab7955')
+          b.quad(mudA,mudC,footC,footA,'#816748')
+          if(!named&&(seed+j)%3===0){
+            const u=(mudA[0]+mudC[0])*.5,v=(mudA[2]+mudC[2])*.5
+            fern(b,u,.06,v,.245,seed+j)
+          }
+        }else b.quad(aa,cc,footC,footA,kind==='s'?'#877e58':'#ad8860')
+      }
     }
+    const floor=(dx,dz)=>bankHeight(faces,x+dx,z+dz,y)
     if(named){
-      const id=b.id;if(id==='loom'||id==='plait'){
+      const id=b.id
+      if(id==='loom'){
+        ropewalk(b,x,z);landingStair(b)
+        riverFig(b,x-.62,floor(-.62,-.46),z-.46,1.33,seed)
+        fanPalm(b,x+.37,floor(.37,-.61),z-.61,.60,.4)
+        for(let j=0;j<3;j++)fern(b,x-.74+.12*j,floor(-.74+.12*j,.16-j*.08),z+.16-j*.08,.22+j*.02,seed+j)
+      }else if(id==='plait'){
         hall(b,x,.69,z)
-        const angle=id==='loom' ? .22 : -2.08,dx=Math.cos(angle),dz=Math.sin(angle)
+        const angle=-2.08,dx=Math.cos(angle),dz=Math.sin(angle)
         for(let j=0;j<7;j++){
           const d=.28+j*.12,u=x+dx*d,v=z+dz*d,h=.68-j*.071
           const board=(along,side)=>[u+dx*along-dz*side,h,v+dz*along+dx*side]
@@ -82,6 +244,17 @@ export function buildRainward(){
         canopy(b,x-.63,y,z-.48,1.06,seed)
         for(let j=0;j<4;j++)beam(b,[x+.56+j*.04,y,z-.29],[x+.55+j*.045,y+.39,z-.27],.018,'#c9aa68')
       }else if(id==='bend'){hall(b,x,.42,z);fern(b,x-.56,y,z+.16,.31,seed)}
+    }else if(grove&&kind==='H'){
+      riverFig(b,x-.12,floor(-.12,-.14),z-.14,1.16+.38*noise(seed),seed)
+      fanPalm(b,x+.40,floor(.4,.27),z+.27,.47,seed)
+    }else if(grove&&kind==='f'){
+      const h=r.row>6?.57:.77
+      fanPalm(b,x-.24,floor(-.24,-.22),z-.22,h+.21*noise(seed),seed)
+      fern(b,x-.52,floor(-.52,.03),z+.03,.23,seed+2)
+      if(seed%3===0)fallenLimb(b,x-.48,floor(-.48,.09),z+.09,seed*.38)
+    }else if(grove){
+      fern(b,x-.36,floor(-.36,-.08),z-.08,.36,seed)
+      fallenLimb(b,x-.26,floor(-.26,-.11),z-.11,seed*.24)
     }else if(kind==='H'||kind==='f'&&noise(seed)>.28){
       canopy(b,x-.17,y,z-.12,kind==='H'?1.12+.76*noise(seed):.69+.4*noise(seed),seed)
       if(noise(seed+8)>.54)fern(b,x+.43,y,z+.21,.30,seed)
@@ -164,7 +337,9 @@ export function coilCarrier(){
   rings(b,.02,.43,0,[[.067,0],[.087,.055],[.063,.13]],7,'#b67e58')
   rings(b,.02,.53,0,[[.15,0],[.102,.033],[.032,.088]],7,'#d4ad69')
   beam(b,[-.14,.39,0],[.21,.41,0],.022,'#8b683f')
-  coil(b,-.135,.19,0,.094)
+  boundHank(b,-.15,.18,.073,.091)
+  for(const dz of [-.075,.075])beam(b,[-.21,.16,dz],[-.18,.44,dz],.016,'#9b7853')
+  beam(b,[-.20,.43,-.09],[-.20,.43,.09],.022,'#b08d5b')
   beam(b,[-.095,.45,.066],[.08,.23,.084],.024,'#e0be78')
   const mesh=b.mesh(),legs=[]
   for(const [x,z] of [[-.063,.083],[.063,-.069]]){
@@ -181,7 +356,14 @@ export function reedWorks(m,job,tide){
   const b=new Surface(),p=regionalPosition(rainward.nodes.winch);b.id='winch'
   for(let i=0;i<m.rack;i++)coil(b,p.x-.20+i*.18,p.y,p.z+.09,.090)
   if(m.used)beam(b,[p.x+.18,p.y+.18,p.z],[p.x+.56,p.y+.17,p.z-.32],.018,'#d49a53')
-  if(job){
+  // Public unworked bast sits under its own drying rail, away from private freight.
+  const loom=regionalPosition(rainward.nodes.loom);b.id='loom'
+  for(let i=0;i<m.fiber.loom;i++){
+    const u=loom.x-.56+i*.078
+    for(let j=0;j<3;j++)beam(b,[u+j*.017,.70,loom.z+.28],[u-.044+j*.018,1.06,loom.z+.255],.019,j%2?'#d7ba74':'#b99759')
+    beam(b,[u-.027,.86,loom.z+.286],[u+.052,.86,loom.z+.286],.018,'#767953')
+  }
+  if(job&&job.site!=='loom'){
     const n=regionalPosition(rainward.nodes[job.site]);b.id=job.site
     if(tide<job.ready){
       const total=job.coils===1?6:10
