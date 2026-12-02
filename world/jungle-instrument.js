@@ -16,7 +16,7 @@ const art={
 }
 export const reedSign=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+art[k]+'</svg>'
 function sillTicket(box,{pick,file,plot,ticket}){
-  box.innerHTML='<div class="sill-level" role="status"></div><div class="sill-routes" role="group" aria-label="Compare hawser passages"></div><p class="sill-reading" role="status"></p><div class="sill-tools"><button class="sill-yard" type="button"></button><button class="sill-post" type="button"></button></div>'
+  box.innerHTML='<div class="sill-level" role="status"><span></span><b></b></div><div class="sill-routes" role="group" aria-label="Compare hawser passages"></div><p class="sill-reading" role="status"></p><div class="sill-tools"><button class="sill-yard" type="button"></button><button class="sill-post" type="button"></button></div>'
   const [gauge,lanes,reading,tools]=box.children,[yard,post]=tools.children
   let chosen=null,chosenAt=-1,latest,source,busy=false
   const options=[['carry','Footpath','carry'],['chute','Canoe','canoe']]
@@ -33,7 +33,9 @@ function sillTicket(box,{pick,file,plot,ticket}){
     const key=cargo?.course??(booked?order.course:chosen??(m.chute||from!=='loom'?'chute':'carry')),cutoff=v.tide+1
     const quotes=j?.ready>cutoff?sillPassages(j.ready):m.passages
     const phase=m.high?'Flooded · gravel returns T'+m.passages.carry.boards:'Gravel bar · flood T'+m.passages.chute.boards
-    if(gauge.textContent!==phase)gauge.textContent=phase
+    const [surface,next]=gauge.children,boarding='T'+cutoff+' boarding · '+(m.chute?'canoe':'footpath')
+    if(surface.textContent!==phase)surface.textContent=phase
+    if(next.textContent!==boarding)next.textContent=boarding
     plot(from,key,key==='chute'||key==='carry')
     for(const [i,b] of Array.from(lanes.children).entries()){
       const [k,label]=options[i],q=quotes[k]

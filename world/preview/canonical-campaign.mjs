@@ -417,6 +417,12 @@ async function playCampaign(){
   }
   if(process.argv.includes('--salt-counter'))return saltCounterRace()
   if(process.argv.includes('--return-post'))return returnPost()
+  if(process.argv.includes('--heron-landing')){
+    const {rehearseLanding}=await import('./heron-landing.mjs')
+    await rehearseLanding({pages,act,reach,away,region,privateOrder,captures})
+    assert.deepEqual(errors,[])
+    return
+  }
   if(process.argv.includes('--cord-trace'))return playCordTrace()
   const first=await pair();common(first)
   const seats=first.map(v=>v.me.seat)

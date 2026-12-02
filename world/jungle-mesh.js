@@ -273,6 +273,28 @@ export function sillWalk(){
   return [[l.x+1.01,.16,l.z+.27],[l.x+1.28,.14,l.z+.32],[g.x-.85,.13,g.z-.82],[g.x-.66,.145,g.z-.45],
     [g.x-.30,.155,g.z-.21],[g.x+.07,.17,g.z-.10],[g.x+.39,.14,g.z+.03],[g.x+.60,.094,g.z+.14]]
 }
+// The dry causeway ends at a landing that slides on two fixed guide piles.
+// The gear hung above it announces the next boarding, independently of the waterline.
+function boardingGear(x,z){
+  const b=new Surface();b.id='sill'
+  const y=.76
+  beam(b,[x-.38,y-.025,z],[x,y+.055,z],.038,'#b78048')
+  beam(b,[x,y+.055,z],[x+.38,y-.025,z],.038,'#b78048')
+  for(const side of [-1,1]){
+    const u=x+side*.31
+    beam(b,[u,y,z],[u-side*.065,y-.21,z],.021,'#f0cf8d')
+    beam(b,[u-side*.065,y-.21,z],[u+side*.07,y-.21,z],.024,'#be8d4b')
+    beam(b,[u+side*.07,y-.21,z],[u,y,z],.021,'#f0cf8d')
+  }
+  const split=b.positions.length/3
+  // A broad carved paddle with a raised spine makes a different outline to the two slings.
+  beam(b,[x-.25,.43,z],[x+.15,.96,z],.034,'#d9b477')
+  const neck=[x+.11,.90,z],left=[x+.09,1.07,z],tip=[x+.37,1.22,z],right=[x+.32,.99,z],rib=[x+.24,1.07,z+.047]
+  b.tri(neck,left,rib,'#efe0aa');b.tri(left,tip,rib,'#e7c58b')
+  b.tri(tip,right,rib,'#bc7a46');b.tri(right,neck,rib,'#c9955b')
+  const mesh=b.mesh();mesh.userData.march=true
+  return {mesh,split,end:b.positions.length/3}
+}
 export function floodSill(waterMaterial){
   const b=new Surface(),flood=new Surface(),foam=new Surface(),collar=new Surface();b.id=flood.id=foam.id=collar.id='sill'
   const g=regionalPosition(rainward.nodes.sill),walk=sillWalk(),sx=g.x+.13,sz=g.z-.53
@@ -320,15 +342,34 @@ export function floodSill(waterMaterial){
     beam(b,[endX+.15,-.02,endZ+dz],[endX+.15,.32,endZ+dz],.044,'#705641')
     rings(b,endX+.15,.235,endZ+dz,[[.056,0],[.055,.062]],6,'#dbc497')
   }
+  const landing=new Surface();landing.id='sill'
+  for(let i=0;i<4;i++){
+    const x=endX-.55+i*.14,y=.185-i*.026,z=endZ-.12+i*.024
+    b.quad([x,y,z-.14],[x+.13,y,z-.14],[x+.13,y,z+.14],[x,y,z+.14],i%2?'#b68b59':'#d2aa77')
+    b.quad([x+.13,y,z-.14],[x+.13,y-.055,z-.14],[x+.13,y-.055,z+.14],[x+.13,y,z+.14],'#886441')
+  }
+  for(const dz of [-.13,.13])beam(landing,[endX-.02,.047,endZ+dz],[endX+.51,.047,endZ+dz],.05,'#8c784b')
+  for(let i=0;i<6;i++){
+    const x=endX-.035+i*.09,y=.095
+    landing.quad([x,y,endZ-.164],[x+.081,y,endZ-.164],[x+.081,y,endZ+.164],[x,y,endZ+.164],i%2?'#dec18a':'#c49f6d')
+  }
+  const markerX=endX+.15,markerZ=endZ+.18
+  beam(b,[markerX,.29,markerZ],[markerX,.79,markerZ],.038,'#68543e')
+  const gear=boardingGear(markerX,markerZ),pontoon=landing.mesh();pontoon.userData.march=true
   const mesh=b.mesh(),water=flood.mesh(),float=collar.mesh()
   const flecks=foam.mesh();flecks.castShadow=false;water.add(flecks)
   for(const part of [mesh,water,float,flecks])part.userData.march=true
   water.material.dispose();water.material=waterMaterial
-  water.castShadow=false;mesh.add(water,float);mesh.userData.gauge={water,float}
+  water.castShadow=false;mesh.add(water,float,pontoon,gear.mesh);mesh.userData.gauge={water,float,pontoon,gear}
   return mesh
 }
+export function setSillBoarding(mesh,canoe){
+  const {mesh:sign,split,end}=mesh.userData.gauge.gear
+  sign.geometry.setDrawRange(canoe?split:0,canoe?end-split:split)
+}
 export function setSillHeight(mesh,level){
-  const {water,float}=mesh.userData.gauge
+  const {water,float,pontoon}=mesh.userData.gauge
+  pontoon.position.y=level*.198
   water.visible=level>.025;water.scale.y=Math.max(.02,level);float.position.y=level*.42
 }
 export function coilCarrier(){

@@ -1,6 +1,6 @@
 import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
-import {buildRainward,floodSill,setSillHeight,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
+import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,dustAt,towpathPhase} from '/regional-catalog.js'
@@ -276,7 +276,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     if(t===1){const angle=company.rotation.y;showLeague(mode,run);company.position.copy(curve.getPoint(1));company.rotation.y=angle;companyLeg=null}
   }
-  let weald=null,sill=null,rigging=null,waterPhase,riverRise=null,riverHeight=0,cordState=''
+  let weald=null,sill=null,rigging=null,waterPhase,boardingPhase,riverRise=null,riverHeight=0,cordState=''
   let loomWork=null,loomStart=null,loomPhase='empty',loomCount=0,loomKey=''
   function riverLevel(high,continuous){
     if(high===waterPhase)return
@@ -293,6 +293,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points,...weald.points],80)
       waterMat.uniforms.chartWidth.value=80;renderer.shadowMap.needsUpdate=true}
     riverLevel(m.high,prior?.tide+1===v.tide)
+    const boarding=m.chute?'canoe':'footpath'
+    if(boardingPhase!==boarding){
+      setSillBoarding(sill,m.chute);boardingPhase=boarding;canvas.dataset.sillBoarding=boarding;renderer.shadowMap.needsUpdate=true
+    }
     const job=v.interregions.own?.braid
     const phase=job?.site!=='loom'?'empty':v.tide<job.ready?'weaving':'coiled'
     const workKey=phase==='empty'?'':job.ready+'/'+job.coils+'/'+phase

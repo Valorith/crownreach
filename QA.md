@@ -96,6 +96,20 @@ The second captain uses the 390 px reduced-motion view, loses WebGL, and books t
 
 Six 56-tide rotations and a separate ferry-service comparison ran against the local SQLite game. Each cold restart preserved filed orders and the due time. A continuous replay matched every recorded tide of the first campaign. Two independent Chrome profiles verified a current berth holder could choose **Carry rose salt** from the map, file and withdraw the order by keyboard, and continue contesting Marsh Fell. The same run exercised 390 px touch, reduced motion and NPC recapture. The world suite passed 93 tests, the local Worker/D1 preview passed five, and the preview bundle built. See the [campaign evidence and commands](world/COMPETITION.md).
 
+## Reading the next boarding at Heron Sill
+
+On `a8f66b9`, the gravel, gauge and mooring piles looked identical on tides 12 and 13 even though the eligible direct route changed. The quay now has fixed steps and a lashed floating landing. Water covers the steps and raises the landing on its piles. A separate rack shows a porter’s yoke or a broad carved paddle for **next tide’s boarding**. The location ticket and the no-WebGL ledger name that boarding tide and route. Both the rack and the ticket read the public river forecast independently of any captain’s filing.
+
+Run `npm.cmd run world:preview:campaign -- --heron-landing --capture` for the local Worker/D1 rehearsal. Two independent synthetic captains commissioned their own coils. At T12 one hired the carrier for one additional store and received two credits at T14. At T13 the gravel was still dry. The other coil would expire before the next foot crossing, while the paddle already signalled a free T14 canoe. That captain earned two credits at T15. At T16 water still covered the steps but the yoke was out for T17. At T17 the steps resurfaced. The outer ferries remained the slower all-water option.
+
+Both checked filings stayed private. With both profiles and the gateway closed, a fresh local Worker recovered the T14 crossing from disposable D1. Two simultaneous callbacks settled one tide between them. Replaying the callback left the saved state and journal unchanged. The two delivered coils occupied two rack places. This pass changes no order costs, capacity, weather cadence, or saved fields.
+
+The same-camera desktop shots are `outputs/heron-landing/sill-T13.png`, `sill-T14.png`, `sill-T16.png` and `sill-T17.png` in that directory. `outputs/heron-landing/phone-T13.png` shows the expiring coil’s canoe choice. Desktop keyboard and 390 × 844 touch emulation completed the orders. Reduced-motion Chrome drew zero extra chart frames over a quiet 500 ms interval. With WebGL deliberately lost, the ledger still reported the T18 footpath. The private account header now wraps at phone width after Sign out had extended a 390 px page to 404 px. A physical phone and live service remain untested.
+
+The independent real-time Node/SQLite run (`npm.cmd run world:play:sill`) confirmed both fares and used one delivered coil to reopen Alder on T17 instead of T20. Local desktop Chrome at 1240 × 760 drew 60 fps in the 1.1-second transition sample, with 44 ms from keyboard filing to acknowledgment. All 134 world tests and eight private Worker tests passed, including historical saves. Both the solo Sites bundle and private Worker built locally.
+
+Original procedural art is in `world/jungle-mesh.js` and uses the existing geometry and painted materials from `world/coast-mesh.js`. The pontoon and dispatch rack each add one mesh. Both gear outlines share a buffer and draw only the posted outline. The pontoon moves with the existing flood transition.
+
 ## Heron Sill portage and flood canoe
 
 `npm.cmd run world:play:sill -- --film` starts the normal four-region server with a fresh SQLite save and eight-second tides. Two independent captains commission hand-laid coils at Crownleaf. The route ticket and the exposed or flooded bank use the same boarding forecast. Low water on tide 13 still permits booking the tide-14 flood canoe. The expiring coil cannot wait for the next dry boarding on 17.
