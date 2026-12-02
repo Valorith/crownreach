@@ -8,6 +8,7 @@ import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {Miniflare} from 'miniflare'
 import {chromium} from 'playwright-core'
+import {catalogRoutes,soloWorks,privateWorks} from './city-release.mjs'
 import {issuerFixture} from './fixtures/issuer.mjs'
 import {fixtureLogin} from './fixtures/google-session.mjs'
 
@@ -20,7 +21,7 @@ const tmp=await mkdtemp(path.join(root,'.crownreach','local-release-'))
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p))
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const tables=['rooms','sessions','account_links','login_requests','link_requests']
-const denies=['/_local/accounts','/state','/orders','/clock/wake','/soundings/_local/accounts','/soundings/tern-shore-browser.mjs','/local-terrain-reference.js']
+const denies=['/_local/accounts','/state','/orders','/clock/wake','/soundings/_local/accounts','/soundings/tern-shore-browser.mjs','/local-terrain-reference.js',...catalogRoutes,...catalogRoutes.map(p=>'/soundings'+p)]
 let mf,context,privateMf
 async function build(rev,name,withPrivate){
   const dir=path.join(tmp,name),tar=dir+'.tar';await mkdir(dir)
@@ -103,7 +104,7 @@ async function privateCheck(dir){
   for(const [k,h] of Object.entries(sql))assert.equal(artifact['.openai/drizzle/'+k],h)
   const mod=await import(pathToFileURL(bundle));assert.deepEqual(Object.keys(mod.default),['fetch'])
   const source=await readFile(bundle,'utf8')
-  for(const s of ['FIXTURE_TIME','/_local/accounts','appgprj_6b0ed47bcd8c8191993ac08da2e25c04'])assert.ok(!source.includes(s),s)
+  for(const s of ['FIXTURE_TIME','/_local/accounts','sailmakers-hall','juniper-cure','rope-shed','/catalog/items','appgprj_6b0ed47bcd8c8191993ac08da2e25c04'])assert.ok(!source.includes(s),s)
   privateMf=new Miniflare({host:'127.0.0.1',port:0,cf:false,modules:true,scriptPath:bundle,compatibilityDate:'2026-05-15',d1Databases:['WORLD_DB'],
     bindings:{PREVIEW_OWNER_ID:'synthetic-owner',PREVIEW_ORIGIN:origin,LOCAL_REGIONAL_ATLAS:'play'},outboundService:()=>{throw Error('Unexpected outbound request')}})
   const db=await privateMf.getD1Database('WORLD_DB');await migrations(path.join(dist(base),'.openai','drizzle'),db)
@@ -118,9 +119,12 @@ async function privateCheck(dir){
   assert.equal((await req('/',signed)).status,200)
   assert.equal((await req('/found',{...signed,Origin:'https://wrong-origin.invalid'},{method:'POST',body:'{}'})).status,403)
   const empty=await (await req('/state',signed)).json();assert.equal(empty.me,null);assert.ok(empty.interregions.winter && empty.interregions.jungle)
-  for(const p of ['/_local/accounts','/clock/wake','/restore'])assert.equal((await req(p,signed)).status,404,p)
-  const r=await req('/found',{...signed,Origin:origin,'Content-Type':'application/json'},{method:'POST',body:JSON.stringify({name:'Fallow Ward',path:'crown'})})
-  assert.equal(r.status,201);assert.equal((await r.json()).me.name,'Fallow Ward')
+  for(const p of [...catalogRoutes,'/_local/accounts','/clock/wake','/restore'])assert.equal((await req(p,signed)).status,404,p)
+  const jsonHeaders={...signed,Origin:origin,'Content-Type':'application/json'}
+  assert.equal((await req('/catalog/items',jsonHeaders,{method:'POST',body:'{}'})).status,404)
+  assert.equal((await db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name IN ('catalog_items','catalog_meta')").first()).n,0)
+  const other=await fixtureLogin(db,issuerFixture(),'reedbank-neighbour','',origin)
+  await privateWorks({mf:privateMf,db,origin,gate,chrome,cookies:[cookie,other],found,out})
   return artifact['server/index.js']
 }
 
@@ -156,6 +160,8 @@ try{
   for(const [f,h] of Object.entries(files))if(f!=='server/index.js')assert.equal(h,historical[f],f)
   const manifest=JSON.parse(await readFile(path.join(dist(dir),'.openai','hosting.json'),'utf8'))
   assert.deepEqual(manifest,{d1:'DB',r2:null,project_id:'appgprj_6b0ed47bcd8c8191993ac08da2e25c04'})
+  const publicSource=await readFile(script(dir),'utf8')
+  for(const field of ['sailmakers-hall','juniper-cure','rope-shed','/catalog/items','CREATE TABLE IF NOT EXISTS catalog_items'])assert.ok(!publicSource.includes(field),field)
   const publicModule=await import(pathToFileURL(script(dir)))
   assert.deepEqual(Object.keys(publicModule.default),['fetch'])
   const origin=await changeWorker(oldDir),time=Date.UTC(2024,4,10)
@@ -179,16 +185,19 @@ try{
   v=await open(origin,'returning',1120,time);assert.deepEqual(await save(v.page),before)
   await advance(v.page,time,1);assert.equal(trader(await save(v.page)).cargo.at,'rose')
   await advance(v.page,time,4);const upgraded=await save(v.page);sold(upgraded)
+  const raised=await soloWorks(v.page,{save,advance:t=>advance(v.page,time,t-4),out,label:'historical'})
   await v.close()
   v=await open(origin,'fresh-phone',390,time)
   assert.equal(await v.page.locator('#strategic-atlas .atlas-region:visible').count(),4)
   assert.equal((await save(v.page)).seat,-1)
   await found(v.page,'Reed Packet','merchant');await salt(v.page,true)
+  await v.page.locator('#march-slip').getByRole('button',{name:/Follow salt relay/}).tap()
   await advance(v.page,time,4);const fresh=await save(v.page);sold(fresh)
   assert.equal(fresh.world.interregions.markets.ochre.riverLots,1)
-  await v.page.locator('#march-slip').getByText(/Sold for 5/).waitFor()
+  await v.page.locator('#march-slip[data-paid-landing=true] .march-moving').getByText(/Sold for 5/).waitFor()
   await v.page.screenshot({path:path.join(out,'phone-first-sale.png')})
   assert.equal(await v.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  const phoneRoof=await soloWorks(v.page,{save,advance:t=>advance(v.page,time,t-4),out,label:'fresh-phone'})
   await v.close()
   v=await open(origin,'fresh-desktop',1120,time)
   assert.equal((await save(v.page)).seat,-1)
@@ -204,21 +213,22 @@ try{
   await v.close()
   // A prior-source Worker can reopen the upgraded historical save without paying a second time.
   await changeWorker(oldDir,origin)
-  v=await open(origin,'returning',1120,time+240000)
-  const restored=await save(v.page);assert.deepEqual(restored.world,upgraded.world)
-  sold(restored);await v.close()
-  v=await open(origin,'fresh-phone',390,time+240000)
-  assert.deepEqual((await save(v.page)).world,fresh.world)
-  await advance(v.page,time,5)
-  const later=await save(v.page);sold(later)
-  assert.equal(later.world.tide,9);assert.equal(later.world.interregions.markets.ochre.riverLots,1)
+  v=await open(origin,'returning',1120,time+600000)
+  const restored=await save(v.page);assert.deepEqual(restored.world,raised.world)
+  await v.close()
+  v=await open(origin,'fresh-phone',390,time+600000)
+  assert.deepEqual((await save(v.page)).world,phoneRoof.world)
+  await advance(v.page,time,11)
+  const later=await save(v.page)
+  assert.equal(trader(later).credit,trader(phoneRoof).credit)
+  assert.equal(later.world.tide,15);assert.equal(later.world.interregions.markets.ochre.uplandRack,2)
   await v.close()
   const audit=await (await mf.getD1Database('DB')).prepare('SELECT count(*) AS n FROM fixture_writes').first()
   assert.equal(audit.n,0);await mf.dispose();mf=null
   const privateHash=await privateCheck(dir)
   console.log(JSON.stringify({candidate,prior,publicWorker:files['server/index.js'],privateWorker:privateHash,
     historicalWorker:historical['server/index.js'],publicPackageFiles:Object.keys(files).length,sharedWrites:audit.n,
-    historicalSale:trader(restored).receipt,freshSale:trader(fresh).receipt,land:target,captures:out},null,2))
+    historicalSale:trader(upgraded).receipt,freshSale:trader(fresh).receipt,land:target,captures:out},null,2))
 }finally{
   try{await context?.close()}finally{
     try{await privateMf?.dispose()}finally{
