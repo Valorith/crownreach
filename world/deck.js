@@ -242,10 +242,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     }
   }
   const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt,reload}
-  const desk=regionalDesk($('march-slip'),{visitTimberYard:()=>{pick(reedbankWard.timber,null,true);$('deck-name').focus({preventScroll:true})},visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
-  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
+  const desk=regionalDesk($('march-slip'),{visitPitch:()=>pickMarch(winter.selectPanRun(state.interregions.winter.stock)),visitTimberYard:()=>{pick(reedbankWard.timber,null,true);$('deck-name').focus({preventScroll:true})},visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{visitPitch:()=>{winterStation=winterLedger.selectPanRun(state.interregions.winter.stock);paint();$('winter-ledger').scrollIntoView({block:'center'});$('winter-ledger').querySelector('.winter-file').focus()},...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
-  const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{winterStation=id;paint()},plot:()=>{}})
+  const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{if(ochre.nodes[id]){station=id;paint();$('march-ledger').scrollIntoView({block:'center'});const title=$('march-ledger').querySelector('h3');title.tabIndex=-1;title.focus();return}winterStation=id;paint()},plot:()=>{}})
   const jungle=jungleDesk($('jungle-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{
     if(id==='loft'){winterStation=id;paint();$('winter-ledger').scrollIntoView({block:'center'});$('winter-ledger').querySelector('button')?.focus({preventScroll:true});return}
@@ -269,7 +269,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   }})
   $('deck-rig').onclick=()=>pickMarch('winch')
   $('deck-winter').innerHTML=iceSign('gate')+'<span>White Reach</span>'
-  $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?'loft':'frost')}
+  $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?(t.winterReceipt.at??'loft'):'frost')}
   $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
   function canVisitEarnedBerth(v){
     const fish=v.interregions.fishery

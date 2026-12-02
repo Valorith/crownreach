@@ -15,7 +15,9 @@ export const whiteReach={
     runners:{name:'Ice runners',provisions:1,fee:2,stops:['gate','loft'],legs:['sled','sled'],hazards:['breakup',null],
       via:[[[10,-4],[10,-3],[10,-2]],[]]},
     cutter:{name:'Lee cutter',provisions:0,fee:1,stops:['steps','skerry','loft'],legs:['sled','cutter','cutter'],hazards:[null,null,null],
-      via:[[],[[7,-3]],[[8,-2],[8,-1],[9,-1],[9,0]]]}
+      via:[[],[[7,-3]],[[8,-2],[8,-1],[9,-1],[9,0]]]},
+    pans:{name:'Ochre packet',provisions:0,fee:2,stops:['steps','skerry','slip','fennec'],legs:['sled','cutter','cutter','cart'],hazards:[null,null,null,null],
+      via:[[],[[7,-3]],[[8,-2],[9,-2],[10,-2],[11,-2],[12,-2],[13,-2],[14,-2],[15,-2],[16,-2],[17,-2],[18,-2],[19,-2],[19,-1],[20,-1],[21,-1]],[[20,1],[20,2],[20,3],[21,3],[22,4],[23,4],[24,4],[25,4]]]}
   }
 }
 export const hardIce=tide=>!whiteReach.weather.closed.includes(tide%whiteReach.weather.cycle)

@@ -1,3 +1,4 @@
+import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
 import {ochre,reedbankWard,hasTimberYard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
@@ -81,7 +82,7 @@ export function wardDesk(el,file,visit){
     if(readingWork&&(!focused.isConnected||focused.hidden||focused.disabled))summary.focus({preventScroll:true})
   }
 }
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,reload}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,visitPitch,reload}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const docket=document.createElement('div'),signature=document.createElement('div'),discard=document.createElement('button')
@@ -113,6 +114,9 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const factorBox=document.createElement('div');factorBox.className='march-factor'
   factorBox.innerHTML='<small></small><button type="button">'+sign('scales')+'<span>Hire factor · 1 credit</span></button>'
   el.append(factorBox)
+  const lift=document.createElement('button');lift.type='button';lift.className='pan-lift';lift.hidden=true
+  lift.innerHTML=markSvg('resin')+'<span></span>';el.append(lift)
+  lift.onclick=()=>visitPitch?.()
   const timber=document.createElement('div');timber.className='river-tenders';timber.hidden=true
   timber.innerHTML='<small></small><button type="button"></button><button type="button"></button>'
   el.append(timber)
@@ -184,6 +188,16 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     lastView=v;lastKey=id;delete moving.dataset.failed
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     showWard(v,m,id==='market')
+    const pan=v.interregions.winter?.panLift
+    lift.hidden=id!=='fennec'||!pan||!visitPitch
+    if(!lift.hidden){
+      const mark=v.interregions.itemEdition?.items.pitch?.icon??'resin'
+      if(lift.dataset.mark!==mark){lift.firstElementChild.outerHTML=markSvg(mark);lift.dataset.mark=mark}
+      const receipt=lastDelivery(v.interregions.own,'fennec')
+      lift.lastChild.textContent=pan.primed?'Lift lined · next clear vacancy':pan.worked===v.tide?'Lift raised 1 salt lot':pan.offer==='booked'?'Pitch packet underway':pan.offer==='unfunded'?'Pitch order unfunded':pan.landings?'Reline lift · 1 pitch':'Outfit brine lift · 1 pitch'
+      if(receipt)lift.lastChild.textContent+=' · +'+receipt.amount+' paid T'+receipt.tide
+      lift.title='Visit the White Reach pitch yards. One sealed bucket fills one public salt rack on a clear tide between regular harvests.'
+    }
     skidway.hidden=!visitTimberYard||id!=='market'||!hasTimberYard(m.riverLots,m.uplandRack)
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
     const offer=m.offers?.[home?id:load?.source??r?.source],price=offer?.price??m.price

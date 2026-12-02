@@ -24,6 +24,8 @@ For the earlier coastal rules on a fresh coast, run `npm.cmd run world:relief` w
 
 The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. When the capital berths fill, new kingdoms can share a working quay and establish their own holdings. Return after an absence to see changes and two map actions. The separate Pearl Narrows scenario starts two hostile charter companies near the harbour. Run `npm.cmd run world:coast` and open `http://127.0.0.1:4187`. [Pilot rules, evidence and release gates](world/README.md).
 
+In a newly opened four-region world, select **Fennec Pans → Outfit brine lift** in the Ochre March, or visit either pitch yard in the White Reach. Choose **Fennec Pans** and confirm the packet to deliver one keg for two credits. The public lift raises an extra salt lot when a rack is free on a clear tide between harvests. Shipping to Marsh instead supplies its fishing nets. To keep an older world alongside the new one, set `$env:CROWNREACH_WORLD_DIR = Join-Path $PWD '.crownreach/fennec-play'` in PowerShell before running `npm.cmd run world:play -- --tide-seconds=30`.
+
 ### Rillwater Reach local frontier
 
 Run `npm.cmd run world:frontier` with Node 24, then open `http://127.0.0.1:4191`. In **Take a charter**, the merchant option starts at Merehaven. **Find a foothold** compares the low river road and sheltered high road to Rillwater Mill. **Rillwater Reach** on the strategic map returns you to the shared mooring. You can still found a crown or sail from another free port.

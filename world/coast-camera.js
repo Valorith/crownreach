@@ -1,7 +1,7 @@
 import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
-import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge} from '/winter-mesh.js'
+import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
@@ -189,10 +189,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       renderer.shadowMap.needsUpdate=true
     }
     const factor=view?.interregions?.own?.factor?.source
-    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor])
+    const lift=view.interregions.winter?.panLift
+    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings)])
     if(signature===loadSignature)return
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
-    yardLoads=marketLoads(m,factor);scene.add(yardLoads);loadSignature=signature
+    yardLoads=marketLoads(m,factor,lift);scene.add(yardLoads);loadSignature=signature
   }
   const nodePoint=id=>{const p=regionalPosition(rainward.nodes[id]??whiteReach.nodes[id]??ochre.nodes[id]);return new T.Vector3(p.x,p.y+.045,p.z)}
   const seaStep=([col,row])=>{const p=regionalPosition({col,row});return new T.Vector3(p.x,.09,p.z)}
@@ -219,6 +220,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   let north=null,ice=null,rack=null,raft=null,carrierLeg=null,icePhase,loftSignature='',raftKey='',lastCarrierTide=-1
   function polarPoint(id){
+    if(id==='slip')return relayPoint(id,true)
+    if(id==='fennec')return relayPoint(id)
     const berth=winterBerth(id);if(berth)return new T.Vector3(berth.x,berth.y,berth.z)
     const p=nodePoint(id);p.x-=.19;p.z+=.30
     if(id==='gate')p.y=.44
@@ -227,12 +230,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function winterPoints(source,course,index){
     const c=whiteReach.courses[course],water=c.legs[index]==='cutter'
     const dockApproach=[]
-    if(course==='cutter'&&index===0){
+    if((course==='cutter'||course==='pans')&&index===0){
       const shore=regionalPosition(whiteReach.nodes.steps)
       for(const dx of [.42,-.46])dockApproach.push(new T.Vector3(shore.x+dx,.42,shore.z+.48))
     }
     return [polarPoint(index?c.stops[index-1]:source),...c.via[index].map(cell=>{
-      const p=seaStep(cell);p.y=water ? .09 : cell[1]>=-3 ? .13 : .43;return p
+      const p=seaStep(cell);p.y=water ? .09 : c.legs[index]==='cart'?.47:cell[1]>=-3 ? .13 : .43;return p
     }),...dockApproach,polarPoint(c.stops[index])]
   }
   let company=null,companyLeg=null,companyKey='',companyTide=-1
@@ -332,7 +335,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function showRegionalUnit(mode,id,count=1){
     const modelKey=mode+'/'+count
     if(raft&&raftKey!==modelKey){scene.remove(raft);disposeObject(raft);raft=null}
-    if(!raft){raft=mode==='porter'?coilCarrier():mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
+    if(!raft){raft=mode==='cart'?pitchTrain():mode==='porter'?coilCarrier():mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
   }
   let hoistStart=null,catchStart=null,iceShift=null,iceBookingWait=false
@@ -413,6 +416,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const d=curve.getTangent(Math.min(t,.998))
     raft.position.copy(curve.getPoint(t));raft.rotation.y=-Math.atan2(d.z,d.x)
+    for(const {rig,phase} of raft.userData.walk??[])rig.rotation.z=Math.sin(t*Math.PI*10+phase)*.28
     if(raft.userData.stride){
       const gait=Math.sin(t*Math.PI*8)
       raft.userData.stride.forEach((leg,i)=>{leg.rotation.z=(i?-1:1)*gait*.37})

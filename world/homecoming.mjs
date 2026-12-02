@@ -8,7 +8,7 @@ function lastDelivery(v,since){
   if(!own)return null
   const candidates=[
     [own.receipt,'sold','market'],
-    [own.winterReceipt,'delivered','loft'],
+    [own.winterReceipt,'delivered',own.winterReceipt?.at??'loft'],
     [own.reedReceipt,'delivered',own.reedReceipt?.course==='seine'?'loft':'winch']
   ]
   const receipts=candidates.filter(([r,result])=>r?.result===result&&r.tide>since)

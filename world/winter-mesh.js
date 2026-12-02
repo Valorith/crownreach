@@ -1,5 +1,5 @@
 import {whiteReach,dispatchModel} from '/winter-catalog.js'
-import {Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
+import {saltTrain,Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
 
 function snowFir(b,x,y,z,h,seed){
   const turn=noise(seed)*3
@@ -17,6 +17,10 @@ function staveHall(b,x,y,z,size){
 }
 function pitchKeg(b,x,y,z,s=1){
   rings(b,x,y,z,[[.105*s,0],[.126*s,.034*s],[.13*s,.126*s,undefined,0,0,'#a17b52'],[.12*s,.18*s,undefined,0,0,'#4a5456'],[.11*s,.19*s,undefined,0,0,'#d7974a']],8,'#6e5140',.3)
+}
+export function pitchTrain(){
+  const rig=saltTrain(false,false),b=new Surface()
+  pitchKeg(b,.30,.37,0,.92);rig.add(b.mesh());return rig
 }
 function cairnwickKiln(b,p){
   const {x,y,z}=p

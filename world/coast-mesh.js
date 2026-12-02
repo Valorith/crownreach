@@ -1479,8 +1479,24 @@ export function wardRig(survey){
   return mesh
 }
 
-export function marketLoads(m,factorSite){
+// Fennec's counterpoised brine scoop. A tarred bucket stays raised while the
+// public lining can still work; its frame remains after the salt is racked.
+function brineLift(b,charged){
+  const p=regionalPosition(ochre.nodes.fennec),x=p.x+.07,y=p.y,z=p.z+.36
+  b.id='fennec'
+  for(const side of [-1,1])beam(b,[x-.07,y,z+side*.15],[x,y+.69,z+side*.035],.048,'#916346')
+  beam(b,[x-.17,y+.015,z-.18],[x+.14,y+.015,z+.18],.045,'#b69166')
+  const h=charged?.94:.58,low=charged?.53:.76
+  beam(b,[x-.27,y+low,z],[x+.52,y+h,z],.044,'#bb8e55')
+  rings(b,x-.27,y+low-.12,z,[[.085,0,.075],[.115,.10,.095],[.073,.16,.065]],6,'#70685a')
+  beam(b,[x+.43,y+h-.035,z],[x+.43,y+h-.29,z],.014,'#694c34')
+  rings(b,x+.43,y+h-.42,z,[[.084,0,.074],[.13,.13,.103],[.117,.16,.095,0,0,'#403e35'],[.092,.142,.074,0,0,charged?'#8dbcb4':'#795a42']],8,'#4b4640')
+  for(const dz of [-.11,.11])beam(b,[x+.22,y+.12,z+dz],[x+.65,y+.09,z+dz],.035,'#c49b68')
+  b.quad([x+.22,y+.11,z-.10],[x+.65,y+.08,z-.10],[x+.65,y+.08,z+.10],[x+.22,y+.11,z+.10],charged?'#81a9a4':'#a78863')
+}
+export function marketLoads(m,factorSite,lift){
   const b=new Surface()
+  if(lift?.landings)brineLift(b,lift.primed)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){

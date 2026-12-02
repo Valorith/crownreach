@@ -88,7 +88,8 @@ test('the north occupies a distinct footprint and its sheltered water course nev
   const keys=rows=>rows.flatMap(r=>Array.from(r.shape,(_,i)=>[r.col+i,r.row].join()))
   const old=new Set([...greatSites.map(t=>[t.col,t.row].join()),...keys(ochre.rows)])
   const n=keys(cfg.rows);assert.equal(n.length,26);assert.equal(new Set(n).size,n.length);for(const xy of n)assert.ok(!old.has(xy))
-  for(const path of cfg.courses.cutter.via.slice(1))for(const cell of path)assert.ok(!old.has(cell.join())&&!n.includes(cell.join()))
+  for(const path of [...cfg.courses.cutter.via.slice(1),cfg.courses.pans.via[2]])for(const cell of path)assert.ok(!old.has(cell.join())&&!n.includes(cell.join()))
+  for(const cell of cfg.courses.pans.via[3])assert.ok(keys(ochre.rows).includes(cell.join()),'The inland keg travels on desert ground')
   for(let t=0;t<9;t++)assert.equal(hardIce(t),t>=5)
 })
 
@@ -155,4 +156,65 @@ test('the coastal landlord cannot take the last yard keg ahead of the next carri
   until(w,15)
   assert.equal(at(w,a).own.winterReceipt.amount,2)
   assert.equal(at(w,late).own.winterReceipt.amount,2)
+})
+
+test('the same keg can dress nets or seal one Fennec lift; only worked brine produces public salt',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  const baseline=structuredClone(w)
+  const hidden=at(w,b);file(w,a,winter('pans'));assert.deepEqual(at(w,b),hidden)
+  file(baseline,a,winter('cutter'))
+  tick(w);tick(baseline)
+  assert.equal(at(w,a).own.cargo.course,'pans')
+  assert.equal(at(w,a).winter.berths,2,'The desert berth never reserves a Marsh net berth')
+  assert.equal(at(w,a).regions[0].till,at(baseline,a).regions[0].till-2)
+  assert.throws(()=>file(w,b,winter('pans','drift')))
+  const settled=w.tide+4
+  until(w,settled);until(baseline,settled)
+  assert.equal(at(w,a).own.winterReceipt.at,'fennec');assert.equal(at(w,a).own.credit,2)
+  assert.equal(at(baseline,a).own.winterReceipt.at,'loft');assert.equal(at(baseline,a).own.credit,1)
+  until(w,settled+8)
+  assert.equal(at(w,b).winter.panLift.lots,0,'A full public rack keeps its charge')
+  const m=w.interregions.markets.ochre,late=foundMerchant(w,'Late salt carter')
+  // The regular Fennec harvest is at T mod 5 = 2. Tide 24 is dusty, 25 clear.
+  until(w,23);file(w,late,{...salt,source:'fennec'})
+  tick(w);assert.equal(m.supply.fennec,1);assert.ok(at(w,a).winter.panLift.primed)
+  const cold=JSON.parse(JSON.stringify(w));tick(w);tick(cold);assert.deepEqual(w,cold)
+  assert.equal(m.supply.fennec,2);assert.equal(at(w,a).winter.panLift.worked,25)
+  until(w,28);assert.equal(at(w,a).winter.panLift.lots,1);assert.equal(at(w,a).own.credit,2)
+})
+test('one financed pan consignment wins; unserved buyers and earlier world editions keep the ordinary trade',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  const prior=structuredClone(w);delete prior.interregions.winter.panLift
+  file(prior,b,winter('cutter'));assert.equal(openWinterRoads(prior),false)
+  assert.equal(at(prior,a).winter.courses.pans,undefined);assert.throws(()=>file(prior,a,winter('pans')))
+  until(prior,10);assert.equal(at(prior,b).own.winterReceipt.at,'loft')
+  const rebound=structuredClone(w);rebound.itemEdition={items:{custom:{trade:{pattern:'ochre-cure',supplier:'fennec'}}}}
+  assert.throws(()=>file(rebound,a,winter('pans')));assert.equal(at(rebound,b).winter.panLift,undefined)
+  w.interregions.markets.ochre.till=3
+  assert.throws(()=>file(w,a,winter('pans')));file(w,a,winter('cutter'))
+  w.interregions.markets.ochre.till=4
+  file(w,a,winter('pans'));file(w,b,winter('pans','drift'))
+  const copy=structuredClone(w);tick(w);tick(copy);assert.deepEqual(w,copy)
+  const loads=[a,b].filter(seat=>at(w,seat).own.cargo?.course==='pans')
+  assert.equal(loads.length,1);assert.equal(at(w,a).regions[0].till,2)
+  assert.equal(Object.values(at(w,a).winter.stock).reduce((n,x)=>n+x,0),1)
+  until(w,w.tide+4);assert.equal(at(w,a).winter.panLift.landings,1)
+  assert.equal([a,b].reduce((n,s)=>n+at(w,s).own.credit,0),2)
+})
+
+test('one additional salt lot changes a later two-captain loading race at the same tide',()=>{
+  for(const course of ['cutter','pans']){
+    const {w,a,b}=create();openWinterRoads(w);file(w,a,winter(course))
+    until(w,8);file(w,b,{...salt,source:'fennec'});until(w,10)
+    const entrants=['West cart','East cart'].map(name=>foundMerchant(w,name))
+    for(const seat of entrants)file(w,seat,{...salt,source:'fennec',course:'ridge'})
+    tick(w)
+    const carrying=entrants.filter(seat=>at(w,seat).own.cargo?.source==='fennec')
+    assert.equal(carrying.length,course==='pans'?2:1)
+    assert.equal(w.interregions.markets.ochre.supply.fennec,0)
+    until(w,14)
+    if(course==='pans')assert.ok(carrying.some(seat=>at(w,seat).own.receipt?.result==='waiting'),'Extra supply can reach a buyer with a depleted till')
+    until(w,24)
+    for(const seat of carrying)assert.equal(at(w,seat).own.receipt?.result,'sold')
+  }
 })

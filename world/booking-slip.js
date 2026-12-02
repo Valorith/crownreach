@@ -31,7 +31,7 @@ export function bookingSlip(el,{readChart,file,reload}){
     const paid=lastDelivery(own,id)
     receipt.hidden=!paid
     if(paid){
-      const winter=paid.at==='loft',item=v.interregions.itemEdition?.items[winter?'pitch':'raincord']
+      const winter=paid.at==='loft'||paid.at==='fennec',item=v.interregions.itemEdition?.items[winter?'pitch':'raincord']
       const amount=paid.amount??2*paid.coils
       receipt.firstChild.textContent='Last delivery · T'+paid.tide
       receipt.lastChild.textContent=(item?.label??(winter?'Rimepine pitch':'Crownleaf hawser'))+' · +'+amount+(amount===1?' credit':' credits')

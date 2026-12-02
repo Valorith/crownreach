@@ -153,6 +153,10 @@
 }
 #watch-policy svg{width:19px;height:19px}
 #winter-slip,#winter-ledger{color:#304c50}
+.pan-lift:not([hidden]){display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 8px;color:#3f4337;background:#e5d6ac;border:1px solid #977954;border-radius:4px;text-align:left}
+.pan-lift svg{width:24px;height:24px}
+[data-quoted=true] .pan-lift{display:none}
+.winter-courses:has(button:nth-child(3):not([hidden])){flex-wrap:wrap}
 .winter-stations,.winter-courses{display:flex;gap:3px;margin:3px 0}
 #winter-slip button,#winter-ledger button{display:flex;justify-content:center;align-items:center;gap:3px;flex:1;min-width:0;min-height:44px;padding:3px 5px;border:1px solid #9eaead;border-radius:5px;background:#e5e5d6;color:#314e50;font:600 11px/1.14 system-ui,sans-serif}
 #winter-slip .winter-stations button,#winter-ledger .winter-stations button{flex-direction:column}

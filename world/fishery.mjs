@@ -73,7 +73,7 @@ export function fisheryBook(w,k,book,legal){
   }
   const t=a.traders[k.seat],m=a.winter
   if(k.cargo||t?.cargo)return book.order?.type==='packet'&&t?.cargo?{...book,order:null}:book
-  const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white').length
+  const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white'&&v.cargo.course!=='pans').length
   const berths=loftBerths(m,shipped)
   if(!berths||m.nets+m.pitch*2+shipped*2>=3)return book
   const yards=['drift','frost']

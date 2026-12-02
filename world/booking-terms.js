@@ -13,6 +13,13 @@ export function bookingTerms(v,cmd){
   if(cmd.type==='winter-run'){
     const m=a.winter,c=whiteReach.courses[cmd.course],from=whiteReach.nodes[cmd.source]
     if(!m||from?.role!=='producer'||!c)return null
+    if(cmd.course==='pans'){
+      const lift=m.panLift,stock=m.stock[cmd.source]
+      if(!lift)return null
+      return paper('pitch','resin','Rimepine pitch','Ochre packet → Fennec · T'+m.courses.pans.tide,
+        quantity(stock,'keg')+' · one public lift','+2 credits · line the brine lift for one extra salt lot',
+        'Crew berth · no stores',!occupied&&stock>0&&lift.offer==='open'&&(own?.credit??0)+c.fee<=8)
+    }
     const eta=m.courses[cmd.course],fee=c.fee+(m.catchShare??0),stock=m.stock[cmd.source]
     const route=c.name+' → Marsh · T'+eta.tide
     const supply=quantity(stock,'keg')+' · '+quantity(m.berths,'berth')+' shared'

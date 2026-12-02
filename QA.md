@@ -1,5 +1,22 @@
 # Crownreach release checklist
 
+## White Reach pitch at Fennec Pans
+
+The original White Reach crossing offered two ways to sell to Marsh Net Loft. The new Ochre packet takes a real keg from Cairnwick or Amber Strand by sled to Warden Steps, by cutter past Bell Skerry to Sirocco Slip and by pack train to Fennec. It ties up the same captain and keg for four travel legs. The salt buyer escrows two trade credits at loading and must retain two in its till. The net loft keeps its own berths, catch shares and net-making cycle. A sealed order remains private. Once the packet loads, the one public desert contract shows as booked.
+
+The pitch lines the lift’s brine bucket. The counterweighted timber frame remains on the selected salt pan. A raised bucket means one lining is ready; it supplies one additional lot on a clear tide with an empty rack between ordinary harvests. A full rack or dust preserves the lining. Another delivery can be paid only after the lining works and the till can fund it again. Either pan still harvests normally. Any captain can buy Fennec salt at the ordinary price. Earlier winter saves keep their old course set and receipts, and a world edition that binds Fennec to a different good cannot take this salt-producing contract.
+
+| Same founding and tides, same northern keg | Fennec packet | Marsh lee cutter |
+| --- | --- | --- |
+| Arrival and payment | T9, 2 credits | T8, 1 credit |
+| Public Fennec rack after the late cart loads and T10 settles | 2 salt lots | 1 salt lot |
+| Later two-captain tender on T11, matched rules trial | Both loads accepted | One accepted |
+| Buyer pressure | A carrier was still waiting at T14; both had sold by T24 | The original rack and buyer still worked |
+
+Run `node --test world/winter.test.mjs`, `node world/pan-lift-browser.mjs` and `node world/pan-lift-browser.mjs --loft`. The two-profile local Chrome rehearsal starts on the playable chart at T4, books via the normal confirmation, closes both host and profile mid-route, returns the same carrier, and brings a later 390 px merchant into the shared salt market. The late captain earned four credits at T11 in both browser branches. A second cold reopen preserved the public upgrade and private paid slip; the late captain could inspect the supplier from the no-WebGL keyboard ledger without seeing the carrier’s receipt or filing an order. Rules checks also cover simultaneous competing northern crews, the finite buyer, full racks, dusty nights, earlier saves and a pinned custom Fennec contract. Physical-device play and long-campaign adoption of this outlet remain unmeasured.
+
+Matched T9 views from the same Fennec camera are `outputs/fennec-lift/01-unlined.png` (keg went to Marsh) and `outputs/fennec-lift/02-lined.png` (keg went to Fennec). Original lift geometry is in `world/coast-mesh.js`; the pack-train keg reuses the original northern craft in `world/winter-mesh.js`. The route and new pictogram are in `world/winter-catalog.js` and `world/winter-instrument.js`.
+
 ## Millpool under a long blockade
 
 Run `node world/millpool-campaign.mjs` (or add `--json` for each episode). Six reproducible seeds choose the entry tide and a 15–26 tide head start on the same authored map. Each pair gives the challenger another 72 tides. Five strategy matchups, both filing orders, and four construction rules (neither crew, founder, challenger, both) yield 240 episodes. A separate 12 episodes replace a river-only challenger with a mixed land-and-freight captain against the same bank-holder. Policies use their own chart, including the public cable when it runs. No player gets a second order or extra stores.
