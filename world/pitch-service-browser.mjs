@@ -67,8 +67,8 @@ try{
     const ledger=p.locator('#winter-ledger')
     await ledger.getByRole('button',{name:'Visit Amber Strand'}).tap()
     await ledger.getByRole('button',{name:/Lee cutter · T/}).tap()
-    const share=end.interregions.winter.catchShare
-    await ledger.locator('.winter-status').getByText(share?(1+share)+' credits · includes '+share+' from smoked catch':'Work the mail cutter · 1 credit on delivery',{exact:true}).waitFor()
+    assert.match(await ledger.getByRole('button',{name:/Lee cutter · T/}).getAttribute('aria-description'),new RegExp('pays '+(1+end.interregions.winter.catchShare)+' credit'))
+    await ledger.locator('.winter-status').getByText('Dress 2 nets · salt needed for catch',{exact:true}).waitFor()
   }
   assert.deepEqual(errors,[])
   console.log(JSON.stringify({quoted:initial.interregions.winter.catchShare??0,receipt,net:end.interregions.own.credit}))

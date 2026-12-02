@@ -1,6 +1,7 @@
+import {bookingTerms} from '/booking-terms.js'
 import {bookingSlip} from '/booking-slip.js'
-import {supplyRow} from '/item-marks.js'
-import {registerPlate} from '/regional-instrument.js'
+import {markSvg,supplyRow} from '/item-marks.js'
+import {registerPlate,sign} from '/regional-instrument.js'
 import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {arrival,ochre} from '/regional-catalog.js'
 const pitchStop=id=>cfg.nodes[id]??ochre.nodes[id]
@@ -106,6 +107,7 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
   }
   let yard='frost'
   const labels={slip:'Sirocco',fennec:'Fennec',frost:'Cairnwick',drift:'Amber Strand',loft:'Net loft',gate:'Blue Gate',steps:'Steps',skerry:'Skerry'}
+  const destinations={runners:'Marsh loft',cutter:'Marsh loft',pans:'Fennec'}
   const routes=Object.entries(cfg.courses).map(([key,c])=>[key,buttonFor(lanes,key,key==='pans'?'Fennec Pans':c.name,()=>{route=key;update(state,station)})])
   button.onclick=async()=>{if(busy)return
     if(cmd){ticket.review(state,cmd,button);return}
@@ -131,13 +133,15 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
       company.title=rush?'Galehaven had salt waiting and the loft had no fresh nets. The League paid a provision to reach it earlier.':company.getAttribute('aria-label')
       company.setAttribute('aria-description',rush?company.title:run.delivered?'One keg received.':'The lee cutter carries one keg without a sled provision.')
     }
+    const source=cfg.nodes[id].role==='producer',filed=pending?.type==='winter-run'
+    const comparing=Boolean(source&&m.panLift&&!load&&!filed)
+    el.classList.toggle('pitch-yard',comparing)
     const gate=id==='gate';el.classList.toggle('at-gate',gate);comparison.hidden=!gate
     crossing.hidden=gate||cfg.nodes[id].role!=='producer'
     if(gate&&route==='pans'&&!load&&!pending)route='cutter'
     if(gate){passage.update(v,load?.source??(pending?.type==='winter-run'?pending.source:yard));return}
     if(route==='pans'&&!m.panLift)route='cutter'
     const pans=route==='pans',offer=cfg.courses[route],fare=offer.fee+(pans?0:(m.catchShare??0))
-    const filed=pending?.type==='winter-run',source=cfg.nodes[id].role==='producer'
     const stops=load?[load.source,...cfg.courses[load.course].stops]:['frost','drift','loft']
     if(stops.join('/')!==stationKey){
       stations.replaceChildren();stationKey=stops.join('/')
@@ -145,24 +149,67 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
     }
     for(const b of stations.children){
       const s=b.dataset.site
-      b.lastChild.textContent=labels[s]+(r?.result==='missed'&&!load&&m.stock[s]>0?' · '+m.stock[s]+' keg'+(m.stock[s]===1?'':'s'):'')
+      b.lastChild.textContent=(comparing&&s===id?'This yard':labels[s])+(r?.result==='missed'&&!load&&m.stock[s]>0?' · '+m.stock[s]+' keg'+(m.stock[s]===1?'':'s'):'')
       b.setAttribute('aria-pressed',String(s===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
-    for(const [key,b] of routes){b.hidden=!m.courses[key];if(b.hidden)continue;b.lastChild.textContent=(key==='pans'?'Fennec Pans':cfg.courses[key].name)+' · T'+m.courses[key].tide;b.setAttribute('aria-pressed',String(key===route))}
+    for(const [key,b] of routes){
+      const eta=m.courses[key];b.hidden=!eta
+      if(!eta)continue
+      const name=key==='pans'?'Fennec Pans':cfg.courses[key].name
+      const label=name+' · T'+eta.tide,fee=cfg.courses[key].fee+(key==='pans'?0:m.catchShare??0)
+      const tag=comparing?destinations[key]+'|'+eta.tide+'|'+fee:label
+      if(b.dataset.tag!==tag){
+        if(comparing){
+          const dest=document.createElement('b'),numbers=document.createElement('small')
+          dest.textContent=destinations[key];numbers.textContent='T'+eta.tide+' ';numbers.insertAdjacentHTML('beforeend',sign('coin'));numbers.append('+'+fee)
+          b.lastChild.replaceChildren(dest,numbers)
+        }else b.lastChild.textContent=label
+        b.dataset.tag=tag
+      }
+      b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(key===route))
+      b.title=name+' to '+destinations[key]+', arrives tide '+eta.tide+', pays '+fee+(fee===1?' credit':' credits')
+      b.setAttribute('aria-description',b.title)
+    }
     front.textContent=(m.hard?'Firm ice · breaks T':'Open lead · freezes T')+m.changes
     lanes.hidden=!source||Boolean(load||filed)
     plot(load?.source??(filed?pending.source:source?id:null),load?.course??(filed?pending.course:route))
     const dispatch=source&&m.stock[id]?dispatchModel(m):null
     const pitchMark=atlas.itemEdition?.items.pitch?.icon??'resin'
-    if(source){
+    if(source&&!comparing){
       const berth=pans?(m.panLift.offer==='open'?'Fennec berth open':'Fennec berth busy'):m.berths+(m.berths===1?' loft berth':' loft berths')
       supplyRow(terms,[[pitchMark,m.stock[id]+(m.stock[id]===1?' pitch keg':' pitch kegs')],[null,berth+(!m.stock[id]?' · refill T'+m.gathering[id]:'')]])
-      front.title=id==='frost'?'The pine yard renders a keg every four tides.':'The strand crew recovers resin on two breakup tides in nine.'
     }else if(id==='loft'){supplyRow(terms,[[pitchMark,m.pitch+(m.pitch===1?' keg':' kegs')],['net',m.nets+(m.nets===1?' fishing net':' fishing nets')],['fish',m.extraCatch+' extra smoked catch']]);front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
-    else{terms.textContent=id==='gate'?'The runners cross only on firm ice.':'A lee anchorage stays open through breakup.';front.title=terms.textContent}
+    else if(!source){terms.textContent=id==='gate'?'The runners cross only on firm ice.':'A lee anchorage stays open through breakup.';front.title=terms.textContent}
+    if(comparing){
+      const item=atlas.itemEdition?.items.pitch
+      supplyRow(terms,[[pitchMark,(item?.label??'Rimepine pitch')+' × '+m.stock[id]]])
+      terms.setAttribute('aria-label',(item?.label??'Rimepine pitch')+', '+m.stock[id]+' kegs at this yard')
+    }else terms.removeAttribute('aria-label')
+    if(source)front.title=id==='frost'?'The pine yard renders a keg every four tides.':'The strand crew recovers resin on two breakup tides in nine.'
     if(source&&dispatch)front.title+=' The raised '+(dispatch==='cutter'?'boat':'sled')+' marks the quickest funded passage.'
     lanes.setAttribute('aria-description',source&&dispatch?front.title:'')
-    status.textContent=load?(r?.result==='held'?'Holding for ice at ':'Pitch at ')+pitchStop(load.at).name:
-      filed?'Run filed · tide '+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
+    if(comparing){
+      cmd={type:'winter-run',region:cfg.id,source:id,course:route}
+      const quote=bookingTerms(v,cmd),cost=offer.provisions?'1 store':'no stores'
+      const service=pans?'Line the lift · 1 extra public salt lot':'Dress 2 nets · salt needed for catch'
+      let line=service
+      if(!quote?.available){
+        if(!v.me)line='Found a charter to book'
+        else if(v.settling)line='Tide settling'
+        else if(!m.stock[id])line='Yard refills T'+m.gathering[id]
+        else if(own?.cargo||v.me.cargo)line='Freight space occupied'
+        else if(pans&&m.panLift.offer!=='open')line={booked:'Packet underway',lined:'Lift already lined',unfunded:'Salt buyer short of credit'}[m.panLift.offer]
+        else if(!pans&&!m.berths)line='Loft berths full'
+        else if(!pans&&m.purse<offer.fee)line='Loft short of credit'
+        else if((own?.credit??0)+fare>8)line='Draw credit at Galehaven'
+        else line='Sled needs 1 store'
+      }
+      if(r?.result==='missed'&&v.tide===r.tide)line='Last bid missed · '+line
+      if(status.textContent!==line)status.textContent=line
+      button.hidden=false;button.disabled=busy||!quote?.available
+      button.textContent=(pans?'Review packet':route==='cutter'?'Review cutter':'Review sled')+' · '+cost
+      return
+    }
+    if(!load)status.textContent=filed?'Run filed · tide '+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
       source?(m.catchShare?fare+' credits · includes '+m.catchShare+' from smoked catch':route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
     button.hidden=!filed&&(!source||Boolean(load));button.disabled=busy||!v.me
     if(id==='loft'&&v.interregions.jungle?.seine==='drying'&&!load&&!filed){
@@ -175,10 +222,20 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
       else if(source&&!pending&&!load&&(own?.credit??0)+fare>8)status.textContent='Draw trade credit at Galehaven to make room for the fee.'
       if(pans&&source){
         const notice={booked:'Packet underway',lined:'Lift already lined',unfunded:'Salt buyer short of credit',open:'One extra public salt lot on a clear tide'}[m.panLift.offer]
-        status.textContent=load?'Pitch at '+pitchStop(load.at).name:notice
+        if(!load)status.textContent=notice
         button.textContent='Ship to Fennec · 2 credits'
         button.disabled||=!m.stock[id]||m.panLift.offer!=='open'||Boolean(own?.cargo||v.me?.cargo)||(own?.credit??0)+fare>8
       }else button.disabled||=!m.stock[id]||!m.berths||Boolean(own?.cargo||v.me?.cargo)||(v.me?.stores??0)<offer.provisions||m.purse<offer.fee||(own?.credit??0)+fare>8}
+    // Keep the cargo mark with the carrier even in a world without a custom item edition.
+    if(load){
+      const cargoMark=atlas.itemEdition?.items.pitch?.icon??'resin',cargoName=atlas.itemEdition?.items.pitch?.label??'Rimepine pitch'
+      const place=pitchStop(load.at).name
+      if(status.dataset.cargo!==cargoMark||!status.firstElementChild){
+        status.innerHTML=markSvg(cargoMark);status.append(document.createElement('span'));status.dataset.cargo=cargoMark
+      }
+      status.lastChild.textContent=cargoName+' × 1 aboard · '+(r?.result==='held'?'holding for ice at ':'')+place
+    }
+
   }
   return {update,discard:ticket.close,selectPanRun(stock){route='pans';return stock.frost>=stock.drift?'frost':'drift'}}
 }

@@ -518,3 +518,35 @@
 .parcel-outlets{display:grid;gap:3px}
 #jungle-slip .parcel-outlets button,#jungle-ledger .parcel-outlets button{border-left:3px solid #598270;background:#e9e4ca}
 #jungle-slip .parcel-outlets button:disabled,#jungle-ledger .parcel-outlets button:disabled{border-left-color:#aa916c;background:#ebe3d1;color:#675c49;opacity:.85}
+
+/* A loading-yard ticket: one keg, three passages, then the seal. */
+.pitch-yard:not([hidden]):not([data-reviewing]) {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:3px;align-items:center}
+.pitch-yard .winter-terms,.pitch-yard .winter-courses,.pitch-yard .winter-status,.pitch-yard .winter-file,.pitch-yard .league-pennon {grid-column:1/-1}
+.pitch-yard .winter-terms {grid-row:1;margin:0;font:600 13px Georgia,serif}
+.pitch-yard .winter-courses {grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+#winter-slip.pitch-yard .winter-courses button,#winter-ledger .pitch-yard .winter-courses button {display:flex;flex-direction:column;gap:1px;padding:2px;font-size:11px}
+.pitch-yard .winter-courses b,.pitch-yard .winter-courses small {display:block;white-space:nowrap}
+.pitch-yard .winter-courses small {font:650 11px/1.25 system-ui;font-variant-numeric:tabular-nums}
+.pitch-yard .winter-status {grid-row:3;margin:1px 0;font-size:11px}
+.pitch-yard .winter-file {grid-row:4}
+.pitch-yard .winter-stations {grid-row:5;grid-column:1;margin:0}
+#winter-slip.pitch-yard .winter-crossing,#winter-ledger .pitch-yard .winter-crossing {grid-row:5;grid-column:2;flex-direction:column;margin:0;gap:1px;font-size:10px}
+.pitch-yard .winter-crossing span {font-size:0}
+.pitch-yard .winter-crossing span::after {content:'Ice road';font-size:10px}
+#winter-slip.pitch-yard .ice-watch,.pitch-yard>.item-plate:not([hidden]) {display:none}
+#deck-context:has(#winter-slip.pitch-yard:not([hidden])) #deck-caption {display:none}
+.winter-status:has(svg) {display:flex;align-items:center;gap:4px}
+.winter-status svg {width:24px;height:24px;flex:none}
+
+.pitch-landing {margin:3px 0;color:#394e43;font:600 12px/1.4 system-ui}
+.pitch-landing summary {display:flex;gap:5px;align-items:center;min-height:44px;cursor:pointer}
+.pitch-landing summary::after {content:'▸';margin-left:auto}.pitch-landing[open] summary::after {content:'▾'}
+.pitch-landing i {display:flex}.pitch-landing svg {width:24px;height:24px}
+.pitch-landing div {display:grid;gap:2px;border-top:1px solid #beab84;padding:5px 0}
+.pitch-landing small {font:600 12px/1.4 system-ui}
+#voyage .return-pitch #march-slip>:not(.pitch-landing) {display:none!important}
+#voyage #deck-context.return-pitch #return-post #return-market {background:#34584f;color:#fff1d0}
+#voyage #deck-context.return-pitch:has(#march-slip) #deck-caption {display:block}
+.pitch-yard .winter-courses small svg,#voyage .pitch-yard .winter-courses small svg {width:12px;height:12px;vertical-align:-2px}
+
+:is(#winter-slip,#winter-ledger>div):has(.winter-status [data-mark])>.item-plate {display:none}

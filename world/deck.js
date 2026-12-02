@@ -280,10 +280,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const receipt=mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&v.homecoming?.delivery
     const calls=receipt?returnBerths(v,v.homecoming.since):[]
     const previous=post.contains(document.activeElement)?document.activeElement.dataset.call:null
-    post.hidden=calls.length===0
+    const pitch=Boolean(receipt&&station==='fennec')
+    ctx.classList.toggle('return-pitch',pitch)
+    post.hidden=!pitch&&calls.length===0
+    post.firstElementChild.hidden=!calls.length
     const sale=receipt?.sale!=null&&station==='market'
     ctx.classList.toggle('return-market',Boolean(sale&&calls.length))
-    $('return-market').hidden=!sale
+    $('return-market').hidden=!sale&&!pitch
+    $('return-market').textContent=pitch?'Inspect salt rack':'Inspect market'
     const ids=calls.map(c=>c.id).join('/')
     if(post.dataset.calls!==ids){
       postLinks.replaceChildren(...calls.map(c=>{

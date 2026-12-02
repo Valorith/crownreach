@@ -117,6 +117,11 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const lift=document.createElement('button');lift.type='button';lift.className='pan-lift';lift.hidden=true
   lift.innerHTML=markSvg('resin')+'<span></span>';el.append(lift)
   lift.onclick=()=>visitPitch?.()
+  const landing=document.createElement('details')
+  landing.className='pitch-landing';landing.hidden=true
+  landing.innerHTML='<summary><i></i><b></b></summary><div><span></span><small></small></div>'
+  el.insertBefore(landing,lift)
+  const [summary,landingLine]=landing.children
   const timber=document.createElement('div');timber.className='river-tenders';timber.hidden=true
   timber.innerHTML='<small></small><button type="button"></button><button type="button"></button>'
   el.append(timber)
@@ -190,12 +195,23 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     showWard(v,m,id==='market')
     const pan=v.interregions.winter?.panLift
     lift.hidden=id!=='fennec'||!pan||!visitPitch
+    const pitchReceipt=!lift.hidden&&lastDelivery(v.interregions.own,'fennec')
+    landing.hidden=!pitchReceipt
     if(!lift.hidden){
       const mark=v.interregions.itemEdition?.items.pitch?.icon??'resin'
       if(lift.dataset.mark!==mark){lift.firstElementChild.outerHTML=markSvg(mark);lift.dataset.mark=mark}
-      const receipt=lastDelivery(v.interregions.own,'fennec')
+      const pitch=v.interregions.itemEdition?.items.pitch?.label??'Rimepine pitch'
       lift.lastChild.textContent=pan.primed?'Lift lined · next clear vacancy':pan.worked===v.tide?'Lift raised 1 salt lot':pan.offer==='booked'?'Pitch packet underway':pan.offer==='unfunded'?'Pitch order unfunded':pan.landings?'Reline lift · 1 pitch':'Outfit brine lift · 1 pitch'
-      if(receipt)lift.lastChild.textContent+=' · +'+receipt.amount+' paid T'+receipt.tide
+      if(pitchReceipt){
+        if(summary.dataset.mark!==mark){summary.firstChild.innerHTML=markSvg(mark);summary.dataset.mark=mark}
+        summary.lastChild.textContent=pitch+' × 1 · T'+pitchReceipt.tide
+        landingLine.firstChild.textContent='+'+pitchReceipt.amount+' credits paid'
+        const salt=m.supply.fennec
+        landingLine.lastChild.textContent=(pan.primed?'Lined · next clear vacancy':pan.worked?'Lift raised salt T'+pan.worked:'Lift standing')+' · '+salt+' on rack'
+        const returning=Boolean(el.closest('.return-pitch'))
+        if(returning&&landing.dataset.report!==String(pitchReceipt.tide))landing.open=true
+        if(returning)landing.dataset.report=String(pitchReceipt.tide)
+      }
       lift.title='Visit the White Reach pitch yards. One sealed bucket fills one public salt rack on a clear tide between regular harvests.'
     }
     skidway.hidden=!visitTimberYard||id!=='market'||!hasTimberYard(m.riverLots,m.uplandRack)

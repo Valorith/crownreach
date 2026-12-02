@@ -1,5 +1,18 @@
 # Crownreach release checklist
 
+## The pitch yard and the returning carrier
+
+Cairnwick's anchored loading ticket uses the same pitch mark on the stock, review, carrier and paid slip. Each passage shows a destination, arrival tide and fee. Choosing a passage reveals the works it supplies. A separate seal files the order. Arriving back after an offline Fennec delivery opens the settled slip beside the counterweight. Inspecting the salt rack acknowledges the report and opens ordinary trade. A later visit can still unfold the private receipt.
+
+| Cairnwick at tide 4 | Before, 97d4c6b | Revised |
+| --- | --- | --- |
+| 1120 × 768 desktop | 248 × 334 px, 9.6% | 248 × 258 px, 7.4% |
+| 390 × 844 portrait | 224 × 350 px, 23.8% | 224 × 258 px, 17.5% |
+
+These are the visible ticket rectangle's intersection with the map canvas, divided by canvas area. Both pictures use local Chrome, reduced motion, the same founder, yard, selected packet and tide. The numbers exclude the persistent mast and navigation. The three passage targets and review target are at least 44 × 44 CSS px. Evidence in `outputs/pitch-market/` includes `before-390.png`, `after-390.png`, the matching 1120 px pair and `returned.png`. Art reuses the original goods in `world/item-marks.js`, the fee mark in `world/regional-instrument.js` and the route silhouettes in `world/winter-instrument.js`.
+
+Run `node world/pan-lift-browser.mjs --compare` and `node world/pan-lift-browser.mjs --loft`. The four-leg packet landed one keg for 2 credits at T9. After both profiles closed and the SQLite host restarted, the carrier reopened directly at Fennec on T10 with the receipt, the lift's T10 production and 2 lots on the rack. The later captain could read the public stock and sell one lot for 4 credits at T11. Only the carrier could read the pitch payment, including in the keyboard ledger after WebGL loss. The matched cutter paid 1 credit at T8. At the T15/T16 boundary the sled ETA changed from T18 to T24 and the cutter ETA from T19 to T20. Pressing confirm on the stale terms sent zero order requests. Escape from a current review returned focus to its button without filing. The catalog browser's `--marks` and `--routes` runs cover an activated rename, an in-flight reload, and the other regional desks. Physical phones, assistive speech output and hosted browsers remain separate checks.
+
 ## White Reach pitch at Fennec Pans
 
 The original White Reach crossing offered two ways to sell to Marsh Net Loft. The new Ochre packet takes a real keg from Cairnwick or Amber Strand by sled to Warden Steps, by cutter past Bell Skerry to Sirocco Slip and by pack train to Fennec. It ties up the same captain and keg for four travel legs. The salt buyer escrows two trade credits at loading and must retain two in its till. The net loft keeps its own berths, catch shares and net-making cycle. A sealed order remains private. Once the packet loads, the one public desert contract shows as booked.

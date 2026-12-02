@@ -168,7 +168,7 @@ async function playNorth(){
   assert.equal((await state(1)).owners[old[1].me.order.to],old[1].me.seat)
   await ice.locator('#deck-winter').click();await btn(ice,'Ice runners · T8').focus();await ice.keyboard.press('Space')
   const privateBefore=await state(0)
-  await btn(ice,'Haul pitch · 1 provision').click();await ice.locator('.booking-confirm:visible').click();await btn(ice,'Withdraw pitch run').waitFor()
+  await ice.locator('#winter-slip .winter-file').click();await ice.locator('.booking-confirm:visible').click();await btn(ice,'Withdraw pitch run').waitFor()
   assert.deepEqual(await state(0),privateBefore);assert.equal((await state(1)).me.order.course,'runners')
   await step(ice,6);await image(ice,'cairnwick-loaded')
   const frameRate=await ice.locator('#coast-canvas').evaluate(async el=>{const before=+el.dataset.draws,start=performance.now();await new Promise(r=>setTimeout(r,1500));return Math.round((+el.dataset.draws-before)*1000/(performance.now()-start))})
@@ -182,7 +182,7 @@ async function playNorth(){
   const before=await state(1);await ice.locator('#deck-refresh').click();assert.deepEqual((await state(1)).interregions,before.interregions)
   await salt.locator('#deck-winter').tap();await btn(salt,'Visit Amber Strand').tap()
   await btn(salt,'Lee cutter · T12').tap()
-  await btn(salt,'Haul pitch · crew berth').tap();await salt.locator('.booking-confirm:visible').tap();await btn(salt,'Withdraw pitch run').waitFor()
+  await salt.locator('#winter-slip .winter-file').tap();await salt.locator('.booking-confirm:visible').tap();await btn(salt,'Withdraw pitch run').waitFor()
   assert.equal((await state(0)).me.order.source,'drift')
   await ice.locator('#deck-march').click();await btn(ice,'Visit Fennec Pans').click()
   await ice.getByRole('button',{name:/Well & barge/}).click();await ice.locator('#march-slip .march-file').click()
@@ -227,7 +227,7 @@ async function playNorth(){
 async function playWeald(){
   const btn=(p,name)=>p.getByRole('button',{name,exact:true})
   const refresh=async(p,t)=>{await p.locator('#deck-refresh').click();await p.locator('#deck-age').getByText('Tide '+t,{exact:true}).waitFor()}
-  const first=pages[0];await first.locator('#deck-winter').click();await btn(first,'Haul pitch · 1 provision').click();await first.locator('.booking-confirm:visible').click()
+  const first=pages[0];await first.locator('#deck-winter').click();await first.locator('#winter-slip .winter-file').click();await first.locator('.booking-confirm:visible').click()
   await btn(first,'Withdraw pitch run').waitFor()
   const old=await Promise.all([state(0),state(1)]);assert.ok(old[0].me.order&&old[1].me.order)
   await close();await app.close();app=await start('rainward')

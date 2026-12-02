@@ -17,14 +17,14 @@ export function bookingTerms(v,cmd){
       const lift=m.panLift,stock=m.stock[cmd.source]
       if(!lift)return null
       return paper('pitch','resin','Rimepine pitch','Ochre packet → Fennec · T'+m.courses.pans.tide,
-        quantity(stock,'keg')+' · one public lift','+2 credits · line the brine lift for one extra salt lot',
+        quantity(stock,'keg')+' · one public lift','+2 credits · line the lift for one extra salt lot at a clear rack vacancy',
         'Crew berth · no stores',!occupied&&stock>0&&lift.offer==='open'&&(own?.credit??0)+c.fee<=8)
     }
     const eta=m.courses[cmd.course],fee=c.fee+(m.catchShare??0),stock=m.stock[cmd.source]
-    const route=c.name+' → Marsh · T'+eta.tide
+    const route=c.name+' → Marsh Net Loft · T'+eta.tide
     const supply=quantity(stock,'keg')+' · '+quantity(m.berths,'berth')+' shared'
     const crossing=cmd.course==='cutter'?'Lee passage':eta.held?'Ice wait +'+eta.held:'Firm crossing'
-    return paper('pitch','resin','Rimepine pitch',route,supply,crossing+' · +'+quantity(fee,'credit'),
+    return paper('pitch','resin','Rimepine pitch',route,supply,crossing+' · +'+quantity(fee,'credit')+' · dresses 2 nets',
       c.provisions?quantity(c.provisions,'store'):'Crew berth · no stores',
       !occupied&&stock>0&&m.berths>0&&m.purse>=c.fee&&k.stores>=c.provisions&&(own?.credit??0)+fee<=8)
   }

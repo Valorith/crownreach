@@ -74,7 +74,7 @@ export async function strategicRun({open,reopen,state,tide,errors}){
   await phone.locator('#deck-name').getByText('Cairnwick Station').waitFor()
   await tide(1,7)
   await winter.locator('.winter-courses').getByRole('button',{name:/Ice runners/}).tap()
-  await winter.getByRole('button',{name:/Haul pitch · 1 provision/}).tap();await winter.locator('.booking-confirm').tap()
+  await winter.locator('.winter-file').tap();await winter.locator('.booking-confirm').tap()
   await winter.getByRole('button',{name:'Withdraw pitch run'}).waitFor()
   assert.equal((await state(0)).interregions.own.cargo.region,'ochre')
   await tide(1,8);await phone.locator('#deck-wide').tap()
