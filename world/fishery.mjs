@@ -12,6 +12,14 @@ export function openFishery(w){
 }
 export function useLot(f,kind,tide){
   if(!f)return
+  if(kind==='nets'){
+    if(f.reedNet===0){
+      delete f.reedNet;f.seineWorked=tide;f.seineJustWorked=true
+    }else{
+      if(f.reedNet!=null)f.reedNet--
+      delete f.seineJustWorked
+    }
+  }
   const seat=f[kind].shift()
   if(seat!=null)f.stamps[seat]={tide,kind}
 }

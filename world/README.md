@@ -311,3 +311,9 @@ Open **Find a foothold** to scout an affordable landing. When the approaches are
 On the regional map, **Choose a charter** opens the register. A crown starts with a protected capital and an estate. A free merchant starts without land. Select **Moor at** to visit the suggested port, then use the arrows beside the quay to compare landings. A brass ring with crossed slats marks a port whose available approaches are all held. The dial shows the first tide you could file a challenge and the tide when it could settle under current protections. The captain still has to pay the crew and win the landing.
 
 **Choose this port** returns to the register with your name intact. Once you sign, **Harbour bearings** offers a landing or paying work when either is available. A landless captain can use **Compare moorings** again. Moving costs one store and withdraws a filed order. Looking at another port costs nothing.
+
+### A Rainward coil for the fishery
+
+Commission **Hand lay** at Crownleaf Loomhouse or Sedge House. When the coil is ready, choose its destination on the loom. **Alder** pays two credits and keeps the coil on its twin-lift rack. **Marsh seine** pays one credit to send it by Kingfisher Bend to Marsh Net Loft. The smokehouse reserves the fare on loading and leaves at least one credit in its salt purse. An unsuccessful boat keeps its coil and can still sail to Alder.
+
+Marsh has one public frame. The four cork floats mark a strung net. Once it works a catch with one Galehaven salt, the frame reopens and the net carrier earns a fishery stamp. A captain who delivered the salt can earn a separate stamp from the same catch. The regular pitch crews retain their rack and their place in line. A second reed seine waits behind a tarred net if one is ready. A stamp and one trade credit allow a captain to apply for the existing working berth when its term opens.

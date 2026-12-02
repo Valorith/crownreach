@@ -91,7 +91,8 @@ export function berthSlip(el,{file,land}){
   const ledger=!land
   el.innerHTML='<div class="loft-signal" role="group"><i></i><b></b><small></small></div><div class="loft-tools"><button type="button" class="berth-order"><i></i><span></span></button><button type="button" class="berth-key" aria-label="Berth terms and net loft ledger" title="Berth terms and net loft ledger" aria-expanded="false">i</button></div><div class="loft-terms" hidden><b></b><p></p><small></small></div>'
   const [signal,tools,terms]=el.children,[action,help]=tools.children
-  const detail=terms.children[1]
+  const detail=terms.children[1],netNote=document.createElement('p')
+  netNote.className='seine-note';netNote.setAttribute('role','status');netNote.hidden=true;signal.after(netNote)
   let working=false,latest,glyph='',actionGlyph=''
   function disclose(show){
     terms.hidden=!show;help.setAttribute('aria-expanded',String(show))
@@ -111,6 +112,12 @@ export function berthSlip(el,{file,land}){
     if(glyph!==s.state){glyph=s.state;signal.children[0].innerHTML=signalIcon(glyph)}
     signal.children[1].textContent=name;signal.children[2].textContent=b?'to T'+b.until:''
     signal.setAttribute('aria-label',name+'. '+accessible);signal.title=accessible
+    const jungle=v.interregions.jungle,delivery=v.interregions.own?.reedReceipt
+    const seine=jungle?.worked===v.tide?'Reed seine fished · 1 salted catch':jungle?.seine==='drying'?'Reed seine strung':jungle?.seine==='booked'?'Net boat underway':''
+    const paid=delivery?.course==='seine'&&delivery.result==='delivered'&&delivery.tide===v.tide
+    netNote.hidden=!seine
+    const note=seine+(paid?' · +1 credit':'')
+    if(netNote.textContent!==note)netNote.textContent=note
     terms.firstChild.textContent=accessible
     const lost=v.interregions.own?.berthNotice
     detail.textContent=pending?'Filed for next tide. Only the winning crew pays.':lost?.accepted===false&&lost.tide===v.tide?'Your application missed. You kept the stamp and credit.':

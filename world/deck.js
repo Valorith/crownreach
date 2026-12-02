@@ -178,9 +178,12 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
   const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
-  const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{jungleStation=id;paint()},plot:()=>{}})
+  const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{
+    if(id==='loft'){winterStation=id;paint();$('winter-ledger').scrollIntoView({block:'center'});$('winter-ledger').querySelector('button')?.focus({preventScroll:true});return}
+    jungleStation=id;paint()
+  },plot:()=>{}})
   $('deck-jungle').innerHTML=reedSign('plait')+'<span>Rainward</span>'
-  $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?'winch':'loom'))}
+  $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?rainward.courses[t.reedReceipt.course]?.stops.at(-1)??'winch':'loom'))}
   const crestTools={saltIcon:sign('salt'),ropeIcon:reedSign('quick')}
   const crestMap=crestTicket($('crest-offers'),{...crestTools,visit:id=>{
     if(id==='timber'){$('deck-action').focus();return}
@@ -613,7 +616,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     }
     if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own
-      const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered','winch']]
+      const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered',own?.reedReceipt?.course==='seine'?'loft':'winch']]
       const last=arrivals.filter(([r,result])=>r?.result===result&&r.tide>v.homecoming.since).sort(([a],[b])=>b.tide-a.tide)[0]
       if(last){returnedCargo={site:last[2],tide:last[0].tide};pickMarch(last[2])}
     }

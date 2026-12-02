@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {chartShipment} from './shipment-chart.js'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
-import {openJungleRoads,openWinterRoads} from './regional-trade.mjs'
+import {openAtlas,openJungleRoads,openWinterRoads} from './regional-trade.mjs'
 import {settleJungle} from './jungle-economy.mjs'
 import {rainward,highWater} from './jungle-catalog.js'
 import {whiteReach} from './winter-catalog.js'
@@ -128,4 +128,103 @@ test('one open rack place accepts one carrier and charges only the loaded crew',
     assert.equal(w.kingdoms[s].stores,balances[i]-(won?1:0))
     assert.equal(!!at(w,s).own.braid,!won)
   }
+})
+
+test('one jungle headrope can become either an Alder lift or a salted Marsh catch with the same tide and crew',()=>{
+  const {w,a,b}=setup();openAtlas(w)
+  file(w,a,loom());tick(w)
+  file(w,b,{type:'regional-load',region:'ochre',source:'rose',course:'barge'})
+  const alder=structuredClone(w),idle=structuredClone(w)
+  const before=chart(w,b);file(w,a,ship('seine'));assert.deepEqual(chart(w,b),before)
+  file(alder,a,ship('chute'))
+  for(const trial of [w,alder,idle])tick(trial)
+  assert.equal(at(w,a).regions[0].till,at(alder,a).regions[0].till-1)
+  assert.equal(at(w,a).jungle.space,2);assert.equal(at(w,b).jungle.seine,'booked')
+  assert.deepEqual([chartShipment(chart(w,a)).end,chartShipment(chart(w,a)).arrival],['loft',8])
+  assert.equal(at(w,b).own.cargo.region,'ochre')
+  const cold=JSON.parse(JSON.stringify(w))
+  for(const trial of [w,cold,alder,idle])until(trial,8)
+  assert.deepEqual(w,cold)
+  assert.equal(at(w,a).own.credit,1);assert.equal(at(w,a).own.reedReceipt.amount,1);assert.equal(at(w,a).winter.nets,1);assert.equal(at(w,a).fishery.stamp,null)
+  assert.deepEqual([at(alder,a).own.credit,at(alder,a).jungle.rack],[2,1])
+  for(const trial of [w,cold,alder,idle])until(trial,10)
+  assert.deepEqual(cold,w)
+  assert.deepEqual([w.interregions.winter.extraCatch,alder.interregions.winter.extraCatch,idle.interregions.winter.extraCatch],[1,0,0])
+  assert.deepEqual([at(w,a).fishery.stamp.kind,at(w,b).fishery.stamp.kind],['nets','salt'])
+  assert.equal(at(w,a).jungle.worked,10);assert.equal(at(w,a).own.credit,1)
+  assert.equal(at(w,a).jungle.seine,'open');assert.equal(w.interregions.winter.catchFund,2)
+  assert.equal(at(alder,a).jungle.rack,1);assert.equal(at(w,a).jungle.rack,0)
+  assert.equal(at(alder,a).jungle.worked,null)
+})
+
+test('one paid frame rotates access; a losing loom keeps its coil and may take the ferry outlet',()=>{
+  const {w,a,b}=setup();openAtlas(w)
+  file(w,a,loom());file(w,b,loom('plait'));tick(w)
+  for(const seat of [a,b])file(w,seat,ship('seine'))
+  const till=at(w,a).regions[0].till;tick(w)
+  const lead=[a,b].find(s=>at(w,s).own.cargo),next=lead===a?b:a
+  assert.equal(at(w,lead).own.cargo.course,'seine');assert.ok(at(w,next).own.braid)
+  assert.equal(at(w,next).own.reedReceipt.result,'missed');assert.equal(at(w,next).regions[0].till,till-1)
+  assert.throws(()=>file(w,next,ship('seine')));const ferry=structuredClone(w)
+  file(ferry,next,ship('chute'));until(ferry,8);assert.equal(at(ferry,next).jungle.rack,1)
+  until(w,10);file(w,next,ship('seine'));until(w,13)
+  assert.equal(at(w,next).own.reedReceipt.result,'delivered');assert.equal(at(w,next).own.credit,1)
+  assert.equal(at(w,lead).own.credit,1)
+  until(w,160)
+  assert.ok(w.interregions.fishery.seineWorked>10);assert.equal(at(w,a).jungle.seine,'open')
+  assert.equal(w.interregions.fishery.nets.length,w.interregions.winter.nets)
+  assert.equal(at(w,lead).own.credit+at(w,next).own.credit,2)
+})
+
+test('the loft rejects oversized, unfunded and legacy seine orders without changing a saved filing',()=>{
+  const {w,a}=setup();openAtlas(w)
+  file(w,a,loom('loom','double'));until(w,6);assert.throws(()=>file(w,a,ship('seine')))
+  file(w,a,ship('chute'));const saved=structuredClone(w)
+  w.interregions.fishery.version=2
+  assert.equal(at(w,a).jungle.seine,undefined);assert.throws(()=>file(w,a,ship('seine')))
+  assert.deepEqual(w.kingdoms[a].order,saved.kingdoms[a].order)
+  const {w:poor,a:crew}=setup();openAtlas(poor);file(poor,crew,loom());tick(poor)
+  const trader=poor.interregions.traders[crew]
+  trader.credit=8
+  assert.throws(()=>file(poor,crew,ship('seine')))
+  trader.credit=7
+  file(poor,crew,ship('seine'))
+  file(poor,crew,null)
+  trader.credit=0
+  poor.interregions.markets.ochre.till=1
+  assert.equal(at(poor,crew).jungle.seine,'unfunded');assert.throws(()=>file(poor,crew,ship('seine')))
+  file(poor,crew,ship('chute'));tick(poor);assert.equal(at(poor,crew).own.cargo.course,'chute')
+})
+
+test('an intentional salt delivery advances a real seine catch in lean seasons, while local salt eventually clears the frame',()=>{
+  for(const [start,served,unserved] of [[7,13,31],[24,31,31],[58,67,70]]){
+    const {w,a,b}=setup();openAtlas(w);until(w,start)
+    file(w,a,loom());tick(w);file(w,a,ship('seine'))
+    const localOnly=structuredClone(w)
+    while(w.tide<unserved){
+      const trader=w.interregions.traders[b]
+      if(w.tide%3===0&&!trader?.cargo&&trader?.receipt?.result!=='sold')
+        file(w,b,{type:'regional-load',region:'ochre',source:'rose',course:'ridge'})
+      tick(w);tick(localOnly)
+    }
+    assert.equal(w.interregions.fishery.seineWorked,served)
+    assert.equal(localOnly.interregions.fishery.seineWorked,unserved)
+    assert.equal(w.interregions.traders[a].credit,1)
+    assert.equal(localOnly.interregions.traders[a].credit,1)
+  }
+})
+
+test('a consecutive reed seine gives a waiting pitch net the next salted catch',()=>{
+  const {w,a,b}=setup();openAtlas(w)
+  file(w,a,loom());tick(w);file(w,a,ship('seine'));until(w,10)
+  assert.equal(w.interregions.fishery.seineWorked,10)
+  file(w,b,loom('plait'));tick(w);file(w,b,ship('seine'));until(w,14)
+  const fishery=w.interregions.fishery
+  assert.equal(fishery.reedNet,1);assert.equal(fishery.nets[1],b)
+  const firstTarred=fishery.nets[0]
+  file(w,a,{type:'regional-load',region:'ochre',source:'rose',course:'barge'})
+  until(w,19)
+  assert.equal(fishery.stamps[firstTarred].kind,'nets')
+  assert.equal(fishery.reedNet,0);assert.equal(fishery.seineWorked,10)
+  until(w,95);assert.ok(fishery.seineWorked>19)
 })

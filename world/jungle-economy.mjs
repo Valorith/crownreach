@@ -5,17 +5,25 @@ export function extendRainward(w){
   return true
 }
 const traders=a=>Object.values(a.traders)
-const space=a=>2-a.jungle.rack-traders(a).reduce((n,t)=>n+(t.cargo?.region===cfg.id?t.cargo.coils:0),0)
+const space=a=>2-a.jungle.rack-traders(a).reduce((n,t)=>n+(t.cargo?.region===cfg.id&&t.cargo.course!=='seine'?t.cargo.coils:0),0)
 const busy=(a,site,tide)=>traders(a).some(t=>t.braid?.site===site&&t.braid.ready>tide)
 function canWeave(a,k,job,cutoff){
   const t=a.traders[k.seat],spec=braidOrders[job.pattern]
   return !t?.braid&&k.stores>=spec.cost&&a.jungle.fiber[job.site]>=spec.coils&&!busy(a,job.site,cutoff)&&
     traders(a).filter(x=>x.braid?.site===job.site).length<2
 }
+// The loft has one public brailing frame. A paid consignment reserves it until its net fishes.
+function seineOffer(a){
+  if(!(a.fishery?.version>=3))return null
+  if(a.fishery.reedNet!=null)return 'drying'
+  if(traders(a).some(t=>t.cargo?.course==='seine'))return 'booked'
+  return a.markets.ochre.till>=2?'open':'unfunded'
+}
 function canShip(a,k,t,cmd,cutoff){
   const j=t?.braid
-  return j&&j.ready<=cutoff&&j.expires>=cutoff&&!k.cargo&&!t.cargo&&space(a)>=j.coils&&
-    t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))&&
+  if(!j||j.ready>cutoff||j.expires<cutoff||k.cargo||t.cargo)return false
+  if(cmd.course==='seine')return j.coils===1&&t.credit<8&&seineOffer(a)==='open'
+  return space(a)>=j.coils&&t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))&&
     (cmd.course!=='carry'||!portageLimit(j,highWater(cutoff),k.stores))
 }
 export function jungleOrder(w,k,cmd){
@@ -33,7 +41,8 @@ export function jungleOrder(w,k,cmd){
 export function jungleView(w){
   const a=w.interregions,m=a.jungle,cutoff=w.tide+1
   const passages=sillPassages(cutoff)
-  return {passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+  const seine=seineOffer(a)
+  return {...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
     rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
     nextFlood:passages.chute.boards}
 }
@@ -55,8 +64,17 @@ export function settleJungle(w,crowns,tide){
       const route=cfg.courses[load.course]
       load.at=route.stops[load.step++]
       if(load.step===route.stops.length){
-        m.rack+=load.coils;m.delivered+=load.coils;t.credit+=2*load.coils;t.cargo=null
-        t.reedReceipt={result:'delivered',tide,course:load.course,source:load.source,coils:load.coils}
+        if(load.course==='seine'){
+          // The two frames share fishing turns. Preserve the order of every waiting pitch crew.
+          const fishery=a.fishery
+          fishery.reedNet=fishery.seineJustWorked&&fishery.nets.length?1:0
+          fishery.nets.splice(fishery.reedNet,0,k.seat)
+          a.winter.nets++;t.credit++
+        }else{
+          m.rack+=load.coils;m.delivered+=load.coils;t.credit+=2*load.coils
+        }
+        t.cargo=null
+        t.reedReceipt={result:'delivered',tide,course:load.course,source:load.source,coils:load.coils,...(load.course==='seine'?{amount:1}:{})}
       }
     }
     if(!filed)continue
@@ -68,6 +86,7 @@ export function settleJungle(w,crowns,tide){
     }else if(cmd.type==='braid-ship'&&canShip(a,k,t,cmd,tide)){
       const j=t.braid,embark=cfg.courses[cmd.course].embark??j.site
       if(cmd.course==='carry')k.stores--
+      if(cmd.course==='seine')a.markets.ochre.till--
       t.cargo={region:cfg.id,good:'raincord',source:j.site,course:cmd.course,coils:j.coils,at:embark,step:0}
       delete t.braid;t.reedReceipt={result:'loaded',tide};m.last=k.seat
     }else t.reedReceipt={result:'missed',tide}

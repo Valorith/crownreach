@@ -1,5 +1,6 @@
 import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
 const art={
+ seine:'<path d="m2 8 5 9 10 2 5-11M2 8q10 4 20 0M5 10l5 8 6-7m-6 0 5 7 5-9"/><path fill="#e6b455" d="m4 6 2 1v3l-3-1zm7 2h2v3h-2zm8-2 2-1v3l-2 1z"/>',
  loom:'<path d="M4 21V5m15 16V4M3 7h18M6 16l11-7m-8 9 10-7"/><path fill="#d8a159" d="m7 5 9-3 2 2-10 3z"/>',
  plait:'<path fill="#9da95b" d="M4 19Q6 4 19 3q-1 13-15 16Z"/><path d="M4 21 16 6m-6 9-1-5m4 2 4-1"/>',
  winch:'<path fill="#ceaa6e" d="m5 17 1-9h12l1 9z"/><path d="M3 18h18M4 7l16-3m-11 5 7 6m-7-3 4 4"/>',
@@ -29,7 +30,7 @@ function sillTicket(box,{pick,file,plot}){
     const quotes=j?.ready>cutoff?sillPassages(j.ready):m.passages
     const phase=m.high?'Flooded · gravel returns T'+m.passages.carry.boards:'Gravel bar · flood T'+m.passages.chute.boards
     if(gauge.textContent!==phase)gauge.textContent=phase
-    plot(from,key,key!=='meander')
+    plot(from,key,key==='chute'||key==='carry')
     for(const [i,b] of Array.from(lanes.children).entries()){
       const [k,label]=options[i],q=quotes[k]
       const unavailable=k==='carry'&&(from!=='loom'||j?.coils>1)?(from!=='loom'?'Crownleaf only':'one coil only'):j&&q.boards>j.expires?'collection expires':''
@@ -42,9 +43,9 @@ function sillTicket(box,{pick,file,plot}){
     const limit=carry?portageLimit(j??{site:from,coils:1},m.chute,v.me?.stores??0):!m.chute?'Canoe boards T'+m.nextFlood:''
     const terms=key==='meander'?'Outer ferries via Kingfisher Bend':carry?'Carry T'+quotes.carry.boards+' · 1 store':'Board T'+quotes.chute.boards+' · no stores'
     let note=terms,reason=''
-    if(cargo)note=cfg.nodes[cargo.at].name+' → Alder T'+(v.tide+cfg.courses[cargo.course].stops.length-cargo.step)
+    if(cargo)note=cfg.nodes[cargo.at].name+(cargo.course==='seine'?' → Marsh T':' → Alder T')+(v.tide+cfg.courses[cargo.course].stops.length-cargo.step)
     else if(booked)note='Filed for T'+cutoff+' · '+cfg.courses[key].name
-    else if(r?.result==='delivered'&&r.tide===v.tide&&chosenAt!==v.tide)note='Alder received '+r.coils+' · +'+(r.coils*2)+' credits'
+    else if(r?.result==='delivered'&&r.tide===v.tide&&chosenAt!==v.tide)note=r.course==='seine'?'Marsh strung one seine · +1 credit':'Alder received '+r.coils+' · +'+(r.coils*2)+' credits'
     else if(limit)note=limit
     else if(j?.ready>cutoff)note='On the loom until T'+j.ready
     if(!j)reason='Visit commissioning loom'
@@ -97,15 +98,15 @@ export function jungleDesk(el,{file,pick,plot}){
     if(atSill){crossing.update(v,load?.source??j?.site??yard);return}
     const stops=load?[load.source,...(['chute','carry'].includes(load.course)?['sill']:[]),...cfg.courses[load.course].stops]:['loom','plait','sill','winch']
     if(stops.join('/')!==navKey){navKey=stops.join('/');nav.replaceChildren()
-      for(const s of stops){const b=create(nav,{loom:'Loom',plait:'Sedge',sill:'Sill routes',bend:'Bend',winch:'Alder'}[s],art[s]?s:'canoe',e=>{pick(s);if(s==='sill'&&!e.detail)box.querySelector('.sill-routes [aria-pressed=true]:not(:disabled),.sill-yard').focus({preventScroll:true})});b.dataset.site=s;b.setAttribute('aria-label','Visit '+cfg.nodes[s].name)}}
+      for(const s of stops){const b=create(nav,{loom:'Loom',plait:'Sedge',sill:'Sill routes',bend:'Bend',winch:'Alder',loft:'Net loft'}[s],art[s]?s:'canoe',e=>{pick(s);if(s==='sill'&&!e.detail)box.querySelector('.sill-routes [aria-pressed=true]:not(:disabled),.sill-yard').focus({preventScroll:true})});b.dataset.site=s;b.setAttribute('aria-label','Visit '+(s==='loft'?'Marsh Net Loft':cfg.nodes[s].name))}}
     for(const b of nav.children){b.setAttribute('aria-pressed',String(b.dataset.site===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
     const mode=producer&&!filed&&!load?(atJob?'ship':j?'':'weave'):''
     if(mode!==branch){branch=mode;choices.replaceChildren()
-      if(mode)for(const key of mode==='ship'?['chute','meander']:Object.keys(braidOrders)){
-        const b=create(choices,'',mode==='ship'?key==='chute'?'sill':'canoe':key,()=>{if(mode==='ship')course=key;else pattern=key;update(latest,place)});b.dataset.key=key
+      if(mode)for(const key of mode==='ship'?(m.seine?['chute','meander','seine']:['chute','meander']):Object.keys(braidOrders)){
+        const b=create(choices,'',mode==='ship'?key==='seine'?'seine':key==='chute'?'sill':'canoe':key,()=>{if(mode==='ship')course=key;else pattern=key;update(latest,place)});b.dataset.key=key
       }}
     for(const b of choices.children){const key=b.dataset.key;b.setAttribute('aria-pressed',String(key===(mode==='ship'?course:pattern)))
-      b.lastChild.textContent=mode==='ship'?(key==='chute'?(m.chute?'Flood chute · T'+(v.tide+2):'Chute opens T'+m.nextFlood):'Reed ferries · T'+(v.tide+3)):braidOrders[key].name
+      b.lastChild.textContent=mode==='ship'?(key==='seine'?'Marsh seine':key==='chute'?(m.chute?'Flood chute · T'+(v.tide+2):'Chute opens T'+m.nextFlood):'Reed ferries · T'+(v.tide+3)):braidOrders[key].name
       b.disabled=mode==='ship'&&key==='chute'&&!m.chute}
     if(mode==='ship'&&course==='chute'&&!m.chute){course='meander';return update(v,id)}
     choices.hidden=!mode;front.textContent=m.high?'High water at the sill':'Low water · flood T'+m.nextFlood
@@ -119,7 +120,16 @@ export function jungleDesk(el,{file,pick,plot}){
     if(id==='winch'){
       const f=v.freshet;cmd={type:'timber',crest:f?.crest,rig:true};action.textContent=me?.order?'Replace order · twin lift':'Rig twin lift · 3 stores'
       action.hidden=!f?.canFile||!f.rigReady;action.disabled||=(me?.stores??0)<3
-      status.textContent=f?.loads===2?'Both timber loads raised · ferry opens T'+f.opens:f?.canFile&&f.rigReady?'One hawser lifts both loads. A single remaining load costs 2 and keeps the line.':r?.result==='delivered'?'Delivered '+r.coils+' · +'+(2*r.coils)+' credit':'A stocked winch can lift two loads during ferry repairs.'
+      status.textContent=f?.loads===2?'Both timber loads raised · ferry opens T'+f.opens:f?.canFile&&f.rigReady?'One hawser lifts both loads. A single remaining load costs 2 and keeps the line.':r?.result==='delivered'&&r.course!=='seine'?'Delivered '+r.coils+' · +'+(2*r.coils)+' credit':'A stocked winch can lift two loads during ferry repairs.'
+      return
+    }
+    if(atJob&&course==='seine'){
+      cmd={type:'braid-ship',region:cfg.id,course}
+      const reason=j.coils!==1?'One hand-laid coil per frame':m.seine!=='open'?({booked:'A net boat is underway',drying:'The frame still holds a seine',unfunded:'Smokehouse purse too low'}[m.seine]??'Frame unavailable'):
+        j.ready>v.tide+1?'Still on the loom':t.credit>=8?'Draw credit before sailing':me.cargo||t.cargo?'Your hold is full':''
+      terms.textContent='1 coil → 1 fishing net · Marsh T'+(v.tide+cfg.courses.seine.stops.length+1)
+      status.textContent=reason||'Alder pays 2 for ferry rope. Marsh pays 1 and stamps the net when it fishes with salt.'
+      action.textContent=(me.order?'Replace order · ':'')+'Ship to Marsh · 1 credit';action.disabled||=Boolean(reason)
       return
     }
     if(atJob){cmd={type:'braid-ship',region:cfg.id,course};action.textContent=(me?.order?'Replace order · dispatch':'Dispatch')+' · '+j.coils+(j.coils===1?' hawser':' hawsers')
@@ -132,7 +142,7 @@ export function jungleDesk(el,{file,pick,plot}){
     if(producer&&!j){const spec=braidOrders[pattern];cmd={type:'braid',region:cfg.id,site:id,pattern}
       action.textContent=(me?.order?'Replace order · commission':'Commission')+' · '+spec.cost+(spec.cost===1?' store':' stores')
       action.disabled||=!m.available[id]||m.fiber[id]<spec.coils||(me?.stores??0)<spec.cost
-      status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+' · 2 credit per delivery coil';return}
+      status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
   return {update}

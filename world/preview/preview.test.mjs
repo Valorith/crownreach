@@ -254,3 +254,37 @@ test('a standing watch from another device preserves the charter’s filed landi
     assert.deepEqual(one,two)
   }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })
+
+test('a cold D1 net boat and concurrent tide visits settle one fare, one seine and one smoked catch',async()=>{
+  const dir=await temp(),start=Date.UTC(2026,11,2)
+  let a,time=start
+  const now=()=>time
+  const read=async h=>(await request(a.mf,'/state',h)).json()
+  const post=async(route,h,body)=>{
+    const response=await request(a.mf,route,h,body)
+    assert.ok(response.ok,await response.text())
+  }
+  const file=(h,tide,order)=>post('/orders',h,{tide,policy:'shelter',order})
+  try{
+    a=await emulator(dir,{now,regions:'play'})
+    const knotter=await profile(a,'seine-crew'),salter=await profile(a,'seine-salt')
+    for(const [h,name] of [[knotter,'Reed Frame'],[salter,'Pan Ferry']])await post('/found',h,{name,path:'merchant',mooring:0})
+    await file(knotter,4,{type:'braid',region:'rainward',site:'loom',pattern:'quick'})
+    time+=PERIOD;await read(knotter)
+    await file(salter,5,{type:'regional-load',region:'ochre',source:'rose',course:'barge'})
+    const visible=await read(salter)
+    await file(knotter,5,{type:'braid-ship',region:'rainward',course:'seine'})
+    assert.deepEqual(await read(salter),visible)
+    time+=2*PERIOD;assert.equal((await read(knotter)).interregions.own.cargo.at,'bend')
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'})
+    time+=PERIOD
+    const [first,second]=await Promise.all([read(knotter),read(knotter)])
+    assert.deepEqual(first,second);assert.equal(first.interregions.own.credit,1)
+    assert.equal(first.interregions.winter.nets,1);assert.equal(first.interregions.jungle.seine,'drying')
+    time+=2*PERIOD
+    const [crew,seller]=await Promise.all([read(knotter),read(salter)])
+    assert.deepEqual([crew.interregions.fishery.stamp.kind,seller.interregions.fishery.stamp.kind],['nets','salt'])
+    assert.equal(crew.interregions.jungle.worked,10);assert.equal(crew.interregions.winter.extraCatch,1)
+    assert.equal(crew.interregions.own.credit,1);assert.deepEqual((await read(knotter)).interregions,crew.interregions)
+  }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})

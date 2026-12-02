@@ -141,7 +141,7 @@ export function winterDesk(el,{file,pick,plot}){
     if(source){terms.textContent=m.stock[id]+(m.stock[id]===1?' pitch keg':' pitch kegs')+' · '+m.berths+(m.berths===1?' loft berth':' loft berths')
       if(!m.stock[id])terms.textContent+=' · refill T'+m.gathering[id]
       front.title=id==='frost'?'The pine yard renders a keg every four tides.':'The strand crew recovers resin on two breakup tides in nine.'
-    }else if(id==='loft'){terms.textContent=m.pitch+(m.pitch===1?' keg':' kegs')+' · '+m.nets+(m.nets===1?' tarred net':' tarred nets')+' · '+m.extraCatch+' extra smoked catch';front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
+    }else if(id==='loft'){terms.textContent=m.pitch+(m.pitch===1?' keg':' kegs')+' · '+m.nets+(m.nets===1?' fishing net':' fishing nets')+' · '+m.extraCatch+' extra smoked catch';front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
     else{terms.textContent=id==='gate'?'The runners cross only on firm ice.':'A lee anchorage stays open through breakup.';front.title=terms.textContent}
     if(source&&dispatch)front.title+=' The raised '+(dispatch==='cutter'?'boat':'sled')+' marks the quickest funded passage.'
     lanes.setAttribute('aria-description',source&&dispatch?front.title:'')
@@ -149,6 +149,9 @@ export function winterDesk(el,{file,pick,plot}){
       filed?'Run filed · tide '+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
       source?(m.catchShare?fare+' credits · includes '+m.catchShare+' from smoked catch':route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
     button.hidden=!filed&&(!source||Boolean(load));button.disabled=busy||!v.me
+    if(id==='loft'&&v.interregions.jungle?.seine==='drying'&&!load&&!filed){
+      status.textContent=v.interregions.regions.find(r=>r.id==='ochre')?.stock?'Galehaven has salt for the net crews.':'Next catch needs Galehaven salt.'
+    }
     if(filed){cmd=null;button.textContent='Withdraw pitch run'}
     else{cmd={type:'winter-run',region:cfg.id,source:id,course:route};button.textContent=pending?'Replace order · haul pitch':offer.provisions?'Haul pitch · 1 provision':'Haul pitch · crew berth'
       if(source&&!load&&own?.cargo)status.textContent='Your freight space is carrying another load.'

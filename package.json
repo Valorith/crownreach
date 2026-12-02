@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "world:preview": "node world/preview/local.mjs",
     "world:play:reedbank": "node world/lost-harbour-browser.mjs --reedbank",
+    "world:play:seine": "node world/lost-harbour-browser.mjs --seine",
     "world:play:moorings": "node world/lost-harbour-browser.mjs --moorings",
     "world:play:watch": "node world/lost-harbour-browser.mjs --watch",
     "world:play:league": "node world/lost-harbour-browser.mjs --league",

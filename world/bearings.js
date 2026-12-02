@@ -57,7 +57,7 @@ function advice(v){
   if(o){
     let tile=me.home,kind='filed',port,preview
     if(o.type==='loft-berth'){preview='Apply for four tides of landing and supply at Marsh Fell.'}
-    else if(o.type==='braid'||o.type==='braid-ship'){preview=o.type==='braid'?'Commission raincord at the upland loom.':'Dispatch the finished hawser to the Alder ferry.'}
+    else if(o.type==='braid'||o.type==='braid-ship'){preview=o.type==='braid'?'Commission raincord at the upland loom.':o.course==='seine'?'Carry one coil to Marsh Net Loft for a seine.':'Dispatch the finished hawser to the Alder ferry.'}
     else if(o.type==='winter-run'){preview='Take rimepine pitch to the coastal net loft.'}
     else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
     else if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}

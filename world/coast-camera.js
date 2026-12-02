@@ -221,6 +221,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }
   function riverLanding(id){
+    if(id==='loft')return polarPoint('loft')
     const p=nodePoint(id);p.y=.06
     if(id==='sill'){const [x,,z]=sillWalk().at(-1);return p.set(x+.26,waterPhase ? .25 : .065,z+.04)}
     if(id==='loom'){p.x+=1.07;p.z+=.27}
@@ -259,10 +260,11 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }
     const signal=berthSignal(v),previous=prior&&berthSignal(prior)
     const dispatch=dispatchModel(m)
-    const signature=[dispatch,m.catchShare,m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
+    const reedFrame=v.interregions.jungle?.seine==='drying'
+    const signature=[reedFrame,dispatch,m.catchShare,m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
     if(signature!==loftSignature){
       if(rack){scene.remove(rack);disposeObject(rack)}
-      rack=winterWork({...m,signal});scene.add(rack);loftSignature=signature
+      rack=winterWork({...m,signal,reedFrame});canvas.dataset.reedFrame=reedFrame?'strung':'clear';scene.add(rack);loftSignature=signature
       canvas.dataset.winterNets=String(m.nets)
       canvas.dataset.pitchDispatch=dispatch??'idle'
       if(signal)canvas.dataset.pierSignal=signal.state
@@ -283,7 +285,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     carrierLeg=null;canvas.dataset.winterTravel='settled'
     if(v.interregions.jungle)canvas.dataset.jungleTravel='settled'
     if(!load&&!landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}return}
-    const course=cfg.courses[load?.course??r.course],at=load?.at??(river?'winch':'loft'),count=load?.coils??r?.coils??1
+    const course=cfg.courses[load?.course??r.course],at=load?.at??course.stops.at(-1),count=load?.coils??r?.coils??1
     const position=river?riverLanding:polarPoint,points=river?reedPoints:winterPoints
     const nextMode=river?'canoe':load?course.legs[load.step]:course.legs.at(-1)
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide

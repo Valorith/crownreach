@@ -47,7 +47,8 @@ export function settleWinter(w,crowns,tide){
     if(earmarked)m.catchFund+=earmarked
     fish.till=Math.min(12,fish.till+3-earmarked)
   }
-  if(tide%2===0&&m.pitch&&m.nets<=2){m.pitch--;m.nets+=2;m.made+=2;if(a.fishery){const carrier=a.fishery.pitch.shift();a.fishery.nets.push(carrier,carrier)}m.purse=Math.min(6,m.purse+pressingIncome)}
+  const tarredNets=m.nets-Number(a.fishery?.reedNet!=null)
+  if(tide%2===0&&m.pitch&&tarredNets<=2){m.pitch--;m.nets+=2;m.made+=2;if(a.fishery){const carrier=a.fishery.pitch.shift();a.fishery.nets.push(carrier,carrier)}m.purse=Math.min(6,m.purse+pressingIncome)}
   for(const id of Object.keys(m.stock))if(gathers(cfg.nodes[id].gather,tide))m.stock[id]=Math.min(2,m.stock[id]+1)
   const distanceFromLast=k=>(k.seat-m.last-1+w.kingdoms.length)%w.kingdoms.length
   const seats=[...crowns].sort((x,y)=>distanceFromLast(x)-distanceFromLast(y))

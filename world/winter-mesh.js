@@ -261,7 +261,35 @@ export function winterWork(m){
   b.id='loft'
   const daymark=m.signal?workingPier(b,p,m.signal):null
   for(let i=0;i<m.pitch;i++)pitchKeg(b,p.x+.34+i*.19,p.y,p.z+.24)
-  for(let i=0;i<Math.min(m.nets,4);i++){
+  if(m.reedFrame){
+    // The ochre headrope and four cork floats distinguish a hand-laid seine from tarred nets.
+    b.id='loft'
+    const x=p.x-.69,z=p.z+.35,y=p.y+.10
+    for(const dx of [-.35,.35]){
+      beam(b,[x+dx,y-.06,z],[x+dx,y+.59,z],.029,'#87573b')
+      beam(b,[x+dx,y-.02,z-.13],[x+dx,y+.27,z],.023,'#ae8459')
+    }
+    // Salt-dark pilings and a timber catwalk tie the frame to the existing landing.
+    for(const dx of [-.35,.35]){
+      beam(b,[x+dx,-.035,z],[x+dx,y+.10,z],.048,'#665445')
+    }
+    for(const dz of [-.04,.04])beam(b,[x-.38,y-.03,z+dz],[p.x-.08,y-.03,z+dz],.041,'#a47951')
+    const knot=(i,row)=>{
+      const u=i/6,drop=row/4
+      return [x+(u-.5)*(.64-drop*.17),y+.55-.085*Math.sin(u*Math.PI)-drop*.32,z+drop*.065]
+    }
+    for(let row=0;row<4;row++){
+      for(let i=row%2;i<=6;i+=2){
+        for(const n of [i-1,i+1])if(n>=0&&n<=6)beam(b,knot(i,row),knot(n,row+1),.012,'#ba965f')
+      }
+    }
+    for(let i=0;i<6;i++)beam(b,knot(i,0),knot(i+1,0),.023,'#d5a05c')
+    for(const i of [0,2,4,6]){
+      const [u,h,v]=knot(i,0)
+      rings(b,u,h-.015,v,[[.034,0,.032],[.043,.045,.038],[.031,.061,.027]],6,'#efbe64')
+    }
+  }
+  for(let i=0;i<Math.min(m.nets-Number(Boolean(m.reedFrame)),4);i++){
     const u=p.x-.40+i*.106,z=p.z+.39+i*.008
     b.quad([u,p.y+.44,z],[u+.31,p.y+.44,z],[u+.24,p.y+.12,z+.04],[u+.06,p.y+.07,z+.05],'#3c736d')
     for(let j=0;j<4;j++){

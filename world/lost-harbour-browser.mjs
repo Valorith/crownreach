@@ -131,7 +131,10 @@ try{
     const port=Number(new URL(host.url).port)
     await browser.close();browser=null;await host.close();host=null;await start(port)
   }
-  if(process.argv.includes('--moorings')){
+  if(process.argv.includes('--seine')){
+    const {netBoat}=await import('./net-boat-browser.mjs')
+    await netBoat({open,close,view,reach,restart})
+  }else if(process.argv.includes('--moorings')){
     const {firstMooring}=await import('./first-mooring-browser.mjs')
     await firstMooring({open,close,reach,view,restart})
   }else if(process.argv.includes('--watch')){
