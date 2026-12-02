@@ -770,9 +770,12 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       renderer.render(scene,camera);lastDraw=now;dirty=false
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
-    if(!reduced.matches||move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt||dirty)raf=requestAnimationFrame(tick)
+    if(!reduced.matches||move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt||dirty)queueFrame()
   }
-  function wake(){dirty=true;if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
+  // Switching chart lanes during recamera can wake the scene from inside tick.
+  // Both paths share the pending handle so the next refresh is booked only once.
+  function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
+  function wake(){dirty=true;queueFrame()}
   const ro=new ResizeObserver(()=>{resize();wake()});ro.observe(canvas)
   const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
