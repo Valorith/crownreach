@@ -9,6 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {Miniflare} from 'miniflare'
 import {chromium} from 'playwright-core'
 import {catalogRoutes,soloWorks,privateWorks} from './city-release.mjs'
+import {packagedReturn} from './packaged-return.mjs'
 import {issuerFixture} from './fixtures/issuer.mjs'
 import {fixtureLogin} from './fixtures/google-session.mjs'
 
@@ -23,7 +24,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const tables=['rooms','sessions','account_links','login_requests','link_requests']
 const denies=['/_local/accounts','/state','/orders','/clock/wake','/soundings/_local/accounts','/soundings/tern-shore-browser.mjs','/local-terrain-reference.js',...catalogRoutes,...catalogRoutes.map(p=>'/soundings'+p)]
 let mf,context,privateMf
-async function build(rev,name,withPrivate){
+async function build(rev,name,packaging){
   const dir=path.join(tmp,name),tar=dir+'.tar';await mkdir(dir)
   git('archive','--format=tar','-o',tar,rev,'package.json','package-lock.json','.openai/hosting.json','drizzle','public','worker','world','scripts','engine.mjs','trade.mjs','room.mjs')
   execFileSync('tar',['-xf',tar,'-C',dir]);await rm(tar)
@@ -35,8 +36,8 @@ async function build(rev,name,withPrivate){
     const target=path.join(dir,'node_modules',f)
     await mkdir(path.dirname(target),{recursive:true});await cp(path.join(root,'node_modules',f),target)
   }
-  execFileSync(process.execPath,['scripts/build-sites.mjs'],{cwd:dir,stdio:'pipe'})
-  if(withPrivate)execFileSync(process.execPath,['world/preview/build.mjs'],{cwd:dir,stdio:'pipe'})
+  if(packaging!=='private')execFileSync(process.execPath,['scripts/build-sites.mjs'],{cwd:dir,stdio:'pipe'})
+  if(packaging!=='public')execFileSync(process.execPath,['world/preview/build.mjs'],{cwd:dir,stdio:'pipe'})
   return dir
 }
 async function migrations(dir,db){
@@ -151,10 +152,17 @@ async function changeWorker(dir,origin){
   if(origin)assert.equal(actual,origin,'Origin must survive Worker swaps to exercise prior browser saves')
   return actual
 }
-try{
+async function run(){
   if(!chrome)throw Error('Set CHROME_PATH to an installed Chrome or Edge')
+  if(process.argv.includes('--shared-return')){
+    const historical=resolveCommit('6ebdac9')
+    const older=await build(historical,'older-world','private'),current=await build(candidate,'current-world','private')
+    const privateDist=dir=>path.join(dir,'world','preview','dist')
+    return packagedReturn({older:privateDist(older),current:privateDist(current),historical,candidate,tmp,chrome,found,migrations,
+      out:path.join(root,'outputs','packaged-shared-return')})
+  }
   await mkdir(out,{recursive:true})
-  const oldDir=await build(prior,'prior',false),dir=await build(candidate,'candidate',true)
+  const oldDir=await build(prior,'prior','public'),dir=await build(candidate,'candidate','both')
   const historical=await packageFiles(dist(oldDir)),files=await packageFiles(dist(dir))
   assert.deepEqual(Object.keys(files).sort(),Object.keys(historical).sort())
   for(const [f,h] of Object.entries(files))if(f!=='server/index.js')assert.equal(h,historical[f],f)
@@ -229,7 +237,8 @@ try{
   console.log(JSON.stringify({candidate,prior,publicWorker:files['server/index.js'],privateWorker:privateHash,
     historicalWorker:historical['server/index.js'],publicPackageFiles:Object.keys(files).length,sharedWrites:audit.n,
     historicalSale:trader(upgraded).receipt,freshSale:trader(fresh).receipt,land:target,captures:out},null,2))
-}finally{
+}
+try{await run()}finally{
   try{await context?.close()}finally{
     try{await privateMf?.dispose()}finally{
       try{await mf?.dispose()}finally{await rm(tmp,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

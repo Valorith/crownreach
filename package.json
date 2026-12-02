@@ -20,6 +20,7 @@
     "world:play:landmarks": "node world/lost-harbour-browser.mjs --landmarks",
     "world:play:return": "node world/lost-harbour-browser.mjs",
     "world:preview:build": "node world/preview/build.mjs",
+    "world:preview:packaged-return": "node tests/local-release.mjs HEAD --shared-return",
     "world:preview:campaign": "node world/preview/canonical-campaign.mjs",
     "world:preview:rehearse": "node world/preview/rehearsal.mjs",
     "world:preview:isolation": "npm run build:sites && node --test world/preview/isolation.test.mjs",
