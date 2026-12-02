@@ -3,6 +3,12 @@ export function checkpoint(v) {
   return {tide:v.tide, holdings:v.owners.flatMap((p,i)=>p===v.me.seat?[i]:[]),
     linked:v.me.supplied, seals:v.me.seals}
 }
+export function needsReturnReport(v,before){
+  if(!before||v.tide<=before.tide)return false
+  if(v.tide-before.tide>=2)return true
+  return before.holdings.some(id=>v.owners[id]!==v.me.seat)||
+    before.linked.some(id=>v.owners[id]===v.me.seat&&!v.me.supplied.includes(id))
+}
 export function homecoming(v, before, recent) {
   const at=checkpoint(v)
   const lost=before.holdings.filter(id=>!at.holdings.includes(id))

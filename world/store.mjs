@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { checkpoint, homecoming, nextMoves } from './homecoming.mjs'
+import { checkpoint, homecoming, nextMoves, needsReturnReport } from './homecoming.mjs'
 import { createWorld, found, chart, setOrders, shiftMooring, tick } from './engine.mjs'
 
 const digest = token => createHash('sha256').update(token).digest('hex')
@@ -75,11 +75,11 @@ export function openSea(file, now = Date.now, initial = createWorld, extend = nu
     if (!v.me) return v
     const mark=db.prepare('SELECT entry FROM return_marks WHERE seat=?').get(s)
     const previous=mark && JSON.parse(mark.entry)
-    const update=seen || !previous || (visit && v.tide-previous.tide===1)
+    const update=seen || !previous || (visit && v.tide-previous.tide===1 && !needsReturnReport(v,previous))
     if(update) remember(v)
     const last=update ? checkpoint(v) : previous
     let log=null
-    if (v.tide-last.tide>=2) {
+    if (needsReturnReport(v,last)) {
       const entries=db.prepare('SELECT entry FROM almanac WHERE tide>? ORDER BY tide DESC LIMIT 32').all(last.tide)
       log=homecoming(v,last,entries.reverse().map(row=>JSON.parse(row.entry)))
     }

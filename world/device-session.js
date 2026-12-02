@@ -1,6 +1,6 @@
 import {createReliefCoast, chart, tick, found, shiftMooring, setOrders} from './engine.mjs'
 import {openAtlas} from './regional-trade.mjs'
-import {checkpoint, homecoming, nextMoves} from './homecoming.mjs'
+import {checkpoint, homecoming, nextMoves, needsReturnReport} from './homecoming.mjs'
 
 const minute=60_000
 let opening
@@ -24,8 +24,8 @@ function captain(save,seen,visit){
   const view=chart(save.world,save.seat)
   if(!view.me)return view
   const previous=save.mark
-  if(seen||!previous||(visit&&view.tide-previous.tide===1))save.mark=checkpoint(view)
-  const brief=view.tide-save.mark.tide>=2?homecoming(view,save.mark,save.history.filter(row=>row.tide>save.mark.tide)):null
+  if(seen||!previous||(visit&&view.tide-previous.tide===1&&!needsReturnReport(view,previous)))save.mark=checkpoint(view)
+  const brief=needsReturnReport(view,save.mark)?homecoming(view,save.mark,save.history.filter(row=>row.tide>save.mark.tide)):null
   return {...view,homecoming:brief,nextMoves:nextMoves(view,brief)}
 }
 function issue(save,path,input){

@@ -22,6 +22,7 @@ let state, selected=0, refreshPending=false, rendered=0
 const updateDeck=deck({
   submit:async order=>render(await call('/orders',{tide:state.tide,policy:state.me.policy,order})),
   found:async input=>render(await call('/found',input)),
+  acknowledge:async()=>render(await call('/ack',{tide:state.tide})),
   reload:()=>refresh()
 })
 const chartPreference=me=>'cr-relief-chart.'+me.seat+'.'+me.founded

@@ -2,7 +2,7 @@ import {greatSites as tiles} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
-import {leads,berthIcon,berthSlip} from '/foothold.js'
+import {leads,berthIcon,berthSlip,returnBearing} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
@@ -26,9 +26,10 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,found,reload}){
+export function deck({submit,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
+  let bearing=null
   let returnedCargo=null,berthFlash=null,focusAfterZoom=false
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
@@ -44,7 +45,46 @@ export function deck({submit,found,reload}){
   const berthLedger=berthSlip($('fishery-ledger'),{file:submit})
   $('region-index').innerHTML=icon('chart')+'<span>Regions</span>'
   $('region-index').onclick=()=>{regionsOpen=!regionsOpen;paint()}
+  const standard=$('return-standard'),moveButton=$('standard-move')
+  $('standard-stow').innerHTML=icon('x')
+  function stow(){
+    if(!bearing)return
+    const focused=standard.contains(document.activeElement)
+    bearing=null;standard.hidden=true;coast?.markReturn(null)
+    if(focused)canvas.focus({preventScroll:true})
+  }
+  $('standard-stow').onclick=busyRun(acknowledge)
+  function displayBearing(next,center){
+    bearing=next
+    $('standard-place').textContent=title(next.tile)+(next.change==='lost'?' lost':' cut off')
+    $('standard-time').textContent='Since tide '+next.since
+    moveButton.hidden=!next.move
+    if(next.move && moveButton.dataset.label!==next.move.title){
+      moveButton.innerHTML=(next.move.kind==='trade'?sign('cart'):icon('flag'))+'<span></span>'
+      moveButton.lastElementChild.textContent=next.move.title
+      moveButton.dataset.label=next.move.title
+    }
+    if(center&&coast){
+      coast.markReturn(next.tile,next.change,state.me.seat)
+      coast.choose(next.tile,true)
+    }
+    if(coast)positions(wide)
+  }
+  moveButton.onclick=()=>{
+    const move=bearing?.move
+    if(!move)return
+    stow()
+    if(move.kind==='filed'){
+      const filed=$('filed')
+      filed.scrollIntoView({block:'center',behavior:'instant'});filed.tabIndex=-1;filed.focus({preventScroll:true})
+      return
+    }
+    if(move.site)pickMarch(move.site)
+    else{pick(move.tile,null,true);if(move.effort){effort=move.effort;paint()}}
+    $('deck-name').focus({preventScroll:true})
+  }
   function showFooting(){
+    stow()
     if(!state?.me)return
     folded=false;freight.reset();mode='footing';choice=state.me.home;unit=null;notice=''
     coast?.markMarch(null,null);coast?.choose(choice,true);paint()
@@ -114,6 +154,7 @@ export function deck({submit,found,reload}){
   $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
   function pickMarch(id){
     if(!allStops[id])return
+    stow()
     regionsOpen=false
     if(returnedCargo?.site!==id)returnedCargo=null
     if(mode!=='march')freight.reset()
@@ -156,6 +197,15 @@ export function deck({submit,found,reload}){
   function positions(isWide){
     wide=isWide;el.dataset.wide=String(wide);$('deck-wide').setAttribute('aria-pressed',String(wide))
     if(!coast||disabled)return
+    if(bearing){
+      const pt=coast.project(bearing.tile,.68),width=el.clientWidth,height=el.clientHeight
+      standard.hidden=pt.x<0||pt.x>width||pt.y<84||pt.y>height-50
+      if(!standard.hidden){
+        const x=Math.max(6,Math.min(width-standard.offsetWidth-6,pt.x-standard.offsetWidth/2))
+        const y=Math.max(80,pt.y-standard.offsetHeight-14)
+        standard.style.left=Math.round(x)+'px';standard.style.top=Math.round(y)+'px'
+      }
+    }
     const tag=wide&&folded&&['tile','march'].includes(mode)
     ctx.classList.toggle('chart-tag',tag);$('deck-unfold').hidden=!tag
     atlas.draw(wide,coast)
@@ -223,10 +273,13 @@ export function deck({submit,found,reload}){
     if(disabled||coast)return
     try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
-      if(state)coast.update(state);if(mode==='march')coast.marchFocus(station);positions(wide)
+      if(state)coast.update(state)
+      if(mode==='march')coast.marchFocus(station)
+      else if(bearing)displayBearing(bearing,true)
+      positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';effort=1;notice='';coast?.choose(id,travel,kind);paint()}
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
@@ -370,7 +423,8 @@ export function deck({submit,found,reload}){
   el.addEventListener('pointerdown',e=>{
     activated=null
     const button=e.target.closest('button')
-    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+    // The return placard disappears on activation. Let its native click finish before handing off focus.
+    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
   })
   el.addEventListener('pointercancel',()=>{tap=null})
   el.addEventListener('pointerup',e=>{
@@ -432,6 +486,12 @@ export function deck({submit,found,reload}){
     }
     atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled)
     posts(v);coast?.update(v);paint()
+    const returning=(!old&&mode==='idle')||bearing
+    if(returning){
+      const next=returnBearing(v)
+      if(next){displayBearing(next,!bearing||next.tile!==bearing.tile||next.change!==bearing.change);return}
+      stow()
+    }
     if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own
       const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered','winch']]

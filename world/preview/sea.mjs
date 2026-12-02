@@ -1,7 +1,7 @@
 import {createReliefCoast,found,chart,setOrders,shiftMooring,tick} from '../engine.mjs'
 import {requireWorldStorage} from './storage-boundary.mjs'
 import {regionalExtension} from '../regional-trade.mjs'
-import {checkpoint,homecoming,nextMoves} from '../homecoming.mjs'
+import {checkpoint,homecoming,nextMoves,needsReturnReport} from '../homecoming.mjs'
 
 export class ChartError extends Error {
   constructor(status,message){super(message);this.status=status}
@@ -98,10 +98,10 @@ export async function visit(db,owner,digest,route,input,now,regions=false){
     const view=chart(world,seat)
     if(!view.me)return {status:200,body:view}
     const before=row.checkpoint && JSON.parse(row.checkpoint)
-    const remember=changed || route==='ack' || !before || (route==='state' && input.visit && view.tide-before.tide===1)
+    const remember=changed || route==='ack' || !before || (route==='state' && input.visit && view.tide-before.tide===1 && !needsReturnReport(view,before))
     const mark=remember?checkpoint(view):before
     let report=null
-    if(view.tide-mark.tide>=2){
+    if(needsReturnReport(view,mark)){
       const log=await db.prepare('SELECT record FROM preview_tides WHERE tide>? AND tide<=? ORDER BY tide DESC LIMIT 32')
         .bind(mark.tide,view.tide).all()
       report=homecoming(view,mark,log.results.reverse().map(e=>JSON.parse(e.record)))

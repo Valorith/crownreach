@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {returnStandard,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -455,6 +455,12 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
     dirty=true
   }
+  let lossStandard=null
+  function markReturn(tile,change,seat){
+    if(lossStandard){scene.remove(lossStandard);disposeObject(lossStandard);lossStandard=null}
+    if(tile!=null){lossStandard=returnStandard(tile,change,seat);scene.add(lossStandard)}
+    renderer.shadowMap.needsUpdate=true;wake()
+  }
   function zoom(factor){targetSpan=clamp(targetSpan*factor,3.2,wide());dirty=true}
   function go(id,close=true){
     const piece=pickedUnit==='Packet landing'?handover: ['Harbour cutter','Packet caravan','Relief packet'].includes(pickedUnit)?packet:null
@@ -739,6 +745,6 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
-    marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
+    markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

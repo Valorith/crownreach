@@ -10,7 +10,7 @@ export function showDispatch(v) {
   document.body.classList.toggle('has-return',Boolean(report))
   if(visible && charter && v.me.seat!==0)$('coast-report').hidden=true
   if(!visible)return
-  $('return-title').textContent=report?'While you were away · '+report.elapsed+' tides':'Your free-port charter'
+  $('return-title').textContent=report?'While you were away · '+report.elapsed+(report.elapsed===1?' tide':' tides'):'Your free-port charter'
   $('ack-return').hidden=!report
   const lines=[]
   if(report){

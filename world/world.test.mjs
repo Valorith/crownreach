@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createWorld, found, forecast, homes, routes, chart, setOrders, tick, PERIOD } from './engine.mjs'
 import { openSea } from './store.mjs'
+import { needsReturnReport } from './homecoming.mjs'
 import {greatSites as tiles, greatGraph as graph} from '../public/great-chart.js'
 
 function play(world,seat,order,policy='watch') {
@@ -131,4 +132,15 @@ test('durable clock without a visitor, overlapping writers, private orders, stal
     assert.equal(one.advance().ticks,24);assert.equal(two.advance().ticks,24);assert.equal(one.advance().ticks,3)
     assert.deepEqual(two.history(),Array.from({length:52},(_,i)=>i+1))
   }finally{one.close();two.close();rmSync(dir,{recursive:true,force:true})}
+})
+
+test('one missed tide preserves a personal loss or supply cut until acknowledged',()=>{
+  const prior={tide:18,holdings:[0,1],linked:[0,1]}
+  const view={tide:19,owners:[2,2,null],me:{seat:2,supplied:[0,1]}}
+  assert.equal(needsReturnReport(view,prior),false)
+  assert.equal(needsReturnReport({...view,owners:[2,2,4]},prior),false)
+  assert.equal(needsReturnReport({...view,owners:[2,4,null]},prior),true)
+  assert.equal(needsReturnReport({...view,me:{seat:2,supplied:[0]}},prior),true)
+  assert.equal(needsReturnReport({...view,tide:20},prior),true)
+  assert.equal(needsReturnReport(view,{...prior,tide:19}),false)
 })

@@ -31,6 +31,24 @@ export function leads(v){
   }
   return choices
 }
+// A return bearing is derived entirely from this captain's checkpoint and current public terrain.
+export function returnBearing(v){
+  const log=v.homecoming
+  if(!v.me||!v.interregions?.fishery||!log)return null
+  const lost=log.lost.find(id=>v.owners[id]!==v.me.seat)
+  const tile=lost??log.isolated.find(id=>v.owners[id]===v.me.seat&&!v.me.supplied.includes(id))
+  if(tile==null)return null
+  const change=lost==null?'isolated':'lost'
+  const options=leads(v),route=v.routes.find(r=>r.to===tile&&r.fee+3<=v.me.stores)
+  let move
+  const cargo=v.interregions.own?.cargo
+  if(v.me.order)move={kind:'filed',title:'Review filed order'}
+  else if(cargo)move={site:cargo.at,kind:'trade',title:'Find your freight'}
+  else if(change==='lost'&&route)move={tile,effort:3,title:'Plot a return landing'}
+  else if(v.interregions.fishery.canFile)move=options.find(q=>q.kind==='berth')
+  move??=options.find(q=>q.kind==='trade')??options.find(q=>q.kind==='land')??options[0]
+  return {tile,change,since:log.since,move}
+}
 // A divided shore is public geography. Applications and other crews' stamps never enter this signal.
 export function berthSignal(v){
   const f=v.interregions?.fishery

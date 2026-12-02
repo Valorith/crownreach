@@ -25,6 +25,11 @@
       <div class="deck-tide"><button id="deck-flood" type="button" hidden></button><button id="deck-refresh" type="button"></button><div><b id="deck-age">Reading tide</b><span id="deck-weather"><i id="deck-weather-icon"></i><span id="deck-forecast"></span></span></div></div>
       <div class="deck-port"><span id="deck-balance" hidden><i id="deck-balance-icon"></i><b id="deck-stores"></b></span><button id="deck-found" type="button" hidden></button><button id="deck-nav" type="button" hidden></button><button id="deck-ledger" type="button"></button></div>
       <div class="deck-lens"><button id="deck-home" type="button"></button><button id="deck-wide" type="button"></button><span></span><button id="deck-minus" type="button"></button><button id="deck-plus" type="button"></button></div>
+      <aside id="return-standard" aria-label="Your return bearing" hidden>
+        <b id="standard-place" aria-live="polite"></b><small id="standard-time"></small>
+        <button type="button" id="standard-stow" aria-label="Mark return report read" title="Mark return report read"></button>
+        <button type="button" id="standard-move"></button>
+      </aside>
       <div id="deck-context" role="region" aria-label="Selected coastal object" hidden>
         <button type="button" id="deck-close"></button><button type="button" id="deck-unfold" aria-label="Open selected orders" hidden></button><small id="deck-caption"></small><h2 id="deck-name" tabindex="-1" aria-live="polite"></h2><p id="deck-detail"></p>
         <div id="deck-effort" role="group" aria-label="Crew committed" hidden><span>Crew</span><button type="button" aria-label="Commit one crew" value="1">I</button><button type="button" aria-label="Commit two crew" value="2">II</button><button type="button" aria-label="Commit three crew" value="3">III</button></div>

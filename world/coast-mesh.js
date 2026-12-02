@@ -673,3 +673,24 @@ export function marketLoads(m,factorSite){
 }
 
 export {Surface,noise,rings,color,beam,corner,home,slit,beacon}
+
+// A struck house pennant or a divided towline marks one change remembered by the returning captain.
+export function returnStandard(id,change,seat){
+  const b=new Surface(),p=geography[id],x=p.x+.43,y=p.y,z=p.z+.38
+  b.id=id
+  const at=(u,h,v)=>[x+u,y+h,z+v],ink=seatInks[seat]??'#77534b'
+  rings(b,x,y-.02,z,[[.135,0,.11],[.125,.09,.10],[.084,.16,.077]],6,'#756b5b')
+  if(change==='lost'){
+    beam(b,at(0,.05,0),at(-.13,.91,-.025),.036,'#604337')
+    rings(b,x-.13,y+.88,z-.025,[[.04,0],[.048,.035],[.015,.11]],7,'#e2b46a')
+    const a=at(-.115,.78,0),c=at(.22,.62,.025),d=at(.17,.49,.09),e=at(.28,.39,.015),f=at(-.054,.49,.015)
+    b.tri(a,c,d,ink);b.tri(a,d,f,ink);b.tri(f,d,e,ink)
+    b.quad(at(-.094,.74,.012),at(-.048,.72,.022),at(.008,.51,.036),at(-.038,.52,.032),'#f5dab0')
+    beam(b,at(-.24,.08,.04),at(.22,.23,.09),.033,'#b48854')
+  }else{
+    for(const u of [-.19,.17]){beam(b,at(u,0,0),at(u,.59,0),.044,'#6e5141');rings(b,x+u,y+.54,z,[[.06,0],[.065,.05],[.036,.09]],6,'#d5a35d')}
+    beam(b,at(-.19,.46,0),at(-.07,.23,.045),.022,'#eee0ad')
+    beam(b,at(.17,.46,0),at(.065,.32,.035),.022,'#eee0ad')
+  }
+  return b.mesh()
+}

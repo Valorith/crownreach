@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
 import {openAtlas,openJungleRoads,regionalExtension} from './regional-trade.mjs'
-import {leads,berthSignal} from './foothold.js'
+import {leads,berthSignal,returnBearing} from './foothold.js'
 const put=(w,seat,order)=>setOrders(w,seat,{tide:w.tide,policy:'shelter',order})
 const cargo=source=>({type:'regional-load',region:'ochre',source,course:'barge'})
 const lease={type:'loft-berth'}
@@ -68,4 +68,20 @@ test('long-lived provenance stays bounded, unclaimed stamps expire, and fresh ar
   const a=found(w,'Late hand',0,'merchant'),v=chart(w,a)
   assert.ok(leads(v).some(x=>x.kind==='land'));assert.ok(leads(v).some(x=>x.kind==='trade'))
   assert.ok(occupied>0&&occupied<96);console.log('96 unattended simulation tides: berth occupied',occupied,'longest run',longest)
+})
+
+test('a returning merchant can inspect an existing filing or cargo even during a new berth offer',()=>{
+  const w=createReliefCoast(0),seat=found(w,'Pipit',0,'merchant')
+  openAtlas(w)
+  put(w,seat,cargo('rose'))
+  const report={lost:[3],isolated:[],since:w.tide-1}
+  const filed=chart(w,seat)
+  assert.equal(returnBearing({...filed,homecoming:report}).move.kind,'filed')
+  tick(w)
+  const sailing=chart(w,seat)
+  sailing.interregions.fishery.canFile=true
+  const move=returnBearing({...sailing,homecoming:report}).move
+  assert.equal(move.site,sailing.interregions.own.cargo.at)
+  assert.equal(move.title,'Find your freight')
+  assert.equal(returnBearing({...sailing,homecoming:null}),null)
 })
