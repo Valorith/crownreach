@@ -37,3 +37,12 @@ Keep the dedicated `GOOGLE_CLIENT_ID`, secret `GOOGLE_CLIENT_SECRET`, and exact 
 The integration suite uses the compiled artifact with Miniflare/workerd and local D1. It applies the packaged SQL, creates a full table, races writes and deadlines, restarts the isolate against the same D1 files, verifies fog, and resolves the match to a council verdict. It then opens the actual Worker-served game in isolated browser contexts and checks refresh/rejoin. The tests drive the actual Google callback implementation with signed tokens from a local fixture, two independent accounts, same-email separation, existing seat recovery, revoked and expired cookies, guest isolation and restart. Live release observations are recorded in QA.md.
 
 D1 operations follow the [Cloudflare D1 API](https://developers.cloudflare.com/d1/worker-api/d1-database/). Local verification uses [Miniflare’s D1 binding](https://developers.cloudflare.com/workers/testing/miniflare/storage/d1/).
+
+
+## Public four-region practice release
+
+Public version 6 adds a device-saved solo practice chart at `/soundings/`. It uses the reviewed four-region coast, two autonomous NPC kingdoms and real one-minute tides. The browser stores a single charter in IndexedDB and advances due tides when the chart is open. Other devices and profiles have independent voyages. Returning in the same profile restores the charter and pending orders. The public Google multiplayer tables continue to use their existing Worker, sessions and D1 schema.
+
+Sites source `92af7b6d7b622c63ddf5e587ef653d8b540f6aeb` was saved as `appgprj_6b0ed47bcd8c8191993ac08da2e25c04~appgver_ddbd5a5829cc8191857c23188f0150eb`. Deployment `appgdep_6b0f69354f448191be4aa1e372f20282` succeeded at runtime settings revision 5. Saved archive checksum (Sites) `sha256:2e61139eb073dcdda2858d4504084f555d03528fcb7f7f41d76dda4053b94b65`. Rollback is saved version 5, `appgprj_6b0ed47bcd8c8191993ac08da2e25c04~appgver_a1f803ea69b881918db21cc9c659c506`. Its source is `6451859b8ccbd6aeeef556ae8613df261736a575`. Both releases use the same three D1 migrations.
+
+A hosted shared four-region world still requires isolated storage and recovery, player admission, and a verified unattended tide writer. The local two-human rehearsal stays a separate launch mode.

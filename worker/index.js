@@ -165,8 +165,9 @@ export default {
         route = url.pathname
       if (request.method === 'GET' && Object.hasOwn(assets, route)) {
         const mime =
-          route === '/'
+          (route === '/' || route === '/soundings/')
             ? 'text/html'
+            : route.endsWith('.txt') ? 'text/plain'
             : route.endsWith('.css')
               ? 'text/css'
               : route.endsWith('.svg')

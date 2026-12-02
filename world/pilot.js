@@ -1,3 +1,4 @@
+import {call} from '/session.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
 import {showDispatch,returnPins,ports} from '/return.js'
@@ -23,13 +24,6 @@ const updateDeck=deck({
   found:async input=>render(await call('/found',input)),
   reload:()=>refresh()
 })
-async function call(url,body) {
-  const result=await fetch(url,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {})
-  if(result.status===401 && $('account-charter')){location.replace('/');throw Error('Your sign-in has expired.')}
-  const data=await result.json()
-  if (!result.ok) throw Error(data.error || 'The chart could not be read.')
-  return data
-}
 const chartPreference=me=>'cr-relief-chart.'+me.seat+'.'+me.founded
 function chooseChart(me,relief){
   setPacket(relief);localStorage.setItem(chartPreference(me),relief?'relief':'coast')

@@ -1,3 +1,4 @@
+import { practiceAssets } from './practice-assets.mjs'
 import { build } from 'esbuild'
 import { readFile, mkdir, copyFile, cp, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +28,7 @@ const assets = Object.fromEntries(
     ]),
   ),
 )
+Object.assign(assets, await practiceAssets(root))
 const manifest = JSON.parse(await readFile(path.join(root, '.openai/hosting.json'), 'utf8'))
 assert.equal(manifest.d1, 'DB')
 assert.equal(manifest.static, undefined)

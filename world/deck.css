@@ -251,3 +251,20 @@
 @media(max-width:620px){#voyage #strategic-atlas .atlas-switch{top:81px}#strategic-atlas .atlas-switch b{font-size:12px}}
 #strategic-atlas polygon{fill:#ffedac;stroke:#173d40;stroke-width:1.7;stroke-linejoin:round}
 #strategic-atlas g path{fill:#d6a35d;stroke:#453e31;stroke-width:1.2}
+
+.practice-home,
+.practice-note { display: none }
+.device-practice .shared-brand { display: none }
+.device-practice .deck-mast { pointer-events: auto }
+.device-practice .practice-home {
+  display: inline;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}
+.device-practice .practice-note {
+  display: block;
+  font: 600 10px/1.2 system-ui;
+  color: #ffe0a4;
+}

@@ -13,6 +13,7 @@
     "world:preview:browser": "node world/preview/browser.mjs",
     "world:relief": "node world/server.mjs --relief",
     "world:coast": "node world/server.mjs --coast",
+    "world:solo:check": "node tests/solo-soundings.mjs --node",
     "world:playtest": "node world/playtest.mjs",
     "world:playtest:check": "node world/playtest-browser.mjs",
     "world:play": "node world/server.mjs --play",

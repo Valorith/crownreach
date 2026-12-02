@@ -4,6 +4,10 @@ Crownreach is a simultaneous-turn strategy game for two to six human and compute
 
 [Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). Play solo as a guest or sign in with Google to host, join or rejoin human tables. [Hosted setup and access](SITES.md).
 
+## Four-region solo practice
+
+On the [Crownreach Site](https://crownreach.rgagnier06.chatgpt.site/soundings/), choose a crown or merchant charter and play the coast, desert, Arctic and jungle from one chart. Practice saves to this browser profile. A tide takes one minute, and the chart settles missed tides on return. The public homepage also offers Google multiplayer tables. To play solo from this checkout, run `npm.cmd start` and choose **Four-region solo practice**. For a two-person local shared world, use the [ten-minute playtest](world/LOCAL-PLAYTEST.md).
+
 ## Persistent world pilot
 
 The local persistent coast opens in a Three.js diorama. Drag to pan and use the wheel, pinch or telescope to change scale. Select a tile, vessel or ferry for its orders. A merchant can open the cutter or a posted receiving quay, compare sailings, and file a real relief order. The telescope fits the archipelago and folds the selected order slip into a small clickable marker. The book icon opens the complete engraved chart and manifest. On a fresh checkout run `npm.cmd ci` once to install the pinned renderer.

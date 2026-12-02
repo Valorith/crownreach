@@ -96,9 +96,19 @@ export function host({
     }
   }, 1000)
   tick.unref()
+  let practice
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost')
+      if(req.method==='GET'&&url.pathname.startsWith('/soundings/')){
+        practice??=import('./scripts/practice-assets.mjs').then(module=>module.practiceAssets(base)).catch(error=>{practice=null;throw error})
+        const files=await practice
+        if(!Object.hasOwn(files,url.pathname))return json(res,404,{error:'Unknown chart asset.'})
+        const type=url.pathname.endsWith('/')?'text/html':url.pathname.endsWith('.css')?'text/css':url.pathname.endsWith('.txt')?'text/plain':'text/javascript'
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'})
+        res.end(files[url.pathname])
+        return
+      }
       if (req.method === 'GET' && assets.has(url.pathname)) {
         const f = assets.get(url.pathname),
           ext = f.split('.').pop()
