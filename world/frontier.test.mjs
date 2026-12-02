@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import path from 'node:path'
+import {DatabaseSync} from 'node:sqlite'
+import * as old from '../public/great-chart.js'
+import {greatSites as tiles,greatGraph as graph,merehaven,chartId} from '../public/merehaven-chart.js'
+import {chart,createFrontierCoast,createReliefCoast,found,setOrders,tick} from './engine.mjs'
+import {regionalExtension} from './regional-trade.mjs'
+import {serve} from './server.mjs'
+
+const tile=name=>tiles.find(t=>t.name===name).id
+function trial(){
+  const w=createFrontierCoast(0)
+  regionalExtension('play')(w)
+  return w
+}
+function land(w,seat,name,effort=1,policy='harvest'){
+  const to=tile(name)
+  setOrders(w,seat,{tide:w.tide,policy,order:{to,effort}})
+}
+test('The optional coast appends connected axial land without changing old addresses or links',()=>{
+  assert.equal(tiles.length,153)
+  assert.equal(new Set(tiles.map(t=>t.axial.join(','))).size,153)
+  assert.deepEqual(tiles.slice(0,120),old.greatSites)
+  for(let i=0;i<120;i++)assert.deepEqual(graph[i].filter(id=>id<120),old.greatGraph[i])
+  const gateways=graph.slice(0,120).filter(adjacent=>adjacent.some(id=>id>=120))
+  assert.equal(gateways.length,5)
+  assert.equal(gateways.flat().filter(id=>id>=120).length,9)
+  const seen=new Set([merehaven])
+  for(const at of seen)for(const id of graph[at])seen.add(id)
+  assert.equal(seen.size,153)
+  const w=createReliefCoast(0),s=found(w,'Old coast',undefined,'merchant')
+  assert.equal(w.owners.length,120)
+  assert.ok(chart(w,s).routes.every(r=>r.to<120))
+  assert.throws(()=>land(w,s,'Hook Weir'))
+})
+test('Two supplied walks converge at a productive mill; the late river captain can win the race and lose the holding',()=>{
+  const w=trial(),ridge=found(w,'Cedar',merehaven,'merchant')
+  land(w,ridge,'High Coppice');tick(w)
+  const late=found(w,'Willow',merehaven,'merchant')
+  for(const [a,b] of [['Tor Gate','Hook Weir'],['Bracken Stair','Willow Causeway'],['Dry Sledway','Rillwater Mill']]){
+    land(w,ridge,a);land(w,late,b)
+    assert.ok(!('order' in chart(w,late).kingdoms[ridge]))
+    tick(w)
+  }
+  const mill=tile('Rillwater Mill')
+  assert.equal(w.tide,8);assert.equal(w.owners[mill],late)
+  assert.deepEqual([w.kingdoms[ridge].stores,w.kingdoms[late].stores],[8,10])
+  assert.deepEqual([chart(w,ridge).me.supplied.length,chart(w,late).me.supplied.length],[4,3])
+  assert.ok(!chart(w,ridge).routes.some(r=>r.to===mill))
+  tick(w);tick(w)
+  land(w,ridge,'Rillwater Mill',3)
+  const copy=structuredClone(w)
+  tick(w);tick(copy);assert.deepEqual(copy,w)
+  assert.equal(w.owners[mill],ridge);assert.equal(w.tide,11)
+  assert.equal(w.owners[merehaven],null);assert.equal(chart(w,late).me.supplied.length,2)
+})
+test('Matched surge: exposed landing fails on one crew and succeeds with shelter; sheltered coppice works on harvest',()=>{
+  const base=trial()
+  while(base.tide<9)tick(base)
+  const s=found(base,'Storm entrant',merehaven,'merchant')
+  for(const [name,policy,earned] of [['Hook Weir','harvest',false],['Hook Weir','shelter',true],['High Coppice','harvest',true]]){
+    const w=structuredClone(base),q=chart(w,s).routes.find(r=>r.to===tile(name))
+    assert.equal(q.approach.loss,Number(name==='Hook Weir'))
+    land(w,s,name,1,policy);tick(w)
+    assert.equal(w.owners[tile(name)]===s,earned)
+    assert.equal(w.kingdoms[s].stores,earned?(policy==='harvest'?6:5):4)
+  }
+})
+test('The loopback host rejects a crossed chart binding before settling either existing save',async()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'cr-reach-bind-'))
+  try{
+    for(const frontier of [false,true]){
+      const file=path.join(dir,String(frontier)+'.sqlite')
+      const host=await serve({file,port:0,regions:'play',frontier,now:()=>0});await host.close()
+      const read=()=>{const db=new DatabaseSync(file,{readOnly:true});try{return db.prepare('SELECT state FROM sea').get().state}finally{db.close()}}
+      const prior=read()
+      assert.equal(JSON.parse(prior).coast.chart,frontier?chartId:undefined)
+      await assert.rejects(serve({file,port:0,frontier:!frontier,now:()=>1e12}),/different chart/)
+      assert.equal(read(),prior)
+    }
+  }finally{await rm(dir,{recursive:true,force:true})}
+})

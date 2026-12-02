@@ -58,8 +58,8 @@ function observe(row,v,age){
   row.longestDry=Math.max(row.longestDry,row.dry)
 }
 
-export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFirstDraw,orderFor}={}){
-  let w=createReliefCoast(0);openAtlas(w)
+export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFirstDraw,orderFor,create=createReliefCoast,carrierPort}={}){
+  let w=create(0);openAtlas(w)
   if(legacy)w.interregions.fishery.version=3
   for(let i=0;i<offset;i++)tick(w)
   const seats=[],result={storms:0,closedTides:0,freightHolds:0,leagueDepartures:0,leagueLast:0,ceilingTides:0,ceilingWithRoom:0,
@@ -68,7 +68,7 @@ export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFi
   for(let age=0;age<duration;age++){
     const role=age===0?0:age===4?1:age===late?2:null
     if(role!=null){
-      const join=world=>found(world,roles[role],role===2?port:undefined,role===0?'crown':'merchant')
+      const join=world=>found(world,roles[role],role===2?port:role===1?carrierPort:undefined,role===0?'crown':'merchant')
       seats.push(join(w));if(mirror)join(mirror)
     }
     for(const [index,seat] of seats.entries()){

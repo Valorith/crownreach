@@ -11,13 +11,15 @@ import {reedbank,returnStandard,coastalWatch,harbourRing,geography,buildLand,sho
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
 // Bake a small distance field from the real land centres once. No per-tile shader loops.
+const southPan=Math.max(12,...geography.map(p=>p.z+1))
+const seaDepth=Math.max(30,...geography.map(p=>(p.z+2)*2))
 function depthChart(points=geography,extent=48){
-  const width=Math.round(extent*256/48),height=160,bytes=new Uint8Array(width*height)
+  const width=Math.round(extent*256/48),height=Math.round(seaDepth*160/30),bytes=new Uint8Array(width*height)
   for(const p of points){
-    const cx=(p.x/extent+.5)*width,cy=(p.z/30+.5)*height,r=width/extent*2
+    const cx=(p.x/extent+.5)*width,cy=(p.z/seaDepth+.5)*height,r=width/extent*2
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(height,cy+r+1);y++)
       for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(width,cx+r+1);x++){
-        const d=Math.hypot((x+.5-cx)*extent/width,(y+.5-cy)*30/height)
+        const d=Math.hypot((x+.5-cx)*extent/width,(y+.5-cy)*seaDepth/height)
         const val=Math.round(255*clamp((2.0-d)/1.2,0,1))
         bytes[y*width+x]=Math.max(bytes[y*width+x],val)
       }
@@ -30,13 +32,13 @@ void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*
 `
 const waterFragment=`
 varying vec3 wp;
-uniform sampler2D shoals;uniform float chartWidth;uniform float clock;uniform vec2 front;uniform float strength;
+uniform sampler2D shoals;uniform float chartWidth;uniform float chartDepth;uniform float clock;uniform vec2 front;uniform float strength;
 float hash(vec2 p){return fract(sin(dot(p,vec2(57.2,119.1)))*4375.17);}
 float noise(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 i=floor(p);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 void main(){
  vec2 p=wp.xz;float current=noise(p*.26)+.4*noise(p*.75);
  vec3 sea=mix(vec3(.084,.296,.325),vec3(.216,.526,.525),smoothstep(.10,1.37,current+.16*sin(p.y*.23)));
- float shallow=texture2D(shoals,p/vec2(chartWidth,30.)+.5).r;
+ float shallow=texture2D(shoals,p/vec2(chartWidth,chartDepth)+.5).r;
  sea=mix(sea,vec3(.37,.68,.60),smoothstep(.08,.91,shallow)*.88);
  float wash=sin(shallow*24.-clock*1.2+noise(p*2.8)*3.);
  sea+=vec3(.075,.095,.075)*smoothstep(.78,.99,wash)*smoothstep(.12,.82,shallow);
@@ -90,7 +92,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.013;scene.add(sun.target)
   const built=buildLand();scene.add(built.ground,built.shallows)
   const waterMat=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,
-    uniforms:{shoals:{value:depthChart()},chartWidth:{value:48},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
+    uniforms:{shoals:{value:depthChart()},chartWidth:{value:48},chartDepth:{value:seaDepth},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
   const water=new T.Mesh(new T.PlaneGeometry(500,500),waterMat);water.rotation.x=-Math.PI/2;scene.add(water)
   const borders=new T.Group(),markers=new T.Group(),motion=new T.Group(),selection=new T.Group()
   const lanes=new T.Group()
@@ -792,7 +794,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       const b=[...pointer.values()].find(b=>b!==a),d=Math.hypot(x-b.x,y-b.y);if(d>8&&pinch>8)zoom(pinch/d);pinch=d
     }else{
       if(Math.hypot(x-a.sx,y-a.sy)>5)gesture=true
-      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,weald?-34:-22,inland?36:22);goal.y=clamp(goal.y+p.z-q.z,north?-24:-12,12);focus.copy(goal);recamera()}}
+      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,weald?-34:-22,inland?36:22);goal.y=clamp(goal.y+p.z-q.z,north?-24:-12,southPan);focus.copy(goal);recamera()}}
     }
     a.x=x;a.y=y;wake()
   })

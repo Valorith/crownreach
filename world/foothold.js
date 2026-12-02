@@ -14,7 +14,16 @@ export function leads(v,name=id=>'Tile '+id){
     const title=r.fishery?'Land at Marsh Fell':r.holding==null?'Scout a landing':'Challenge '+(r.approach?.name??'a holding')
     choices.push({tile:r.to,kind:'land',title,hint:cost+' stores · '+crew+' crew'})
   }
-  if(route){
+  const onReach=affordable.filter(r=>r.approach?.lane)
+  for(const lane of ['river','ridge','mill']){
+    const r=onReach.filter(r=>r.approach.lane===lane).sort((a,b)=>b.approach.step-a.approach.step)[0]
+    if(!r)continue
+    const terms=landingTerms(r,k.stores),label={river:'River road',ridge:'High road',mill:'Mill landing'}[lane]
+    const remaining=(lane==='ridge'?5:3)-r.approach.step
+    const distance=remaining>0?' · '+remaining+' more to mill':''
+    choices.push({tile:r.to,kind:'land',title:label+' · '+r.approach.name,hint:terms.cost+' stores · '+(r.approach.loss?'surge costs 1 crew':lane==='ridge'?'sheltered':'open this tide')+distance})
+  }
+  if(route&&!onReach.length){
     landing(route)
     if(route.holding!=null){
       const alternative=affordable.find(r=>r.to!==route.to)

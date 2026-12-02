@@ -1,7 +1,10 @@
+import {greatSites} from '/geography.js'
 import {sign} from '/regional-instrument.js'
 import {ochre} from '/regional-catalog.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const positions=[['loom','Rainward Weald'],['frost','White Reach'],['market','Pearl Narrows'],['rose','Ochre March']]
+const frontierQuay=greatSites.find(s=>s.landmark==='quay')
+if(frontierQuay)positions.push([frontierQuay.id,'Rillwater Reach'])
 const NS='http://www.w3.org/2000/svg'
 const svgNode=(parent,name)=>{const node=document.createElementNS(NS,name);parent.append(node);return node}
 export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCourse}){

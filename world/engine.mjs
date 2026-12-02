@@ -1,5 +1,6 @@
-import { greatSites as tiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
+import { greatSites as originalTiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
+import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven} from '../public/merehaven-chart.js'
 import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
 import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
@@ -27,8 +28,9 @@ const capitals = world => homes.map((_, i) => capital(world,i))
 const narrows = world => world.coast?.revision >= 2
 const ferry = [35,58]
 function neighbors(world, id) {
-  if (!narrows(world) || !ferry.includes(id) || ferryClosed(world,world.tide+1)) return graph[id]
-  return [...graph[id], (id === ferry[0] ? ferry[1] : ferry[0])]
+  const links=isFrontier(world)?riverGraph[id]:graph[id]
+  if (!narrows(world) || !ferry.includes(id) || ferryClosed(world,world.tide+1)) return links
+  return [...links, (id === ferry[0] ? ferry[1] : ferry[0])]
 }
 function watchPost(world, seat) {
   const post = world.kingdoms[seat].watchAt
@@ -45,18 +47,20 @@ function settle(world, seat, name, npc) {
 }
 export function createWorld(now) {
   const world = { version: 1, tide: 0, due: (Math.floor(now / PERIOD) + 1) * PERIOD,
-    owners: tiles.map(() => null), respite: tiles.map(() => 0), kingdoms: Array(6).fill(null), journal: [] }
+    owners: originalTiles.map(() => null), respite: originalTiles.map(() => 0), kingdoms: Array(6).fill(null), journal: [] }
   for (const [n, seat] of [1,3,5].entries()) settle(world, seat, npcNames[n], true)
   return world
 }
 export function openMoorings(world,early=false) {
   if (world.kingdoms.includes(null) && !(early && world.relief)) return []
-  return homes.filter((_,i)=>!world.kingdoms[i]?.npc).map(home=>{
+  const available=homes.filter((_,i)=>!world.kingdoms[i]?.npc)
+  if(isFrontier(world))available.push(merehaven)
+  return available.map(home=>{
     const coast = neighbors(world,home).filter(id => !capitals(world).includes(id))
     const open = coast.filter(id=>world.owners[id] === null && world.respite[id]<=world.tide && !reserved(world,id))
     const waiting = world.kingdoms.filter(k=>k?.mooring===home && k.ticket!=null && k.order).length
     return {home,open:open.length,producers:open.filter(id=>tiles[id].estate || tiles[id].kind===5).length,waiting}
-  }).sort((a,b)=>Number(b.open>0)-Number(a.open>0) || a.waiting-b.waiting || b.producers-a.producers || b.open-a.open || a.home-b.home)
+  }).sort((a,b)=>Number(b.open>0)-Number(a.open>0) || a.waiting-b.waiting || Number(b.home===merehaven)-Number(a.home===merehaven) || b.producers-a.producers || b.open-a.open || a.home-b.home)
 }
 export function found(world, name, mooring, path) {
   const seat = world.kingdoms.indexOf(null)
@@ -132,7 +136,7 @@ export function routes(world, seat) {
     const other = world.owners[id]
     const partner=other!=null && world.kingdoms[seat]?.npc?warrant(world,world.kingdoms[other]):null
     if((berth?.tile===id && other===berth.sponsor) || (partner?.tile===id && partner.sponsor===seat))return false
-    return other !== seat && !capitals(world).includes(id) && world.respite[id] <= world.tide &&
+    return id!==merehaven && other !== seat && !capitals(world).includes(id) && world.respite[id] <= world.tide &&
       !reserved(world,id) &&
       (other === null || (!shell(world, seat) && !shell(world, other)))
   }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null) + Number(to===stationOnly||loftOnly&&to===loftTile), holding: world.owners[to],
@@ -201,6 +205,13 @@ export function createCoast(now, relief=false) {
 export function createReliefCoast(now){
   const world=createCoast(now,true)
   world.coast.revision=6
+  return world
+}
+export function createFrontierCoast(now){
+  const world=createReliefCoast(now)
+  world.coast.chart=chartId
+  world.coast.name='Pearl Narrows and Rillwater Reach'
+  for(let i=world.owners.length;i<tiles.length;i++){world.owners.push(null);world.respite.push(0)}
   return world
 }
 function coastBook(world,k) {
@@ -398,7 +409,7 @@ export function chart(world, seat) {
     routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,
       // Use only the terrain, public title, forecast, and the filing captain's own policy.
       // Supply and rival watch placements remain private.
-      approach:{name:tiles[r.to].name,loss:Number(me.policy!=='shelter'&&exposed(r.to,forecast(world.tide+1),world))}
+      approach:{name:tiles[r.to].name,...(tiles[r.to].step?{lane:tiles[r.to].landmark,step:tiles[r.to].step}:{}),loss:Number(me.policy!=='shelter'&&exposed(r.to,forecast(world.tide+1),world))}
     }:r) : [],
     moorings:!me || (me.mooring!=null && !world.owners.includes(seat)) ? portReadings(world,me,Boolean(me)) : [],
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,

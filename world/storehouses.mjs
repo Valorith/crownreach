@@ -1,8 +1,10 @@
-import {greatGraph as graph,greatSites as tiles} from '../public/great-chart.js'
+import {greatGraph as original} from '../public/great-chart.js'
 
+import {greatGraph as extended,greatSites as tiles,isFrontier} from '../public/merehaven-chart.js'
 import {forecast} from './weather.mjs'
 
-export function district(tile){
+export function district(tile,w){
+  const graph=isFrontier(w)?extended:original
   const seen=new Set([tile])
   let edge=[tile]
   for(let step=0;step<2;step++){
@@ -28,9 +30,10 @@ function nextSurge(w,reach){
   }
   return null
 }
-const nearby=new Map()
-function crops(tile){
-  if(!nearby.has(tile))nearby.set(tile,[...district(tile)].filter(floodLand))
+const districts=[new Map(),new Map()]
+function crops(tile,w){
+  const nearby=districts[Number(isFrontier(w))]
+  if(!nearby.has(tile))nearby.set(tile,[...district(tile,w)].filter(floodLand))
   return nearby.get(tile)
 }
 const capacity=house=>house.kind==='crown'?2:3
@@ -40,7 +43,7 @@ export function siteQuote(w,k,tile,home,link){
   const site=houseAt(w,tile)
   if(site?.keeper===k.seat)return null
   const kind=k.mooring==null && tile===home?'crown':'parish'
-  const reach=kind==='crown'?[...link].filter(floodLand):crops(tile)
+  const reach=kind==='crown'?[...link].filter(floodLand):crops(tile,w)
   if(kind==='parish' && !reach.length)return null
   return {tile,kind,cost:site?3:5,capacity:kind==='crown'?2:3,reach,next:nextSurge(w,reach)}
 }
@@ -75,7 +78,7 @@ export function distribute(w,economies,tide,events){
   const order=[...houses.filter(h=>h.kind==='crown'),...parishes.slice(first),...parishes.slice(0,first)]
   for(const h of order){
     if(h.stock===0)continue
-    const local=h.kind==='parish'?district(h.tile):null
+    const local=h.kind==='parish'?district(h.tile,w):null
     const candidates=[]
     for(const [seat,e] of economies){
       if((!local && seat!==h.keeper)||e.working.length>=3)continue
@@ -107,7 +110,7 @@ export function houseView(w,k,home,link){
   if(!w.relief)return null
   const sites=Object.values(w.storehouses??{}).map(h=>{
     const site={tile:h.tile,kind:h.kind,keeper:h.keeper}
-    if(h.kind==='parish')site.reach=crops(h.tile)
+    if(h.kind==='parish')site.reach=crops(h.tile,w)
     if(k && h.keeper===k.seat){
       const reach=h.kind==='crown'?[...link].filter(floodLand):site.reach
       Object.assign(site,{stock:h.stock,capacity:capacity(h),linked:link.has(h.tile),reach,next:nextSurge(w,reach)})

@@ -24,6 +24,12 @@ For the earlier coastal rules on a fresh coast, run `npm.cmd run world:relief` w
 
 The Shared Soundings is a separate local prototype for returning kingdoms, standing policies, NPC realms and regional surges. Run `npm.cmd run world:local` with Node 24 and open `http://127.0.0.1:4186`. When the capital berths fill, new kingdoms can share a working quay and establish their own holdings. Return after an absence to see changes and two map actions. The separate Pearl Narrows scenario starts two hostile charter companies near the harbour. Run `npm.cmd run world:coast` and open `http://127.0.0.1:4187`. [Pilot rules, evidence and release gates](world/README.md).
 
+### Rillwater Reach local frontier
+
+Run `npm.cmd run world:frontier` with Node 24, then open `http://127.0.0.1:4191`. In **Take a charter**, the merchant option starts at Merehaven. **Find a foothold** compares the low river road and sheltered high road to Rillwater Mill. **Rillwater Reach** on the strategic map returns you to the shared mooring. You can still found a crown or sail from another free port.
+
+This opt-in coast has 153 land hexes. It keeps its own `.crownreach/world-lab/merehaven-frontier-v1.sqlite` and charter cookie. Run `npm.cmd run world:frontier -- --tide-seconds=30` when creating a new world for a short local playtest. Restart with the same command to resume. Ctrl+C stops the server.
+
 ## Run on Windows
 
 Install Node.js 22.12 or newer. In PowerShell, from the project directory, run:

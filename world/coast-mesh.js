@@ -261,6 +261,21 @@ export function buildLand(){
       }
     }else if(s.kind===2){
       beacon(b,x,y,z,.85+noise(id)*.30);home(b,x+.27,y,z+.04,.22,.7,'#9a5e44')
+    }else if(s.landmark==='mill'){
+      home(b,x,y,z,.52,-.12,'#976146')
+      const u=x+.28,v=z+.05,hub=y+.25
+      for(let n=0;n<8;n++){
+        const a=n*tau/8,c=(n+1)*tau/8
+        const rim=t=>[u,hub+.23*Math.cos(t),v+.23*Math.sin(t)]
+        beam(b,[u,hub,v],rim(a),.02,'#b28b5d')
+        beam(b,rim(a),rim(c),.049,'#624c36')
+      }
+    }else if(s.landmark==='river'){
+      field(b,x,y,z,id)
+      for(const dx of [-.32,.32]){
+        beam(b,[x+dx,y,z+.3],[x+dx,y+.49,z+.3],.039,'#584a39')
+        beam(b,[x+dx,y+.31,z+.3],[x+dx,y+.4,z+.3],.044,'#e9d7a7')
+      }
     }else if(s.estate){field(b,x,y,z,id);for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)}
     else if(s.kind===3){
       home(b,x-.18,y,z,.23,id,'#97684e');home(b,x+.12,y,z-.16,.18,id+.9,'#9f7556')

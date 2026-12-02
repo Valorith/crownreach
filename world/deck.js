@@ -154,7 +154,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     name:id=>typeof id==='number'?portName(id):allStops[id].name,
     visit:(id,works)=>{
       focusAfterZoom=true
-      if(typeof id==='number')pick(id,works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
+      if(typeof id==='number')pick(id,tiles[id].landmark==='quay'?null:works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
     },
     inspectCourse:(way,site,source)=>{
       desk.chooseCourse(way);survey={site,source};focusAfterZoom=true;pickMarch(site)
@@ -454,10 +454,11 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
       $('deck-caption').textContent=t.address+' / '+(unit??names[t.kind])
       $('deck-name').textContent=title(choice)
-      let detail=owner?.name??'Open ground'
+      const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
+      let detail=owner?.name??frontierTerrain[t.landmark]??'Open ground'
       if(k?.supplied.includes(choice))detail+=' · Supplied'
       else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
-      if(v.forecast[0].region===t.isle)detail+=' · Regional surge'
+      if(v.forecast[0].region===t.isle&&t.landmark!=='ridge')detail+=' · Regional surge'
       const last=v.journal.at(-1)
       if(last?.events.some(e=>e.tile===choice&&['claim','held'].includes(e.kind)))detail+=' · '+(last.events.some(e=>e.tile===choice&&e.kind==='claim')?'Taken':'Held')+' T'+v.tide
       $('deck-detail').textContent=detail
@@ -500,6 +501,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
           if(k.cargo)action('Divert packet','ship',()=>submit({type:'packet',from:q.from,course:q.course,call:q.call}))
           else action('Plot relief sailing','ship',()=>pick(choice,'Receiving quay'))}
         else if(unit==='Relief packet' && v.relief?.cargo)$('deck-detail').textContent='Bound for '+title(v.relief.cargo.port)+' · Due '+v.relief.cargo.arrival
+        else if(t.landmark==='quay' && k?.mooring===choice)action('Compare approaches','scope',showFooting)
         else if(k && $('watch-tools').hidden && (k.home===choice||k.supplied.includes(choice)) && v.routes.length)action('Plot a landing','scope',plot)
       }
     }
@@ -581,6 +583,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
   open()
   return v=>{
     const old=state;state=v
+    if(!old&&!v.me&&v.coast?.chart==='merehaven-v1')$('deck-merchant').checked=true
     if(v.me?.order||!v.homecoming)returnedCargo=null
     if(old?.me?.order?.to!=null && v.tide>old.tide){
       const id=old.me.order.to

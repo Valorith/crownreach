@@ -8,10 +8,12 @@ import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
 import {reviewTerrain} from './coast-terrain-probe.mjs'
 import {PERIOD} from './engine.mjs'
+import {createFrontierCoast} from './engine.mjs'
 import {pilotTables,runCoast} from './combined-coast.mjs'
 
 const capture=process.argv.includes('--capture')
 const baseline=process.argv.includes('--baseline')
+const frontier=process.argv.includes('--frontier')
 const terrainBaseline=process.argv.includes('--terrain-baseline')
 const check=process.argv.includes('--terrain-check')
 const originalMesh=baseline||terrainBaseline||check?execFileSync('git',['show','f8d5d78:world/coast-mesh.js'],{encoding:'utf8'}):null
@@ -19,7 +21,7 @@ const previous=baseline?execFileSync('git',['show','0556b76:world/coast-camera.j
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 assert.ok(executablePath,'Set CHROME_PATH to an installed Chromium browser.')
 let world
-runCoast(pilotTables[1],{onFirstDraw:w=>{world=w}})
+runCoast(pilotTables[1],{...(frontier?{create:createFrontierCoast,carrierPort:4}:{}),onFirstDraw:w=>{world=w}})
 assert.equal(world.tide,67)
 const browser=await chromium.launch({executablePath,headless:true})
 
@@ -165,7 +167,7 @@ async function checkTerrain(page,phone){
 async function measure(phone){
   let time=world.due-1,host,ctx
   try{
-    host=await serve({regions:'play',file:':memory:',port:0,now:()=>time,initial:()=>structuredClone(world)})
+    host=await serve({frontier,regions:'play',file:':memory:',port:0,now:()=>time,initial:()=>structuredClone(world)})
     ctx=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1280,height:800},
       deviceScaleFactor:phone?2:1,hasTouch:phone,isMobile:phone,reducedMotion:'no-preference'})
     const page=await ctx.newPage(),errors=[]
@@ -254,7 +256,7 @@ async function measure(phone){
       assert.equal(phase.duplicateDraws,0,'A scene frame is submitted once')
     }
     assert.deepEqual(errors,[])
-    console.log(JSON.stringify({baseline,terrainBaseline,view:phone?'390x844 touch DPR2':'1280x800 desktop DPR1',
+    console.log(JSON.stringify({frontier,baseline,terrainBaseline,view:phone?'390x844 touch DPR2':'1280x800 desktop DPR1',
       ...phases,gpuTimer:await page.evaluate(()=>window.chartTimer),openLanes:network.frames[0].lanes,crews,delivery:delivered.interregions.own.winterReceipt.tide}))
     if(check){
       assert.ok(phases.closeIdle.coastTriangles[1]<phases.overview.coastTriangles[0],'The loft view must cull offscreen land')

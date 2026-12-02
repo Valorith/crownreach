@@ -2,24 +2,26 @@ import http from 'node:http'
 import path from 'node:path'
 import { readFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import {chartId as frontierId} from '../public/merehaven-chart.js'
 import { assets } from './assets.mjs'
 import { openSea } from './store.mjs'
 import {regionalExtension} from './regional-trade.mjs'
-import { createReliefCoast, createCoast, createWorld } from './engine.mjs'
+import { createFrontierCoast, createReliefCoast, createCoast, createWorld } from './engine.mjs'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
 const data=process.env.CROWNREACH_WORLD_DIR||path.join(root,'.crownreach','world-lab')
-function worldFile(coast,relief){return relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
-export async function serve({ regions = false, relief = regions, coast = relief, port = relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds, initial, trialCookie = false } = {}) {
+function worldFile(coast,relief,frontier){return frontier?'merehaven-frontier-v1.sqlite':relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
+export async function serve({ frontier = false, regions = frontier && 'play', relief = regions, coast = relief, port = frontier ? 4191 : relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds, initial, trialCookie = false } = {}) {
   if (!file) await mkdir(data,{recursive:true})
-  const create=initial??(relief?createReliefCoast:coast?createCoast:createWorld)
+  const create=initial??(frontier?createFrontierCoast:relief?createReliefCoast:coast?createCoast:createWorld)
   if(tideSeconds!==undefined&&(!Number.isInteger(tideSeconds)||tideSeconds<5||tideSeconds>86400))throw Error('New local tables support tides from 5 to 86400 seconds.')
-  const sea=openSea(file??path.join(data,worldFile(coast,relief)),now,time=>{
+  const sea=openSea(file??path.join(data,worldFile(coast,relief,frontier)),now,time=>{
     const w=create(time)
     if(tideSeconds!==undefined){w.tideLength=tideSeconds*1000;w.due=time+w.tideLength}
     return w
-  },regionalExtension(regions))
+  },regionalExtension(regions),frontier?frontierId:null)
+  const files=frontier?new Map([...assets,['/geography.js',['public/merehaven-chart.js','text/javascript']],['/great-chart.js',['public/great-chart.js','text/javascript']]]):assets
   const server = http.createServer(async (req,res) => {
     const send = (code,data,type='application/json') => {
       res.writeHead(code,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
@@ -28,10 +30,10 @@ export async function serve({ regions = false, relief = regions, coast = relief,
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       if (req.headers.host !== new URL(origin).host) return send(403,{error:'Use the loopback chart.'})
-      const cookie = trialCookie ? 'cr_soundings_trial_'+server.address().port : relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
+      const cookie = trialCookie ? 'cr_soundings_trial_'+server.address().port : frontier ? 'cr_merehaven_lab' : relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
       const token = (req.headers.cookie ?? '').split(';').map(part=>part.trim()).find(part=>part.startsWith(cookie+'='))?.slice(cookie.length+1)
-      if (req.method === 'GET' && assets.has(req.url)) {
-        const [file,type] = assets.get(req.url)
+      if (req.method === 'GET' && files.has(req.url)) {
+        const [file,type] = files.get(req.url)
         return send(200,await readFile(path.join(root,file)),type)
       }
       const cookieLife=trialCookie?86400:31536000
@@ -65,17 +67,18 @@ export async function serve({ regions = false, relief = regions, coast = relief,
   }}
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const regions=process.argv.includes('--play')?'play':process.argv.includes('--jungle')?'rainward':process.argv.includes('--arctic')?'winter':process.argv.includes('--regions')
+  const frontier=process.argv.includes('--frontier')
+  const regions=frontier||process.argv.includes('--play')?'play':process.argv.includes('--jungle')?'rainward':process.argv.includes('--arctic')?'winter':process.argv.includes('--regions')
   const relief = regions || process.argv.includes('--relief')
   const coast = relief || process.argv.includes('--coast')
   if (process.argv.includes('--tick')) {
     await mkdir(data,{recursive:true})
-    const sea=openSea(path.join(data,worldFile(coast,relief)),Date.now,relief ? createReliefCoast : coast ? createCoast : createWorld,regionalExtension(regions))
+    const sea=openSea(path.join(data,worldFile(coast,relief,frontier)),Date.now,frontier ? createFrontierCoast : relief ? createReliefCoast : coast ? createCoast : createWorld,regionalExtension(regions),frontier?frontierId:null)
     try {console.log(sea.advance())} finally {sea.close()}
   } else {
     const pace=process.argv.find(arg=>arg.startsWith('--tide-seconds='))
     const port=process.env.CROWNREACH_WORLD_PORT
-    const pilot=await serve({coast,relief,regions,...(port?{port:Number(port)}:{}),...(pace?{tideSeconds:Number(pace.split('=')[1])}:{})})
+    const pilot=await serve({coast,relief,regions,frontier,...(port?{port:Number(port)}:{}),...(pace?{tideSeconds:Number(pace.split('=')[1])}:{})})
     console.log('Shared Soundings world pilot: '+pilot.url)
   }
 }

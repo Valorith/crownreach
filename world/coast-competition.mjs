@@ -10,7 +10,8 @@ import {createReliefCoast} from './engine.mjs'
 import {openAtlas} from './regional-trade.mjs'
 import {braidOrders} from './jungle-catalog.js'
 import {leads as currentLeads} from './foothold.js'
-import {greatSites as sites,greatGraph as graph} from '../public/great-chart.js'
+import {greatGraph as originalGraph} from '../public/great-chart.js'
+import {greatSites as sites,greatGraph as frontierGraph,isFrontier} from '../public/merehaven-chart.js'
 
 const self=fileURLToPath(import.meta.url),calendar=Date.UTC(2030,0,1),duration=56
 // The earlier menu is loaded from the reviewed, immutable local revision only on request.
@@ -64,6 +65,7 @@ const own=v=>v.interregions.own
 const landCount=v=>v.owners.filter(k=>k===v.me.seat).length
 const randomKey=(t,id,seed)=>{let x=Math.imul(t+1,2654435761)^Math.imul(id+11,1597334677)^seed;x=Math.imul(x^(x>>>16),2246822519);return (x>>>0)/4294967296}
 export function landing(v,seed,aggressive){
+  const graph=isFrontier(v)?frontierGraph:originalGraph
   const score=r=>{
     const owner=v.kingdoms[r.holding],adjacent=graph[r.to].filter(id=>v.owners[id]===v.me.seat).length
     return (aggressive&&owner&&!owner.npc?7:0)+(r.holding==null?3:0)+(sites[r.to].estate||sites[r.to].kind===5?3:0)+Math.min(2,adjacent)-r.fee+randomKey(v.tide,r.to,seed)

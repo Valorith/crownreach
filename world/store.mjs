@@ -4,8 +4,19 @@ import { checkpoint, homecoming, nextMoves, needsReturnReport } from './homecomi
 import { createWorld, found, chart, setOrders, shiftMooring, tick } from './engine.mjs'
 
 const digest = token => createHash('sha256').update(token).digest('hex')
-export function openSea(file, now = Date.now, initial = createWorld, extend = null) {
+export function openSea(file, now = Date.now, initial = createWorld, extend = null, expectedChart = null) {
   const db = new DatabaseSync(file)
+  const assertChart=world=>{
+    if((world.coast?.chart??null)!==expectedChart)
+      throw Error('This database belongs to a different chart. Open it with its original launch command.')
+  }
+  // Reject a crossed local launch before even initializing ancillary tables in an existing save.
+  try{
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sea'").get()){
+      const existing=db.prepare('SELECT state FROM sea WHERE id=1').get()
+      if(existing)assertChart(JSON.parse(existing.state))
+    }
+  }catch(error){db.close();throw error}
   db.exec(`PRAGMA busy_timeout=3000;
     CREATE TABLE IF NOT EXISTS pilot_keys (id INTEGER PRIMARY KEY, secret TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS return_marks (seat INTEGER PRIMARY KEY, entry TEXT NOT NULL);
@@ -17,8 +28,11 @@ export function openSea(file, now = Date.now, initial = createWorld, extend = nu
   const signature=id=>createHmac('sha256',signer).update(id).digest('hex')
   db.exec('BEGIN IMMEDIATE')
   try {
-    if (!db.prepare('SELECT id FROM sea WHERE id=1').get()) {
+    const saved=db.prepare('SELECT state FROM sea WHERE id=1').get()
+    if(saved)assertChart(JSON.parse(saved.state))
+    if (!saved) {
       const world = initial(now())
+      assertChart(world)
       db.prepare('INSERT INTO sea VALUES(1,?)').run(JSON.stringify(world))
       const log = db.prepare('INSERT INTO almanac VALUES(?,?)')
       for (const entry of world.journal) log.run(entry.tide,JSON.stringify(entry))

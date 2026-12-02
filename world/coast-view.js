@@ -45,10 +45,11 @@ export function coastPanel(state) {
   if(!on)return
   document.querySelector('h1').textContent=state.coast.name
   const home=me && tiles[me.home]
-  const frame=me && (me.mooring!=null || me.home!==0) ? [Math.max(0,Math.min(700,home.xy[0]-150)),Math.max(0,Math.min(420,home.xy[1]-115)),300,230].join(' ') : '82 84 470 355'
-  $('map').setAttribute('viewBox',close?frame:'0 0 1000 640')
+  const chartHeight=state.coast.chart==='merehaven-v1'?840:640
+  const frame=me && (me.mooring!=null || me.home!==0) ? [Math.max(0,Math.min(700,home.xy[0]-150)),Math.max(0,Math.min(chartHeight-220,home.xy[1]-115)),300,230].join(' ') : '82 84 470 355'
+  $('map').setAttribute('viewBox',close?frame:'0 0 1000 '+chartHeight)
   $('scope').setAttribute('aria-pressed',String(close))
-  $('scope').textContent=close?'Show whole sea':'Focus Pearl coast'
+  $('scope').textContent=close?'Show whole sea':state.coast.chart==='merehaven-v1'?'Focus home waters':'Focus Pearl coast'
   const supplied=new Set(me?.supplied)
   let title='The harbour approaches', detail='Pearl Company approaches the depot from Ochre Weald. Heather League sails from Heather Roads toward Cairn Roads.'
   if(me && me.seat===0){
