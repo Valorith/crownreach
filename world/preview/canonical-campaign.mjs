@@ -104,6 +104,73 @@ async function yard(i){
   await act(i,desk.getByRole('button',{name:/^(Visit|Watch) Galehaven Smokehouse$/}))
   return desk
 }
+async function playCordTrace(){
+  const out=path.join('outputs','raincord-chart')
+  if(captures)await mkdir(out,{recursive:true})
+  const [desktop,phone]=pages
+  const chart=i=>pages[i].locator('#strategic-atlas')
+  for(const i of [0,1]){
+    await region(i,'jungle')
+    const slip=pages[i].locator('#jungle-slip')
+    if(i)await act(i,slip.getByRole('button',{name:'Visit Sedge House'}))
+    await privateOrder(i,()=>act(i,slip.getByRole('button',{name:/^Commission/}).first()))
+  }
+  await reach(5)
+  for(const i of [0,1]){
+    await act(i,pages[i].locator('#deck-wide'))
+    await act(i,chart(i).getByRole('button',{name:'Trace raincord'}))
+    await chart(i).getByRole('button',{name:/Alder Rope Stage.*2 credits, arrival tide 7/}).waitFor()
+    await act(i,chart(i).getByRole('button',{name:/Marsh Net Loft.*1 credits?, arrival tide 8/}))
+    assert.equal((await read(i)).me.order,null)
+  }
+  const map=chart(0)
+  await desktop.waitForFunction(()=>document.querySelector('.cord-route').getAttribute('points')?.length>25)
+  const canvas=desktop.locator('#coast-canvas')
+  await desktop.waitForTimeout(350)
+  const draws=await canvas.getAttribute('data-draws');assert.ok(draws)
+  await desktop.waitForTimeout(450);assert.equal(await canvas.getAttribute('data-draws'),draws)
+  if(captures)await desktop.screenshot({path:path.join(out,'crownleaf-to-marsh.png')})
+  await map.getByRole('button',{name:/Review raincord at Crownleaf/}).press('Enter')
+  const ticket=desktop.locator('#jungle-slip .reed-file')
+  await privateOrder(0,()=>ticket.press('Enter'))
+  // The second captain still has the original frame quote until the boat actually boards.
+  assert.equal((await read(1)).interregions.jungle.seine,'open')
+  await close();await start()
+  assert.equal((await read(0)).me.order.course,'seine');assert.equal((await read(1)).me.order,null)
+  const [,other]=await reach(6)
+  assert.equal(other.interregions.jungle.seine,'booked')
+  const p=pages[1],m=chart(1)
+  await act(1,p.locator('#deck-wide'));await act(1,m.getByRole('button',{name:'Trace raincord'}))
+  await m.getByRole('button',{name:/Marsh Net Loft, Net boat underway/}).waitFor()
+  const alder=m.getByRole('button',{name:/Alder Rope Stage.*2 credits, arrival tide 8/})
+  await act(1,alder)
+  const targets=await m.locator('.atlas-outlet:visible,.atlas-cord-source:visible').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().toJSON()))
+  assert.equal(targets.length,3)
+  for(const a of targets){
+    assert.ok(a.height>=44&&a.left>=0&&a.right<=390)
+    for(const b of targets.filter(x=>x!==a))assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top)
+  }
+  if(captures)await p.screenshot({path:path.join(out,'sedge-to-alder.png')})
+  await p.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+  const log=p.locator('#shipment-ledger')
+  await log.getByRole('button',{name:/Marsh Net Loft, Net boat underway/}).waitFor()
+  await log.getByRole('button',{name:/Review raincord at Sedge/}).press('Enter')
+  await privateOrder(1,()=>p.locator('#jungle-ledger .reed-file').press('Enter'))
+  assert.equal((await read(1)).me.order.course,'chute')
+  const [net,rope]=await away(8)
+  assert.equal(net.interregions.own.reedReceipt.course,'seine')
+  assert.equal(rope.interregions.own.reedReceipt.course,'chute')
+  assert.equal(net.interregions.own.credit,1);assert.equal(rope.interregions.own.credit,2)
+  for(const captain of [net,rope]){
+    const delivery=captain.interregions.own.reedReceipt
+    assert.equal(delivery.result,'delivered');assert.equal(delivery.tide,8)
+  }
+  assert.equal(net.interregions.jungle.seine,'drying')
+  assert.equal(rope.interregions.jungle.rack,1)
+  assert.deepEqual(net.interregions.jungle,rope.interregions.jungle)
+  assert.deepEqual(errors,[])
+  console.log('T5: both outlets open. Marsh selected by keyboard; private filing survived restart. T6: frame booked, Sedge traced the Alder flood chute at 390px and dispatched in the fallback ledger. T8: one net, one hawser; +1 and +2 credits; duplicate callback advanced zero.')
+}
 async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
@@ -112,6 +179,7 @@ async function playCampaign(){
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  if(process.argv.includes('--cord-trace'))return playCordTrace()
   const first=await pair();common(first)
   const seats=first.map(v=>v.me.seat)
   await pages[0].getByRole('button',{name:/Scout a landing/}).press('Enter')

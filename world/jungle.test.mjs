@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {cordOutlets} from './cord-outlets.js'
 import {chartShipment} from './shipment-chart.js'
 import {createReliefCoast,found,chart,tick,setOrders} from './engine.mjs'
 import {openAtlas,openJungleRoads,openWinterRoads} from './regional-trade.mjs'
@@ -227,4 +228,27 @@ test('a consecutive reed seine gives a waiting pitch net the next salted catch',
   assert.equal(fishery.stamps[firstTarred].kind,'nets')
   assert.equal(fishery.reedNet,0);assert.equal(fishery.seineWorked,10)
   until(w,95);assert.ok(fishery.seineWorked>19)
+})
+test('the raincord survey quotes real outlets, follows boarding water and keeps an unfiled alternative private',()=>{
+  const {w,a,b}=setup();openAtlas(w)
+  file(w,a,loom());file(w,b,loom('plait','double'))
+  assert.equal(cordOutlets(chart(w,a)),null)
+  tick(w)
+  const first=cordOutlets(chart(w,a)),paired=cordOutlets(chart(w,b))
+  assert.equal(first.source,'loom')
+  assert.deepEqual([first.ends.winch.course,first.ends.winch.arrival,first.ends.loft.arrival],['chute',7,8])
+  assert.equal(paired.ends.loft.reason,'On loom until T7')
+  assert.equal(cordOutlets(chart(w,-1)),null)
+  file(w,a,ship('seine'))
+  assert.deepEqual(cordOutlets(chart(w,b)),paired)
+  tick(w)
+  assert.equal(cordOutlets(chart(w,a)),null)
+  assert.equal(cordOutlets(chart(w,b)).ends.loft.reason,'Single coil only')
+  assert.throws(()=>file(w,b,ship('seine')),/finished braid/)
+  until(w,8)
+  const dry=cordOutlets(chart(w,b))
+  assert.deepEqual([dry.ends.winch.course,dry.ends.winch.pay,dry.ends.winch.arrival],['meander',4,11])
+  file(w,b,ship(dry.ends.winch.course));until(w,11)
+  assert.equal(at(w,b).own.reedReceipt.tide,dry.ends.winch.arrival)
+  assert.equal(at(w,b).own.credit,dry.ends.winch.pay)
 })

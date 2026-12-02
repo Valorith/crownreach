@@ -2,6 +2,7 @@ export const assets = new Map([
   ['/session.js',['world/network-session.js','text/javascript']],
   ['/', ['world/chart.html','text/html']],
   ['/strategic-atlas.js',['world/strategic-atlas.js','text/javascript']],
+  ['/cord-outlets.js',['world/cord-outlets.js','text/javascript']],
   ['/shipment-chart.js',['world/shipment-chart.js','text/javascript']],
   ['/crest-ticket.js',['world/crest-ticket.js','text/javascript']],
   ['/supply-line.js',['world/supply-line.js','text/javascript']],

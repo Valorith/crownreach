@@ -145,5 +145,5 @@ export function jungleDesk(el,{file,pick,plot}){
       status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
-  return {update}
+  return {update,chooseCourse(value){course=value}}
 }

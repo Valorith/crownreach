@@ -281,6 +281,12 @@
 #strategic-atlas .atlas-switch small:empty,#strategic-atlas .atlas-region small{display:none}
 #shipment-ledger{display:flex;gap:5px;margin-block:5px}
 @media(max-width:620px){#voyage #strategic-atlas .atlas-switch{top:81px}#strategic-atlas .atlas-switch b{font-size:12px}}
+#voyage #strategic-atlas .atlas-cord-switch{right:8px;top:81px;transform:none}
+#strategic-atlas .cord-route{stroke:#ffda85;stroke-width:3;stroke-dasharray:9 4;filter:drop-shadow(0 1px 1px #183a32)}
+#strategic-atlas .cord-route[data-closed=true]{stroke:#d4c7a7;stroke-dasharray:2 6}
+#voyage .atlas-outlet[aria-pressed=true],#shipment-ledger .atlas-outlet[aria-pressed=true]{outline:2px solid #ffdc86;outline-offset:-3px}
+#strategic-atlas .atlas-outlet svg,#shipment-ledger .atlas-outlet svg{width:18px;height:18px;margin-right:4px;vertical-align:-4px}
+#shipment-ledger{flex-wrap:wrap}
 #strategic-atlas polygon{fill:#ffedac;stroke:#173d40;stroke-width:1.7;stroke-linejoin:round}
 #strategic-atlas g path{fill:#d6a35d;stroke:#453e31;stroke-width:1.2}
 

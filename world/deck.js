@@ -1,6 +1,7 @@
 import {bankSupply,showSupplyControl} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
+import {cordOutlets} from '/cord-outlets.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
 import {leads,landingTerms,berthIcon,berthSlip,returnBearing,stampWork} from '/foothold.js'
@@ -156,6 +157,13 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     visit:(id,works)=>{
       focusAfterZoom=true
       if(typeof id==='number')pick(id,tiles[id].landmark==='quay'?null:works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
+    },
+    reviewCord:(source,course,log)=>{
+      if(log){
+        jungleLedger.chooseCourse(course);jungleStation=source;paint()
+        const panel=$('jungle-ledger');panel.scrollIntoView({block:'center'})
+        panel.querySelector('h3').tabIndex=-1;panel.querySelector('h3').focus({preventScroll:true})
+      }else{jungle.chooseCourse(course);focusAfterZoom=true;pickMarch(source)}
     },
     inspectCourse:(way,site,source)=>{
       desk.chooseCourse(way);survey={site,source};focusAfterZoom=true;pickMarch(site)
@@ -334,7 +342,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   async function open(){
     if(disabled||coast)return
@@ -641,7 +649,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide))
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide),cordOutlets(v))
     posts(v);coast?.update(v);paint()
     const returning=(!old&&mode==='idle')||bearing
     if(returning){

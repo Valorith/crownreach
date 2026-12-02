@@ -1,4 +1,5 @@
 import {greatSites} from '/geography.js'
+import {reedSign} from '/jungle-instrument.js'
 import {sign} from '/regional-instrument.js'
 import {ochre} from '/regional-catalog.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
@@ -7,7 +8,7 @@ const frontierQuay=greatSites.find(s=>s.landmark==='quay')
 if(frontierQuay)positions.push([frontierQuay.id,'Rillwater Reach'])
 const NS='http://www.w3.org/2000/svg'
 const svgNode=(parent,name)=>{const node=document.createElementNS(NS,name);parent.append(node);return node}
-export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCourse}){
+export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCourse,reviewCord}){
   const svg=svgNode(box,'svg')
   svg.setAttribute('aria-hidden','true')
   const shadow=svgNode(svg,'path'),course=svgNode(svg,'path'),leaders=svgNode(svg,'path'),now=svgNode(svg,'circle'),quay=svgNode(svg,'circle')
@@ -51,16 +52,62 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       Object.assign(plan,{course,offers});revision=null
     }
   }
+  let cord=null,trace=false,recipient='winch'
+  const traceLine=svgNode(svg,'polyline');traceLine.classList.add('cord-route')
+  const crossing=svgNode(svg,'g')
+  const stake=svgNode(crossing,'path');stake.setAttribute('d','M0 -6 5 0 0 6 -5 0Z')
+  const outlets=['winch','loft']
+  const tools=[box,ledger].map((parent,i)=>{
+    const switcher=make(parent,'Trace raincord',()=>{
+      trace=!trace;revision=null;refreshCord();redraw()
+    },'cord-switch')
+    const choices=outlets.map(id=>make(parent,'',()=>{
+      recipient=id;revision=null;refreshCord();redraw()
+    },'outlet'))
+    const source=make(parent,'',()=>reviewCord(cord.source,cord.ends[recipient].course,Boolean(i)),'cord-source')
+    for(const [i,b] of choices.entries()){
+      b.firstChild.innerHTML=reedSign(i?'seine':'winch')
+      b.firstChild.append(name(outlets[i]))
+    }
+    return {switcher,choices,source}
+  })
+  function refreshCord(){
+    for(const {switcher,choices,source} of tools){
+      switcher.hidden=!cord
+      switcher.firstChild.textContent=trace?'Close cord trace':'Trace raincord'
+      switcher.setAttribute('aria-pressed',String(trace))
+      source.hidden=!trace
+      for(const [i,b] of choices.entries()){
+        b.hidden=!trace
+        if(!trace)continue
+        const id=outlets[i],q=cord.ends[id],active=recipient===id
+        b.lastChild.textContent=q.reason||q.work+' · '+q.pay+' cr · T'+q.arrival
+        b.setAttribute('aria-pressed',String(active))
+        b.setAttribute('aria-label',name(id)+', '+(q.reason||q.work+', '+q.pay+(q.pay===1?' credit':' credits')+', arrival tide '+q.arrival)+', via '+q.crossing)
+      }
+      if(trace){
+        const q=cord.ends[recipient]
+        source.firstChild.textContent=name(cord.source)
+        source.lastChild.textContent=q.crossing+' → '+(recipient==='winch'?'Alder':'Marsh')
+        source.setAttribute('aria-label','Review raincord at '+name(cord.source)+', '+source.lastChild.textContent)
+      }
+    }
+  }
+  refreshCord()
   const coast=regions[positions.findIndex(([id])=>id==='market')]
   let available=false
-  function sync(next,enabled,fallback,stage){
+  function sync(next,enabled,fallback,stage,quote){
     if(stage&&coast.title!==stage.name){
       towRequested=stage.glyph==='towSignal'
       coast.firstChild.innerHTML=sign(stage.glyph)+(towRequested?'Timber requested':'Pearl Narrows');coast.title=stage.name
       coast.setAttribute('aria-description',stage.name);revision=null
     }
     if(!trip||!next||next.load.loaded!==trip.load.loaded||next.load.source!==trip.load.source||next.load.course!==trip.load.course)tracked=true
-    trip=next;available=enabled;ledger.hidden=!(fallback&&next)
+    const nextCord=next?null:quote
+    if(!nextCord||nextCord.source!==cord?.source){trace=false;recipient=nextCord?.ends.winch.reason&&!nextCord.ends.loft.reason?'loft':'winch'}
+    if(cord||nextCord){cord=nextCord;revision=null;refreshCord()}
+    trip=next;available=enabled;ledger.hidden=!(fallback&&(next||cord))
+    portLog.hidden=warningLog.hidden=!next
     if(!next)return
     const destination=next.name??name(next.end),terms=next.good+' · '+next.timing
     for(const b of [harbour,portLog]){
@@ -78,20 +125,22 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
   function draw(wide,camera){
     const active=wide&&available
     box.hidden=!active
-    const planning=Boolean(!trip&&plan&&showPlan)
-    camera.chartLanes(!active||(!planning&&(!trip||!tracked)))
+    const planning=Boolean(!trace&&!trip&&plan&&showPlan)
+    camera.chartLanes(!active||(!trace&&!planning&&(!trip||!tracked)))
     if(!active){priorWide=false;return}
     if(priorWide&&revision===camera.revision&&drawnTrip===trip)return
     priorWide=true;revision=camera.revision;drawnTrip=trip
     const w=box.clientWidth,h=box.clientHeight,tracking=Boolean(trip&&tracked)
-    box.dataset.tracking=String(tracking)
+    box.dataset.tracking=String(tracking||trace)
     box.dataset.planning=String(planning)
-    toggle.hidden=!trip&&!plan;toggle.firstChild.textContent=tracking||planning?'Show regions':trip?'Track freight':'Compare crossings'
+    toggle.hidden=trace||!trip&&!plan;toggle.firstChild.textContent=tracking||planning?'Show regions':trip?'Track freight':'Compare crossings'
     const pin=id=>typeof id==='number'?camera.project(id,.3):camera.marchPin(id)
     const points=tracking?camera.shipmentPoints(trip.load):[]
     const surveyPaths=planning?approaches.map(({way})=>camera.shipmentPoints(plan.paths[way])):[]
-    const obstacles=[points,...surveyPaths].flatMap(path=>path.flatMap((p,i)=>i?[p,{x:(p.x+path[i-1].x)/2,y:(p.y+path[i-1].y)/2}]:[p]))
+    const cordPath=trace?camera.shipmentPoints(cord.ends[recipient].load):[]
+    const obstacles=[points,cordPath,...surveyPaths].flatMap(path=>path.flatMap((p,i)=>i?[p,{x:(p.x+path[i-1].x)/2,y:(p.y+path[i-1].y)/2}]:[p]))
     const anchors=tracking?[points[0]??pin(trip.at),pin(trip.end)]:[]
+    if(trace)anchors.push(pin(cord.source),...outlets.map(pin))
     const placed=[]
     destination.style.display=planning?'':'none'
     if(planning){
@@ -120,9 +169,19 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     const lines=[]
     regions.forEach((b,i)=>{
       const id=positions[i][0],current=homeRegion===id
-      b.hidden=tracking||planning;b.setAttribute('aria-pressed',String(current))
+      b.hidden=trace||tracking||planning;b.setAttribute('aria-pressed',String(current))
       if(!b.hidden)lines.push(label(b,pin(current&&!(towRequested&&id==='market')?selected:id)))
     })
+    traceLine.style.display=crossing.style.display=trace?'':'none'
+    if(trace){
+      const q=cord.ends[recipient],cross=pin(q.course==='chute'?'sill':'bend')
+      traceLine.setAttribute('points',cordPath.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '))
+      traceLine.dataset.closed=String(Boolean(q.reason))
+      crossing.setAttribute('transform','translate('+cross.x+' '+cross.y+')')
+      const ui=tools[0]
+      lines.push(label(ui.source,pin(cord.source),-1))
+      for(const [i,id] of outlets.entries())lines.push(label(ui.choices[i],pin(id),id==='winch'?-1:1))
+    }
     origin.hidden=!planning
     if(planning){
       origin.firstChild.textContent=ochre.nodes[plan.source].name
@@ -144,17 +203,20 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     now.style.display=quay.style.display=crate.style.display=tracking?'':'none'
     arrow.style.display='none'
     let d=''
-    if(tracking){
-      const end=pin(trip.end)
-      d=points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('')
-      // A broadside arrow on the longest remaining segment keeps direction legible at phone scale.
+    if(tracking||trace){
+      const route=trace?cordPath:points
+      // One arrow on a long segment keeps the direction legible at phone scale.
       let longest=0
-      for(let i=1;i<points.length;i++){
-        const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
+      for(let i=1;i<route.length;i++){
+        const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
         if(len<=Math.max(longest,15))continue
         longest=len;arrow.style.display=''
         arrow.setAttribute('transform','translate('+((a.x+b.x)/2)+' '+((a.y+b.y)/2)+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')')
       }
+    }
+    if(tracking){
+      const end=pin(trip.end)
+      d=points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('')
       for(const [circle,p] of [[now,points[0]??pin(trip.at)],[quay,end]]){
         circle.setAttribute('cx',p.x);circle.setAttribute('cy',p.y)
       }
