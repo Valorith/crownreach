@@ -26,14 +26,30 @@ function modelsPreview(ids){
   if(previewKey===key)return
   previewKey=key
   const strip=$('models');strip.replaceChildren()
-  for(const id of ids.filter(Boolean)){
+  for(const [stage,id] of ids.entries()){
+    if(!id)continue
     const m=data.models[id],figure=document.createElement('figure'),canvas=document.createElement('canvas'),label=document.createElement('figcaption')
-    canvas.width=150;canvas.height=94;canvas.setAttribute('aria-hidden','true')
-    label.textContent=m.name
+    canvas.width=300;canvas.height=200;canvas.setAttribute('aria-hidden','true')
+    label.textContent=(m.kind==='structure'?(stage?'Upgrade · ':'Built · '):'')+m.name
     if(stageMarks[id])label.insertAdjacentHTML('afterbegin',sign(stageMarks[id]))
     figure.append(canvas,label);strip.append(figure)
-    import('/catalog/specimen.js').then(module=>module.specimen(canvas,m)).catch(()=>{canvas.hidden=true;label.textContent=m.name+' · preview unavailable'})
+    import('/catalog/specimen.js').then(module=>module.specimen(canvas,m)).catch(()=>{canvas.hidden=true;label.append(' · preview unavailable')})
   }
+}
+// Early feedback on editable fields. The register still validates every write.
+function checkDraft(item){
+  if(!record&&data.items.some(r=>r.id===item.id))return 'This permanent ID is taken. Choose another ID.'
+  if(!item.id||!item.label)return 'Enter a permanent ID and display name.'
+  if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(item.id)||item.id in Object.prototype)return 'Use a lowercase ID with letters, numbers and single hyphens.'
+  if(item.label.length<2||/[\x00-\x1f<>]/.test(item.label))return 'Use a display name of 2–42 printable characters.'
+  if(item.type==='structure'){
+    if(!item.stages[0])return 'Choose a built model for the first stage.'
+    if(item.stages[1]===item.stages[0])return 'Choose a different model for the upgrade, or select Single stage.'
+  }
+  if(item.trade&&(!item.trade.supplier||!item.trade.outlet))return 'Choose both the supplier and the outlet.'
+  if(item.trade&&(!Number.isInteger(item.trade.bidLimit)||item.trade.bidLimit<2||item.trade.bidLimit>5))return 'Set a bid ceiling from 2 to 5 credits.'
+  if(item.id==='salt'&&(!Number.isInteger(item.loadCost)||item.loadCost<1||item.loadCost>3))return 'Set a loading cost from 1 to 3 provisions.'
+  return ''
 }
 function display(){
   const goods=$('kind').value==='goods',id=$('key').value
@@ -53,13 +69,26 @@ function display(){
   $('model').disabled=bound||commission||Boolean(record?.retired)
   $('unit').disabled=commission||Boolean(record?.retired)
   modelsPreview(goods?[$('model').value]:[$('built').value,$('upgrade').value])
+  $('parcel-scale').hidden=goods||!$('built').value
+  $('mark-swatch').innerHTML=sign(mark)
   $('stamp').innerHTML=sign(mark);$('title').textContent=$('label').value||'New definition'
   $('state').textContent=record?state(record)+' · revision '+record.rev:'Unpublished'
   const markName=Object.hasOwn(marks,mark)?marks[mark].name:'Unregistered mark'
   $('stamp').setAttribute('aria-label',markName);$('mark-name').textContent=markName
   for(const b of $('icons').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mark===mark))
-  $('save').disabled=Boolean(record?.retired)||!dirty
-  $('activate').disabled=!record?.draft||dirty||record.retired
+  const item=draft(),issue=checkDraft(item)
+  const conflict=data.items.find(r=>r.id!==id&&!r.retired&&r.active&&
+    ((item.site&&item.site===r.active.site)||(item.trade&&r.active.trade)))
+  const check=$('draft-check')
+  let feedback=issue
+  if(!feedback&&conflict)feedback='Activation blocked by '+conflict.active.label+'. Release the existing binding first.'
+  if(!feedback&&dirty)feedback='Ready to save a draft.'
+  if(!feedback&&record?.draft)feedback='Saved draft ready for activation.'
+  if(record?.retired)feedback=''
+  if(check.textContent!==feedback)check.textContent=feedback
+  check.dataset.error=String(Boolean(issue||conflict))
+  $('save').disabled=Boolean(record?.retired)||!dirty||Boolean(issue)
+  $('activate').disabled=!record?.draft||dirty||record.retired||Boolean(issue||conflict)
   $('retire').disabled=!record?.active||dirty||record.retired||['salt','pitch','raincord','granary'].includes(id)
   const notes={salt:'Salt pan quote and private cargo label. Loading cost applies at pickup in new fixture worlds.',
     pitch:'White Reach pitch freight. The registered cargo model identifies the loaded sledge.',
@@ -69,6 +98,7 @@ function display(){
   $('binding').textContent=notes[id]??(placed?'One public parcel, tile 48. The first two paid curing loads unlock one stage each. Trestles cost 1 store + 1 credit, the hall 1 store + 2 credits. Each opens one rack for everyone. The first settled plan claims the parcel.':commission?'One pan packs this cure from its usual salt stock. Ridge road or sheltered barge to Galehaven. The buyer pays the arrival bid up to your ceiling and available wallet space.':goods?'Reference only. A curing freight contract can put a new good into circulation.':'A catalog specimen for future worlds. This structure has no construction site.')
 }
 function select(r){
+  $('mark-picker').open=false
   record=r;const i=r?.draft??r?.active??{id:'',type:'goods',label:'',icon:'stock',unit:'load',model:null}
   $('key').value=i.id;$('kind').value=i.type;$('label').value=i.label;mark=i.icon;$('unit').value=i.unit??'load'
   $('model').value=i.model??'';$('built').value=i.stages?.[0]??'';$('upgrade').value=i.stages?.[1]??'';$('cost').value=i.loadCost??2
@@ -79,7 +109,7 @@ function select(r){
 }
 function draft(){
   const i={id:$('key').value,type:$('kind').value,label:$('label').value.trim(),icon:mark}
-  if(i.type==='structure')return {...i,...(!$('site-box').hidden&&$('site').value?{site:$('site').value}:{}),footprint:1,stages:[$('built').value,...($('upgrade').value?[$('upgrade').value]:[])]}
+  if(i.type==='structure')return {...i,...(!$('site-box').hidden&&$('site').value?{site:$('site').value}:{}),footprint:Number($('foot').value),stages:[$('built').value,...($('upgrade').value?[$('upgrade').value]:[])]}
   const trade=!$('freight').hidden&&$('pattern').value?{pattern:$('pattern').value,supplier:$('supplier').value,outlet:$('outlet').value,bidLimit:$('bid-limit').valueAsNumber}:null
   return {...i,...(trade?{trade}:{}),unit:$('unit').value,model:$('model').value||null,...(i.id==='salt'?{loadCost:$('cost').valueAsNumber}:{})}
 }
@@ -92,8 +122,13 @@ async function save(action){
     notice(action==='draft'?'Draft saved.':action==='activate'?'Activated for newly created fixture worlds.':'Retired from future fixture worlds. ID retained.')
   }catch(e){notice(e.message,true)}
 }
-function change(){dirty=true;resetDecision();display()}
-form.oninput=change;form.onsubmit=e=>{e.preventDefault();void save('draft')}
+function change(){dirty=true;notice('');resetDecision();display()}
+form.oninput=change;form.onsubmit=e=>{e.preventDefault();if(!$('save').disabled)void save('draft')}
+$('mark-picker').onkeydown=e=>{
+  if(e.key==='Escape'&&$('mark-picker').open){
+    $('mark-picker').open=false;$('mark-picker').querySelector('summary').focus()
+  }
+}
 $('search').oninput=browse;$('create').onclick=()=>{if(!dirty||window.confirm('Discard unsaved changes?')){select(null);$('key').focus()}}
 for(const action of ['activate','retire'])$(action).onclick=()=>{
   intent=action;$('decision').hidden=false;$('decision').firstElementChild.textContent='Applies to newly created fixture worlds. Current worlds, placed buildings and filed orders keep their edition.'
@@ -119,7 +154,7 @@ async function open(){
     const b=document.createElement('button');b.type='button';b.dataset.mark=key
     b.setAttribute('aria-label','Use '+name+' mark');b.innerHTML=sign(key)
     const label=document.createElement('span');label.textContent=name;b.append(label)
-    b.onclick=()=>{mark=key;change()};groups.get(group).append(b)
+    b.onclick=()=>{mark=key;change();$('mark-picker').open=false;$('mark-picker').querySelector('summary').focus()};groups.get(group).append(b)
   }
   select(data.items.find(r=>r.id==='salt'))
   document.querySelector('.desk').hidden=false;$('loading').hidden=true

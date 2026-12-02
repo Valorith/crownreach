@@ -27,7 +27,7 @@ async function rehearse(){
   }
   await open('first')
   browser=await chromium.launch({executablePath,headless:true})
-  const owner=await browser.newContext({hasTouch:millStudy||raising||routeStudy||parcelStudy||plotStudy,viewport:{width:1080,height:raising?760:860},reducedMotion:raising?'no-preference':'reduce'})
+  const owner=await browser.newContext({hasTouch:works||millStudy||raising||routeStudy||parcelStudy||plotStudy,viewport:{width:1080,height:raising?760:860},reducedMotion:raising?'no-preference':'reduce'})
   const normal=await browser.newContext({hasTouch:millStudy||raising||routeStudy||parcelStudy||plotStudy,viewport:{width:1030,height:740},reducedMotion:'reduce'})
   const admin=await owner.newPage(),player=await normal.newPage(),errors=[]
   for(const page of [admin,player]){page.setDefaultTimeout(9500);page.on('pageerror',err=>errors.push(err.message))}
@@ -71,6 +71,7 @@ async function rehearse(){
     assert.deepEqual(errors,[]);return
   }
   await admin.locator('#label').fill('Sunpan salt')
+  await admin.locator('#mark-picker summary').press('Enter')
   await admin.getByRole('button',{name:'Use Salt crystals mark',exact:true}).press('Enter')
   await admin.locator('#cost').fill('3');await admin.getByRole('button',{name:'Save draft'}).click()
   await admin.getByText('Draft saved.',{exact:true}).waitFor()
@@ -92,7 +93,8 @@ async function rehearse(){
   await admin.getByRole('button',{name:'New definition'}).click();await admin.locator('#key').fill('rope-shed')
   await admin.locator('#label').fill('Rope shed');await admin.locator('#kind').selectOption('structure')
   await admin.locator('#built').selectOption('estate-granary');await admin.locator('#upgrade').selectOption('estate-granary')
-  await admin.getByRole('button',{name:'Save draft'}).click();await admin.getByText('Each construction stage needs its own registered structure model.').waitFor()
+  await admin.getByText('Choose a different model for the upgrade, or select Single stage.').waitFor()
+  assert.ok(await admin.locator('#save').isDisabled()&&await admin.locator('#activate').isDisabled())
   await admin.locator('#upgrade').selectOption('');await admin.getByRole('button',{name:'Save draft'}).click();await admin.getByText('Draft saved.',{exact:true}).waitFor()
   assert.ok(!(await (await normal.request.get(host.url+'/state')).text()).includes('rope-shed'))
   await admin.getByRole('button',{name:'Activate draft'}).click();await admin.getByRole('button',{name:'Confirm activation'}).click()
@@ -110,7 +112,8 @@ async function rehearse(){
   }
   for(const [id,item] of [['#deck-winter','pitch'],['#deck-jungle','raincord']]){
     await player.locator('#region-index').click();await player.locator(id).click()
-    await player.locator('.item-plate[data-item-id="'+item+'"]:visible').first().waitFor()
+    if(item==='pitch')await player.locator('#winter-slip .winter-terms').getByText(/Rimepine pitch/).waitFor()
+    else await player.locator('.item-plate[data-item-id="'+item+'"]:visible').first().waitFor()
   }
   await stall()
   const desk=player.locator('#march-slip'),stock=desk.locator('.salt-docket[data-item-id=salt] > span').first()
@@ -122,6 +125,7 @@ async function rehearse(){
   await desk.getByText('3 stores on loading',{exact:true}).waitFor()
   await player.screenshot({path:path.join(out,'sunpan-stall.png')})
   await desk.locator('.march-file').click()
+  await desk.getByRole('button',{name:'Withdraw order'}).waitFor()
   const read=async()=>(await(await normal.request.get(host.url+'/state')).json())
   let v=await read();assert.equal(v.me.order.type,'regional-load')
   await player.goto('about:blank');await stop();await open('second');time=v.due+1

@@ -1601,7 +1601,7 @@ export function marketLoads(m,factorSite,lift){
   const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;return mesh
 }
 
-export {Surface,paintedFace,noise,rings,color,beam,corner,home,slit,beacon}
+export {Surface,paintedFace,noise,rings,color,beam,corner,perimeter,home,slit,beacon}
 
 // A struck house pennant or a divided towline marks one change remembered by the returning captain.
 export function returnStandard(id,change,seat){

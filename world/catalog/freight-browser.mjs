@@ -32,6 +32,7 @@ export async function freightRehearsal({admin,player,normal,out,open,stop,url,ti
   assert.equal(oldOrder.good,undefined)
   await admin.getByRole('button',{name:/New definition/}).click()
   await admin.locator('#key').fill('juniper-cure');await admin.locator('#label').fill('Juniper cure')
+  await admin.locator('#mark-picker summary').press('Enter')
   await admin.getByRole('button',{name:'Use Juniper cure mark',exact:true}).click()
   await admin.locator('#pattern').selectOption('ochre-cure')
   await admin.locator('#supplier').selectOption('rose');await admin.locator('#outlet').selectOption('market')

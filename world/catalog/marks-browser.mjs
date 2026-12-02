@@ -21,6 +21,7 @@ export async function markRehearsal({admin,player,normal,out,open,stop,url,timeA
   }
   await admin.locator('#search').fill('pitch');await admin.locator('#shelf button').click()
   assert.equal(await admin.locator('#mark-name').innerText(),'Storage keg')
+  await admin.locator('#mark-picker summary').press('Enter')
   const buttons=admin.locator('#icons button')
   assert.equal(await buttons.count(),markIds.length)
   for(const key of markIds){
@@ -32,6 +33,7 @@ export async function markRehearsal({admin,player,normal,out,open,stop,url,timeA
   await admin.locator('#label').fill('Kiln-drawn pitch');await admin.locator('#save').click()
   await admin.getByText('Draft saved.',{exact:true}).waitFor();await admin.locator('#activate').click();await admin.locator('#confirm').click()
   await admin.getByText('Activated for newly created fixture worlds.').waitFor()
+  await admin.locator('#mark-picker summary').press('Enter')
   await admin.locator('#icons').locator('..').screenshot({path:path.join(out,'makers-marks.png')})
   await admin.setViewportSize({width:390,height:844})
   const edge=admin.getByRole('button',{name:'Use Canvas hall mark',exact:true})
