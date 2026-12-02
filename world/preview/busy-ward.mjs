@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+import path from 'node:path'
+import {execFileSync} from 'node:child_process'
+
+// Observe the ordinary camera and the result of genuine pointer events. No game-state or picking overrides.
+export async function observeWard(page){
+  await page.route('**/coast-camera.js',async route=>{
+    const response=await route.fetch()
+    let source=process.argv.includes('--original-view')?execFileSync('git',['show','7984dff:world/coast-camera.js'],{encoding:'utf8'}):await response.text()
+    if(process.argv.includes('--dock-trial')){
+      const mooring='p.x-=1.98;p.z-=.96';assert.ok(source.includes(mooring))
+      source=source.replace(mooring,'p.x-=1.78;p.z-=1.13')
+    }
+    const insert='  function local(x,y)'
+    assert.ok(source.includes(insert))
+    source=source.replace(insert,`  window.wardFit=()=>{
+      if(!caravan)return null
+      let left=Infinity,right=-Infinity
+      caravan.traverse(o=>{
+        const vertices=o.geometry?.getAttribute('position');if(!vertices)return
+        for(let i=0;i<vertices.count;i++){
+          const p=new T.Vector3().fromBufferAttribute(vertices,i).applyMatrix4(o.matrixWorld).project(camera)
+          const x=(p.x+1)*w/2;left=Math.min(left,x);right=Math.max(right,x)
+        }
+      })
+      const mooring=relayPoint('market',true),jetty=regionalPosition(ochre.nodes.market)
+      return {left:Math.round(left),right:Math.round(right),clip:Math.round(100*(Math.max(0,-left)+Math.max(0,right-w))/(right-left)),quayGap:Math.round((jetty.x-1.40-mooring.x)*100)/100}
+    }
+    window.wardPoint=(key)=>{
+      const farm=geography[48],origin=regionalPosition(ochre.nodes.market)
+      const loft=(x,y,z)=>new T.Vector3(farm.x+.035+x,farm.y+.035+y,farm.z-.51+z)
+      const quay=(x,y,z)=>new T.Vector3(origin.x+x,y,origin.z+z)
+      const samples={neighbor:new T.Vector3(geography[47].x,geography[47].y+.02,geography[47].z),roof:loft(0,.65,.14),floor:loft(0,.15,0),west:loft(-.348,.15,.222),east:loft(.347,.15,.223),
+        apron:loft(.335,.03,.23),approach:quay(-.47,.19,-.32),jetty:quay(-1.40,.192,-1.04),
+        crossing:quay(-1.20,.46,-.30),bales:paidSalt?.visible&&paidSalt.position.clone().add(new T.Vector3(0,.11,0)),
+        bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
+      const pt=samples[key];if(!pt)return null
+      pt.project(camera);const r=canvas.getBoundingClientRect(),x=(pt.x+1)*r.width/2+r.left,y=(1-pt.y)*r.height/2+r.top
+      return {x,y,over:document.elementFromPoint(x,y)?.closest('button')?.getAttribute('aria-label')??document.elementFromPoint(x,y)?.closest('button')?.textContent??document.elementFromPoint(x,y)?.id,wide:isWide(),phase:canvas.dataset.relay,progress:liftSalt?(performance.now()-liftSalt.start)/780:marchTravel?(performance.now()-marchTravel.start)/marchTravel.duration:null}
+    }
+`+insert)
+    const dispatch='const v=pick(e.clientX,e.clientY);'
+    assert.ok(source.includes(dispatch))
+    source=source.replace(dispatch,dispatch+`window.wardTap={hit:v,phase:canvas.dataset.relay,onSack:!!(liftSalt&&ray.intersectObject(liftSalt.sack).length),onBoat:!!(caravan&&ray.intersectObject(caravan,true).length)};`)
+    await route.fulfill({response,body:source})
+  })
+}
+export async function busyWard({pages,act,read,region,salt,reach,away,captures,setTime}){
+  const out=path.join('outputs','busy-ward',process.argv.includes('--dock-trial')?'staging-trial':process.argv.includes('--original-view')?'original':'current')
+  if(captures)await mkdir(out,{recursive:true})
+  const rows=[],original=process.argv.includes('--original-view'),hulls=[]
+  async function yard(i){
+    const p=pages[i];await region(i,'march')
+    const title=p.locator('#deck-name')
+    if(await title.textContent()!=='Galehaven Smokehouse')
+      await act(i,p.locator('#march-slip').getByRole('button',{name:/^(Visit|Watch) Galehaven Smokehouse$/}))
+    await title.getByText('Galehaven Smokehouse',{exact:true}).waitFor()
+  }
+  async function leaveChart(i){
+    const p=pages[i]
+    await p.locator('#coast-canvas').press('Escape')
+    await p.waitForTimeout(120)
+    if(await p.locator('#voyage').getAttribute('data-wide')==='true'){
+      await act(i,p.locator('#deck-wide'));await p.waitForFunction(()=>document.querySelector('#voyage').dataset.wide!=='true')
+    }
+  }
+  async function frame(i,wide=false){
+    const p=pages[i];await leaveChart(i)
+    await yard(i);await act(i,p.locator('#deck-close'))
+    if(wide){await act(i,p.locator('#deck-wide'));await p.locator('#voyage[data-wide=true]').waitFor()}
+    await p.waitForTimeout(180)
+  }
+  async function attempt(i,key,expected,scale){
+    const p=pages[i]
+    const pt=await p.evaluate(k=>{window.wardTap=null;return window.wardPoint(k)},key)
+    let tap=null
+    if(pt&&pt.x>=0&&pt.x<p.viewportSize().width&&pt.y>=0&&pt.y<p.viewportSize().height){
+      if(i)await p.touchscreen.tap(pt.x,pt.y);else await p.mouse.click(pt.x,pt.y)
+      tap=await p.evaluate(()=>window.wardTap)
+    }
+    const title=await p.locator('#deck-name').textContent()
+    const target=tap?.hit?.region??tap?.hit?.id??null
+    const row={viewport:i?'390':'1120',scale,key,target,expected,title,ok:target===expected,over:pt?.over,point:pt&&[Math.round(pt.x),Math.round(pt.y)],...tap}
+    rows.push(row);console.log(row.viewport,scale,key,'=>',target,pt?.over,JSON.stringify(row.point),title,tap?.phase,tap?.onBoat);return row
+  }
+  if(!process.argv.includes('--handoff-only'))for(const [i,p] of pages.entries()){
+    await frame(i)
+    for(const [key,expected] of [['roof',48],['floor',48],['west',48],['east',48],['apron',48],['neighbor',47],['jetty','market'],['approach','market']]){
+      await frame(i);await attempt(i,key,expected,'close')
+    }
+    await frame(i,true)
+    if(captures&&!original)await p.screenshot({path:path.join(out,i?'chart-phone.png':'chart-wide.png')})
+    for(const [key,expected] of [['roof',48],['east',48],['jetty','market']]){
+      await frame(i,true);await attempt(i,key,expected,'strategic')
+    }
+    // The regional directory and site control remain explicit at chart scale.
+    await leaveChart(i);await yard(i);await p.getByRole('button',{name:'Visit Amber Dye Gardens'}).filter({visible:true}).first().press('Enter')
+    await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+    assert.match(await p.locator('#estate-rack').innerText(),/Reedbank salt loft/)
+    await p.locator('#coast-canvas').press('Escape')
+  }
+  for(const r of rows){
+    if(r.key==='approach')assert.ok([8,'market'].includes(r.target),'The town boundary belongs to Galehaven.')
+    else if(r.scale==='strategic'&&r.over==='Pearl Narrows')assert.equal(r.title,'Galehaven Smokehouse')
+    else assert.ok(r.ok,JSON.stringify(r))
+  }
+  await salt('Rose Steps',/^Well & barge/,0)
+  const [a,b]=await reach(17)
+  assert.equal(a.interregions.own.cargo.at,'slip');assert.equal(b.interregions.own.cargo,null)
+  // Follow the exact same paid hull on two devices. The other captain previously built the loft.
+  const phone=pages[1],base=new URL(phone.url()).origin
+  await phone.context().clearCookies();await phone.goto(base)
+  await phone.getByRole('link',{name:'Use a local test account'}).click()
+  await phone.getByRole('button',{name:'Cairn captain'}).click()
+  await phone.locator('.bridge-ready').waitFor()
+  assert.equal((await read(1)).me.seat,a.me.seat)
+  // Advance each captain's browser into the same real unloading event separately.
+  for(const [i,p] of pages.entries())await frame(i)
+  // Hold the second profile's next poll until its own live pointer trial.
+  let unlock;const gate=new Promise(r=>{unlock=r})
+  await phone.route('**/state*',async route=>{await gate;await route.continue()})
+  setTime(a.due)
+  for(const [i,p] of pages.entries()){
+    if(i)unlock()
+    await p.bringToFront()
+    await p.emulateMedia({reducedMotion:'no-preference'})
+    await p.evaluate(()=>{const c=document.querySelector('#coast-canvas');window.wardPhases=[c.dataset.relay];new MutationObserver(()=>window.wardPhases.push(c.dataset.relay)).observe(c,{attributes:true,attributeFilter:['data-relay']})})
+    await p.locator('#deck-refresh').press('Enter')
+    await p.waitForFunction(()=>{
+      const q=window.wardPoint('boat')
+      return q?.phase==='sailing'&&q.progress>.77&&q.over==='coast-canvas'
+    })
+    const sailing=await attempt(i,'boat','market','sailing')
+    assert.ok(sailing.ok&&sailing.onBoat&&sailing.phase==='sailing',JSON.stringify(sailing))
+    await p.locator('#coast-canvas').press('Escape')
+    await p.waitForFunction(()=>window.wardPoint('sack')?.phase==='unloading'&&window.wardPoint('sack').progress>=.46).catch(async e=>{
+      console.log('UNLOAD',i,await p.evaluate(()=>({age:document.querySelector('#deck-age').textContent,hidden:document.hidden,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,phases:window.wardPhases})),(await read(i)).interregions.own);throw e
+    })
+    const row=await attempt(i,'sack','market','unloading')
+    assert.ok(row.ok&&row.onSack&&row.phase==='unloading',JSON.stringify(row))
+    await p.waitForFunction(()=>window.wardPoint('boat')?.phase==='settled')
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await frame(i)
+    const hull=await p.evaluate(()=>window.wardFit());hulls.push(hull);console.log('HULL',i,JSON.stringify(hull))
+    if(!original||i===0)assert.equal(hull.clip,0)
+    for(const key of ['boat','bow','bales','crossing']){
+      await frame(i);const landed=await attempt(i,key,'market','landing')
+      if(!original||!i||key!=='bow')assert.ok(landed.ok,JSON.stringify(landed))
+    }
+    if(captures&&(i||!original)){await frame(i);await p.screenshot({path:path.join(out,i?'paid-quay-phone.png':'paid-quay-desktop.png')})}
+  }
+  console.log('All selections',rows.filter(r=>r.ok).length,'of',rows.length)
+  for(const [i,p] of pages.entries()){
+    assert.equal((await read(i)).interregions.own.receipt.result,'sold')
+    await p.locator('#coast-canvas').focus();await p.keyboard.press('ArrowLeft')
+    await p.locator('#deck-context:visible').waitFor();assert.ok(await p.locator('#deck-name').textContent())
+  }
+  const reopened=await away(19)
+  for(const v of reopened)assert.equal(v.interregions.regions[0].uplandRack,2)
+  assert.equal(reopened[0].interregions.own.receipt.result,'sold');assert.ok(reopened[1].interregions.own.wardReceipt.accepted)
+  for(const i of [0,1]){await frame(i);assert.ok((await attempt(i,'roof',48,'cold')).ok)}
+  console.log('SUMMARY',JSON.stringify({hulls,devices:[0,1].map(i=>{
+    const d=rows.filter(r=>r.viewport===(i?'390':'1120'))
+    return Object.fromEntries(['close','strategic','sailing','unloading','landing','cold'].map(k=>{
+      const group=d.filter(r=>r.scale===k);return [k,[group.filter(r=>r.ok).length,group.length]]
+    }))
+  })}))
+}

@@ -1290,4 +1290,35 @@ Reproduce with `npm.cmd run build:sites`, `node tests/rotation-frames.mjs` and `
 - `node world/catalog/browser.mjs` exercised two isolated Chrome sessions, draft and confirmation controls, a custom structure, and real chart orders. “Sunpan salt” and its crystal mark appeared on the counter and the same captain’s private cargo. The new edition charged three provisions on pickup and paid five credits on sale. Both original and later worlds reopened with their own captains and prices. A draft with the same model in both stages failed. Retirement removed the custom structure from the next edition and preserved it in the previous ledger. A control captain could not retrieve drafts, the editor or write endpoints.
 - Reedbank’s two specimens contain 342 and 475 triangles tagged to the actual estate tile. The editor uses one orthographic angle across the library. Captures are in `outputs/harbour-register/`: `reedbank-patterns.png`, `salt-edition.png`, `sunpan-stall.png`, and `sunpan-cargo.png`. The optional ThinMatrix upgrade-icon, shop and farmers’ market videos were unavailable for a fresh frame review in this pass.
 - The browser rehearsal caught an initial editor input race and a browser preconnection that could hold a fixture shutdown open. The form waits for its edition before accepting edits. On shutdown the isolated launcher closes its own connections. Reopening a different named world uses a different charter cookie.
-- Next physical interaction check: at the current close zoom, tap the roof, corners, loading apron and full ground footprint of the Reedbank loft while a loading unit crosses the near edge; then select that unit and the neighboring tile. Repeat with keyboard and at 390 px. Record the chosen object, wrong selections and actual silhouette overlaps. Diagnose hit testing separately from physical crowding before considering larger tiles. Robert’s [Nova Fall footprint-selection precedent](https://github.com/Valorith/Nova-Fall/commit/81f4eea1031b33e15a0c9e4966338608c73cf8df) gives a concrete comparison. This remains a follow-up test.
+- Next physical interaction check: at the current close zoom, tap the roof, corners, loading apron and full ground footprint of the Reedbank loft while a loading unit crosses the near edge; then select that unit and the neighboring tile. Repeat with keyboard and at 390 px. Record the chosen object, wrong selections and actual silhouette overlaps. Diagnose hit testing separately from physical crowding before considering larger tiles. Robert’s [Nova Fall footprint-selection precedent](https://github.com/Valorith/Nova-Fall/commit/81f4eea1031b33e15a0c9e4966338608c73cf8df) gives a concrete comparison. The local follow-up is recorded below. Physical-phone coverage remains open.
+
+
+## Does Reedbank need bigger hexes?
+
+We retained the canonical geography, prop positions and picking rules. On a 390 × 844 viewport, the normal quay camera cut off 44% of the moored lighter's projected width. At the original scale all five loft samples, including the exposed floor edges and loading apron, already opened the right estate. The release change fits the hull and the uphill building when a developed Reedbank district is selected in a narrow viewport. There is no new per-frame geometry or raycast. Manual zoom remains available.
+
+Two isolated local Worker/D1 captains sold freight and paid for the drying floor and loft. Both saw the level-two building after a cold restart at T14. For the moving-target comparison, desktop mouse (1120 × 760) and touch emulation (390 × 844) then followed the **same captain's T18 barge**. This controlled for the finite buyer's purse. Two captains selling on the same tide can legitimately produce one waiting cargo. Both original identities and the paid sale survived the T19 restart. Repeated clock callbacks advanced one tide and then zero in both restart checks.
+
+| Actual input, successes / attempts | Original desktop | Current desktop | Original phone | Current phone |
+|---|---:|---:|---:|---:|
+| Close: roof, floor, two floor edges, apron | 5/5 | 5/5 | 5/5 | 5/5 |
+| Adjacent Brass Downs parcel and public jetty | 2/2 | 2/2 | 2/2 | 2/2 |
+| Town approach seam, aiming for smokehouse | 1/1 | 1/1 | 1/1 | 0/1 |
+| Full chart: direct object/parcel selection | 1/3 | 1/3 | 1/3 | 1/3 |
+| Sailing hull and lifted sack during movement | 2/2 | 2/2 | 2/2 | 2/2 |
+| Moored hull centre, bow, delivered bales, towpath crossing | 4/4 | 4/4 | 3/4 | 4/4 |
+| Cold-reopened loft | 1/1 | 1/1 | 1/1 | 1/1 |
+
+The revised phone seam tap selected Galehaven land (tile 8). Tapping the jetty opened the smokehouse. At full-world zoom, both loft coordinates activated the **Pearl Narrows** button and opened the right district on every trial. The jetty remained directly selectable. The keyboard visit from the quay to Amber Dye Gardens and canvas arrow selection both worked on each viewport. These are aimed mouse/touch coordinates, not a human success rate. The moving sack sample intersected both sack and hull and opened the shared shipment destination. The neighbor trial used real Brass Downs. A second granary did not occupy that parcel in this campaign.
+
+| T18 camera / mooring | Projected boat x-range on 390 px | Width clipped | Bow tap x | Berth-to-jetty centre offset |
+|---|---:|---:|---:|---:|
+| Original | −45…56 px | 44% | −42 px, unreachable | 0.58 world units |
+| Trial mooring closer to jetty | −7…93 px | 7% | −5 px, unreachable | 0.38 |
+| Accepted portrait framing | 21…101 px | 0% | 23 px, selected | 0.58 |
+
+Desktop retained the original 307…413 px hull span. Portrait traded some magnification (roughly 101 px of projected boat width became 80 px) for the full silhouette and space beside it. The measured problem occurred at the screen edge. We did not enlarge a tile, change its adjacency or add a larger-map fixture.
+
+Reproduce from the Windows checkout with `node world/preview/canonical-campaign.mjs --busy-ward --capture`. Add `--original-view` to compare the camera from commit `7984dff`. For the rejected staging trial add `--original-view --handoff-only --dock-trial`. Test-only instrumentation projects authored coordinates and observes the result of actual pointer events. The fixtures use normal orders and disposable local D1. See `outputs/busy-ward/original/paid-quay-phone.png` and `outputs/busy-ward/current/paid-quay-phone.png` for the same sale, with the normal desktop quay and both strategic views under `current`. No new art assets. Physical finger accuracy and hardware Safari remain unverified.
+
+Regression run at this checkpoint passed all 132 world, four catalog, and eight private-preview tests. The catalog browser sale and retirement rehearsal passed, and the Sites Worker built locally.

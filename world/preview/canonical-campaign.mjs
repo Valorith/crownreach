@@ -8,6 +8,7 @@ import {snapshot,restore} from './rehearsal-snapshot.mjs'
 import {localPreview,emulator,owner,origin} from './local.mjs'
 import {advanceDue} from './sea.mjs'
 import {PERIOD} from '../engine.mjs'
+import {observeWard,busyWard} from './busy-ward.mjs'
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'crownreach-canonical-campaign-')),dir=path.join(temp,'d1')
 const captures=process.argv.includes('--capture'),out=path.join('outputs','canonical-campaign')
@@ -23,6 +24,7 @@ async function start(measure,storage=dir){
   for(const [i,account] of ['Cairn','Lantern'].entries()){
     const ctx=contexts[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1120,height:760},hasTouch:Boolean(i),reducedMotion:'reduce'})
     const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
+    if(process.argv.includes('--busy-ward'))await observeWard(p)
     assert.equal((await ctx.request.get(app.url+'/state')).status(),401)
     await p.goto(app.url);await p.getByRole('link',{name:'Use a local test account'}).click()
     const began=performance.now(),reads=[]
@@ -322,6 +324,7 @@ async function cityWard(stage){
     assert.equal(v.me.order,null)
   }
   if(stage===2)assert.equal(views[1].interregions.own.credit,2)
+  if(process.argv.includes('--busy-ward')){await busyWard({pages,act,read,region,salt,reach,away,captures,setTime:value=>{time=value}});assert.deepEqual(errors,[]);return}
   const p=pages[0];await yard(0);await p.locator('#deck-close').press('Enter')
   await p.waitForTimeout(550)
   const canvas=p.locator('#coast-canvas'),draws=await canvas.getAttribute('data-draws')
@@ -382,6 +385,7 @@ async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
   const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
+  if(process.argv.includes('--busy-ward'))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
   for(const [i,name] of ['Willow Ward','Lantern Packet'].entries()){
     const p=pages[i];await act(i,p.locator('#deck-found'));await p.locator('#deck-charter-name').fill(name)

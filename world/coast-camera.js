@@ -424,6 +424,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(id==='market'&&travel&&village){
       const p=nodePoint('market')
       goal.set(p.x-.04,p.z-.04);targetSpan=w<620?5.8:4.95
+      const districtSpan=3.45*h/w
+      if(w<620&&districtSpan>targetSpan&&view?.interregions?.regions.find(r=>r.id===ochre.id)?.uplandRack){
+        // Fit both the off-bank lighter and the uphill loft into a portrait selection.
+        // Span is vertical; 3.45 world units of horizontal room includes both outer edges.
+        goal.x-=.10;targetSpan=districtSpan
+      }
     }
     if(id==='sill'&&travel){
       const p=nodePoint('sill').lerp(riverLanding('loom'),.24);goal.set(p.x,p.z)
