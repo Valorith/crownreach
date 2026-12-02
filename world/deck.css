@@ -366,3 +366,29 @@
 #strategic-atlas .relay-mark path:first-child{fill:none;stroke:#402f22}
 #strategic-atlas .relay-mark path:nth-child(2){fill:#376d6b;stroke:#f1d49a}
 #strategic-atlas .relay-mark path:last-child{fill:#f3cd87;stroke:none}
+
+/* Keep the ticket beside the chart and its controls above the lens in shallow windows. */
+@media (orientation:landscape) and (max-height:450px){
+  #voyage{min-height:0}
+  #voyage #deck-context:not(.chart-tag){
+    max-height:calc(100% - 100px);overflow:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scroll-padding-block:5px
+  }
+  #voyage #deck-context.march-desk:has(#march-slip:not([hidden]) .march-courses:not([hidden])){
+    width:min(47vw,310px);padding:6px 9px
+  }
+  #deck-context:not(.returning-freight):has(#march-slip:not([hidden]) .march-courses:not([hidden])) #deck-caption{display:none}
+  #march-slip:has(.march-courses:not([hidden])){
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 5px
+  }
+  #march-slip:has(.march-courses:not([hidden]))>:not(.march-tally,.march-terms){grid-column:1/-1}
+  #march-slip .march-stations button{flex-direction:row}
+  #march-slip :is(.march-tally,.march-courses){margin:0}
+  #deck-context #march-slip :is(.march-terms,.march-moving){margin:1px 0;align-self:center}
+  #deck-context.over-parcel::after{display:none}
+}
+
+@media(max-width:350px){
+  .deck-mast{gap:5px}
+  .deck-mast b{font-size:19px}
+}

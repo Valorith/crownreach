@@ -804,7 +804,16 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     }
     dirty=true
   }
-  function resize(){w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const wasWide=isWide();fitChart();if(wasWide)overview();renderer.setSize(w,h,false);recamera();dirty=true}
+  function resize(){
+    w=canvas.clientWidth;h=canvas.clientHeight
+    if(!w||!h)return
+    // Rotation can land between a harbour tap and the first close frame.
+    // Fit a requested overview; keep the destination of an in-flight close approach.
+    const fullChart=Math.abs(targetSpan-wide())<.001,dx=goal.x-chart.x,dz=goal.y-chart.z
+    fitChart()
+    if(fullChart){targetSpan=wide();goal.set(chart.x+dx,chart.z+dz)}
+    renderer.setSize(w,h,false);recamera();dirty=true
+  }
   function tick(now){
     raf=0;if(!seen||document.hidden||!active)return
     const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004

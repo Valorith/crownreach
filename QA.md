@@ -1130,3 +1130,23 @@ The matched Windows Chrome recordings start from separate empty profiles on the 
 Reproduce from the checkout with `npm.cmd run build:sites`, then `node tests/first-voyage.mjs --film`, `--phone`, `--ledger` or `--away` (run each option separately). The baseline film used the public Worker built from `72871dd` with `--before --film`. Media is under `outputs/first-voyage/`: `before-rose-to-galehaven.webm`, `after-rose-to-galehaven.webm` and `after-phone-sale.png`. The scripted comparison checks camera, cargo, sale and recovery. It does not measure first-time human discovery or behavior on physical phone hardware.
 
 All 22 regional trade, fishery and playtest assertions passed, together with the compiled public Worker/D1 integration test. The desktop clip is 9.6 seconds (230 captured frames); the baseline is 9.5 seconds (225). Browser dates were accelerated for both captures.
+
+## Salt relay and Rillwater on a small screen
+
+Windows Chrome 158 touch emulation exercised 320 × 568 and 375 × 667 CSS pixels in both orientations. Each run used a fresh disposable browser profile. Solo ran from the signed-out landing page in the packaged public Worker. Rillwater used its separate temporary SQLite world.
+
+At revision `dc799e1`, rotating the Rose Steps ticket to 568 × 320 put the booking button's center at y=333. Moving the ticket beside the selected object, fitting it to the actual viewport and placing the bid and load terms on one row exposes the full 247 × 44 button, centered at y=231. All four inset corners hit the button. The previously selected barge control retained focus. A tap three CSS pixels outside the booking button left the order empty. The next deliberate touch filed the barge. Longer tickets can scroll within their own panel.
+
+Rotating immediately after tapping **Rillwater Reach** could also reverse the pending approach and leave the overview active. Resizing now refits an explicitly requested overview and preserves a pending close destination. A tap six pixels inside the 133 × 44 chart entrance opened Merehaven. Rotation to 320 × 568 and a one-finger pan retained the selected harbour. The charter form stayed reachable; founding offered Hook Weir and High Coppice as distinct openings.
+
+The salt rehearsal pinched the map, switched overview scales and backgrounded the real browser tab. One run hid the page during the final sailing animation; the other hid it during the approach to Sirocco Slip and crossed the next deadline while hidden. The latter still held a loaded barge on tide 7 until the tab returned. Each settled five credits once at Galehaven on tide 8 and reopening or refreshing kept the paid state. The existing 390 px reduced-motion check also recorded zero GL submissions in a 700 ms idle sample.
+
+Reproduce with `npm.cmd run build:sites`, `node tests/touch-coast.mjs` and `node tests/touch-coast.mjs --film`. The film keeps the portrait camera while recording from the actual booking to the paid landing. The companion run exercises rotation during the voyage. Browser time advances the normal one-minute deadlines; visibility changes come from a real foreground/background tab switch. See `outputs/small-screen/touch-relay.webm`, `before-booking.png`, `landscape-booking.png` and `merehaven-entrance.png` in that directory.
+
+**Physical-device follow-up** for a future authorized test build:
+
+1. On a small iPhone in Safari, type a charter name with the software keyboard, dismiss it and rotate at Rose Steps with the browser bars expanded. Read both route ETAs and the load cost. Tap beside **Load rose salt**, then tap it once. Check that only the deliberate tap books the voyage.
+2. Pinch with two fingers, lift one first, then pan beside the ticket. Check for a jumping camera or accidental selection. Lock the phone for one real tide while following the barge. On return, locate the craft or the Galehaven receipt and refresh once to check the balance.
+3. In the isolated frontier, tap **Rillwater Reach** and immediately rotate during the approach. Check that Merehaven stays selected, the tide control clears the wordmark and the charter button clears the browser chrome, notch and home indicator. Repeat with larger system text.
+
+One headless screenshot sampled 350 ms after rotation showed the ticket over a flat background. The later settled capture shows Rose Steps; the run completed its voyage. Check for a visible blank frame during actual device rotation. All 15 frontier, regional trade and packaged Worker/D1 tests passed. Native iOS Safari, OS suspension or process eviction, the software keyboard, safe-area insets and real finger accuracy remain physical-device gates.

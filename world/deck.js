@@ -315,7 +315,11 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     const charting=wide&&Boolean(state?.interregions?.fishery)
     el.classList.toggle('world-overview',charting)
     ctx.classList.toggle('under-chart',charting&&(mode==='footing'||mode==='march'||mode!=='found'&&$('strategic-atlas').dataset.tracking==='true'))
-    if(charting){if(tag&&!ctx.classList.contains('under-chart'))anchorCard();return}
+    if(charting){
+      if(tag&&!ctx.classList.contains('under-chart'))anchorCard()
+      else ctx.classList.remove('over-parcel')
+      return
+    }
     anchorCard()
     if(focusAfterZoom&&!ctx.hidden){
       focusAfterZoom=false;$('deck-name').focus({preventScroll:true})
@@ -358,13 +362,14 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
-    const phone=cw<620,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
+    const lowLandscape=cw>ch&&ch<=450
+    const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
     const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
     const partner=bankReading&&coast.project(choice===bankReading.root?bankReading.chain.at(-1):bankReading.root,.33)
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')

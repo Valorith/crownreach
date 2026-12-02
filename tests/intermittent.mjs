@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core'
 
 // Use a disposable default profile. Playwright's ordinary context focus emulation keeps
 // background documents visible. The native tab must report its own visibility transition.
-async function nativeGuest(chrome, work, check) {
+export async function nativeGuest(chrome, work, check) {
   const profile = await mkdtemp(path.join(work, 'rc-browser-'))
   const child = spawn(
     chrome,
