@@ -64,6 +64,74 @@ function cairnwickKiln(b,p){
   }
   for(const [dx,dz,h] of [[-.74,-.40,.64],[.31,-.64,.86],[.61,-.51,.65]])snowFir(b,x+dx,y,z+dz,h,13+Math.round(10*dx))
 }
+// A clinker-built hull shelters the strand's pitch works. Its high ends and
+// exposed ribs give the driftwood yard a different skyline from Cairnwick's chimney.
+function strandPitchYard(b,{x,y,z}){
+  const pt=(u,h,v)=>[x+u,y+h,z+v]
+  const bow=[[-.82,.045,.76],[-.59,.28,.62],[-.12,.36,.56],[.29,.31,.60],[.52,.14,.69],[.60,.035,.77]]
+  const courses=[[1,0,null],[.92,.13,'#8d543f'],[.69,.26,'#b17550'],[.40,.34,'#84a0a8'],[0,.39,'#c6d6db']]
+  for(const side of [-1,1]){
+    const plank=([u,w,h],[spread,lift])=>pt(u,h+lift,-.37+side*w*spread)
+    for(let j=1;j<bow.length;j++)for(let k=1;k<courses.length;k++){
+      const a=bow[j-1],c=bow[j],low=courses[k-1],high=courses[k]
+      b.quad(plank(a,low),plank(c,low),plank(c,high),plank(a,high),color(high[2],.94+.06*noise(j)))
+    }
+    for(const i of [1,3]){
+      const row=bow[i],foot=plank(row,courses[0])
+      beam(b,pt(row[0],-.04,-.37+side*(row[1]+.075)),foot,.045,'#624c43')
+      for(let k=1;k<courses.length;k++)beam(b,plank(row,courses[k-1]),plank(row,courses[k]),.016,'#5b5550')
+    }
+  }
+  for(let i=1;i<bow.length;i++)beam(b,pt(bow[i-1][0],bow[i-1][2]+.40,-.37),pt(bow[i][0],bow[i][2]+.40,-.37),.03,'#d4b683')
+  // Split-log windbreak along the rear. Leave the loading face open to the runner.
+  for(let j=0;j<5;j++){
+    const h=.033+j*.085
+    beam(b,pt(-.58,h,-.52),pt(.40,h,-.52),.057,j%2?'#947554':'#a18460')
+  }
+  rings(b,x-.04,y-.035,z-.30,[[.30,0,.24],[.31,.12,.24],[.26,.27,.23,0,0,'#596574'],[.18,.38,.16,.015,0,'#4c565e']],8,'#7f7c72',.1)
+  rings(b,x-.04,y+.31,z-.30,[[.17,0,.14],[.18,.055,.15],[.14,.082,.11]],8,'#474c50')
+  beam(b,pt(.08,.32,-.22),pt(.34,.25,.05),.037,'#bb8057')
+  for(const u of [-.52,-.31,-.10])beam(b,pt(u,.20,-.035),pt(u-.10,.045,.16),.046,'#97744d')
+  // The physical rack is only furniture. winterWork draws its actual pitch stock.
+  for(const u of [.18,.66])for(const v of [.09,.38])beam(b,pt(u,-.08,v),pt(u,.21,v),.035,'#726051')
+  for(let j=0;j<5;j++){
+    const u=.13+j*.12
+    b.quad(pt(u,.21,.055),pt(u+.105,.21,.055),pt(u+.105,.21,.42),pt(u,.21,.42),j%2?'#b29270':'#c7aa7f')
+  }
+  for(const v of [.15,.29])beam(b,pt(.15,.21,v),pt(-.21,.11,v+.12),.023,'#8b7155')
+  for(let i=0;i<4;i++){
+    const u=-.54+i*.082
+    beam(b,pt(u-.14,-.015,-.09),pt(u,.08,.21),.052,'#a8825e')
+    beam(b,pt(u-.11,.017,-.01),pt(u-.22,.04,.05),.022,'#b19676')
+  }
+}
+
+// Low wind lips cross the snow in ribbons. Each tap still lands on the underlying station.
+function strandDrift(b,x,y,z,length,width,rise,tilt){
+  const rows=[[-1,0,0],[-.52,.72,.64],[.13,1,1],[.66,.55,.56],[1,0,0]]
+  const ribs=rows.map(([along,w,h])=>{
+    const a=x+along*length,c=z+along*length*tilt+.045*(1-along*along)
+    return [[a,y,c-width*w],[a,y+rise*h,c],[a,y+.012,c+width*w*.45]]
+  })
+  for(let i=1;i<ribs.length;i++)for(let band=0;band<2;band++)
+    b.quad(ribs[i-1][band],ribs[i][band],ribs[i][band+1],ribs[i-1][band+1],band?'#c2d7dd':'#e4e9e8')
+}
+// Two adjoining outcrops carry a split cornice; the gully interrupts the skyline.
+function strandRidge(b,x,y,z,h,seed){
+  const spine=[[-.98,.10,.03],[-.72,.55,.43],[-.35,.70,.91],[-.13,.57,.62],
+    [.09,.53,.50],[.42,.60,1],[.68,.40,.64],[.95,.08,.03]]
+  const ribs=spine.map(([dx,w,r])=>{
+    const u=x+dx,v=z+.20*dx+.09*noise(seed+dx),cap=y+h*r
+    return [[u,y-.09,v-w],[u-.06,cap-.11*r,v-w*.14],[u+.025,cap+.07*r,v+.035],
+      [u+.06,cap-.18*r,v+.14*w],[u+.11,y+.36*h*r,v+.69*w],[u,y-.11,v+w]]
+  })
+  const layers=['#b4cbd4','#d1e1e4','#e4e9e6','#8397a4','#9aafb7']
+  for(let i=1;i<ribs.length;i++)for(let k=0;k<layers.length;k++){
+    const a=ribs[i-1],c=ribs[i]
+    b.tri(a[k],c[k],c[k+1],color(layers[k],.94+.08*noise(i+seed)))
+    b.tri(a[k],c[k+1],a[k+1],color(layers[k],.96+.05*noise(i*7+k)))
+  }
+}
 export function buildWhiteReach(){
   const b=new Surface(),points=[],keys=new Set()
   const cfg=whiteReach,sites=Object.entries(cfg.nodes).filter(([,n])=>n.col!=null)
@@ -76,14 +144,38 @@ export function buildWhiteReach(){
     const y=isStation ? .40 : .37+.09*noise(seed)
     for(let j=0;j<6;j++){
       const a=corner(sp,j),c=corner(sp,j+1),p=[a[0],.33,a[1]],q=[c[0],.33,c[1]]
-      b.tri([x,y,z],p,q,color(kind==='^'?'#c7dce6':'#e0e8ec',.965+noise(seed+j)*.055))
+      const shoreSnow=col<=9&&r.row>=-5
+      const snow=kind==='^'?'#c6d6e1':shoreSnow?'#d3e4e9':'#e0e8ec'
+      b.tri([x,y,z],p,q,color(snow,.955+.035*Math.cos(j*Math.PI/3)+noise(seed+j)*.025))
       const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,row=Math.round(mz/1.5+6.5),column=Math.round(mx/Math.sqrt(3)+10.5-Math.abs(row%2)*.5)
       if(keys.has([column,row].join()))continue
       const edge=(pt,f,h)=>[x+(pt[0]-x)*f,h,z+(pt[1]-z)*f]
-      b.quad(p,q,edge(c,1.03,.18),edge(a,1.03,.18),'#a7d6d9')
-      b.quad(edge(a,1.03,.18),edge(c,1.03,.18),edge(c,1.11,-.02),edge(a,1.11,-.02),'#6aabb8')
+      if(shoreSnow){
+        // Wind-packed eaves over a recessed seam of blue ice. Each broken face
+        // meets the original corners so neighboring stations keep a continuous bank.
+        const mid=[(a[0]+c[0])*.5,(a[1]+c[1])*.5],shelf=edge(mid,1.065,.30)
+        const toe=edge(mid,1.08,-.025),seam=edge(mid,.99,.17+.04*noise(seed+j))
+        b.tri(p,shelf,q,'#d7e4e6')
+        for(const [lip,next,cut,end,foot,last] of [
+          [p,shelf,edge(a,1.01,.23),seam,edge(a,1.11,-.02),toe],
+          [shelf,q,seam,edge(c,1.01,.23),toe,edge(c,1.11,-.02)]
+        ]){
+          b.quad(lip,next,end,cut,'#b9d4da')
+          b.quad(cut,end,last,foot,color('#75a8b4',.94+.12*noise(seed+j)))
+        }
+      }else{
+        b.quad(p,q,edge(c,1.03,.18),edge(a,1.03,.18),'#a7d6d9')
+        b.quad(edge(a,1.03,.18),edge(c,1.03,.18),edge(c,1.11,-.02),edge(a,1.11,-.02),'#6aabb8')
+      }
     }
-    if(!isStation&&kind==='^'){
+    if(col<=9&&r.row>=-5&&kind==='t'&&(isStation||noise(seed+4)>.45)){
+      const length=.34+.29*noise(seed+3),tilt=.09+.30*noise(seed+5)
+      strandDrift(b,x-.12,y-.023,z+.60,length,.23,.061,tilt)
+      if(!isStation)strandDrift(b,x-.29,y-.003,z+.34,length*.64,.14,.046,tilt+.06)
+    }
+    if(r.row===-6&&(col===9||col===10)){
+      strandRidge(b,x,y,z,col===9?1.68:1.27,seed)
+    }else if(!isStation&&kind==='^'){
       const h=.67+noise(seed)*1.13
       rings(b,x,y-.16,z,[[.93,0,.67],[.63,h*.40,.57,.08,0,'#748a99'],[.50,h*.57,.43,.14,.04,'#93a5b2'],[.46,h*.61,.40,.14,.03,'#d1dfe4'],[.29,h*.83,.22,.21,.04,'#dce6ea'],[.06,h,.07,.25,.05,'#eef2ed']],6,'#a1b4b1',seed,.34,seed)
       if(noise(seed+21)>.36){
@@ -95,8 +187,7 @@ export function buildWhiteReach(){
     }else if(isStation&&b.id==='frost'){
       cairnwickKiln(b,sp)
     }else if(isStation&&b.id==='drift'){
-      for(let j=0;j<4;j++)beam(b,[x-.35,y+.05+j*.035,z-.20+j*.13],[x+.38-j*.1,y+.09,z+.13+j*.09],.078,'#ad8868')
-      staveHall(b,x+.31,y,z-.36,.44)
+      strandPitchYard(b,sp)
     }else if(isStation&&b.id==='skerry'){
       // The pilot's bell can be recognised from either side of the island.
       rings(b,x,y,z,[[.40,0,.29],[.36,.13,.25],[.31,.17,.22]],7,'#8d9894')
@@ -390,13 +481,13 @@ export function winterWork(m){
 // During a witnessed departure the single public keg leaves the yard and rides onto its sledge.
 function pitchStockPosition(id,index){
   const p=regionalPosition(whiteReach.nodes[id])
-  return {x:p.x+(id==='frost'?.37:.14)+index*.24,y:p.y+(id==='frost'?.25+index*.024:0),z:p.z+.34}
+  return {x:p.x+(id==='frost'?.37:.27)+index*.24,y:p.y+(id==='frost'?.25+index*.024:.215),z:p.z+(id==='frost'?.34:.24)}
 }
-export function loadingSledge(sledPoint,remaining){
+export function loadingSledge(id,sledPoint,remaining){
   const sled=winterCarrier(false,false,true),b=new Surface()
   pitchKeg(b,0,0,0,1.12)
-  const keg=b.mesh();keg.userData.regionNode='frost';sled.add(keg)
-  const stock=pitchStockPosition('frost',Math.min(1,remaining))
+  const keg=b.mesh();keg.userData.regionNode=id;sled.add(keg)
+  const stock=pitchStockPosition(id,Math.min(1,remaining))
   sled.userData.stow=t=>{
     // Coordinates are relative to polarPoint('frost'). Tip the keg over the skids and stand it in the lashings.
     const f=t*t*(3-2*t)

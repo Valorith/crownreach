@@ -453,10 +453,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const course=cfg.courses[load?.course??r.course],at=load?.at??course.stops.at(-1),count=load?.coils??r?.coils??1
     const position=river?riverLanding:polarPoint,points=river?reedPoints:winterPoints
     const nextMode=river?'canoe':load?course.legs[load.step]:course.legs.at(-1)
-    const p=at==='frost'?polarPoint(at):null
+    const p=!river&&(at==='frost'||at==='drift')?polarPoint(at):null
     if(p&&r?.result==='loaded'&&r.tide===v.tide&&prior?.tide+1===v.tide&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span){
       if(raft){scene.remove(raft);disposeObject(raft)}
-      raft=loadingSledge(p,v.interregions.winter.stock.frost);raftKey='loading';raft.userData.regionNode=at;raft.position.copy(p);scene.add(raft)
+      raft=loadingSledge(at,p,v.interregions.winter.stock[at]);raftKey='loading';raft.userData.regionNode=at;raft.position.copy(p);scene.add(raft)
       carrierLeg={start:performance.now(),duration:790,at,mode:nextMode,count,position,tag:'winterTravel',loading:true}
       canvas.dataset.winterTravel='loading';return
     }

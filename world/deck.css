@@ -501,6 +501,7 @@
 .regional-booking .booking-change{color:#863f2e}.booking-change:empty{display:none}
 .booking-tools{display:flex;gap:4px;margin-top:6px}
 #voyage .booking-tools button,.booking-tools button{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 7px;min-height:44px;margin:0;border-radius:4px}
+#voyage .booking-confirm:hover:enabled{background-color:#406b5b}
 #voyage .booking-confirm,.booking-confirm{flex:1;background:#37594e;color:#fff4d4;border:1px solid #29493e}
 #voyage .booking-back,.booking-back{min-width:44px;flex:0 0 44px;background:#f2e5c6;border:1px solid #a99a77}
 .regional-receipt{margin:4px 0;font:600 11px/1.4 system-ui;color:#475c4c}.regional-receipt summary{cursor:pointer}
