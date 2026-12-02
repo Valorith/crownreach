@@ -1,5 +1,12 @@
 import {landingTerms} from './foothold.js'
 
+export function ferryMarks(v){
+  const r=v.me?.ferryReceipt,o=v.ferryOpening
+  const work=r?.accepted?(r.rig?'You rigged the lift':'You supplied timber')+' · T'+r.tide:''
+  const opening=o&&(!v.freshet||v.freshet.crest===o.crest)?'Opened T'+o.tide+' · '+o.early+(o.early===1?' tide early':' tides early'):''
+  return {work,opening}
+}
+
 export function pearlSignal(v,tile){
   const mark=v.coast?.lightSignal
   if(tile!==65||!mark||v.owners[tile]!==mark.holder)return ''

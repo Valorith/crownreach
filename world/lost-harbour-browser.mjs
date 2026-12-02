@@ -135,7 +135,7 @@ try{
   }
   if(process.argv.includes('--downs')){
     const {downsTrial}=await import('./downs-browser.mjs')
-    await downsTrial({open,close,view,reach,restart})
+    await downsTrial({open,close,view,reach,restart,salt})
   }else if(process.argv.includes('--regional-openings')){
     const {regionalStarts}=await import('./regional-openings-browser.mjs')
     await regionalStarts({open,close,view,reach,restart})

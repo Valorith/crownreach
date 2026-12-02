@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {strategicAtlas} from '/strategic-atlas.js'
@@ -304,6 +304,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     return fish?.canFile&&v.homecoming&&fish.stamp?.tide>v.homecoming.since&&!v.me.order&&!v.me.cargo&&!v.interregions.own?.cargo
   }
   const post=$('return-post'),postLinks=post.querySelector('div')
+  function readingFerryReturn(v){return mode==='tile'&&unit==='Alder ferry'&&Boolean(v.homecoming?.ferryService)}
   function showReturnPost(v){
     const receipt=mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&v.homecoming?.delivery
     const calls=receipt?returnBerths(v,v.homecoming.since):[]
@@ -329,7 +330,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       post.dataset.calls=ids
       if(previous)(Array.from(postLinks.children).find(b=>b.dataset.call===previous)??$('deck-name')).focus({preventScroll:true})
     }
-    const close=$('deck-close'),meaning=receipt?'Mark return report read and close':'Close selection'
+    const close=$('deck-close'),meaning=receipt||readingFerryReturn(v)?'Mark return report read and close':'Close selection'
     if(close.title!==meaning){close.title=meaning;close.setAttribute('aria-label',meaning)}
   }
   $('return-market').onclick=busyRun(async()=>{
@@ -520,6 +521,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
+  const ferryStamp=$('ferry-stamp')
+  ferryStamp.firstElementChild.innerHTML=markSvg('timber')
   function paint(){
     if(!state)return
     const v=state,k=v.me
@@ -737,11 +740,17 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(!reading)$('packet-instrument').hidden=true
     coast?.plotVoyage(reading?freight.route():null)
     ctx.classList.toggle('ferry-slip',unit==='Alder ferry' && mode==='tile')
+    ferryStamp.hidden=true
     if(unit==='Alder ferry' && mode==='tile'){
       const f=v.freshet,closed=f && v.tide>=f.crest && v.tide<f.opens
       $('deck-caption').textContent='Pearl Roads';$('deck-name').textContent='Alder ferry';$('deck-effort').hidden=true
       const status=!f?'Open to traffic':closed?'Washed out':v.tide>=f.opens?'Open to traffic':'Flood on tide '+f.crest
       $('deck-detail').textContent=status+(f?' · '+f.loads+'/'+f.required+' timber':'')
+      const marks=ferryMarks(v)
+      if(marks.opening)$('deck-detail').textContent=marks.opening+' · public crossing'
+      if(marks.work){
+        ferryStamp.hidden=false;ferryStamp.lastElementChild.textContent=marks.work
+      }
       action('',null,null)
       if(f?.canFile && k){
         if(k.order?.type==='timber')action('Withdraw timber','x',()=>submit(null))
@@ -750,6 +759,11 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
           action((k.order?'Replace order':'Send timber')+' · '+f.price+' stores','chest',()=>submit({type:'timber',crest:f.crest}))
           $('deck-action').disabled=busy||k.stores<f.price
         }
+      }else if(marks.work){
+        const bank=v.ferry.find(id=>k.supplied.includes(id))
+        if(bank!=null)action('Inspect supplied '+title(bank),'flag',()=>{
+          pick(bank,null,true);$('deck-name').focus({preventScroll:true})
+        })
       }
     }
     const site=mode==='march'?station:null
@@ -820,7 +834,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   $('deck-found').innerHTML=icon('crown')+'<span>Choose a charter</span>';$('deck-found').onclick=begin
   $('deck-close').onclick=busyRun(async()=>{
     if(mode==='moor'){leaveSurvey();return}
-    if(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&state.homecoming?.delivery)await acknowledge()
+    if(readingFerryReturn(state)||(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&state.homecoming?.delivery))await acknowledge()
     pick(null);canvas.focus({preventScroll:true})
   })
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
@@ -879,7 +893,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       else if(at!==station){station=at;coast?.followStop(at)}
     }
     paint()
-    const arriving=mode==='idle'&&(!old||(visit&&(v.homecoming?.delivery?.tide>old.tide||v.homecoming?.alder?.tide>old.tide)))
+    const arriving=mode==='idle'&&(!old||(visit&&(v.homecoming?.delivery?.tide>old.tide||v.homecoming?.alder?.tide>old.tide||v.homecoming?.ferryService>old.tide)))
     const returning=arriving||bearing
     if(returning){
       const next=returnBearing(v)
@@ -889,7 +903,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(arriving&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own
       const latest=v.homecoming.delivery
-      if(latest){returnReceipt=latest;pickMarch(latest.site)}
+      if(v.homecoming.ferryService>(latest?.tide??0)&&!own?.cargo&&!v.me.cargo){pick(58,'Alder ferry',true)}
+      else if(latest){returnReceipt=latest;pickMarch(latest.site)}
       else if(canVisitEarnedBerth(v))visitStamp(v)
       else if(!own?.cargo&&!v.me.cargo){
         const landing=v.homecoming.gained?.find(id=>id!==v.me.home&&v.owners[id]===v.me.seat&&v.me.supplied.includes(id))

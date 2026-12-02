@@ -1807,3 +1807,20 @@ Run `node --test world/pearl-pilots.test.mjs` and `node world/lost-harbour-brows
 Earlier relief-only coasts and pre-pilotage saves retain their original Company behavior. The new public record contains only the settled tide and title holder. The original signal mast hoists a lantern and pennant when the Company recovers the Light, or a lowered barred board after the landing is repelled.
 
 Validation passed 160 persistent-world, 48 match, 13 catalog and 9 local Worker/D1 preview tests, plus the local Sites package build. The faction-specific two-profile captures used SQLite. No hosted scheduler or real device was exercised.
+
+## Earning credits, reopening the ferry and holding the bank
+
+At tide 17 two independent captains returned to the same canonical world after both browsers closed and the local SQLite server restarted. The late trader's five-credit salt receipt already selected Galehaven Smokehouse. On the previous build the steward returned with no map selection, although the ferry had accepted their timber and two of their parcels were supplied.
+
+The steward now returns to the actual crossing. A timber mark dates their latest accepted contribution. The crossing reports its public opening independently. An inspection control leads to a bank only when the steward actually holds it in supply. The steward can keep the watch or change to harvest there. Dismissing the return report persists across reopen while the underlying work receipt remains on file.
+
+| Captain at T17 | Persisted outcome on the map | Choice exercised |
+| --- | --- | --- |
+| Alder Keeper, crown founded T4 | Accepted timber at T13 and T14. The public ferry opened T16, four tides before the natural T20 opening. Both holdings were supplied. No sale credits. | Pressed Enter to inspect Alder Weald, then explicitly changed that bank's watch to harvest. Inspection alone left the order untouched. |
+| Ochre Oar, merchant founded T12 | Salt reached Galehaven on T16 for five credits. The sale earned a fishery stamp, but Heather League still held the berth on T17. | Inspected the market on a 390 px screen, visited Rose Steps and explicitly booked another two-credit barge. T18 showed salt aboard and three credits remaining. |
+
+The return choice uses the captain's own accepted receipt; the public chart exposes the settled opening tide and time saved. The rules regression covers a competing rejected load, a partly filled repair, expiration at the next crest, and a save with no works record. Browser assertions compared the peer's entire chart before and after the other's private filings. A separate run dismissed the steward's report and checked that the trader's receipt remained unread. The graphics-free chart showed the same dated service and reopening at tile 58.
+
+Repeat with `node world/lost-harbour-browser.mjs --downs --careers` and add `--dismiss` for the independent acknowledgement check. Both profiles used reduced-motion Chromium, one 1100 × 740 desktop with keyboard and one 390 × 844 touch emulation. The five local captures are in `outputs/crossing-careers/`: `before-steward.png`, `steward-ferry.png`, `steward-bank.png`, `trader-sale.png` and `trader-next-load.png`. The timber mark reuses the original art in `world/item-marks.js`. These scripted choices establish reachability and persistence. Unaided human discovery and physical-device input remain to be observed.
+
+All 231 automated checks passed (161 persistent-world, 48 match, 13 catalog, nine local Worker/D1). The local Sites package build also passed. The matched two-captain screenshots exercised the SQLite playtest server.

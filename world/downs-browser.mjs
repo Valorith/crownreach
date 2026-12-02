@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import path from 'node:path'
 
-export async function downsTrial({open,close,view,reach,restart}){
+export async function downsTrial({open,close,view,reach,restart,salt}){
   const hold=process.argv.includes('--hold'),out=path.join('outputs','downs-common')
   await mkdir(out,{recursive:true})
   async function found(i,name,home='Hearth Quay'){
@@ -34,6 +34,10 @@ export async function downsTrial({open,close,view,reach,restart}){
     await p.locator('#target').selectOption(String(to));await p.locator('#effort').selectOption(String(crew))
     await use(p.locator('#send'));await p.locator('#filed').getByText(/Filed for tide/).waitFor()
     await use(p.locator('#back-bridge'))
+  }
+  if(process.argv.includes('--careers')){
+    const {crossingCareers}=await import('./crossing-careers-browser.mjs')
+    return crossingCareers({open,close,view,reach,restart,found,landing,salt})
   }
   if(process.argv.includes('--pearl')){
     const {pearlTrial}=await import('./pearl-pilots-browser.mjs')

@@ -20,6 +20,13 @@ export function freshetView(w){
     canFile:loads<required && w.tide+2<opens,
     earliest:Math.max(crest+1,w.tide+2)}
 }
+// The last completed public repair remains legible after the forecast panel expires.
+export function ferryOpening(w){
+  const works=w.ferryWorks
+  if(!enabled(w)||!works||works.loads!==required||works.opens>w.tide||crestBefore(w.tide)!==works.crest)return null
+  const early=works.crest+closure-works.opens
+  return early>0?{crest:works.crest,tide:works.opens,early}:null
+}
 export function worksOrder(w,k,cmd){
   const view=freshetView(w)
   if(Object.hasOwn(cmd,'rig')&&(cmd.rig!==true||!view?.rigReady||k.stores<price+1))throw Error('A twin lift needs a delivered hawser, two open timber positions and three stores.')

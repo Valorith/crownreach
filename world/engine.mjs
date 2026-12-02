@@ -1,7 +1,7 @@
 import { greatSites as originalTiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
 import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven,rillwaterMill,millpoolBanks} from '../public/merehaven-chart.js'
-import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
+import {ferryClosed,freshetView,ferryOpening,worksOrder,settleFerry} from './freshet.mjs'
 import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
 import {forecast} from './weather.mjs'
@@ -497,7 +497,7 @@ export function chart(world, seat) {
   const publicKingdom = k => k && ({seat:k.seat, name:k.name, npc:k.npc, founded:k.founded, seals:k.seals, home:capital(world,k.seat), charter:k.mooring!=null})
   const seatAvailable=world.kingdoms.indexOf(null)
   const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:portReadings(world,null,true)}:null
-  const freshet=freshetView(world)
+  const freshet=freshetView(world),opening=ferryOpening(world)
   const diplomacy=roadsteadView(world,me)
   const pool=isFrontier(world)&&world.coast.poolCharter===1?{
     banks:millpoolBanks.slice(),cost:poolCost,built:world.coast.poolBuilt??null,
@@ -505,7 +505,7 @@ export function chart(world, seat) {
     permits:me?millpoolBanks.filter(id=>canRigPool(world,me,id)):[]
   }:null
   const downs=downsTerms(world,me)
-  return { ...(downs?{downs}:{}),...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { ...(downs?{downs}:{}),...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(opening?{ferryOpening:opening}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,

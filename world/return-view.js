@@ -29,6 +29,7 @@ export function showDispatch(v) {
       const result=receipt.sale==null?receipt.label:(v.interregions?.itemEdition?.items[receipt.good??'salt']?.label??'Salt')+' sold for '+receipt.sale+(receipt.sale===1?' credit':' credits')
       lines.push(result+' on tide '+receipt.tide+'.')
     }
+    if(report.ferryService)lines.push('Your public ferry load was accepted on tide '+report.ferryService+'.')
     if(report.ferry)lines.push('Alder Ferry '+(report.ferry.kind==='ferry-open'?'reopened':'washed out')+' on tide '+report.ferry.tide+'.')
     lines.push(report.seals+' service seals earned.')
     const event=report.battles.at(-1)

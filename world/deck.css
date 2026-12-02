@@ -596,3 +596,6 @@
 .loom-manifest[data-parcel=filed] .parcel-inspect{border-left:3px dashed #8b7555}
 .loom-manifest[data-parcel=aboard] .parcel-inspect{border-left:3px solid #546e65}
 #jungle-slip .league-pennon:active,.parcel-outlets button:active,.parcel-inspect:active{box-shadow:inset 0 1px 3px #715f4e66}
+
+#ferry-stamp:not([hidden]) {display:flex;align-items:center;gap:6px;margin:.3rem 0;color:#384d3f;font-size:12px}
+#ferry-stamp svg {width:24px;height:24px;display:block}

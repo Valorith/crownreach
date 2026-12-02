@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {checkpoint,homecoming,needsReturnReport} from './homecoming.mjs'
 import {chartShipment} from './shipment-chart.js'
 import assert from 'node:assert/strict'
 import {createReliefCoast,createCoast,found,chart,tick,setOrders,shiftMooring} from './engine.mjs'
@@ -80,6 +81,7 @@ test('a single late load cannot move the reopening date or carry into the next f
   while(w.tide<17)tick(w)
   file(w,s,tender);tick(w)
   assert.deepEqual(w.ferryWorks,{crest:15,loads:1,opens:20})
+  assert.equal(chart(w,null).ferryOpening,undefined)
   assert.throws(()=>file(w,s,tender))
   while(w.tide<48)tick(w)
   assert.deepEqual([freshetView(w).crest,freshetView(w).loads,freshetView(w).opens],[51,0,56])
@@ -159,4 +161,30 @@ test('persisted revision 2 and 3 relief saves keep their ferry and freight calen
     }
     assert.equal(w.ferryWorks,undefined);assert.equal(w.coast.revision,revision)
   }
+})
+
+test('a private load and an early public reopening are separate, dated outcomes across a cold return',()=>{
+  const w=createReliefCoast(0),seats=['Alder','Flax','Elm'].map(n=>found(w,n,0,'merchant'))
+  while(w.tide<12)tick(w)
+  const marks=seats.map(s=>checkpoint(chart(w,s)))
+  for(const s of seats)file(w,s,tender)
+  assert.equal(chart(w,null).ferryOpening,undefined)
+  tick(w)
+  for(const [i,s] of seats.entries()){
+    const v=chart(w,s),back=homecoming(v,marks[i],w.journal)
+    assert.equal(needsReturnReport(v,marks[i]),v.me.ferryReceipt.accepted)
+    assert.equal(back.ferryService,v.me.ferryReceipt.accepted?13:undefined)
+    assert.equal(v.ferryOpening,undefined)
+    assert.ok(v.kingdoms.every(k=>!k||!('ferryReceipt' in k)))
+  }
+  while(w.tide<22)tick(w)
+  const cold=JSON.parse(JSON.stringify(w))
+  assert.deepEqual(chart(cold,null).ferryOpening,{crest:15,tide:16,early:4})
+  const volunteer=seats.find(s=>cold.kingdoms[s].ferryReceipt.accepted)
+  const v=chart(cold,volunteer)
+  assert.equal(homecoming(v,marks[seats.indexOf(volunteer)],cold.journal).ferryService,13)
+  assert.equal(homecoming(v,checkpoint(v),cold.journal).ferryService,undefined)
+  while(cold.tide<51)tick(cold)
+  assert.equal(chart(cold,null).ferryOpening,undefined)
+  assert.equal(chart(cold,volunteer).me.ferryReceipt.tide,13)
 })
