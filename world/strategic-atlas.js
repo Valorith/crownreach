@@ -33,19 +33,20 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     if(marks[id])b.firstChild.innerHTML=sign(marks[id])+label
     return b
   })
-  let gate=null
-  const gateMark=make(box,'',()=>visit(gate.tile,'boundary'),'boundary')
+  let gate=null,note=null
+  const gateMark=make(box,'',()=>visit(note?.tile??gate.tile,note?'return':'boundary'),'boundary')
   gateMark.hidden=true
-  function boundary(v){
+  function boundary(v,reading=null){
     const d=v.downs
     const relevant=d&&v.me&&(v.me.home===0||v.me.seat===d.owner||v.journal.some(entry=>entry.events.some(e=>e.kind==='common-opened')))
     const next=relevant?d:null
     if(Boolean(next)!==Boolean(gate)||next?.owner!==gate?.owner||next?.fileFrom!==gate?.fileFrom)revision=null
-    gate=next
+    if(note?.label!==reading?.label||note?.detail!==reading?.detail)revision=null
+    note=reading;gate=next
     if(gate){
-      gateMark.firstChild.textContent=gate.fileFrom?'Rest until T'+gate.fileFrom:gate.owner==null?'Open landing':'Held landing'
-      gateMark.lastChild.textContent='Alder Downs'
-      gateMark.setAttribute('aria-label','Inspect Alder Downs, '+(gate.fileFrom?'filing opens tide '+gate.fileFrom:gate.owner==null?'common landing':'held by '+v.kingdoms[gate.owner].name))
+      gateMark.firstChild.textContent=note?.label??(gate.fileFrom?'Rest until T'+gate.fileFrom:gate.owner==null?'Open landing':'Held landing')
+      gateMark.lastChild.textContent=note?.detail??'Alder Downs'
+      gateMark.setAttribute('aria-label',note?'Inspect '+note.label+', '+note.detail:'Inspect Alder Downs, '+(gate.fileFrom?'filing opens tide '+gate.fileFrom:gate.owner==null?'common landing':'held by '+v.kingdoms[gate.owner].name))
     }
   }
   const harbour=make(box,'',()=>visit(trip.end),'harbour'),warning=make(box,'',()=>visit(trip.warning.site,trip.warning.works),'warning')
@@ -203,7 +204,7 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     }
     const lines=[]
     gateMark.hidden=!gate||trace||tracking||planning
-    if(!gateMark.hidden)lines.push(label(gateMark,pin(gate.tile),-1))
+    if(!gateMark.hidden)lines.push(label(gateMark,pin(note?.tile??gate.tile),-1))
     regions.forEach((b,i)=>{
       const id=positions[i][0],current=homeRegion===id
       b.hidden=trace||tracking||planning;b.setAttribute('aria-pressed',String(current))

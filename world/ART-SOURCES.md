@@ -144,3 +144,5 @@ The original procedural basin, domed filter jar, reed ladder, striped pack shade
 ### Alder Downs common landing
 
 The two pivoting hurdle shapes, capped boundary posts, split pennants and wheel ruts are original procedural geometry in `world/coast-mesh.js` (`downsGate`). `world/coast-camera.js` selects the open or held shape from the settled public title. The landmark shares the project's vertex pigments, primitive builders and existing tile picking. `world/strategic-atlas.js` positions the corresponding chart mark. These three files are the private art backup inputs. The boundary uses a single static mesh and no additional animation loop.
+
+The Alder return cues are original procedural meshes in `world/coast-mesh.js` (the horn cleat, released line and spent crossing staves in `returnStandard`). `world/coast-camera.js` positions and removes the transient mesh. The quiet coast retains its existing Downs gate. `world/strategic-atlas.js` reuses the boundary marker for all three chart views. No texture downloads or new per-frame animation are involved.

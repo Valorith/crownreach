@@ -105,13 +105,25 @@ export function returnBerths(v,since){
     v.relief.quotes.some(q=>q.call===c.id&&!q.barred))
     .sort((a,b)=>a.expires-b.expires||a.port-b.port).slice(0,2)
 }
+export function alderBearing(v){
+  const a=v.homecoming?.alder
+  if(!a||v.me?.order||v.me?.cargo||v.interregions?.own?.cargo)return null
+  const r=v.routes.find(r=>r.to===a.move.tile)
+  if(!r||v.me.stores<r.fee+a.move.effort)return null
+  const name=id=>id===v.downs.tile?'Downs':'Weald'
+  const place=name(a.tile),other=v.kingdoms[a.who]?.name
+  const label=a.kind==='opened'?place+' opened':a.kind==='repelled'?place+' held the line':place+' still held'
+  const detail=a.kind==='steady'?'Since tide '+v.homecoming.since:'T'+a.tide+' · '+other+(a.kind==='repelled'?' turned back':' gave up title')
+  const move={...a.move,title:(r.holding==null?'Land at ':'Challenge ')+name(r.to)+' · '+(r.fee+a.move.effort)+' stores'}
+  return {alder:true,change:a.kind,tile:a.tile,since:v.homecoming.since,label,detail,move}
+}
 // A return bearing is derived entirely from this captain's checkpoint and current public terrain.
 export function returnBearing(v){
   const log=v.homecoming
   if(!v.me||!v.interregions?.fishery||!log)return null
   const lost=log.lost.find(id=>v.owners[id]!==v.me.seat)
   const tile=lost??log.isolated.find(id=>v.owners[id]===v.me.seat&&!v.me.supplied.includes(id))
-  if(tile==null)return null
+  if(tile==null)return alderBearing(v)
   const change=lost==null?'isolated':'lost'
   const options=leads(v),route=v.routes.find(r=>r.to===tile&&r.fee+3<=v.me.stores)
   let move

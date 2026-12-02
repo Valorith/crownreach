@@ -65,7 +65,8 @@ async function playLostHarbour(){
   await reach(0,9);await berth(0);await reach(0,10);await berth(0,true)
   const a=await reach(0,11);assert.equal(a.owners[3],a.me.seat)
   await salt(0);await pages[0].locator('#march-slip .march-file').click()
-  await pages[0].locator('#march-slip .march-file').getByText(/Load rose salt/).waitFor()
+  await pages[0].locator('#march-slip .march-file').getByText('Review load',{exact:true}).waitFor()
+  assert.equal((await view(0)).me.order,null)
   await close(0)
   await reach(1,13);await berth(1);await reach(1,14);await berth(1,true)
   if(oneTide){

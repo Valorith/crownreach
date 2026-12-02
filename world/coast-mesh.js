@@ -1668,7 +1668,18 @@ export function returnStandard(id,change,seat){
   b.id=id
   const at=(u,h,v)=>[x+u,y+h,z+v],ink=seatInks[seat]??'#77534b'
   rings(b,x,y-.02,z,[[.135,0,.11],[.125,.09,.10],[.084,.16,.077]],6,'#756b5b')
-  if(change==='lost'){
+  if(change==='opened'){
+    // A freed mooring line hangs from one horn, with its other end on the quay.
+    beam(b,at(0,.12,0),at(0,.52,0),.061,'#77533a')
+    beam(b,at(-.22,.55,0),at(.22,.55,0),.065,'#e3bb7b')
+    beam(b,at(-.16,.53,.04),at(-.21,.14,.09),.025,'#eee0ae')
+    beam(b,at(-.21,.14,.09),at(-.42,.05,.14),.025,'#eee0ae')
+  }else if(change==='repelled'){
+    for(const sign of [-1,1]){
+      beam(b,at(-sign*.26,.04,.03*sign),at(sign*.25,.72,.03*sign),.044,'#815333')
+      beam(b,at(sign*.185,.63,.03*sign),at(sign*.25,.72,.03*sign),.052,'#e9c37d')
+    }
+  }else if(change==='lost'){
     beam(b,at(0,.05,0),at(-.13,.91,-.025),.036,'#604337')
     rings(b,x-.13,y+.88,z-.025,[[.04,0],[.048,.035],[.015,.11]],7,'#e2b46a')
     const a=at(-.115,.78,0),c=at(.22,.62,.025),d=at(.17,.49,.09),e=at(.28,.39,.015),f=at(-.054,.49,.015)

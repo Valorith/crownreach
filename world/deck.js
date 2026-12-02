@@ -72,7 +72,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   granaryControl.addEventListener('toggle',surveyPlot)
   function firstPlot(v){return v.houses?.sites.find(h=>h.keeper===v.me?.seat)??v.houses?.quotes[0]}
   $('granary-survey').onclick=()=>{const site=firstPlot(state);if(site)visitPlot(site.tile)}
-  let returnReceipt=null,berthFlash=null,focusAfterZoom=false
+  let returnReceipt=null,berthFlash=null,focusAfterZoom=false,focusReturn=false
   // A captain can reach the ticket before the camera finishes traveling from the strategic view.
   ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
@@ -98,14 +98,15 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function stow(){
     if(!bearing)return
     const focused=standard.contains(document.activeElement)
-    bearing=null;standard.hidden=true;coast?.markReturn(null)
+    bearing=null;standard.hidden=true;coast?.markReturn(null);atlas.boundary(state)
     if(focused)canvas.focus({preventScroll:true})
   }
   $('standard-stow').onclick=busyRun(acknowledge)
   function displayBearing(next,center){
     bearing=next
-    $('standard-place').textContent=title(next.tile)+(next.change==='lost'?' lost':' cut off')
-    $('standard-time').textContent='Since tide '+next.since
+    atlas.boundary(state,next.alder?next:null)
+    $('standard-place').textContent=next.label??(title(next.tile)+(next.change==='lost'?' lost':' cut off'))
+    $('standard-time').textContent=next.detail??('Since tide '+next.since)
     moveButton.hidden=!next.move
     if(next.move && moveButton.dataset.label!==next.move.title){
       moveButton.innerHTML=(next.move.kind==='trade'?sign('cart'):icon('flag'))+'<span></span>'
@@ -211,6 +212,11 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     name:id=>typeof id==='number'?portName(id):allStops[id].name,
     visit:(id,works)=>{
       focusAfterZoom=true
+      if(works==='return'){
+        const next=returnBearing(state)
+        if(next?.alder){focusAfterZoom=false;focusReturn=true;displayBearing(next,true)}
+        return
+      }
       if(typeof id==='number')pick(id,tiles[id].landmark==='quay'||works==='boundary'?null:works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
     },
     reviewCord:(source,course,log)=>{
@@ -402,8 +408,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(!coast||disabled)return
     if(bearing){
       const pt=coast.project(bearing.tile,.68),width=el.clientWidth,height=el.clientHeight
-      standard.hidden=pt.x<0||pt.x>width||pt.y<84||pt.y>height-50
+      standard.hidden=(wide&&bearing.alder)||pt.x<0||pt.x>width||pt.y<84||pt.y>height-50
       if(!standard.hidden){
+        if(focusReturn){focusReturn=false;moveButton.focus({preventScroll:true})}
         const x=Math.max(6,Math.min(width-standard.offsetWidth-6,pt.x-standard.offsetWidth/2))
         const y=Math.max(80,pt.y-standard.offsetHeight-14)
         standard.style.left=Math.round(x)+'px';standard.style.top=Math.round(y)+'px'
@@ -859,7 +866,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.boundary(v)
+    atlas.boundary(v,bearing?.alder?returnBearing(v):null)
     atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),cordOutlets(v),rowanBay(v.interregions?.regions[0]))
     posts(v);if(!disabled)coast?.update(v)
     if(followingSalt){
@@ -870,7 +877,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       else if(at!==station){station=at;coast?.followStop(at)}
     }
     paint()
-    const arriving=mode==='idle'&&(!old||(visit&&v.homecoming?.delivery?.tide>old.tide))
+    const arriving=mode==='idle'&&(!old||(visit&&(v.homecoming?.delivery?.tide>old.tide||v.homecoming?.alder?.tide>old.tide)))
     const returning=arriving||bearing
     if(returning){
       const next=returnBearing(v)

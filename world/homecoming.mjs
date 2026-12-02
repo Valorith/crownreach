@@ -19,9 +19,47 @@ function lastDelivery(v,since){
     label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
   return receipts.sort((a,b)=>b.tide-a.tide)[0]??null
 }
+// Read only settled public events on the two approaches from this charter's home quay.
+function alderReading(v,before,recent){
+  if(!v.downs||v.me?.mooring!==0||v.owners.includes(v.me.seat)||v.me.order||v.me.cargo||v.interregions?.own?.cargo)return null
+  const downs=v.downs.tile,weald=v.ferry?.[0]
+  if(weald==null)return null
+  const tiles=[downs,weald],rows=recent.filter(row=>row.tide>before.tide&&row.tide<=v.tide)
+  let kind='steady',tile=downs,tide=before.tide,who
+  const seen=new Set()
+  // A newer contest at one approach supersedes its earlier result, even if the old holder returns.
+  latest: for(const row of rows.slice().reverse()){
+    for(const id of tiles){
+      if(seen.has(id))continue
+      const events=row.events.filter(e=>e.tile===id)
+      if(!events.some(e=>['raid','claim','lapsed','held','common-opened'].includes(e.kind)))continue
+      seen.add(id)
+      const opened=events.find(e=>e.kind==='common-opened')
+      const raid=events.find(e=>e.kind==='raid'&&v.kingdoms[e.seat]?.npc)
+      if(opened&&!events.some(e=>e.kind==='claim')&&v.owners[id]==null){kind='opened';who=opened.seat}
+      else if(raid&&events.some(e=>e.kind==='held')&&v.owners[id]===raid.defender){kind='repelled';who=raid.seat}
+      else continue
+      tile=id;tide=row.tide;break latest
+    }
+  }
+  if(kind==='steady'){
+    const gap=v.tide-before.tide
+    if(seen.size||gap<2||v.owners[downs]==null||rows.length!==gap||rows.some((r,i)=>r.tide!==before.tide+i+1))return null
+  }
+  const preferred=kind==='repelled'?tiles.filter(id=>id!==tile).concat(tile):[tile,...tiles.filter(id=>id!==tile)]
+  for(const id of preferred){
+    const r=v.routes.find(r=>r.to===id)
+    if(!r)continue
+    const effort=r.holding==null?1+(r.approach?.loss??0):3
+    if(r.holding!=null&&r.approach?.loss||v.me.stores<r.fee+effort)continue
+    return {kind,tile,tide,...(who!=null?{who}:{}),move:{kind:'sail',tile:id,effort,goal:r.holding==null?'Plot landing':'Plot challenge'}}
+  }
+  return null
+}
 export function needsReturnReport(v,before){
   if(!before||v.tide<=before.tide)return false
   if(v.tide-before.tide>=2||lastDelivery(v,before.tide))return true
+  if(alderReading(v,before,v.journal??[]))return true
   return before.holdings.some(id=>v.owners[id]!==v.me.seat)||
     before.linked.some(id=>v.owners[id]===v.me.seat&&!v.me.supplied.includes(id))
 }
@@ -48,11 +86,13 @@ export function homecoming(v, before, recent) {
   const purchases=grain.filter(e=>e.kind==='grain-bought').length
   const ferry=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='ferry-flood'||e.kind==='ferry-open')).at(-1)
   const delivery=lastDelivery(v,before.tide)
-  return {...(handedBack.length?{handedBack}:{}),...(delivery?{delivery}:{}),...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+  const alder=!delivery&&!lost.length&&!isolated.length&&!gained.length&&!handedBack.length&&alderReading(v,before,recent)
+  return {...(alder?{alder}:{}),...(handedBack.length?{handedBack}:{}),...(delivery?{delivery}:{}),...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
     seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
 }
 export function nextMoves(v,log) {
   const actions=[], options=v.routes.filter(r=>v.me.stores>=r.fee+(r.holding===null?2:3))
+  if(log?.alder)actions.push(log.alder.move)
   if(v.queue && v.me.order){
     actions.push({kind:'inspect',tile:v.me.order.to,goal:'Inspect filed landing'})
     const other=options.find(r=>r.to!==v.me.order.to && r.holding===null)

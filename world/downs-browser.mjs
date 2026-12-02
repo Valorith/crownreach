@@ -39,6 +39,10 @@ export async function downsTrial({open,close,view,reach,restart}){
     await landing(ward,to,1);await reach(1,5+n)
   }
   let late=await found(0,'Second Standard')
+  if(process.argv.includes('--return')){
+    const {returnTrial}=await import('./alder-return-browser.mjs')
+    return returnTrial({open,close,view,reach,restart,inspect,ward,late})
+  }
   await inspect(ward);await ward.locator('#watch-policy').press('Enter')
   await ward.locator('#watch-policy').getByText('Switch to harvest').waitFor()
   const side=await view(0)

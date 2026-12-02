@@ -1,3 +1,4 @@
+import {alderBearing} from '/foothold.js'
 import {greatSites as tiles} from '/geography.js'
 const $=id=>document.getElementById(id)
 const name=id=>tiles[id]?.name.split(' · ')[0] ?? 'the coast'
@@ -14,12 +15,14 @@ export function showDispatch(v) {
   $('ack-return').hidden=!report
   const lines=[]
   if(report){
+    const approach=alderBearing(v)
+    if(approach)lines.push(approach.label+'. '+approach.detail+'.')
     if(report.handedBack?.length)lines.push(list(report.handedBack)+' returned to common use.')
     if(report.lost.length)lines.push('Lost '+list(report.lost)+'.')
     if(report.gained.length)lines.push('Gained '+list(report.gained)+'.')
     if(report.isolated.length)lines.push('Cut off: '+list(report.isolated)+'.')
     if(report.restored.length)lines.push('Supply restored to '+list(report.restored)+'.')
-    if(!report.handedBack?.length&&!report.lost.length&&!report.gained.length&&!report.isolated.length&&!report.restored.length)
+    if(!approach&&!report.handedBack?.length&&!report.lost.length&&!report.gained.length&&!report.isolated.length&&!report.restored.length)
       lines.push('Your holdings and supply links are as you left them.')
     const receipt=report.delivery
     if(receipt){

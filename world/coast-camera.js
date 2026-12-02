@@ -857,7 +857,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   let lossStandard=null
   function markReturn(tile,change,seat){
     if(lossStandard){scene.remove(lossStandard);disposeObject(lossStandard);lossStandard=null}
-    if(tile!=null){lossStandard=returnStandard(tile,change,seat);scene.add(lossStandard)}
+    if(tile!=null&&change!=='steady'){lossStandard=returnStandard(tile,change,seat);scene.add(lossStandard)}
     renderer.shadowMap.needsUpdate=true;wake()
   }
   function zoom(factor){targetSpan=clamp(targetSpan*factor,3.2,wide());dirty=true}

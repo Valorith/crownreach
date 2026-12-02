@@ -1767,3 +1767,23 @@ The sealed proposal and the private supply estimate were invisible to the other 
 From the checkout, run `node --test world/downs.test.mjs`, then `node world/lost-harbour-browser.mjs --downs` and repeat with `--hold`. The browser rehearsal uses keyboard and a separate 390 × 844 touch-emulated profile. It also reloads with WebGL disabled, selects the Downs on the engraved map, files and cancels the new holder's order, and verifies the saved order each time. Matched desktop captures are `outputs/downs-common/held.png` and `outputs/downs-common/common.png`. The entrant's actionable overview is `outputs/downs-common/common-chart-phone.png`. The tests use disposable local storage. The two openings demonstrate achievable outcomes under one set of weather and NPC decisions. They do not measure human strategy preference or physical-phone performance.
 
 The final suite passed 157 persistent-world, 48 match and 13 catalog checks, plus the local package build. The ten-minute first-session browser rehearsal reached tide 20 with its ordinary salt sale and public ferry repair intact. On the 390 px handback review the cancel and confirm buttons had separate, unobstructed 44 px-or-larger touch targets. The real holder's decision is captured in `outputs/downs-common/decision.png`. A staffed parish granary is a further cost: the private review discloses its stored grain, and settlement closes the house through the normal title-loss rule.
+
+### Returning to the Alder approaches
+
+A landless Hearth Quay captain can inspect the last settled change at the Downs or Weald and stage one affordable landing. A slack mooring line marks a voluntary handback. Crossed, brass-tipped staves mark an unsuccessful NPC challenge. The ordinary closed gate stays in place after a quiet interval. The strategic chart uses its existing boundary marker to point to the affected approach. Enter or tap there to return to the object and its quoted action. The first action selects the crew and destination. Filing still requires confirmation. The × marks the report read.
+
+The three local browser rehearsals use independent profiles for Alder Ward and Second Standard. Ward acquired the same three holdings and posted its watch at Weald in every run. Second Standard was landless with six stores, marked its report read, and closed its profile for two tides. Both profiles and the local SQLite server were closed before the return.
+
+| Settled history | Move staged by the returning captain | Settled result |
+| --- | --- | --- |
+| Ward voluntarily opened the Downs at T11 | One crew and one fare, 2 stores | Supplied Downs at T12 |
+| Heather League challenged Weald and was turned back at T12 | Three crew and two fare to challenge the Downs, 5 stores | Supplied Downs at T13 |
+| Ward kept the Downs through T11 | Same 5-store challenge | Supplied Downs at T12 |
+
+The NPC challenge uses its ordinary T12 decision. The other two returns share T11. A failed challenge describes past settlement only. All three orders succeeded in this setup with the watch posted elsewhere. A new rival bid or a different defense can change the result.
+
+Run `node world/lost-harbour-browser.mjs --downs --return` with `--opened`, `--repelled` or neither. Each run checks 390 × 844 touch emulation, 1100 × 740 strategic zoom, keyboard focus, a second confirmation, cold settlement and the absence of the stale marker on reopening. The defended branch files from the SVG ledger with WebGL explicitly unavailable. All three use Chrome reduced motion. The rule regression in `world/downs.test.mjs` also covers sealed handbacks, missing or duplicate journal rows, insufficient stores, missing routes, an already filed order, and a world without the Downs agreement.
+
+Local captures in `outputs/alder-return/` are named `opened`, `repelled` and `steady`, each with a `-close.png` phone view and a `-chart.png` desktop view. The harness uses temporary local storage and closes its Chrome and server. Physical-phone input, screen-reader narration and human recognition of the new symbols remain unmeasured.
+
+Release regressions passed 158 persistent-world, 48 match and 13 catalog tests. The local Sites build validated its Worker artifact. The original common-landing browser rehearsal reached its supplied T9 landing. During the one-tide loss rehearsal the test still searched for the former salt button label after withdrawal. Updating that assertion to the current “Review load” control and checking that the order was empty restored the test, including the T19 sale for 5 credits.

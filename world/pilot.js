@@ -322,6 +322,10 @@ async function refresh(visit=false) {
 function suggest(i) {
   const action=state.nextMoves?.[i]
   if(!action)return
+  if(action.kind==='sail'&&state.homecoming?.alder){
+    if(houseMode(state))toggleHouses()
+    chooseChart(state.me,false);render(state,false)
+  }
   readTile(action.tile)
   if(action.kind==='sail'){
     $('target').value=String(action.tile)
