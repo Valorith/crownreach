@@ -86,6 +86,9 @@ export function regionalDesk(el,{file,pick,plot,onCourse}){
     front.title=dust?'The dust wall is holding caravans at Red Notch':'Next dust closure at Red Notch, tide '+m.nextDust
     for(const [key,b] of nav){b.setAttribute('aria-pressed',String(key===id));b.setAttribute('aria-label','Visit '+ochre.nodes[key].name)}
     for(const [key,b] of lanes){b.setAttribute('aria-pressed',String(key===route));b.lastChild.textContent=ochre.courses[key].name+' · T'+m.courses[key].tide}
+    const ridgeButton=lanes.find(([key])=>key==='ridge')[1]
+    ridgeButton.title=id==='rose'?(m.courses.ridge.held?'Booking arm down · dust holds this load '+m.courses.ridge.held+' tides':'Booking arm raised · clear at crossing'):'Ridge road'
+    ridgeButton.setAttribute('aria-description',ridgeButton.title)
     courses.hidden=!home||Boolean(load||regional)
     const now=load?load.course:regional?pending.course:route
     plot(load?.source??(regional?pending.source:home?id:null),now)
@@ -95,6 +98,9 @@ export function regionalDesk(el,{file,pick,plot,onCourse}){
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':
       home?(eta.towpath?'Towpath out · barge waits for T'+eta.tide:route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
+    if(id==='rose'&&route==='ridge'&&!load&&!regional&&!r){
+      moving.textContent=eta.held?'Ridge arm down · '+eta.held+' dust '+(eta.held===1?'tide':'tides'):'Ridge arm up · clear at crossing'
+    }
     if(id==='market'&&m.riverLots!=null){
       const stage=reedbankStages[m.riverLots].name
       terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'

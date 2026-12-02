@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,coastalWatch,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,coastalWatch,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -116,7 +116,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
   let village=null,villageStage=''
-  let yardLoads=null,loadSignature='',dustStream=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
+  let yardLoads=null,loadSignature='',dustStream=null,roadArm=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null
   function clearShift(){clearGroup(transfer);liftSalt=null}
@@ -388,6 +388,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
     }
+    if(id==='rose'&&travel){goal.x-=w<620?.42:.18;goal.y-=.30;targetSpan=w<620?4.95:3.75}
     if(id==='market'&&travel&&village){
       const p=nodePoint('market')
       goal.set(p.x-.88,p.z-.90);targetSpan=w<620?4.5:3.7
@@ -426,7 +427,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function updateMarch(v,prior){
     if(!v.interregions)return
     if(!inland){
-      inland=buildMarch();scene.add(inland.mesh);renderer.shadowMap.needsUpdate=true;fitChart()
+      inland=buildMarch();roadArm=roseRoadArm();scene.add(inland.mesh,roadArm);renderer.shadowMap.needsUpdate=true;fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points],72)
       waterMat.uniforms.chartWidth.value=72
     }
@@ -441,7 +442,13 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       dustStream=new T.LineSegments(geom,new T.LineBasicMaterial({color:'#ffe0a6',transparent:true,opacity:.84}))
       scene.add(dustStream)
     }
-    dustStream.visible=dustAt(ochre,v.tide)||m.nextDust===v.tide+1
+    // Airborne dust is today's weather. The yard arm answers a different question: booking now.
+    dustStream.visible=dustAt(ochre,v.tide)
+    const advisory=m.courses.ridge.held?'held':'clear'
+    if(canvas.dataset.ridgeArm!==advisory){
+      roadArm.rotation.z=advisory==='held'?0:1.23
+      canvas.dataset.ridgeArm=advisory;renderer.shadowMap.needsUpdate=true
+    }
     dustStream.position.copy(nodePoint('pass'));dustStream.userData.origin=dustStream.position.x
     const own=v.interregions.own,c=own?.cargo?.region==='ochre'?own.cargo:null,landed=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide
     if((marchTravel||liftSalt)&&prior?.tide===v.tide)return
@@ -452,6 +459,15 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     const route=ochre.courses[key],at=c?.at??'market'
     const docked=(landed?route.legs.at(-1):route.legs[c.step])==='barge'
     const p=relayPoint(at,docked)
+    const packing=c?.at==='rose'&&own.receipt?.result==='loaded'&&own.receipt.tide===v.tide
+    if(packing&&seen&&!document.hidden&&!isWide()&&!reduced.matches&&prior?.tide+1===v.tide&&Math.hypot(focus.x-p.x,focus.y-p.z)<span){
+      showTrain(false,at,p,false);caravan.rotation.y=0
+      const yard=regionalPosition(ochre.nodes.rose),from=new T.Vector3(yard.x-.30,yard.y+.16,yard.z+.06)
+      const sack=hoistedSalt(false),end=p.clone().add(new T.Vector3(-.40,.24,-.10))
+      sack.position.copy(from);transfer.add(sack)
+      liftSalt={sack,from,end,rise:.12,start:performance.now(),trip:{boat:false,at,to:p,laden:true,market:m}}
+      canvas.dataset.relay='packing';return
+    }
     if(previous&&prior?.tide+1===v.tide&&last?.region==='ochre'&&last.at!==at&&!reduced.matches&&seen){
       const ps=legPoints(last.source,last.course,last.step)
       ps[0]=previous;const curve=new T.CurvePath()
@@ -520,7 +536,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(o.userData.regionNode)return {region:o.userData.regionNode}
       if(o.userData.march){if(id)return {region:id};return null}
@@ -782,7 +798,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(liftSalt){
         const t=reduced.matches?1:clamp((now-liftSalt.start)/780,0,1),k=t*t*(3-2*t)
         liftSalt.sack.position.lerpVectors(liftSalt.from,liftSalt.end,k)
-        liftSalt.sack.position.y+=Math.sin(t*Math.PI)*.45
+        liftSalt.sack.position.y+=Math.sin(t*Math.PI)*(liftSalt.rise??.45)
         if(t===1)finishShift()
       }
       const movingPin=Boolean(lift || (packet&&anim?.model===packet))

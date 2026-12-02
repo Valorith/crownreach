@@ -16,11 +16,12 @@ async function start(port=0){
   host=await serve({regions:'play',port,file:path.join(dir,'sea.sqlite'),now:()=>time})
   browser=await chromium.launch({executablePath:chrome,headless:true})
 }
-async function open(i){
-  contexts[i]=await browser.newContext({storageState:profiles[i],viewport:i?{width:1100,height:740}:{width:390,height:844},hasTouch:!i,reducedMotion:'reduce'})
+async function open(i,{reducedMotion='reduce',beforeNavigation}={}){
+  contexts[i]=await browser.newContext({storageState:profiles[i],viewport:i?{width:1100,height:740}:{width:390,height:844},hasTouch:!i,reducedMotion})
   if(process.argv.includes('--moorings')&&!profiles[i])assert.deepEqual(await contexts[i].storageState(),{cookies:[],origins:[]})
   const page=pages[i]=await contexts[i].newPage();page.setDefaultTimeout(8000)
   page.on('pageerror',e=>errors.push(e.message))
+  if(beforeNavigation)await beforeNavigation(page)
   await page.goto(host.url);await page.locator('.bridge-ready').waitFor()
   return page
 }
@@ -143,6 +144,9 @@ try{
   }else if(process.argv.includes('--league')){
     const {leaguePassage}=await import('./league-browser.mjs')
     await leaguePassage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--rose-steps')){
+    const {roseVoyage}=await import('./rose-steps-browser.mjs')
+    await roseVoyage({open,close,reach,view,restart})
   }else if(process.argv.includes('--landmarks')){
     const {landmarkVoyage}=await import('./route-landmark-browser.mjs')
     await landmarkVoyage({open,close,reach,view,restart})

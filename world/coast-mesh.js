@@ -652,6 +652,108 @@ function sandRidge(b,x,y,z,seed){
     b.quad(a,l,ll,aa,'#e1b689');b.quad(l,m,mm,ll,'#efcb9a');b.quad(m,c,cc,mm,'#c18b6a')
   }
 }
+// Rose Steps reads from the high, dry ridge down through a settling pool and a crystal pan.
+function roseYard(b,p){
+  const {x,y,z}=p
+  for(const [dx,dz,rx,rz,level,brine] of [
+    [.30,-.77,.76,.36,.26,'#9ab5a6'],[.62,-.39,.60,.29,.18,'#d4a89b'],[.75,-.06,.49,.21,.11,'#eed2b6']
+  ]){
+    rings(b,x+dx,y-.16,z+dz,[[rx*1.07,0,rz*1.1],[rx,level+.12,rz,0,0,'#b97958'],
+      [rx*.98,level+.17,rz*.96,0,0,'#f3ddbf'],[rx*.84,level+.17,rz*.80,0,0,'#fff1d3'],
+      [rx*.79,level+.13,rz*.72,0,0,brine]],8,'#c88d70',.28,.11,8)
+  }
+  // The dark mouth of the adobe cool room stays visible under its stepped sun parapet.
+  const u=x+.17,v=z-.27
+  rings(b,u,y-.05,v,[[.34,0,.26],[.30,.51,.22],[.31,.55,.23,0,0,'#f2c28b'],
+    [.26,.58,.20],[.22,.70,.16,.02,0,'#cb855e']],4,'#b97453',Math.PI/4)
+  slit(b,u+.01,y,v+.19,1,0,.075,.29,'#573e35')
+  beam(b,[u-.10,y+.29,v+.19],[u+.11,y+.29,v+.19],.020,'#e0ad79')
+  for(const dx of [-.105,.105])beam(b,[u+dx,y,v+.187],[u+dx,y+.30,v+.187],.019,'#d8a57a')
+  const awning=[[x-.55,y+.43,z+.07],[x-.50,y+.67,z-.40],[u+.13,y+.56,v+.08]]
+  for(const [a,h,c] of awning)beam(b,[a,y-.08,c],[a,h+.045,c],.021,'#734d34')
+  const belly=[x-.25,y+.42,z-.13]
+  for(let i=0;i<3;i++){
+    const a=awning[i],d=awning[(i+1)%3]
+    b.tri(a,belly,d,i===1?'#853e38':'#b45544')
+    beam(b,a,d,.009,'#e9bd84')
+  }
+  // Sun-dried cones and a timber packing saddle beneath the triangular shade.
+  for(const [dx,dz,h] of [[-.42,-.42,.20],[-.63,-.46,.32],[-.63,-.24,.15]])
+    rings(b,x+dx,y-.045,z+dz,[[h*.83,0,h*.65],[h*.59,h*.37,h*.51,.025,0,'#e0b8af'],
+      [.022,h,.03,.04,0,'#fff1d5']],6,'#d4a998',.31)
+  rings(b,x-.30,y-.05,z+.06,[[.22,0,.13],[.20,.18,.13],[.22,.21,.14,0,0,'#b98953']],4,'#815c42',.7)
+  // The packer stands between the weighing bench and the rear animal's pannier.
+  const worker=x-.48,ground=y-.046,side=z+.13
+  for(const dx of [-.037,.037])beam(b,[worker+dx,ground,side],[worker+dx,ground+.13,side],.026,'#734e3c')
+  rings(b,worker,ground+.066,side,[[.073,0,.051],[.059,.12,.043],[.071,.17,.046]],6,'#486963',.3)
+  rings(b,worker,ground+.23,side,[[.047,0,.045],[.055,.046,.049],[.055,.082,.045,0,0,'#d3a06c']],7,'#9e684b')
+  rings(b,worker,ground+.285,side,[[.062,0,.055],[.070,.036,.060],[.043,.059,.047,.012,0,'#e7bb8a']],7,'#ce8d60',.1)
+  beam(b,[worker-.049,ground+.215,side],[x-.58,ground+.21,z+.22],.021,'#b78157')
+  beam(b,[worker+.051,ground+.21,side],[x-.35,ground+.185,z+.11],.021,'#b78157')
+  for(const dx of [.50,.63,.76])
+    rings(b,x+dx,y+.08,z-.04,[[.059,0,.04],[.031,.094,.03],[0,.13]],5,'#fff1d5',dx)
+  // Follow the radial slope of the actual hex fan so the two worn beds sit on the ground.
+  const floor=(u,v)=>{
+    const row=Math.round(v/1.5+6.5),col=Math.round(u/Math.sqrt(3)+10.5-(Math.abs(row)%2)/2)
+    let nearest
+    for(let j=row-1;j<=row+1;j++)for(let k=col-1;k<=col+1;k++){
+      const q=regionalPosition({col:k,row:j})
+      if(!nearest||Math.hypot(q.x-u,q.z-v)<Math.hypot(nearest.x-u,nearest.z-v))nearest=q
+    }
+    const du=u-nearest.x,dv=v-nearest.z
+    for(let j=0;j<6;j++){
+      const a=corner(nearest,j),c=corner(nearest,(j+1)%6)
+      const ax=a[0]-nearest.x,az=a[1]-nearest.z,cx=c[0]-nearest.x,cz=c[1]-nearest.z,det=ax*cz-az*cx
+      const l=(du*cz-dv*cx)/det,r=(dv*ax-du*az)/det
+      if(l>=-.00001&&r>=-.00001){
+        const rim=q=>.24+noise(Math.round(q[0]*70)+Math.round(q[1]*90))*.055
+        return nearest.y+l*(rim(a)-nearest.y)+r*(rim(c)-nearest.y)
+      }
+    }
+    return nearest.y
+  }
+  for(const [id,length,dye] of [['pass',2.05,'#b4815b'],['well',1.84,'#cdac79']]){
+    const dest=regionalPosition(ochre.nodes[id]),d=Math.hypot(dest.x-x,dest.z-z)
+    const dx=(dest.x-x)/d,dz=(dest.z-z)/d
+    let previous
+    for(let j=0;j<=16;j++){
+      const t=j/16,at=t*length,half=.115-.052*t
+      const edge=n=>{const a=x-.27+dx*at-dz*n,c=z+.36+dz*at+dx*n;return [a,floor(a,c)+.018,c]}
+      const row=[edge(-half),edge(half)]
+      if(previous)b.quad(previous[1],row[1],row[0],previous[0],dye)
+      previous=row
+    }
+  }
+  for(const [dx,dz,r] of [[-1.52,.15,.092],[-1.65,.14,.062],[-2.03,.18,.078]]){
+    rings(b,x+dx,floor(x+dx,z+dz),z+dz,[[r,0,r*.78],[r*.84,.055,r*.70],[r*.59,.078,r*.57,0,0,'#dcad85']],5,'#a77b60',.28)
+  }
+  const post=roseArmPivot()
+  rings(b,post.x,y-.15,post.z,[[.14,0,.11],[.115,.23,.09],[.075,.26,.06,0,0,'#e7c298']],6,'#b47c58')
+  beam(b,[post.x,y,post.z],[post.x,post.y+.07,post.z],.043,'#6d4f3c')
+  // Two turquoise water jars mark the well branch beyond the split.
+  for(const [dx,dz,s] of [[-.63,.86,.14],[-.83,.88,.105]]){
+    const base=floor(x+dx,z+dz)
+    rings(b,x+dx,base,z+dz,[[s*.55,0],[s,s*.72],[s*.82,s*1.20],[s*.43,s*1.36,undefined,0,0,'#88a89b'],
+      [s*.53,s*1.46],[s*.34,s*1.47,undefined,0,0,'#c1b48b'],[s*.30,s*1.40,undefined,0,0,'#3d605c']],7,'#57817b',.3)
+  }
+}
+function roseArmPivot(){
+  const p=regionalPosition(ochre.nodes.rose)
+  return new T.Vector3(p.x-.95,p.y+.56,p.z+.015)
+}
+// A booking semaphore: horizontal over the ridge track during a forecast hold, raised for a clear crossing.
+export function roseRoadArm(){
+  const b=new Surface()
+  for(const [a,c,ink] of [[-.16,.04,'#745140'],[.04,.19,'#bd533e'],[.19,.28,'#f5dab2'],[.28,.40,'#bd533e'],[.40,.50,'#f5dab2']]){
+    const end=c===.50?.044:.065
+    b.quad([a,-.065,.025],[c,-end,.025],[c,end,.025],[a,.065,.025],ink)
+    b.quad([a,.065,-.025],[c,end,-.025],[c,-end,-.025],[a,-.065,-.025],ink)
+    b.quad([a,.065,.025],[c,end,.025],[c,end,-.025],[a,.065,-.025],ink)
+  }
+  rings(b,-.14,-.095,0,[[.076,0,.055],[.11,.07,.068],[.075,.16,.052]],7,'#a47c4a')
+  const arm=b.mesh();arm.position.copy(roseArmPivot());arm.rotation.order='YXZ';arm.rotation.y=-.16
+  arm.userData.regionNode='rose';return arm
+}
 export function buildMarch(){
   const b=new Surface(),keys=new Set(),all=[]
   const named=new Map(Object.entries(ochre.nodes).map(([key,n])=>[n.col+','+n.row,key]))
@@ -674,12 +776,16 @@ export function buildMarch(){
         b.quad(aa,cc,ledge(c),ledge(a),'#b98768');b.quad(ledge(a),ledge(c),lip(c),lip(a),'#e3c294')
       }
     }
+    // The western approach to the packing yard is worn level by salt trains.
+    const roseApproach=col===24&&r.row===2
     if(k==='X'&&!node){
       const h=.65+noise(seed)*.62
       const width=.68+.19*noise(seed+4),lean=.23*(noise(seed+2)-.4)
       rings(b,x,y-.12,z,[[width,0,.52],[width*.75,h*.26,.40,lean,0,'#aa796b'],[width*.67,h*.34,.38,lean,0,'#d2a487'],[width*.57,h*.59,.31,lean,.02,'#a96f58'],[width*.58,h*.66,.34,lean+.03,.02,'#d59e76'],[width*.42,h*.88,.25,lean+.06,.025,'#bc8567'],[width*.31,h,.23,lean+.09,.025,'#e1b58a']],7,'#b27e65',seed,.23,seed)
       if(noise(seed+1)>.45)rings(b,x-.46,y-.09,z+.21,[[.20,0,.18],[.19,.17,.15],[.13,.24,.11,.03,0,'#ddb791']],5,'#b28269',seed)
-    }else if(k==='s'||node&&ochre.nodes[node].role==='producer'){
+    }else if(node==='rose'){
+      roseYard(b,p)
+    }else if((k==='s'||node&&ochre.nodes[node].role==='producer')&&!roseApproach){
       for(let n=0;n<(noise(seed+7)>.46?2:1);n++){
         const u=x+(noise(seed+n*17)-.5)*.65,v=z+(noise(seed+n*23+1)-.5)*.65
         const brine=node?'#b8c8b9':noise(seed+n)<.4?'#cfaaa0':'#e4c5b8'
@@ -689,13 +795,13 @@ export function buildMarch(){
     }else if(k==='o'){
       rings(b,x,y-.06,z,[[.44,0,.32],[.37,.075,.25,0,0,'#72aaa0']],9,'#b8c291',seed,.10,seed)
       for(let j=0;j<3;j++)saltPalm(b,x-.32+j*.18,y-.03,z+.25,.51+noise(seed+j)*.24,seed+j)
-    }else if(!node){
+    }else if(!node&&!roseApproach){
       if(noise(seed)>.43)sandRidge(b,x,y,z,seed)
       else if(noise(seed+3)>.53)for(let j=0;j<3;j++)rings(b,x+(noise(seed+j)-.5)*.42,y-.06,z+(noise(seed+5+j)-.5)*.37,[[.08,0,.05],[.04,.09,.035]],5,'#bb9071',j)
     }
     if(node){
       const role=ochre.nodes[node].role
-      if(role==='producer'){
+      if(role==='producer'&&node!=='rose'){
         shadeCanopy(b,x+.27,y,z-.25,node==='fennec'?'#698682':'#a26156')
         for(const [dx,dz,h] of [[-.24,-.29,.18],[-.10,-.36,.25],[.01,-.28,.13]])
           rings(b,x+dx,y-.005,z+dz,[[h*.88,0,h*.67],[h*.61,h*.40,h*.50,.015,0,'#edcebb'],[.030,h,.021,.025,0,'#fff2dc']],6,'#d6ac9b',seed+dx)
@@ -748,9 +854,9 @@ function saltBales(b,x,y,z,size=1){
     beam(b,[u-.078*size,y+.09*size,z],[u+.078*size,y+.09*size,z],.017*size,'#966446')
   }
 }
-export function hoistedSalt(){
+export function hoistedSalt(sling=true){
   const b=new Surface();saltBales(b,0,0,0,1.18)
-  for(const x of [-.17,.17])for(const z of [-.065,.065])
+  if(sling)for(const x of [-.17,.17])for(const z of [-.065,.065])
     beam(b,[x,.075,z],[0,.37,0],.010,'#826648')
   return b.mesh()
 }

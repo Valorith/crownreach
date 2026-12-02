@@ -33,6 +33,7 @@
     "world:play:competition": "node world/coast-competition.mjs",
     "world:play:wide": "node world/working-berth-browser.mjs --wide",
     "world:play:crest": "node world/working-berth-browser.mjs --crest",
+    "world:play:salt-yard": "node world/lost-harbour-browser.mjs --rose-steps",
     "world:play:loom": "node world/crownleaf-browser.mjs",
     "world:play:sill": "node world/working-berth-browser.mjs --sill",
     "world:play:ice": "node world/working-berth-browser.mjs --breakup",
