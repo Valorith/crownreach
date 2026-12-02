@@ -10,8 +10,8 @@ import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
-import {ochre,dustAt,reedbankMark} from '/regional-catalog.js'
-import {regionalDesk,sign} from '/regional-instrument.js'
+import {ochre,reedbankWard,dustAt,reedbankMark} from '/regional-catalog.js'
+import {wardDesk,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
@@ -36,6 +36,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
   let followingSalt=false
+  const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))())
   const granaryControl=$('estate-granary')
   const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))())
   granaryControl.addEventListener('toggle',()=>{if(coast&&!disabled)anchorCard()})
@@ -214,7 +215,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     }
   }
   const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt}
-  const desk=regionalDesk($('march-slip'),{...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const desk=regionalDesk($('march-slip'),{visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
@@ -477,6 +478,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
     showReturnPost(v)
+    showWard(v,v.interregions?.regions.find(m=>m.id==='ochre'),mode==='tile'&&choice===reedbankWard.estate)
     showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null

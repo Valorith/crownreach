@@ -80,8 +80,8 @@ async function privateOrder(i,file){
   assert.deepEqual(await read(1-i),other,'Filing must not change the other charter’s view')
   return (await read(i)).me.order
 }
-async function salt(source,course){
-  const i=1,p=pages[i];await region(i,'march')
+async function salt(source,course,i=1){
+  const p=pages[i];await region(i,'march')
   const desk=p.locator('#march-slip')
   await act(i,desk.getByRole('button',{name:'Visit '+source}));await act(i,desk.getByRole('button',{name:course}))
   return privateOrder(i,()=>act(i,desk.locator('.march-file')))
@@ -254,9 +254,108 @@ async function returnPost(){
   assert.deepEqual(errors,[])
   console.log('T5 quiet return; T'+end+' own T16 sale, '+calls.length+' available relief berth(s), private acknowledgment through cold D1 reopen.')
 }
+async function cityWard(stage){
+  const dir=path.join('outputs','reedbank-ward')
+  if(captures)await mkdir(dir,{recursive:true})
+  async function foundAt(i){
+    const p=pages[i];await act(i,p.locator('#deck-found'))
+    await p.locator('#deck-charter-name').fill(i?'Willow Hands':'Late Ferry')
+    await p.locator('#deck-merchant').check();await act(i,p.locator('#deck-founder button[type=submit]'))
+    await p.locator('#footing-choices button').first().waitFor()
+  }
+  async function works(level){
+    const p=pages[1],marketDesk=await yard(1)
+    await marketDesk.getByRole('button',{name:'Visit Amber Dye Gardens'}).tap()
+    await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+    const btn=p.locator('#estate-rack button')
+    assert.ok(await btn.isEnabled());assert.ok((await btn.boundingBox()).height>=44)
+    const before=await read(0)
+    await btn.tap()
+    await p.locator('#estate-rack button').getByText('Withdraw construction').waitFor().catch(async err=>{
+      throw new Error(err.message+' / '+JSON.stringify({filed:(await read(1)).me.order,card:await p.locator('#deck-context').innerText(),errors}))
+    })
+    assert.equal((await read(1)).me.order.level,level);assert.deepEqual(await read(0),before)
+  }
+  await foundAt(1)
+  if(stage)await salt('Rose Steps',/^Well & barge/)
+  await reach(8)
+  if(stage)await works(1)
+  await reach(9);await foundAt(0)
+  if(stage===2)await salt('Fennec Pans',/^Well & barge/,0)
+  await reach(13)
+  if(stage===2){
+    assert.equal((await read(0)).interregions.own.receipt.result,'sold')
+    await works(2)
+  }
+  const views=await away(14)
+  for(const v of views){
+    assert.equal(market(v).uplandRack,stage)
+    assert.equal(market(v).capacity,[4,5,7][stage])
+    assert.equal(market(v).riverLots,stage)
+    assert.equal(v.me.order,null)
+  }
+  if(stage===2)assert.equal(views[1].interregions.own.credit,2)
+  const p=pages[0];await yard(0);await p.locator('#deck-close').press('Enter')
+  await p.waitForTimeout(550)
+  const canvas=p.locator('#coast-canvas'),draws=await canvas.getAttribute('data-draws')
+  await p.waitForTimeout(350);assert.equal(await canvas.getAttribute('data-draws'),draws)
+  if(captures)await p.screenshot({path:path.join(dir,['01-working-quay','02-amber-floor','03-salt-loft'][stage]+'.png')})
+  if(stage===2){
+    // Pixel probes are specific to the fixed 1120 × 760 camera above. Hit the built roof, then the old wharf.
+    await p.mouse.click(700,374)
+    await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+    assert.match(await p.locator('#estate-rack').innerText(),/Reedbank salt loft/)
+    await yard(0);await p.locator('#deck-close').press('Enter')
+    await p.waitForTimeout(400);await p.mouse.click(504,226)
+    await p.locator('#deck-name').getByText('Galehaven Smokehouse',{exact:true}).waitFor()
+    await p.locator('#deck-close').press('Enter')
+    const fit=await p.evaluate(async()=>{
+      const T=await import('/three.module.min.js')
+      const {reedbank,geography,estateGranary,picket,companyMesh,marketLoads}=await import('/coast-mesh.js')
+      const tile=48,ground=geography[tile],foot=reedbank(2),city=reedbank(2,'clear',null,false,2)
+      const granary=estateGranary({tile,kind:'estate',keeper:0,stock:3}),flag=picket(tile,'#986849')
+      const crew=companyMesh('#986849');crew.scale.setScalar(.72);crew.position.set(ground.x-.28,ground.y+.025,ground.z+.20)
+      flag.position.set(ground.x+.37,ground.y,ground.z+.14)
+      const vertices=city.geometry.getAttribute('position'),base=foot.geometry.getAttribute('position').count
+      const box=new T.Box3(),vertex=new T.Vector3()
+      for(let i=base;i<vertices.count;i++)box.expandByPoint(vertex.fromBufferAttribute(vertices,i).add(city.position))
+      const gap=model=>new T.Box3().setFromObject(model).min.z-box.max.z
+      const stock={supply:{rose:0,fennec:0},stock:1,cured:0,riverLots:2,uplandRack:2}
+      const bundle=marketLoads(stock,null)
+      const bags=new T.Box3().setFromObject(bundle),inside=box.containsBox(bags)
+      const fit={stockOnFloor:inside,granaryGap:gap(granary),flagGap:gap(flag),crewGap:gap(crew),builtTriangles:(vertices.count-base)/3}
+      for(const m of [foot,city,granary,flag,crew,bundle]){m.geometry.dispose();m.material.dispose()}
+      return fit
+    })
+    assert.ok(fit.stockOnFloor&&fit.granaryGap>0&&fit.flagGap>0&&fit.crewGap>0,JSON.stringify(fit))
+    console.log('Estate mesh bounds:',JSON.stringify(fit))
+    const archive=await snapshot(app.database(),{owner,origin})
+    const copy=await emulator(path.join(temp,'loft-restore'))
+    try{
+      await restore(copy.db,archive,{owner,origin})
+      const row=await copy.db.prepare('SELECT state FROM preview_sea WHERE id=1').first()
+      assert.equal(JSON.parse(row.state).interregions.markets.ochre.uplandRack,2)
+    }finally{await copy.mf.dispose()}
+    // Back out over the same bend; the full world overview has regional navigation.
+    for(let i=0;i<3;i++)await p.locator('#deck-minus').press('Enter')
+    await p.waitForTimeout(400)
+    if(captures)await p.screenshot({path:path.join(dir,'04-regional-approach.png')})
+    await p.locator('#deck-wide').press('Enter')
+    await p.locator('#strategic-atlas').waitFor()
+    if(captures)await p.screenshot({path:path.join(dir,'05-world-chart.png')})
+    await p.locator('#coast-canvas').evaluate(canvas=>canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    const ledger=p.locator('#march-ledger')
+    await ledger.getByRole('button',{name:'Visit Galehaven Smokehouse'}).press('Enter')
+    await ledger.locator('.ward-desk').getByText('Reedbank salt loft · 7 public racks',{exact:true}).waitFor()
+  }
+  console.log('T14 district',stage,'public racks',market(views[0]).capacity,'estate owner',views[0].owners[48],'paid cargoes',market(views[0]).riverLots,'private balances',views.map(v=>v.interregions.own?.credit??0))
+  assert.deepEqual(errors,[])
+}
 async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
+  const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
+  if(ward)return cityWard(Number(ward.at(-1)))
   for(const [i,name] of ['Willow Ward','Lantern Packet'].entries()){
     const p=pages[i];await act(i,p.locator('#deck-found'));await p.locator('#deck-charter-name').fill(name)
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))

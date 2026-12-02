@@ -1,5 +1,5 @@
 import * as T from '/three.module.min.js'
-import {ochre} from '/regional-catalog.js'
+import {ochre,reedbankWard} from '/regional-catalog.js'
 import {greatSites as sites} from '/geography.js'
 
 export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
@@ -1108,8 +1108,87 @@ export function saltTrain(boat,laden=true){
   root.add(b.mesh());root.userData.walk=walk;return root
 }
 
+// The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
+function reedbankWardMesh(b,origin,level){
+  const parcels=[reedbankWard.quay,reedbankWard.estate,47]
+  const faces=[]
+  for(const id of parcels){
+    const p=geography[id],centre=[p.x,p.y,p.z],edge=Array.from({length:6},(_,i)=>perimeter(p,i))
+    const mid=edge.map(([x,y,z])=>[p.x+(x-p.x)*.60,p.y+(y-p.y)*.12,p.z+(z-p.z)*.60])
+    for(let i=0;i<6;i++){
+      const k=(i+1)%6
+      faces.push([id,centre,mid[i],mid[k]],[id,mid[i],edge[i],edge[k]],[id,mid[i],edge[k],mid[k]])
+    }
+  }
+  function surface(x,z){
+    for(const [id,a,c,d] of faces){
+      const dx=x+origin.x-a[0],dz=z+origin.z-a[2],ux=c[0]-a[0],uz=c[2]-a[2],vx=d[0]-a[0],vz=d[2]-a[2],det=ux*vz-uz*vx
+      const u=(dx*vz-dz*vx)/det,v=(ux*dz-uz*dx)/det
+      if(u>=-.0001&&v>=-.0001&&u+v<=1.0001)return {id,y:a[1]+u*(c[1]-a[1])+v*(d[1]-a[1])}
+    }
+    return {id:reedbankWard.quay,y:.17}
+  }
+  const farm=geography[reedbankWard.estate],fx=farm.x-origin.x,fz=farm.z-origin.z
+  const stops=[[-.72,-.47],[-.42,-.27],[-.12,.04],[.28,.31],[.62,.46],[fx-.21,fz-.69],[fx+.18,fz-.72],[fx+.41,fz-.53]]
+  let last=null
+  for(let i=1;i<stops.length;i++){
+    const a=stops[i-1],c=stops[i],length=Math.hypot(c[0]-a[0],c[1]-a[1]),steps=Math.ceil(length/.09)
+    for(let j=i===1?0:1;j<=steps;j++){
+      const t=j/steps,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t
+      const row=[-.080,-.052,.055,.080].map(d=>{
+        const u=x+d*(c[1]-a[1])/length,v=z-d*(c[0]-a[0])/length
+        return [u,surface(u,v).y+.023,v]
+      })
+      b.id=surface(x,z).id
+      if(last)for(let h=0;h<3;h++)b.quad(last[h],row[h],row[h+1],last[h+1],h===1?'#cfac79':'#b29169')
+      last=row
+    }
+  }
+  b.id=reedbankWard.estate
+  const x=fx+.035,z=fz-.51,y=farm.y+.035
+  // Retain the field rows and the cottage. Even the unbuilt headrig has a small handcart.
+  for(const u of [-.085,.085])rings(b,x-.39+u,y+.01,z,[[.035,0],[.040,.055]],6,'#715845')
+  beam(b,[x-.46,y+.08,z-.07],[x-.30,y+.08,z+.08],.065,'#c29964')
+  beam(b,[x-.38,y+.08,z],[x-.53,y+.12,z-.13],.016,'#926b48')
+  if(!level)return
+  // A public drying floor on staddle stones. The same sill and posts support the upgraded roof.
+  for(const dx of [-.29,.29])for(const dz of [-.18,.18]){
+    const base=surface(x+dx,z+dz).y-.035
+    rings(b,x+dx,base,z+dz,[[.073,0],[.056,y+.072-base],[.085,y+.10-base]],6,'#a6a087')
+    beam(b,[x+dx,y+.09,z+dz],[x+dx,y+(level===2?.55:.22),z+dz],.033,'#76553c')
+  }
+  for(let n=0;n<9;n++){
+    const u=x-.354+n*.08
+    b.quad([u,y+.15,z-.24],[u+.076,y+.15,z-.24],[u+.076,y+.15,z+.24],[u,y+.15,z+.24],n%2?'#d4af77':'#bb915c')
+  }
+  // Fixed drying trays are empty unless marketLoads assigns a real stock unit here.
+  for(const dz of [-.105,.095]){
+    beam(b,[x-.26,y+.17,z+dz],[x+.14,y+.17,z+dz],.019,'#927352')
+    for(const dx of [-.25,.13])beam(b,[x+dx,y+.17,z+dz],[x+dx,y+.17,z+dz+.07],.016,'#927352')
+  }
+  if(level===1)return
+  // A high ventilated salt loft. Split clay roof, pale vent and indigo shutters face the river.
+  const point=(dx,dy,dz)=>[x+dx,y+dy,z+dz]
+  for(const side of [-1,1]){
+    b.quad(point(-.40,.53,side*.26),point(.40,.53,side*.26),point(.40,.72,side*.065),point(-.40,.72,side*.065),side>0?'#ad6449':'#c47c54')
+    const end=side===1?.055:.33
+    b.quad(point(-.33,.23,side*.185),point(end,.23,side*.185),point(end,.49,side*.185),point(-.33,.49,side*.185),'#557d79')
+    for(const h of [.29,.365,.44])beam(b,point(-.31,h,side*.19),point(end-.02,h,side*.19),.010,'#adc1a0')
+  }
+  // The loading end stays open. The projecting davit and hook read at boat height.
+  beam(b,point(.29,.17,.16),point(.29,.67,.16),.029,'#78593c')
+  beam(b,point(.29,.64,-.04),point(.29,.64,.36),.029,'#b08350')
+  beam(b,point(.29,.44,.16),point(.29,.63,.33),.016,'#886342')
+  beam(b,point(.29,.65,.34),point(.29,.28,.34),.007,'#695b45')
+  beam(b,point(.29,.28,.34),point(.26,.26,.34),.012,'#675749')
+  for(const u of [-.27,0,.27])beam(b,point(u,.67,0),point(u,.82,0),.021,'#725a43')
+  for(const side of [-1,1])b.quad(point(-.34,.77,side*.105),point(.34,.77,side*.105),point(.34,.85,0),point(-.34,.85,0),'#e6c482')
+  beam(b,point(.28,.60,0),point(.28,1.03,0),.012,'#66533d')
+  b.tri(point(.28,1.02,0),point(.51,.95,-.02),point(.28,.90,0),'#4b8277')
+}
+
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
-export function reedbank(lots,phase='clear',timberUse=null,towSignal=false){
+export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=0){
   const b=new Surface(),origin=regionalPosition(ochre.nodes.market)
   b.id='market'
   const channel=[[-1.70,-2.02],[-1.47,-1.64],[-1.18,-1.35],[-1.04,-1.00],[-1.13,-.63],[-1.01,-.32],[-.78,-.08]]
@@ -1222,6 +1301,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false){
         beam(b,[tx+dx,.18+h,tz],[tx+dx+.09,.18+h,tz+.31],.050,'#bd8b52')
     }
   }
+  if(lots>0)reedbankWardMesh(b,origin,ward)
   const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh
 }
@@ -1231,6 +1311,16 @@ export function marketLoads(m,factorSite){
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){
+      const inlandCount=id==='market'?Math.min(count,m.uplandRack??0):0
+      if(i>=count-inlandCount){
+        const farm=geography[reedbankWard.estate],slot=i-(count-inlandCount)
+        for(let n=0;n<2;n++){
+          const x=farm.x-.14+n*.14,z=farm.z-.57+slot*.17
+          rings(b,x,farm.y+.20,z,[[.061,0,.046],[.074,.044,.050],[.056,.10,.038],[.020,.125,.016]],7,'#eee0b8',.35)
+          beam(b,[x-.019,farm.y+.311,z],[x+.025,farm.y+.311,z],.009,'#997d5e')
+        }
+        continue
+      }
       if(id==='market'&&i===4&&m.riverLots===2){
         rings(b,p.x-.81,.16,p.z-.56,[[.064,0,.045],[.077,.075,.052],[.047,.11,.039]],7,'#edd1a9')
         continue

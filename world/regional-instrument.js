@@ -1,4 +1,4 @@
-import {ochre,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,reedbankWard,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  relay:'<path d="M5 21V3"/><path fill="#376d6b" d="m6 4 15 2-4 4 3 4-14-2z"/><path fill="#f3cd87" d="m10 5 3 4-3 3-2-.3 2.6-3L8 4.6z"/>',
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
@@ -10,6 +10,7 @@ const draw={
  barge:'<path fill="#a76d4e" d="M2 15h20l-5 6H6z"/><path fill="#ebdbaf" d="M11 4v9H4z"/>',
  mesa:'<path fill="#c08767" d="m2 19 4-8 2-8h7l2 8 5 8z"/><path d="M6 11h10M4 16h15"/>',
  keg:'<path fill="#be8e5c" d="M7 3q5-2 10 0 5 9 0 18-5 2-10 0-5-9 0-18z"/><path d="m6 7 12 .2M5 16l14 .2M11 4q-3 8 0 16"/>',
+ saltLoft:'<path fill="#b87350" d="m2 10 4-4h4V4h5v2h3l4 4z"/><path fill="#79a291" d="M5 11h14v7H5z"/><path d="M7 13h10m-10 2h10M4 19h16m-14 0v3m12-3v3"/>',
  awning:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>',
  canopy:'<path fill="#76a384" d="m2 11 2-5 4-1 3-3 3 2 5 1 3 6-4 3-5-1-5 2z"/><path d="m8 12 3 4v4m5-8-3 4v5M4 21h15"/>',
  floe:'<path fill="#bedbdf" d="m2 15 6-8 3 3 4-7 7 12-6 2-4-2-5 3z"/><path d="m6 13 2-3 2 3m3-3 2-4 2 5M3 20l5 1 4-2 6 1"/>',
@@ -19,7 +20,31 @@ const draw={
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing}){
+export function wardDesk(el,file,visit){
+  const summary=document.createElement('span'),button=document.createElement('button')
+  button.type='button';el.classList.add('ward-desk');el.append(summary,button)
+  let order=null
+  button.onclick=()=>visit?visit():file(order)
+  return (v,m,active)=>{
+    el.hidden=!active||!m?.riverLots
+    if(el.hidden)return
+    const level=m.uplandRack??0,next=level+1,pending=v.me?.order
+    const filed=pending?.type==='ward-build'
+    summary.textContent=reedbankWard.names[level]+' · '+m.capacity+' public racks'
+    button.hidden=!visit&&!filed&&level===2
+    button.disabled=!visit&&!filed&&(Boolean(pending)||next!==wardPermit(m,v.me,v.interregions.own))
+    order=filed?null:{type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next}
+    if(visit)button.textContent='Visit Amber Dye Gardens'
+    else if(filed)button.textContent='Withdraw construction'
+    else{
+      button.textContent=(next===1?'Build drying floor':'Roof the salt loft')+' · 1 store + '+next+(next===1?' credit':' credits')
+      if(level<2)summary.textContent+=m.riverLots<next?' · needs a second paid salt load':' · adds one rack for everyone'
+      const receipt=v.interregions.own?.wardReceipt
+      if(receipt?.tide===v.tide)summary.textContent+=receipt.accepted?' · your work opened':' · bid uncharged'
+    }
+  }
+}
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const pennant=document.createElement('button')
@@ -54,6 +79,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     }catch(error){riverNote.textContent=error.message}
     finally{publishing=false;hoist.disabled=false}
   }
+  const ward=document.createElement('div');el.append(ward)
+  const showWard=wardDesk(ward,cmd=>send(cmd),visitWard)
   const factorButton=factorBox.lastChild
   let route='ridge',order=null,running=false,chainKey=''
   const add=(parent,name,symbol,fn)=>{
@@ -82,8 +109,9 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   function update(v,id){
     lastView=v;lastKey=id
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
+    showWard(v,m,id==='market')
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
-    const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor','river-timber'].includes(pending?.type)
+    const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor','river-timber','ward-build'].includes(pending?.type)
     const booked=pending?.type==='regional-load'&&pending.region==='ochre'
     const paid=!pending&&!own?.cargo&&r?.result==='sold'
     const watching=Boolean(isFollowing?.())

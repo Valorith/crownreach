@@ -130,14 +130,14 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function clearShift(){clearGroup(transfer);liftSalt=null}
   function setYardLoads(m){
-    const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal].join('/')
+    const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,m.uplandRack,phase,m.towpath?.used,m.towpath?.towSignal].join('/')
     if(m.riverLots!=null&&key!==villageStage){
       if(village){scene.remove(village);disposeObject(village)}
-      village=reedbank(m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal);scene.add(village);villageStage=key
+      village=reedbank(m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal,m.uplandRack);scene.add(village);villageStage=key
       renderer.shadowMap.needsUpdate=true
     }
     const factor=view?.interregions?.own?.factor?.source
-    const signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured),factor])
+    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor])
     if(signature===loadSignature)return
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
     yardLoads=marketLoads(m,factor);scene.add(yardLoads);loadSignature=signature
@@ -423,7 +423,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(id==='rose'&&travel){goal.x-=w<620?.42:.18;goal.y-=.30;targetSpan=w<620?4.95:3.75}
     if(id==='market'&&travel&&village){
       const p=nodePoint('market')
-      goal.set(p.x-.88,p.z-.90);targetSpan=w<620?4.5:3.7
+      goal.set(p.x-.04,p.z-.04);targetSpan=w<620?5.8:4.95
     }
     if(id==='sill'&&travel){
       const p=nodePoint('sill').lerp(riverLanding('loom'),.24);goal.set(p.x,p.z)
@@ -588,7 +588,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible)continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
-      if(o.userData.march){if(id)return {region:id};return null}
+      if(o.userData.march){
+        if(Number.isInteger(id)&&id>=0)return {id}
+        return typeof id==='string'?{region:id}:null
+      }
       if(id>=0)return {id,unit:o.userData.unit}}
     return null
   }

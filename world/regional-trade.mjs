@@ -1,4 +1,4 @@
-import {regionalCatalog,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
+import {regionalCatalog,reedbankWard,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
@@ -25,7 +25,7 @@ const capacity=8
 const buyCost=2
 const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
-function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)}
+function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)+(market.uplandRack??0)}
 const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
 // The inland cutting yields one saleable log raft per announced downstream surge.
 const firstWarning=17,notice=4,stormCycle=36,timberBid=3
@@ -71,6 +71,11 @@ export function openRegionalRoads(w){
 }
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
+  if(cmd.type==='ward-build'){
+    if(!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||Object.keys(cmd).length!==4||
+      ![1,2].includes(cmd.level)||cmd.level!==wardPermit(m,k,trader))throw Error('This public rack needs a paid delivery per stage, one store and the quoted trade credit.')
+    return {type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:cmd.level}
+  }
   if(cmd.type==='river-timber'){
     if(cmd.region!=='ochre'||!m||!w.interregions.fishery||Object.keys(cmd).length!==4||
       cmd.crest!==m.towpath?.crest||!canHaul(m,k,trader,cmd.use,w.tide))
@@ -96,7 +101,7 @@ export function regionalView(w,k,limit){
   if(!atlas)return null
   return {...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
-    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
+    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
       towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
@@ -128,6 +133,17 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     // Rotate the first claim after the last completed loading. Private orders are
     // never published. All arrivals this tide clear at the same opening price.
     const sorted=[...crowns].sort((a,b)=>((a.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length)-((b.seat-m.lastCarrier-1+w.kingdoms.length)%w.kingdoms.length))
+    // All designs name their intended level. Simultaneous duplicate bids cannot also buy the next roof.
+    for(const k of sorted){
+      const order=k.order
+      if(order?.type!=='ward-build'||order.region!==key)continue
+      k.order=null
+      const trader=atlas.traders[k.seat]
+      const accepted=order.level===wardPermit(m,k,trader)
+      if(trader)trader.wardReceipt={level:order.level,tide,accepted}
+      if(!accepted)continue
+      k.stores--;trader.credit-=order.level;m.uplandRack=order.level
+    }
     const price=bid(cfg,m),missed=[]
     for(const k of sorted){
       const cmd=k.order,ours=['regional-load','trade-draw','regional-factor'].includes(cmd?.type)&&cmd.region===key

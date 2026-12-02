@@ -413,3 +413,9 @@
 #return-post button svg{width:20px;height:23px;grid-row:span 2}
 #return-post button span{font:600 12px Georgia,serif}
 #return-post button small{font:10px system-ui}
+
+.ward-desk{border-top:1px solid #bba77d;padding-top:4px;margin-top:4px}
+.ward-desk span{display:block;font:600 11px/1.25 system-ui;color:#46594c}
+#voyage .ward-desk button,.ward-desk button{min-height:44px;width:100%;margin-top:3px;border:1px solid #ac9b77;border-radius:4px;background:#e8dcc0;color:#294a42;font-weight:650}
+.ward-desk button:disabled{opacity:.65}
+#march-ledger .ward-desk[hidden],#march-ledger .ward-desk button[hidden]{display:none}

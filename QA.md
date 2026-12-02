@@ -1,5 +1,33 @@
 # Crownreach release checklist
 
+## Reedbank grows onto Amber Dye Gardens
+
+All three local Worker/D1 runs ended at tide 14 with the same 1120 × 760 camera, regional weather and two synthetic accounts. A 390 × 844 merchant filed the civic orders at the selected estate. A second merchant joined at T9. The first two columns record choices and public results, and the last records actual personal balances.
+
+| Matched T14 world | Public result | Trade credit, first / late captain |
+| --- | --- | --- |
+| Idle, no paid arrivals or building | River landing, four racks. Amber remains farmland. | 0 / 0 |
+| One paid arrival and one build order | Cart lane from Galehaven into Amber, open staddle floor, five racks. | 4 / 0 |
+| Two paid arrivals, build and upgrade | Cooperage and quay market, roofed upland loft, seven racks. The second paid arrival independently opens the original fifth quay rack. | 2 / 5 |
+
+Both accounts closed before the last tide. A fresh Worker settled the due tick once under concurrent callbacks, and both fresh profiles agreed on the new public works. The late captain sold an actual Fennec consignment while the first captain funded construction. Amber Dye Gardens stayed unclaimed in all three runs. Saving and restoring the completed district into a separate disposable D1 retained its level. The phone checked a 44 px or taller construction control. The desktop clicked the actual roof and the original riverside stall, which selected the estate and smokehouse respectively. With WebGL deliberately lost, the market ledger still reported seven public racks. Reduced-motion idle draws stayed flat over the 350 ms sample.
+
+The first site layout overlapped the territorial granary. The revised north-edge layout leaves the existing field and granary site in place. Bounding boxes of the original meshes measured positive fore–aft clearance from the finished loft: 0.179 world units to the granary, 0.194 to the ownership marker, 0.300 to the shore company at its normal resting pose. Tile radius is one world unit. The completed structure adds 351 static triangles beyond the lane and cart. A one-unit salt stock produced cargo geometry inside the floor bounds. This checks settled poses and actual roof picking. Crowded moving units, human interpretation at full-world zoom, and fat-finger use on a physical phone remain playtest questions. This pass did not require a larger map scale.
+
+The rules suite checks the race for the same construction stage, no duplicate charge or automatic roof, illegal site and skipped-stage rejection, storm disruption with persistent buildings, and settlement against a full six-rack yard. The seventh rack took the next load for one credit under the existing bid. The shared need creates space; the buyer's purse and each carrier's own account can still stop a sale.
+
+```powershell
+node world/preview/canonical-campaign.mjs --ward=0 --capture
+node world/preview/canonical-campaign.mjs --ward=1 --capture
+node world/preview/canonical-campaign.mjs --ward=2 --capture
+npm.cmd run world:test
+npm.cmd run world:preview:test
+npm.cmd run build:sites
+```
+
+Fixed-camera proofs are `outputs/reedbank-ward/01-working-quay.png`, `02-amber-floor.png`, and `03-salt-loft.png`. The wider `04-regional-approach.png` shows the lane and two rooflines between Torchmouth and Galehaven. `05-world-chart.png` shows the Pearl Narrows region marker. All images depict local play.
+
+
 ## Returning to the smokehouse
 
 A signed-in local fixture captain booked Rose Steps → Galehaven by well and barge at T12. Before the change, a fresh profile returning from T15 at T16 had no object selected, even though the sale had earned five credits. A profile returning from T12 at T17 opened the receiving market but showed neither of its two newly available relief jobs. The new receipt at the smokehouse gives the amount actually credited, the settlement tide and up to two commissioned berths this captain can still file for. The earliest deadline appears first. Inspecting a berth opens its existing manifest. Inspecting the market or closing the receipt files the return report as read. An unresolved territorial loss keeps its existing priority.

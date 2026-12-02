@@ -384,3 +384,48 @@ test('return post uses the earned receipt and only still-fileable new commission
   until(w,21)
   assert.equal(returnBerths(chart(w,carrier),12).some(c=>offers.some(prior=>prior.id===c.id)),false)
 })
+
+test('an adjoining civic rack is funded once per level and remains public through storms',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const a=found(w,'Plover',0,'merchant'),b=found(w,'Turnstone',0,'merchant')
+  const yard=s=>chart(w,s).interregions.regions[0]
+  const build=level=>({type:'ward-build',region:'ochre',tile:48,level})
+  const credit=s=>chart(w,s).interregions.own.credit
+  assert.throws(()=>put(w,a,build(1)),/public rack/)
+  put(w,a,cargo('rose'));put(w,b,cargo('fennec'));until(w,9)
+  assert.equal(yard(b).riverLots,2);assert.equal(yard(a).capacity,5)
+  const before=chart(w,b)
+  put(w,a,build(1));assert.deepEqual(chart(w,b),before)
+  assert.throws(()=>put(w,b,{...build(1),tile:47}),/public rack/)
+  assert.throws(()=>put(w,b,build(2)),/public rack/)
+  put(w,b,build(1))
+  const total=credit(a)+credit(b),copy=structuredClone(w)
+  tick(copy);tick(w);assert.deepEqual(w,copy)
+  assert.equal(credit(a)+credit(b),total-1);assert.equal(yard(a).capacity,6)
+  assert.deepEqual([a,b].map(s=>chart(w,s).interregions.own.wardReceipt.accepted).sort(),[false,true])
+  assert.equal(yard(b).uplandRack,1);assert.equal(chart(w,b).me.order,null)
+  put(w,b,build(2));const owner=w.owners[48]
+  tick(w);assert.equal(yard(a).capacity,7);assert.equal(credit(a)+credit(b),total-3)
+  assert.equal(w.owners[48],owner);assert.throws(()=>put(w,b,build(2)),/public rack/)
+  until(w,22);assert.equal(yard(b).towpath.opens,26);assert.equal(yard(a).uplandRack,2)
+  const late=found(w,'Sandpiper',0,'merchant')
+  assert.equal(yard(late).capacity,7);put(w,late,cargo('rose'));until(w,28)
+  assert.equal(chart(w,late).interregions.own.receipt.result,'sold')
+  const idle=createReliefCoast(0);openAtlas(idle);until(idle,28)
+  assert.equal(idle.interregions.markets.ochre.uplandRack,undefined)
+})
+
+test('the roof buys a real seventh unloading place, with the same purse and bid',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const s=found(w,'Tern',0,'merchant')
+  put(w,s,cargo('rose'));until(w,7)
+  const m=w.interregions.markets.ochre
+  m.riverLots=2;m.uplandRack=1;m.stock=6
+  w.interregions.fishery.salt=Array(6).fill(null)
+  const roof=structuredClone(w);roof.interregions.markets.ochre.uplandRack=2
+  tick(w);tick(roof)
+  assert.equal(chart(w,s).interregions.own.receipt.reason,'yard')
+  const own=chart(roof,s).interregions.own
+  assert.equal(own.receipt.result,'sold');assert.equal(own.receipt.amount,1)
+  assert.equal(roof.interregions.markets.ochre.stock,7)
+})

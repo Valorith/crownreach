@@ -22,6 +22,12 @@ export const ochre={
     barge:{name:'Well & barge',stops:['well','slip','market'],legs:['cart','cart','barge'],hazards:[null,null,null],via:[[],[],[[21,-1],[20,-1],[19,-1],[18,-1],[17,-1],[16,-1],[16,0],[15,1],[15,2]]]}
   }
 }
+// The civic rack stands at the inland end of Galehaven's existing estate road.
+export const reedbankWard={quay:8,estate:48,names:['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']}
+export function wardPermit(m,k,own){
+  const level=(m.uplandRack??0)+1
+  return level<=2&&m.riverLots>=level&&k?.stores>=1&&own?.credit>=level&&!k.cargo&&!own.cargo?level:null
+}
 export const reedbankStages=[
   {name:'Reedbank landing',glyph:'barge'},
   {name:'Reedbank cooperage',glyph:'keg'},
@@ -52,6 +58,8 @@ export function reedbankMark(m,tide){
   if(phase==='patched')return {name:'Reedbank · timber laid, towpath open',glyph:'timber'}
   if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
   if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}
+  if(m.uplandRack===2)return {name:reedbankWard.names[2],glyph:'saltLoft'}
+  if(m.uplandRack===1)return {name:reedbankWard.names[1],glyph:'keg'}
   return mark
 }
 export function arrival(region,course,index,tide,works){
