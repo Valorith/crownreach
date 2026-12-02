@@ -295,3 +295,9 @@ From the Pearl Narrows chart mark, open Galehaven Smokehouse. While the path is 
 ### Scout a salt crossing
 
 At Rose Steps or Fennec Pans, zoom out with the telescope. The dotted ridge road and dashed barge course both lead to Galehaven. Select Red Notch or Sirocco Slip to visit the crossing and see the forecast arrival. **Book at** takes you back to the supplier with that course selected. **Load rose salt** files the order. **Show regions** restores the four-region chart and keeps your selected station when you return to its region. In the ledger you can compare the same arrivals at either supplier.
+
+### The Heather League pitch convoy
+
+At either White Reach yard, select the forked pennon to visit Heather’s working crew. It appears once a keg is loaded and stays through the tide it reaches Marsh Net Loft. The ochre lug sail carries a plum stripe. The sled carries the same forked standard. If another carrier takes the last keg, the yard buttons show which other supplier still has stock.
+
+New fisheries give Heather a reason to spend a provision. When Galehaven has salt, the loft has no nets or pitch and no pitch is underway, the League will take the ice road if it saves a tide and leaves one provision in reserve. Otherwise it favors the provision-free cutter. Both consume real pitch stock and a funded berth. Existing version-two fisheries retain their original dispatch rules.

@@ -1,6 +1,7 @@
 import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {arrival} from '/regional-catalog.js'
 const drawings={
+ heather:'<path d="M5 21V3" stroke-width="2"/><path fill="#855e7b" d="M6 4q6-3 14 0l-6 4 5 4q-7-2-13 1z"/><path stroke="#f4d98b" d="m7 9 4-3 4 1"/>',
  frost:'<path fill="#a7c5ae" d="m4 16 5-9-1 3 4-7 6 12h-5v5H9v-4z"/><path fill="#e6a448" d="M18 12q6 8 1 8t-1-8z"/>',
  drift:'<path fill="#b48661" d="m2 15 14-7 3 4-14 6zM6 20l13-6 2 3-12 5z"/><path d="m3 6 4-2m1 2 3-2"/>',
  gate:'<path fill="#b9d8d8" d="m2 15 7-11 4 8 3-5 6 11-13 2z"/><path d="m9 4-1 10 4-2"/>',
@@ -82,6 +83,10 @@ export function winterDesk(el,{file,pick,plot}){
   function buttonFor(parent,key,label,fn){
     const b=document.createElement('button');b.type='button';b.innerHTML=iceSign(key)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b
   }
+  let companyStop=null
+  const company=buttonFor(el,'heather','Heather League',()=>{if(companyStop)pick(companyStop)})
+  company.className='league-pennon';company.hidden=true
+  const note=document.createElement('small');company.lastChild.append(note)
   const crossing=buttonFor(el,'gate','Compare crossings',()=>pick('gate'))
   crossing.className='winter-crossing';crossing.setAttribute('aria-label','Compare ice road and lee cutter at Blue Gate')
   const comparison=document.createElement('div');comparison.className='ice-comparison';el.append(comparison)
@@ -101,6 +106,19 @@ export function winterDesk(el,{file,pick,plot}){
     const atlas=v.interregions,m=atlas?.winter;if(!m)return
     const own=atlas.own,load=own?.cargo?.region===cfg.id?own.cargo:null,r=own?.winterReceipt,pending=v.me?.order
     if(cfg.nodes[id].role==='producer')yard=id
+    const run=atlas.fishery?.companyRun
+    company.hidden=!run
+    el.classList.toggle('company-stop',Boolean(run?.at===id&&['steps','skerry'].includes(id)&&load?.at!==id))
+    if(run){
+      const here=run.at===id,leg=cfg.courses[run.course],next=leg.stops[run.step]??'loft'
+      companyStop=here?(run.delivered?run.source:next):run.at
+      const rush=atlas.fishery.version>=3&&run.course==='runners'
+      const caption=run.delivered?'Pitch landed · T'+run.delivered:here?(rush?'Nets needed · ice run T':'Pitch to net loft · T')+run.eta:cfg.nodes[run.at].name+' · '+leg.name
+      note.textContent=caption
+      company.setAttribute('aria-label','Heather League, '+caption+'. Visit '+cfg.nodes[companyStop].name)
+      company.title=rush?'Galehaven had salt waiting and the loft had no fresh nets. The League paid a provision to reach it earlier.':company.getAttribute('aria-label')
+      company.setAttribute('aria-description',rush?company.title:run.delivered?'One keg received.':'The lee cutter carries one keg without a sled provision.')
+    }
     const gate=id==='gate';el.classList.toggle('at-gate',gate);comparison.hidden=!gate
     crossing.hidden=gate||cfg.nodes[id].role!=='producer'
     if(gate){passage.update(v,load?.source??(pending?.type==='winter-run'?pending.source:yard));return}
@@ -111,7 +129,10 @@ export function winterDesk(el,{file,pick,plot}){
       stations.replaceChildren();stationKey=stops.join('/')
       for(const s of stops){const b=buttonFor(stations,drawings[s]?s:'cutter',labels[s],()=>pick(s));b.dataset.site=s;b.setAttribute('aria-label','Visit '+cfg.nodes[s].name)}
     }
-    for(const b of stations.children){b.setAttribute('aria-pressed',String(b.dataset.site===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
+    for(const b of stations.children){
+      const s=b.dataset.site
+      b.lastChild.textContent=labels[s]+(r?.result==='missed'&&!load&&m.stock[s]>0?' · '+m.stock[s]+' keg'+(m.stock[s]===1?'':'s'):'')
+      b.setAttribute('aria-pressed',String(s===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
     for(const [key,b] of routes){b.lastChild.textContent=cfg.courses[key].name+' · T'+m.courses[key].tide;b.setAttribute('aria-pressed',String(key===route))}
     front.textContent=(m.hard?'Firm ice · breaks T':'Open lead · freezes T')+m.changes
     lanes.hidden=!source||Boolean(load||filed)

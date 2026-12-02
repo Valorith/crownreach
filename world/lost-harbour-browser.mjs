@@ -130,7 +130,10 @@ try{
     const port=Number(new URL(host.url).port)
     await browser.close();browser=null;await host.close();host=null;await start(port)
   }
-  if(process.argv.includes('--landmarks')){
+  if(process.argv.includes('--league')){
+    const {leaguePassage}=await import('./league-browser.mjs')
+    await leaguePassage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--landmarks')){
     const {landmarkVoyage}=await import('./route-landmark-browser.mjs')
     await landmarkVoyage({open,close,reach,view,restart})
   }else if(process.argv.includes('--reedbank')){

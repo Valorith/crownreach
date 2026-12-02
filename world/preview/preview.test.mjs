@@ -201,7 +201,7 @@ test('old pilot DB preserves a berth and one Reedbank repair across concurrent D
     assert.equal(old.interregions.fishery,undefined)
     await a.mf.dispose();a=await emulator(dir,{now,regions:'play'})
     const after=await read(left);assert.deepEqual(after.me,old.me);assert.equal(after.due,old.due)
-    assert.equal(after.interregions.fishery.version,2);time=start+5*PERIOD
+    assert.equal(after.interregions.fishery.version,3);time=start+5*PERIOD
     const v=await read(left);assert.equal(v.tide,9);assert.equal(v.interregions.fishery.stamp.kind,'salt')
     const hidden=await read(right);await post('/orders',left,{...tender,tide:9,order:{type:'loft-berth'}})
     assert.deepEqual(await read(right),hidden)

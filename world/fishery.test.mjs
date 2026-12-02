@@ -195,3 +195,65 @@ test('one Willow Cut raft can fund its hauler or open the public towpath four ti
   tick(legacy);assert.equal(legacy.interregions.traders[carrier].receipt.tide,22)
   until(legacy,53);assert.equal(yard(legacy).towpath.crest,57)
 })
+
+test('Heather funds a faster crossing only against salt waiting for fresh nets and a usable ice window',()=>{
+  const base=createReliefCoast(0);openAtlas(base);tick(base)
+  function sail({salt=0,tide=5,stores=4,version=3,richYard=false}={}){
+    const w=structuredClone(base);w.tide=tide
+    w.interregions.fishery.version=version;w.kingdoms[4].stores=stores
+    w.interregions.markets.ochre.stock=salt;w.interregions.fishery.salt=Array(salt).fill(null)
+    if(richYard)w.interregions.winter.stock.frost=2
+    tick(w)
+    return {w,run:chart(w,null).interregions.fishery.companyRun}
+  }
+  const ordinary=sail(),urgent=sail({salt:1})
+  assert.equal(ordinary.run.course,'cutter');assert.equal(urgent.run.course,'runners')
+  assert.equal(urgent.w.interregions.winter.purse,ordinary.w.interregions.winter.purse-1)
+  assert.equal(urgent.w.kingdoms[4].stores,ordinary.w.kingdoms[4].stores-1)
+  assert.equal(sail({salt:1,tide:8}).run.course,'cutter')
+  assert.equal(sail({salt:1,stores:1}).run.course,'cutter')
+  assert.equal(sail({salt:1,version:2}).run.course,'cutter')
+  assert.equal(sail({richYard:true}).run.source,'frost')
+  assert.equal(sail({richYard:true,version:2}).run.source,'drift')
+  const cold=JSON.parse(JSON.stringify(urgent.w));until(cold,8);until(urgent.w,8)
+  assert.deepEqual(cold,urgent.w);assert.equal(cold.interregions.traders[4].credit,2)
+  assert.deepEqual(chart(cold,null).interregions.fishery.companyRun,{source:'drift',course:'runners',at:'loft',delivered:8})
+  assert.equal(ordinary.run.eta,9);assert.equal(urgent.run.eta,8)
+  const privateCarrier=structuredClone(ordinary.w);privateCarrier.kingdoms[4].npc=false
+  assert.equal(chart(privateCarrier,null).interregions.fishery.companyRun,undefined)
+  assert.equal(chart(privateCarrier,null).interregions.own,null)
+})
+
+test('a prepared League ice run puts a salted catch on the market three tides earlier',()=>{
+  const base=createReliefCoast(0);until(base,13);openAtlas(base);tick(base)
+  base.interregions.markets.ochre.stock=3;base.interregions.fishery.salt=[null,null,null]
+  function firstProduction(version){
+    const w=structuredClone(base),a=w.interregions
+    a.fishery.version=version
+    let arrival,nets,catchAt
+    while(w.tide<22){
+      tick(w)
+      if(a.traders[4]?.winterReceipt?.result==='delivered')arrival??=w.tide
+      if(a.winter.made)nets??=w.tide
+      if(a.winter.extraCatch)catchAt??=w.tide
+    }
+    return [arrival,nets,catchAt]
+  }
+  assert.deepEqual(firstProduction(2),[18,20,22])
+  assert.deepEqual(firstProduction(3),[17,18,19])
+})
+
+test('later merchants can still earn their first pitch fare at five distinct points in a working coast',()=>{
+  const firstSales=[]
+  for(const start of [5,15,25,35,45]){
+    const w=createReliefCoast(0);openAtlas(w);until(w,start)
+    const seat=found(w,'Later',0,'merchant'),v=chart(w,seat),m=v.interregions.winter
+    const source=Object.keys(m.stock).sort((a,b)=>m.stock[b]-m.stock[a]).find(id=>m.stock[id])
+    const course=m.courses.runners.tide<m.courses.cutter.tide&&v.me.stores&&m.purse>=2?'runners':'cutter'
+    put(w,seat,{type:'winter-run',region:'white',source,course})
+    until(w,m.courses[course].tide)
+    const r=chart(w,seat).interregions.own.winterReceipt
+    assert.equal(r.result,'delivered');firstSales.push([r.tide,r.amount])
+  }
+  assert.deepEqual(firstSales,[[8,2],[18,2],[29,1],[39,2],[49,3]])
+})

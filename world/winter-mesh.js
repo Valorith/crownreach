@@ -283,12 +283,16 @@ export function winterWork(m){
   }
   return mesh
 }
-export function winterCarrier(sailing){
+export function winterCarrier(sailing,league=false,empty=false){
   const b=new Surface()
   if(sailing){
     rings(b,0,.01,0,[[.41,0,.09],[.50,.13,.16],[.46,.17,.15,0,0,'#dcaa69']],8,'#405e6d',.15)
     beam(b,[-.11,.14,0],[-.11,.85,0],.020,'#85634a')
-    b.tri([-.10,.79,0],[.24,.31,.044],[-.10,.34,.016],'#a75040')
+    if(league){
+      // A square-shouldered lug and forked standard distinguish the League from a private spritsail.
+      b.quad([-.24,.76,0],[.27,.69,.02],[.35,.32,.06],[-.12,.36,.02],'#dbb477')
+      b.quad([-.19,.63,.01],[.29,.57,.04],[.31,.49,.05],[-.16,.54,.02],'#784e73')
+    }else b.tri([-.10,.79,0],[.24,.31,.044],[-.10,.34,.016],'#a75040')
   }else{
     for(const z of [-.14,.14]){beam(b,[-.39,.03,z],[.24,.03,z],.026,'#865b42');beam(b,[.24,.03,z],[.43,.16,z],.025,'#aa744c')}
     for(const x of [-.23,.18])beam(b,[x,.055,-.14],[x,.15,.14],.032,'#6d5045')
@@ -303,6 +307,14 @@ export function winterCarrier(sailing){
     b.quad([-.22,bench+.01,-.20],[.17,bench+.01,-.20],[.16,bench-.065,-.16],[-.23,bench-.065,-.16],'#ae5848')
     beam(b,[-.20,bench-.02,-.204],[.15,bench-.02,-.204],.009,'#eac793')
   }
-  pitchKeg(b,.08,bench,0,1.12)
+  if(league){
+    const h=sailing ? 1.12 : .77
+    beam(b,[-.26,bench,0],[-.26,h+.07,0],.021,'#79583c')
+    const tack=[-.25,h-.17,.01],head=[-.25,h+.06,.01],notch=[-.55,h-.06,.045]
+    b.quad(head,[-.71,h+.08,.07],notch,tack,'#815576')
+    b.tri(tack,notch,[-.70,h-.17,.07],'#ecd082')
+    b.quad([-.24,bench+.03,-.18],[.17,bench+.03,-.18],[.17,bench-.045,-.17],[-.24,bench-.045,-.17],'#73546b')
+  }
+  if(!empty)pitchKeg(b,.08,bench,0,1.12)
   const mesh=b.mesh();return mesh
 }

@@ -1,11 +1,12 @@
-import {catchShare,loftBerths} from './winter-catalog.js'
+import {arrival} from './regional-catalog.js'
+import {catchShare,loftBerths,whiteReach} from './winter-catalog.js'
 // Version two ties real cured lots to the public landing attached to the net loft.
 export const loftTile=3
 const term=4,claimWindow=8
 export function openFishery(w){
   const a=w.interregions
   if(!a?.jungle||a.fishery)return false
-  a.fishery={version:2,opened:w.tide,salt:Array(a.markets.ochre.stock).fill(null),pitch:Array(a.winter.pitch).fill(null),
+  a.fishery={version:3,opened:w.tide,salt:Array(a.markets.ochre.stock).fill(null),pitch:Array(a.winter.pitch).fill(null),
     nets:Array(a.winter.nets).fill(null),stamps:{},berth:null,last:null}
   return true
 }
@@ -28,7 +29,12 @@ export function berthOrder(w,k,cmd){
 }
 export function berthView(w,k){
   const f=w.interregions.fishery,s=k&&f.stamps[k.seat]
-  return {version:f.version,berth:f.berth&&f.berth.until>w.tide?{...f.berth}:null,tile:loftTile,
+  // Only the League's sealed load or this tide's completed handoff flies a public pennon.
+  const company=w.kingdoms[4]?.npc?w.interregions.traders[4]:null
+  const load=company?.cargo,receipt=company?.winterReceipt
+  const run=load?.region==='white'?{source:load.source,course:load.course,at:load.at,step:load.step,eta:arrival(whiteReach,load.course,load.step,w.tide+1).tide}:
+    receipt?.result==='delivered'&&receipt.tide===w.tide?{source:receipt.source,course:receipt.course,at:'loft',delivered:w.tide}:null
+  return {...(run?{companyRun:run}:{}),version:f.version,berth:f.berth&&f.berth.until>w.tide?{...f.berth}:null,tile:loftTile,
     stamp:s&&s.tide+claimWindow>=w.tide+1?{...s,expires:s.tide+claimWindow}:null,canFile:k?canFile(w,k):false}
 }
 export function settleBerth(w,seats,tide,events){
@@ -61,6 +67,14 @@ export function fisheryBook(w,k,book,legal){
   const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white').length
   const berths=loftBerths(m,shipped)
   if(!berths||m.nets+m.pitch*2+shipped*2>=3||(t?.credit??0)+1+catchShare(m,berths)>8)return book
-  const source=['drift','frost'].find(id=>m.stock[id]>0)
-  return source?{...book,order:{type:'winter-run',region:'white',source,course:'cutter'}}:book
+  const yards=['drift','frost']
+  if(f.version>=3)yards.sort((a,b)=>m.stock[b]-m.stock[a])
+  const source=yards.find(id=>m.stock[id]>0)
+  if(!source)return book
+  // Salt on the racks can earn a catch if the loft gets fresh nets in time.
+  // Leave a provision in reserve and pay for the runner only when the ice saves a tide.
+  const rush=f.version>=3&&a.markets.ochre.stock>0&&!m.nets&&!m.pitch&&!shipped&&k.stores>=2&&
+    m.purse>=2&&(t?.credit??0)+2+catchShare(m,berths)<=8&&
+    arrival(whiteReach,'runners',0,w.tide+2).tide<arrival(whiteReach,'cutter',0,w.tide+2).tide
+  return {...book,order:{type:'winter-run',region:'white',source,course:rush?'runners':'cutter'}}
 }
