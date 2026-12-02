@@ -353,3 +353,7 @@ Run `npm.cmd run world:campaign:coast` for two local 144-tide campaigns. Add `--
 ## Local item catalog
 
 Use the [harbour register](catalog/README.md) to edit draft goods and building patterns, activate an edition for a new isolated coast, and play it from the normal chart. Start with `npm.cmd run world:catalog -- first-coast`.
+
+### Tamarisk Well
+
+In a fresh four-region world, open **Regions → Ochre March → Tamarisk Well**. Any captain with a free freight hold can spend one order and two stores to build on the single public plot. The brine cistern keeps Fennec's overflow for its next empty rack during dust. The pack shed keeps the same overflow for an empty Rose Steps rack during clear weather. Review the destination before confirming. The first settled plan occupies the plot permanently. Either work holds one surplus harvest, then releases one lot on an eligible tide. Ordinary merchants collect it through the pan's existing loading queue and sell it at the market bid. The builder receives no priority.

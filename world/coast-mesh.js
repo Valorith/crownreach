@@ -1551,10 +1551,39 @@ function brineLift(b,charged){
   for(const dz of [-.11,.11])beam(b,[x+.22,y+.12,z+dz],[x+.65,y+.09,z+dz],.035,'#c49b68')
   b.quad([x+.22,y+.11,z-.10],[x+.65,y+.08,z-.10],[x+.65,y+.08,z+.10],[x+.22,y+.11,z+.10],charged?'#81a9a4':'#a78863')
 }
+// Both workshops share the bare bench east of the original palm and draw well.
+function tamariskWorks(b,works){
+  const p=regionalPosition(ochre.nodes.well),x=p.x+.48,y=p.y,z=p.z-.17
+  b.id='well'
+  const clay='#ad7055',lime='#efd7a9',wood='#80593f',glaze='#528d87'
+  if(works.plan==='cistern'){
+    // Lime-lined basin, domed filter jar and gravity-fed spout. Only impounded brine shows blue.
+    rings(b,x,y,z,[[.36,0,.29],[.33,.22,.27],[.34,.25,.28],[.28,.25,.22,0,0,lime],
+      [.26,works.held ? .20 : .07,.20,0,0,works.held?glaze:'#b38362']],10,clay,.19)
+    rings(b,x+.09,y,z-.22,[[.14,0],[.20,.28],[.17,.47],[.085,.60],[.055,.64,undefined,0,0,lime]],9,clay)
+    beam(b,[x+.09,y+.35,z-.22],[x+.09,y+.30,z+.03],.033,glaze)
+    for(const dx of [-.24,-.13])beam(b,[x+dx,y+.03,z+.33],[x+dx,y+.27,z+.19],.018,wood)
+    for(const t of [.25,.65])beam(b,[x-.24,y+.03+.24*t,z+.33-.14*t],[x-.13,y+.03+.24*t,z+.33-.14*t],.011,wood)
+  }else{
+    // A striped ridge tent straddles the pack platform; the front remains open to the well road.
+    for(const dz of [-.22,.22]){
+      for(const dx of [-.30,.30])beam(b,[x+dx,y,z+dz],[x+dx,y+.35,z+dz],.026,wood)
+      beam(b,[x,y,z+dz],[x,y+.61,z+dz],.025,wood)
+    }
+    for(let i=0;i<4;i++){
+      const a=z-.29+i*.145,c=a+.145,dye=i%2?'#c87753':'#edc184'
+      for(const side of [-1,1])b.quad([x,y+.61,a],[x+side*.37,y+.35,a],[x+side*.37,y+.34,c],[x,y+.61,c],dye)
+    }
+    for(const dx of [-.21,-.07,.07,.21])beam(b,[x+dx,y+.055,z-.19],[x+dx,y+.055,z+.28],.052,'#ab8358')
+    if(works.held)saltBales(b,x,y+.11,z+.12,.77)
+  }
+}
+
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
   let saltRange=null
   if(lift?.landings)brineLift(b,lift.primed)
+  if(m.wellWorks)tamariskWorks(b,m.wellWorks)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){

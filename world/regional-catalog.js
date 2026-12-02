@@ -52,6 +52,11 @@ export const reedbankStages=[
   {name:'Reedbank cooperage',glyph:'keg'},
   {name:'Reedbank market',glyph:'awning'}
 ]
+export const wellPlans={
+  cistern:{name:'Brine cistern',mark:'keg',target:'fennec',window:'dust',effect:'Refill empty Fennec Pans during dust.'},
+  shed:{name:'Pack shed',mark:'trestles',target:'rose',window:'clear',effect:'Send a lot to empty Rose Steps in clear weather.'}
+}
+export const wellCost=2
 export const regionalCatalog={ochre}
 export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
 export const dustAt=(region,tide)=>region.weather.closed.includes(tide%region.weather.cycle)

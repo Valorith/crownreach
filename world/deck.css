@@ -491,6 +491,11 @@
 #voyage [data-reviewing=true]>:not(.regional-booking),
 #winter-ledger [data-reviewing=true]>:not(.regional-booking),#jungle-ledger [data-reviewing=true]>:not(.regional-booking){display:none!important}
 #voyage [data-reviewing=true]>.regional-booking,#winter-ledger [data-reviewing=true]>.regional-booking,#jungle-ledger [data-reviewing=true]>.regional-booking{display:block}
+.tamarisk-desk>:not(.tamarisk-works){display:none!important}
+.tamarisk-works {grid-column:1/-1}
+.tamarisk-works>p {margin:3px 0 6px;font-size:12px}
+.tamarisk-works>button {width:100%;min-height:44px;margin:2px 0;justify-content:flex-start}
+#march-ledger [data-reviewing=true]>:not(.regional-booking){display:none!important}
 .regional-booking{padding:5px 0 1px;color:#354b41}
 .regional-booking[hidden],.regional-receipt[hidden]{display:none}
 .booking-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #b7a583;padding:0 0 5px}

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createReliefCoast,found,setOrders,tick,chart} from './engine.mjs'
-import {openRegionalRoads} from './regional-trade.mjs'
+import {openAtlas,openRegionalRoads} from './regional-trade.mjs'
 import {ochre,arrival} from './regional-catalog.js'
 
 const now=Date.UTC(2026,11,1)
@@ -133,4 +133,54 @@ test('an ordinary bidder takes the last alternative lot first; unused mandates e
   assert.equal(state(w,newcomer).own.cargo.source,'fennec');assert.equal(state(w,a).own.receipt.result,'unfilled')
   assert.equal(state(w,a).own.credit,4);assert.equal(state(w,a).own.factor.source,'fennec')
   while(w.tide<16)tick(w);assert.equal(state(w,a).own.factor,undefined);assert.equal(state(w,a).own.credit,4)
+})
+
+const buildWell=plan=>({type:'well-build',region:'ochre',plan})
+const advance=(w,tide)=>{while(w.tide<tide)tick(w)}
+test('the same Fennec overflow supplies distinct public shortages from Tamarisk',()=>{
+  const {w,a,b}=coast();openAtlas(w)
+  for(const [source,start,window,chosen] of [['fennec',12,14,'cistern'],['rose',17,19,'shed']]){
+    for(const plan of [null,'cistern','shed']){
+      const s=structuredClone(w),rival=chart(s,b)
+      if(plan)put(s,a,buildWell(plan))
+      assert.deepEqual(chart(s,b),rival)
+      advance(s,7)
+      if(plan)assert.equal(s.interregions.markets.ochre.wellWorks.held,false,'An ordinary harvest into a vacancy fills no reserve')
+      advance(s,start)
+      const m=s.interregions.markets.ochre
+      assert.equal(m.wellWorks?.held??false,Boolean(plan))
+      const idle=structuredClone(s);advance(idle,window)
+      assert.equal(idle.interregions.markets.ochre.wellWorks?.released,undefined)
+      put(s,a,load(source,'ridge'));put(s,b,load(source,'barge'))
+      const cold=JSON.parse(JSON.stringify(s))
+      for(const x of [s,cold])advance(x,window)
+      assert.deepEqual(s,cold)
+      assert.equal(m.supply[source],Number(plan===chosen))
+      assert.equal(m.wellWorks?.released,plan===chosen?window:undefined)
+      const late=found(s,'Late carrier',undefined,'merchant')
+      if(plan===chosen){
+        put(s,late,load(source,'barge'));advance(s,window+1)
+        assert.equal(state(s,late).own.cargo.source,source)
+        advance(s,window+8)
+        assert.equal(state(s,late).own.receipt.result,'sold')
+      }else assert.throws(()=>put(s,late,load(source,'barge')),/unavailable/)
+    }
+  }
+})
+test('one well plot charges only its settled builder; old and custom markets keep their rules',()=>{
+  const {w,a,b}=coast();openAtlas(w)
+  const partial=coast().w;openRegionalRoads(partial);openAtlas(partial)
+  assert.equal(partial.interregions.markets.ochre.wellWorks,undefined)
+  const idle=structuredClone(w),old=structuredClone(w);delete old.interregions.markets.ochre.wellWorks
+  assert.equal(openAtlas(old),false);assert.throws(()=>put(old,a,buildWell('shed')),/Tamarisk/)
+  assert.throws(()=>put(w,a,{...buildWell('shed'),site:'rose'}),/Tamarisk/)
+  const custom=structuredClone(w);custom.itemEdition={items:{local:{id:'local',trade:{pattern:'ochre-cure',supplier:'fennec'}}}}
+  assert.throws(()=>put(custom,a,buildWell('shed')),/Tamarisk/)
+  put(w,a,buildWell('shed'));put(w,b,buildWell('cistern'));tick(w);tick(idle)
+  assert.equal(w.interregions.markets.ochre.wellWorks.plan,'shed')
+  assert.equal(w.kingdoms[a].stores+2,idle.kingdoms[a].stores)
+  assert.equal(w.kingdoms[b].stores,idle.kingdoms[b].stores)
+  assert.throws(()=>put(w,b,buildWell('cistern')),/Tamarisk/)
+  put(old,a,load('fennec','barge'));advance(old,10)
+  assert.equal(state(old,a).own.receipt.result,'sold');assert.equal(state(old,a).regions[0].wellWorks,undefined)
 })

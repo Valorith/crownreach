@@ -147,6 +147,9 @@ try{
   }else if(process.argv.includes('--league')){
     const {leaguePassage}=await import('./league-browser.mjs')
     await leaguePassage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--tamarisk')){
+    const {tamarisk}=await import('./tamarisk-browser.mjs')
+    await tamarisk({open,close,reach,view,restart})
   }else if(process.argv.includes('--loom-freight')){
     const {loomFreight}=await import('./loom-freight-browser.mjs')
     await loomFreight({open,close,reach,view,restart})

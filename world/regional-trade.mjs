@@ -1,4 +1,4 @@
-import {regionalCatalog,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
+import {regionalCatalog,wellPlans,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
@@ -12,8 +12,11 @@ export function openJungleRoads(w){
   return extendRainward(w)||opened
 }
 export function openAtlas(w){
+  const newMarch=!w.interregions
   const opened=openJungleRoads(w)
-  return openFishery(w)||opened
+  const newFishery=openFishery(w)
+  if(newMarch&&newFishery)w.interregions.markets.ochre.wellWorks=null
+  return newFishery||opened
 }
 export function regionalExtension(preset){
   if(preset==='play')return openAtlas
@@ -75,6 +78,12 @@ export function openRegionalRoads(w){
 }
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
+  if(cmd.type==='well-build'){
+    if(cmd.region!=='ochre'||m?.wellWorks!==null||commission(w)||!Object.hasOwn(wellPlans,cmd.plan)||
+      Object.keys(cmd).length!==3||k.stores<wellCost||k.cargo||trader?.cargo)
+      throw Error('Tamarisk needs its open plot, a free crew and two stores.')
+    return {type:'well-build',region:'ochre',plan:cmd.plan}
+  }
   if(cmd.type==='ward-build'){
     const id=Object.hasOwn(cmd,'structure')?cmd.structure:'reedbank-rack'
     if(!m||!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||
@@ -120,7 +129,7 @@ export function regionalView(w,k,limit){
     const offers=contract?Object.fromEntries(producers(cfg).map(source=>{
       const good=panGood(contract,source);return [source,{good,price:saleBid(price,contract,good)}]
     })):null
-    return {...river,...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
+    return {...river,...(!contract&&Object.hasOwn(m,'wellWorks')?{wellWorks:m.wellWorks&&{...m.wellWorks}}:{}),...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
@@ -142,9 +151,18 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
     if(tide%buyer.consume===0 && m.stock>0){m.stock--;useLot(atlas.fishery,'salt',tide);m.cured++;m.till=Math.min(12,m.till+3)}
     if(tide%buyer.substitute===0&&m.stock<rackCapacity(buyer,m)){m.stock++;atlas.fishery?.salt.push(null)}
+    const works=m.wellWorks
+    const pan=cfg.nodes.fennec
+    const overflow=works&&!works.held&&m.supply.fennec===2&&tide%pan.restock===pan.phase
     for(const id of producers(cfg)){
       const p=cfg.nodes[id]
       if(tide%p.restock===p.phase)m.supply[id]=Math.min(2,m.supply[id]+1)
+    }
+    if(works){
+      const plan=wellPlans[works.plan]
+      if(works.held&&!m.supply[plan.target]&&dustAt(cfg,tide)===(plan.window==='dust')){
+        m.supply[plan.target]++;works.held=false;works.released=tide
+      }else if(overflow)works.held=true
     }
     // Rotate the first claim after the last completed loading. Private orders are
     // never published. All arrivals this tide clear at the same opening price.
@@ -209,6 +227,13 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     for(const {k,trader,cmd} of missed){
       if(!m.supply[cmd.source])continue
       loadLot(cfg,m,k,trader,cmd,tide,buyCost,true);delete trader.factor
+    }
+    for(const k of sorted){
+      if(k.order?.type!=='well-build')continue
+      const {plan}=k.order;k.order=null
+      if(m.wellWorks!==null||contract||k.stores<wellCost||k.cargo||atlas.traders[k.seat]?.cargo)continue
+      k.stores-=wellCost
+      m.wellWorks={plan,held:false,built:tide}
     }
   }
   settleWinter(w,crowns,tide)

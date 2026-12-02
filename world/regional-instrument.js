@@ -1,6 +1,7 @@
+import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {ochre,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,wellPlans,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -90,7 +91,7 @@ export function wardDesk(el,file,visit,visitRowan){
     if(readingWork&&(!focused.isConnected||focused.hidden||focused.disabled))summary.focus({preventScroll:true})
   }
 }
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,visitPitch,reload}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,visitPitch,reload,readChart}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const docket=document.createElement('div'),signature=document.createElement('div'),discard=document.createElement('button')
@@ -160,7 +161,34 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const b=document.createElement('button');b.type='button';b.innerHTML=sign(symbol)+'<span></span>';b.lastChild.textContent=name;b.title=name;b.onclick=fn;parent.append(b);return b
   }
   let lastView,lastKey
-  const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
+  const nav=[...producers(ochre),'market','well'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':id==='well'?'well':'salt',()=>pick(id))])
+  const worksPanel=document.createElement('section');worksPanel.className='tamarisk-works';el.append(worksPanel)
+  const wellNote=document.createElement('p');wellNote.setAttribute('role','status');worksPanel.append(wellNote)
+  const ticket=bookingSlip(worksPanel,{readChart,file,reload})
+  const plans=Object.entries(wellPlans).map(([key,plan])=>{
+    const b=add(worksPanel,plan.name,key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,cancelWorks))
+    b.lastChild.textContent=plan.name+' · '+ochre.nodes[plan.target].name
+    b.title=plan.effect;b.setAttribute('aria-description',plan.effect)
+    return b
+  })
+  const cancelWorks=add(worksPanel,'Withdraw works order','back',async e=>{
+    await send(null)
+    if(e.detail===0)plans.find(b=>!b.hidden&&!b.disabled)?.focus({preventScroll:true})
+  })
+  const visitPan=add(worksPanel,'Visit pans','salt',()=>pick(wellPlans[lastView.interregions.regions[0].wellWorks?.plan]?.target??'fennec'))
+  function paintWell(v,m,id){
+    const active=id==='well'&&Object.hasOwn(m,'wellWorks')&&!v.interregions.own?.cargo&&!v.me?.cargo
+    el.classList.toggle('tamarisk-desk',active);worksPanel.hidden=!active;ticket.sync(v,id)
+    nav.find(([key])=>key==='well')[1].hidden=!Object.hasOwn(m,'wellWorks')
+    if(!active)return
+    const works=m.wellWorks,plan=wellPlans[works?.plan],pending=v.me?.order?.type==='well-build'
+    const line=works?plan.name+' · '+(works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
+      pending?wellPlans[v.me.order.plan].name+' filed for T'+(v.tide+1):
+      'One public plot · '+wellCost+' stores. Save one overflow harvest from Fennec.'
+    if(wellNote.textContent!==line)wellNote.textContent=line
+    for(const b of plans){b.hidden=Boolean(works||pending);b.disabled=running||!v.me||v.settling||v.me.stores<wellCost||Boolean(v.me.cargo||v.interregions.own?.cargo)}
+    cancelWorks.hidden=!pending;visitPan.lastChild.textContent='Visit '+ochre.nodes[plan?.target??'fennec'].name
+  }
   function quoteKey(v,id,way){
     const m=v.interregions.regions.find(r=>r.id===ochre.id),lane=m.courses[way]
     return JSON.stringify([v.tide,id,way,m.supply[id],m.offers?.[id]??m.price,m.loadCost,lane.tide,lane.held,lane.towpath,
@@ -200,6 +228,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     if(lastKey!==id){quoted=null;stale=false}
     lastView=v;lastKey=id;delete moving.dataset.failed
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
+    paintWell(v,m,id)
     showWard(v,m,id==='market')
     const pan=v.interregions.winter?.panLift
     lift.hidden=id!=='fennec'||!pan||!visitPitch
@@ -382,5 +411,5 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       for(const [,b] of lanes)b.removeAttribute('aria-label')
     }
   }
-  return {update,review:()=>review(route),discard:()=>{quoted=null;stale=false},get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
+  return {update,review:()=>review(route),discard:()=>{quoted=null;stale=false;ticket.close()},get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
 }

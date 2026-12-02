@@ -263,7 +263,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       heading.tabIndex=-1;heading.focus({preventScroll:true})
     }
   }
-  const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt,reload}
+  const relayControls={readChart,follow:toggleSalt,isFollowing:()=>followingSalt,reload}
   const desk=regionalDesk($('march-slip'),{visitPitch:()=>pickMarch(winter.selectPanRun(state.interregions.winter.stock)),visitTimberYard:()=>{pick(reedbankWard.timber,null,true);$('deck-name').focus({preventScroll:true})},visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{visitPitch:()=>{winterStation=winterLedger.selectPanRun(state.interregions.winter.stock);paint();$('winter-ledger').scrollIntoView({block:'center'});$('winter-ledger').querySelector('.winter-file').focus()},...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})

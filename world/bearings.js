@@ -60,6 +60,7 @@ function advice(v){
     else if(o.type==='sedge-fit'){preview='Fit Sedge House with a public '+(o.plan==='wheel'?'twisting wheel':'drying loft')+'. Two stores and one local bast are used if the plot is still open.'}
     else if(o.type==='braid'||o.type==='braid-ship'){preview=o.type==='braid'?'Commission raincord at the upland loom.':o.course==='seine'?'Carry one coil to Marsh Net Loft for a seine.':'Dispatch the finished hawser to the Alder ferry.'}
     else if(o.type==='winter-transfer'){preview='Move the loaded pitch to Warden Steps for the lee cutter.'}
+    else if(o.type==='well-build'){preview='Fit the public plot at Tamarisk Well.'}
     else if(o.type==='winter-run'){preview=o.course==='pans'?'Take pitch to seal the Fennec brine lift.':'Take rimepine pitch to the coastal net loft.'}
     else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
     else if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}

@@ -1,3 +1,4 @@
+import {wellPlans,wellCost} from './regional-catalog.js'
 import {whiteReach,leePassage} from './winter-catalog.js'
 import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
 
@@ -10,6 +11,13 @@ export function bookingTerms(v,cmd){
     tide:v.tide,prior:k.order??null,policy:k.policy,id,mark:a.itemEdition?.items[id]?.icon??mark,
     name:a.itemEdition?.items[id]?.label??name,route,stock,result,cost,available:Boolean(available)
   })
+  if(cmd.type==='well-build'){
+    const m=a.regions.find(r=>r.id==='ochre'),plan=wellPlans[cmd.plan]
+    if(!plan||m?.wellWorks!==null)return null
+    return paper('works/tamarisk/'+cmd.plan,plan.mark,plan.name,'Tamarisk Well · public works',
+      'Store one overflow Fennec harvest',plan.effect+' Open to all captains.',
+      wellCost+' stores · permanent choice',k.stores>=wellCost&&!occupied)
+  }
   if(cmd.type==='winter-transfer'){
     const passage=leePassage(a.winter,own?.cargo,v.tide)
     if(!passage)return null
