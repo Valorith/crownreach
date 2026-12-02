@@ -1,3 +1,4 @@
+import {bookingSlip} from '/booking-slip.js'
 import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
 import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
@@ -13,7 +14,7 @@ const art={
  canoe:'<path fill="#ad7452" d="M2 15q10 4 20-3-2 8-14 8z"/><path d="m8 15 7-11m-3 3 4-4"/>'
 }
 export const reedSign=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+art[k]+'</svg>'
-function sillTicket(box,{pick,file,plot}){
+function sillTicket(box,{pick,file,plot,ticket}){
   box.innerHTML='<div class="sill-level" role="status"></div><div class="sill-routes" role="group" aria-label="Compare hawser passages"></div><p class="sill-reading" role="status"></p><div class="sill-tools"><button class="sill-yard" type="button"></button><button class="sill-post" type="button"></button></div>'
   const [gauge,lanes,reading,tools]=box.children,[yard,post]=tools.children
   let chosen=null,chosenAt=-1,latest,source,busy=false
@@ -70,26 +71,30 @@ function sillTicket(box,{pick,file,plot}){
     post.onclick=async e=>{
       if(busy)return
       if(!j&&!booked){yard.onclick(e);return}
+      if(!booked){ticket.review(latest,{type:'braid-ship',region:cfg.id,course:key},post);return}
       busy=true;post.disabled=true
       let failure
-      try{await file(booked?null:{type:'braid-ship',region:cfg.id,course:key})}
+      try{await file(null)}
       catch(err){failure=err.message}
       finally{busy=false;update(latest,source);if(failure)reading.textContent=failure}
     }
   }
   return {update}
 }
-export function jungleDesk(el,{file,pick,plot}){
+export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   el.innerHTML='<div class="jungle-stations"></div><div class="jungle-choices"></div><b class="reed-front"></b><p class="reed-terms"></p><p class="reed-status" role="status"></p><button class="reed-file" type="button"></button>'
   const [nav,choices,front,terms,status,action]=el.children
   const box=document.createElement('div');box.className='sill-ticket';el.append(box)
-  const crossing=sillTicket(box,{pick,file,plot});let yard='loom'
+  const ticket=bookingSlip(el,{readChart,file,reload})
+  const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   let latest,place,pattern='quick',course='chute',cmd,working=false,branch='',navKey=''
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
-  action.onclick=async()=>{if(working)return;working=true;action.disabled=true;let error
+  action.onclick=async()=>{if(working)return
+    if(cmd?.type==='braid'||cmd?.type==='braid-ship'){ticket.review(latest,cmd,action);return}
+    working=true;action.disabled=true;let error
     try{await file(cmd)}catch(e){error=e.message}finally{working=false;update(latest,place);if(error)status.textContent=error}}
   function update(v,id){
-    latest=v;place=id
+    latest=v;place=id;ticket.sync(v,id)
     const a=v.interregions,m=a?.jungle;if(!m)return
     registerPlate(el,a.itemEdition,'raincord',a.own?.cargo)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
@@ -150,5 +155,5 @@ export function jungleDesk(el,{file,pick,plot}){
       status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
-  return {update,chooseCourse(value){course=value}}
+  return {update,discard:ticket.close,chooseCourse(value){course=value}}
 }

@@ -31,7 +31,7 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
+export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
@@ -217,10 +217,10 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt,reload}
   const desk=regionalDesk($('march-slip'),{visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
-  const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
-  const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
-  const jungle=jungleDesk($('jungle-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
-  const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{
+  const winter=winterDesk($('winter-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
+  const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{winterStation=id;paint()},plot:()=>{}})
+  const jungle=jungleDesk($('jungle-slip'),{file:submit,readChart,reload,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
+  const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,readChart,reload,pick:id=>{
     if(id==='loft'){winterStation=id;paint();$('winter-ledger').scrollIntoView({block:'center'});$('winter-ledger').querySelector('button')?.focus({preventScroll:true});return}
     jungleStation=id;paint()
   },plot:()=>{}})
@@ -296,7 +296,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   }
   function pickMarch(id){
     if(!allStops[id])return
-    if(mode!=='march'||station!==id)desk.discard()
+    if(mode!=='march'||station!==id){desk.discard();winter.discard();jungle.discard()}
     stopSalt()
     if(survey&&id!==survey.site)survey=null
     stow()
@@ -447,7 +447,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
   function pick(id,kind,travel=false){
-    desk.discard()
+    desk.discard();winter.discard();jungle.discard()
     stopSalt();stow();coast?.markMarch(null,null);folded=false
     freight.reset(kind==='Receiving quay'?id:null)
     choice=id;unit=kind;mode=id==null?'idle':'tile'

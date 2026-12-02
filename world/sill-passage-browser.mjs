@@ -18,7 +18,7 @@ export async function sillPassage({open,sessions,state,tide,errors}){
   const [a,b]=captains
   for(const [i,t] of [[0,6],[1,8]]){
     const c=captains[i];await tide(i,t)
-    await c.use(c.desk.getByRole('button',{name:'Commission · 1 store'}))
+    await c.use(c.desk.getByRole('button',{name:'Commission · 1 store'}));await c.use(c.desk.locator('.booking-confirm'))
     await c.desk.getByRole('button',{name:'Withdraw order'}).waitFor()
     await c.use(c.desk.getByRole('button',{name:'Visit The Heron Sill'}))
     if(!i)assert.ok(await c.ticket.evaluate(e=>e.contains(document.activeElement)))
@@ -28,7 +28,7 @@ export async function sillPassage({open,sessions,state,tide,errors}){
   await a.ticket.getByText('Gravel bar · flood T14').waitFor()
   await a.use(a.ticket.getByRole('button',{name:'Footpath, earliest arrival tide 14'}))
   const start=performance.now()
-  await a.use(a.ticket.getByRole('button',{name:'Send by footpath for 2 credits'}))
+  await a.use(a.ticket.getByRole('button',{name:'Send by footpath for 2 credits'}));await a.use(a.desk.locator('.booking-confirm'))
   await a.ticket.getByRole('button',{name:'Withdraw order'}).waitFor()
   const interaction=Math.round(performance.now()-start)
   const after=await state(1);assert.deepEqual(after.interregions,other.interregions)
@@ -44,7 +44,7 @@ export async function sillPassage({open,sessions,state,tide,errors}){
     assert.ok(await b.ticket.locator('.sill-post').isDisabled())
     await b.use(b.ticket.getByRole('button',{name:'Canoe, earliest arrival tide 15'}))
     if(film)await b.p.screenshot({path:path.join(out,'boarding-window-phone.png')})
-    await b.use(b.ticket.getByRole('button',{name:'Send by flood canoe for 2 credits'}))
+    await b.use(b.ticket.getByRole('button',{name:'Send by flood canoe for 2 credits'}));await b.use(b.desk.locator('.booking-confirm'))
     await b.ticket.getByRole('button',{name:'Withdraw order'}).waitFor()
     assert.ok(await b.p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.scrollWidth<=innerWidth))
     await b.p.waitForTimeout(220) // let the filed route draw once

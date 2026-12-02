@@ -8,6 +8,8 @@ import {markIds,marks,markSvg,stageMarks} from '../item-marks.js'
 import {models,seeds,validate} from './registry.mjs'
 import {startLab} from './lab.mjs'
 import {createReliefCoast,chart,found,setOrders,tick} from '../engine.mjs'
+import {lastDelivery} from '../freight-receipts.js'
+import {bookingTerms} from '../booking-terms.js'
 import {openAtlas} from '../regional-trade.mjs'
 import {checkpoint,homecoming} from '../homecoming.mjs'
 async function temp(t){
@@ -218,4 +220,50 @@ test('maker marks cover each build stage, keep historical IDs, and give unknown 
     assert.equal(markSvg(id),markSvg('unregistered'));assert.match(markSvg(id),/data-mark="unregistered"/)
     assert.throws(()=>validate({...historical,icon:id}))
   }
+})
+
+test('ice desk quotes agree with a pinned edition, public stock and the tide of pickup',()=>{
+  const w=createReliefCoast(0);openAtlas(w);const seat=found(w,'Gate crew',0,'merchant')
+  const run={type:'winter-run',region:'white',source:'frost',course:'runners'}
+  const view=()=>chart(w,seat),first=bookingTerms(view(),run)
+  assert.equal(first.available,true);assert.equal(first.cost,'1 store')
+  assert.match(bookingTerms(view(),{...run,course:'cutter'}).cost,/no stores/)
+  const changed=view();changed.interregions.winter.stock.frost=0
+  assert.equal(bookingTerms(changed,run).available,false)
+  changed.interregions.itemEdition={items:{pitch:{label:'Stamped pitch',icon:'keg'}}}
+  assert.deepEqual([bookingTerms(changed,run).name,bookingTerms(changed,run).mark],['Stamped pitch','keg'])
+  while(w.tide<7)tick(w)
+  assert.match(bookingTerms(view(),run).result,/Ice wait/)
+  assert.match(bookingTerms(view(),run).route,/T15/)
+  assert.match(bookingTerms(view(),{...run,course:'cutter'}).route,/T11/)
+})
+test('one hand-laid coil has different recipients, reservations and uses',()=>{
+  const w=createReliefCoast(0);openAtlas(w);const seat=found(w,'Weald crew',0,'merchant')
+  const commission={type:'braid',region:'rainward',site:'loom',pattern:'quick'}
+  const first=bookingTerms(chart(w,seat),commission);assert.equal(first.available,true);assert.equal(first.cost,'1 store')
+  setOrders(w,seat,{tide:w.tide,policy:w.kingdoms[seat].policy,order:commission});tick(w)
+  const v=chart(w,seat),ship=course=>bookingTerms(v,{type:'braid-ship',region:'rainward',course})
+  assert.equal(ship('seine').available,true);assert.match(ship('seine').result,/1 fishing net.*1 credit$/)
+  assert.equal(ship('meander').available,true);assert.match(ship('meander').result,/1 ferry hawser.*2 credits$/)
+  v.interregions.jungle.seine='drying'
+  assert.equal(ship('seine').available,false);assert.equal(ship('meander').available,true)
+  delete v.interregions.jungle.seine
+  assert.equal(ship('seine').available,false)
+})
+
+test('a later loom commission keeps the paid net slip on the private charter after restore',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const seat=found(w,'Net makers',0,'merchant'),other=found(w,'Ice pilots',4,'merchant')
+  const hire={type:'braid',region:'rainward',site:'loom',pattern:'quick'}
+  const file=order=>setOrders(w,seat,{tide:w.tide,policy:w.kingdoms[seat].policy,order})
+  file(hire);tick(w);file({type:'braid-ship',region:'rainward',course:'seine'})
+  tick(w);tick(w);tick(w)
+  const paid=lastDelivery(chart(w,seat).interregions.own,'loft')
+  assert.equal(paid.amount,1)
+  file(hire);tick(w)
+  const restored=JSON.parse(JSON.stringify(w)),own=chart(restored,seat).interregions.own
+  assert.equal(own.reedReceipt.result,'commissioned')
+  assert.deepEqual(lastDelivery(own,'loft'),paid)
+  assert.equal(lastDelivery(chart(restored,other).interregions.own,'loft'),null)
+  assert.equal(lastDelivery(own,'winch'),null);assert.equal(own.credit,1)
 })

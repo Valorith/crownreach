@@ -1,0 +1,43 @@
+import {whiteReach} from './winter-catalog.js'
+import {rainward,braidOrders,portageLimit} from './jungle-catalog.js'
+
+const quantity=(count,unit)=>count+' '+unit+(count===1?'':'s')
+export function bookingTerms(v,cmd){
+  const a=v?.interregions,k=v?.me
+  if(!a||!k||v.settling)return null
+  const own=a.own,cut=v.tide+1,occupied=Boolean(own?.cargo||k.cargo)
+  const paper=(id,mark,name,route,stock,result,cost,available)=>({
+    tide:v.tide,prior:k.order??null,policy:k.policy,id,mark:a.itemEdition?.items[id]?.icon??mark,
+    name:a.itemEdition?.items[id]?.label??name,route,stock,result,cost,available:Boolean(available)
+  })
+  if(cmd.type==='winter-run'){
+    const m=a.winter,c=whiteReach.courses[cmd.course],from=whiteReach.nodes[cmd.source]
+    if(!m||from?.role!=='producer'||!c)return null
+    const eta=m.courses[cmd.course],fee=c.fee+(m.catchShare??0),stock=m.stock[cmd.source]
+    const route=c.name+' → Marsh · T'+eta.tide
+    const supply=quantity(stock,'keg')+' · '+quantity(m.berths,'berth')+' shared'
+    const crossing=cmd.course==='cutter'?'Lee passage':eta.held?'Ice wait +'+eta.held:'Firm crossing'
+    return paper('pitch','resin','Rimepine pitch',route,supply,crossing+' · +'+quantity(fee,'credit'),
+      c.provisions?quantity(c.provisions,'store'):'Crew berth · no stores',
+      !occupied&&stock>0&&m.berths>0&&m.purse>=c.fee&&k.stores>=c.provisions&&(own?.credit??0)+fee<=8)
+  }
+  const m=a.jungle
+  if(!m)return null
+  if(cmd.type==='braid'){
+    const spec=braidOrders[cmd.pattern],site=rainward.nodes[cmd.site]
+    if(!spec||site?.role!=='loom')return null
+    return paper('raincord','coil','Crownleaf hawser',spec.name+' · '+site.name,
+      quantity(m.fiber[cmd.site],'bast bundle'),quantity(spec.coils,'coil')+' ready T'+(cut+spec.tides),
+      quantity(spec.cost,'store'),!own?.braid&&m.available[cmd.site]&&m.fiber[cmd.site]>=spec.coils&&k.stores>=spec.cost)
+  }
+  const j=own?.braid,c=rainward.courses[cmd.course]
+  if(cmd.type!=='braid-ship'||!j||!c)return null
+  const net=cmd.course==='seine',carry=cmd.course==='carry',n=j.coils
+  const open=net?n===1&&m.seine==='open'&&own.credit<8:
+    m.space>=n&&own.credit+2*n<=8&&(cmd.course!=='chute'||m.chute)&&(!carry||!portageLimit(j,m.chute,k.stores))
+  const outlet=net?'Marsh':'Alder',pay=net?1:2*n
+  return paper('raincord','coil','Crownleaf hawser',c.name+' → '+outlet+' · T'+(cut+c.stops.length),
+    quantity(n,'coil')+' · '+(net?(m.seine==='open'?'frame open':'frame unavailable'):quantity(m.space,'rack space')),
+    (net?'1 fishing net':quantity(n,'ferry hawser'))+' · +'+quantity(pay,'credit'),carry?'1 store for carrier':'No stores',
+    open&&!occupied&&j.ready<=cut&&j.expires>=cut)
+}

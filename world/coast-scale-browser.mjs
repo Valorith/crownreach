@@ -197,7 +197,7 @@ async function measure(phone){
     assert.equal(at69.interregions.fishery.companyRun.at,'drift')
     await click(page.locator('#region-index'));await click(page.locator('#deck-winter'))
     const desk=page.locator('#winter-slip')
-    await click(desk.getByRole('button',{name:/^Lee cutter/}));await click(desk.locator('.winter-file'))
+    await click(desk.getByRole('button',{name:/^Lee cutter/}));await click(desk.locator('.winter-file'));await click(desk.locator('.booking-confirm'))
     await desk.getByRole('button',{name:'Withdraw pitch run'}).waitFor()
     const at70=await tide(70)
     assert.equal(at70.interregions.own.cargo.source,'frost')

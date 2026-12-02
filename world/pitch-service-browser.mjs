@@ -55,7 +55,7 @@ try{
   const button=lanes.getByRole('button',{name:runners?/Ice runners/:/Lee cutter/})
   if(phone)await button.tap();else await button.press('Enter')
   await p.waitForTimeout(750)
-  await p.locator('#winter-slip .winter-file').press('Enter')
+  await p.locator('#winter-slip .winter-file').press('Enter');await p.locator('#winter-slip .booking-confirm').press('Enter')
   await p.locator('#winter-slip .winter-file').getByText('Withdraw pitch run').waitFor()
   for(let i=0;i<(runners?3:4);i++)await advance()
   const end=await read(),receipt=end.interregions.own.winterReceipt

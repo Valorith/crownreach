@@ -46,7 +46,7 @@ export async function markRehearsal({admin,player,normal,out,open,stop,url,timeA
   const mark=await plate.locator('[data-mark=resin]').innerHTML()
   assert.equal(await desk.locator('.winter-terms [data-mark=resin]').innerHTML(),mark)
   await desk.locator('.winter-courses button').filter({hasText:/cutter/i}).click()
-  await desk.locator('.winter-file').press('Enter');await desk.getByText('Withdraw pitch run',{exact:true}).waitFor()
+  await desk.locator('.winter-file').press('Enter');await desk.locator('.booking-confirm').press('Enter');await desk.getByText('Withdraw pitch run',{exact:true}).waitFor()
   let v=await advance();assert.equal(v.interregions.own.cargo?.good,'pitch')
   await plate.getByText(/Kiln-drawn pitch.*1 keg aboard/).waitFor()
   await reopen('second');await region('#deck-winter');await plate.getByText(/1 keg aboard/).waitFor()

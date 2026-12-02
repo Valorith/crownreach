@@ -78,6 +78,8 @@ async function region(i,id){
 async function privateOrder(i,file){
   const other=await read(1-i)
   await file()
+  const seal=pages[i].locator('.booking-confirm:visible')
+  if(await seal.isVisible())await act(i,seal)
   await pages[i].getByRole('button',{name:/^Withdraw (order|pitch run)$/}).first().waitFor()
   assert.deepEqual(await read(1-i),other,'Filing must not change the other charter’s view')
   return (await read(i)).me.order

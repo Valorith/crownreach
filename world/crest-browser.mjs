@@ -15,11 +15,11 @@ export async function crestChoice({open,sessions,state,tide,errors}){
   }
   const [p,q]=pages,stage=p.locator('#jungle-slip'),ticket=p.locator('#crest-offers')
   await p.locator('#region-index').press('Enter');await p.locator('#deck-jungle').press('Enter')
-  await tide(0,6);await stage.getByRole('button',{name:'Commission · 1 store'}).press('Enter')
+  await tide(0,6);await stage.getByRole('button',{name:'Commission · 1 store'}).press('Enter');await stage.locator('.booking-confirm').press('Enter')
   await stage.getByRole('button',{name:'Withdraw order'}).waitFor()
   await tide(0,8)
   await stage.getByRole('button',{name:/Reed ferries/}).press('Enter')
-  await stage.getByRole('button',{name:/Dispatch · 1 hawser/}).press('Enter')
+  await stage.getByRole('button',{name:/Dispatch · 1 hawser/}).press('Enter');await stage.locator('.booking-confirm').press('Enter')
   await stage.getByRole('button',{name:'Withdraw order'}).waitFor()
   const before=await tide(0,12)
   assert.equal(before.interregions.own.reedReceipt.result,'delivered')

@@ -1,0 +1,73 @@
+import {bookingTerms} from './booking-terms.js'
+import {lastDelivery} from './freight-receipts.js'
+import {markSvg} from './item-marks.js'
+import {sign} from './regional-instrument.js'
+
+// One local review per desk. A seal carries the reviewed tide back to the authoritative order endpoint.
+export function bookingSlip(el,{readChart,file,reload}){
+  const panel=document.createElement('section')
+  panel.className='regional-booking';panel.hidden=true;panel.setAttribute('aria-label','Review booking')
+  panel.innerHTML='<div class="booking-head"><i></i><div><b></b><small></small></div></div><strong></strong><p></p><p class="booking-change" role="status"></p><div class="booking-tools"><button type="button" class="booking-confirm"></button><button type="button" class="booking-back" aria-label="Back to route choices"></button></div>'
+  const receipt=document.createElement('details')
+  receipt.className='regional-receipt';receipt.hidden=true
+  receipt.innerHTML='<summary></summary><span></span>';el.append(panel,receipt)
+  const [head,route,result,message,tools]=panel.children,[confirm,back]=tools.children
+  confirm.innerHTML=sign('seal')+'<span><b></b><small></small></span>';back.innerHTML=sign('back')
+  let current=null,site=null
+  function close(focus=false){
+    const origin=current?.origin;current=null;panel.hidden=true;delete el.dataset.reviewing
+    if(focus&&origin?.isConnected&&!origin.hidden&&!origin.disabled)origin.focus({preventScroll:true})
+  }
+  function changed(){
+    if(!current)return
+    current.expired=true;confirm.disabled=true
+    message.textContent='Terms changed. Review the route again.'
+    if(panel.contains(document.activeElement))back.focus({preventScroll:true})
+  }
+  function sync(v,id){
+    if(site!==id)close()
+    site=id
+    const own=v.interregions?.own
+    const paid=lastDelivery(own,id)
+    receipt.hidden=!paid
+    if(paid){
+      const winter=paid.at==='loft',item=v.interregions.itemEdition?.items[winter?'pitch':'raincord']
+      const amount=paid.amount??2*paid.coils
+      receipt.firstChild.textContent='Last delivery · T'+paid.tide
+      receipt.lastChild.textContent=(item?.label??(winter?'Rimepine pitch':'Crownleaf hawser'))+' · +'+amount+(amount===1?' credit':' credits')
+    }
+    if(current&&!current.filing&&!current.expired&&current.signature!==JSON.stringify(bookingTerms(v,current.cmd)))changed()
+  }
+  function review(v,cmd,origin){
+    const quote=bookingTerms(v,cmd)
+    if(!quote?.available)return
+    current={cmd,origin,signature:JSON.stringify(quote),quote}
+    panel.hidden=false;el.dataset.reviewing='true'
+    head.firstChild.innerHTML=markSvg(quote.mark);head.querySelector('b').textContent=quote.name
+    head.querySelector('small').textContent=quote.stock;route.textContent=quote.route;result.textContent=quote.result
+    confirm.querySelector('b').textContent=quote.prior?'Confirm replacement':'Confirm booking'
+    confirm.querySelector('small').textContent=quote.cost
+    confirm.setAttribute('aria-label',(quote.prior?'Confirm replacement':'Confirm booking')+' · '+quote.cost)
+    message.textContent='';confirm.disabled=false;confirm.focus({preventScroll:true})
+  }
+  back.onclick=()=>close(true)
+  panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}}
+  confirm.onclick=async()=>{
+    const ticket=current
+    if(!ticket||ticket.expired||ticket.busy)return
+    ticket.busy=true;confirm.disabled=true
+    try{
+      const fresh=await readChart()
+      if(current!==ticket||ticket.expired||!panel.getClientRects().length)return
+      if(ticket.signature!==JSON.stringify(bookingTerms(fresh,ticket.cmd))){
+        changed();await reload();return
+      }
+      ticket.filing=true
+      await file(ticket.cmd,ticket.quote.tide,ticket.quote.policy)
+      if(current===ticket)close(true)
+    }catch(error){
+      if(current===ticket){changed();message.textContent=error.message;await reload()}
+    }finally{ticket.busy=false;if(current===ticket&&!ticket.expired)confirm.disabled=false}
+  }
+  return {review,sync,close}
+}

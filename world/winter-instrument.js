@@ -1,3 +1,4 @@
+import {bookingSlip} from '/booking-slip.js'
 import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
 import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
@@ -13,7 +14,7 @@ const drawings={
 }
 export const iceSign=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+drawings[k]+'</svg>'
 
-function crossingCard(box,{file,pick,plot,chosen,choose}){
+function crossingCard(box,{file,pick,plot,chosen,choose,ticket}){
   box.innerHTML='<div class="gate-forecast" role="status"></div><div class="gate-delivered" role="status" hidden></div><div class="gate-routes" role="group" aria-label="Compare pitch passages"></div><p class="gate-reading" aria-live="polite"></p><div class="gate-tools"><button class="gate-yard" type="button" title="Return to loading yard"></button><button class="gate-book" type="button"></button></div>'
   const [forecast,delivered,lanes,reading,tools]=box.children,[yardButton,book]=tools.children
   const keys=['runners','cutter']
@@ -71,15 +72,16 @@ function crossingCard(box,{file,pick,plot,chosen,choose}){
     book.setAttribute('aria-description',booked?'Cancel this tide’s filing.':blocked||('Loading costs '+price+'.'))
     book.onclick=async()=>{
       if(busy)return
+      if(!booked){ticket.review(latest,{type:'winter-run',region:'white',source:from,course:key},book);return}
       busy=true;book.disabled=true;let failure
-      try{await file(booked?null:{type:'winter-run',region:'white',source:from,course:key})}catch(e){failure=e.message}
+      try{await file(null)}catch(e){failure=e.message}
       finally{busy=false;update(latest,source);if(failure)reading.textContent=failure}
     }
   }
   return {update}
 }
 
-export function winterDesk(el,{file,pick,plot}){
+export function winterDesk(el,{file,pick,plot,readChart,reload}){
   el.innerHTML='<div class="winter-stations"></div><div class="winter-courses"></div><b class="ice-watch"></b><p class="winter-terms"></p><p class="winter-status" role="status"></p><button type="button" class="winter-file"></button>'
   const [stations,lanes,front,terms,status,button]=el.children
   let route='runners',state,station,cmd,busy=false,stationKey=''
@@ -93,7 +95,8 @@ export function winterDesk(el,{file,pick,plot}){
   const crossing=buttonFor(el,'gate','Compare crossings',()=>pick('gate'))
   crossing.className='winter-crossing';crossing.setAttribute('aria-label','Compare ice road and lee cutter at Blue Gate')
   const comparison=document.createElement('div');comparison.className='ice-comparison';el.append(comparison)
-  const passage=crossingCard(comparison,{file,pick,plot,chosen:()=>route,choose:key=>{route=key}})
+  const ticket=bookingSlip(el,{readChart,file,reload})
+  const passage=crossingCard(comparison,{file,pick,plot,ticket,chosen:()=>route,choose:key=>{route=key}})
   crossing.onclick=e=>{
     pick('gate')
     if(e.detail===0)comparison.querySelector('.gate-routes button[aria-pressed=true]:not(:disabled),.gate-yard').focus({preventScroll:true})
@@ -101,11 +104,13 @@ export function winterDesk(el,{file,pick,plot}){
   let yard='frost'
   const labels={frost:'Cairnwick',drift:'Amber Strand',loft:'Net loft',gate:'Blue Gate',steps:'Steps',skerry:'Skerry'}
   const routes=Object.entries(cfg.courses).map(([key,c])=>[key,buttonFor(lanes,key,c.name,()=>{route=key;update(state,station)})])
-  button.onclick=async()=>{if(busy)return;busy=true;button.disabled=true
+  button.onclick=async()=>{if(busy)return
+    if(cmd){ticket.review(state,cmd,button);return}
+    busy=true;button.disabled=true
     let failure
     try{await file(cmd)}catch(e){failure=e.message}finally{busy=false;update(state,station);if(failure)status.textContent=failure}}
   function update(v,id){
-    state=v;station=id
+    state=v;station=id;ticket.sync(v,id)
     const atlas=v.interregions,m=atlas?.winter;if(!m)return
     registerPlate(el,atlas.itemEdition,'pitch',atlas.own?.cargo)
     const own=atlas.own,load=own?.cargo?.region===cfg.id?own.cargo:null,r=own?.winterReceipt,pending=v.me?.order
@@ -165,5 +170,5 @@ export function winterDesk(el,{file,pick,plot}){
       else if(source&&!pending&&!load&&(own?.credit??0)+fare>8)status.textContent='Draw trade credit at Galehaven to make room for the fee.'
       button.disabled||=!m.stock[id]||!m.berths||Boolean(own?.cargo||v.me?.cargo)||(v.me?.stores??0)<offer.provisions||m.purse<offer.fee||(own?.credit??0)+fare>8}
   }
-  return {update}
+  return {update,discard:ticket.close}
 }

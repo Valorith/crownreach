@@ -18,7 +18,7 @@ export async function netBoat({open,close,view,reach,restart}){
   await net.locator('#region-index').tap()
   await net.locator('#deck-jungle').tap()
   let slip=net.locator('#jungle-slip')
-  await slip.getByRole('button',{name:'Commission · 1 store'}).tap()
+  await slip.getByRole('button',{name:'Commission · 1 store'}).tap();await slip.locator('.booking-confirm').tap()
   await slip.getByRole('button',{name:'Withdraw order'}).waitFor()
   await reach(0,5);await reach(1,5)
   await salt.locator('#deck-nav').press('Enter')
@@ -34,7 +34,7 @@ export async function netBoat({open,close,view,reach,restart}){
     assert.ok(r&&r.height>=44&&r.width>=44&&r.x>=0&&r.x+r.width<=390)
   }
   await net.screenshot({path:path.join(out,'loom-outlets-phone.png')})
-  await sail.tap();await slip.getByRole('button',{name:'Withdraw order'}).waitFor()
+  await sail.tap();await slip.locator('.booking-confirm').tap();await slip.getByRole('button',{name:'Withdraw order'}).waitFor()
   assert.deepEqual(await view(1),visible)
   const mid=await reach(0,7)
   assert.equal(mid.interregions.own.cargo.at,'bend')

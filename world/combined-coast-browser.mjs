@@ -50,7 +50,7 @@ try{
       await page.screenshot({path:path.join(out,version===3?'old-amber.png':'working-amber.png')})
       await desk.getByRole('button',{name:'Visit Cairnwick Station',exact:true}).press('Enter')
       await desk.getByRole('button',{name:/^Lee cutter/}).press('Enter')
-      await desk.locator('.winter-file').press('Enter')
+      await desk.locator('.winter-file').press('Enter');await desk.locator('.booking-confirm').press('Enter')
       await desk.getByRole('button',{name:'Withdraw pitch run'}).waitFor()
       const loaded=await tide(70)
       assert.equal(loaded.interregions.own.cargo.source,'frost')

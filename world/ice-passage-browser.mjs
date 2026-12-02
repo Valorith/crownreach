@@ -40,7 +40,7 @@ export async function icePassage({open,sessions,state,tide,errors}){
   }
   const phone=await enter(1,'Birch Runners'),mobile=phone.locator('#winter-slip .ice-comparison')
   await mobile.getByRole('button',{name:'Ice runners arrives tide 7'}).tap()
-  await mobile.getByRole('button',{name:'File from Cairnwick Station for 2 credits on delivery'}).tap()
+  await mobile.getByRole('button',{name:'File from Cairnwick Station for 2 credits on delivery'}).tap();await phone.locator('#winter-slip .booking-confirm').tap()
   await mobile.getByRole('button',{name:'Withdraw pitch run'}).waitFor()
   const p=await enter(0,'Lee Lantern'),panel=p.locator('#winter-slip .ice-comparison'),canvas=p.locator('#coast-canvas')
   const quote=async label=>panel.getByRole('button',{name:label}).waitFor()
@@ -76,7 +76,7 @@ export async function icePassage({open,sessions,state,tide,errors}){
     await panel.getByText('Via Bell Skerry · no ice wait').waitFor()
     console.log('Close crossing',fps,'fps, breakup',breakupFps,'fps; route selection through Chrome',Math.round(performance.now()-start),'ms')
     if(film)await p.waitForTimeout(650)
-    await panel.getByRole('button',{name:'File from Cairnwick Station for 1 credit on delivery'}).press('Enter')
+    await panel.getByRole('button',{name:'File from Cairnwick Station for 1 credit on delivery'}).press('Enter');await p.locator('#winter-slip .booking-confirm').press('Enter')
     await panel.getByRole('button',{name:'Withdraw pitch run'}).waitFor()
     if(film)await p.waitForTimeout(650)
   }finally{if(stop)await stop()}

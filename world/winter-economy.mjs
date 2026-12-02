@@ -1,3 +1,4 @@
+import {retainDelivery} from './freight-receipts.js'
 import {useLot} from './fishery.mjs'
 import {whiteReach,hardIce,catchShare,loftBerths} from './winter-catalog.js'
 import {arrival} from './regional-catalog.js'
@@ -66,6 +67,7 @@ export function settleWinter(w,crowns,tide){
       t.winterReceipt={result:'delivered',at:'loft',source:load.source,course:load.course,amount,tide}
     }else if(own){
       t??=(a.traders[k.seat]={credit:0,cargo:null,receipt:null})
+      retainDelivery(t,t.winterReceipt)
       const {provisions,fee}=cfg.courses[cmd.course]
       if(!canEmbark(a,k,t,cmd,share)){t.winterReceipt={result:'missed',tide};continue}
       k.stores-=provisions;m.purse-=fee

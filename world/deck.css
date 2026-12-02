@@ -462,3 +462,21 @@
 #march-slip .salt-docket svg[data-mark],#march-ledger .salt-docket svg[data-mark]{width:24px;height:24px;flex:none}
 .ward-stage{display:flex;align-items:center;gap:4px}
 .ward-stage i{display:flex}
+
+/* A reviewed local charter replaces the station controls beside the selected model. */
+#voyage [data-reviewing=true]>:not(.regional-booking),
+#winter-ledger [data-reviewing=true]>:not(.regional-booking),#jungle-ledger [data-reviewing=true]>:not(.regional-booking){display:none!important}
+#voyage [data-reviewing=true]>.regional-booking,#winter-ledger [data-reviewing=true]>.regional-booking,#jungle-ledger [data-reviewing=true]>.regional-booking{display:block}
+.regional-booking{padding:5px 0 1px;color:#354b41}
+.regional-booking[hidden],.regional-receipt[hidden]{display:none}
+.booking-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #b7a583;padding:0 0 5px}
+.booking-head i{display:flex}.booking-head b,.booking-head small,.booking-tools small{display:block}
+#voyage .booking-head svg,.booking-head svg{width:26px;height:26px}
+.booking-head b{font:650 14px Georgia,serif}.booking-head small,.booking-tools small{font:550 11px/1.2 system-ui}
+.regional-booking>strong,.regional-booking>p{display:block;margin:4px 0;font:600 12px/1.3 system-ui}
+.regional-booking .booking-change{color:#863f2e}.booking-change:empty{display:none}
+.booking-tools{display:flex;gap:4px;margin-top:6px}
+#voyage .booking-tools button,.booking-tools button{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 7px;min-height:44px;margin:0;border-radius:4px}
+#voyage .booking-confirm,.booking-confirm{flex:1;background:#37594e;color:#fff4d4;border:1px solid #29493e}
+#voyage .booking-back,.booking-back{min-width:44px;flex:0 0 44px;background:#f2e5c6;border:1px solid #a99a77}
+.regional-receipt{margin:4px 0;font:600 11px/1.4 system-ui;color:#475c4c}.regional-receipt summary{cursor:pointer}

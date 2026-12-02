@@ -1,3 +1,4 @@
+import {retainDelivery} from './freight-receipts.js'
 import {rainward as cfg,highWater,braidOrders,portageLimit,sillPassages} from './jungle-catalog.js'
 export function extendRainward(w){
   if(!w.interregions?.winter||w.interregions.jungle)return false
@@ -79,6 +80,7 @@ export function settleJungle(w,crowns,tide){
     }
     if(!filed)continue
     t??=(a.traders[k.seat]={credit:0,cargo:null,receipt:null})
+    retainDelivery(t,t.reedReceipt)
     if(cmd.type==='braid'&&canWeave(a,k,cmd,tide)){
       const spec=braidOrders[cmd.pattern],ready=tide+spec.tides
       k.stores-=spec.cost;m.fiber[cmd.site]-=spec.coils;m.last=k.seat
