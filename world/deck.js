@@ -32,7 +32,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bearing=null
-  let returnedCargo=null,berthFlash=null,focusAfterZoom=false
+  let returnReceipt=null,berthFlash=null,focusAfterZoom=false
   // A captain can reach the ticket before the camera finishes traveling from the strategic view.
   ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
@@ -207,7 +207,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     if(survey&&id!==survey.site)survey=null
     stow()
     regionsOpen=false
-    if(returnedCargo?.site!==id)returnedCargo=null
+    if(returnReceipt?.site!==id)returnReceipt=null
     if(mode!=='march')freight.reset()
     folded=false;mode='march';station=id;choice=null;unit=null;notice=''
     coast?.choose(null);coast?.marchFocus(id);paint()
@@ -356,7 +356,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     ctx.classList.toggle('sill-desk',mode==='march'&&station==='sill'&&v.interregions?.jungle?.passages)
     ctx.classList.toggle('survey-stop',inspecting)
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
-    ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
+    ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     $('watch-tools').hidden=!atWatch;ctx.classList.toggle('watch-station',atWatch)
@@ -436,7 +436,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
       action('',null,null)
     }else if(mode==='march'){
       $('deck-caption').textContent=['market','loft','winch'].includes(station)?'Pearl Narrows':verdant?rainward.name:polar?whiteReach.name:ochre.name
-      if(returnedCargo?.site===station)$('deck-caption').textContent='Delivered while away · tide '+returnedCargo.tide
+      if(returnReceipt?.site===station)$('deck-caption').textContent=returnReceipt.label+' · tide '+returnReceipt.tide
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
       const selectedDesk=verdant?jungle:polar?winter:desk
       selectedDesk.update(v,station)
@@ -585,7 +585,7 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
   return v=>{
     const old=state;state=v
     if(!old&&!v.me&&v.coast?.chart==='merehaven-v1')$('deck-merchant').checked=true
-    if(v.me?.order||!v.homecoming)returnedCargo=null
+    if(v.me?.order||!v.homecoming)returnReceipt=null
     if(old?.me?.order?.to!=null && v.tide>old.tide){
       const id=old.me.order.to
       notice=v.owners[id]===v.me.seat?title(id)+' secured · tide '+v.tide:'Landing resolved · '+title(id)
@@ -622,8 +622,13 @@ export function deck({submit,standWatch,moveMooring,found,reload,acknowledge}){
     if(!old&&mode==='idle'&&v.homecoming&&v.interregions?.fishery&&!v.me.order){
       const own=v.interregions.own
       const arrivals=[[own?.receipt,'sold','market'],[own?.winterReceipt,'delivered','loft'],[own?.reedReceipt,'delivered',own?.reedReceipt?.course==='seine'?'loft':'winch']]
-      const last=arrivals.filter(([r,result])=>r?.result===result&&r.tide>v.homecoming.since).sort(([a],[b])=>b.tide-a.tide)[0]
-      if(last){returnedCargo={site:last[2],tide:last[0].tide};pickMarch(last[2])}
+      const receipts=arrivals.filter(([r,result])=>r?.result===result)
+        .map(([r,,site])=>({site,tide:r.tide,label:'Delivered while away'}))
+      const timber=own?.timberReceipt
+      if(timber?.accepted)receipts.push({site:'market',tide:timber.tide,
+        label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
+      const latest=receipts.filter(r=>r.tide>v.homecoming.since).sort((a,b)=>b.tide-a.tide)[0]
+      if(latest){returnReceipt=latest;pickMarch(latest.site)}
     }
   }
 }

@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import {existsSync} from 'node:fs'
+import {mkdtemp,mkdir,rm} from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import {chromium} from 'playwright-core'
+import {localPreview,emulator} from './local.mjs'
+import {advanceDue} from './sea.mjs'
+import {PERIOD} from '../engine.mjs'
+
+const temp=await mkdtemp(path.join(os.tmpdir(),'crownreach-canonical-campaign-')),dir=path.join(temp,'d1')
+const captures=process.argv.includes('--capture'),out=path.join('outputs','canonical-campaign')
+const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
+const contexts=[],pages=[],errors=[]
+let app,browser,port=0,time=Date.UTC(2020,0,1)
+async function start(){
+  app=await localPreview(dir,{port,fixtureAccounts:true,regions:'play',now:()=>time})
+  port=Number(new URL(app.url).port)
+  browser=await chromium.launch({executablePath,headless:true})
+  for(const [i,account] of ['Cairn','Lantern'].entries()){
+    const ctx=contexts[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1120,height:760},hasTouch:Boolean(i),reducedMotion:'reduce'})
+    const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
+    assert.equal((await ctx.request.get(app.url+'/state')).status(),401)
+    await p.goto(app.url);await p.getByRole('link',{name:'Use a local test account'}).click()
+    await p.getByRole('button',{name:account+' captain'}).click()
+    await p.locator('.bridge-ready').waitFor()
+  }
+}
+async function close(){
+  if(browser){await browser.close();browser=null;pages.length=contexts.length=0}
+  if(app){await app.close();app=null}
+}
+async function read(i){
+  const res=await contexts[i].request.get(app.url+'/state')
+  assert.equal(res.status(),200);return res.json()
+}
+const pair=()=>Promise.all([read(0),read(1)])
+const market=v=>v.interregions.regions.find(r=>r.id==='ochre')
+function common([a,b]){
+  assert.equal(a.owners.length,120);assert.equal(b.owners.length,120)
+  assert.equal(a.coast.chart,undefined);assert.equal(b.coast.chart,undefined)
+  for(const key of ['tide','due','owners','kingdoms','forecast','freshet'])assert.deepEqual(a[key],b[key],key)
+  for(const key of ['winter','jungle']){assert.ok(a.interregions[key]);assert.deepEqual(a.interregions[key],b.interregions[key])}
+  assert.deepEqual(a.interregions.fishery.companyRun,b.interregions.fishery.companyRun)
+  const publicYard=v=>{
+    const yard=structuredClone(market(v))
+    if(yard.towpath){delete yard.towpath.canRepair;delete yard.towpath.canSell}
+    return yard
+  }
+  assert.deepEqual(publicYard(a),publicYard(b))
+  for(const k of a.kingdoms.filter(Boolean))for(const key of ['order','stores','cargo'])assert.equal(k[key],undefined)
+}
+const act=(i,el)=>i?el.tap():el.press('Enter')
+async function region(i,id){
+  const p=pages[i]
+  if(!await p.locator('#deck-'+id).isVisible())await act(i,p.locator('#region-index'))
+  await act(i,p.locator('#deck-'+id))
+}
+async function privateOrder(i,file){
+  const other=await read(1-i)
+  await file()
+  await pages[i].getByRole('button',{name:/^Withdraw (order|pitch run)$/}).first().waitFor()
+  assert.deepEqual(await read(1-i),other,'Filing must not change the other charter’s view')
+  return (await read(i)).me.order
+}
+async function salt(source,course){
+  const i=1,p=pages[i];await region(i,'march')
+  const desk=p.locator('#march-slip')
+  await act(i,desk.getByRole('button',{name:'Visit '+source}));await act(i,desk.getByRole('button',{name:course}))
+  return privateOrder(i,()=>act(i,desk.locator('.march-file')))
+}
+async function reach(tide){
+  const v=await read(0)
+  if(tide>v.tide)time=v.due+(tide-v.tide-1)*PERIOD
+  const views=await pair();common(views);assert.equal(views[0].tide,tide)
+  for(const p of pages){await p.locator('#deck-refresh').press('Enter');await p.locator('#deck-age').getByText('Tide '+tide,{exact:true}).waitFor()}
+  return views
+}
+async function away(target){
+  const v=await read(0),ticks=target-v.tide
+  await close()
+  time=v.due+(ticks-1)*PERIOD
+  // Fresh workerd and the same disposable D1. No browser, HTTP gateway or public clock route exists here.
+  const runtime=await emulator(dir)
+  try{
+    const db=runtime.db,callbacks=await Promise.all([advanceDue(db,time),advanceDue(db,time)])
+    assert.deepEqual(callbacks.map(c=>c.ticks).sort((a,b)=>a-b),[0,ticks])
+    const durable=()=>db.prepare('SELECT revision,state FROM preview_sea WHERE id=1').first()
+    const settled=await durable()
+    assert.deepEqual(await advanceDue(db,time),{ticks:0,tide:target,behind:false})
+    assert.deepEqual(await durable(),settled)
+    const rows=await db.prepare('SELECT tide FROM preview_tides ORDER BY tide').all()
+    assert.deepEqual(rows.results.map(r=>r.tide),Array.from({length:target},(_,j)=>j+1))
+    console.log('Both profiles and gateway closed. T'+v.tide+'–'+target+': callback counts',callbacks.map(c=>c.ticks),'replay 0; contiguous D1 journal.')
+  }finally{await runtime.mf.dispose()}
+  await start();const views=await pair();common(views);return views
+}
+async function yard(i){
+  await region(i,'march')
+  const desk=pages[i].locator('#march-slip')
+  await act(i,desk.getByRole('button',{name:/^(Visit|Watch) Galehaven Smokehouse$/}))
+  return desk
+}
+try{
+  if(captures)await mkdir(out,{recursive:true})
+  await start()
+  for(const [i,name] of ['Willow Ward','Lantern Packet'].entries()){
+    const p=pages[i];await act(i,p.locator('#deck-found'));await p.locator('#deck-charter-name').fill(name)
+    await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
+    await p.locator('#footing-choices button').first().waitFor()
+  }
+  const first=await pair();common(first)
+  const seats=first.map(v=>v.me.seat)
+  await pages[0].getByRole('button',{name:/Scout a landing/}).press('Enter')
+  const land=await privateOrder(0,()=>pages[0].locator('#deck-action').press('Enter'))
+  const trade=await salt('Rose Steps',/^Well & barge/)
+  await close();await start()
+  const pending=await pair();common(pending);assert.deepEqual(pending.map(v=>v.me.order),[land,trade])
+  const [crown,merchant]=await away(8)
+  assert.deepEqual([crown.me.seat,merchant.me.seat],seats)
+  assert.equal(crown.owners[land.to],seats[0]);assert.ok(crown.me.supplied.includes(land.to))
+  assert.equal(merchant.interregions.own.receipt.tide,8);assert.equal(merchant.interregions.own.credit,5)
+  assert.equal(market(crown).riverLots,1);assert.equal(crown.interregions.fishery.companyRun.at,'skerry')
+  console.log('T8: supplied crown landing',land.to,'rose barge +5, Reedbank cooperage, League cutter at Bell Skerry.')
+  await salt('Fennec Pans',/^Ridge road/)
+  await region(0,'jungle')
+  const loom=pages[0].locator('#jungle-slip')
+  await privateOrder(0,()=>loom.getByRole('button',{name:/^Commission/}).first().press('Enter'))
+  const [woven]=await reach(10)
+  assert.equal(woven.interregions.own.braid.ready,10)
+  await region(0,'jungle');await loom.getByRole('button',{name:'Visit The Heron Sill'}).press('Enter')
+  const ticket=loom.locator('.sill-ticket')
+  await ticket.getByRole('button',{name:/Footpath, earliest arrival/}).press('Enter')
+  await privateOrder(0,()=>ticket.getByRole('button',{name:'Send by footpath for 2 credits'}).press('Enter'))
+  const [rope,second]=await reach(14)
+  assert.equal(rope.interregions.own.reedReceipt.result,'delivered');assert.equal(rope.interregions.jungle.rack,1)
+  assert.equal(second.interregions.own.receipt.tide,11);assert.equal(market(second).riverLots,2);assert.equal(market(second).capacity,5)
+  await reach(18)
+  const stormVoyage=await salt('Rose Steps',/^Well & barge/)
+  assert.equal(stormVoyage.course,'barge')
+  const [,stalled]=await away(22)
+  assert.equal(stalled.interregions.own.receipt.result,'held');assert.equal(stalled.interregions.own.receipt.reason,'towpath')
+  assert.equal(market(stalled).towpath.opens,26);assert.equal(market(stalled).towpath.used,null)
+  const tenders=(await yard(0)).locator('.river-tenders')
+  const selling=process.argv.includes('--sell')
+  const choice=tenders.getByRole('button',{name:selling?/^Sell .*3/:/^Reopen .*T23/})
+  const timberOrder=await privateOrder(0,()=>choice.press('Enter'))
+  assert.equal(timberOrder.use,selling?'sale':'repair')
+  let [helper,carrier]=await away(24)
+  assert.deepEqual(helper.interregions.own.timberReceipt,{tide:23,use:timberOrder.use,accepted:true})
+  assert.equal(market(carrier).towpath.opens,selling?26:23);assert.equal(market(carrier).riverLots,2)
+  assert.deepEqual([helper.me.seat,carrier.me.seat],seats)
+  const receiptCaption=pages[0].locator('#deck-caption')
+  await receiptCaption.getByText((selling?'Your timber sold':'Your timber reopened the towpath')+' · tide 23',{exact:true}).waitFor()
+  await pages[0].locator('#deck-name').getByText('Galehaven Smokehouse',{exact:true}).waitFor()
+  assert.equal(await pages[1].getByText(/Your timber sold|Your timber reopened/).count(),0)
+  assert.equal(helper.interregions.own.credit,rope.interregions.own.credit+(selling?3:0))
+  if(selling){
+    assert.equal(carrier.interregions.own.receipt.result,'held');assert.equal(carrier.interregions.own.credit,stalled.interregions.own.credit)
+    ;[helper,carrier]=await away(26)
+  }else{
+    await pages[1].locator('#deck-caption').getByText('Delivered while away · tide 23',{exact:true}).waitFor()
+    await pages[1].locator('#march-slip .river-tenders small').getByText(/Towpath rebuilt/).waitFor()
+    if(captures){
+      for(const [i,file] of ['crown-repair','merchant-delivery'].entries()){
+        await pages[i].waitForTimeout(160);await pages[i].screenshot({path:path.join(out,file+'.png')})
+      }
+    }
+  }
+  const sale=carrier.interregions.own.receipt
+  assert.equal(sale.result,'sold');assert.equal(sale.tide,selling?26:23);assert.ok(sale.amount>0)
+  assert.equal(carrier.interregions.own.credit,stalled.interregions.own.credit+sale.amount)
+  await pages[1].locator('#march-slip .march-moving').getByText(/Sold for/).waitFor()
+  const receipts=[helper,carrier].map(v=>v.interregions.own)
+  assert.deepEqual((await pair()).map(v=>v.interregions.own),receipts)
+  // File the next real orders through the map on return.
+  await pages[0].locator('#deck-nav').press('Enter')
+  await pages[0].getByRole('button',{name:/Scout a landing/}).press('Enter')
+  const nextLand=await privateOrder(0,()=>pages[0].locator('#deck-action').press('Enter'))
+  const nextSalt=await salt('Fennec Pans',/^Ridge road/)
+  assert.deepEqual((await pair()).map(v=>v.me.order),[nextLand,nextSalt])
+  assert.deepEqual(errors,[])
+  console.log('T14 market: five racks, Alder: one hawser. T22 storm held the barge. T23 timber',timberOrder.use,'; barge settled T'+sale.tide,'for',sale.amount,'credits. Next private orders: crown landing',nextLand.to,'and merchant',nextSalt.source,nextSalt.course+'.')
+}finally{try{await close()}finally{await rm(temp,{recursive:true,force:true})}}
