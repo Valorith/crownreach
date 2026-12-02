@@ -797,3 +797,28 @@ The browser comparison starts at naturally reached tide 67 with six earned Leagu
 - `outputs/league-accounts/working-amber.png` — the loaded Heather League crew and the remaining berth at Amber Strand.
 
 All 114 world tests and seven local Worker/D1 tests passed. The existing 56-tide SQLite tournament completed both seat rotations. The cold restore rehearsal rejected seven invalid or occupied restores and settled overlapping callbacks once. Both Worker targets built locally. Only the two comparison images were retained from the new browser fixture.
+
+## Freight credit and harbour pilots · local decision study
+
+**Keep the six-store retainer.** We tested whether spending six earned freight credits for the same one-crossing public pilot would give merchants with full accounts a useful next voyage. Currently, credits can already buy a salt factor, help file for a working berth, or transfer into an open treasury. Land upkeep, vessel provisions and harbour pilots use stores. Pilots help during residual swell on a named stretch and tide; they cannot clear the storm itself.
+
+Four 144-tide campaigns used the same four-region geography, the live NPC and an incumbent territorial captain. Varying the opening tide, late captain's port and entry time produced different ownership, demand and weather. The returning specialist left six tides unfiled. The late courier earned six credits from real freight before seeking relief work. Each campaign also resumed a serialized copy at age 60 and compared every subsequent tide.
+
+| Coast offset | Late entry age / port | Distinct calls, returning / late | Bonded calls, returning / late | Faster than best free ETA, returning / late | Specialist tides at both caps / 140 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 24 / 0 | 17 / 14 | 16 / 11 | 1 / 0, unbonded | 129 |
+| 9 | 35 / 4 | 11 / 8 | 10 / 5 | 0 / 0 | 130 |
+| 18, held out | 39 / 20 | 15 / 10 | 13 / 9 | 0 / 0 | 133 |
+| 31, held out | 27 / 8 | 11 / 7 | 10 / 5 | 0 / 0 | 133 |
+
+There were 230 decision observations across 93 distinct captain/commission pairs. On 79 pairs the carrier had a bond for at least one decision. A credit retainer beat the best free ETA for zero bonded pairs. We deliberately quoted unbonded captains as well. That produced one additional possible own-cargo use on the initial coast, at tide 22, when an Outer Sound pilot could shave one tide. Neither held-out coast offered one.
+
+The experiment uses the engine's posted pilot windows, eligible cargo, course, stocking rules and forecast. It compares a loaded ship's present course or a fresh shipment from any legal depot with the best free current dispatch or diversion on the same commission. Booking consumes the current order. A captain on an unclaimed job must therefore file the packet one tide later. Quotes cannot reserve a disputed job. The study does not price goodwill from helping a different crew, an unannounced future shipment or a sequence of later diversions. These are four scripted populations on one authored map.
+
+**When saving pays.** On held-out offset 18, at tide 33, the selected unpiloted departure quoted tide 39 and the pilot quote offered 38. Another stocked depot offered 36 without any retainer. Those were competitive quotes. A separate matched branch began with an actual loaded packet, eight earned credits and twelve stores at tide 46. Sponsoring Outer Sound's tide-52 window and drawing back into its treasury used two orders. The packet delivered at tide 48 for two standing in both branches. Saving ended at twelve stores and eight credits; the sponsor ended at twelve and seven. The window came four tides after the ship had arrived.
+
+**What a useful service looks like.** Two independent local browser charters retained the Alder crossing by keyboard and dispatched a courier using a 390 px, reduced-motion viewport. On the courier's selected outside course the public pilot advanced arrival from tide 34 to 33. The sheltered diversion remained open for tide 32. The courier chose to hold course, crossed on tide 32 and settled once on 33. The restored ledger now displays the delivery text in its own status element, while the 3D packet independently displays stores and seals. The browser run originally found both receipts had the same DOM ID. The 3D route also passed withdrawal, keyboard dispatch and a restored phone receipt showing +3 stores and +2 seals.
+
+Reproduce the study with `npm.cmd run world:study:pilots` and `npm.cmd run world:study:pilots -- --holdout`. `npm.cmd run world:test` passed 116 tests. `npm.cmd run world:preview:test` passed eight local D1 tests, including independent sealed orders, cold reopening, a stale filing, duplicate reads, one public booking and one settled packet. The older cookie-era save test passed. The two browser checks are `npm.cmd run world:browser -- --pilots` and `npm.cmd run world:packet-deck`. The phone capture is `outputs/harbour-pilots/02-guided-course-phone.png`. These runs used disposable local data and synthetic captains.
+
+**Next question for playtesting.** Place two captains where one can sponsor another's named crossing. Observe whether they coordinate a retainer before the courier uses the free diversion. That would test an actual reason to spend which the own-cargo comparison cannot measure.

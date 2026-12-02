@@ -76,9 +76,9 @@
 #packet-freight-route{font:italic 13px Georgia,serif}
 #voyage #packet-track{min-width:44px;min-height:44px;padding:0}
 #packet-instrument.paid .freight-course,#packet-instrument.paid #packet-freight-terms{display:none}
-#packet-receipt{display:flex;align-items:center;gap:12px;padding:6px 0 0;border-top:1px solid #b29d7355}
-#packet-receipt span{display:inline-flex;align-items:center;gap:4px}
-#packet-receipt b{font:600 12px system-ui,sans-serif}
+#deck-packet-receipt{display:flex;align-items:center;gap:12px;padding:6px 0 0;border-top:1px solid #b29d7355}
+#deck-packet-receipt span{display:inline-flex;align-items:center;gap:4px}
+#deck-packet-receipt b{font:600 12px system-ui,sans-serif}
 #packet-choices [aria-pressed=true]::after,#packet-lanes [aria-pressed=true]::after{content:'';position:absolute;top:3px;right:3px;width:5px;height:3px;border-left:2px solid #547662;border-bottom:2px solid #547662;transform:rotate(-45deg)}
 @media(max-width:620px){#deck-context:has(#packet-instrument.paid) #deck-caption{display:block}}
 #packet-freight-terms{display:block;margin-top:5px;font:11px system-ui,sans-serif}

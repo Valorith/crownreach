@@ -16,6 +16,8 @@ export async function playPilots({browser,url,advance,output,errors}){
       await p.locator('#packet-form:visible').waitFor();pages.push(p)
     }
     const [a,b]=pages
+    assert.equal(await a.locator('[id="packet-receipt"]').count(),1)
+    assert.equal(await a.locator('#deck-packet-receipt span').count(),2)
     const file=async(p,call,origin)=>{
       await p.locator('#packet-call').selectOption(call);await p.locator('#packet-origin').selectOption(String(origin))
       await p.getByRole('button',{name:/Outer waters/}).click()

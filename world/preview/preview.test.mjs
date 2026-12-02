@@ -288,3 +288,52 @@ test('a cold D1 net boat and concurrent tide visits settle one fare, one seine a
     assert.equal(crew.interregions.own.credit,1);assert.deepEqual((await read(knotter)).interregions,crew.interregions)
   }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })
+
+test('two charters keep pilot and packet orders private through D1 restart and settle one retainer and delivery',async()=>{
+  const dir=await temp()
+  let time=Date.UTC(2026,11,1)+1,app
+  const now=()=>time
+  try{
+    app=await emulator(dir,{now})
+    const call=(route,h,input)=>request(app.mf,route,h,input)
+    const read=async h=>(await call('/state',h)).json()
+    for(let i=0;i<4;i++)assert.equal((await call('/found',await profile(app),{name:'Founder '+i})).status,201)
+    const guild=await profile(app,'pilot-guild'),courier=await profile(app,'pilot-courier')
+    for(const [h,name] of [[guild,'Pilot Guild'],[courier,'Reed Courier']])
+      assert.equal((await call('/found',h,{name,path:'merchant',mooring:0})).status,201)
+    const file=(h,tide,order)=>call('/orders',h,{tide,policy:'harvest',order})
+    const cargo=(call,from)=>({type:'packet',call,from,course:'outside'})
+    assert.equal((await file(guild,4,cargo('3.2',108))).status,200)
+    time+=24*PERIOD
+    const g=await read(guild)
+    assert.equal(g.relief.standing,2)
+    const offer=g.relief.pilotOffers.find(p=>p.leg==='Alder crossing'&&p.tide===32)
+    const before=await read(courier)
+    const packet=cargo('4.25',65)
+    assert.ok(offer)
+    assert.equal((await file(guild,28,offer)).status,200)
+    assert.deepEqual(await read(courier),before)
+    const sealed=await read(guild)
+    assert.equal((await file(courier,28,packet)).status,200)
+    assert.deepEqual(await read(guild),sealed)
+    await app.mf.dispose();app=await emulator(dir,{now})
+    assert.deepEqual((await read(courier)).me.order,packet)
+    assert.deepEqual((await read(guild)).me.order,offer)
+    time+=PERIOD
+    const [guide,load]=await Promise.all([read(guild),read(courier)])
+    assert.equal(guide.me.stores,8)
+    assert.equal(guide.relief.pilots.length,1)
+    assert.equal(load.relief.cargo.arrival,33)
+    assert.equal((await file(guild,28,offer)).status,409)
+    time+=4*PERIOD
+    const [first,again]=await Promise.all([read(courier),read(courier)])
+    assert.deepEqual(first,again)
+    assert.equal(first.me.pilotPass.tide,32)
+    assert.equal(first.relief.delivery.tide,33)
+    const rows=await app.db.prepare('SELECT record FROM preview_tides WHERE tide BETWEEN 29 AND 33').all()
+    const events=rows.results.flatMap(r=>JSON.parse(r.record).events)
+    assert.equal(events.filter(e=>e.kind==='pilots-funded').length,1)
+    assert.equal(events.filter(e=>e.kind==='relief'&&e.seat===first.me.seat&&e.tile===108).length,1)
+    assert.equal(rows.results.length,5)
+  }finally{await app?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})

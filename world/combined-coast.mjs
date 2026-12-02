@@ -58,7 +58,7 @@ function observe(row,v,age){
   row.longestDry=Math.max(row.longestDry,row.dry)
 }
 
-export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFirstDraw}={}){
+export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFirstDraw,orderFor}={}){
   let w=createReliefCoast(0);openAtlas(w)
   if(legacy)w.interregions.fishery.version=3
   for(let i=0;i<offset;i++)tick(w)
@@ -72,7 +72,10 @@ export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFi
       seats.push(join(w));if(mirror)join(mirror)
     }
     for(const [index,seat] of seats.entries()){
-      const v=chart(w,seat),order=decide(v,roles[index],seed)
+      const v=chart(w,seat),ordinary=decide(v,roles[index],seed)
+      const order=orderFor?orderFor({world:w,view:v,role:roles[index],ordinary,age}):ordinary
+      // An absent charter files nothing and keeps its last standing policy.
+      if(order===undefined)continue
       const filing={tide:v.tide,...stance(v,order),order}
       const other=seats.find(s=>s!==seat)
       const before=other!=null?chart(w,other).interregions:null

@@ -17,7 +17,7 @@ export const packetUnit=name=>['Harbour cutter','Relief packet','Packet caravan'
 export function manifest({submit,paint,plot,selectPort}){
   const holder=$('packet-instrument'),rows=$('packet-choices'),courses=$('packet-lanes')
   let port=null,source=null,course='outside',signature='',chord=null
-  const receiptTokens=Array.from($('packet-receipt').children)
+  const receiptTokens=Array.from($('deck-packet-receipt').children)
   for(const [index,glyph] of ['load','seal'].entries())receiptTokens[index].innerHTML=stamp(glyph)+'<b></b>'
   const choice=(name,glyph,text,value,pressed,small='')=>{
     const b=document.createElement('button');b.type='button';b.value=value;b.setAttribute('aria-label',name);b.title=name
@@ -51,7 +51,7 @@ export function manifest({submit,paint,plot,selectPort}){
     chord=slip
     const destination=paid?receipt.tile:slip?.port??qPort
     const heading=cargo?'Relief packet':filed?'Sailing filed':paid?'Cargo received':'Packet charter'
-    $('packet-receipt').hidden=!paid;holder.classList.toggle('paid',Boolean(paid))
+    $('deck-packet-receipt').hidden=!paid;holder.classList.toggle('paid',Boolean(paid))
     if(paid){
       receiptTokens[0].lastChild.textContent='+'+receipt.credited+' stores'
       receiptTokens[1].lastChild.textContent='+'+receipt.standing+' seals'
