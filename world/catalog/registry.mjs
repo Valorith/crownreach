@@ -1,0 +1,45 @@
+// IDs on the left are durable. Model entries correspond to the original procedural builders.
+export const icons=['stock','salt','keg','coil','granary','saltLoft','awning','timber','fish']
+export const models={
+  'hoisted-salt':{kind:'goods',name:'Salt sling',builder:'coast-mesh.js#hoistedSalt'},
+  'pitch-sledge':{kind:'goods',name:'Laden pitch sledge',builder:'winter-mesh.js#winterCarrier'},
+  'coil-carrier':{kind:'goods',name:'Hawser carrier',builder:'jungle-mesh.js#coilCarrier'},
+  'estate-granary':{kind:'structure',name:'Staddle-stone granary',builder:'coast-mesh.js#estateGranary'},
+  'reedbank-floor':{kind:'structure',name:'Amber drying floor',builder:'coast-mesh.js#reedbank',ward:1},
+  'reedbank-loft':{kind:'structure',name:'Roofed salt loft',builder:'coast-mesh.js#reedbank',ward:2}
+}
+export const seeds=[
+  {id:'salt',label:'Rose salt',icon:'stock',type:'goods',unit:'load',model:'hoisted-salt',loadCost:2},
+  {id:'pitch',label:'Rimepine pitch',icon:'keg',type:'goods',unit:'keg',model:'pitch-sledge'},
+  {id:'raincord',label:'Crownleaf hawser',icon:'coil',type:'goods',unit:'coil',model:'coil-carrier'},
+  {id:'granary',label:'Estate granary',icon:'granary',type:'structure',footprint:1,stages:['estate-granary']},
+  {id:'reedbank-rack',label:'Reedbank salt works',icon:'saltLoft',type:'structure',footprint:1,stages:['reedbank-floor','reedbank-loft']}
+]
+export function validate(item){
+  if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Choose an item definition.')
+  const {id,type,label,icon}=item
+  if(typeof id!=='string'||!/^([a-z][a-z0-9]*)(-[a-z0-9]+)*$/.test(id)||id.length>40||id in Object.prototype)throw Error('Use a permanent lowercase ID up to 40 characters.')
+  if(typeof label!=='string'||label!==label.trim()||label.length<2||label.length>42||/[\x00-\x1f<>]/.test(label))throw Error('Use a label of 2–42 printable characters.')
+  if(!icons.includes(icon))throw Error('Choose a library icon.')
+  const builtin=seeds.find(s=>s.id===id)
+  if(builtin&&type!==builtin.type)throw Error('This ID is bound to a different item type.')
+  const fields=['id','label','icon','type']
+  if(type==='goods'){
+    fields.push('unit','model')
+    if(!['load','keg','coil','crate'].includes(item.unit))throw Error('Choose a supported cargo unit.')
+    if(item.model!==null&&(typeof item.model!=='string'||models[item.model]?.kind!=='goods'))throw Error('Choose a cargo model or icon only.')
+    if(builtin&&item.model!==builtin.model)throw Error('This cargo uses its authored transport model.')
+    if(id==='salt'){
+      fields.push('loadCost')
+      if(!Number.isInteger(item.loadCost)||item.loadCost<1||item.loadCost>3)throw Error('Salt loading costs 1–3 provisions.')
+    }
+  }else if(type==='structure'){
+    fields.push('stages','footprint')
+    if(item.footprint!==1)throw Error('The available buildings occupy one playable tile.')
+    if(!Array.isArray(item.stages)||item.stages.length<1||item.stages.length>2||item.stages.some(k=>typeof k!=='string'||models[k]?.kind!=='structure')||new Set(item.stages).size!==item.stages.length)
+      throw Error('Each construction stage needs its own registered structure model.')
+    if(builtin&&JSON.stringify(item.stages)!==JSON.stringify(builtin.stages))throw Error('This site requires its existing construction models in stage order.')
+  }else throw Error('Choose goods or structure.')
+  if(Object.keys(item).some(k=>!fields.includes(k)))throw Error('Unexpected field for this definition.')
+  return item
+}

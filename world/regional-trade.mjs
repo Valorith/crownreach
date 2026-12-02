@@ -22,7 +22,8 @@ export function regionalExtension(preset){
   return preset?openRegionalRoads:null
 }
 const capacity=8
-const buyCost=2
+const saltCost=w=>w.itemEdition?.items.salt?.loadCost??2
+const wardAvailable=w=>!w.itemEdition||Boolean(w.itemEdition.items['reedbank-rack'])
 const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
 function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)+(market.uplandRack??0)}
@@ -72,7 +73,7 @@ export function openRegionalRoads(w){
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
   if(cmd.type==='ward-build'){
-    if(!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||Object.keys(cmd).length!==4||
+    if(!wardAvailable(w)||!w.interregions?.fishery||cmd.region!=='ochre'||cmd.tile!==reedbankWard.estate||Object.keys(cmd).length!==4||
       ![1,2].includes(cmd.level)||cmd.level!==wardPermit(m,k,trader))throw Error('This public rack needs a paid delivery per stage, one store and the quoted trade credit.')
     return {type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:cmd.level}
   }
@@ -93,24 +94,24 @@ export function regionalOrder(w,k,cmd,limit){
     return {type:cmd.type,region:cmd.region}
   }
   if(!producers(cfg).includes(cmd.source)||!Object.hasOwn(cfg.courses,cmd.course))throw Error('Choose a posted supplier and route.')
-  if(trader?.cargo||k.cargo||!m.supply[cmd.source]||k.stores+(trader?.credit??0)<buyCost)throw Error('That load or carrying capacity is unavailable.')
+  if(trader?.cargo||k.cargo||!m.supply[cmd.source]||k.stores+(trader?.credit??0)<saltCost(w))throw Error('That load or carrying capacity is unavailable.')
   return {type:'regional-load',region:cmd.region,source:cmd.source,course:cmd.course}
 }
 export function regionalView(w,k,limit){
   const atlas=w.interregions
   if(!atlas)return null
-  return {...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
+  return {...(w.itemEdition?{itemEdition:w.itemEdition}:{}),...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
     const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
       towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
-    return {...river,id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
+    return {...river,id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:saltCost(w),
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
 }
-function loadLot(cfg,m,k,trader,cmd,tide,usedFactor=false){
+function loadLot(cfg,m,k,trader,cmd,tide,buyCost,usedFactor=false){
   const credit=Math.min(buyCost,trader.credit)
   trader.credit-=credit;k.stores-=buyCost-credit
   m.supply[cmd.source]--;m.lastCarrier=k.seat
@@ -118,6 +119,7 @@ function loadLot(cfg,m,k,trader,cmd,tide,usedFactor=false){
   trader.receipt={result:'loaded',tide,at:cmd.source,...(usedFactor?{factor:true}:{})}
 }
 export function moveRegionalCargo(w,crowns,tide,limit){
+  const buyCost=saltCost(w)
   const atlas=w.interregions
   if(!atlas)return
   for(const [key,m] of Object.entries(atlas.markets)){
@@ -139,7 +141,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
       if(order?.type!=='ward-build'||order.region!==key)continue
       k.order=null
       const trader=atlas.traders[k.seat]
-      const accepted=order.level===wardPermit(m,k,trader)
+      const accepted=wardAvailable(w)&&order.level===wardPermit(m,k,trader)
       if(trader)trader.wardReceipt={level:order.level,tide,accepted}
       if(!accepted)continue
       k.stores--;trader.credit-=order.level;m.uplandRack=order.level
@@ -185,12 +187,12 @@ export function moveRegionalCargo(w,crowns,tide,limit){
           missed.push({k,trader,cmd:{...cmd,source:factor.source}})
         continue
       }
-      loadLot(cfg,m,k,trader,cmd,tide)
+      loadLot(cfg,m,k,trader,cmd,tide,buyCost)
     }
     // A standing agent can buy only surplus left by every ordinary tender at its own pan.
     for(const {k,trader,cmd} of missed){
       if(!m.supply[cmd.source])continue
-      loadLot(cfg,m,k,trader,cmd,tide,true);delete trader.factor
+      loadLot(cfg,m,k,trader,cmd,tide,buyCost,true);delete trader.factor
     }
   }
   settleWinter(w,crowns,tide)

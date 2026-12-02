@@ -1,3 +1,4 @@
+import {registerPlate} from '/regional-instrument.js'
 import {greatSites as tiles} from '/geography.js'
 const $=id=>document.getElementById(id)
 const title=kind=>kind==='crown'?'Crown granary':'Parish granary'
@@ -88,6 +89,7 @@ export function estateDesk(el,file){
     el.hidden=!site
     if(tile!==selected){el.open=false;selected=tile}
     if(!site)return
+    registerPlate(el,v.interregions?.itemEdition,'granary')
     const mine=house?.keeper!=null&&house.keeper===v.me?.seat
     const filed=v.me?.order?.type==='build'&&v.me.order.tile===tile
     const shape=site.kind+'/'+(house?.keeper===null)

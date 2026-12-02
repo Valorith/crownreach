@@ -12,7 +12,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(dir)
 const data=process.env.CROWNREACH_WORLD_DIR||path.join(root,'.crownreach','world-lab')
 function worldFile(coast,relief,frontier){return frontier?'merehaven-frontier-v1.sqlite':relief?'narrows-relief-v1.sqlite':coast?'pearl-narrows-v2.sqlite':'soundings-v1.sqlite'}
-export async function serve({ frontier = false, regions = frontier && 'play', relief = regions, coast = relief, port = frontier ? 4191 : relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds, initial, trialCookie = false } = {}) {
+export async function serve({ frontier = false, regions = frontier && 'play', relief = regions, coast = relief, port = frontier ? 4191 : relief ? 4188 : coast ? 4187 : 4186, file, now, tideSeconds, initial, localRoute, trialCookie = false, trialName } = {}) {
   if (!file) await mkdir(data,{recursive:true})
   const create=initial??(frontier?createFrontierCoast:relief?createReliefCoast:coast?createCoast:createWorld)
   if(tideSeconds!==undefined&&(!Number.isInteger(tideSeconds)||tideSeconds<5||tideSeconds>86400))throw Error('New local tables support tides from 5 to 86400 seconds.')
@@ -30,8 +30,9 @@ export async function serve({ frontier = false, regions = frontier && 'play', re
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       if (req.headers.host !== new URL(origin).host) return send(403,{error:'Use the loopback chart.'})
-      const cookie = trialCookie ? 'cr_soundings_trial_'+server.address().port : frontier ? 'cr_merehaven_lab' : relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
+      const cookie = trialCookie ? 'cr_soundings_trial_'+server.address().port+(trialName?'_'+trialName:'') : frontier ? 'cr_merehaven_lab' : relief ? 'cr_relief_lab' : coast ? 'cr_pearl_lab' : 'cr_world_lab'
       const token = (req.headers.cookie ?? '').split(';').map(part=>part.trim()).find(part=>part.startsWith(cookie+'='))?.slice(cookie.length+1)
+      if (localRoute && await localRoute({req,res,send,token,origin,known:()=>sea.knownIdentity(token)})) return
       if (req.method === 'GET' && files.has(req.url)) {
         const [file,type] = files.get(req.url)
         return send(200,await readFile(path.join(root,file)),type)
@@ -63,7 +64,11 @@ export async function serve({ frontier = false, regions = frontier && 'play', re
   })
   await new Promise((resolve,reject) => { server.once('error',reject); server.listen(port,'127.0.0.1',resolve) })
   return {url:'http://127.0.0.1:'+server.address().port, close:async () => {
-    await new Promise(resolve=>server.close(resolve)); sea.close()
+    await new Promise(resolve=>{
+      server.close(resolve)
+      if(localRoute)server.closeAllConnections()
+    })
+    sea.close()
   }}
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

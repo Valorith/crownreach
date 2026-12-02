@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour register · Crownreach</title><link rel="stylesheet" href="/catalog/editor.css"></head>
+<body><header><a href="/">Crownreach</a><span>Local workshop</span></header>
+<main><div class="mast"><h1>Harbour register</h1><span id="edition"></span></div>
+<p id="loading" role="status">Opening the register…</p><div class="desk" hidden><nav aria-label="Registered items"><label for="search">Find an item</label><input type="search" id="search" placeholder="Name or permanent ID"><div id="shelf"></div><button id="create">＋ New definition</button></nav>
+<form id="definition"><div class="specimen"><div id="stamp"></div><div><h2 id="title"></h2><small id="state"></small></div></div>
+<div class="pair"><label>Permanent ID<input id="key" required maxlength="40"></label><label>Type<select id="kind"><option value="goods">Inventory goods</option><option value="structure">Placeable structure</option></select></label></div>
+<label>Display name<input id="label" required maxlength="42"></label>
+<fieldset><legend>Maker’s mark</legend><div id="icons"></div></fieldset>
+<section id="goods"><div class="pair"><label>Inventory unit<select id="unit"></select></label><label>Cargo representation<select id="model"></select></label></div><label id="cost-box">Loading cost · credits or stores<input id="cost" type="number" min="1" max="3" step="1"></label></section>
+<section id="building" hidden><div class="pair"><label>Built model<select id="built"></select></label><label>Upgrade model<select id="upgrade"></select></label></div><label>Footprint<select id="foot"><option value="1">1 playable tile</option></select></label></section>
+<div id="models" aria-label="Selected world models"></div><p id="binding"></p><footer><button type="submit" id="save">Save draft</button><button type="button" id="activate">Activate draft</button><button type="button" id="retire">Retire</button></footer>
+<div id="decision" hidden><p></p><button type="button" id="confirm"></button> <button type="button" id="cancel">Cancel</button></div>
+<p id="message" role="status"></p></form></div></main><script type="module" src="/catalog/editor.js"></script></body></html>

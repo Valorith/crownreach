@@ -1,3 +1,4 @@
+import {registerPlate} from '/regional-instrument.js'
 import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
 const art={
  seine:'<path d="m2 8 5 9 10 2 5-11M2 8q10 4 20 0M5 10l5 8 6-7m-6 0 5 7 5-9"/><path fill="#e6b455" d="m4 6 2 1v3l-3-1zm7 2h2v3h-2zm8-2 2-1v3l-2 1z"/>',
@@ -89,6 +90,7 @@ export function jungleDesk(el,{file,pick,plot}){
   function update(v,id){
     latest=v;place=id
     const a=v.interregions,m=a?.jungle;if(!m)return
+    registerPlate(el,a.itemEdition,'raincord',a.own?.cargo)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
     const filed=['braid','braid-ship'].includes(me?.order?.type),timber=me?.order?.type==='timber'
     const site=cfg.nodes[id],producer=site.role==='loom',atJob=j?.site===id

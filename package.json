@@ -6,6 +6,8 @@
   "description": "A simultaneous-turn strategy game on the Lantern Sea",
   "scripts": {
     "start": "node server.mjs",
+    "world:catalog": "node world/catalog/lab.mjs",
+    "world:catalog:test": "node --test world/catalog/catalog.test.mjs",
     "world:preview": "node world/preview/local.mjs",
     "world:play:reedbank": "node world/lost-harbour-browser.mjs --reedbank",
     "world:study:pilots": "node world/pilot-credit-study.mjs",

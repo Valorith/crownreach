@@ -1,3 +1,4 @@
+import {registerPlate} from '/regional-instrument.js'
 import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {arrival} from '/regional-catalog.js'
 const drawings={
@@ -105,6 +106,7 @@ export function winterDesk(el,{file,pick,plot}){
   function update(v,id){
     state=v;station=id
     const atlas=v.interregions,m=atlas?.winter;if(!m)return
+    registerPlate(el,atlas.itemEdition,'pitch',atlas.own?.cargo)
     const own=atlas.own,load=own?.cargo?.region===cfg.id?own.cargo:null,r=own?.winterReceipt,pending=v.me?.order
     if(cfg.nodes[id].role==='producer')yard=id
     const run=atlas.fishery?.companyRun
