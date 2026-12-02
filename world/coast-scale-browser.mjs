@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,readFile} from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 import {chromium} from 'playwright-core'
@@ -16,7 +16,7 @@ const baseline=process.argv.includes('--baseline')
 const frontier=process.argv.includes('--frontier')
 const terrainBaseline=process.argv.includes('--terrain-baseline')
 const check=process.argv.includes('--terrain-check')
-const originalMesh=baseline||terrainBaseline||check?execFileSync('git',['show','f8d5d78:world/coast-mesh.js'],{encoding:'utf8'}):null
+const originalMesh=baseline||terrainBaseline?execFileSync('git',['show','f8d5d78:world/coast-mesh.js'],{encoding:'utf8'}):null
 const previous=baseline?execFileSync('git',['show','0556b76:world/coast-camera.js'],{encoding:'utf8'}):null
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 assert.ok(executablePath,'Set CHROME_PATH to an installed Chromium browser.')
@@ -28,7 +28,13 @@ const browser=await chromium.launch({executablePath,headless:true})
 async function instrument(page){
   // Only the browser running this experiment receives the counters.
   if(baseline||terrainBaseline)await page.route('**/coast-mesh.js',route=>route.fulfill({contentType:'text/javascript',body:originalMesh}))
-  if(check)await page.route('**/local-terrain-reference.js',route=>route.fulfill({contentType:'text/javascript',body:originalMesh}))
+  if(check){
+    // Use today's authored terrain in a single uncullable batch as the reference, including its tile IDs.
+    const authored=await readFile(new URL('./coast-mesh.js',import.meta.url),'utf8')
+    const chunk="Math.floor(s.col/8)+','+Math.floor(s.row/6)"
+    assert.ok(authored.includes(chunk))
+    await page.route('**/local-terrain-reference.js',route=>route.fulfill({contentType:'text/javascript',body:authored.replace(chunk,"'whole coast'")}))
+  }
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
     let src=previous??await response.text()
@@ -74,6 +80,8 @@ async function instrument(page){
       assert.ok(src.includes(anchor))
       src=src.replace(anchor,`  window.prepareTerrainReview=async()=>{
         const ref=(await import('/local-terrain-reference.js')).buildLand()
+        if(ref.ground.children.length!==1)throw Error('Expected a single reference patch')
+        ref.ground=ref.ground.children[0];ref.ground.frustumCulled=false
         window.coastReview=(${reviewTerrain.toString()})({T,built,renderer,scene,camera,geography,go,wake},ref)
         const {faces,tiles,patches,extremes}=window.coastReview
         return {faces,tiles,patches,extremes}

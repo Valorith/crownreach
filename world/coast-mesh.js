@@ -179,6 +179,160 @@ function harbour(b,s,p){
   }
 }
 const land=['#aebe74','#a1a58a','#afbd83','#b7ba83','#a4bb76','#7ea474','#c1b56b']
+// The Tern headland is a worked estuary: sandy headrigs, willow margins and a cart track.
+// Tint samples use world coordinates, so the brushwork continues across parcel and chunk edges.
+const gardens=sites.find(s=>s.name==='Tern Spice Gardens')
+const fold=gardens&&geography[gardens.id]
+const headland=fold?sites.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<5.4):[]
+const inHeadland=new Set(headland.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<3.9).map(s=>s.id))
+const localSoils=['#b9b781','#969f7d','#b5b88b','#b6ad78','#a8b378','#7e9564','#c3a465']
+const mixPoint=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
+function groundWash(pos,base){
+  const [x,y,z]=pos,dx=x-fold.x,dz=z-fold.z
+  const weight=1-smooth(2.15,3.65,Math.hypot(dx,dz))
+  if(!weight)return base
+  const wx=x+.15*Math.sin(z*3.7+x),wz=z+.12*Math.cos(x*3-z*1.7)
+  const wash=new T.Color(0,0,0)
+  let sum=0
+  for(const s of headland){
+    const p=geography[s.id],d=Math.hypot(wx-p.x,wz-p.z)
+    if(d>=1.8)continue
+    const w=(1-d/1.8)**2,ink=pigment(localSoils[s.kind])
+    wash.r+=w*ink.r;wash.g+=w*ink.g;wash.b+=w*ink.b;sum+=w
+  }
+  if(!sum)return base
+  wash.multiplyScalar(1/sum)
+  const brush=Math.sin(5*dx+2*dz+.9*Math.sin(3*dz))*.5+Math.sin(2*dx-4*dz)*.5
+  wash.lerp(pigment('#d7c98b'),.23*smooth(-.15,.75,brush))
+  wash.lerp(pigment('#81996b'),.22*smooth(.05,.86,-brush))
+  wash.lerp(pigment('#d3bf92'),.85*(1-smooth(.16,.35,y+.022*brush)))
+  return base.clone().lerp(wash,weight)
+}
+function paintedFace(b,a,c,d,tone,n=3){
+  // Subdivide on the face plane and keep each triangle attached to its holding.
+  const rows=[]
+  for(let i=0;i<=n;i++){
+    const row=[]
+    for(let j=0;j<=n-i;j++){
+      const point=a.map((v,k)=>v+(c[k]-v)*i/n+(d[k]-v)*j/n)
+      row.push({point,tint:groundWash(point,tone)})
+    }
+    rows.push(row)
+  }
+  const lay=(u,v,w)=>{
+    for(const p of [u,v,w]){b.positions.push(...p.point);b.colors.push(p.tint.r,p.tint.g,p.tint.b)}
+    b.tiles.push(b.id)
+  }
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
+    lay(rows[i][j],rows[i+1][j],rows[i][j+1])
+    if(j<n-i-1)lay(rows[i+1][j],rows[i+1][j+1],rows[i][j+1])
+  }
+}
+function walkGround(p,edge,mid){
+  const centre=[p.x,p.y,p.z],faces=[]
+  for(let j=0;j<6;j++){
+    const k=(j+1)%6
+    faces.push([centre,mid[j],mid[k]],[mid[j],edge[j],edge[k]],[mid[j],edge[k],mid[k]])
+  }
+  return (u,v,h)=>{
+    const x=p.x+u,z=p.z+v
+    for(const [a,c,d] of faces){
+      const cx=c[0]-a[0],cz=c[2]-a[2],dx=d[0]-a[0],dz=d[2]-a[2]
+      const det=cx*dz-dx*cz,s=((x-a[0])*dz-(z-a[2])*dx)/det,t=((z-a[2])*cx-(x-a[0])*cz)/det
+      if(s>=-.0001&&t>=-.0001&&s+t<=1.0001)return [x,a[1]+s*(c[1]-a[1])+t*(d[1]-a[1])+h,z]
+    }
+    throw Error('A Tern ground stroke extends past its holding')
+  }
+}
+function gardenStrip(b,surface,path,width,h,paint,taper=true){
+  let left,right
+  for(let n=0;n<path.length;n++){
+    const [x,z]=path[n],prev=path[Math.max(0,n-1)],next=path[Math.min(path.length-1,n+1)]
+    const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz)
+    const w=width*(taper&&(n===0||n===path.length-1)?.62:1)
+    const a=surface(x-dz*w/len,z+dx*w/len,h),c=surface(x+dz*w/len,z-dx*w/len,h)
+    if(left)b.quad(left,a,c,right,paint)
+    left=a;right=c
+  }
+}
+function gardenLane(b,s,p,edge,mid){
+  const address=s.address,estate=address==='D4',wood=address==='C4'
+  if(!['D3','D4','D5','C4'].includes(address))return
+  const surface=walkGround(p,edge,mid)
+  // A feathered understorey breaks the abrupt end of the tall pines.
+  if(wood||estate){
+    const margin=wood?[[.44,-.36],[.55,-.17],[.59,.14],[.67,.32],[.72,.42]]:
+      [[-.74,-.31],[-.65,-.44],[-.52,-.55]]
+    for(const [i,[u,v]] of margin.entries()){
+      const [x,y,z]=surface(u,v,-.008),r=.09+.045*noise(s.id+i)
+      rings(b,x,y,z,[[r*.63,0,r*.47],[r,r*.53,r*.75],[r*.56,r,r*.49],[0,r*1.2]],
+        6,['#778655','#8a994e','#82975f'][i%3],i,.18,s.id+i)
+      for(let k=0;k<4;k++){
+        const a=i*2+k*1.5,root=surface(u+Math.cos(a)*.065,v+Math.sin(a)*.06,.014)
+        b.tri(root,[root[0]+.017,root[1],root[2]+.013],[root[0]+.045*Math.cos(a),root[1]+.09,root[2]+.041*Math.sin(a)],'#acb26d')
+      }
+    }
+  }
+  if(wood)return
+  const neighbors=estate?['D3','D5']:['D4']
+  for(const dest of neighbors){
+    const neighbor=sites.find(t=>t.address===dest)
+    const side=edge.findIndex((_,j)=>[j,(j+1)%6].every(k=>shores.get(cornerKey(...corner(p,k))).includes(neighbor.id)))
+    const a=edge[side],c=edge[(side+1)%6],u=(a[0]+c[0])/2-p.x,v=(a[2]+c[2])/2-p.z
+    const dx=c[0]-a[0],dz=c[2]-a[2],len=Math.hypot(dx,dz),inward=Math.sign(dz*u-dx*v)
+    const entry=[u-inward*dz/len*.17,v+inward*dx/len*.17]
+    const inside=estate?(dest==='D3'?[[-.43,-.43],[-.49,-.25],[-.49,-.08]]:[[-.54,.39],[-.53,.16],[-.49,-.08]]):
+      address==='D3'?[[.48,.39],[.39,.24],[.23,.19]]:[[.28,-.30],[.18,-.17],[-.04,-.035]]
+    const points=[[u,v],entry,...inside],path=[points[0]]
+    for(let i=1;i<points.length;i++){
+      path.push(mixPoint(points[i-1],points[i],.25),mixPoint(points[i-1],points[i],.75))
+    }
+    path.push(points.at(-1))
+    gardenStrip(b,surface,path,.069,.013,'#b59c73',false)
+    gardenStrip(b,surface,path,.049,.021,'#d1bc90',false)
+  }
+  if(estate){
+    // A low dry-stone return shelters the seed beds without blocking the view of the landing.
+    for(let i=0;i<9;i++){
+      const [x,y,z]=surface(-.37+.008*Math.sin(i),-.35+i*.082,.006),r=.052+.008*noise(i+14)
+      rings(b,x,y,z,[[r,0,r*1.12],[r*1.03,.036,r*1.12],[r*.76,.06+.018*noise(i),r*.88]],5,
+        ['#ab9d81','#a89977','#b9b192'][i%3],.25*i,.11,i)
+    }
+  }
+}
+function estateBeds(b,p,edge,mid){
+  const surface=walkGround(p,edge,mid)
+  const strip=(path,width,h,paint)=>gardenStrip(b,surface,path,width,h,paint)
+  const crop=['#c5aa57','#ac984e','#d8b965','#a5ad66','#cab264','#c1b86e']
+  for(let i=0;i<6;i++){
+    const x=-.29+i*.11,reach=.50-.036*Math.abs(2-i)
+    const row=Array.from({length:8},(_,j)=>{const t=j/7;return [x+.16*t*t-.08*t,-reach+t*(reach+.28)+i*.025]})
+    strip(row,.047,.012,'#9d895b');strip(row,.034,.024,crop[i])
+    for(let j=1;j<7;j+=2){
+      const [u,v]=row[j],a=surface(u,v,.025)
+      b.tri(a,[a[0]+.036,a[1]+.075,a[2]-.015],[a[0]+.018,a[1],a[2]+.024],crop[(i+2)%6])
+    }
+  }
+  strip([[-.56,-.50],[-.36,-.54],[-.08,-.55],[.22,-.50],[.40,-.32],[.42,-.10]],.043,.016,'#c5ad80')
+  home(b,p.x+.33,p.y,p.z-.1,.22,b.id,'#aa6347')
+}
+function estuaryBank(b,p,foot,previousFoot,n,seed){
+  const mid=mixPoint(previousFoot,foot,.5)
+  const apron=(point,index)=>{
+    const reach=index===0||index===4?.018:.10+.08*noise(seed+index)
+    return [point[0]+(point[0]-p.x)*reach,.012,point[2]+(point[2]-p.z)*reach]
+  }
+  const outerA=apron(previousFoot,n-1),outerB=apron(foot,n),toe=mixPoint(outerA,outerB,.5)
+  b.quad(previousFoot,foot,outerB,outerA,n%2?'#c8b893':'#c3b38b')
+  if((seed+n)%3!==0)return
+  const root=mixPoint(mid,toe,.16)
+  for(let i=0;i<5;i++){
+    const a=noise(seed*11+i)*tau,r=.018+i*.008
+    const x=root[0]+r*Math.cos(a),z=root[2]+r*Math.sin(a),h=.09+.085*noise(seed+i)
+    b.tri([x-.012,root[1],z],[x+.012,root[1],z+.01],[x+.042,root[1]+h,z-.018],i%2?'#9b9c62':'#afa969')
+  }
+}
 function perimeter(p,j){
   const [x,z]=corner(p,j),group=shores.get(cornerKey(x,z))
   const coastal=group.length<3
@@ -329,21 +483,44 @@ export function buildLand(){
     const mid=edge.map(([u,h,v])=>[x+(u-x)*.60,y+(h-y)*.12,z+(v-z)*.60])
     for(let j=0;j<6;j++){
       const k=(j+1)%6,tone=color(land[s.kind],.94+.085*noise(id*9+j))
-      b.tri([x,y,z],mid[j],mid[k],tone);b.quad(mid[j],edge[j],edge[k],mid[k],tone)
       const [a,c]=[edge[j],edge[k]],joins=shores.get(cornerKey(...corner(p,j))).some(i=>i!==id&&shores.get(cornerKey(...corner(p,k))).includes(i))
+      const stone=s.kind===1||s.kind===2
+      const dune=!joins&&inHeadland.has(id)&&!stone&&Math.hypot((a[0]+c[0])/2-fold.x,(a[2]+c[2])/2-fold.z)<2.9
+      if(inHeadland.has(id)){
+        paintedFace(b,[x,y,z],mid[j],mid[k],tone)
+        if(!dune){
+          paintedFace(b,mid[j],a,c,tone)
+          paintedFace(b,mid[j],c,mid[k],tone)
+        }
+      }else{b.tri([x,y,z],mid[j],mid[k],tone);b.quad(mid[j],a,c,mid[k],tone)}
       if(joins)continue
       const expand=(v,r,h)=>[x+(v[0]-x)*r,h,z+(v[2]-z)*r]
-      const stone=s.kind===1||s.kind===2
-      let last=a,lower=expand(a,1.05,.06)
+      let last=a,lower=expand(a,1.05,.06),bank=expand(a,1.012,a[1]*.55)
       for(let n=1;n<=4;n++){
         const t=n/4,bend=n===4?0:(noise(id*17+j*4+n)-.4)*(stone?.16:.095)
-        const lip=a.map((v,i)=>v*(1-t)+c[i]*t)
+        let lip=mixPoint(a,c,t)
+        if(dune){
+          // Shallow scallops end at the shared corners. Leave the built quay face intact.
+          const scoop=s.port>=0||n===4?0:Math.sin(Math.PI*t)*(.07+.055*noise(id+j))
+          lip=expand(lip,1-scoop,lip[1]-.28*scoop)
+          const inner=mixPoint(mid[j],mid[k],(n-1)/4),nextInner=mixPoint(mid[j],mid[k],t)
+          paintedFace(b,inner,last,lip,tone,2)
+          paintedFace(b,inner,lip,nextInner,tone,2)
+        }
         const foot=expand(lip,1.05+bend,.06)
         const ledge=expand(lip,1+bend*.25,lip[1]*.78)
-        b.quad(last,ledge,foot,lower,color(stone?'#aca58e':'#c3b795',.88+.12*noise(id+n+j)))
-        const crown=expand(last,1,last[1]*.78)
-        b.tri(last,lip,ledge,'#c6c0a0');b.tri(last,ledge,crown,'#b5ad93')
+        if(dune){
+          const next=expand(lip,1.012+bend*.38,lip[1]*(n===4?.55:.46+.13*noise(id+n+j)))
+          b.quad(last,lip,next,bank,color('#c2b48b',.97+.045*noise(id+n)))
+          b.quad(bank,next,foot,lower,color('#cdb997',.94+.07*noise(j+n)))
+          bank=next
+        }else{
+          b.quad(last,ledge,foot,lower,color(stone?'#aca58e':'#c3b795',.88+.12*noise(id+n+j)))
+          const crown=expand(last,1,last[1]*.78)
+          b.tri(last,lip,ledge,'#c6c0a0');b.tri(last,ledge,crown,'#b5ad93')
+        }
         b.quad(lower,foot,expand(foot,1.08,-.045),expand(lower,1.08,-.045),'#dbcb9e')
+        if(dune)estuaryBank(reef,p,foot,lower,n,id*6+j)
         last=lip;lower=foot
       }
       // Soft sea-green shelves and ivory surf break only at actual coastlines.
@@ -353,6 +530,7 @@ export function buildLand(){
       reef.quad(lerp(v0,v1,lo),lerp(v0,v1,hi),lerp(expand(a,1.151,.013),expand(c,1.151,.013),hi-.08),lerp(expand(a,1.144,.013),expand(c,1.144,.013),lo+.03),'#d9e7c6')
       if((id+j)%3===0)inlet(b,x,y,z,id,j,a,c)
     }
+    if(inHeadland.has(id))gardenLane(b,s,p,edge,mid)
     if(s.landmark)approachRoad(b,p,id,edge,mid)
     if(s.kind!==1&&!s.landmark)longgrass(b,x,y,z,id+4)
     if(s.landmark==='quay'){
@@ -392,7 +570,10 @@ export function buildLand(){
         beam(b,[x+dx,y,z+.3],[x+dx,y+.49,z+.3],.039,'#584a39')
         beam(b,[x+dx,y+.31,z+.3],[x+dx,y+.4,z+.3],.044,'#e9d7a7')
       }
-    }else if(s.estate){field(b,x,y,z,id);for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)}
+    }else if(s.estate){
+      if(id===gardens?.id)estateBeds(b,p,edge,mid);else field(b,x,y,z,id)
+      for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)
+    }
     else if(s.kind===3){
       home(b,x-.18,y,z,.23,id,'#97684e');home(b,x+.12,y,z-.16,.18,id+.9,'#9f7556')
       for(let i=0;i<3;i++)pine(b,x+.22+i*.07,y,z+.2-.1*i,.37+i*.048,id+i)
