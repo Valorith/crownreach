@@ -58,6 +58,15 @@ export function bankSupply(v,id,graph){
   const offer=crossings.filter(c=>c.cost<=k.stores).sort((a,b)=>a.cost-b.cost||a.chain.length-b.chain.length||a.root-b.root)[0]
   return {broken:true,root:shown.root,chain:shown.chain,count:from.size,offer:offer?{tile:offer.root,cost:offer.cost,crew:offer.crew}:null}
 }
+// Quote the crew shown on the selected tile. A sheltered road may still
+// be out of reach or unaffordable for the captain looking at the ferry.
+export function highRoadQuote(v){
+  if(!v.me||!v.millpool?.surge||v.millpool.built==null)return null
+  const roads=v.routes.filter(r=>r.approach?.lane==='ridge'&&!r.viaPool)
+  const options=roads.map(r=>({r,terms:landingTerms(r,v.me.stores)})).filter(x=>x.terms.viable)
+  options.sort((a,b)=>b.r.approach.step-a.r.approach.step||a.terms.cost-b.terms.cost)
+  return options[0]??null
+}
 export function showMillpool(box,v,id,tiles,file,inspect){
   const pool=v.millpool
   box.hidden=!pool?.banks.includes(id)
@@ -66,14 +75,22 @@ export function showMillpool(box,v,id,tiles,file,inspect){
   const filed=v.me?.order?.type==='pool-ferry',built=pool.built!=null
   const supplied=v.me?.supplied.includes(id)
   const reason=!v.me?'':!supplied?' · needs a supplied bank':v.me.stores<pool.cost?' · treasury short':v.me.order&&!filed?' · crew already filed':''
-  const line=built?(pool.open?'Cable running':'Surge · punt moored')+' for T'+(v.tide+1)+(pool.open?' · public crossing links your own holdings':' · use the land approaches'):
+  const road=highRoadQuote(v)
+  const route=v.routes.find(r=>r.to===other&&r.viaPool)
+  const cross=route&&landingTerms(route,v.me.stores)
+  const banksHeld=v.me&&pool.banks.every(bank=>v.owners[bank]===v.me.seat)
+  const cuts=banksHeld?pool.banks.filter(bank=>!v.me.supplied.includes(bank)):[]
+  let access=banksHeld?'both banks supplied':''
+  if(cuts.length)access=(cuts.length===2?'both banks':tiles[cuts[0]].name)+' cut off'
+  const advice=pool.open?'public cable':road?'high road open':v.me?'no affordable high-road landing':'high road sheltered'
+  const line=built?(pool.open?'Cable running':'Surge · punt moored')+' for T'+(v.tide+1)+' · '+(access?access+' · ':'')+advice:
     'Millpool rope ferry · public crossing to '+tiles[other].name+' in calm water'+reason
   if(note.textContent!==line)note.textContent=line
   button.hidden=!v.me&&!built
   button.disabled=!built&&!filed&&(!pool.permits.includes(id)||Boolean(v.me?.order))
-  button.textContent=built?'Inspect '+tiles[other].name:filed?'Withdraw ferry crew':'Rig ferry · '+pool.cost+' stores'
-  button.title=built?'Inspect the opposite landing':filed?'Withdraw your sealed work order':'One order from a supplied bank. Pay only if your crew completes the public cable.'
-  button.onclick=built?()=>inspect(other):()=>file(filed?null:{type:'pool-ferry',bank:id})
+  button.textContent=road?'Survey '+tiles[road.r.to].name+' · '+road.terms.cost+' stores':built?'Inspect '+tiles[other].name+(cross?.viable?' · '+cross.cost+' stores':''):filed?'Withdraw ferry crew':'Rig ferry · '+pool.cost+' stores'
+  button.title=road?'Inspect the high road. Landing fee '+road.r.fee+' + '+road.terms.crew+' crew.':built?'Inspect the opposite landing':filed?'Withdraw your sealed work order':'One order from a supplied bank. Pay only if your crew completes the public cable.'
+  button.onclick=built?()=>inspect(road?.r.to??other,road?.terms.crew??(cross?.viable?cross.crew:null)):()=>file(filed?null:{type:'pool-ferry',bank:id})
 }
 export function supplyCaption(read,id,tiles){
   if(read.broken)return tiles[read.chain.at(-1)].address+' cut off · gap at '+tiles[read.root].address

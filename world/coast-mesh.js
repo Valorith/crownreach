@@ -442,7 +442,7 @@ function millHouse(b,x,y,z){
 export function millpoolFerry(banks){
   const [west,east]=banks.map(id=>geography[id]),z=west.z
   const wharves=new Surface(),boat=new Surface(),mid=(west.x+east.x)/2
-  const ends=[]
+  const ends=[],gates=[]
   for(const [i,p] of [west,east].entries()){
     const side=i?-1:1,x=p.x+side*.81
     wharves.id=banks[i];ends.push(x)
@@ -458,6 +458,17 @@ export function millpoolFerry(banks){
     rings(wharves,x,.8,z,[[.095,0],[.095,.08],[.052,.12]],8,'#c79c50')
     wharves.tri([x,.92,z],[x,.75,z],[x+side*.22,.84,z+.03],i?'#ad634d':'#e3c374')
     beam(wharves,[x,.85,z],[mid,.69,z],.017,'#69523b')
+    // Both docks have a counterweighted boarding arm. Across the ramp means
+    // the next crossing is closed; vertical leaves a clear way to the punt.
+    const gx=x-side*.24,deck=.19+(p.y-.16)*.53,hinge=deck+.22
+    beam(wharves,[gx,deck-.05,z-.24],[gx,hinge+.035,z-.24],.045,'#604c39')
+    const arm=new Surface();arm.id=banks[i]
+    for(let stripe=0;stripe<5;stripe++){
+      const from=-.1+stripe*.14
+      beam(arm,[0,0,from],[0,0,from+.14],.06,stripe%2?'#a0523a':'#fae2ac')
+    }
+    beam(arm,[0,0,-.16],[0,0,-.05],.095,'#506068')
+    const gate=arm.mesh();gate.position.set(gx,hinge,z-.24);gates.push(gate)
   }
   boat.id=banks[0]
   rings(boat,0,.025,0,[[.30,0,.14],[.43,.095,.205],[.44,.15,.21],[.38,.16,.16]],8,'#41685f',0)
@@ -469,8 +480,11 @@ export function millpoolFerry(banks){
   beam(boat,[0,.43,0],[0,.70,0],.016,'#8c6a42')
   rings(boat,0,.664,0,[[.043,0],[.05,.05],[.029,.08]],6,'#dcb56a')
   const group=new T.Group(),punt=boat.mesh()
-  group.add(wharves.mesh(),punt)
-  return {group,pose(f){punt.position.set(ends[1]-.35+(mid-ends[1]+.35)*f,0,z);punt.userData.tile=f>.5?banks[0]:banks[1]}}
+  group.add(wharves.mesh(),punt,...gates)
+  return {group,pose(f){
+    punt.position.set(ends[1]-.35+(mid-ends[1]+.35)*f,0,z);punt.userData.tile=f>.5?banks[0]:banks[1]
+    for(const gate of gates)gate.rotation.x=-f*1.34
+  }}
 }
 export function rillwaterWorks(id){
   const p=geography[id],wheel=new Surface(),sack=new Surface(),seal=new Surface()

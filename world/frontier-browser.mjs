@@ -13,6 +13,7 @@ import {greatSites,merehaven} from '../public/merehaven-chart.js'
 const at=name=>greatSites.find(t=>t.name===name).id
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 const poolRun=process.argv.includes('--millpool'),poolControl=poolRun&&process.argv.includes('--unbuilt')
+const roadbook=poolRun&&process.argv.includes('--roadbook')
 const bankLine=process.argv.includes('--bank-line')
 const campaign=bankLine||process.argv.includes('--campaign')
 const millPass=process.argv.includes('--mill')||process.argv.includes('--mill-before')
@@ -20,7 +21,7 @@ const baseline=process.argv.includes('--mill-before'),quiet=process.argv.include
 const reference=new Map()
 if(baseline)for(const file of ['coast-camera.js','coast-mesh.js','deck.js','pilot.js'])
   reference.set(file,execFileSync('git',['show','0dd9c57:world/'+file],{encoding:'utf8'}))
-const dest=poolRun?'outputs/millpool':bankLine?'outputs/rillwater-supply':campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
+const dest=roadbook?'outputs/millpool-roadbook':poolRun?'outputs/millpool':bankLine?'outputs/rillwater-supply':campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
 const contexts=[],pages=[],cookies=[],errors=[]
 let browser,host,port=0,time=0
 async function start(){
@@ -97,6 +98,15 @@ async function disconnect(){
   }
   if(host){await host.close();host=null}
 }
+async function landLedger(phone,bank){
+  await phone.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+  await phone.locator('#voyage').waitFor({state:'hidden'})
+  for(const mode of ['packet-mode','scope']){
+    const control=phone.locator('#'+mode)
+    if(await control.getAttribute('aria-pressed')==='true')await control.tap()
+  }
+  await phone.locator('#map [data-id="'+bank+'"]').press('Enter')
+}
 async function millpoolRun(){
   const west=at('Willow Causeway'),east=at('Bracken Stair'),mill=at('Rillwater Mill')
   await found(0,'Willow Riggers');await file(0,'Hook Weir');await advance(5)
@@ -113,13 +123,13 @@ async function millpoolRun(){
   }
   await file(1,'Tor Gate')
   await act(0,p.locator('#deck-close'));await act(0,p.locator('#deck-plus'));await p.waitForTimeout(700)
-  if(!poolControl)await p.screenshot({path:path.join(dest,'01-before.png')})
+  if(!poolControl&&!roadbook)await p.screenshot({path:path.join(dest,'01-before.png')})
   let stop
   try{
     if(!poolControl&&process.argv.includes('--film'))stop=await recordViewport(contexts[0],p,path.join(dest,'rigging-the-pool.webm'),{everyNthFrame:2})
     if(stop)await p.waitForTimeout(650)
     await advance(7);await p.waitForTimeout(1100)
-    if(!poolControl)await p.screenshot({path:path.join(dest,'02-running.png')})
+    if(!poolControl&&!roadbook)await p.screenshot({path:path.join(dest,'02-running.png')})
   }finally{if(stop)await stop()}
   const paid=await view(0)
   assert.equal(paid.millpool.built,poolControl?null:7)
@@ -154,16 +164,34 @@ async function millpoolRun(){
     const phone=pages[1]
     await act(1,phone.locator('#deck-nav'));await act(1,phone.locator('#footing-choices button').filter({hasText:'Millpool ferry'}))
     await phone.locator('#pool-slip').getByText(/Surge · punt moored for T10/).waitFor()
-    await phone.screenshot({path:path.join(dest,'03-surge-phone.png')})
-    await file(1,'Dry Sledway')
+    await phone.locator('#pool-slip').getByText(/Willow Causeway cut off/).waitFor()
+    const survey=phone.locator('#pool-slip').getByRole('button',{name:/Survey Dry Sledway/})
+    const quote=await survey.textContent()
+    assert.match(quote,/\d+ stores/)
+    if(roadbook)await phone.screenshot({path:path.join(dest,'surge-diversion.png')})
+    else await phone.screenshot({path:path.join(dest,'03-surge-phone.png')})
+    await act(1,survey)
+    assert.equal(await phone.locator('#deck-name').textContent(),'Dry Sledway')
+    assert.equal((await view(1)).me.order,null)
+    const action=phone.locator('#deck-action')
+    assert.equal(await action.textContent(),'Land · '+quote.split(' · ').at(-1))
+    if(process.argv.includes('--ledger-detour')){
+      await landLedger(phone,east)
+      await phone.locator('#pool-log').getByRole('button',{name:quote}).press('Enter')
+      assert.equal(await phone.locator('#target').inputValue(),String(at('Dry Sledway')))
+      assert.match(await phone.locator('#quote').textContent(),/= 4 stores/)
+      assert.equal((await view(1)).me.order,null)
+      await phone.locator('#send').press('Enter')
+      await phone.locator('#message').getByText(/Orders saved/).waitFor()
+      await phone.reload();await phone.locator('.bridge-ready').waitFor()
+    }else{
+      await act(1,action)
+      await action.getByText('Withdraw order').waitFor()
+    }
     await advance(10)
     const calm=await view(1)
     assert.ok(calm.me.supplied.includes(west)&&calm.owners[at('Dry Sledway')]===calm.me.seat)
-    await phone.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
-    await phone.locator('#voyage').waitFor({state:'hidden'})
-    if(await phone.locator('#packet-mode').getAttribute('aria-pressed')==='true')await phone.locator('#packet-mode').tap()
-    if(await phone.locator('#scope').getAttribute('aria-pressed')==='true')await phone.locator('#scope').tap()
-    await phone.locator('#map [data-id="'+east+'"]').press('Enter')
+    await landLedger(phone,east)
     await phone.locator('#pool-log').getByText(/Cable running for T11/).waitFor()
     assert.match(await phone.locator('#register').textContent(),/Millpool ferry commissioned/)
     await phone.locator('#pool-log').getByRole('button',{name:'Inspect Willow Causeway'}).press('Enter')

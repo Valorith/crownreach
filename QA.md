@@ -1,5 +1,22 @@
 # Crownreach release checklist
 
+## Millpool under a long blockade
+
+Run `node world/millpool-campaign.mjs` (or add `--json` for each episode). Six reproducible seeds choose the entry tide and a 15–26 tide head start on the same authored map. Each pair gives the challenger another 72 tides. Five strategy matchups, both filing orders, and four construction rules (neither crew, founder, challenger, both) yield 240 episodes. A separate 12 episodes replace a river-only challenger with a mixed land-and-freight captain against the same bank-holder. Policies use their own chart, including the public cable when it runs. No player gets a second order or extra stores.
+
+| Measurement | Pilot seeds 41, 77, 123 | Held-out seeds 227, 391, 607 |
+| --- | --- | --- |
+| Founder's mill tides with immediate construction vs no build, better / tied / worse | 2 / 16 / 12 | 2 / 16 / 12 |
+| Range of change in mill tides for the founder | −41 to +1 | −53 to +1 |
+| Surge tides with an affordable frontier landing for the challenger, built / no build | 200 / 230 of 360 | 232 / 224 of 360 |
+| Surge tides with an affordable high-road landing, built / no build | 152 / 154 of 360 | 178 / 150 of 360 |
+
+A bank-first incumbent held both ramps and the mill for all 72 contested tides against a river-only rival on each held-out seed, in both filing orders. That rival kept roughly 3.2 supplied holdings on average and earned no mill grain. Against the same incumbent policy, a later captain who cut supply, watched their own vulnerable links and traded when idle held the mill for 30–56 tides with the ferry built, completed 18 salt sales per game and netted four freight credits after loading costs. All tested rivals got a supplied holding on their first settlement. A high-road landing was affordable on fewer than half the held-out surge tides with construction; an open road does not guarantee a legal or affordable move. The trials use one authored map and scripted captains. They establish counterplay, not how readily a human will discover it. Rules, costs and saves retain their previous behavior.
+
+At T9 in the earlier browser checkpoint the punt was moored, but its only action inspected the opposite bank. It gave no price for the alternative. The two striped dock arms now lower across the ramps for the forecast closure. The landing reading names an isolated bank when the captain holds both, and offers a survey of the furthest reachable, affordable high-road landing. Surveying stages the normal crew and fee without filing. In two reopened Chrome profiles the late captain saw **Willow Causeway cut off** and **Survey Dry Sledway · 4 stores**, then selected the tile and separately filed the four-store landing. The survey and booking also worked by keyboard in the logbook after WebGL loss. The reduced-motion scene sets the arms to the settled pose without a loop. Original geometry is in `world/coast-mesh.js`.
+
+Reproduce with `npm.cmd run world:frontier:check -- --millpool --roadbook` and repeat with `--ledger-detour` for the fallback booking or `--unbuilt` for the control. The matched phone views are `outputs/millpool/03-surge-phone.png` (prior checkpoint) and `outputs/millpool-roadbook/surge-diversion.png` (priced detour). Phone input was emulated at 390 × 844 in Chrome.
+
 ## Millpool rope ferry on the local Rillwater chart
 
 Willow Causeway and Bracken Stair face each other across one water hex. The original three-step river route and five-step high road converge at Rillwater Mill. On a **new** Rillwater charter a captain can instead spend three stores and one order from either supplied bank to rig a public rope ferry. The crew must still hold a supplied bank at settlement. The crossing opens for the next calm tide. It supports normal paid landings and supply between a captain’s own holdings. Neither boarding nor supply crosses during a Reed Country surge. The crew earns no toll or exclusive passage. The canonical coast and earlier frontiers lack this charter provision.

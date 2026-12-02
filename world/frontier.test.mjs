@@ -9,7 +9,7 @@ import {greatSites as tiles,greatGraph as graph,merehaven,chartId} from '../publ
 import {chart,createFrontierCoast,createReliefCoast,found,setOrders,tick} from './engine.mjs'
 import {regionalExtension} from './regional-trade.mjs'
 import {serve} from './server.mjs'
-import {bankSupply} from './supply-line.js'
+import {bankSupply,highRoadQuote} from './supply-line.js'
 import {frontierEpisode} from './frontier-campaign.mjs'
 
 const tile=name=>tiles.find(t=>t.name===name).id
@@ -183,10 +183,16 @@ test('A late captain can cross a paid public cable in calm weather; the high roa
   const restored=JSON.parse(JSON.stringify(w));tick(w);tick(restored);tick(base)
   assert.deepEqual(w,restored);assert.equal(w.owners[west],late)
   assert.equal(chart(w,late).millpool.open,false)
+  const storm=chart(w,late),detour=highRoadQuote(storm)
+  assert.equal(detour.r.to,tile('Dry Sledway'));assert.equal(detour.terms.cost,detour.r.fee+detour.terms.crew)
+  assert.equal(highRoadQuote({...storm,me:{...storm.me,stores:0}}),null)
+  assert.equal(highRoadQuote(chart(w,-1)),null)
+  assert.equal(highRoadQuote(chart(base,late)),null)
   assert.ok(!chart(w,late).me.supplied.includes(west),'T10 surge cuts the only ferry supply')
   assert.ok(chart(w,late).me.supplied.includes(east))
   land(w,late,'Dry Sledway');tick(w)
   assert.equal(w.owners[tile('Dry Sledway')],late)
+  assert.equal(highRoadQuote(chart(w,late)),null)
   assert.ok(chart(w,late).me.supplied.includes(west),'T11 calm restores supply without a second fee')
   assert.equal(w.owners[merehaven],null)
 })

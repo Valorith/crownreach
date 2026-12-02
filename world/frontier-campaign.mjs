@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {chart,createFrontierCoast,found,setOrders,tick} from './engine.mjs'
 import {openAtlas} from './regional-trade.mjs'
-import {greatSites as tiles,greatGraph as graph,merehaven,rillwaterMill as mill} from '../public/merehaven-chart.js'
+import {greatSites as tiles,greatGraph as graph,merehaven,rillwaterMill as mill,millpoolBanks} from '../public/merehaven-chart.js'
 
 const lanes=Object.fromEntries(['river','ridge'].map(lane=>[lane,tiles.filter(t=>t.landmark===lane).sort((a,b)=>a.step-b.step).map(t=>t.id)]))
 const mouths=[lanes.river[0],lanes.ridge[0]]
@@ -17,16 +17,19 @@ const settings=[
 ]
 const productive=id=>tiles[id].estate||tiles[id].kind===5
 const surge=(id,front)=>tiles[id].isle===front.region&&(tiles[id].estate||tiles[id].kind===3)
-function distanceFrom(id){
+function frontierLinks(at,cable){
+  return cable&&millpoolBanks.includes(at)?[...graph[at],millpoolBanks.find(id=>id!==at)]:graph[at]
+}
+function distanceFrom(id,cable=false){
   const dist=new Map([[id,0]])
-  for(const [at,d] of dist)for(const next of graph[at])
+  for(const [at,d] of dist)for(const next of frontierLinks(at,cable))
     if(next>=120&&next!==merehaven&&!dist.has(next))dist.set(next,d+1)
   return dist
 }
-const distance=distanceFrom(mill)
+const distance=distanceFrom(mill),cableDistance=distanceFrom(mill,true)
 function coastalSupply(v,seat,skip,add){
   const seen=new Set([merehaven])
-  for(const at of seen)for(const next of graph[at])
+  for(const at of seen)for(const next of frontierLinks(at,v.millpool?.open))
     if(next!==skip&&(next===add||v.owners[next]===seat))seen.add(next)
   return seen
 }
@@ -59,7 +62,7 @@ export function decide(v,c){
     const enemy=r.holding!==null,effort=enemy?3:1,cost=r.fee+effort
     // The reserve comparison waits for a decisive cut rather than spending the purse on a cheaper bank.
     if(cost>k.stores&&!(deliberate&&cost<=12))continue
-    const lane=tiles[id].landmark,d=distance.get(id)??20
+    const lane=tiles[id].landmark,d=(v.millpool?.open?cableDistance:distance).get(id)??20
     const cut=cutsMillSupply(v,id)
     let score
     if(hasMill){
@@ -105,21 +108,23 @@ export function decide(v,c){
   }
   return {tide:v.tide,policy,...(policy==='watch'?{watchAt:watched}:{}),order}
 }
-export function frontierEpisode({start,lead},firstPlan,latePlan,lateFilesFirst,{spendLoose=false,guardRoot=false,freight=false}={}){
+export function frontierEpisode({start,lead},firstPlan,latePlan,lateFilesFirst,{spendLoose=false,guardRoot=false,freight=false,tides=duration,select=decide,observe}={}){
   const w=createFrontierCoast(0);openAtlas(w)
   while(w.tide<start)tick(w)
   const join=plan=>captain(found(w,plan+' '+w.tide,merehaven,'merchant'),plan)
   const first=join(firstPlan),players=[first]
   const stats={firstMill:0,lateMill:0,emptyMill:0,lateLand:0,lateSupply:0,lateFirst:null,lateDry:0,longestDry:0,
     doubleGate:0,noAffordableEntry:0,surges:0,lateStormWork:0,latePaid:0,loads:0,loadCost:0,sales:0,fares:0,stormSales:0,firstPaid:0,lateTookMill:0,firstAtJoin:false,lateEnd:0,firstEnd:0}
-  while(w.tide<start+lead+duration){
+  while(w.tide<start+lead+tides){
     if(w.tide===start+lead){players.push(join(latePlan));Object.assign(players[1],{spendLoose,guardRoot,freight});stats.firstAtJoin=w.owners[mill]===first.seat}
-    const actions=players.map(c=>decide(chart(w,c.seat),c))
+    const views=players.map(c=>chart(w,c.seat))
+    const actions=views.map((v,i)=>select(v,players[i],i))
     const before=w.owners[mill]
     const previousSeals=players.length===2?w.kingdoms[players[1].seat].seals:0
     const order=lateFilesFirst&&players.length===2?[1,0]:players.map((_,i)=>i)
     for(const i of order)setOrders(w,players[i].seat,actions[i])
     tick(w)
+    observe?.(views,actions,w)
     for(const c of players)if(c.chosen!=null&&w.owners[c.chosen]!==c.seat&&!w.kingdoms[c.seat].order)
       c.retry.set(c.chosen,w.tide+4)
     if(players.length===1)continue
