@@ -1,4 +1,4 @@
-import {bankSupply,showSupplyControl,showDowns,showMillpool} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal} from '/supply-line.js'
 import {call} from '/session.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
@@ -45,6 +45,7 @@ function readTile(id) {
     state.ferry && id===58 ? 'Harbour depot · produces when linked' : state.coast && id===65 ? 'Pilot station · produces when linked' : tile.estate ? 'Estate producer' : tile.kind===5 ? 'Woodland producer' : '',
     (state.me?.mooring===id?'Your shared home quay':!state.ferry && state.me?.supplied.includes(id) ? 'Linked to your home' : ''),
     state.me?.millReceipt?.tile===id&&state.me.millReceipt.tide===state.tide?'Mill grain received this tide': '',
+    pearlSignal(state,id),
     state.ferry ? parcelNote(state,id,marks) : '',
     ...(state.diplomacy?.public??[]).filter(a=>a.tile===id).map(a=>state.kingdoms[a.seat].name+' holds pilotage through tide '+a.until),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',

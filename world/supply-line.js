@@ -1,5 +1,11 @@
 import {landingTerms} from './foothold.js'
 
+export function pearlSignal(v,tile){
+  const mark=v.coast?.lightSignal
+  if(tile!==65||!mark||v.owners[tile]!==mark.holder)return ''
+  return (mark.holder===3?'Pearl pilots relit the station':'Pearl pilots turned back')+' · T'+mark.tide
+}
+
 // A local reading of the captain's chart. The server supplies every vulnerable cut
 // and legal landing. Walking the board here only locates the cord between them.
 function paths(start,graph,allowed){

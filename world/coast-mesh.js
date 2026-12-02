@@ -1818,6 +1818,27 @@ export function estateGranary(site){
 }
 
 // A laid-down hurdle becomes two upright road leaves when the title returns to common use.
+// The pilot station hoists its brass lantern on recovery or lowers a barred dayboard after a repulse.
+export function pearlDaymark(tile,relit){
+  const b=new Surface(),p=geography[tile],x=p.x-.55,y=p.y,z=p.z-.16
+  b.id=tile
+  const at=(dx,h,dz)=>[x+dx,y+h,z+dz]
+  rings(b,x,y-.02,z,[[.19,0,.15],[.155,.13,.13],[.11,.20,.105]],7,'#837361')
+  beam(b,at(0,.12,0),at(0,.87,0),.045,'#71523b')
+  beam(b,at(-.16,.83,0),at(.23,.83,0),.033,'#bf975a')
+  if(relit){
+    beam(b,at(.16,.82,0),at(.16,.66,0),.014,'#655443')
+    rings(b,x+.16,y+.40,z,[[.085,0],[.115,.05],[.092,.18,undefined,0,0,'#ffe2a0'],[.12,.20],[.035,.28]],6,'#bd924a')
+    b.tri(at(-.035,.79,0),at(-.035,.58,0),at(-.36,.68,-.015),'#eee3b7')
+  }else{
+    beam(b,at(-.16,.82,0),at(-.16,.42,0),.014,'#79674b')
+    beam(b,at(.16,.82,0),at(.16,.42,0),.014,'#79674b')
+    beam(b,at(-.22,.42,0),at(.22,.42,0),.069,'#594f49')
+    beam(b,at(-.22,.32,0),at(.22,.32,0),.042,'#d8b783')
+  }
+  const mesh=b.mesh();mesh.userData.tile=tile;return mesh
+}
+
 export function downsGate(tile,owner){
   const b=new Surface(),p=geography[tile],open=owner==null,at=(x,h,z)=>[p.x+x,p.y+h,p.z+z]
   b.id=tile

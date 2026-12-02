@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showDowns,showMillpool} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {strategicAtlas} from '/strategic-atlas.js'
@@ -681,7 +681,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
       if(v.forecast[0].region===t.isle&&t.landmark!=='ridge')detail+=' · Regional surge'
       const last=v.journal.at(-1)
-      if(last?.events.some(e=>e.tile===choice&&['claim','held'].includes(e.kind)))detail+=' · '+(last.events.some(e=>e.tile===choice&&e.kind==='claim')?'Taken':'Held')+' T'+v.tide
+      const light=pearlSignal(v,choice)
+      if(light)detail+=' · '+light
+      else if(last?.events.some(e=>e.tile===choice&&['claim','held'].includes(e.kind)))detail+=' · '+(last.events.some(e=>e.tile===choice&&e.kind==='claim')?'Taken':'Held')+' T'+v.tide
       $('deck-detail').textContent=detail
       action('',null,null)
       if(atWatch){

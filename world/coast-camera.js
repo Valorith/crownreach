@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,downsGate,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve} from '/coast-mesh.js'
+import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -766,7 +766,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible||(o===yardLoads&&id!=='well'))continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
@@ -832,6 +832,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       const model=estateGranary(site);model.userData.signature=signature
       granaries.set(site.tile,model);scene.add(model);renderer.shadowMap.needsUpdate=true
     }
+  }
+  let daymark=null,daymarkHolder=null
+  function updateDaymark(v){
+    const holder=v.coast?.lightSignal?.holder??null
+    if(holder===daymarkHolder)return
+    daymarkHolder=holder
+    if(daymark){scene.remove(daymark);disposeObject(daymark);daymark=null}
+    if(holder!=null){daymark=pearlDaymark(65,holder===3);scene.add(daymark)}
+    renderer.shadowMap.needsUpdate=true
   }
   let boundary=null,boundaryKey
   function updateBoundary(v){
@@ -940,7 +949,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         renderer.shadowMap.needsUpdate=true
       }
     }
-    updateGranaries(v);updateBoundary(v);updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
+    updateGranaries(v);updateBoundary(v);updateDaymark(v);updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
     const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
     const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
     if(keyLanding!==landingKey){

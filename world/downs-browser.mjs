@@ -5,13 +5,13 @@ import path from 'node:path'
 export async function downsTrial({open,close,view,reach,restart}){
   const hold=process.argv.includes('--hold'),out=path.join('outputs','downs-common')
   await mkdir(out,{recursive:true})
-  async function found(i,name){
+  async function found(i,name,home='Hearth Quay'){
     const p=await open(i)
     await p.locator('#deck-found').press('Enter')
     await p.locator('#deck-charter-name').fill(name);await p.locator('#deck-merchant').check()
     await p.locator('#moor-found-open').press('Enter')
-    for(let n=0;n<7&&(await p.locator('#deck-name').innerText())!=='Hearth Quay';n++)await p.locator('#moor-next').press('Enter')
-    assert.equal(await p.locator('#deck-name').innerText(),'Hearth Quay')
+    for(let n=0;n<7&&(await p.locator('#deck-name').innerText())!==home;n++)await p.locator('#moor-next').press('Enter')
+    assert.equal(await p.locator('#deck-name').innerText(),home)
     await p.locator('#moor-use').press('Enter')
     await p.locator('#deck-founder button[type=submit]').press('Enter')
     await p.locator('#footing-choices button').first().waitFor();return p
@@ -26,13 +26,18 @@ export async function downsTrial({open,close,view,reach,restart}){
     }else await mark.press('Enter')
     await p.locator('#downs-slip').waitFor()
   }
-  async function landing(p,to,crew,touch=false){
+  async function landing(p,to,crew,touch=false,policy){
     const use=b=>touch?b.tap():b.press('Enter')
     await use(p.locator('#deck-ledger'))
     if(!await p.locator('#orders').isVisible())await use(p.getByRole('button',{name:'Coastal orders'}))
+    if(policy)await p.locator('#policy').selectOption(policy)
     await p.locator('#target').selectOption(String(to));await p.locator('#effort').selectOption(String(crew))
     await use(p.locator('#send'));await p.locator('#filed').getByText(/Filed for tide/).waitFor()
     await use(p.locator('#back-bridge'))
+  }
+  if(process.argv.includes('--pearl')){
+    const {pearlTrial}=await import('./pearl-pilots-browser.mjs')
+    return pearlTrial({open,close,view,reach,restart,found,landing})
   }
   let ward=await found(1,'Alder Ward')
   for(const [n,to] of [24,35,52].entries()){

@@ -1787,3 +1787,23 @@ Run `node world/lost-harbour-browser.mjs --downs --return` with `--opened`, `--r
 Local captures in `outputs/alder-return/` are named `opened`, `repelled` and `steady`, each with a `-close.png` phone view and a `-chart.png` desktop view. The harness uses temporary local storage and closes its Chrome and server. Physical-phone input, screen-reader narration and human recognition of the new symbols remain unmeasured.
 
 Release regressions passed 158 persistent-world, 48 match and 13 catalog tests. The local Sites build validated its Worker artifact. The original common-landing browser rehearsal reached its supplied T9 landing. During the one-tide loss rehearsal the test still searched for the former salt button label after withdrawal. Updating that assertion to the current “Review load” control and checking that the order was empty restored the test, including the T19 sale for 5 credits.
+
+### Pearl Company and the Mother-of-Pearl crossing
+
+A Sunport merchant founded at T4 took 28, 43 and 68 with paid landings, then had six stores at T10. From there the merchant could take open Rowan Roads for three stores or take Mother-of-Pearl Light for six. The latter cut the Company's Ochre Weald off from its capital. At the previous checkpoint the Company opened its fallback landing at Meridian Light on T12 but still held a disconnected Weald on T30. Its treasury ended at nine stores and no recovery bid had occurred.
+
+In a newly founded four-region game, the Company now tries one ordinary funded landing during an occupation of the Light if its own Weald is cut off. Its legal routes, current treasury and public forecast govern the bid. It respects capture respite. A repulse stands for as long as the same captain keeps title, even if that captain quietly moves the watch. A later change of title clears the old station mark. Owners, prices, force, defense and income follow ordinary rules.
+
+| Early captain's choice | Company's response | T14 Company position |
+| --- | --- | --- |
+| Take Rowan Roads and leave the Light alone | Keeps its original route without a recovery bid | Three supplied holdings, including the Light and Weald |
+| Take the Light, leave the watch elsewhere or shelter | Opens Meridian at T12 and wins the Light at T14 | Four supplied holdings, including Meridian and Weald. Treasury 11 |
+| Take the Light and post the watch there | Opens Meridian at T12 and its T14 landing is repelled | Two supplied holdings. Weald remains Company-owned and cut off. Treasury 9 |
+
+The T14 landing cost two fare plus three crew before income. With only four stores in the affordability control the Company could not bid. A second captain founded at T14 and paid to take Weald at Alder and Alder Downs by T16 in both contested branches. Posting the watch at Alder Weald kept both supplied through T30 in this rehearsal. The Company never saw the Sunport captain's sealed watch assignment. Both branches produce the same ordinary raid before strength settles. Island-wide balance and player preferences remain unmeasured.
+
+Run `node --test world/pearl-pilots.test.mjs` and `node world/lost-harbour-browser.mjs --downs --pearl`, then repeat the browser command with `--hold`. The two local browser runs use independent synthetic profiles, ordinary paid orders, a cold restart before settlement and another after settlement. The reduced-motion desktop scene and keyboard-accessible chart report the same public outcome. The late captain files through a separate 390 px touch-emulated profile. The screenshot instrument only frames the camera and projects the selectable tile. Matched T14 images are `outputs/pearl-pilots/relit.png` and `outputs/pearl-pilots/defended.png`.
+
+Earlier relief-only coasts and pre-pilotage saves retain their original Company behavior. The new public record contains only the settled tide and title holder. The original signal mast hoists a lantern and pennant when the Company recovers the Light, or a lowered barred board after the landing is repelled.
+
+Validation passed 160 persistent-world, 48 match, 13 catalog and 9 local Worker/D1 preview tests, plus the local Sites package build. The faction-specific two-profile captures used SQLite. No hosted scheduler or real device was exercised.

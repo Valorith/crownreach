@@ -29,6 +29,8 @@ const narrows = world => world.coast?.revision >= 2
 const ferry = [35,58]
 const poolCost=3
 const alderDowns=24
+const pearlCompany=3,pearlLight=65,ochreWeald=59
+const hasPilotage=w=>w.coast?.pearlPilotage===1&&Boolean(w.interregions?.fishery)
 function downsTerms(w,k){
   if(w.coast?.downsCharter!==1)return null
   const owner=w.owners[alderDowns]
@@ -245,6 +247,7 @@ export function createReliefCoast(now){
   world.coast.revision=6
   world.coast.estateStewardship=1
   world.coast.downsCharter=1
+  world.coast.pearlPilotage=1
   return world
 }
 export function createFrontierCoast(now){
@@ -256,7 +259,7 @@ export function createFrontierCoast(now){
   return world
 }
 function coastBook(world,k) {
-  const pearl = k.seat === 3
+  const pearl = k.seat === pearlCompany
   const camp=campFor(world,k.seat)
   const approaches = camp && occupied(world,camp)?[camp.port,...(pearl?[59]:[70])] : pearl?[59]:[81,70]
   const interests = pearl ? [58,52,36,35] : world.tide % 4 < 2 ? [52,36,35,58] : [52,35,36,58]
@@ -264,7 +267,12 @@ function coastBook(world,k) {
   const pick = (id, staging) => choices.find(r => r.to === id &&
     ((staging || r.holding !== null) && ![3,4].includes(r.holding)) &&
     r.fee + (r.holding === null ? 1 : 3) <= k.stores)
-  const candidate = approaches.map(id => pick(id,true)).find(Boolean) ??
+  // The Company places one paid bid to relink its own western title. A repulse
+  // settles the matter for this occupation. The defender's watch is private.
+  const pilotage=pearl&&hasPilotage(world)&&world.owners[ochreWeald]===k.seat&&world.owners[pearlLight]!=null&&
+    world.owners[pearlLight]!==k.seat&&!world.coast.lightSignal&&!linked(world,k.seat).has(ochreWeald)
+  const recovery=pilotage?pick(pearlLight,false):null
+  const candidate = recovery ?? approaches.map(id => pick(id,true)).find(Boolean) ??
     interests.map(id => pick(id,false)).find(Boolean)
   const front = forecast(world.tide+1)
   const policy = candidate && exposed(candidate.to, front, world) ? 'shelter' : 'harvest'
@@ -423,6 +431,12 @@ export function tick(world) {
   closeLost(world,tide,events)
   // The outgoing crew supplies the interval it worked. The incoming term starts at this cutoff.
   settleBerth(world,crowns,tide,events)
+  if(hasPilotage(world)){
+    const holder=world.owners[pearlLight]
+    const bid=events.find(e=>e.kind==='raid'&&e.seat===pearlCompany&&e.tile===pearlLight)
+    if(world.coast.lightSignal&&world.coast.lightSignal.holder!==holder)delete world.coast.lightSignal
+    if(world.kingdoms[pearlCompany]?.npc&&bid&&(holder===pearlCompany||holder===bid.defender))world.coast.lightSignal={tide,holder}
+  }
   world.tide = tide
   world.due += (world.tideLength ?? PERIOD)
   world.journal.push({tide, front:front.region, events})
