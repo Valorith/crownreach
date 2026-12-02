@@ -1,5 +1,5 @@
 #voyage{position:relative;isolation:isolate;width:100%;height:100vh;height:100svh;min-height:380px;overflow:hidden;background:#295a5b;color:#fbefd2;font:500 14px/1.35 system-ui,sans-serif}
-#voyage [hidden]{display:none!important}#coast-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#coast-canvas:active{cursor:grabbing}
+#voyage [hidden]{display:none!important}#coast-canvas{display:block;width:100%;height:100%;object-fit:cover;touch-action:none;cursor:grab;outline-offset:-4px}#coast-canvas:active{cursor:grabbing}
 #voyage button{touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;border:0;border-radius:0;padding:0 12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 #voyage svg{width:22px;height:22px;flex:none}
 #voyage button:focus-visible,#voyage input:focus-visible,#coast-canvas:focus-visible{outline:3px solid #ffd98c;outline-offset:-3px}

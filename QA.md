@@ -1187,3 +1187,20 @@ The League does not read the merchant's sealed book. Without Rook Wharf's watch,
 - Run `node --test world/league-estate.test.mjs` for four comparisons, including old-save behavior, deterministic replay from a serialized T21, private reserves and a failed charter after capture.
 - Run `node world/league-estate-browser.mjs` for the local Chrome rehearsal. A disposable loopback world plays the setup to T18. The browser charters at the quay, files the landing, posts the watch, and returns after a cold SQLite restart. The freight order uses that captain’s normal local order endpoint. The finished granary and its public export rack are visible; its private reserve and grant are absent from the merchant's view. The camera probe frames the real parcel for the capture. See `outputs/league-estate/heather-tern-t22.png`.
 - `npm.cmd run world:test` passed all 129 tests. All eight local Worker/D1 preview regressions and the local release build also passed. This slice reuses the existing granary mesh and drawings. The only new visual is the parcel’s public opening and stock text.
+
+## Packaged phone rotation and graphics recovery
+
+On the package built at `8eb3e9d`, Chrome's compositor emitted a teal-only map beneath the Rose Steps ticket. A strip of successive compositor frames shows the ticket, exposed map background, and redrawn salt yard. The canvas element, selected object and WebGL context survived the rotations. The resize observer had reassigned both canvas dimensions and yielded before the scene drew. In a separate forced loss test the ledger completed the sale, but a restored WebGL context left the 3D coast unavailable.
+
+The new renderer keeps the previous map at its original aspect ratio until it can resize the drawing buffer and submit the reprojected scene in one frame. It cancels map gestures that span two layouts. After a temporary WebGL loss the ledger keeps focus and orders; an explicit **Return to 3D coast** resumes the existing scene when graphics are available again.
+
+| Packaged local Chrome 158, reduced motion | Original flat frames / sampled frames | Fixed flat frames / sampled frames | Dimension writes that yielded before redraw, original → fixed |
+| --- | ---: | ---: | ---: |
+| Native speed, emulated device pixel ratio 2 | 4 / 16 | 0 / 16 | 10 → 0 |
+| 4× CPU throttling, emulated device pixel ratio 1 | 5 / 20 | 0 / 21 | 10 → 0 |
+
+Each run swapped 375 × 667 and 667 × 375 at close and strategic zoom, rotated a real background tab, returned to it, and rotated once more. The counts use Chrome's sampled compositor frames during five foreground swaps; the hidden-tab check measured drawing separately. The classifier counts samples of the actual shaded map backing in the central band. On Windows, ANGLE used a GeForce RTX 4070 SUPER via Direct3D 11 in both profiles. Each fixed run had zero extra draws over 750 ms of settled foreground idle and zero over a 350 ms hidden interval. The last presented scene may be cropped briefly while the new aspect ratio settles.
+
+The packaged solo player booked a barge through the ledger with its WebGL context deliberately lost, returned to the same selected Rose Steps order, and received five credits on tide 8. The restored map ignored a held finger released across rotation, then picked the correct home harbour on a fresh landscape tap. Keyboard focus stayed in the ledger when graphics returned. The capture follows the actual ledger booking back to the map and paid delivery. These are Chromium emulation and local persistence checks. On a physical phone, repeat with browser bars expanded, rotate with a finger down, and return after an OS background suspension.
+
+Reproduce with `npm.cmd run build:sites`, `node tests/rotation-frames.mjs` and `node tests/rotation-frames.mjs --constrained --film`. The `--observe` switch records a baseline against an older local package. The existing touch voyage and Rillwater entrance browser regression also passed, along with all 15 frontier, regional-trade and playtest checks. The four measured runs, matched constrained contact sheets and the 4.3-second gameplay capture are in `outputs/rotation-recovery/`.

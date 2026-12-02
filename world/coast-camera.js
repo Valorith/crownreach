@@ -79,7 +79,7 @@ function weatherStrokes(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   return new T.LineSegments(g,new T.LineBasicMaterial({color:'#cfdddd',transparent:true,opacity:.33,depthWrite:false}))
 }
-export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
+export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'})
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.35:1.55))
@@ -580,7 +580,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     camera.lookAt(focus.x,0,focus.y);camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top
     camera.updateProjectionMatrix();camera.updateMatrixWorld();lanes.visible=isWide()&&showLanes;trail.visible=!isWide()||showLanes;onCamera?.(isWide())
   }
-  function local(x,y){const box=canvas.getBoundingClientRect();return new T.Vector2((x-box.left)/w*2-1,1-(y-box.top)/h*2)}
+  function local(x,y){const box=canvas.getBoundingClientRect();return new T.Vector2((x-box.left)/box.width*2-1,1-(y-box.top)/box.height*2)}
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
@@ -820,20 +820,25 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     }
     dirty=true
   }
+  let sizePending=true,bufferWidth=0,bufferHeight=0
   function resize(){
-    w=canvas.clientWidth;h=canvas.clientHeight
-    if(!w||!h)return
+    const width=canvas.clientWidth,height=canvas.clientHeight
+    if(!width||!height||width===w&&height===h)return
+    pointer.clear()
+    w=width;h=height
     // Rotation can land between a harbour tap and the first close frame.
     // Fit a requested overview; keep the destination of an in-flight close approach.
     const fullChart=Math.abs(targetSpan-wide())<.001,dx=goal.x-chart.x,dz=goal.y-chart.z
     fitChart()
     if(fullChart){targetSpan=wide();goal.set(chart.x+dx,chart.z+dz)}
-    renderer.setSize(w,h,false);recamera();dirty=true
+    recamera();dirty=true
   }
   function tick(now){
     raf=0;if(!seen||document.hidden||!active)return
+    if(sizePending){resize();sizePending=false}
+    const fitBuffer=w!==bufferWidth||h!==bufferHeight
     const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004
-    if((dirty||move||anim||marchTravel||carrierLeg||companyLeg||liftSalt||!reduced.matches)&&(since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt)))){
+    if((dirty||move||anim||marchTravel||carrierLeg||companyLeg||liftSalt||!reduced.matches)&&(fitBuffer||since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt)))){
       const k=reduced.matches?1:1-Math.exp(-Math.min(since,70)/90)
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
@@ -913,6 +918,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
         packet.scale.setScalar(displayScale)
       }
       if(movingPin)onCamera?.(isWide())
+      // setSize clears the canvas. Keep the previous map until its replacement
+      // can be submitted in the same frame, including at the reduced-motion cap.
+      if(fitBuffer){renderer.setSize(w,h,false);bufferWidth=w;bufferHeight=h}
       renderer.render(scene,camera);lastDraw=now;dirty=false
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
@@ -922,17 +930,28 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
   // Both paths share the pending handle so the next refresh is booked only once.
   function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   function wake(){dirty=true;queueFrame()}
-  const ro=new ResizeObserver(()=>{resize();wake()});ro.observe(canvas)
+  const ro=new ResizeObserver(()=>{sizePending=true;wake()});ro.observe(canvas)
   const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;onLost()})
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();active=false;pointer.clear()
+    cancelAnimationFrame(raf);raf=0;onLost()
+  })
+  canvas.addEventListener('webglcontextrestored',()=>onRestored?.())
+  function resume(){
+    active=true;sizePending=true;bufferWidth=0
+    renderer.shadowMap.needsUpdate=true;wake()
+  }
   canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.0028));wake()},{passive:false})
-  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
+  canvas.addEventListener('pointerdown',e=>{
+    if(canvas.clientWidth!==w||canvas.clientHeight!==h)return
+    canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
     if(pointer.size===1)gesture=false
     else{gesture=true;const [a,b]=[...pointer.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}
   })
   canvas.addEventListener('pointermove',e=>{
     const a=pointer.get(e.pointerId);if(!a)return
+    if(canvas.clientWidth!==w||canvas.clientHeight!==h){pointer.clear();return}
     const x=e.clientX,y=e.clientY
     if(pointer.size===2){
       const b=[...pointer.values()].find(b=>b!==a),d=Math.hypot(x-b.x,y-b.y);if(d>8&&pinch>8)zoom(pinch/d);pinch=d
@@ -943,7 +962,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     a.x=x;a.y=y;wake()
   })
   canvas.addEventListener('pointerup',e=>{
-    if(!gesture){const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}}
+    if(!pointer.has(e.pointerId))return
+    if(!gesture&&canvas.clientWidth===w&&canvas.clientHeight===h){const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}}
     pointer.delete(e.pointerId);wake()
   })
   canvas.addEventListener('pointercancel',e=>pointer.delete(e.pointerId))
@@ -971,7 +991,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     e.preventDefault();wake()
   })
   resize();wake()
-  return {update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
+  return {resume,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
     get revision(){return cameraRevision},shipmentPoints,chartLanes:show=>{
       if(showLanes===show)return

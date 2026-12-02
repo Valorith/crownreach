@@ -382,9 +382,20 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   function fallback(){
     disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
+  function graphicsLost(){
+    const hadFocus=el.contains(document.activeElement)
+    fallback()
+    const msg=$('bridge-status');msg.hidden=false
+    msg.textContent='3D coast paused. You can keep playing in the ledger.'
+    if(hadFocus)msg.focus()
+  }
+  function graphicsRestored(){
+    $('bridge-status').textContent='Graphics restored.'
+    $('back-bridge').hidden=false
+  }
   async function open(){
     if(disabled||coast)return
-    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:fallback,onPan:()=>{if(followingSalt){stopSalt();paint()}}})
+    try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:graphicsLost,onRestored:graphicsRestored,onPan:()=>{if(followingSalt){stopSalt();paint()}}})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
       if(state)coast.update(state)
       if(mode==='march')coast.marchFocus(station)
@@ -647,7 +658,18 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     }
   },true)
   $('deck-unit').onclick=()=>{const pin=coast.unitPin();if(pin)pick(pin.id,pin.unit,!wide||pin.unit==='Packet landing')}
-  $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{el.scrollIntoView();canvas.focus({preventScroll:true})}
+  $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{
+    if(disabled&&coast){
+      disabled=false;el.hidden=false;$('bridge-status').hidden=true
+      document.body.classList.add('bridge-ready');coast.resume()
+      if(state){
+        coast.update(state)
+        atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),false,reedbankMark(state.interregions?.regions[0],state.tide),cordOutlets(state))
+        paint()
+      }
+    }
+    el.scrollIntoView();canvas.focus({preventScroll:true})
+  }
   $('deck-nav').innerHTML=icon('flag')+'<span>Landings</span>';$('deck-nav').onclick=()=>state?.interregions?.fishery?showFooting():plot()
   $('deck-found').innerHTML=icon('crown')+'<span>Choose a charter</span>';$('deck-found').onclick=begin
   $('deck-close').onclick=()=>{if(mode==='moor'){leaveSurvey();return}pick(null);canvas.focus({preventScroll:true})}
@@ -697,7 +719,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
     atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide),cordOutlets(v))
-    posts(v);coast?.update(v)
+    posts(v);if(!disabled)coast?.update(v)
     if(followingSalt){
       const own=v.interregions?.own,c=own?.cargo
       const sold=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide

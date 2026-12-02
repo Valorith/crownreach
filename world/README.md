@@ -10,6 +10,8 @@ For a fresh, disposable table on one laptop, run `npm.cmd run world:playtest`. T
 
 Choose **Strategic overview** to see the four regions. Select a region name to zoom to its working quay, yard or loom. Once your own freight has loaded, the wide chart instead traces its remaining course. The crate is the present position, the arrow points along the journey, and the dark destination ticket gives the expected arrival tide. Select the ticket to inspect the receiver. An amber warning marks a delayed crossing or a threatened landing. **Show regions** and **Track freight** switch between the two views. Without WebGL, the same shipment and warning open their desks from the logbook.
 
+If 3D graphics pause during play, the ledger still accepts orders. When graphics recover, **Return to 3D coast** reopens the same selection. You can finish the voyage in the ledger while the map is unavailable.
+
 ## Read the Alder crest from the ferry
 
 When the tide clock forecasts the Alder crest, select its wave button or the ferry on the coast. **Rose salt** shows the loading cost against your own stores and credit plus Galehaven’s current bid. **Ferry hawser** shows the cost of raising both timber loads from a staged coil, the early opening, and when the river clears by itself. The public crossing serves supply and relief packets. Either ticket opens its normal desk, where you choose whether to file. The logbook has the same comparison when WebGL is unavailable.
