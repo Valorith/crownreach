@@ -1,5 +1,17 @@
 # Crownreach release checklist
 
+## Keyboard and retained touch across tide changes
+
+Reproduce locally with `npm.cmd run build:sites`, then `node tests/coast-access.mjs --capture`. Add `--rotate` to reverse the 390 × 844 and 844 × 390 viewports. The rehearsal opens **Four-region solo practice** from the signed-out landing page, uses Tab, Shift+Tab and Enter for the ordinary journey, and sends real Chromium touch sequences for the retained-finger cases. It advances the browser clock against disposable IndexedDB. The game supplies the quotes, orders and outcomes.
+
+On `28feeb5`, losing WebGL between touch-down and lift on the Rose confirmation filed a barge order. The map received the release even after it was hidden, then a compatibility click moved ledger focus from the recovery notice to the packet desk. At Amber Dye Gardens, holding **Withdraw construction** across a funded floor settlement submitted the newly available roof on lift. Opening the logbook on a cold return moved the viewport while keyboard focus stayed on the map; Tab went to **Centre on home harbour**.
+
+The revised touch handler checks the target under the finger, action label, tide, and whether the original map was lost. A cancelled release cannot click through to the ledger. The priced trade still requires a fresh booking. The work summary announces only changed text and keeps keyboard focus at the finished parcel when the action disappears. Opening the logbook focuses the title of the return dispatch when one is available; the next Tab reaches **Mark read**. With no dispatch it focuses the logbook heading, with a keyboard route back to the chart.
+
+Local Chrome and Edge both passed the changed salt quote, WebGL loss during confirmation, floor and roof settlement, graphics loss on a landing, and cold return after gaining Alder Weald. In the retained-touch cases no booking, upgrade, or landing order was filed. The explicitly booked salt earned five credits on the first sale and four on the second. The final loft had seven public racks. The legal landing filed separately and appeared in the returning captain’s dispatch with no pending order. The fallback ledger also rejected the release over a salt quote that changed while held. The audit observed zero network mutations and no uncaught page errors.
+
+The actual local captures are `outputs/coast-access/settled-loft-portrait.png` and `outputs/coast-access/capture-logbook-landscape.png`. Both installed browsers use Chromium. Firefox and the Playwright WebKit runtime were unavailable. Physical touch, Safari and spoken screen-reader output still need direct testing.
+
 ## Salt counter, booking and paid arrival
 
 On `676c0ba`, a fresh captain saw three station buttons, two routes, a bid, weather, two descriptions and a load button together. The two-unit fee appeared twice without its source. The revised stall shows stock and current bid with distinct pictograms. Choosing a route prepares a quote with both arrivals still visible. Back returns keyboard focus to that route. Only the seal files an order. The charge uses the actual credit-first funding rule, and the buyer's bid may move before sale.

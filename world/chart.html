@@ -69,7 +69,7 @@
     </header>
     <main>
       <article>
-        <h1>
+        <h1 id="logbook-title" tabindex="-1">
           The Shared Soundings
         </h1>
         <nav id="shipment-ledger" aria-label="Your freight routes" hidden></nav>
@@ -106,7 +106,7 @@
           <small id="coast-raid"></small>
         </section>
         <section id="return-panel" class="return-dispatch" hidden aria-label="Charter dispatch">
-          <div><h2 id="return-title"></h2><button type="button" id="ack-return">Mark read</button></div>
+          <div><h2 id="return-title" tabindex="-1" aria-describedby="return-summary"></h2><button type="button" id="ack-return">Mark read</button></div>
           <p id="return-summary"></p><small id="return-battle"></small>
           <nav id="return-actions" aria-label="Suggested chart actions"></nav>
         </section>

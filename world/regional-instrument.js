@@ -35,6 +35,7 @@ export function wardDesk(el,file,visit){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')
   stageLine.className='ward-stage';stageLine.append(badge,summary)
+  summary.tabIndex=-1;summary.setAttribute('role','status')
   button.type='button';el.classList.add('ward-desk');el.append(stageLine,button)
   let order=null,alternative=null
   button.onclick=()=>visit?visit():file(order)
@@ -54,7 +55,8 @@ export function wardDesk(el,file,visit){
     badge.hidden=!level
     if(level&&badge.dataset.model!==model){badge.dataset.model=model;badge.innerHTML=markSvg(stageMarks[model])}
     const stage=level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
-    summary.textContent=stage+' · '+m.capacity+' public racks'
+    const focused=document.activeElement,readingWork=!visit&&(focused===button||focused===alternative)
+    let description=stage+' · '+m.capacity+' public racks'
     button.hidden=!visit&&!filed&&level===2
     button.disabled=!visit&&!filed&&(Boolean(pending)||!legal)
     const build=plan=>({type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next,...(plan==='reedbank-rack'?{}:{structure:plan})})
@@ -63,18 +65,20 @@ export function wardDesk(el,file,visit){
     else if(filed)button.textContent='Withdraw construction'
     else{
       button.textContent=(item?.site?(level?'Roof ':'Build ')+item.label:next===1?'Build drying floor':'Roof the salt loft')+cost
-      if(level<2)summary.textContent+=m.riverLots<next?' · needs a second paid salt load':' · adds one rack for everyone'
+      if(level<2)description+=m.riverLots<next?' · needs a second paid salt load':' · adds one rack for everyone'
       const receipt=v.interregions.own?.wardReceipt
-      if(receipt?.tide===v.tide)summary.textContent+=receipt.accepted?' · your work opened':' · bid uncharged'
+      if(receipt?.tide===v.tide)description+=receipt.accepted?' · your work opened':' · bid uncharged'
     }
     if(!visit&&!pending&&plans.length===2){
       if(!alternative){alternative=document.createElement('button');alternative.type='button';button.after(alternative)}
-      summary.textContent+=' · first settled plan chooses the roof'
+      description+=' · first settled plan chooses the roof'
       const plan=edition.items[plans[1]]
       alternative.textContent='Build '+plan.label+cost;alternative.disabled=!legal
       alternative.title='Alternative plan for this parcel. The first settled floor determines its roof.'
       alternative.onclick=()=>file(build(plan.id))
     }else if(alternative){alternative.remove();alternative=null}
+    if(summary.textContent!==description)summary.textContent=description
+    if(readingWork&&(!focused.isConnected||focused.hidden||focused.disabled))summary.focus({preventScroll:true})
   }
 }
 export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,visitTimberYard,reload}){

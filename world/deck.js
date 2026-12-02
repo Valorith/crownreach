@@ -32,7 +32,7 @@ function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="no
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
-  const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context'),ledger=document.querySelector('body > header')
+  const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
   let followingSalt=false
@@ -69,7 +69,11 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   const labels=document.createElement('div');labels.className='sea-labels';labels.setAttribute('aria-hidden','true');el.append(labels)
   const capitals=tiles.filter(s=>s.port>=0)
   for(const p of capitals){const label=document.createElement('span');label.textContent=title(p.id);labels.append(label)}
-  const logbook=()=>ledger.scrollIntoView({behavior:'instant',block:'start'})
+  function logbook(){
+    const destination=state?.homecoming?$('return-title'):$('logbook-title')
+    destination.focus({preventScroll:true})
+    destination.scrollIntoView({behavior:'instant',block:'start'})
+  }
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
   const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
@@ -449,6 +453,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   function graphicsLost(){
+    if(tap?.onMap)tap.invalid=true
     const hadFocus=el.contains(document.activeElement)
     fallback()
     const msg=$('bridge-status');msg.hidden=false
@@ -721,21 +726,34 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   $('deck-flood').onclick=()=>pick(58,'Alder ferry',true)
   // Some touch browsers suppress the compatibility click immediately after a pinch.
   // Activate a stationary button tap once and discard its later compatibility click.
-  let tap=null,activated=null
-  el.addEventListener('pointerdown',e=>{
-    activated=null
+  let tap=null,activated=null,cancelTouchEnd=false
+  const controlName=b=>b.getAttribute('aria-label')||b.textContent
+  document.addEventListener('pointerdown',e=>{
+    activated=null;cancelTouchEnd=false
     const button=e.target.closest('button')
     // Controls that disappear or move on activation need the native click to finish the focus handoff.
-    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!standard.contains(button)&&!button.matches('.salt-relay,.loom-manifest button,.booking-tools button')&&!button.disabled?{button,id:e.pointerId,x:e.clientX,y:e.clientY}:null
+    tap=e.pointerType==='touch'&&e.isPrimary&&button&&!button.disabled?{
+      button,id:e.pointerId,x:e.clientX,y:e.clientY,tide:state?.tide,name:controlName(button),
+      onMap:el.contains(button),manual:el.contains(button)&&!standard.contains(button)&&!button.matches('.salt-relay,.loom-manifest button,.booking-tools button')
+    }:null
   })
-  el.addEventListener('pointercancel',()=>{tap=null})
-  el.addEventListener('pointerup',e=>{
+  document.addEventListener('pointercancel',()=>{tap=null},true)
+  document.addEventListener('pointerup',e=>{
     if(!tap||tap.id!==e.pointerId)return
-    const {button,x,y}=tap;tap=null
-    if(button!==e.target.closest('button')||Math.hypot(e.clientX-x,e.clientY-y)>8||button.disabled)return
-    activated={button,x,y,at:performance.now()};button.click()
-  })
-  el.addEventListener('click',e=>{
+    const held=tap,{button,x,y}=held;tap=null
+    // Implicit pointer capture can still deliver pointerup to a hidden button.
+    // Check the live surface and the action actually offered when the finger went down.
+    if(held.invalid||(held.onMap&&el.hidden)||held.tide!==state?.tide||held.name!==controlName(button)||button.disabled||
+        Math.hypot(e.clientX-x,e.clientY-y)>8||!button.contains(document.elementFromPoint(e.clientX,e.clientY))){
+      cancelTouchEnd=true
+      activated={button,x:e.clientX,y:e.clientY,at:performance.now()}
+      // Cancel only this compatibility click, before it can focus a control underneath.
+      document.addEventListener('touchend',event=>{if(cancelTouchEnd)event.preventDefault()},{capture:true,passive:false,once:true})
+      return
+    }
+    if(held.manual){activated={button,x,y,at:performance.now()};button.click()}
+  },true)
+  document.addEventListener('click',e=>{
     if(activated && e.isTrusted && e.detail>0 && (e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents) &&
         (e.target.closest('button')===activated.button || Math.hypot(e.clientX-activated.x,e.clientY-activated.y)<12) && performance.now()-activated.at<750){
       e.preventDefault();e.stopImmediatePropagation()
