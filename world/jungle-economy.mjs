@@ -1,8 +1,8 @@
 import {retainDelivery} from './freight-receipts.js'
-import {rainward as cfg,highWater,braidOrders,portageLimit,sillPassages} from './jungle-catalog.js'
+import {rainward as cfg,highWater,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,sillPassages} from './jungle-catalog.js'
 export function extendRainward(w){
   if(!w.interregions?.winter||w.interregions.jungle)return false
-  w.interregions.jungle={fiber:{loom:2,plait:2},rack:0,delivered:0,used:0,last:-1}
+  w.interregions.jungle={fiber:{loom:2,plait:2},sedgeFit:null,rack:0,delivered:0,used:0,last:-1}
   return true
 }
 const traders=a=>Object.values(a.traders)
@@ -30,6 +30,11 @@ function canShip(a,k,t,cmd,cutoff){
 export function jungleOrder(w,k,cmd){
   const a=w.interregions
   if(!a?.jungle||cmd.region!==cfg.id)throw Error('The Rainward watershed is unavailable.')
+  if(cmd.type==='sedge-fit'){
+    if(Object.keys(cmd).length!==3||!Object.hasOwn(sedgePlans,cmd.plan)||!canFitSedge(a.jungle,k.stores))
+      throw Error('Sedge House needs its open plot, two stores and one local bast bundle.')
+    return {type:'sedge-fit',region:cfg.id,plan:cmd.plan}
+  }
   if(cmd.type==='braid'){
     if(Object.keys(cmd).length!==4||cfg.nodes[cmd.site]?.role!=='loom'||!Object.hasOwn(braidOrders,cmd.pattern)||!canWeave(a,k,cmd,w.tide+1))
       throw Error('Choose an available loom with enough bast and stores.')
@@ -43,7 +48,7 @@ export function jungleView(w){
   const a=w.interregions,m=a.jungle,cutoff=w.tide+1
   const passages=sillPassages(cutoff)
   const seine=seineOffer(a)
-  return {...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+  return {...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),...(Object.hasOwn(m,'sedgeFit')?{sedgeFit:m.sedgeFit}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
     rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
     nextFlood:passages.chute.boards}
 }
@@ -56,8 +61,10 @@ export function settleJungle(w,crowns,tide){
   }
   const rank=k=>(k.seat-m.last-1+w.kingdoms.length)%w.kingdoms.length
   const seats=[...crowns].sort((x,y)=>rank(x)-rank(y))
+  // Work booked for this cutoff was quoted against the previously settled building.
+  const openingFit=m.sedgeFit
   for(const k of seats){
-    const cmd=k.order,filed=cmd?.type==='braid'||cmd?.type==='braid-ship'
+    const cmd=k.order,filed=['braid','braid-ship','sedge-fit'].includes(cmd?.type)
     if(filed)k.order=null
     let t=a.traders[k.seat]
     const load=t?.cargo
@@ -81,10 +88,13 @@ export function settleJungle(w,crowns,tide){
     if(!filed)continue
     t??=(a.traders[k.seat]={credit:0,cargo:null,receipt:null})
     retainDelivery(t,t.reedReceipt)
-    if(cmd.type==='braid'&&canWeave(a,k,cmd,tide)){
-      const spec=braidOrders[cmd.pattern],ready=tide+spec.tides
+    if(cmd.type==='sedge-fit'&&canFitSedge(m,k.stores)){
+      k.stores-=sedgeCost.stores;m.fiber.plait-=sedgeCost.bast;m.sedgeFit=cmd.plan;m.last=k.seat
+      t.reedReceipt={result:'fitted',site:'plait',plan:cmd.plan,tide}
+    }else if(cmd.type==='braid'&&canWeave(a,k,cmd,tide)){
+      const spec=braidOrders[cmd.pattern],dates=braidDates(cmd.site,cmd.pattern,openingFit,tide)
       k.stores-=spec.cost;m.fiber[cmd.site]-=spec.coils;m.last=k.seat
-      t.braid={site:cmd.site,pattern:cmd.pattern,coils:spec.coils,ready,expires:ready+6};t.reedReceipt={result:'commissioned',tide}
+      t.braid={site:cmd.site,pattern:cmd.pattern,coils:spec.coils,...dates};t.reedReceipt={result:'commissioned',tide}
     }else if(cmd.type==='braid-ship'&&canShip(a,k,t,cmd,tide)){
       const j=t.braid,embark=cfg.courses[cmd.course].embark??j.site
       if(cmd.course==='carry')k.stores--

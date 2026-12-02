@@ -1,8 +1,8 @@
 import {loomManifest} from '/loom-manifest.js'
 import {bookingSlip} from '/booking-slip.js'
-import {supplyRow} from '/item-marks.js'
+import {supplyRow,markSvg} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
-import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
+import {rainward as cfg,braidOrders,braidDates,sedgePlans,canFitSedge,portageLimit,sillPassages} from '/jungle-catalog.js'
 const art={
  seine:'<path d="m2 8 5 9 10 2 5-11M2 8q10 4 20 0M5 10l5 8 6-7m-6 0 5 7 5-9"/><path fill="#e6b455" d="m4 6 2 1v3l-3-1zm7 2h2v3h-2zm8-2 2-1v3l-2 1z"/>',
  loom:'<path d="M4 21V5m15 16V4M3 7h18M6 16l11-7m-8 9 10-7"/><path fill="#d8a159" d="m7 5 9-3 2 2-10 3z"/>',
@@ -90,6 +90,16 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   const box=document.createElement('div');box.className='sill-ticket';el.append(box)
   const ticket=bookingSlip(el,{readChart,file,reload})
   let latest,place,pattern='quick',course='chute',cmd,working=false,branch='',navKey=''
+  const plotDesk=document.createElement('details');plotDesk.className='sedge-plot';el.append(plotDesk)
+  plotDesk.innerHTML='<summary>Fit out Sedge House</summary><div></div><small></small>'
+  const [legend,plans,usage]=plotDesk.children
+  for(const [key,plan] of Object.entries(sedgePlans)){
+    const button=document.createElement('button');button.type='button'
+    button.innerHTML=markSvg(plan.mark)+'<span>'+plan.name+'</span>'
+    button.title=plan.effect;button.setAttribute('aria-description',plan.effect)
+    button.onclick=()=>ticket.review(latest,{type:'sedge-fit',region:cfg.id,plan:key},button,action)
+    plans.append(button)
+  }
   const manifest=loomManifest(el,ticket,key=>{course=key;update(latest,place)})
   const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
@@ -102,8 +112,17 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     const a=v.interregions,m=a?.jungle;if(!m)return
     registerPlate(el,a.itemEdition,'raincord',null)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
-    const filed=['braid','braid-ship'].includes(me?.order?.type),timber=me?.order?.type==='timber'
+    const filed=['braid','braid-ship','sedge-fit'].includes(me?.order?.type),timber=me?.order?.type==='timber'
     const site=cfg.nodes[id],producer=site.role==='loom',atJob=j?.site===id
+    plotDesk.hidden=id!=='plait'||m.sedgeFit===undefined||filed||Boolean(load)
+    if(plotDesk.hidden)plotDesk.open=false
+    if(!plotDesk.hidden){
+      const settled=sedgePlans[m.sedgeFit]
+      legend.textContent=settled?.name??'Fit out Sedge House'
+      plans.hidden=Boolean(settled)
+      for(const button of plans.children)button.disabled=!me||!canFitSedge(m,me.stores)
+      usage.textContent=settled?settled.effect+' for all captains.':'One public plot · 2 stores + 1 local bast'
+    }
     if(producer)yard=id
     const atSill=id==='sill'&&m.passages
     box.hidden=!atSill;el.classList.toggle('at-sill',atSill)
@@ -129,7 +148,7 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     else if(id==='winch')supplyRow(terms,[[cordMark,m.rack+'/2 hawsers'],[null,m.used+' used at the ferry']])
     else terms.textContent=id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
     status.textContent='';action.hidden=false;action.disabled=working||!me
-    if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent='Filed for tide '+(v.tide+1);return}
+    if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent=(me?.order?.type==='sedge-fit'?sedgePlans[me.order.plan].name+' · ':'')+'Filed for tide '+(v.tide+1);return}
     if(load&&id!=='winch'){action.hidden=true;status.textContent=load.coils+(load.coils===1?' hawser':' hawsers')+' aboard · '+cfg.nodes[load.at].name;return}
     if(id==='winch'){
       const f=v.freshet;cmd={type:'timber',crest:f?.crest,rig:true};action.textContent=me?.order?'Replace order · twin lift':'Rig twin lift · 3 stores'
@@ -156,7 +175,7 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     if(producer&&!j){const spec=braidOrders[pattern];cmd={type:'braid',region:cfg.id,site:id,pattern}
       action.textContent=(me?.order?'Replace order · commission':'Commission')+' · '+spec.cost+(spec.cost===1?' store':' stores')
       action.disabled||=!m.available[id]||m.fiber[id]<spec.coils||(me?.stores??0)<spec.cost
-      status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+(v.tide+1+spec.tides)+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
+      status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+braidDates(id,pattern,m.sedgeFit,v.tide+1).ready+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
   return {update,discard(){ticket.close();manifest.close()},chooseCourse(value){course=value}}

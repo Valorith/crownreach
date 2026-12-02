@@ -188,7 +188,7 @@ function render(next,reset=true,visit=false) {
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='pool-ferry'?'Millpool ferry crew filed for tide '+(state.tide+1)+'.':k.order?.type==='ward-build'?'Public rack works filed for tide '+(state.tide+1)+'.':k.order?.type==='river-timber'?(k.order.use==='sale'?'Timber sale':'Reedbank towpath repair')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='loft-berth'?'Net loft berth application filed.':['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?(state.interregions?.itemEdition?.items[k.order.good??'salt']?.label??'Rose salt')+' tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='sedge-fit'?'Sedge House works filed for tide '+(state.tide+1)+'.':k.order?.type==='pool-ferry'?'Millpool ferry crew filed for tide '+(state.tide+1)+'.':k.order?.type==='ward-build'?'Public rack works filed for tide '+(state.tide+1)+'.':k.order?.type==='river-timber'?(k.order.use==='sale'?'Timber sale':'Reedbank towpath repair')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='loft-berth'?'Net loft berth application filed.':['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?(state.interregions?.itemEdition?.items[k.order.good??'salt']?.label??'Rose salt')+' tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -244,9 +244,11 @@ $('bearing-act').onclick=async()=>{
       else $('fishery-ledger').scrollIntoView()
       return
     }
-    if(action.review && ['braid','braid-ship'].includes(item.order?.type)){
-      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-jungle').click()}
-      else $('jungle-ledger').scrollIntoView()
+    if(action.review && ['braid','braid-ship','sedge-fit'].includes(item.order?.type)){
+      const ledger=$('voyage').hidden
+      if(ledger)$('jungle-ledger').scrollIntoView()
+      else{$('voyage').scrollIntoView();$('deck-jungle').click()}
+      if(item.order.type==='sedge-fit')$(ledger?'jungle-ledger':'jungle-slip').querySelector('[data-site=plait]')?.click()
       return
     }
     if(action.review && item.order?.type==='winter-run'){

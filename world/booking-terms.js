@@ -1,5 +1,5 @@
 import {whiteReach} from './winter-catalog.js'
-import {rainward,braidOrders,portageLimit} from './jungle-catalog.js'
+import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
 
 const quantity=(count,unit)=>count+' '+unit+(count===1?'':'s')
 export function bookingTerms(v,cmd){
@@ -30,11 +30,19 @@ export function bookingTerms(v,cmd){
   }
   const m=a.jungle
   if(!m)return null
+  if(cmd.type==='sedge-fit'){
+    const plan=sedgePlans[cmd.plan]
+    if(!plan||m.sedgeFit===undefined)return null
+    return paper('works/sedge/'+cmd.plan,plan.mark,plan.name,'One permanent plot · Sedge House',
+      quantity(m.fiber.plait,'local bast bundle'),plan.effect+' for all captains.',
+      quantity(sedgeCost.stores,'store')+' + '+quantity(sedgeCost.bast,'bast'),canFitSedge(m,k.stores))
+  }
   if(cmd.type==='braid'){
     const spec=braidOrders[cmd.pattern],site=rainward.nodes[cmd.site]
     if(!spec||site?.role!=='loom')return null
+    const dates=braidDates(cmd.site,cmd.pattern,m.sedgeFit,cut)
     return paper('raincord','coil','Crownleaf hawser',spec.name+' · '+site.name,
-      quantity(m.fiber[cmd.site],'bast bundle'),quantity(spec.coils,'coil')+' ready T'+(cut+spec.tides),
+      quantity(m.fiber[cmd.site],'bast bundle'),quantity(spec.coils,'coil')+' ready T'+dates.ready+(cmd.site==='plait'&&m.sedgeFit==='loft'?' · collect by T'+dates.expires:''),
       quantity(spec.cost,'store'),!own?.braid&&m.available[cmd.site]&&m.fiber[cmd.site]>=spec.coils&&k.stores>=spec.cost)
   }
   const j=own?.braid,c=rainward.courses[cmd.course]

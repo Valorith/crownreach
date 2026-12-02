@@ -33,3 +33,17 @@ export function portageLimit(job,flood,stores){
   if(stores<1)return 'Needs 1 store for the carrier'
   return ''
 }
+
+// One public plot beside the existing Sedge loom. Only new commissions see the fit.
+export const sedgePlans={
+  wheel:{name:'Twisting wheel',mark:'packetMill',effect:'Paired coils ready one tide earlier'},
+  loft:{name:'Drying loft',mark:'saltLoft',effect:'Finished coils keep four tides longer'}
+}
+export const sedgeCost={stores:2,bast:1}
+export function canFitSedge(m,stores){
+  return m.sedgeFit===null&&stores>=sedgeCost.stores&&m.fiber.plait>=sedgeCost.bast
+}
+export function braidDates(site,pattern,fit,tide){
+  const ready=tide+braidOrders[pattern].tides-Number(site==='plait'&&fit==='wheel'&&pattern==='double')
+  return {ready,expires:ready+(site==='plait'&&fit==='loft'?10:6)}
+}

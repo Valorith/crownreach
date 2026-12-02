@@ -57,6 +57,7 @@ function advice(v){
   if(o){
     let tile=me.home,kind='filed',port,preview
     if(o.type==='loft-berth'){preview='Apply for four tides of landing and supply at Marsh Fell.'}
+    else if(o.type==='sedge-fit'){preview='Fit Sedge House with a public '+(o.plan==='wheel'?'twisting wheel':'drying loft')+'. Two stores and one local bast are used if the plot is still open.'}
     else if(o.type==='braid'||o.type==='braid-ship'){preview=o.type==='braid'?'Commission raincord at the upland loom.':o.course==='seine'?'Carry one coil to Marsh Net Loft for a seine.':'Dispatch the finished hawser to the Alder ferry.'}
     else if(o.type==='winter-run'){preview=o.course==='pans'?'Take pitch to seal the Fennec brine lift.':'Take rimepine pitch to the coastal net loft.'}
     else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}

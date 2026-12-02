@@ -276,3 +276,61 @@ test('a legacy commission has one outlet and appears only at its own loom or cur
   tick(restored);assert.equal(coilParcel(chart(restored,a),'winch'),null)
   assert.equal(at(restored,a).jungle.rack,1);assert.equal(at(restored,a).own.credit,2)
 })
+
+const fit=plan=>({type:'sedge-fit',region:'rainward',plan})
+test('one settled Sedge plot trades a flood-window head start for a later collection window',()=>{
+  const w=createReliefCoast(0),keeper=found(w,'Sedge Keepers',undefined,'merchant')
+  openAtlas(w)
+  const cases={}
+  for(const plan of ['wheel','loft','idle']){
+    const branch=structuredClone(w)
+    if(plan!=='idle')file(branch,keeper,fit(plan))
+    tick(branch)
+    const publicYard=at(branch,keeper).jungle
+    assert.equal(publicYard.sedgeFit,plan==='idle'?null:plan)
+    assert.equal(publicYard.fiber.plait,plan==='idle'?3:2)
+    until(branch,6)
+    const late=found(branch,'Willow Packet',undefined,'merchant')
+    file(branch,late,loom('plait','double'));tick(branch)
+    const j=at(branch,late).own.braid
+    assert.deepEqual([j.coils,j.ready,j.expires],plan==='wheel'?[2,8,14]:plan==='loft'?[2,9,19]:[2,9,15])
+    const away=structuredClone(branch)
+    until(away,15)
+    if(plan==='loft'){
+      file(away,late,ship('chute'));until(away,17)
+      assert.equal(at(away,late).own.credit,4)
+    }else{
+      assert.throws(()=>file(away,late,ship('chute')),/finished braid/)
+      tick(away);assert.equal(at(away,late).own.braid,undefined)
+    }
+    if(plan==='wheel')file(branch,late,ship('chute'))
+    else{
+      assert.throws(()=>file(branch,late,ship('chute')),/finished braid/)
+      tick(branch);file(branch,late,ship('meander'))
+    }
+    const cold=JSON.parse(JSON.stringify(branch))
+    until(cold,12);until(branch,12);assert.deepEqual(cold,branch)
+    assert.equal(at(branch,late).own.credit,4)
+    assert.equal(at(branch,late).own.reedReceipt.tide,plan==='wheel'?9:11)
+    cases[plan]=publicYard
+  }
+  assert.equal(cases.wheel.rack,cases.loft.rack)
+})
+test('Sedge fits are sealed, single purchase, and leave older Rainward worlds and quoted jobs intact',()=>{
+  const {w,a,b}=setup();openAtlas(w)
+  const old=structuredClone(w);delete old.interregions.jungle.sedgeFit
+  openAtlas(old);assert.equal(at(old,a).jungle.sedgeFit,undefined)
+  assert.throws(()=>file(old,a,fit('loft')),/open plot/)
+  const observer=chart(w,b),control=structuredClone(w)
+  file(w,a,fit('wheel'));assert.deepEqual(chart(w,b),observer)
+  file(w,b,fit('loft'));tick(w);tick(control)
+  const winner=[a,b].find(s=>at(w,s).own.reedReceipt.result==='fitted'),loser=winner===a?b:a
+  assert.equal(w.kingdoms[winner].stores,control.kingdoms[winner].stores-2)
+  assert.equal(w.kingdoms[loser].stores,control.kingdoms[loser].stores)
+  assert.equal(at(w,loser).own.reedReceipt.result,'missed')
+  assert.throws(()=>file(w,loser,fit('loft')),/open plot/)
+  const parallel=structuredClone(control)
+  file(parallel,a,fit('wheel'));file(parallel,b,loom('plait','double'));tick(parallel)
+  assert.equal(at(parallel,b).own.braid.ready,8,'A simultaneous build cannot change the filed quote')
+  assert.equal(at(parallel,a).jungle.sedgeFit,'wheel')
+})

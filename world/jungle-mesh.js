@@ -393,6 +393,43 @@ export function coilCarrier(){
   mesh.userData.stride=legs
   return mesh
 }
+// The two public fits share the same pile footings on the work side of Sedge House.
+function sedgeAnnex(b,fit){
+  const p=regionalPosition(rainward.nodes.plait),x=p.x+.63,z=p.z+.25
+  b.id='plait'
+  const post=(u,y,v,h,r=.037)=>beam(b,[x+u,y,z+v],[x+u,h,z+v],r,'#77553d')
+  for(const u of [-.20,.24])for(const v of [-.19,.23])post(u,-.045,v,.67,.046)
+  for(let i=0;i<6;i++){
+    const u=x-.26+i*.099
+    b.quad([u,.68,z-.23],[u+.096,.68,z-.23],[u+.096,.68,z+.28],[u,.68,z+.28],i%2?'#c3a270':'#aa8553')
+  }
+  if(fit==='wheel'){
+    const h=1.03,r=.36
+    for(const d of [-.12,.09]){
+      beam(b,[x-.24,.68,z+d],[x,h,z+d],.044,'#79563e')
+      beam(b,[x+.24,.68,z+d],[x,h,z+d],.044,'#79563e')
+    }
+    beam(b,[x,h,z-.21],[x,h,z+.23],.050,'#e3b568')
+    const rim=a=>[x+Math.cos(a)*r,h+Math.sin(a)*r,z+.15]
+    for(let i=0;i<12;i++){
+      const pt=rim(i*Math.PI/6)
+      beam(b,pt,rim((i+1)*Math.PI/6),.034,i%3?'#bc8445':'#e3bd75')
+      if(i%2===0)beam(b,[x,h,z+.15],pt,.020,'#855b38')
+    }
+    beam(b,[x-r,h,z+.15],[p.x+.18,.97,p.z+.17],.014,'#e5cc90')
+  }else{
+    for(const u of [-.22,.24])for(const v of [-.21,.21])post(u,.66,v,1.26)
+    for(const h of [.81,.97])for(const v of [-.19,.18])
+      beam(b,[x-.22,h,z+v],[x+.24,h,z+v],.026,'#c89d5d')
+    // Steep folded palm thatch sheds the flood rain beyond the raised rack.
+    for(let i=0;i<6;i++){
+      const u=x-.33+i*.115
+      for(const edge of [-1,1])b.quad([u,1.48,z-.02],[u+.12,1.48,z-.02],
+        [u+.14,1.20,z+edge*.34],[u-.012,1.19,z+edge*.34],i%2?'#c29752':'#d8b875')
+    }
+    beam(b,[x-.36,1.49,z-.02],[x+.39,1.49,z-.02],.030,'#92643f')
+  }
+}
 export function reedWorks(m,job,tide){
   const b=new Surface(),p=regionalPosition(rainward.nodes.winch);b.id='winch'
   for(let i=0;i<m.rack;i++)coil(b,p.x-.20+i*.18,p.y,p.z+.09,.090)
@@ -404,6 +441,7 @@ export function reedWorks(m,job,tide){
     for(let j=0;j<3;j++)beam(b,[u+j*.017,.70,loom.z+.28],[u-.044+j*.018,1.06,loom.z+.255],.019,j%2?'#d7ba74':'#b99759')
     beam(b,[u-.027,.86,loom.z+.286],[u+.052,.86,loom.z+.286],.018,'#767953')
   }
+  if(m.sedgeFit==='wheel'||m.sedgeFit==='loft')sedgeAnnex(b,m.sedgeFit)
   if(job&&job.site!=='loom'){
     const n=regionalPosition(rainward.nodes[job.site]);b.id=job.site
     if(tide<job.ready){

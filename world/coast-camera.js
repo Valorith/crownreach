@@ -312,7 +312,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       loomStart=consecutive&&phase!=='empty'&&nearby&&seen&&!document.hidden&&!reduced.matches?performance.now():null
       loomWork.pose(phase,loomStart===null?1:0,loomCount);renderer.shadowMap.needsUpdate=true
     }
-    const signature=[m.rack,m.used,m.fiber.loom,job?.site,job?.coils,job&&v.tide>=job.ready].join('/')
+    const signature=[m.rack,m.used,m.sedgeFit,m.fiber.loom,job?.site,job?.coils,job&&v.tide>=job.ready].join('/')
     if(signature!==cordState){if(rigging){scene.remove(rigging);disposeObject(rigging)}
       rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }

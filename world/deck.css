@@ -558,3 +558,9 @@
 
 #estate-granary:has(.mill-plan[open]:not([hidden]))>:is(.grain-use,.grain-state,.grain-sites,.item-plate) {display:none}
 #estate-granary .mill-plan[open] {margin:2px 0 0}
+
+.sedge-plot{border-top:1px solid #b6aa83;margin-top:4px}
+.sedge-plot summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650;color:#3b5545}
+.sedge-plot>div:not([hidden]){display:flex;gap:4px}
+.sedge-plot svg{width:24px;height:24px;flex-shrink:0}
+.sedge-plot small{display:block;padding:4px 0;color:#4b5646}
