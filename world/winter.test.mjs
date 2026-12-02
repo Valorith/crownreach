@@ -98,3 +98,61 @@ test('an unfunded late charter can crew the cutter while the private ice sled ne
   file(w,a,winter('cutter','drift'));until(w,8)
   assert.equal(at(w,a).own.winterReceipt.amount,1);assert.equal(at(w,a).winter.pitch,1)
 })
+
+
+test('worked fish fund the next open pitch berths equally and only once',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  const legacy=structuredClone(w);delete legacy.interregions.winter.catchFund
+  for(const x of [w,legacy]){file(x,a,winter('runners'));file(x,b,salt);until(x,10)}
+  const m=w.interregions.winter,old=legacy.interregions.winter
+  assert.equal(m.extraCatch,1);assert.equal(old.extraCatch,1)
+  assert.equal(m.catchFund,2);assert.equal(at(w,a).winter.catchShare,1)
+  assert.equal(at(legacy,a).winter.catchShare,0);assert.equal(old.catchFund,undefined)
+  const late=foundMerchant(w,'New crew')
+  assert.equal(at(w,late).winter.catchShare,at(w,a).winter.catchShare)
+  const outsider=chart(w,b).interregions
+  file(w,a,winter('cutter','frost'));file(w,late,winter('cutter','drift'))
+  assert.deepEqual(chart(w,b).interregions,outsider)
+  tick(w)
+  assert.equal(m.catchFund,0)
+  for(const seat of [a,late])assert.equal(at(w,seat).own.cargo.catchShare,1)
+  const cold=JSON.parse(JSON.stringify(w));until(w,14);until(cold,14)
+  assert.deepEqual(cold,w)
+  assert.equal(at(w,a).own.winterReceipt.amount,2);assert.equal(at(w,late).own.credit,2)
+  until(w,18);assert.equal(at(w,late).own.credit,2)
+  assert.equal(at(w,a).own.credit,4)
+  file(legacy,a,winter('cutter'));until(legacy,14)
+  assert.equal(at(legacy,a).own.winterReceipt.amount,1)
+})
+
+test('idle holdings, bare nets and spare purse cannot generate a catch share',()=>{
+  const {w,a}=create();openWinterRoads(w)
+  until(w,55)
+  assert.equal(w.interregions.winter.extraCatch,0)
+  assert.equal(w.interregions.winter.catchFund,0);assert.equal(at(w,a).winter.catchShare,0)
+  file(w,a,winter('runners'));until(w,110)
+  // Even without a salt importer, slow shore salt can work the two actual nets.
+  assert.equal(w.interregions.winter.extraCatch,2);assert.equal(w.interregions.winter.catchFund,4)
+  until(w,160);assert.equal(w.interregions.winter.catchFund,4);assert.equal(w.interregions.winter.extraCatch,2)
+})
+
+
+test('the coastal landlord cannot take the last yard keg ahead of the next carrier in rotation',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  file(w,a,winter('runners'));file(w,b,salt);until(w,10)
+  const late=foundMerchant(w,'Last skiff')
+  w.owners[cfg.nodes.loft.tile]=a // Stress an incumbent who already controls the destination.
+  assert.equal(w.interregions.winter.last,a)
+  assert.equal(at(w,late).winter.stock.frost,1)
+  for(const seat of [a,late])file(w,seat,winter('cutter','frost'))
+  tick(w)
+  assert.equal(at(w,a).own.winterReceipt.result,'missed')
+  assert.equal(at(w,late).own.cargo.source,'frost')
+  assert.equal(w.interregions.winter.catchFund,1)
+  file(w,a,winter('cutter','drift'));tick(w)
+  assert.equal(at(w,a).own.cargo.source,'drift')
+  assert.equal(w.interregions.winter.catchFund,0)
+  until(w,15)
+  assert.equal(at(w,a).own.winterReceipt.amount,2)
+  assert.equal(at(w,late).own.winterReceipt.amount,2)
+})

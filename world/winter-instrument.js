@@ -1,4 +1,4 @@
-import {whiteReach as cfg,iceRoadState} from '/winter-catalog.js'
+import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {arrival} from '/regional-catalog.js'
 const drawings={
  frost:'<path fill="#a7c5ae" d="m4 16 5-9-1 3 4-7 6 12h-5v5H9v-4z"/><path fill="#e6a448" d="M18 12q6 8 1 8t-1-8z"/>',
@@ -26,7 +26,7 @@ function crossingCard(box,{file,pick,plot,chosen,choose}){
     const a=v.interregions,m=a.winter,own=a.own,pending=v.me?.order,booked=pending?.type==='winter-run'
     const cargo=own?.cargo?.region==='white'?own.cargo:null
     const key=cargo?.course??(booked?pending.course:chosen()),from=cargo?.source??(booked?pending.source:source)
-    const course=cfg.courses[key],eta=m.courses[key],yardName=cfg.nodes[from].name
+    const course=cfg.courses[key],fare=course.fee+(cargo?(cargo.catchShare??0):(m.catchShare??0)),eta=m.courses[key],yardName=cfg.nodes[from].name
     plot(from,key,true)
     const ice={'last-ice':'Last ice · breakup T',firm:'Firm ice · breakup T',broken:'Broken lead · freezes T'}[iceRoadState(m)]
     if(forecast.textContent!==ice+m.changes)forecast.textContent=ice+m.changes
@@ -56,12 +56,12 @@ function crossingCard(box,{file,pick,plot,chosen,choose}){
     else if(!m.stock[from])blocked='Yard refills T'+m.gathering[from]
     else if(!m.berths)blocked='Net loft berths full'
     else if(m.purse<course.fee)blocked='Loft cannot cover fee'
-    else if((own?.credit??0)+course.fee>8)blocked='Draw credit at Galehaven'
+    else if((own?.credit??0)+fare>8)blocked='Draw credit at Galehaven'
     else if(v.me.stores<course.provisions)blocked='Sled needs 1 store'
     book.hidden=Boolean(cargo);book.disabled=busy||(!booked&&blocked)
     const price=course.provisions?'1 store':'no stores'
-    book.textContent=booked?'Withdraw pitch run':(pending?'Replace · ':'')+(key==='cutter'?'Crew':'Outfit')+' · '+price+' · +'+course.fee
-    book.title=booked?'Withdraw pitch run':(pending?'Replace order from ':'File from ')+yardName+' for '+course.fee+(course.fee===1?' credit':' credits')+' on delivery'
+    book.textContent=booked?'Withdraw pitch run':(pending?'Replace · ':'')+(key==='cutter'?'Crew':'Outfit')+' · '+price+' · +'+fare
+    book.title=booked?'Withdraw pitch run':(pending?'Replace order from ':'File from ')+yardName+' for '+fare+(fare===1?' credit':' credits')+' on delivery'
     if(blocked&&!booked){book.textContent=blocked;book.title=blocked}
     book.setAttribute('aria-label',book.title)
     book.setAttribute('aria-description',booked?'Cancel this tide’s filing.':blocked||('Loading costs '+price+'.'))
@@ -104,7 +104,7 @@ export function winterDesk(el,{file,pick,plot}){
     const gate=id==='gate';el.classList.toggle('at-gate',gate);comparison.hidden=!gate
     crossing.hidden=gate||cfg.nodes[id].role!=='producer'
     if(gate){passage.update(v,load?.source??(pending?.type==='winter-run'?pending.source:yard));return}
-    const offer=cfg.courses[route]
+    const offer=cfg.courses[route],fare=offer.fee+(m.catchShare??0)
     const filed=pending?.type==='winter-run',source=cfg.nodes[id].role==='producer'
     const stops=load?[load.source,...cfg.courses[load.course].stops]:['frost','drift','loft']
     if(stops.join('/')!==stationKey){
@@ -116,21 +116,24 @@ export function winterDesk(el,{file,pick,plot}){
     front.textContent=(m.hard?'Firm ice · breaks T':'Open lead · freezes T')+m.changes
     lanes.hidden=!source||Boolean(load||filed)
     plot(load?.source??(filed?pending.source:source?id:null),load?.course??(filed?pending.course:route))
+    const dispatch=source&&m.stock[id]?dispatchModel(m):null
     if(source){terms.textContent=m.stock[id]+(m.stock[id]===1?' pitch keg':' pitch kegs')+' · '+m.berths+(m.berths===1?' loft berth':' loft berths')
       if(!m.stock[id])terms.textContent+=' · refill T'+m.gathering[id]
       front.title=id==='frost'?'The pine yard renders a keg every four tides.':'The strand crew recovers resin on two breakup tides in nine.'
     }else if(id==='loft'){terms.textContent=m.pitch+(m.pitch===1?' keg':' kegs')+' · '+m.nets+(m.nets===1?' tarred net':' tarred nets')+' · '+m.extraCatch+' extra smoked catch';front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
     else{terms.textContent=id==='gate'?'The runners cross only on firm ice.':'A lee anchorage stays open through breakup.';front.title=terms.textContent}
+    if(source&&dispatch)front.title+=' The raised '+(dispatch==='cutter'?'boat':'sled')+' marks the quickest funded passage.'
+    lanes.setAttribute('aria-description',source&&dispatch?front.title:'')
     status.textContent=load?(r?.result==='held'?'Holding for ice at ':'Pitch at ')+cfg.nodes[load.at].name:
       filed?'Run filed · tide '+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
-      source?(route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
+      source?(m.catchShare?fare+' credits · includes '+m.catchShare+' from smoked catch':route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
     button.hidden=!filed&&(!source||Boolean(load));button.disabled=busy||!v.me
     if(filed){cmd=null;button.textContent='Withdraw pitch run'}
     else{cmd={type:'winter-run',region:cfg.id,source:id,course:route};button.textContent=pending?'Replace order · haul pitch':offer.provisions?'Haul pitch · 1 provision':'Haul pitch · crew berth'
       if(source&&!load&&own?.cargo)status.textContent='Your freight space is carrying another load.'
       else if(source&&!load&&v.me&&v.me.stores<offer.provisions)status.textContent='No sled provision. The lee cutter offers a crew berth.'
-      else if(source&&!pending&&!load&&(own?.credit??0)+offer.fee>8)status.textContent='Draw trade credit at Galehaven to make room for the fee.'
-      button.disabled||=!m.stock[id]||!m.berths||Boolean(own?.cargo||v.me?.cargo)||(v.me?.stores??0)<offer.provisions||m.purse<offer.fee||(own?.credit??0)+offer.fee>8}
+      else if(source&&!pending&&!load&&(own?.credit??0)+fare>8)status.textContent='Draw trade credit at Galehaven to make room for the fee.'
+      button.disabled||=!m.stock[id]||!m.berths||Boolean(own?.cargo||v.me?.cargo)||(v.me?.stores??0)<offer.provisions||m.purse<offer.fee||(own?.credit??0)+fare>8}
   }
   return {update}
 }

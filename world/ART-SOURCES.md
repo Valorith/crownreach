@@ -40,3 +40,9 @@ The paired slip reuses the original salt crystal in `world/regional-instrument.j
 ### Strategic shipment marks
 
 The original map marks (the parcel stamp, pale course, direction arrow, receiver ring and printed regional names) are drawn and placed by `world/strategic-atlas.js` and styled in `world/deck.css`. `world/coast-camera.js` projects the same leg geometry used by the moving cargo. `world/deck.js` and `world/chart.html` integrate the marks with the map and logbook. `world/shipment-chart.js` supplies the private itinerary and public weather reading from the existing regional catalogs. This pass adds no external image, model or texture.
+
+### White Reach dispatch stand
+
+`world/winter-mesh.js` contains the original modeled trestle, sailboat, freight sled and brass tally pieces. The mesh uses the existing primitives in `world/coast-mesh.js`. `world/coast-camera.js` places and updates it from the public signal computed in `world/winter-catalog.js`. `world/winter-instrument.js` carries the corresponding accessible fare and earliest passage. There are no new external art assets.
+
+At the matched Cairnwick angle the old yard showed the keg, but the only arrival comparison was on the ticket. A staged boat now marks an earlier lee passage. A sled takes its place when runners can arrive sooner. The final placement leaves snow behind the object to keep both silhouettes clear of the roof. The reference was the creator's official still with the small cabbage tag and visibly different crop states. Devlog playback was unavailable in this pass. [ThinMatrix’s official HomeGrown still](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1894560/570cc596f81262cc7aaed5775a9a57e1fe53c8eb/ss_570cc596f81262cc7aaed5775a9a57e1fe53c8eb.600x338.jpg)

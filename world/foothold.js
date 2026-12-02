@@ -24,9 +24,9 @@ export function leads(v){
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]
     const funded=k.stores+(t?.credit??0)>=2
     if(source&&m.supply[source]&&funded&&m.stock<4&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry rose salt',hint:'Galehaven bids '+m.price+' · 2 to load · stamp when smoked'})
-    else if(a.winter.berths&&(t?.credit??0)<8&&a.winter.purse>=1){
+    if((!choices.some(l=>l.kind==='trade')||a.winter.catchShare)&&a.winter.berths&&(t?.credit??0)+1+(a.winter.catchShare??0)<=8&&a.winter.purse>=1){
       const site=['drift','frost'].find(s=>a.winter.stock[s]>0)
-      if(site)choices.push({site,kind:'trade',title:'Crew the pitch cutter',hint:'1 credit on delivery · stamp when a net fishes'})
+      if(site)choices.push({site,kind:'trade',title:'Crew the pitch cutter',hint:a.winter.catchShare?(1+a.winter.catchShare)+' credits · includes fishery share':'1 credit on delivery · stamp when a net fishes'})
     }
   }
   return choices

@@ -1,3 +1,4 @@
+import {catchShare,loftBerths} from './winter-catalog.js'
 // Version two ties real cured lots to the public landing attached to the net loft.
 export const loftTile=3
 const term=4,claimWindow=8
@@ -58,7 +59,8 @@ export function fisheryBook(w,k,book,legal){
   const t=a.traders[k.seat],m=a.winter
   if(k.cargo||t?.cargo)return book.order?.type==='packet'&&t?.cargo?{...book,order:null}:book
   const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white').length
-  if(m.nets+m.pitch*2+shipped*2>=3||m.purse<1||(t?.credit??0)>7)return book
+  const berths=loftBerths(m,shipped)
+  if(!berths||m.nets+m.pitch*2+shipped*2>=3||(t?.credit??0)+1+catchShare(m,berths)>8)return book
   const source=['drift','frost'].find(id=>m.stock[id]>0)
   return source?{...book,order:{type:'winter-run',region:'white',source,course:'cutter'}}:book
 }

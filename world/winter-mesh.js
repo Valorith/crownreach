@@ -1,4 +1,4 @@
-import {whiteReach} from '/winter-catalog.js'
+import {whiteReach,dispatchModel} from '/winter-catalog.js'
 import {Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
 
 function snowFir(b,x,y,z,h,seed){
@@ -224,10 +224,38 @@ function workingPier(b,p,signal){
   const flag=mark.mesh();flag.userData.march=true
   return flag
 }
+// A model ship or sled is raised on the guild's ways when caught fish fund a commission.
+function dispatchStand(b,site,mode,share){
+  const x=site.x-.58,y=site.y,z=site.z+.63
+  const at=(u,h,v)=>[x+u,y+h,z+v]
+  for(const u of [-.21,.19]){
+    beam(b,at(u,0,.095),at(u,.36,-.025),.042,'#72523e')
+    beam(b,at(u,0,-.11),at(u,.36,-.025),.035,'#876444')
+  }
+  beam(b,at(-.32,.32,0),at(.33,.32,0),.044,'#b4834d')
+  if(mode==='cutter'){
+    rings(b,x,y+.34,z,[[.20,0,.048],[.34,.084,.096],[.36,.12,.10,0,0,'#b78350'],[.29,.14,.072]],8,'#365f63')
+    beam(b,at(-.035,.46,0),at(-.035,.90,0),.020,'#73513d')
+    b.tri(at(-.013,.875,0),at(.25,.49,-.018),at(-.013,.50,.045),'#f6dda1')
+    b.tri(at(-.066,.79,0),at(-.24,.49,.012),at(-.07,.52,-.02),'#52898a')
+  }else{
+    for(const v of [-.082,.092]){
+      beam(b,at(-.27,.39,v),at(.24,.39,v),.029,'#804734')
+      beam(b,at(.24,.39,v),at(.335,.465,v),.027,'#ad6842')
+      for(const u of [-.16,.16])beam(b,at(u,.40,v),at(u,.49,v),.021,'#79563e')
+    }
+    beam(b,at(-.25,.49,0),at(.23,.49,0),.067,'#bd8250')
+    pitchKeg(b,x-.10,y+.49,z,.86)
+    beam(b,at(-.23,.49,-.04),at(-.29,.76,-.05),.022,'#664833')
+  }
+  for(let i=0;i<share;i++)rings(b,x-.09+i*.13,y+.17,z+.048,[[.047,0,.034],[.058,.027,.038],[.048,.082,.033]],6,'#dca449')
+}
 export function winterWork(m){
   const b=new Surface(),p=regionalPosition(whiteReach.nodes.loft);b.id='loft'
   for(const id of ['frost','drift']){
     const site=regionalPosition(whiteReach.nodes[id]);b.id=id
+    const model=dispatchModel(m)
+    if(model&&m.stock[id])dispatchStand(b,site,model,m.catchShare)
     for(let i=0;i<m.stock[id];i++)pitchKeg(b,site.x+.14+i*.24,site.y,site.z+.34,1.1)
   }
   b.id='loft'

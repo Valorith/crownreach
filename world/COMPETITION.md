@@ -62,3 +62,28 @@ The baseline reads the harbour menu at local commit `e641808`. Both menus run ag
 Each long run uses temporary SQLite and one loopback game server. Each of the three captains founds a charter through the normal player API with an independent cookie jar. The crown joins first, one trader seven tides later, the other 21 tides later. Existing NPCs act throughout. Offsets change weather, history and inventories before the crown arrives. Seeds break tied territorial choices on the same geography. Only the clock is accelerated. All candidates use their own chart, submit through normal order validation and settle against other captains at the actual cutoff. After the 16th and 39th sets of filings the server exits and reopens the same database before the deadline. Repeated reads check settlement, a continuous replay matches all 56 tide records of the first campaign, and each charter's receipts reconcile to its wallet. The fixture removes its temporary database on exit.
 
 These are deterministic local policies on one chart. They do not sample human diplomacy, coordinated cartels, phone ergonomics over a full campaign, or hosted clock behavior. The seven residual missed leads and preference for salt warrant observation before changing any price, quota or route.
+
+## Pitch for a working fishery
+
+A funded White Reach keg now earns part of the value created by nets that actually fish. On a worked catch, Marsh Net Loft consumes one tarred net and one salt, then sets aside up to two of the three catch credits. The smokehouse takes the rest. The fund holds four credits. It divides those credits across its advertised berths, rounding down, with at most two extra credits per keg. Loading reserves that fare until delivery. Both yards and both passages take the same public commission. No land or berth title is required. A dry rack offers the original rates. Slow local shore salt can sustain some fishing when desert exports stop.
+
+The old ledger shape keeps the original division of receipts. A booked keg without a share settles at its old fee. To try the new ledger on an existing installation without disturbing a world, launch a disposable `npm.cmd run world:playtest` table.
+
+### Matched 56-tide campaigns
+
+Crossriver takes an affordable pitch job ahead of other positive opportunities, while Harbour Guild continues to follow map leads. Both can work other regions, file for a working berth and claim land. The original crown and NPCs act normally. Each phase swaps which trader enters at age 7 and which at age 21. The first three phases are 0, 5 and 11. Evaluation uses the additional phases 17 and 23. These deterministic policy runs measure opportunities and competition; they do not measure human preferences.
+
+| First 30 active tides, summed across rotations | Pitch-first gross | Salt-led gross | Pitch-first freight margin | Salt-led freight margin |
+|---|---:|---:|---:|---:|
+| Original ledger, six matched runs | 94 | 165 | 50 | 87 |
+| Catch share, same six | 113 | 151 | 69 | 71 |
+| Original ledger, four held-out runs | 65 | 108 | 31 | 56 |
+| Catch share, same four | 86 | 103 | 52 | 53 |
+
+Freight margin subtracts the actual credits or stores used to load salt, provision a sled, commission braid or pay the portage, including freight still underway at the horizon. One store and one credit count equally for this comparison. It excludes the time spent at sea, territorial orders, and berth fees. The salt-led captain still earns more gross credit in both sets. In the six main runs, pitch accounted for 74 of the specialist's 148 full-campaign receipts, up from 41 of 135. A dedicated carrier still benefits from a second line of work when the loft is full.
+
+Across the ten updated runs, both human merchants together completed 81 desert ridge and 34 barge voyages, 27 cutters, 19 sleds, six jungle portages and one flood chute. No meander delivery occurred with these specialists. The coast received goods, smoked fish and provided the competing working berth. The land-first crown finished with six or seven holdings in every run. In an additional four held-out open-market runs, Crossriver selected from all desks by posted return. Both Arctic passages, both desert routes and two jungle routes still cleared. One late Crossriver earned just ten gross credits in its first 30 tides in that set.
+
+Late captains' first payments remained at three or four tides in the six matched runs and three in all four held-out rotations. Their combined first-30 margin moved from 67 to 71 in the first set and 43 to 55 in the second. Some individual salt entrants earned less. In a separate last-keg test, the previous carrier controlled the destination tile. A new charter won the contested keg by the normal rotating order; the incumbent loaded from the second yard next tide. This tests access against a landlord and ordinary NPC competition. Coordinated identities or human market manipulation remain untested.
+
+Reproduce the six cases with `node world/coast-competition.mjs --pitch-career`. Add `--legacy-pitch` for the previous ledger and `--held-out` for the two other phases. `node world/coast-competition.mjs --held-out` exercises independent posted-return selection. Each campaign restarts its temporary SQLite host twice with filed orders. The first main campaign also matches an uninterrupted replay.

@@ -2,7 +2,7 @@ import {berthSignal} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,sillWalk,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier} from '/winter-mesh.js'
-import {whiteReach,iceRoadState} from '/winter-catalog.js'
+import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
@@ -210,11 +210,13 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       renderer.shadowMap.needsUpdate=true
     }
     const signal=berthSignal(v),previous=prior&&berthSignal(prior)
-    const signature=[m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
+    const dispatch=dispatchModel(m)
+    const signature=[dispatch,m.catchShare,m.pitch,m.nets,m.stock.frost,m.stock.drift,m.extraCatch,signal?.state,signal?.seat,signal?.state==='contested'?signal.shore:''].join('/')
     if(signature!==loftSignature){
       if(rack){scene.remove(rack);disposeObject(rack)}
       rack=winterWork({...m,signal});scene.add(rack);loftSignature=signature
       canvas.dataset.winterNets=String(m.nets)
+      canvas.dataset.pitchDispatch=dispatch??'idle'
       if(signal)canvas.dataset.pierSignal=signal.state
       const changed=previous&&signal&&(previous.seat!==signal.seat||previous.state!==signal.state)
       hoistStart=changed&&!reduced.matches&&seen?performance.now():null

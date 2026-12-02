@@ -6,6 +6,9 @@ import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {serve} from './server.mjs'
+import {createReliefCoast} from './engine.mjs'
+import {openAtlas} from './regional-trade.mjs'
+import {braidOrders} from './jungle-catalog.js'
 import {leads as currentLeads} from './foothold.js'
 import {greatSites as sites,greatGraph as graph} from '../public/great-chart.js'
 
@@ -16,19 +19,24 @@ const leads=baseline?(await import('data:text/javascript;base64,'+execFileSync('
 // The ordinary loopback server owns SQLite. Only the parent controls the fixture clock via IPC.
 async function serveFixture(){
   let world,now=calendar
+  function legacyLedger(time){
+    const w=createReliefCoast(time);openAtlas(w)
+    delete w.interregions.winter.catchFund
+    return w
+  }
   async function close(){const server=world;world=null;if(server)await server.close()}
   process.once('disconnect',()=>close().catch(error=>{console.error(error);process.exitCode=1}))
   process.on('message',async msg=>{
     try{
       now=msg.now??now
-      if(msg.type==='start'){world=await serve({regions:'play',port:0,file:process.argv[3],now:()=>now});process.send({url:world.url})}
+      if(msg.type==='start'){world=await serve({regions:'play',port:0,file:process.argv[3],now:()=>now,initial:process.argv.includes('--legacy-pitch')?legacyLedger:undefined});process.send({url:world.url})}
       else if(msg.type==='stop'){await close();process.disconnect()}
       else process.send({now})
     }catch(e){console.error(e);process.exitCode=1;process.disconnect()}
   })
 }
 async function openHost(file,now){
-  const child=fork(self,['--fixture',file],{stdio:['ignore','ignore','inherit','ipc'],windowsHide:true,execArgv:['--no-warnings']})
+  const child=fork(self,['--fixture',file,...(process.argv.includes('--legacy-pitch')?['--legacy-pitch']:[])],{stdio:['ignore','ignore','inherit','ipc'],windowsHide:true,execArgv:['--no-warnings']})
   const tell=async msg=>{
     const controller=new AbortController(),reply=once(child,'message',{signal:controller.signal})
     const deadline=setTimeout(()=>controller.abort(),15000)
@@ -74,8 +82,9 @@ function offers(v){
       order:{type:'regional-load',region:'ochre',source:src,course}})
   }
   for(const yard of Object.keys(w.stock))if(w.stock[yard]&&w.berths)for(const [course,fee,cost] of [['runners',2,1],['cutter',1,0]]){
-    if(w.purse>=fee&&v.me.stores>=cost&&t.credit+fee<=8)
-      items.push({site:yard,kind:'pitch',value:(fee-cost)/(w.courses[course].tide-v.tide),order:{type:'winter-run',region:'white',source:yard,course}})
+    const quoted=fee+(w.catchShare??0)
+    if(w.purse>=fee&&v.me.stores>=cost&&t.credit+quoted<=8)
+      items.push({site:yard,kind:'pitch',value:(quoted-cost)/(w.courses[course].tide-v.tide),order:{type:'winter-run',region:'white',source:yard,course}})
   }
   const loom=['loom','plait'].find(id=>j.available[id]&&j.fiber[id]>0)
   if(loom&&j.space&&t.credit<=6&&v.me.stores>=1)items.push({site:loom,kind:'rope',value:1/4,
@@ -100,7 +109,8 @@ function choose(v,role,seed,serviceFirst){
   if(role==='ranger'){
     const rope=desk.find(q=>q.kind==='rope'&&a.jungle.rack===0&&(v.freshet?.canFile||serviceFirst))
     const pitch=serviceFirst&&a.regions[0].stock>0&&!a.winter.pitch&&a.winter.nets<=1&&desk.find(q=>q.kind==='pitch')
-    const job=rope||pitch||desk[0]
+    const specialist=process.argv.includes('--pitch-career')&&desk.find(q=>q.kind==='pitch'&&q.value>0)
+    const job=specialist||rope||pitch||desk[0]
     if(job&&job.value>0)return job.order
   }else{
     const lead=leads(v).find(l=>l.kind==='trade'&&desk.some(o=>o.site===l.site))
@@ -121,10 +131,16 @@ function record(v,plan,prior){
   const ownTrade=own(v),at=v.tide,receipts=[ownTrade.receipt,ownTrade.winterReceipt,ownTrade.reedReceipt].filter(r=>r?.tide===at)
   const sale=receipts.find(r=>['sold','delivered'].includes(r.result))
   const earned=sale?(sale.amount??sale.coils*2):0
+  const loaded=receipts.some(r=>r.result==='loaded')
+  let outlay=0
+  if(loaded&&plan?.type==='regional-load')outlay=2
+  if(loaded&&plan?.type==='winter-run'&&plan.course==='runners')outlay=1
+  if(loaded&&plan?.type==='braid-ship'&&plan.course==='carry')outlay=1
+  if(plan?.type==='braid'&&receipts.some(r=>r.result==='commissioned'))outlay=braidOrders[plan.pattern].cost
   const lost=prior.owners.filter((seat,i)=>seat===v.me.seat&&v.owners[i]!==seat).length
   const difference=prior.freight.credit+earned-ownTrade.credit
   assert.ok(difference>=0,'unaccounted credit income')
-  return {lost,land:landCount(v),supply:v.me.supplied.length,stores:v.me.stores,credit:ownTrade.credit,
+  return {outlay,lost,land:landCount(v),supply:v.me.supplied.length,stores:v.me.stores,credit:ownTrade.credit,
     earned,route:sale?.course,drawn:plan?.type==='trade-draw'?difference:0,spent:plan?.type==='trade-draw'?0:difference,
     delay:receipts.find(r=>['held','waiting','missed','unfilled'].includes(r.result))?.result,
     lease:Number(v.interregions.fishery.berth?.seat===v.me.seat),book:plan?.course??plan?.type??(plan?'landing':'rest')}
@@ -204,14 +220,18 @@ function summary(run){
   for(const key of Object.keys(names)){
     const records=run.rows.map(r=>r[key]).filter(Boolean),final=records.at(-1),first=records.findIndex(r=>r.earned>0)
     const total=k=>records.reduce((n,r)=>n+r[k],0)
-    const routes={},delays={},firstLand=records.findIndex(r=>r.land>0)
+    const receipts={},routes={},delays={},firstLand=records.findIndex(r=>r.land>0)
     for(const r of records){
-      if(r.route)routes[r.route]=(routes[r.route]??0)+1
+      if(r.route){
+        routes[r.route]=(routes[r.route]??0)+1
+        receipts[r.route]=(receipts[r.route]??0)+r.earned
+      }
       if(r.delay)delays[r.delay]=(delays[r.delay]??0)+1
     }
     assert.equal(total('earned')-total('spent')-total('drawn'),final.credit)
     results[key]={active:records.length,firstPay:first<0?null:first+1,earned:total('earned'),drawn:total('drawn'),spent:total('spent'),wallet:final.credit,stores:final.stores,land:final.land,
       supply:final.supply,unsupplied:total('land')-total('supply'),leaseTides:total('lease'),
+      receipts,first30FreightMargin:records.slice(0,30).reduce((n,r)=>n+r.earned-r.outlay,0),
       first30:records.slice(0,30).reduce((n,r)=>n+r.earned,0),firstLand:firstLand<0?null:firstLand+1,peak:Math.max(...records.map(r=>r.land)),lost:total('lost'),delays,routes}
   }
   return {start:run.starts,cases:results,...run.stats}
@@ -226,7 +246,7 @@ else{
   }else await compareRotations()
 }
 async function compareRotations(){
-  const phases=process.argv.includes('--quick')?[[0,143]]:[[0,143],[5,911],[11,3871]]
+  const phases=process.argv.includes('--held-out')?[[17,2603],[23,7057]]:process.argv.includes('--quick')?[[0,143]]:[[0,143],[5,911],[11,3871]]
   for(const [offset,seed] of phases){
     for(const reverse of [false,true]){
       const trial=await play({offset,seed,reverse});console.log(JSON.stringify({offset,seed,early:trial.early,...summary(trial)}))

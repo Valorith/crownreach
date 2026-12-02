@@ -25,3 +25,16 @@ export function iceRoadState(winter){
   if(!winter.hard)return 'broken'
   return winter.courses.runners.held>0?'last-ice':'firm'
 }
+
+export const loftBerths=(winter,underway)=>Math.max(0,Math.min(2-winter.pitch-underway,winter.purse))
+
+// Split only money already set aside from smoked catches between the advertised berths.
+export function catchShare(winter,berths){
+  return berths>0?Math.min(2,Math.floor((winter.catchFund??0)/berths)):0
+}
+
+export function dispatchModel(winter){
+  if(!winter.catchShare||!winter.berths)return null
+  // A tie goes to the provisioning-free boat; the runner needs a funded private load.
+  return winter.purse>=2&&winter.courses.runners.tide<winter.courses.cutter.tide?'runners':'cutter'
+}
