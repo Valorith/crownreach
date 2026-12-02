@@ -16,7 +16,13 @@ Type `stop` at the terminal. To play the activated edition, launch with a **new*
 | `granary` | Existing `build` orders name a tile. The housing record keeps tile, crown/parish kind, keeper and stock. | The estate shows the registered mark alongside the real building and its site-dependent quote. One model stage, one tile. The granary rules set construction, refit, capacity and reach. |
 | `reedbank-rack` | The `ward-build` order names tile 48 and level 1 or 2. The saved `uplandRack` determines actual floor and roof geometry. | A public work occupies one productive tile. Its stage previews use the actual tile’s triangles from each Reedbank mesh. Retirement removes legal construction from *new* lab worlds. Older worlds keep their placed works and power to complete orders. |
 
-Inventory units and marks describe goods. Renaming a unit does not change a cargo quantity. Adding a custom definition makes it browsable in a new world’s edition ledger. It does not author a new resource producer, transport contract, placement rule or destination. Construction footprint is presently one tile. Numeric economy editing in this slice covers salt loading cost. Other displayed costs come from the existing game rules.
+## Put a new good on the quay
+
+Choose **New definition**, enter a permanent ID and display name, and pick a maker's mark. For example, use `juniper-cure`, **Juniper cure**, and the juniper sack. Select **Ochre curing freight**, choose **Rose Steps** or **Fennec Pans**, choose **Galehaven Smokehouse**, and set a ceiling of 2–5 credits. The pattern fits one load in the modeled salt sling. Save and activate the draft, then start a previously unused world name. Found a merchant charter, open **Regions → Ochre March**, and visit the chosen pan. Compare ridge and barge, review the quoted bid and loading cost, and confirm the booking.
+
+In that edition the selected pan packs its normal finite stock as the registered cure. The other pan still packs ordinary salt. Each cargo occupies the captain's hold, pays the existing loading cost, and clears against the smokehouse's stock, rack capacity and purse. The displayed bid is current. Payment uses the arrival bid subject to the contract ceiling and the captain's remaining credit space. One delivered load supplies one fish-curing lot. At most one active curing contract can supply an edition. Retire it or activate a reference-only revision before offering another. A salt factor cannot substitute freight between pans selling different products.
+
+Custom goods without this pattern and custom structures remain reference entries. Existing placed buildings keep their authored rules. Inventory labels and unit names do not change cargo quantities.
 
 ## Durability and boundaries
 
@@ -27,3 +33,5 @@ Only the explicit loopback launcher serves editor routes. Host and mutation orig
 ## Verification
 
 Run `npm.cmd run world:catalog:test` and `node world/catalog/browser.mjs`. The latter uses local Chrome or Edge and an injected test clock. It exercises explicit activation, stage specimens, server rejection of a duplicate upgrade model, two browser permissions, two historical editions, retirement, a real booked load, a cold return with cargo and a paid sale. Screenshots are written under `outputs/harbour-register/`. Server-side role management for a hosted editor would require a separately authorized identity and deployment design.
+
+Run `node world/catalog/browser.mjs --freight` for the new-definition rehearsal. The captures are in `outputs/catalog-freight/`.

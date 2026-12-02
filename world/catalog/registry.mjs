@@ -1,5 +1,5 @@
 // IDs on the left are durable. Model entries correspond to the original procedural builders.
-export const icons=['stock','salt','keg','coil','granary','saltLoft','awning','timber','fish']
+export const icons=['stock','salt','juniper','keg','coil','granary','saltLoft','awning','timber','fish']
 export const models={
   'hoisted-salt':{kind:'goods',name:'Salt sling',builder:'coast-mesh.js#hoistedSalt'},
   'pitch-sledge':{kind:'goods',name:'Laden pitch sledge',builder:'winter-mesh.js#winterCarrier'},
@@ -29,6 +29,13 @@ export function validate(item){
     if(!['load','keg','coil','crate'].includes(item.unit))throw Error('Choose a supported cargo unit.')
     if(item.model!==null&&(typeof item.model!=='string'||models[item.model]?.kind!=='goods'))throw Error('Choose a cargo model or icon only.')
     if(builtin&&item.model!==builtin.model)throw Error('This cargo uses its authored transport model.')
+    if(!builtin&&item.trade!==undefined){
+      fields.push('trade')
+      const t=item.trade
+      if(!t||typeof t!=='object'||Object.keys(t).length!==4||t.pattern!=='ochre-cure'||!['rose','fennec'].includes(t.supplier)||t.outlet!=='market')throw Error('Choose an Ochre supplier, the curing freight pattern and Galehaven Smokehouse.')
+      if(item.unit!=='load'||item.model!=='hoisted-salt')throw Error('Curing freight travels as a load in the salt sling.')
+      if(!Number.isInteger(t.bidLimit)||t.bidLimit<2||t.bidLimit>5)throw Error('The smokehouse bid ceiling must be 2–5 credits.')
+    }
     if(id==='salt'){
       fields.push('loadCost')
       if(!Number.isInteger(item.loadCost)||item.loadCost<1||item.loadCost>3)throw Error('Salt loading costs 1–3 provisions.')

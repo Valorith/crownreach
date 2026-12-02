@@ -2,6 +2,7 @@ import {ochre,reedbankWard,wardPermit,producers,reedbankStages,towpathPhase,canC
 const draw={
  coil:'<path fill="#af9162" d="M3 13c0-8 18-10 18-2s-15 10-15 4 11-8 11-4-7 6-7 3"/><path d="m4 15 2 5 11-2 4 3"/>',
  granary:'<path fill="#c69b64" d="M2 10 12 3l10 7-2 2H4z"/><path fill="#7d9580" d="M5 12h14v7H5z"/><path d="M7 19v3m10-3v3M9 14h6v5"/>',
+ juniper:'<path fill="#dcc092" d="m5 11 4-4-1-4 7 1-1 4 5 4 2 7-5 3-11-2z"/><path d="m8 8 7 1m-7 7 8-5"/><path fill="#74937b" d="m12 13-2-4 4 2 3-1-1 4z"/><circle fill="#596d88" cx="12" cy="16" r="2"/><circle fill="#72849a" cx="16" cy="15" r="2"/>',
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  stock:'<path fill="#c58a58" d="m3 10 9-3 9 3-1 10-8 2-8-3z"/><path fill="#ebc7ac" d="m4 10 4-6 3 3 4-5 5 8-8 3z"/><path d="m4 14 8 3 8-3m-8-1v9"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -126,7 +127,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
   function quoteKey(v,id,way){
     const m=v.interregions.regions.find(r=>r.id===ochre.id),lane=m.courses[way]
-    return JSON.stringify([v.tide,id,way,m.supply[id],m.price,m.loadCost,lane.tide,lane.held,lane.towpath,
+    return JSON.stringify([v.tide,id,way,m.supply[id],m.offers?.[id]??m.price,m.loadCost,lane.tide,lane.held,lane.towpath,
       Math.min(m.loadCost,v.interregions.own?.credit??0),v.me?.order])
   }
   function review(way){
@@ -165,7 +166,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     showWard(v,m,id==='market')
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
-    const salt=v.interregions.itemEdition?.items.salt
+    const offer=m.offers?.[home?id:load?.source??r?.source],price=offer?.price??m.price
+    const salt=v.interregions.itemEdition?.items[offer?.good??'salt']
     // Resolve from the world's immutable edition. Player cargo supplies the saved goods ID.
     const carried=load&&v.interregions.itemEdition?.items[load.good]
     manifest.hidden=!carried
@@ -173,8 +175,10 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       manifest.dataset.itemId=load.good;manifest.innerHTML=sign(carried.icon)
       const entry=document.createElement('span');entry.textContent=carried.label+' · 1 '+carried.unit+' aboard';manifest.append(entry)
     }
-    if(salt&&docket.dataset.itemId!=='salt'){
-      docket.dataset.itemId='salt'
+    if(salt&&docket.dataset.itemId!==salt.id){
+      docket.dataset.itemId=salt.id
+      docket.setAttribute('aria-label',salt.label+' market quote')
+      discard.setAttribute('aria-label','Discard '+salt.label+' quote')
       const cell=docket.firstChild
       cell.firstChild.outerHTML=sign(salt.icon)
       cell.lastChild.firstChild.nodeValue=salt.label
@@ -188,7 +192,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     pennant.setAttribute('aria-pressed',String(watching))
     el.dataset.following=String(watching)
     stations.hidden=Boolean(load);chain.hidden=!load
-    const factor=own?.factor,canHire=home&&!pending&&!own?.cargo&&!v.me?.cargo&&!factor&&own?.credit>=1
+    const factor=own?.factor,canHire=!m.offers&&home&&!pending&&!own?.cargo&&!v.me?.cargo&&!factor&&own?.credit>=1
     factorBox.hidden=!factor&&!canHire;factorButton.hidden=!canHire;factorButton.disabled=running||!canHire
     factorBox.firstChild.textContent=factor?'Factor at '+ochre.nodes[factor.source].name+' · through T'+factor.until:
       'One spare load here if your other pan sells out. Local bids go first. Six tides.'
@@ -206,7 +210,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       b.setAttribute('aria-pressed',String(stops[i]===id))
     })
     const [bid,front]=tally.children
-    bid.lastChild.textContent='Bid '+m.price;bid.title='Galehaven has '+m.stock+' salt and '+m.till+' in its till'
+    bid.lastChild.textContent='Bid '+price;bid.title='Galehaven has '+m.stock+' salt and '+m.till+' in its till'
     const dust=ochre.weather.closed.includes(v.tide%ochre.weather.cycle)
     front.lastChild.textContent=dust?'Pass closed':'Dust T'+m.nextDust
     front.title=dust?'The dust wall is holding caravans at Red Notch':'Next dust closure at Red Notch, tide '+m.nextDust
@@ -227,6 +231,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     if(id==='rose'&&route==='ridge'&&!load&&!regional&&!r){
       report=eta.held?'Ridge arm down · '+eta.held+' dust '+(eta.held===1?'tide':'tides'):'Ridge arm up · clear at crossing'
     }
+    if(paid&&r.good&&r.good!=='salt')report=(v.interregions.itemEdition?.items[r.good]?.label??r.good)+' sold for '+r.amount+' · account '+own.credit
     if(id==='market'&&m.riverLots!=null){
       const stage=reedbankStages[m.riverLots].name
       terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'
@@ -268,7 +273,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}
-    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route};button.disabled||=!m.supply[id]||Boolean(v.me?.cargo||own?.cargo)||(v.me?.stores??0)+(own?.credit??0)<m.loadCost}
+    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route,...(offer&&offer.good!=='salt'?{good:offer.good}:{})};button.disabled||=!m.supply[id]||Boolean(v.me?.cargo||own?.cargo)||(v.me?.stores??0)+(own?.credit??0)<m.loadCost}
     else if(id==='market'&&own?.credit){
       const available=Math.min(v.interregions.drawRoom,own.credit)
       order={type:'trade-draw',region:ochre.id}
@@ -295,8 +300,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       const [stock,buyer]=docket.children
       stock.lastChild.lastChild.textContent=m.supply[id]+' '+(salt?.unit??'load')+(m.supply[id]===1?'':'s')
       stock.title=m.supply[id]+' loads of '+(salt?.label??'rose salt')+' available at '+selected.name
-      buyer.lastChild.lastChild.textContent='Bid now · '+m.price
-      buyer.title='Galehaven currently offers '+m.price+' trade credits per load. Payment uses the bid and available credit space at delivery.'
+      buyer.lastChild.lastChild.textContent='Bid now · '+price
+      buyer.title=(salt?.trade?'Contract ceiling '+salt.trade.bidLimit+' credits. ':'')+'Galehaven currently offers '+price+' trade credits per load. Payment uses the bid and available credit space at delivery.'
       for(const [way,b] of lanes){
         const arrival=m.courses[way],delay=arrival.towpath?'Towpath':arrival.held?'Dust +'+arrival.held:''
         b.lastChild.textContent=(way==='ridge'?'Ridge':'Barge')+' · T'+arrival.tide+(delay?' · '+delay:'')
@@ -310,7 +315,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       costLine.textContent=quoted?cost+' on loading':''
       costLine.hidden=!quoted
       button.setAttribute('aria-label',quoted?(pending?'Confirm replacement':'Confirm')+' · '+cost+' if loaded':
-        stale?'Quote changed. Review current terms':'Review salt loading quote')
+        stale?'Quote changed. Review current terms':'Review '+(salt?.label??'salt')+' loading quote')
       button.title=quoted?ochre.courses[route].name+' to Galehaven, expected tide '+m.courses[route].tide+'. Charged only when loaded. The bid can change before sale.':'Review the current load and route before filing.'
       if(quoted)button.setAttribute('aria-description',button.title)
       else button.removeAttribute('aria-description')

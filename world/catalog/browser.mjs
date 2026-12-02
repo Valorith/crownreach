@@ -5,13 +5,15 @@ import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {startLab} from './lab.mjs'
+import {freightRehearsal} from './freight-browser.mjs'
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-catalog-browser-'))
-const out=path.resolve('outputs','harbour-register')
+const freight=process.argv.includes('--freight')
+const out=path.resolve('outputs',freight?'catalog-freight':'harbour-register')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(s=>s&&existsSync(s))
 let time=Date.now(),host,browser,port=0
 const open=async name=>{host=await startLab({directory,name,port,now:()=>time,tideSeconds:30});port=+new URL(host.url).port}
 const stop=async()=>{const previous=host;host=null;if(previous)await previous.close()}
-try{
+async function rehearse(){
   await mkdir(out,{recursive:true});await open('first')
   browser=await chromium.launch({executablePath,headless:true})
   const owner=await browser.newContext({viewport:{width:1080,height:860},reducedMotion:'reduce'})
@@ -21,7 +23,12 @@ try{
   await admin.goto(host.url+'/catalog/access');await admin.getByRole('button',{name:'Request access'}).click()
   const code=(await admin.getByRole('status').textContent()).match(/[a-f0-9]{8}$/)??(await admin.getByText(/At the terminal/).textContent()).match(/[a-f0-9]{8}$/)
   assert.ok(host.approve(code[0]))
-  await admin.getByRole('link',{name:/Open register/}).click();await admin.locator('#label').fill('Sunpan salt')
+  await admin.getByRole('link',{name:/Open register/}).click()
+  if(freight){
+    await freightRehearsal({admin,player,normal,out,open,stop,url:()=>host.url,timeAt:t=>{time=t},approve:code=>host.approve(code)})
+    assert.deepEqual(errors,[]);return
+  }
+  await admin.locator('#label').fill('Sunpan salt')
   await admin.getByRole('button',{name:'Use salt mark',exact:true}).press('Enter')
   await admin.locator('#cost').fill('3');await admin.getByRole('button',{name:'Save draft'}).click()
   await admin.getByText('Draft saved.',{exact:true}).waitFor()
@@ -104,4 +111,5 @@ try{
   assert.equal((await read()).me.name,'Sunpan Carrier')
   assert.deepEqual(errors,[])
   console.log(JSON.stringify({stableId:'salt',bookedCost:3,edition,paid,reedbankTriangles:stages,images:out}))
-}finally{try{await browser?.close()}finally{try{await stop()}finally{await rm(directory,{recursive:true,force:true})}}}
+}
+try{await rehearse()}finally{try{await browser?.close()}finally{try{await stop()}finally{await rm(directory,{recursive:true,force:true})}}}

@@ -114,3 +114,5 @@ Compared the matched phone captures with the previously verified [HomeGrown devl
 ## Harbour register
 
 The coil and staddle-stone granary marks are original SVG paths in `world/regional-instrument.js`, alongside the existing salt, crate, keg and loft marks. The register shares the game’s marks. Its specimens in `world/catalog/specimen.js` draw triangles from the original `world/coast-mesh.js`, `world/winter-mesh.js` and `world/jungle-mesh.js` builders. Reedbank isolates the floor and roof triangles tagged to estate tile 48. Model bindings and icon IDs are in `world/catalog/registry.mjs`. No downloaded art or duplicate model files.
+
+The juniper cure mark is an original SVG drawing of a tied sack and berry sprig in `world/regional-instrument.js` (key `juniper`). Its cargo uses `hoistedSalt` in `world/coast-mesh.js`, the same original sling shown at the barge transfer and in the editor specimen. The registered icon and model references are in `world/catalog/registry.mjs`.

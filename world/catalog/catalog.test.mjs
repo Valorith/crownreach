@@ -8,6 +8,7 @@ import {seeds,validate} from './registry.mjs'
 import {startLab} from './lab.mjs'
 import {createReliefCoast,chart,found,setOrders,tick} from '../engine.mjs'
 import {openAtlas} from '../regional-trade.mjs'
+import {checkpoint,homecoming} from '../homecoming.mjs'
 async function temp(t){
   const d=await mkdtemp(path.join(os.tmpdir(),'crownreach-register-'))
   t.after(()=>rm(d,{recursive:true,force:true}));return d
@@ -96,4 +97,59 @@ test('loopback owner approval is session-bound, revocable on restart and unavail
     const again=await(await request(a,'/catalog/request','POST')).json();h.approve(again.code)
     assert.equal((await(await request(a,'/catalog/items')).json()).items.find(r=>r.id==='salt').draft.label,item.label)
   }finally{await h.close()}
+})
+
+
+const cure={id:'juniper-cure',label:'Juniper cure',type:'goods',unit:'load',icon:'juniper',model:'hoisted-salt',
+  trade:{pattern:'ochre-cure',supplier:'fennec',outlet:'market',bidLimit:4}}
+test('only one complete and registered pan-to-smokehouse contract can enter an edition',()=>{
+  for(const trade of [null,{}, {...cure.trade,supplier:'missing'}, {...cure.trade,outlet:'fennec'},
+    {...cure.trade,pattern:'winter-run'}, {...cure.trade,bidLimit:0}, {...cure.trade,bidLimit:4.5}, {...cure.trade,bidLimit:6},
+    {...cure.trade,url:'https://invalid.example'}])assert.throws(()=>validate({...cure,trade}))
+  assert.throws(()=>validate({...cure,model:null}));assert.throws(()=>validate({...cure,unit:'keg'}))
+  assert.throws(()=>validate({...seeds[0],trade:cure.trade}))
+  const db=openCatalog(':memory:')
+  try{
+    draft(db,cure,0);const first=db.snapshot()
+    action(db,'activate',cure.id,1)
+    const other={...cure,id:'smoked-cure',trade:{...cure.trade,supplier:'rose'}}
+    draft(db,other,0);assert.throws(()=>action(db,'activate',other.id,1),/One pan/)
+    assert.equal(db.snapshot().items[other.id],undefined);assert.equal(first.items[cure.id],undefined)
+    action(db,'retire',cure.id,2);action(db,'activate',other.id,1)
+    assert.equal(db.snapshot().items[other.id].trade.supplier,'rose')
+  }finally{db.close()}
+})
+test('a curing commission competes for existing loads, travels and clears against the actual buyer purse',()=>{
+  const db=openCatalog(':memory:')
+  try{
+    draft(db,cure,0);action(db,'activate',cure.id,1)
+    const w=createReliefCoast(0);w.itemEdition=db.snapshot();openAtlas(w)
+    const a=found(w,'Juniper Cart',0,'merchant'),b=found(w,'Curing House',4,'merchant')
+    const file=(s,order)=>setOrders(w,s,{tide:w.tide,policy:w.kingdoms[s].policy,order})
+    const board=(world,s)=>chart(world,s).interregions
+    const run={type:'regional-load',region:'ochre',source:'fennec',course:'barge',good:cure.id}
+    const pan=board(w,a).regions[0];assert.deepEqual(pan.offers,{rose:{good:'salt',price:5},fennec:{good:cure.id,price:4}})
+    for(const bad of [{...run,good:'salt'},{...run,source:'rose'},{...run,good:'raincord'},{...run,price:8},{...run,outlet:'rose'},{...run,course:'cutter'}])assert.throws(()=>file(a,bad))
+    assert.throws(()=>file(a,{type:'regional-factor',region:'ochre',source:'rose'}),/different goods/)
+    const idle=structuredClone(w),observer=chart(w,b);file(a,run);assert.deepEqual(chart(w,b),observer);file(b,run)
+    action(db,'retire',cure.id,2);tick(w);tick(idle)
+    const [winner,loser]=[a,b].sort((x,y)=>Number(Boolean(board(w,y).own.cargo))-Number(Boolean(board(w,x).own.cargo)))
+    assert.equal(board(w,winner).own.cargo.good,cure.id);assert.equal(board(w,loser).own.receipt.result,'unfilled')
+    assert.equal(w.kingdoms[loser].stores,idle.kingdoms[loser].stores);assert.equal(w.kingdoms[winner].stores,idle.kingdoms[winner].stores-2)
+    assert.equal(board(w,winner).regions[0].supply.fennec,0)
+    tick(w);assert.equal(board(w,winner).own.cargo.at,'well')
+    tick(w);assert.equal(board(w,winner).own.cargo.at,'slip')
+    const poor=structuredClone(w);poor.interregions.markets.ochre.till=2
+    for(const [world,price] of [[w,4],[poor,2]]){
+      const before=checkpoint(chart(world,winner))
+      const m=world.interregions.markets.ochre,stock=m.stock,purse=m.till;tick(world)
+      const own=board(world,winner).own
+      const report=homecoming(chart(world,winner),before,[]).delivery
+      assert.equal(report.good,cure.id);assert.equal(report.sale,price)
+      assert.equal(own.receipt.good,cure.id);assert.equal(own.receipt.price,price);assert.equal(own.receipt.amount,price)
+      assert.equal(own.cargo,null);assert.equal(own.credit,price);assert.equal(m.till,purse-price)
+      assert.equal(m.stock,stock+1);const cured=m.cured;tick(world);assert.equal(m.cured,cured+1)
+      assert.equal(board(world,winner).own.credit,price)
+    }
+  }finally{db.close()}
 })

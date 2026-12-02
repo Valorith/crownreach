@@ -571,7 +571,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       if(returnReceipt?.site===station)$('deck-caption').textContent=returnReceipt.label+' · tide '+returnReceipt.tide
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
       if(returnReceipt?.site===station&&returnReceipt.sale!=null){
-        $('deck-detail').textContent='Salt sold · '+returnReceipt.sale+(returnReceipt.sale===1?' credit':' credits')
+        $('deck-detail').textContent=(v.interregions?.itemEdition?.items[returnReceipt.good??'salt']?.label??'Salt')+' sold · '+returnReceipt.sale+(returnReceipt.sale===1?' credit':' credits')
         $('deck-detail').hidden=false
       }
       const selectedDesk=verdant?jungle:polar?winter:desk

@@ -21,6 +21,10 @@ export function regionalExtension(preset){
   if(preset==='winter')return openWinterRoads
   return preset?openRegionalRoads:null
 }
+// Only an explicitly activated, world-pinned curing contract can change a pan's goods.
+function commission(w){return w.itemEdition&&Object.values(w.itemEdition.items).find(item=>item.trade?.pattern==='ochre-cure')}
+function panGood(contract,source){return contract&&contract.trade.supplier===source?contract.id:'salt'}
+function saleBid(price,contract,good){return contract&&good===contract.id?Math.min(price,contract.trade.bidLimit):price}
 const capacity=8
 const saltCost=w=>w.itemEdition?.items.salt?.loadCost??2
 const wardAvailable=w=>!w.itemEdition||Boolean(w.itemEdition.items['reedbank-rack'])
@@ -83,8 +87,10 @@ export function regionalOrder(w,k,cmd,limit){
       throw Error('This timber raft needs an open contract, a free crew and one store.')
     return {type:cmd.type,region:'ochre',crest:cmd.crest,use:cmd.use}
   }
-  if(!m||!cfg||Object.keys(cmd).some(key=>!['type','region','source','course'].includes(key)))throw Error('Unknown regional contract.')
+  const contract=commission(w)
+  if(!m||!cfg||Object.keys(cmd).some(key=>!['type','region','source','course'].includes(key)&&!(cmd.type==='regional-load'&&key==='good')))throw Error('Unknown regional contract.')
   if(cmd.type==='regional-factor'){
+    if(contract)throw Error('The two pans sell different goods. A factor cannot substitute the other load.')
     if(Object.keys(cmd).length!==3||!producers(cfg).includes(cmd.source))throw Error('Choose a salt pan for the factor.')
     if(!trader||trader.credit<1||trader.cargo||k.cargo||trader.factor)throw Error('Hire one factor with earned trade credit between voyages.')
     return {type:'regional-factor',region:cmd.region,source:cmd.source}
@@ -95,18 +101,25 @@ export function regionalOrder(w,k,cmd,limit){
   }
   if(!producers(cfg).includes(cmd.source)||!Object.hasOwn(cfg.courses,cmd.course))throw Error('Choose a posted supplier and route.')
   if(trader?.cargo||k.cargo||!m.supply[cmd.source]||k.stores+(trader?.credit??0)<saltCost(w))throw Error('That load or carrying capacity is unavailable.')
-  return {type:'regional-load',region:cmd.region,source:cmd.source,course:cmd.course}
+  const good=panGood(contract,cmd.source)
+  if((cmd.good??'salt')!==good)throw Error('Review the item offered at this supplier before booking.')
+  return {type:'regional-load',region:cmd.region,source:cmd.source,course:cmd.course,...(good==='salt'?{}:{good})}
 }
 export function regionalView(w,k,limit){
   const atlas=w.interregions
   if(!atlas)return null
+  const contract=commission(w)
   return {...(w.itemEdition?{itemEdition:w.itemEdition}:{}),...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
     const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
       towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
-    return {...river,id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:saltCost(w),
+    const price=bid(cfg,m)
+    const offers=contract?Object.fromEntries(producers(cfg).map(source=>{
+      const good=panGood(contract,source);return [source,{good,price:saleBid(price,contract,good)}]
+    })):null
+    return {...river,...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
@@ -115,11 +128,11 @@ function loadLot(cfg,m,k,trader,cmd,tide,buyCost,usedFactor=false){
   const credit=Math.min(buyCost,trader.credit)
   trader.credit-=credit;k.stores-=buyCost-credit
   m.supply[cmd.source]--;m.lastCarrier=k.seat
-  trader.cargo={region:cmd.region,good:cfg.nodes[cmd.source].good,source:cmd.source,at:cmd.source,course:cmd.course,step:0}
+  trader.cargo={region:cmd.region,good:cmd.good??cfg.nodes[cmd.source].good,source:cmd.source,at:cmd.source,course:cmd.course,step:0}
   trader.receipt={result:'loaded',tide,at:cmd.source,...(usedFactor?{factor:true}:{})}
 }
 export function moveRegionalCargo(w,crowns,tide,limit){
-  const buyCost=saltCost(w)
+  const buyCost=saltCost(w),contract=commission(w)
   const atlas=w.interregions
   if(!atlas)return
   for(const [key,m] of Object.entries(atlas.markets)){
@@ -146,7 +159,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
       if(!accepted)continue
       k.stores--;trader.credit-=order.level;m.uplandRack=order.level
     }
-    const price=bid(cfg,m),missed=[]
+    const openingBid=bid(cfg,m),missed=[]
     for(const k of sorted){
       const cmd=k.order,ours=['regional-load','trade-draw','regional-factor'].includes(cmd?.type)&&cmd.region===key
       if(ours)k.order=null
@@ -171,6 +184,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
         load.at=course.stops[at];load.step++
         if(load.step<course.stops.length){trader.receipt={result:'moved',tide,at:load.at};continue}
         // A full yard cannot buy another consignment until the smokehouse consumes a load.
+        const price=saleBid(openingBid,contract,load.good)
         const reason=m.stock>=rackCapacity(buyer,m)?'yard':m.till<price||price===0?'purse':trader.credit>=capacity?'account':null
         if(reason){load.step--;trader.receipt={result:'waiting',reason,tide,at:load.at};continue}
         const settled=Math.min(price,m.till,capacity-trader.credit)
@@ -180,10 +194,10 @@ export function moveRegionalCargo(w,crowns,tide,limit){
         continue
       }
       if(!ours||cmd.type!=='regional-load')continue
-      if(load||k.cargo||!m.supply[cmd.source]||k.stores+trader.credit<buyCost){
+      if((cmd.good??'salt')!==panGood(contract,cmd.source)||load||k.cargo||!m.supply[cmd.source]||k.stores+trader.credit<buyCost){
         trader.receipt={result:'unfilled',tide,at:cmd.source}
         const factor=trader.factor
-        if(!load&&!k.cargo&&!m.supply[cmd.source]&&factor?.region===key&&factor.source!==cmd.source&&k.stores+trader.credit>=buyCost)
+        if(!contract&&!load&&!k.cargo&&!m.supply[cmd.source]&&factor?.region===key&&factor.source!==cmd.source&&k.stores+trader.credit>=buyCost)
           missed.push({k,trader,cmd:{...cmd,source:factor.source}})
         continue
       }

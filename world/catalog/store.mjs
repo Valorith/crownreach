@@ -27,7 +27,9 @@ export function openCatalog(file){
         db.prepare('INSERT INTO catalog_items(id,rev,draft) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET draft=excluded.draft,rev=rev+1').run(id,JSON.stringify(item))
       }else if(action==='activate'){
         if(!old?.draft||old.retired)throw Error('Save a valid draft first.')
-        validate(JSON.parse(old.draft))
+        const next=validate(JSON.parse(old.draft))
+        if(next.trade&&db.prepare('SELECT active FROM catalog_items WHERE retired=0 AND active IS NOT NULL AND id<>?').all(id).some(row=>JSON.parse(row.active).trade))
+          throw Error('One pan must keep ordinary salt. Retire the current contract or activate it as reference only first.')
         db.prepare('UPDATE catalog_items SET active=draft,draft=NULL,rev=rev+1 WHERE id=?').run(id)
       }else if(action==='retire'){
         if(!old?.active||old.retired)throw Error('Choose an active definition.')

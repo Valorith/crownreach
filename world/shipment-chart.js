@@ -22,7 +22,7 @@ export function chartShipment(v){
     }else if(cfg===ochre&&trade.receipt?.result==='waiting'&&trade.receipt.tide===v.tide){
       warning={site:end,text:{yard:'Salt yard full',purse:'Buyer short of credit',account:'Draw your balance'}[trade.receipt.reason]??'Awaiting sale'}
     }
-    return {load,at:load.at,end,name:(cfg.nodes[end]??whiteReach.nodes[end]).name,good:goods[load.region],arrival:eta.tide,warning,
+    return {load,at:load.at,end,name:(cfg.nodes[end]??whiteReach.nodes[end]).name,good:v.interregions.itemEdition?.items[load.good]?.label??goods[load.region],arrival:eta.tide,warning,
       timing:warning?.site===end&&!eta.towpath?'Awaiting sale':'ETA T'+eta.tide}
   }
   const packet=v.relief?.cargo

@@ -22,7 +22,7 @@ export function showDispatch(v) {
       lines.push('Your holdings and supply links are as you left them.')
     const receipt=report.delivery
     if(receipt){
-      const result=receipt.sale==null?receipt.label:'Salt sold for '+receipt.sale+(receipt.sale===1?' credit':' credits')
+      const result=receipt.sale==null?receipt.label:(v.interregions?.itemEdition?.items[receipt.good??'salt']?.label??'Salt')+' sold for '+receipt.sale+(receipt.sale===1?' credit':' credits')
       lines.push(result+' on tide '+receipt.tide+'.')
     }
     if(report.ferry)lines.push('Alder Ferry '+(report.ferry.kind==='ferry-open'?'reopened':'washed out')+' on tide '+report.ferry.tide+'.')

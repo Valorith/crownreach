@@ -1,4 +1,5 @@
 import {ochre} from '/regional-catalog.js'
+import {sign} from '/regional-instrument.js'
 
 // The ferry ticket reads the same public board and personal account as the regional desks.
 export function crestTicket(box,{saltIcon,ropeIcon,visit}){
@@ -25,8 +26,14 @@ export function crestTicket(box,{saltIcon,ropeIcon,visit}){
     if(box.hidden)return
     const credit=a.own.credit,fromWallet=Math.min(m.loadCost,credit),fromStores=m.loadCost-fromWallet
     saltSite=Object.keys(m.supply).sort((x,y)=>m.supply[y]-m.supply[x])[0]
+    const offer=m.offers?.[saltSite],price=offer?.price??m.price
+    const item=a.itemEdition?.items[offer?.good??'salt']
+    if(item&&salt.dataset.good!==item.id){
+      salt.firstElementChild.outerHTML=sign(item.icon);salt.dataset.good=item.id
+      salt.querySelector('b').textContent=item.label
+    }
     const space=8-credit+fromWallet
-    const bid='bid now '+m.price+' cr'+(space<m.price?' (wallet fits '+space+')':'')
+    const bid='bid now '+price+' cr'+(space<price?' (wallet fits '+space+')':'')
     const cost=[fromWallet&&fromWallet+' cr',fromStores&&fromStores+(fromStores===1?' store':' stores')].filter(Boolean).join(' + ')
     let term='Load '+cost+' · '+bid
     if(a.own.cargo||v.me.cargo)term='Hold occupied · '+bid

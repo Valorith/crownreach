@@ -13,7 +13,7 @@ function lastDelivery(v,since){
   ]
   const receipts=candidates.filter(([r,result])=>r?.result===result&&r.tide>since)
     .map(([r,result,site])=>({site,tide:r.tide,label:'Delivered while away',
-      ...(result==='sold'?{sale:r.amount}:{})}))
+      ...(result==='sold'?{sale:r.amount,...(r.good&&r.good!=='salt'?{good:r.good}:{})}:{})}))
   const timber=own.timberReceipt
   if(timber?.accepted&&timber.tide>since)receipts.push({site:'market',tide:timber.tide,
     label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})

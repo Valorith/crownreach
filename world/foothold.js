@@ -56,7 +56,7 @@ export function leads(v,name=id=>'Tile '+id){
   else if(!k.cargo){
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]
     const funded=m&&k.stores+(t?.credit??0)>=m.loadCost
-    if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items.salt.label??'rose salt'),hint:'Galehaven bids '+m.price+' · '+m.loadCost+' to load · stamp when smoked'})
+    if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
     if((!choices.some(l=>l.kind==='trade')||a.winter.catchShare)&&a.winter.berths&&(t?.credit??0)+1+(a.winter.catchShare??0)<=8&&a.winter.purse>=1){
       const site=['drift','frost'].find(s=>a.winter.stock[s]>0)
       if(site)choices.push({site,kind:'trade',title:'Crew the pitch cutter',hint:a.winter.catchShare?(1+a.winter.catchShare)+' credits · includes fishery share':'1 credit on delivery · stamp when a net fishes'})

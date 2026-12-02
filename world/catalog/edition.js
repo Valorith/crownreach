@@ -1,4 +1,5 @@
 import {sign} from '/regional-instrument.js'
+import {ochre} from '/regional-catalog.js'
 const ledger=document.querySelector('#edition-ledger'),list=ledger.querySelector('div')
 ledger.addEventListener('toggle',async()=>{
   if(!ledger.open)return
@@ -13,6 +14,7 @@ ledger.addEventListener('toggle',async()=>{
       const held=world.interregions.own?.cargo
       const amount=held?.good===item.id?' · '+(held.coils??1)+' aboard':''
       row.append(stamp,' ',name,' · '+(item.type==='structure'?item.footprint+' tile, '+item.stages.length+' build stage'+(item.stages.length>1?'s':''):item.unit)+amount)
+      if(item.trade)row.append(' · '+ochre.nodes[item.trade.supplier].name+' → '+ochre.nodes[item.trade.outlet].name+' · up to '+item.trade.bidLimit+' credits')
       rows.append(row)
     }
     const caption=document.createElement('small');caption.textContent='Pinned edition '+release.edition

@@ -38,6 +38,12 @@ function display(){
   $('goods').hidden=!goods;$('building').hidden=goods;$('cost-box').hidden=id!=='salt'||!goods
   const bound=['salt','pitch','raincord','granary','reedbank-rack'].includes(id)
   for(const control of ['model','built','upgrade'])$(control).disabled=bound||Boolean(record?.retired)
+  const tradable=goods&&!bound,commission=tradable&&$('pattern').value==='ochre-cure'
+  $('freight').hidden=!tradable;$('contract').hidden=!commission
+  $('bid-limit').disabled=!commission||Boolean(record?.retired)
+  if(commission){$('model').value='hoisted-salt';$('unit').value='load'}
+  $('model').disabled=bound||commission||Boolean(record?.retired)
+  $('unit').disabled=commission||Boolean(record?.retired)
   modelsPreview(goods?[$('model').value]:[$('built').value,$('upgrade').value])
   $('stamp').innerHTML=sign(mark);$('title').textContent=$('label').value||'New definition'
   $('state').textContent=record?state(record)+' · revision '+record.rev:'Unpublished'
@@ -50,19 +56,21 @@ function display(){
     raincord:'Rainward freight. A hawser and a coil of raincord share this goods ID.',
     granary:'One supplied estate tile. New construction costs 5 stores, refit costs 3. The site determines crown or parish.',
     'reedbank-rack':'One inland tile. Each stage costs 1 store and its stage number in credits. Retirement closes new construction in future fixture worlds.'}
-  $('binding').textContent=notes[id]??'Reference stock for new fixture catalogs. Adding a definition does not create a supplier or a placement action.'
+  $('binding').textContent=notes[id]??(commission?'One pan packs this cure from its usual salt stock. Ridge road or sheltered barge to Galehaven. The buyer pays the arrival bid up to your ceiling and available wallet space.':goods?'Reference only. A curing freight contract can put a new good into circulation.':'A catalog specimen for future worlds. This structure has no construction site.')
 }
 function select(r){
   record=r;const i=r?.draft??r?.active??{id:'',type:'goods',label:'',icon:'stock',unit:'load',model:null}
   $('key').value=i.id;$('kind').value=i.type;$('label').value=i.label;mark=i.icon;$('unit').value=i.unit??'load'
   $('model').value=i.model??'';$('built').value=i.stages?.[0]??'';$('upgrade').value=i.stages?.[1]??'';$('cost').value=i.loadCost??2
+  $('pattern').value=i.trade?.pattern??'';$('supplier').value=i.trade?.supplier??'';$('outlet').value=i.trade?.outlet??'';$('bid-limit').value=i.trade?.bidLimit??4
   for(const el of form.elements)el.disabled=Boolean(r?.retired)
   $('key').readOnly=Boolean(r);$('kind').disabled=Boolean(r);dirty=!r;resetDecision();notice('');browse();display()
 }
 function draft(){
   const i={id:$('key').value,type:$('kind').value,label:$('label').value.trim(),icon:mark}
   if(i.type==='structure')return {...i,footprint:1,stages:[$('built').value,...($('upgrade').value?[$('upgrade').value]:[])]}
-  return {...i,unit:$('unit').value,model:$('model').value||null,...(i.id==='salt'?{loadCost:$('cost').valueAsNumber}:{})}
+  const trade=!$('freight').hidden&&$('pattern').value?{pattern:$('pattern').value,supplier:$('supplier').value,outlet:$('outlet').value,bidLimit:$('bid-limit').valueAsNumber}:null
+  return {...i,...(trade?{trade}:{}),unit:$('unit').value,model:$('model').value||null,...(i.id==='salt'?{loadCost:$('cost').valueAsNumber}:{})}
 }
 async function save(action){
   const item=draft()
