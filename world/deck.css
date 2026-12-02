@@ -348,6 +348,10 @@
 #voyage #deck-context.survey-stop #deck-caption {display:block;padding-right:23px}
 #voyage #deck-context.survey-stop #deck-action {min-height:44px}
 
+.pool-slip:not([hidden]){display:grid;gap:3px;margin:5px 0;border-top:1px solid #b9a47d;padding-top:5px}
+.pool-slip small{font:600 12px/1.3 system-ui;color:#45594a}
+.pool-slip button:not([hidden]),#voyage .pool-slip button:not([hidden]){min-height:44px;background:#365b53;color:#fff3d8;border:1px solid #846943;border-radius:5px;font:650 12px/1.1 system-ui}
+#voyage .chart-tag .pool-slip{display:none}
 .bank-line:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:5px 0;border-top:1px solid #b9a47d;padding-top:5px}
 .bank-line small{font:650 11px/1.3 system-ui;color:#534735}
 .bank-line small::before{content:'◇━ ';color:#846239}

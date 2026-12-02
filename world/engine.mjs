@@ -1,6 +1,6 @@
 import { greatSites as originalTiles, greatGraph as graph, portTiles, regions } from '../public/great-chart.js'
 
-import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven,rillwaterMill} from '../public/merehaven-chart.js'
+import {greatSites as tiles,greatGraph as riverGraph,chartId,isFrontier,merehaven,rillwaterMill,millpoolBanks} from '../public/merehaven-chart.js'
 import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
 import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
@@ -27,8 +27,14 @@ const estate = (world, seat) => world.coast && seat === 3 ? 65 : estates[seat]
 const capitals = world => homes.map((_, i) => capital(world,i))
 const narrows = world => world.coast?.revision >= 2
 const ferry = [35,58]
+const poolCost=3
+function poolOpen(world,tide){
+  return isFrontier(world)&&world.coast.poolCharter===1&&Number.isInteger(world.coast.poolBuilt)&&
+    tide>world.coast.poolBuilt&&forecast(tide).region!==tiles[millpoolBanks[0]].isle
+}
 function neighbors(world, id) {
   const links=isFrontier(world)?riverGraph[id]:graph[id]
+  if(millpoolBanks.includes(id)&&poolOpen(world,world.tide+1))return [...links,millpoolBanks.find(bank=>bank!==id)]
   if (!narrows(world) || !ferry.includes(id) || ferryClosed(world,world.tide+1)) return links
   return [...links, (id === ferry[0] ? ferry[1] : ferry[0])]
 }
@@ -140,11 +146,20 @@ export function routes(world, seat) {
       !reserved(world,id) &&
       (other === null || (!shell(world, seat) && !shell(world, other)))
   }).map(to => ({ to, fee: 1 + load + Number(world.owners[to] !== null) + Number(to===stationOnly||loftOnly&&to===loftTile), holding: world.owners[to],
+    ...(millpoolBanks.includes(to)&&poolOpen(world,world.tide+1)&&supplied.has(millpoolBanks.find(id=>id!==to))&&!riverGraph[to].some(id=>supplied.has(id))?{viaPool:true}:{}),
     ...(to===stationOnly?{station:berth.port}:{}),...(loftOnly&&to===loftTile?{fishery:true}:{}),
     viaQuay:!(loftOnly&&to===loftTile)&&to!==stationOnly && world.kingdoms[seat].mooring!=null && !neighbors(world,to).some(i=>world.owners[i]===seat && supplied.has(i)) }))
 }
 function regionalLimit(world,k){
   return k.mooring!=null&&!world.owners.includes(k.seat)&&!k.reliefStanding?6:liquidLimit(world,k.seat)
+}
+function canRigPool(world,k,bank){
+  return isFrontier(world)&&world.coast.poolCharter===1&&world.coast.poolBuilt==null&&millpoolBanks.includes(bank)&&
+    world.owners[bank]===k.seat&&linked(world,k.seat).has(bank)&&k.stores>=poolCost&&!k.cargo&&!world.interregions?.traders[k.seat]?.cargo
+}
+function poolOrder(world,k,order){
+  if(Object.keys(order).length!==2||!canRigPool(world,k,order.bank))throw Error('Rig the public ferry from a supplied bank with three stores and a free crew.')
+  return {type:'pool-ferry',bank:order.bank}
 }
 export function setOrders(world, seat, change) {
   const k = world.kingdoms[seat]
@@ -173,7 +188,7 @@ export function setOrders(world, seat, change) {
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
   const regional=['regional-load','trade-draw','regional-factor','river-timber','ward-build'].includes(order?.type)
-  const service=order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship'].includes(order?.type)?jungleOrder(world,k,order):order?.type==='winter-run'?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='pool-ferry'?poolOrder(world,k,order):order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship'].includes(order?.type)?jungleOrder(world,k,order):order?.type==='winter-run'?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -216,6 +231,7 @@ export function createReliefCoast(now){
 export function createFrontierCoast(now){
   const world=createReliefCoast(now)
   world.coast.chart=chartId
+  world.coast.poolCharter=1
   world.coast.name='Pearl Narrows and Rillwater Reach'
   for(let i=world.owners.length;i<tiles.length;i++){world.owners.push(null);world.respite.push(0)}
   return world
@@ -284,7 +300,7 @@ export function tick(world) {
   if(world.relief)movePackets(world,crowns,tide,events)
   moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
   settleFerry(world,crowns,tide,events)
-  const workOrders=crowns.filter(k=>['build','articles'].includes(k.order?.type)).map(k=>{
+  const workOrders=crowns.filter(k=>['build','articles','pool-ferry'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
     return {k,cmd}
   })
@@ -331,8 +347,16 @@ export function tick(world) {
   }
   closeLost(world,tide,events)
   for(const {k,cmd} of workOrders){
+    if(cmd.type==='pool-ferry')continue
     if(cmd.type==='articles')ratify(world,k,cmd,tide,events)
     else build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
+  }
+  // A contested bank must still be supplied after landings. One common cable, one payment.
+  const riggers=workOrders.filter(({k,cmd})=>cmd.type==='pool-ferry'&&canRigPool(world,k,cmd.bank))
+  if(riggers.length){
+    const {k,cmd}=riggers[tide%riggers.length]
+    k.stores-=poolCost;world.coast.poolBuilt=tide
+    events.push({kind:'pool-rigged',tile:cmd.bank,seat:k.seat})
   }
   const economies=new Map()
   for(const k of crowns){
@@ -437,7 +461,12 @@ export function chart(world, seat) {
   const entrance=!me && world.relief?{capital:seatAvailable<0?null:capital(world,seatAvailable),ports:portReadings(world,null,true)}:null
   const freshet=freshetView(world)
   const diplomacy=roadsteadView(world,me)
-  return { ...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  const pool=isFrontier(world)&&world.coast.poolCharter===1?{
+    banks:millpoolBanks.slice(),cost:poolCost,built:world.coast.poolBuilt??null,
+    open:poolOpen(world,world.tide+1),surge:forecast(world.tide+1).region===tiles[millpoolBanks[0]].isle,
+    permits:me?millpoolBanks.filter(id=>canRigPool(world,me,id)):[]
+  }:null
+  return { ...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,

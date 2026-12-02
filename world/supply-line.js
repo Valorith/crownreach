@@ -18,6 +18,10 @@ function pathTo(from,end){
 export function bankSupply(v,id,graph){
   const k=v?.me
   if(v?.coast?.chart!=='merehaven-v1'||!k||id==null||id<120||id===k.home)return null
+  if(v.millpool?.open){
+    const [a,b]=v.millpool.banks
+    graph=graph.slice();graph[a]=[...graph[a],b];graph[b]=[...graph[b],a]
+  }
   const supplied=new Set(k.supplied),reachable=new Set([k.home,...supplied])
   if(supplied.has(id)){
     const from=paths(id,graph,supplied)
@@ -53,6 +57,23 @@ export function bankSupply(v,id,graph){
   const shown=crossings.find(c=>c.root===id)??crossings.find(c=>lost.includes(c.root))??crossings[0]
   const offer=crossings.filter(c=>c.cost<=k.stores).sort((a,b)=>a.cost-b.cost||a.chain.length-b.chain.length||a.root-b.root)[0]
   return {broken:true,root:shown.root,chain:shown.chain,count:from.size,offer:offer?{tile:offer.root,cost:offer.cost,crew:offer.crew}:null}
+}
+export function showMillpool(box,v,id,tiles,file,inspect){
+  const pool=v.millpool
+  box.hidden=!pool?.banks.includes(id)
+  if(box.hidden)return
+  const [note,button]=box.children,other=pool.banks.find(bank=>bank!==id)
+  const filed=v.me?.order?.type==='pool-ferry',built=pool.built!=null
+  const supplied=v.me?.supplied.includes(id)
+  const reason=!v.me?'':!supplied?' · needs a supplied bank':v.me.stores<pool.cost?' · treasury short':v.me.order&&!filed?' · crew already filed':''
+  const line=built?(pool.open?'Cable running':'Surge · punt moored')+' for T'+(v.tide+1)+(pool.open?' · public crossing links your own holdings':' · use the land approaches'):
+    'Millpool rope ferry · public crossing to '+tiles[other].name+' in calm water'+reason
+  if(note.textContent!==line)note.textContent=line
+  button.hidden=!v.me&&!built
+  button.disabled=!built&&!filed&&(!pool.permits.includes(id)||Boolean(v.me?.order))
+  button.textContent=built?'Inspect '+tiles[other].name:filed?'Withdraw ferry crew':'Rig ferry · '+pool.cost+' stores'
+  button.title=built?'Inspect the opposite landing':filed?'Withdraw your sealed work order':'One order from a supplied bank. Pay only if your crew completes the public cable.'
+  button.onclick=built?()=>inspect(other):()=>file(filed?null:{type:'pool-ferry',bank:id})
 }
 export function supplyCaption(read,id,tiles){
   if(read.broken)return tiles[read.chain.at(-1)].address+' cut off · gap at '+tiles[read.root].address

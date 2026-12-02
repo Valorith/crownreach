@@ -437,6 +437,41 @@ function millHouse(b,x,y,z){
   for(const u of [.10,.38])for(const v of [.24,.44])beam(b,[x+u,y,z+v],[x+u,y+.14,z+v],.031,'#654f3c')
   for(let j=0;j<4;j++)beam(b,[x+.045,y+.15,z+.23+.07*j],[x+.44,y+.15,z+.23+.07*j],.043,'#b48b62')
 }
+// Millpool is the open water hex between Willow and Bracken. The fixed sheers
+// carry the overhead haul rope; only the punt and its travelling block move.
+export function millpoolFerry(banks){
+  const [west,east]=banks.map(id=>geography[id]),z=west.z
+  const wharves=new Surface(),boat=new Surface(),mid=(west.x+east.x)/2
+  const ends=[]
+  for(const [i,p] of [west,east].entries()){
+    const side=i?-1:1,x=p.x+side*.81
+    wharves.id=banks[i];ends.push(x)
+    for(const dz of [-.21,.21]){
+      beam(wharves,[x,-.04,z+dz],[x,.36,z+dz],.05,'#735439')
+      beam(wharves,[x,.19,z+dz],[x,.84,z+dz*.28],.049,'#98724d')
+      beam(wharves,[x-side*.35,p.y+.02,z+dz],[x,.19,z+dz],.037,'#806348')
+    }
+    for(let j=0;j<6;j++){
+      const f=j/6,u=x-side*.45*(1-f),h=.19+(p.y-.16)*(1-f)
+      wharves.quad([u,h,z-.23],[u+side*.069,h-.01,z-.23],[u+side*.069,h-.01,z+.23],[u,h,z+.23],j%2?'#c9a477':'#ddbd8a')
+    }
+    rings(wharves,x,.8,z,[[.095,0],[.095,.08],[.052,.12]],8,'#c79c50')
+    wharves.tri([x,.92,z],[x,.75,z],[x+side*.22,.84,z+.03],i?'#ad634d':'#e3c374')
+    beam(wharves,[x,.85,z],[mid,.69,z],.017,'#69523b')
+  }
+  boat.id=banks[0]
+  rings(boat,0,.025,0,[[.30,0,.14],[.43,.095,.205],[.44,.15,.21],[.38,.16,.16]],8,'#41685f',0)
+  for(let j=0;j<7;j++){
+    const x=(j-3)*.093,width=j===0||j===6?.11:.145
+    boat.quad([x-.043,.195,-width],[x+.043,.195,-width],[x+.043,.195,width],[x-.043,.195,width],j%2?'#cdac78':'#bc9364')
+  }
+  for(const dz of [-.135,.135])beam(boat,[-.19,.18,dz],[0,.46,0],.028,'#816341')
+  beam(boat,[0,.43,0],[0,.70,0],.016,'#8c6a42')
+  rings(boat,0,.664,0,[[.043,0],[.05,.05],[.029,.08]],6,'#dcb56a')
+  const group=new T.Group(),punt=boat.mesh()
+  group.add(wharves.mesh(),punt)
+  return {group,pose(f){punt.position.set(ends[1]-.35+(mid-ends[1]+.35)*f,0,z);punt.userData.tile=f>.5?banks[0]:banks[1]}}
+}
 export function rillwaterWorks(id){
   const p=geography[id],wheel=new Surface(),sack=new Surface(),seal=new Surface()
   const rim=(t,r,z)=>[Math.cos(t)*r,Math.sin(t)*r,z]

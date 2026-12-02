@@ -1,4 +1,4 @@
-import {bankSupply,showSupplyControl} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showMillpool} from '/supply-line.js'
 import {call} from '/session.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
@@ -48,7 +48,10 @@ function readTile(id) {
     state.ferry ? parcelNote(state,id,marks) : '',
     ...(state.diplomacy?.public??[]).filter(a=>a.tile===id).map(a=>state.kingdoms[a.seat].name+' holds pilotage through tide '+a.until),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
-    route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
+    route?.viaPool?'Via Millpool ferry':'',route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
+  showMillpool($('pool-log'),state,id,tiles,async order=>{
+    try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}));readTile(id)}catch(e){showError(e)}
+  },next=>{readTile(next);$('tile-name').tabIndex=-1;$('tile-name').focus()})
   const bank=bankSupply(state,id,graph)
   showSupplyControl($('bank-log'),bank,id,tiles,{
     inspect:next=>{readTile(next);$('map').querySelector('[data-id="'+next+'"]').focus({preventScroll:true})},
@@ -99,6 +102,11 @@ function renderMap() {
       const surge=t.isle===front && (t.port>=0 || [3,6].includes(t.kind) || (state.coast && t.id===65))
       return '<g transform="translate('+t.xy+')"><polygon class="tile" role="button" aria-label="'+t.name+landmark+(status?', '+status:'')+'" data-id="'+t.id+'" points="'+hull+'" fill="'+(owner==null?(state.ferry?groundColors[t.kind]:'#b1b69c'):owner<6?colours[owner]:'hsl('+((owner*137)%360)+' 43% 65%)')+'" stroke="'+(surge?'#e8c982':'#6c806f')+'"/>'+piece+(surge?(state.ferry?surgeCrest:'<text class="symbol" x="10" y="-6">≋</text>'):'')+'</g>'
     }).join('')+(houseMode(state)?'':packetMode(state)?packetInk(state):state.ferry?coastInk(state):'<text class="place" x="525" y="318">MERIDIAN SOUND</text>')
+  if(state.millpool?.built!=null){
+    const [west,east]=state.millpool.banks.map(i=>tiles[i].xy)
+    const x=state.millpool.open?(west[0]+east[0])/2:east[0]-21
+    $('map').insertAdjacentHTML('beforeend','<g pointer-events="none" aria-hidden="true"><path d="M'+west+'L'+east+'" stroke="#705f40" stroke-width="3" stroke-dasharray="'+(state.millpool.open?'none':'4 5')+'"/><path d="M'+(x-7)+' '+west[1]+'h14l-3 4h-8z" fill="#39756c" stroke="#efe0ac"/></g>')
+  }
   $('map').insertAdjacentHTML('beforeend',(packetMode(state)||houseMode(state)?'':returnPins(state))+(state.houses?'<g id="works-layer"></g>':''))
   $('map').insertAdjacentHTML('beforeend',bearingInk(state,packetMode(state),houseMode(state)))
   if(!houseMode(state))$('map').insertAdjacentHTML('beforeend',roadsteadInk(state))
@@ -169,12 +177,13 @@ function render(next,reset=true,visit=false) {
     const changes=entry.events.filter(event=>event.kind==='claim'||event.kind==='lapsed').length
     const berth=entry.events.find(event=>event.kind==='fishery-berth')
     const holder=berth&&state.kingdoms[berth.seat]
-    return 'Tide '+entry.tide+' · '+changes+' holdings changed hands'+(holder?' · '+holder.name+' won the loft berth until T'+berth.until:'')
+    const pool=entry.events.some(event=>event.kind==='pool-rigged')
+    return 'Tide '+entry.tide+' · '+changes+' holdings changed hands'+(holder?' · '+holder.name+' won the loft berth until T'+berth.until:'')+(pool?' · Millpool ferry commissioned':'')
   }).join(' / '):'The first tide is ahead.'
   if (state.me) {
     const k=state.me
     $('title').textContent=k.name
-    $('filed').textContent=k.order?.type==='ward-build'?'Public rack works filed for tide '+(state.tide+1)+'.':k.order?.type==='river-timber'?(k.order.use==='sale'?'Timber sale':'Reedbank towpath repair')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='loft-berth'?'Net loft berth application filed.':['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?(state.interregions?.itemEdition?.items[k.order.good??'salt']?.label??'Rose salt')+' tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
+    $('filed').textContent=k.order?.type==='pool-ferry'?'Millpool ferry crew filed for tide '+(state.tide+1)+'.':k.order?.type==='ward-build'?'Public rack works filed for tide '+(state.tide+1)+'.':k.order?.type==='river-timber'?(k.order.use==='sale'?'Timber sale':'Reedbank towpath repair')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='loft-berth'?'Net loft berth application filed.':['braid','braid-ship'].includes(k.order?.type)?(k.order.type==='braid'?'Loom commission':'Raincord dispatch')+' filed for tide '+(state.tide+1)+'.':k.order?.type==='winter-run'?'Pitch run filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-factor'?'Salt factor retainer filed for tide '+(state.tide+1)+'.':k.order?.type==='regional-load'?(state.interregions?.itemEdition?.items[k.order.good??'salt']?.label??'Rose salt')+' tender filed for tide '+(state.tide+1)+'.':k.order?.type==='trade-draw'?'Trade balance requested for tide '+(state.tide+1)+'.':k.order?.type==='timber'?'Timber tender filed for tide '+(state.tide+1)+'.':k.order?.type==='articles'?'Harbour articles filed for tide '+(state.tide+1)+'.':k.order?.type==='build'?'Building charter filed for '+tiles[k.order.tile].name+'.':k.order?.type==='pilot'?'Pilot retainer filed for '+k.order.leg+', tide '+k.order.tide+'.':k.order?.type==='packet'?'Relief sailing filed for tide '+(state.tide+1)+'.':k.order?'Filed for tide '+(state.tide+1)+' · '+tiles[k.order.to].name+' · '+k.order.effort+' committed.':'No voyage filed for tide '+(state.tide+1)+'.'
     if(!k.order && state.relief?.cargo)$('filed').textContent='Packet under way. Your tide '+(state.tide+1)+' order is free.'
     if(k.mooring!=null){
       if(state.queue)$('filed').textContent+=' Quay position '+state.queue+'. Unspent until departure.'
@@ -191,7 +200,7 @@ function render(next,reset=true,visit=false) {
       $('policy').value=k.policy
       $('target').replaceChildren(option('','Hold position'),...state.routes.map(r=>option(r.to,tiles[r.to].name+' · fee '+r.fee+(r.viaQuay?' · public quay':''))))
       $('target').value=String(k.order?.to??'');$('effort').value=String(k.order?.effort??2)
-      selected=k.order?.tile??k.order?.to??(houseMode(state)?state.houses.sites.find(h=>h.keeper===k.seat)?.tile:undefined)??k.home
+      selected=k.order?.tile??k.order?.bank??k.order?.to??(houseMode(state)?state.houses.sites.find(h=>h.keeper===k.seat)?.tile:undefined)??k.home
     }
     quote()
   }

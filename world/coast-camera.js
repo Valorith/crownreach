@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -94,7 +94,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const millSite=sites.find(s=>s.landmark==='mill')
   const mill=millSite?rillwaterWorks(millSite.id):null
   if(mill)scene.add(mill.group)
-  let millStart=null,millPaid=false
+  let millStart=null,millPaid=false,poolModel=null,poolMotion=null,poolPosition=0
   const waterMat=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,
     uniforms:{shoals:{value:depthChart()},chartWidth:{value:48},chartDepth:{value:seaDepth},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
   const water=new T.Mesh(new T.PlaneGeometry(500,500),waterMat);water.rotation.x=-Math.PI/2;scene.add(water)
@@ -646,7 +646,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible)continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
@@ -738,6 +738,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const inlet=id===view?.me?.home && pickedUnit!=='Alder ferry' && shoreSide(id)
     if(inlet && !piece && w<620){goal.x+=inlet[0]*.57;goal.y+=inlet[1]*.57}
     if(pickedUnit==='Alder ferry' && w<620){goal.x+=delta.x*.47;goal.y+=delta.y*.47}
+    if(close&&view?.millpool?.banks.includes(id)){
+      const other=geography[view.millpool.banks.find(bank=>bank!==id)]
+      goal.x+=(other.x-p.x)*.36
+    }
     if(close)targetSpan=piece?(w<620?4.9:4.6):pickedUnit==='Alder ferry'?(w<620?5.3:4.1):w<600?5.25:5.85;dirty=true}
   function overview(){
     targetSpan=wide();goal.set(chart.x,chart.z)
@@ -786,6 +790,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function update(v){
     const prior=view;view=v
     setWardSurvey(v.me?.order?.type==='ward-build')
+    const pool=v.millpool
+    if(pool?.built!=null&&(!poolModel||pool.open!==prior?.millpool?.open)){
+      if(!poolModel){poolModel=millpoolFerry(pool.banks);scene.add(poolModel.group)}
+      const to=Number(pool.open),p=geography[pool.banks[0]]
+      const animate=prior?.tide+1===v.tide&&!reduced.matches&&seen&&!document.hidden&&Math.hypot(focus.x-p.x,focus.y-p.z)<6
+      poolMotion=animate?{from:poolPosition,to,start:performance.now()}:null
+      if(!poolMotion)poolPosition=to
+      poolModel.pose(poolPosition);renderer.shadowMap.needsUpdate=true
+    }
     if(mill){
       const paid=v.me?.millReceipt?.tide===v.tide&&v.owners[millSite.id]===v.me.seat
       const arrived=paid&&prior?.tide+1===v.tide
@@ -924,6 +937,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         const t=reduced.matches?1:clamp((now-loomStart)/770,0,1)
         loomWork.pose(loomPhase,t*t*(3-2*t),loomCount)
         if(t===1){loomStart=null;renderer.shadowMap.needsUpdate=true}
+      }
+      if(poolMotion){
+        const t=reduced.matches?1:clamp((now-poolMotion.start)/680,0,1)
+        poolPosition=T.MathUtils.lerp(poolMotion.from,poolMotion.to,t*t*(3-2*t));poolModel.pose(poolPosition)
+        if(t===1){poolMotion=null;renderer.shadowMap.needsUpdate=true}
       }
       if(millStart!==null){
         const t=reduced.matches?1:clamp((now-millStart)/840,0,1)

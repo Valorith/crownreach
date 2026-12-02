@@ -1,5 +1,22 @@
 # Crownreach release checklist
 
+## Millpool rope ferry on the local Rillwater chart
+
+Willow Causeway and Bracken Stair face each other across one water hex. The original three-step river route and five-step high road converge at Rillwater Mill. On a **new** Rillwater charter a captain can instead spend three stores and one order from either supplied bank to rig a public rope ferry. The crew must still hold a supplied bank at settlement. The crossing opens for the next calm tide. It supports normal paid landings and supply between a captain’s own holdings. Neither boarding nor supply crosses during a Reed Country surge. The crew earns no toll or exclusive passage. The canonical coast and earlier frontiers lack this charter provision.
+
+| Local Chrome, same two captains and tides | Ferry built | Left unbuilt |
+| --- | --- | --- |
+| T7 founder’s stores | 9 | 12 |
+| T8 late captain at Bracken Stair | Willow via ferry, 3 fee + 3 crew | Willow unreachable; Dry Sledway open |
+| T9 holdings | Late captain took Willow; founder retained mill | Founder retained Willow and mill; late captain took Dry Sledway |
+| T9 late treasury / supplied holdings for the upcoming tide | 5 / 3 | 8 / 4 |
+
+With the ferry built, the late captain took Dry Sledway by road during the T10 surge. The next calm forecast restored supply to Willow. In a separate equal-tide rules branch, the founder used the newly built cable first and secured Bracken Stair instead of the mill. If both banks send crews, only one pays; losing the worksite cancels construction. The public register records the completed rig. A rival’s view stays identical while the crew order is sealed.
+
+Run `node --test world/frontier.test.mjs`, `npm.cmd run world:frontier:check -- --millpool --film`, then `npm.cmd run world:frontier:check -- --millpool --unbuilt`. Both browser paths use ordinary orders and a cold SQLite reopen with the late captain’s paid landing still pending. Desktop used keyboard, the 390 × 844 captain used touch and reduced motion, and after WebGL loss the logbook could inspect the opposite bank without filing an order. The legacy fixture carries an earlier paid order through serialization. The fixed-camera views preserve the mill wheel, original road, ship and shore while the cable, timber gantries and loaded punt arrive. Original geometry and poses live in `world/coast-mesh.js` and `world/coast-camera.js`.
+
+Captures are `outputs/millpool/01-before.png`, `02-running.png`, `03-surge-phone.png` and `rigging-the-pool.webm` in the same folder. The scripted tide and phone emulation cover the route and presentation. Human strategy, physical touch and whole-campaign ferry balance remain unmeasured. The frontier is a loopback option; the private Worker/D1 and signed-out release rehearsals exercise the canonical charts.
+
 ## Keyboard and retained touch across tide changes
 
 Reproduce locally with `npm.cmd run build:sites`, then `node tests/coast-access.mjs --capture`. Add `--rotate` to reverse the 390 × 844 and 844 × 390 viewports. The rehearsal opens **Four-region solo practice** from the signed-out landing page, uses Tab, Shift+Tab and Enter for the ordinary journey, and sends real Chromium touch sequences for the retained-finger cases. It advances the browser clock against disposable IndexedDB. The game supplies the quotes, orders and outcomes.

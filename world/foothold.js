@@ -23,7 +23,7 @@ export function leads(v,name=id=>'Tile '+id){
     const terms=landingTerms(r,k.stores),label={river:'River road',ridge:'High road',mill:'Mill landing'}[lane]
     const remaining=(lane==='ridge'?5:3)-r.approach.step
     const distance=remaining>0?' · '+remaining+' more to mill':''
-    choices.push({tile:r.to,kind:'land',title:label+' · '+r.approach.name,hint:terms.cost+' stores · '+(r.approach.loss?'surge costs 1 crew':lane==='ridge'?'sheltered':'open this tide')+distance})
+    choices.push({tile:r.to,kind:'land',title:(r.viaPool?'Cable ferry':label)+' · '+r.approach.name,hint:terms.cost+' stores · '+(r.approach.loss?'surge costs 1 crew':lane==='ridge'?'sheltered':'open this tide')+distance})
   }
   if(route&&!onReach.length){
     landing(route)
@@ -40,6 +40,8 @@ export function leads(v,name=id=>'Tile '+id){
     const tile=risk?.tile??gained.tile
     choices.push({tile,kind:'watch',title:risk?'Inspect the watch':'Inspect your foothold',hint:fork?name(tile)+' · supplies '+fork.cut.length+' beyond':name(tile)+' · '+(risk?'one watch station':'newly supplied')})
   }
+  const bank=v.millpool?.banks.find(id=>k.supplied.includes(id))
+  if(bank!=null)choices.push({tile:bank,kind:'berth',title:'Millpool ferry',hint:v.millpool.built==null?'Survey a public cable crossing':v.millpool.open?'Passage open next tide':'Surge · cable closed next tide'})
   const cargo=t?.cargo
   if(f.canFile||k.order?.type==='loft-berth'||f.berth?.seat===k.seat||f.stamp){
     const ours=f.berth?.seat===k.seat

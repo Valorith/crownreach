@@ -37,4 +37,5 @@ for(const [index,bank] of banks.entries())for(const [offset,mark] of [...bank].e
 }
 export const merehaven=portTiles.at(-1)
 export const rillwaterMill=greatSites.find(s=>s.landmark==='mill').id
+export const millpoolBanks=['Willow Causeway','Bracken Stair'].map(name=>greatSites.find(s=>s.name===name).id)
 export const isFrontier=w=>w?.coast?.chart===chartId

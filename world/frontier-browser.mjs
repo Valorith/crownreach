@@ -12,6 +12,7 @@ import {captain,decide} from './frontier-campaign.mjs'
 import {greatSites,merehaven} from '../public/merehaven-chart.js'
 const at=name=>greatSites.find(t=>t.name===name).id
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
+const poolRun=process.argv.includes('--millpool'),poolControl=poolRun&&process.argv.includes('--unbuilt')
 const bankLine=process.argv.includes('--bank-line')
 const campaign=bankLine||process.argv.includes('--campaign')
 const millPass=process.argv.includes('--mill')||process.argv.includes('--mill-before')
@@ -19,7 +20,7 @@ const baseline=process.argv.includes('--mill-before'),quiet=process.argv.include
 const reference=new Map()
 if(baseline)for(const file of ['coast-camera.js','coast-mesh.js','deck.js','pilot.js'])
   reference.set(file,execFileSync('git',['show','0dd9c57:world/'+file],{encoding:'utf8'}))
-const dest=bankLine?'outputs/rillwater-supply':campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
+const dest=poolRun?'outputs/millpool':bankLine?'outputs/rillwater-supply':campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
 const contexts=[],pages=[],cookies=[],errors=[]
 let browser,host,port=0,time=0
 async function start(){
@@ -35,7 +36,7 @@ async function open(i){
   for(const [file,body] of reference)if(file!=='coast-camera.js')
     await p.route('**/'+file,r=>r.fulfill({contentType:'text/javascript',body}))
   // Count only coastal blocks actually submitted for the game's colour pass.
-  if(!campaign)await p.route('**/coast-camera.js',async route=>{
+  if(!campaign&&!poolRun)await p.route('**/coast-camera.js',async route=>{
     const response=await route.fetch(),src=reference.get('coast-camera.js')??await response.text()
     const trace=millPass&&!baseline?`
       window.millFrames??=[]
@@ -95,6 +96,82 @@ async function disconnect(){
     cookies[i]=await contexts[i].storageState();await contexts[i].close();contexts[i]=null
   }
   if(host){await host.close();host=null}
+}
+async function millpoolRun(){
+  const west=at('Willow Causeway'),east=at('Bracken Stair'),mill=at('Rillwater Mill')
+  await found(0,'Willow Riggers');await file(0,'Hook Weir');await advance(5)
+  await found(1,'Bracken Carters');await file(0,'Willow Causeway');await file(1,'High Coppice');await advance(6)
+  const p=pages[0],panel=p.locator('#pool-slip')
+  await act(0,p.locator('#deck-nav'));await act(0,p.locator('#footing-choices button').filter({hasText:'Millpool ferry'}))
+  await panel.getByText(/public crossing to Bracken Stair/).waitFor()
+  const before=await view(1)
+  if(!poolControl){
+    await act(0,panel.getByRole('button',{name:'Rig ferry · 3 stores'}))
+    await panel.getByRole('button',{name:'Withdraw ferry crew'}).waitFor()
+    assert.deepEqual((await view(0)).me.order,{type:'pool-ferry',bank:west})
+    assert.deepEqual(await view(1),before)
+  }
+  await file(1,'Tor Gate')
+  await act(0,p.locator('#deck-close'));await act(0,p.locator('#deck-plus'));await p.waitForTimeout(700)
+  if(!poolControl)await p.screenshot({path:path.join(dest,'01-before.png')})
+  let stop
+  try{
+    if(!poolControl&&process.argv.includes('--film'))stop=await recordViewport(contexts[0],p,path.join(dest,'rigging-the-pool.webm'),{everyNthFrame:2})
+    if(stop)await p.waitForTimeout(650)
+    await advance(7);await p.waitForTimeout(1100)
+    if(!poolControl)await p.screenshot({path:path.join(dest,'02-running.png')})
+  }finally{if(stop)await stop()}
+  const paid=await view(0)
+  assert.equal(paid.millpool.built,poolControl?null:7)
+  for(let i=0;i<2;i++)assert.equal((await view(i)).journal.at(-1).events.some(e=>e.kind==='pool-rigged'),!poolControl)
+  await file(0,'Rillwater Mill');await file(1,'Bracken Stair');await advance(8)
+  const late=await view(1),route=late.routes.find(r=>r.to===west)
+  assert.equal(Boolean(route?.viaPool),!poolControl)
+  if(poolControl)await file(1,'Dry Sledway')
+  else{
+    const phone=pages[1]
+    await act(1,phone.locator('#deck-nav'))
+    await act(1,phone.locator('#footing-choices button').filter({hasText:'Millpool ferry'}))
+    await act(1,phone.locator('#pool-slip').getByRole('button',{name:'Inspect Willow Causeway'}))
+    assert.equal((await view(1)).me.order,null)
+    await phone.locator('#deck-detail').getByText(/Via Millpool ferry/).waitFor()
+    await act(1,phone.locator('#deck-action'))
+    await phone.locator('#deck-action').getByText('Withdraw order').waitFor()
+  }
+  const orders=(await Promise.all([view(0),view(1)])).map(v=>v.me.order)
+  await disconnect();await start();for(let i=0;i<2;i++)await open(i)
+  const restored=await Promise.all([view(0),view(1)])
+  assert.deepEqual(restored.map(v=>v.me.order),orders)
+  assert.ok(restored.every(v=>v.millpool.built===(poolControl?null:7)))
+  assert.equal(restored[0].kingdoms[restored[1].me.seat].order,undefined)
+  await advance(9)
+  const storm=await view(1)
+  assert.equal(storm.owners[west],(poolControl?restored[0]:restored[1]).me.seat)
+  assert.equal(storm.owners[mill],restored[0].me.seat)
+  assert.ok(storm.millpool.surge&&!storm.millpool.open)
+  if(!poolControl){
+    assert.ok(!storm.me.supplied.includes(west))
+    const phone=pages[1]
+    await act(1,phone.locator('#deck-nav'));await act(1,phone.locator('#footing-choices button').filter({hasText:'Millpool ferry'}))
+    await phone.locator('#pool-slip').getByText(/Surge · punt moored for T10/).waitFor()
+    await phone.screenshot({path:path.join(dest,'03-surge-phone.png')})
+    await file(1,'Dry Sledway')
+    await advance(10)
+    const calm=await view(1)
+    assert.ok(calm.me.supplied.includes(west)&&calm.owners[at('Dry Sledway')]===calm.me.seat)
+    await phone.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    await phone.locator('#voyage').waitFor({state:'hidden'})
+    if(await phone.locator('#packet-mode').getAttribute('aria-pressed')==='true')await phone.locator('#packet-mode').tap()
+    if(await phone.locator('#scope').getAttribute('aria-pressed')==='true')await phone.locator('#scope').tap()
+    await phone.locator('#map [data-id="'+east+'"]').press('Enter')
+    await phone.locator('#pool-log').getByText(/Cable running for T11/).waitFor()
+    assert.match(await phone.locator('#register').textContent(),/Millpool ferry commissioned/)
+    await phone.locator('#pool-log').getByRole('button',{name:'Inspect Willow Causeway'}).press('Enter')
+    assert.equal(await phone.locator('#tile-name').textContent(),'Willow Causeway')
+    assert.equal((await view(1)).me.order,null)
+  }
+  console.log('T7',poolControl?'unbuilt':'commissioned','builder stores',paid.me.stores,'T8 Willow route',route?.fee??'none','T9 Willow owner',storm.owners[west],'late stores',storm.me.stores,'supply',storm.me.supplied.length)
+  assert.deepEqual(errors,[])
 }
 async function longReturn(){
   const mill=at('Rillwater Mill'),hook=at('Hook Weir'),coppice=at('High Coppice')
@@ -400,7 +477,8 @@ async function firstRace(){
 try{
   await mkdir(dest,{recursive:true});await start()
   browser=await chromium.launch({executablePath,headless:true})
-  if(campaign)await longReturn()
+  if(poolRun)await millpoolRun()
+  else if(campaign)await longReturn()
   else await firstRace()
 }finally{
   try{await disconnect()}finally{try{await browser?.close()}finally{await rm(dir,{recursive:true,force:true})}}

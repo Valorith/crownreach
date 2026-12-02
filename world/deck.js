@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showMillpool} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
@@ -522,6 +522,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
+    showMillpool($('pool-slip'),v,mode==='tile'?choice:null,tiles,cmd=>busyRun(()=>submit(cmd))(),id=>{pick(id,null,true);$('deck-name').focus({preventScroll:true})})
     coast?.showSupply(bank)
     ctx.classList.toggle('supply-dependent',Boolean(bank&&!bank.broken&&choice!==bank.root))
     showSupplyControl($('bank-line'),bank,choice,tiles,{
@@ -635,6 +636,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       const publicWorks=choice===reedbankWard.estate&&v.interregions?.regions[0]?.uplandRack
       let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')
       if(k?.millReceipt?.tile===choice&&k.millReceipt.tide===v.tide)detail='Mill grain received · 1 store'
+      if(route?.viaPool)detail+=' · Via Millpool ferry'
       if(k?.supplied.includes(choice))detail+=' · Supplied'
       else if(k&&owner?.seat===k.seat)detail+=' · Cut off'
       if(v.forecast[0].region===t.isle&&t.landmark!=='ridge')detail+=' · Regional surge'

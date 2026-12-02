@@ -61,6 +61,7 @@ function advice(v){
     else if(o.type==='winter-run'){preview='Take rimepine pitch to the coastal net loft.'}
     else if(o.type==='regional-factor'){preview='Spend one earned trade credit on a six-tide local agent for spare cargo.'}
     else if(o.type==='regional-load'){preview='Your caravan tenders for a salt load on the '+(o.course==='ridge'?'ridge road':'well and barge route')+'.'}
+    else if(o.type==='pool-ferry'){tile=o.bank;preview='Rig the Millpool cable for three stores if this bank stays supplied. Both banks can use the crossing in calm water.'}
     else if(o.type==='ward-build'){tile=o.tile;preview=(o.structure?(o.level===1?'Build ':'Roof ')+v.interregions.itemEdition.items[o.structure].label:o.level===1?'Build the drying floor':'Roof the salt loft')+' at Amber Dye Gardens. One additional rack opens to all captains.'}
     else if(o.type==='river-timber'){
       tile=8
