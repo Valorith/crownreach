@@ -67,7 +67,7 @@ function settleTowpath(w,m,crowns,tide){
 }
 export function openRegionalRoads(w){
   if(!w.relief||w.interregions)return false
-  w.interregions={revision:1,opened:w.tide,markets:{},traders:{}}
+  w.interregions={revision:1,packetMills:true,opened:w.tide,markets:{},traders:{}}
   for(const [key,region] of Object.entries(regionalCatalog)){
     w.interregions.markets[key]={supply:Object.fromEntries(producers(region).map(p=>[p,1])),stock:0,till:8,cured:0,lastCarrier:-1}
   }

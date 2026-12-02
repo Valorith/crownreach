@@ -4,7 +4,7 @@ import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
 import {showDispatch,returnPins,ports} from '/return.js'
 import {packetMode,packetPanel,packetInk,pickPacket,packetOrder,togglePacket,setPacket} from '/packet-view.js'
-import {houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
+import {millDesk,houseMode,toggleHouses,housePanel,drawHouses} from '/house-view.js'
 import {entrance,bearings,bearingAction,bearingInk,fold,forgetDraft} from '/bearings.js'
 import {roadsteadPanel,roadsteadInk} from '/roadstead-view.js'
 import {coastalDefs,seabed,foreshore,surgeCrest,groundColors,parcelMarks,parcelNote,parcelPiece} from '/coastal-art.js'
@@ -74,6 +74,7 @@ function readTile(id) {
     $('map').insertAdjacentHTML('beforeend','<g id="bank-ink" pointer-events="none" aria-hidden="true" fill="none" stroke-linecap="round"><path stroke="#634e38" stroke-width="5" d="'+paths+'"/><path stroke="#eee0aa" stroke-width="2" d="'+paths+'"/></g>')
   }
   housePanel(state,id)
+  showMillPlan(state,houseMode(state)?state.houses?.sites.find(h=>h.tile===id):null)
   if($('works-layer'))$('works-layer').innerHTML=drawHouses(state,id)
   for (const t of $('map').querySelectorAll('[data-id]')) {
     const active=Number(t.dataset.id)===id
@@ -354,6 +355,10 @@ $('home-grain-open').onclick=()=>{
   $('works-site').focus({preventScroll:true})
 }
 $('works-site').onchange=e=>readTile(Number(e.target.value))
+const showMillPlan=millDesk($('works-desk').querySelector('.mill-plan'),async order=>{
+  try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}))}
+  catch(error){showError(error);await refresh()}
+})
 $('works-file').onclick=async()=>{
   try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order:{type:'build',tile:selected}}));$('message').textContent='Building charter filed.'}
   catch(error){showError(error);await refresh()}

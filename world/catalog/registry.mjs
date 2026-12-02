@@ -8,6 +8,7 @@ export const models={
   'sail-rack':{kind:'structure',name:'Sailmaker’s trestles',builder:'coast-mesh.js#reedbank',ward:1,style:'sail'},
   'sail-hall':{kind:'structure',name:'Canvas drying hall',builder:'coast-mesh.js#reedbank',ward:2,style:'sail'},
   'estate-granary':{kind:'structure',name:'Staddle-stone granary',builder:'coast-mesh.js#estateGranary'},
+  'estate-packet-mill':{kind:'structure',name:'Parish packet mill',builder:'coast-mesh.js#estateGranary',fitting:'packet-mill'},
   'reedbank-floor':{kind:'structure',name:'Amber drying floor',builder:'coast-mesh.js#reedbank',ward:1},
   'reedbank-loft':{kind:'structure',name:'Roofed salt loft',builder:'coast-mesh.js#reedbank',ward:2}
 }
@@ -15,7 +16,7 @@ export const seeds=[
   {id:'salt',label:'Rose salt',icon:'stock',type:'goods',unit:'load',model:'hoisted-salt',loadCost:2},
   {id:'pitch',label:'Rimepine pitch',icon:'resin',type:'goods',unit:'keg',model:'pitch-sledge'},
   {id:'raincord',label:'Crownleaf hawser',icon:'coil',type:'goods',unit:'coil',model:'coil-carrier'},
-  {id:'granary',label:'Estate granary',icon:'granary',type:'structure',footprint:1,stages:['estate-granary']},
+  {id:'granary',label:'Estate granary',icon:'granary',type:'structure',footprint:1,stages:['estate-granary','estate-packet-mill']},
   {id:'reedbank-rack',label:'Reedbank salt works',icon:'saltLoft',type:'structure',footprint:1,stages:['reedbank-floor','reedbank-loft']}
 ]
 export function validate(item){
@@ -53,7 +54,8 @@ export function validate(item){
       if(item.site!=='reedbank-public-rack')throw Error('Choose a registered building site.')
       if(item.stages[0]!=='sail-rack'||item.stages[1]!=='sail-hall')throw Error('This parcel requires the sail trestles and canvas hall in that order.')
     }
-    if(builtin&&JSON.stringify(item.stages)!==JSON.stringify(builtin.stages))throw Error('This site requires its existing construction models in stage order.')
+    const originalGranary=id==='granary'&&item.stages.length===1&&item.stages[0]==='estate-granary'
+    if(builtin&&!originalGranary&&JSON.stringify(item.stages)!==JSON.stringify(builtin.stages))throw Error('This site requires its existing construction models in stage order.')
   }else throw Error('Choose goods or structure.')
   if(Object.keys(item).some(k=>!fields.includes(k)))throw Error('Unexpected field for this definition.')
   return item

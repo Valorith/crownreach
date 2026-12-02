@@ -11,6 +11,7 @@ export const marks = {
   linen: {name:"Sailcloth roll", group:"Materials & stores", art:'<path fill="#e9dbb9" d="m4 8 9-5q4-2 6 2l2 4-5 3 3 5-11 4-5-8z"/><path fill="#b3bea3" d="M4 8q4-3 6 2t-2 6q-4 2-5-3T4 8z"/><path d="m5 11 2-1 1 3-2 1m4 2 8-4m-7 6 3-1"/>'},
   net: {name:"Fishing net", group:"Materials & stores", art:'<path fill="#96ad94" d="M2 7q10 4 20 0l-5 12-7 2-5-6z"/><path d="m5 10 9 10m-4-10 8 7m0-7L9 19m4-9-7 6"/><path fill="#d3a85f" d="M2 5h4v4H2zm8 2h4v4h-4zm8-2h4v4h-4z"/>'},
   fish: {name:"Fish catch", group:"Materials & stores", art:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'},
+  packetMill: {name:"Packet mill",group:"Buildings & stages",art:'<path fill="#bf9664" d="m5 20 2-12 6-3 4 15z"/><path fill="#6c8882" d="m4 9 5-7 6 2 4 5z"/><path stroke="#634e3b" d="m4 3 15 14m-1-14L4 18"/><path fill="#ebcf8f" d="m3 2 6 3-2 3-5-4zm13 0 4 1-5 6-2-2zM2 16l5-5 2 2-5 6zm12-4 6 4-2 3-5-6z"/><circle cx="11" cy="10" r="2" fill="#af754d"/>'},
   granary: {name:"Granary", group:"Buildings & stages", art:'<path fill="#c69b64" d="M2 10 12 3l10 7-2 2H4z"/><path fill="#7d9580" d="M5 12h14v7H5z"/><path d="M7 19v3m10-3v3M9 14h6v5"/>'},
   dryingFloor: {name:"Drying floor", group:"Buildings & stages", art:'<path fill="#d1aa73" d="m2 12 12-6 8 5-12 7z"/><path d="m5 12 9-4m-5 6 9-5m-8 9v4m10-10v5M4 14v4"/><path stroke="#8d6247" d="m5 10 3-1m2-3 4-2"/>'},
   saltLoft: {name:"Salt loft", group:"Buildings & stages", art:'<path fill="#b87350" d="m2 10 4-4h4V4h5v2h3l4 4z"/><path fill="#79a291" d="M5 11h14v7H5z"/><path d="M7 13h10m-10 2h10M4 19h16m-14 0v3m12-3v3"/>'},
@@ -24,7 +25,7 @@ export function markSvg(id){
   const known=typeof id==='string'&&Object.hasOwn(marks,id)
   return '<svg data-mark="'+(known?id:'unregistered')+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(known?marks[id].art:fallback)+'</svg>'
 }
-export const stageMarks={'estate-granary':'granary','reedbank-floor':'dryingFloor','reedbank-loft':'saltLoft','sail-rack':'trestles','sail-hall':'canvasHall'}
+export const stageMarks={'estate-granary':'granary','estate-packet-mill':'packetMill','reedbank-floor':'dryingFloor','reedbank-loft':'saltLoft','sail-rack':'trestles','sail-hall':'canvasHall'}
 
 // Stock rows keep the quantity and name as text. Marks have no independent tab stop.
 export function supplyRow(row,parts){

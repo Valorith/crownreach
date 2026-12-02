@@ -337,3 +337,37 @@ test('two charters keep pilot and packet orders private through D1 restart and s
     assert.equal(rows.results.length,5)
   }finally{await app?.mf.dispose();await rm(dir,{recursive:true,force:true})}
 })
+
+test('a sealed parish mill survives a cold Worker and concurrent captains settle one public load',async()=>{
+  const dir=await temp()
+  let a,time=Date.UTC(2026,11,1)+1
+  const now=()=>time,read=async h=>(await request(a.mf,'/state',h)).json()
+  const post=async(route,h,input)=>{
+    const response=await request(a.mf,route,h,input)
+    assert.ok(response.ok,await response.text())
+  }
+  try{
+    a=await emulator(dir,{now,regions:'play'})
+    const owner=await profile(a,'mill-keeper'),hauler=await profile(a,'mill-hauler')
+    await post('/found',owner,{name:'Mill keeper',path:'merchant',mooring:0})
+    await post('/orders',owner,{tide:4,policy:'harvest',order:{to:35,effort:1}})
+    time+=PERIOD;await post('/orders',owner,{tide:5,policy:'harvest',order:{type:'build',tile:35}})
+    time+=PERIOD;await post('/found',hauler,{name:'Packet crew',path:'merchant',mooring:0})
+    const before=await read(hauler)
+    await post('/orders',owner,{tide:6,policy:'harvest',order:{type:'build',tile:35,fitting:'packet-mill'}})
+    assert.deepEqual(await read(hauler),before)
+    await a.mf.dispose();a=await emulator(dir,{now,regions:'play'})
+    assert.equal((await read(owner)).me.order.fitting,'packet-mill')
+    time+=PERIOD
+    const [keeper,visitor]=await Promise.all([read(owner),read(hauler)])
+    assert.equal(keeper.me.stores,6);assert.equal(keeper.houses.sites[0].stock,0)
+    assert.equal(visitor.houses.sites[0].stock,undefined);assert.equal(visitor.relief.stock[36],1)
+    assert.equal(keeper.journal.at(-1).events.filter(e=>e.kind==='packet-grist').length,1)
+    assert.deepEqual(await read(owner),keeper)
+    const quote=visitor.relief.quotes.find(q=>q.from===36)
+    await post('/orders',hauler,{tide:7,policy:'harvest',order:{type:'packet',from:36,call:quote.call,course:quote.course}})
+    time+=(quote.arrival-7)*PERIOD
+    const paid=await read(hauler);assert.equal(paid.me.lastDelivery.credited,3)
+    assert.deepEqual(await read(hauler),paid)
+  }finally{await a?.mf.dispose();await rm(dir,{recursive:true,force:true})}
+})

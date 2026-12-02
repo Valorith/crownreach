@@ -1,6 +1,7 @@
 import {greatGraph as original} from '../public/great-chart.js'
 
 import {greatGraph as extended,greatSites as tiles,isFrontier} from '../public/merehaven-chart.js'
+import {depots,loadingTide} from './relief.mjs'
 import {forecast} from './weather.mjs'
 
 export function district(tile,w){
@@ -47,7 +48,22 @@ export function siteQuote(w,k,tile,home,link){
   if(kind==='parish' && !reach.length)return null
   return {tile,kind,cost:site?3:5,capacity:kind==='crown'?2:3,reach,next:nextSurge(w,reach)}
 }
+const millDemand=(w,depot,tide)=>w.relief.calls.some(c=>c.carrier==null&&c.expires>tide&&c.port!==depot&&(!c.camp||depot===36))
+// One crew can keep seed grain or mill it for the nearest public packet road.
+function millQuote(w,k,tile,link){
+  const h=houseAt(w,tile)
+  if(!w.interregions?.packetMills||!k||!Number.isInteger(tile)||h?.kind!=='parish'||h.keeper!==k.seat||h.mill!=null||
+    w.owners[tile]!==k.seat||!link.has(tile))return null
+  if(w.itemEdition&&!w.itemEdition.items?.granary?.stages?.includes('estate-packet-mill'))return null
+  const depot=[...district(tile,w)].find(id=>depots.includes(id))
+  return depot==null?null:{tile,depot,cost:3}
+}
 export function buildingOrder(w,k,cmd,home,link){
+  if(Object.hasOwn(cmd,'fitting')){
+    const q=millQuote(w,k,cmd.tile,link)
+    if(Object.keys(cmd).length!==3||cmd.fitting!=='packet-mill'||!q||k.stores<q.cost)throw Error('The mill needs your linked parish granary, a nearby packet rack and three stores.')
+    return {type:'build',tile:q.tile,fitting:'packet-mill'}
+  }
   const q=siteQuote(w,k,cmd.tile,home,link)
   if(Object.keys(cmd).some(key=>!['type','tile'].includes(key))||!q||q.cost>k.stores)throw Error('Choose a supplied holding your kingdom owns and can afford.')
   return {type:'build',tile:q.tile}
@@ -60,6 +76,15 @@ export function closeLost(w,tide,events){
   for(const h of Object.values(w.storehouses??{}))if(h.keeper!=null && w.owners[h.tile]!==h.keeper)close(h,tide,events,'title lost')
 }
 export function build(w,k,cmd,home,link,tide,events){
+  if(cmd.fitting==='packet-mill'){
+    const q=millQuote(w,k,cmd.tile,link)
+    if(!q||k.stores<q.cost){k.buildNotice={tide,tile:cmd.tile,built:false};return}
+    k.stores-=q.cost
+    houseAt(w,q.tile).mill=q.depot
+    k.buildNotice={tide,tile:q.tile,built:true,cost:q.cost,fitting:cmd.fitting}
+    events.push({kind:'mill-fitted',keeper:k.seat,tile:q.tile,depot:q.depot})
+    return
+  }
   const q=siteQuote(w,k,cmd.tile,home,link)
   if(!q || k.stores<q.cost){k.buildNotice={tide,tile:cmd.tile,built:false};return}
   w.storehouses??={}
@@ -78,6 +103,14 @@ export function distribute(w,economies,tide,events){
   const order=[...houses.filter(h=>h.kind==='crown'),...parishes.slice(first),...parishes.slice(0,first)]
   for(const h of order){
     if(h.stock===0)continue
+    if(h.mill!=null){
+      const depot=h.mill
+      if(!economies.get(h.keeper)?.link.has(h.tile)||loadingTide(depot,tide)||w.relief.stock[depot]!==0)continue
+      if(!millDemand(w,depot,tide))continue
+      h.stock--;w.relief.stock[depot]++;h.lastMilled=tide
+      events.push({kind:'packet-grist',keeper:h.keeper,tile:h.tile,depot})
+      continue
+    }
     const local=h.kind==='parish'?district(h.tile,w):null
     const candidates=[]
     for(const [seat,e] of economies){
@@ -110,10 +143,13 @@ export function houseView(w,k,home,link){
   if(!w.relief)return null
   const sites=Object.values(w.storehouses??{}).map(h=>{
     const site={tile:h.tile,kind:h.kind,keeper:h.keeper}
-    if(h.kind==='parish')site.reach=crops(h.tile,w)
+    if(h.kind==='parish')site.reach=h.mill!=null?[h.mill]:crops(h.tile,w)
+    if(h.mill!=null)Object.assign(site,{mill:h.mill,lastMilled:h.lastMilled??null})
     if(k && h.keeper===k.seat){
       const reach=h.kind==='crown'?[...link].filter(floodLand):site.reach
-      Object.assign(site,{stock:h.stock,capacity:capacity(h),linked:link.has(h.tile),reach,next:nextSurge(w,reach)})
+      const fitting=millQuote(w,k,h.tile,link)
+      if(fitting)site.fitting={...fitting,posted:millDemand(w,fitting.depot,w.tide)}
+      Object.assign(site,{stock:h.stock,capacity:capacity(h),linked:link.has(h.tile),reach,next:h.mill!=null?null:nextSurge(w,reach)})
     }
     return site
   })

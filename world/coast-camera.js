@@ -691,13 +691,13 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(read){cordMesh=supplyCord(read.chain,read.broken);scene.add(cordMesh)}
     renderer.shadowMap.needsUpdate=true;wake()
   }
-  let surveyTile=null,stakes=null
-  function surveyGranary(tile){
-    if(tile===surveyTile)return
-    surveyTile=tile
+  let surveyTile=null,surveyMill=false,stakes=null
+  function surveyGranary(tile,mill=false){
+    if(tile===surveyTile&&mill===surveyMill)return
+    surveyTile=tile;surveyMill=mill
     if(stakes){scene.remove(stakes);disposeObject(stakes);stakes=null}
     if(tile!=null){
-      stakes=granaryStakes(tile);scene.add(stakes);canvas.dataset.granaryPlot=String(tile)
+      stakes=granaryStakes(tile,mill);scene.add(stakes);canvas.dataset.granaryPlot=String(tile)
     }else delete canvas.dataset.granaryPlot
     wake()
   }
@@ -709,7 +709,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       scene.remove(model);disposeObject(model);granaries.delete(tile);renderer.shadowMap.needsUpdate=true
     }
     for(const site of sites){
-      const signature=[site.kind,site.keeper,site.stock].join('/')
+      const signature=[site.kind,site.keeper,site.stock,site.mill].join('/')
       const old=granaries.get(site.tile)
       if(old?.userData.signature===signature)continue
       if(old){scene.remove(old);disposeObject(old)}

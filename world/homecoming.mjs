@@ -36,10 +36,10 @@ export function homecoming(v, before, recent) {
       winner:entry.events.find(x=>x.kind==='claim'&&x.tile===e.tile)?.seat??e.defender})))
   const grain=recent.flatMap(entry=>entry.events.filter(e=>
     (e.kind==='grain-issued' && (e.seat===v.me.seat || e.keeper===v.me.seat)) ||
-    (['house-closed','house-built','grain-bought'].includes(e.kind) && e.keeper===v.me.seat)
+    (['house-closed','house-built','mill-fitted','grain-bought'].includes(e.kind) && e.keeper===v.me.seat)
   ).map(e=>({...e,tide:entry.tide})))
   const grant=grain.filter(e=>e.kind==='grain-issued').at(-1)
-  const change=grain.filter(e=>e.kind==='house-built'||e.kind==='house-closed').at(-1)
+  const change=grain.filter(e=>e.kind==='house-built'||e.kind==='mill-fitted'||e.kind==='house-closed').at(-1)
   const purchases=grain.filter(e=>e.kind==='grain-bought').length
   const ferry=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='ferry-flood'||e.kind==='ferry-open')).at(-1)
   const delivery=lastDelivery(v,before.tide)

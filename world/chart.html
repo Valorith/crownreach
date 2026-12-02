@@ -33,7 +33,7 @@
       <div id="deck-context" role="region" aria-label="Selected coastal object" hidden>
         <button type="button" id="deck-close"></button><button type="button" id="deck-unfold" aria-label="Open selected orders" hidden></button><small id="deck-caption"></small><h2 id="deck-name" tabindex="-1" aria-live="polite"></h2><p id="deck-detail"></p>
         <div id="deck-effort" role="group" aria-label="Crew committed" hidden><span>Crew</span><button type="button" aria-label="Commit one crew" value="1">I</button><button type="button" aria-label="Commit two crew" value="2">II</button><button type="button" aria-label="Commit three crew" value="3">III</button></div>
-        <div id="estate-rack" hidden></div><button type="button" id="timber-berth" hidden></button><details id="estate-granary" hidden><summary><svg aria-hidden="true" viewBox="-18 -18 36 36"></svg><span></span></summary><label class="grain-sites" hidden>Supplied plots<select aria-label="Survey granary plot"></select></label><p class="grain-use"></p><p class="grain-state" role="status"></p><button type="button" hidden></button></details>
+        <div id="estate-rack" hidden></div><button type="button" id="timber-berth" hidden></button><details id="estate-granary" hidden><summary><svg aria-hidden="true" viewBox="-18 -18 36 36"></svg><span></span></summary><label class="grain-sites" hidden>Supplied plots<select aria-label="Survey granary plot"></select></label><p class="grain-use"></p><p class="grain-state" role="status"></p><button type="button" hidden></button><details class="mill-plan" hidden></details></details>
         <div id="pool-slip" class="pool-slip" hidden><small role="status"></small><button type="button"></button></div>
         <div id="bank-line" class="bank-line" hidden><small></small><button type="button"></button></div>
         <div id="watch-tools" hidden><button id="watch-policy" type="button"></button><button id="watch-other" type="button" hidden></button></div>
@@ -191,7 +191,7 @@
             <label>Settlement site<select id="works-site" aria-label="Settlement site"></select></label>
             <div class="works-title"><svg viewBox="-18 -24 38 38" id="works-piece" aria-hidden="true"></svg><div><h2 id="works-name"></h2><span id="works-location"></span></div></div>
             <p id="works-stock"></p><p id="works-use"></p><p id="works-range"></p><p id="works-surge"></p>
-            <small id="works-maintain"></small><p id="works-price"></p><button id="works-file" type="button">File building charter</button><p id="works-last" role="status"></p>
+            <small id="works-maintain"></small><p id="works-price"></p><button id="works-file" type="button">File building charter</button><details class="mill-plan" hidden></details><p id="works-last" role="status"></p>
           </section>
           <section id="packet-desk" tabindex="-1" hidden aria-label="Relief manifest">
             <h2>Relief manifest</h2>

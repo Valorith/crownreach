@@ -1611,7 +1611,26 @@ function setGranaryFootprint(mesh,tile){
 }
 
 // Survey cord outlines the gable and loading deck of the registered granary.
-export function granaryStakes(tile){
+// A tapered mill cap and four reefable canvas sweeps above the existing stone footing.
+function millHead(b,survey){
+  if(!survey){
+    rings(b,-.10,.43,-.02,[[.20,0],[.15,.33],[.19,.36],[.05,.50]],8,'#758780')
+    beam(b,[-.10,.74,-.01],[-.10,.74,.255],.048,'#805a3e')
+  }
+  for(let i=0;i<4;i++){
+    const angle=.47+i*Math.PI/2,dx=Math.cos(angle),dy=Math.sin(angle)
+    const pt=(r,offset)=>[-.10+dx*r-dy*offset,.74+dy*r+dx*offset,.26]
+    const a=pt(.075,0),tip=pt(.38,0),outer=pt(.37,.085),inner=pt(.13,.06)
+    beam(b,pt(0,0),tip,.017,survey?'#e7d39e':'#775738')
+    if(survey){
+      beam(b,tip,outer,.008,'#eed7a5');beam(b,outer,inner,.008,'#eed7a5')
+    }else{
+      b.quad(a,tip,outer,inner,'#f2d69b')
+      for(const r of [.18,.26,.34])beam(b,pt(r,0),pt(r,.068),.008,'#bf9363')
+    }
+  }
+}
+export function granaryStakes(tile,mill=false){
   const b=new Surface(),corners=[[-.35,-.23],[.35,-.23],[.35,.38],[-.35,.38]]
   for(const [i,[x,z]] of corners.entries()){
     beam(b,[x,-.04,z],[x,.23,z],.022,'#95602f')
@@ -1622,6 +1641,7 @@ export function granaryStakes(tile){
   const [x,z]=corners[0]
   beam(b,[x,0,z],[x,.52,z],.018,'#805336')
   b.tri([x,.52,z],[x+.20,.46,z+.01],[x,.39,z],'#57978b')
+  if(mill)millHead(b,true)
   return setGranaryFootprint(b.mesh(),tile)
 }
 
@@ -1658,6 +1678,7 @@ export function estateGranary(site){
     const x=-.21+i*.14
     rings(b,x,.136,.30,[[.049,0],[.061,.039],[.061,.047,undefined,0,0,'#586054'],[.062,.079],[.060,.088,undefined,0,0,'#586054'],[.05,.125]],8,'#c29c64')
   }
+  if(site.mill!=null)millHead(b,false)
   const mesh=b.mesh()
   mesh.userData.tile=site.tile;mesh.userData.unit='Granary'
   return setGranaryFootprint(mesh,site.tile)

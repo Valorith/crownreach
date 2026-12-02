@@ -550,3 +550,11 @@
 .pitch-yard .winter-courses small svg,#voyage .pitch-yard .winter-courses small svg {width:12px;height:12px;vertical-align:-2px}
 
 :is(#winter-slip,#winter-ledger>div):has(.winter-status [data-mark])>.item-plate {display:none}
+
+.mill-plan:not([hidden]) {margin-top:5px;border-top:1px solid #b7a37c}
+.mill-plan summary {display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font:600 13px Georgia,serif}
+.mill-plan summary svg {width:26px;height:26px}
+.mill-plan button {min-height:44px}
+
+#estate-granary:has(.mill-plan[open]:not([hidden]))>:is(.grain-use,.grain-state,.grain-sites,.item-plate) {display:none}
+#estate-granary .mill-plan[open] {margin:2px 0 0}

@@ -1,5 +1,22 @@
 # Crownreach release checklist
 
+## Alder Weald granary or packet mill
+
+One crew can specialize an owned, supplied parish granary on an existing packet road. The three-store refit spends a tide order, retains the grain on hand and exchanges all flood-crop coverage for milling. One existing barrel can fill an **empty** relief rack on a tide between its ordinary loading tides, while an open commission can use that depot. The linked crew still pays one store per routine refill. Any eligible carrier can book the flour. No service seal or packet bounty goes to the miller for making it. The crown granary remains a crop reserve. Moving the crew forfeits its grain; refitting vacant walls starts a new ordinary granary.
+
+| Tide 7 at Alder Weald (tile 35) | Keeper stores | Private barrels | Public Tern rack |
+| --- | ---: | ---: | ---: |
+| Hold the land, leave it unbuilt | 12 | 0 | 0 |
+| Keep the parish granary | 9 | 1 | 0 |
+| Fit the packet mill | 6 | 0 | 1 |
+
+On the same founding, weather and orders, a late landless captain could select Tern only in the mill branch. That captain loaded at T8 and delivered to Mother-of-Pearl Light at T10 for three stores and two standing. Other origins remained open on all three branches. In a separate matched T8 surge the granary preserved a neighbouring crown's Tern harvest and earned one service seal. The mill kept its barrel on that loading tide and earned no seal. Two mills cannot fill the same empty rack twice; a closed book, full rack or cut supply preserves the barrel.
+
+Run `node --test world/storehouses.test.mjs` and `node world/catalog/browser.mjs --mill`. The browser rehearsal founds real charters on disposable canonical coasts with a pinned register. A 390 px touch opens the private footprint survey. Confirming files the refit. Closing both pages and restarting SQLite before T7 produces the same public sails for each captain and reveals barrel counts only to the keeper. The keyboard ledger can file and withdraw the refit with WebGL lost. `npm.cmd run world:preview:test` also exercises a cold local Worker/D1, simultaneous reads of the due refit and a late carrier's ordinary payout. Old regional snapshots and pinned one-stage granary editions keep their original works and orders.
+
+Matched 1040 × 720 Tide 7 captures are `outputs/parish-packet-mill/t7-parish-granary.png` and `outputs/parish-packet-mill/t7-packet-mill.png`. The private 390 × 844 survey is `outputs/parish-packet-mill/phone-survey.png`. Original procedural art lives in `world/coast-mesh.js` (mill cap, framed canvas sweeps and survey stakes), `world/item-marks.js` (packet-mill mark) and `world/house-view.js` (ledger silhouette). Sails are static settled geometry with no new animation loop. These fixtures establish a reason to choose either use. Long-campaign frequency, play by independent humans and physical-phone ergonomics remain unmeasured.
+
+
 ## The pitch yard and the returning carrier
 
 Cairnwick's anchored loading ticket uses the same pitch mark on the stock, review, carrier and paid slip. Each passage shows a destination, arrival tide and fee. Choosing a passage reveals the works it supplies. A separate seal files the order. Arriving back after an offline Fennec delivery opens the settled slip beside the counterweight. Inspecting the salt rack acknowledges the report and opens ordinary trade. A later visit can still unfold the private receipt.

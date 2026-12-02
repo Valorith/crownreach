@@ -64,7 +64,7 @@ function display(){
   const notes={salt:'Salt pan quote and private cargo label. Loading cost applies at pickup in new fixture worlds.',
     pitch:'White Reach pitch freight. The registered cargo model identifies the loaded sledge.',
     raincord:'Rainward freight. A hawser and a coil of raincord share this goods ID.',
-    granary:'One supplied estate tile. New construction costs 5 stores, refit costs 3. The site determines crown or parish.',
+    granary:'One supplied estate tile. New construction costs 5 stores, refit costs 3. A parish near a packet rack can trade crop protection for milling if its edition includes the mill stage.',
     'reedbank-rack':'One inland tile. Each stage costs 1 store and its stage number in credits. Retirement closes new construction in future fixture worlds.'}
   $('binding').textContent=notes[id]??(placed?'One public parcel, tile 48. The first two paid curing loads unlock one stage each. Trestles cost 1 store + 1 credit, the hall 1 store + 2 credits. Each opens one rack for everyone. The first settled plan claims the parcel.':commission?'One pan packs this cure from its usual salt stock. Ridge road or sheltered barge to Galehaven. The buyer pays the arrival bid up to your ceiling and available wallet space.':goods?'Reference only. A curing freight contract can put a new good into circulation.':'A catalog specimen for future worlds. This structure has no construction site.')
 }

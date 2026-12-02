@@ -46,7 +46,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     target.focus({preventScroll:true})
   }
   const granaryControl=$('estate-granary')
-  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot)
+  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot,surveyPlot)
   function visitPlot(id){
     pick(id,null,true);granaryControl.open=true;surveyPlot()
     const menu=granaryControl.querySelector('select')
@@ -57,7 +57,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const active=mode==='tile'&&granaryControl.open&&!granaryControl.hidden&&!disabled
     const quote=active&&state?.houses?.quotes.find(q=>q.tile===choice)
     ctx.classList.toggle('granary-survey',Boolean(active))
-    coast?.surveyGranary(quote?choice:null)
+    const mill=Boolean(active&&granaryControl.querySelector('.mill-plan[open]:not([hidden])'))
+    coast?.surveyGranary(quote||mill?choice:null,mill)
     if(active&&coast)anchorCard()
   }
   granaryControl.addEventListener('toggle',surveyPlot)
