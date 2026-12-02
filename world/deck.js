@@ -462,7 +462,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state),rowanBay(state.interregions?.regions[0]));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   function graphicsLost(){
     if(tap?.onMap)tap.invalid=true
@@ -786,7 +786,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       document.body.classList.add('bridge-ready');coast.resume()
       if(state){
         coast.update(state)
-        atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),false,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state))
+        atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),false,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state),rowanBay(state.interregions?.regions[0]))
         paint()
       }
     }
@@ -844,7 +844,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),cordOutlets(v))
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),cordOutlets(v),rowanBay(v.interregions?.regions[0]))
     posts(v);if(!disabled)coast?.update(v)
     if(followingSalt){
       const own=v.interregions?.own,c=own?.cargo

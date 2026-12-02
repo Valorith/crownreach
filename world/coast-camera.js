@@ -3,7 +3,7 @@ import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
-import {ochre,reedbankWard,dustAt,towpathPhase} from '/regional-catalog.js'
+import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
 import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
@@ -116,6 +116,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
   let village=null,villageStage='',carpenters=null,survey=null
+  let receivingSalt=null
   let yardLoads=null,loadSignature='',dustStream=null,roadArm=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null,paidSalt=null
@@ -129,6 +130,35 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(paidSalt)paidSalt.visible=visible
   }
   function clearShift(){clearGroup(transfer);liftSalt=null}
+  function poseDistrict(progress){
+    const d=carpenters.district
+    if(!d)return
+    const attribute=carpenters.attribute,{start,roadEnd,frameEnd,x,y,z,rest}=d
+    for(let i=0;i<rest.length;i+=3){
+      const at=start+i,road=at<roadEnd,frame=at<frameEnd
+      // Reveal the graded road from Amber one face at a time; seat the bents before the canopy.
+      const t=road?clamp((progress*2.7-i/(roadEnd-start))*6,0,1):
+        clamp((progress-(frame ? .34 : .60))/(frame ? .43 : .40),0,1)
+      const k=t*t*(3-2*t),corner=i-i%9
+      const ax=road?rest[corner]:x,ay=road?rest[corner+1]:y,az=road?rest[corner+2]:z
+      attribute.array[at]=ax+(rest[i]-ax)*k
+      attribute.array[at+1]=ay+(rest[i+1]-ay)*k
+      attribute.array[at+2]=az+(rest[i+2]-az)*k
+    }
+    attribute.addUpdateRange(start,rest.length)
+    const phase=progress===1?'settled':progress<.34?'lane':progress<.60?'frame':'canopy'
+    if(canvas.dataset.rowanWork!==phase){canvas.dataset.rowanWork=phase;renderer.shadowMap.needsUpdate=true}
+  }
+  function poseReceiving(progress){
+    const {attribute,offset,rest}=receivingSalt
+    const t=progress*progress*(3-2*progress),slide=1-t
+    for(let i=0;i<rest.length;i+=3){
+      attribute.array[offset+i]=rest[i]-.41*slide
+      attribute.array[offset+i+1]=rest[i+1]-.13*slide+.035*Math.sin(Math.PI*t)
+    }
+    attribute.clearUpdateRanges();attribute.addUpdateRange(offset,rest.length);attribute.needsUpdate=true
+    if(progress===1){receivingSalt=null;canvas.dataset.rowanSalt='stored';renderer.shadowMap.needsUpdate=true}
+  }
   function poseWard(progress){
     if(!carpenters)return
     const {attribute,parts,level,rig}=carpenters
@@ -150,6 +180,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       }
       attribute.addUpdateRange(offset,rest.length)
     }
+    poseDistrict(progress)
     attribute.needsUpdate=true
     if(rig)rig.userData.lift(hoistOffset)
     if(progress===1){
@@ -175,13 +206,16 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       village=reedbank(m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal,m.uplandRack,style);scene.add(village);villageStage=key
       const level=m.uplandRack??0,previous=prior?.interregions?.regions[0],farm=geography[reedbankWard.estate]
       canvas.dataset.wardLevel=String(level);canvas.dataset.wardWork='settled'
+      canvas.dataset.rowanWork=level===2?'settled':'unbuilt'
       if(previous&&prior.tide+1===view.tide&&level===(previous.uplandRack??0)+1&&
         active&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-farm.x,focus.y-farm.z)<span){
         const attribute=village.geometry.getAttribute('position'),rig=level===2?wardRig(false):null
         const parts=village.userData.wardParts.map(([offset,end])=>({offset,rest:attribute.array.slice(offset,end)}))
         village.geometry.computeBoundingSphere()
         const bounds=village.geometry.boundingSphere
-        carpenters={start:performance.now(),level,parts,attribute,rig,finishedRadius:bounds.radius}
+        const range=village.userData.district
+        const district=range?{...range,rest:attribute.array.slice(range.start,range.end)}:null
+        carpenters={start:performance.now(),level,parts,district,attribute,rig,finishedRadius:bounds.radius}
         bounds.radius+=.8 // Include the cart-to-sill arc in culling and picking during assembly.
         if(rig)scene.add(rig)
         canvas.dataset.wardWork=level===1?'laying':'raising';poseWard(0)
@@ -192,8 +226,17 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const lift=view.interregions.winter?.panLift
     const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings)])
     if(signature===loadSignature)return
+    if(receivingSalt)poseReceiving(1)
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
     yardLoads=marketLoads(m,factor,lift);scene.add(yardLoads);loadSignature=signature
+    const bay=rowanBay(m),farm=geography[reedbankWard.weighhouse]
+    canvas.dataset.rowanSalt=bay==='occupied'?'stored':'empty'
+    if(bay==='occupied'&&prior?.tide+1===view.tide&&rowanBay(prior.interregions?.regions[0])==='open'&&
+        active&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-farm.x,focus.y-farm.z)<span){
+      const [offset,end]=yardLoads.userData.rowanSalt,attribute=yardLoads.geometry.getAttribute('position')
+      receivingSalt={start:performance.now(),attribute,offset,rest:attribute.array.slice(offset,end)}
+      canvas.dataset.rowanSalt='weighing';poseReceiving(0)
+    }
   }
   const nodePoint=id=>{const p=regionalPosition(rainward.nodes[id]??whiteReach.nodes[id]??ochre.nodes[id]);return new T.Vector3(p.x,p.y+.045,p.z)}
   const seaStep=([col,row])=>{const p=regionalPosition({col,row});return new T.Vector3(p.x,.09,p.z)}
@@ -616,9 +659,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         }
         canvas.dataset.relay=incomingBoat?'sailing':'walking'
         marchTravel={curve,to:p,boat:docked,laden:!landed,at,start:performance.now(),duration:incomingBoat?1520:1160,
-          incomingBoat,exchange,market:m};return
+          incomingBoat,exchange,market:m,prior:landed?prior:null};return
       }
     }
+    if(landed)setYardLoads(m,prior)
     marchTravel=null;showTrain(docked,at,p,!landed)
     landingBales(Boolean(landed&&docked&&village))
   }
@@ -649,7 +693,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function finishShift(){
     const {trip}=liftSalt
-    clearShift();showTrain(trip.boat,trip.at,trip.to,trip.laden);setYardLoads(trip.market)
+    clearShift();showTrain(trip.boat,trip.at,trip.to,trip.laden);setYardLoads(trip.market,trip.prior)
     if(trip.exchange==='sale'&&trip.incomingBoat&&village)landingBales(true)
     canvas.dataset.relay='settled'
   }
@@ -963,7 +1007,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
-      if(carpenters)poseWard(reduced.matches?1:clamp((now-carpenters.start)/1080,0,1))
+      if(carpenters)poseWard(reduced.matches||isWide()?1:clamp((now-carpenters.start)/(carpenters.district?1520:1080),0,1))
+      if(receivingSalt)poseReceiving(reduced.matches||isWide()?1:clamp((now-receivingSalt.start)/820,0,1))
       if(wheelStart!==null){
         const t=reduced.matches||isWide()?1:clamp((now-wheelStart)/940,0,1)
         if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=t===1?0:-2*Math.PI*t*t*(3-2*t)
@@ -1064,6 +1109,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(wheelStart!==null&&(!seen||document.hidden||reduced.matches||!active)){
       wheelStart=null;if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=0
     }
+    if(receivingSalt&&(!seen||document.hidden||reduced.matches||!active))poseReceiving(1)
     if(carpenters&&(!seen||document.hidden||reduced.matches||!active))poseWard(1)
     dirty=true;queueFrame()
   }
@@ -1072,6 +1118,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();active=false;pointer.clear();if(carpenters)poseWard(1)
+    if(receivingSalt)poseReceiving(1)
     cancelAnimationFrame(raf);raf=0;onLost()
   })
   canvas.addEventListener('webglcontextrestored',()=>onRestored?.())

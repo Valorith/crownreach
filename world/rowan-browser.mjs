@@ -4,11 +4,13 @@ import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
+import {recordViewport} from './viewport-recording.mjs'
 
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-rowan-'))
-const out=path.resolve('outputs','rowan-weighhouse')
+const film=process.argv.includes('--film')
+const out=path.resolve('outputs',film?'rowan-raising':'rowan-weighhouse')
 const errors=[],contexts=[],pages=[]
-let host,browser,clock=0,port=0,builderCookie
+let host,browser,clock=0,port=0,builderCookie,stopFilm
 async function start(name){
   host=await serve({regions:'play',file:path.join(directory,name+'.sqlite'),port,now:()=>clock})
   port=Number(new URL(host.url).port)
@@ -78,12 +80,35 @@ try{
     const guestCookie=await contexts[1].storageState()
     await close();await start(name);p=await enter(false,builderCookie);const guest=await enter(true,guestCookie)
     assert.equal((await read(p)).me.order?.type,roof?'ward-build':undefined)
+    const canvas=p.locator('#coast-canvas')
+    await amber(p);await use(p,p.locator('#deck-close'))
+    await amber(guest);await use(guest,guest.locator('#deck-close'))
+    assert.equal(await canvas.getAttribute('data-rowan-work'),'unbuilt')
+    assert.equal(await guest.locator('#coast-canvas').getAttribute('data-rowan-work'),'unbuilt')
+    async function listen(page){
+      await page.locator('#coast-canvas').evaluate(c=>{
+        const values=()=>[c.dataset.rowanWork,c.dataset.rowanSalt].join('/')
+        window.rowanStages=[values()]
+        new MutationObserver(()=>{const v=values();if(v!==window.rowanStages.at(-1))window.rowanStages.push(v)})
+          .observe(c,{attributes:true,attributeFilter:['data-rowan-work','data-rowan-salt']})
+      })
+    }
+    await listen(p);await listen(guest)
+    if(roof){
+      await p.emulateMedia({reducedMotion:'no-preference'})
+      if(film)stopFilm=await recordViewport(contexts[0],p,path.join(out,'reedbank-growth.webm'),{everyNthFrame:2,frameLimit:260})
+      await p.waitForTimeout(350)
+    }
     await tide(14)
+    if(roof){
+      await p.waitForFunction(()=>window.rowanStages.includes('canopy/empty')&&window.rowanStages.at(-1)==='settled/empty')
+      assert.deepEqual(await p.evaluate(()=>window.rowanStages),['unbuilt/empty','lane/empty','frame/empty','canopy/empty','settled/empty'])
+      assert.deepEqual(await guest.evaluate(()=>window.rowanStages),['unbuilt/empty','settled/empty'])
+    }
     const state=await read(p),m=state.interregions.regions[0],late=await read(guest)
     assert.equal(m.capacity,roof?7:6);assert.deepEqual(late.interregions.regions[0],m)
     assert.equal(late.interregions.own.credit,0)
     assert.equal(state.interregions.own.credit,checkpoint.interregions.own.credit-(roof?2:0))
-    await amber(p);await use(p,p.locator('#deck-close'))
     await p.waitForTimeout(350)
     await p.screenshot({path:path.join(out,name+'-t14.png')})
     const g=await amber(guest)
@@ -102,16 +127,33 @@ try{
     }else await freight(guest,'Rose Steps')
     await guest.locator('#march-slip').getByRole('button',{name:'Withdraw order'}).waitFor()
     const to=(await read(guest)).interregions.regions[0].courses.barge.tide
+    await tide(to-1);assert.equal(await canvas.getAttribute('data-rowan-salt'),'empty')
     await tide(to);const paid=(await read(guest)).interregions.own
     assert.ok(paid.credit>0);assert.equal(paid.receipt.result,'sold')
     console.log({name,tide:14,capacity:m.capacity,stock:m.stock,founderCredit:state.interregions.own.credit,lateSale:paid.credit,tideSold:paid.receipt.tide})
     if(roof){
+      await p.waitForFunction(()=>window.rowanStages.includes('settled/weighing')&&window.rowanStages.at(-1)==='settled/stored')
+      assert.equal((await guest.evaluate(()=>window.rowanStages)).includes('settled/weighing'),false)
+      await p.locator('#deck-refresh').press('Enter')
+      assert.equal((await p.evaluate(()=>window.rowanStages)).filter(s=>s==='settled/weighing').length,1)
+      if(stopFilm){await p.waitForTimeout(350);await stopFilm();stopFilm=null}
+      await p.locator('#deck-wide').press('Enter')
+      const line=p.locator('#strategic-atlas .rowan-district')
+      await line.locator('polyline').first().waitFor()
+      assert.equal((await line.locator('polyline').first().getAttribute('points')).split(' ').length,3)
+      await line.locator('g path').last().waitFor()
+      if(film){await p.waitForTimeout(700);await p.screenshot({path:path.join(out,'district-chart.png')})}
       const stocks=(await read(guest)).interregions.regions[0]
       assert.equal(stocks.stock,1)
       const plot=await amber(guest)
       await use(guest,plot.getByRole('button',{name:'Visit Rowan weighhouse'}))
       await guest.locator('#deck-detail').getByText(/1 load on bench/).waitFor()
       await guest.screenshot({path:path.join(out,'rowan-phone.png')})
+      await close();await start(name);const returned=await enter(false,builderCookie)
+      await returned.locator('canvas[data-rowan-work=settled][data-rowan-salt=stored]').waitFor()
+      await listen(returned);await returned.locator('#deck-refresh').press('Enter')
+      assert.deepEqual(await returned.evaluate(()=>window.rowanStages),['settled/stored'])
+      console.log('Roof: lane, frame, canopy. First salt weighed once. Reduced motion, three-stop chart and cold return passed.')
     }
     await close()
   }

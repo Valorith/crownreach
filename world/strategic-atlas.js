@@ -1,7 +1,7 @@
 import {greatSites} from '/geography.js'
 import {reedSign} from '/jungle-instrument.js'
 import {sign} from '/regional-instrument.js'
-import {ochre} from '/regional-catalog.js'
+import {ochre,reedbankWard} from '/regional-catalog.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const positions=[['loom','Rainward Weald'],['frost','White Reach'],['market','Pearl Narrows'],['rose','Ochre March']]
 const frontierQuay=greatSites.find(s=>s.landmark==='quay')
@@ -98,12 +98,20 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
   }
   refreshCord()
   const coast=regions[positions.findIndex(([id])=>id==='market')]
+  // Engrave the actual three stops at chart scale. Other live freight traces take priority.
+  const district=svgNode(svg,'g');district.classList.add('rowan-district')
+  const trail=svgNode(district,'polyline'),ink=svgNode(district,'polyline'),roof=svgNode(district,'g')
+  const canopy=svgNode(roof,'path');canopy.setAttribute('d','M-6 -2 -2 -6 4 -6 8 -2 6 -1 6 4 -4 4 -4 -1Z')
+  const lot=svgNode(roof,'path');lot.setAttribute('d','M-2 3 -2 0 1 -2 4 0 4 3Z')
+  let publicBay=null
   let available=false
-  function sync(next,enabled,fallback,stage,quote){
-    if(stage&&coast.title!==stage.name){
+  function sync(next,enabled,fallback,stage,quote,bay){
+    const description=stage&&(stage.name+(bay?' · Rowan receiving bay '+bay:''))
+    if(publicBay!==bay){publicBay=bay;revision=null}
+    if(stage&&coast.title!==description){
       towRequested=stage.glyph==='towSignal'
-      coast.firstChild.innerHTML=sign(stage.glyph)+(towRequested?'Timber requested':'Pearl Narrows');coast.title=stage.name
-      coast.setAttribute('aria-description',stage.name);revision=null
+      coast.firstChild.innerHTML=sign(stage.glyph)+(towRequested?'Timber requested':'Pearl Narrows');coast.title=description
+      coast.setAttribute('aria-description',description);revision=null
     }
     if(!trip||!next||next.load.loaded!==trip.load.loaded||next.load.source!==trip.load.source||next.load.course!==trip.load.course)tracked=true
     const nextCord=next?null:quote
@@ -138,12 +146,21 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     box.dataset.planning=String(planning)
     toggle.hidden=trace||!trip&&!plan;toggle.firstChild.textContent=tracking||planning?'Show regions':trip?'Track freight':'Compare crossings'
     const pin=id=>typeof id==='number'?camera.project(id,.3):camera.marchPin(id)
+    district.style.display=publicBay&&!tracking&&!trace&&!planning?'':'none'
+    if(district.style.display===''){
+      const stops=[pin('market'),pin(reedbankWard.estate),pin(reedbankWard.weighhouse)]
+      const route=stops.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')
+      trail.setAttribute('points',route);ink.setAttribute('points',route)
+      roof.setAttribute('transform','translate('+stops[2].x+' '+stops[2].y+')')
+      lot.style.display=publicBay==='occupied'?'':'none'
+    }
     const points=tracking?camera.shipmentPoints(trip.load):[]
     const surveyPaths=planning?approaches.map(({way})=>camera.shipmentPoints(plan.paths[way])):[]
     const cordPath=trace?camera.shipmentPoints(cord.ends[recipient].load):[]
     const obstacles=[points,cordPath,...surveyPaths].flatMap(path=>path.flatMap((p,i)=>i?[p,{x:(p.x+path[i-1].x)/2,y:(p.y+path[i-1].y)/2}]:[p]))
     const anchors=tracking?[points[0]??pin(trip.at),pin(trip.end)]:[]
     if(trace)anchors.push(pin(cord.source),...outlets.map(pin))
+    if(district.style.display==='')anchors.push(pin(reedbankWard.weighhouse))
     const placed=[]
     destination.style.display=planning?'':'none'
     if(planning){

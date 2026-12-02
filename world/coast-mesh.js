@@ -1233,11 +1233,13 @@ function rowanPorch(){
   return {x:p.x-.36,y:p.y+.13,z:p.z-.44}
 }
 function weighhouse(b,origin,surface,farm){
+  const parts={start:b.positions.length}
   const porch=rowanPorch(),x=porch.x-origin.x,z=porch.z-origin.z,y=porch.y
   const pt=(u,h,v)=>[x+u,y+h,z+v]
   const road=[[farm.x-origin.x+.41,farm.z-origin.z-.53],[farm.x-origin.x+.61,farm.z-origin.z-.28],
     [farm.x-origin.x+.58,farm.z-origin.z+.38],[x-.27,z-.19],[x-.27,z+.04]]
   wardLane(b,road,surface)
+  parts.roadEnd=b.positions.length
   b.id=reedbankWard.weighhouse
   // Open salt bench and a counterweighted scale. The two painted gables face the road.
   for(const u of [-.26,.26])for(const v of [-.16,.16]){
@@ -1249,6 +1251,9 @@ function weighhouse(b,origin,surface,farm){
     const u=-.30+j*.085
     b.quad(pt(u,.04,-.19),pt(u+.081,.04,-.19),pt(u+.081,.04,.19),pt(u,.04,.19),j%2?'#b58e65':'#c8a47a')
   }
+  // Paired sled runners lead from the cart lane to the open end of the salt bench.
+  for(const v of [.035,.145])beam(b,pt(-.54,-.10,v),pt(-.25,.045,v),.025,'#bea075')
+  parts.frameEnd=b.positions.length
   for(const side of [-1,1]){
     b.quad(pt(-.34,.44,.23*side),pt(.34,.44,.23*side),pt(.34,.60,0),pt(-.34,.60,0),side>0?'#528783':'#75a29c')
     b.tri(pt(side*.265,.44,-.16),pt(side*.265,.44,.16),pt(side*.265,.59,0),'#d7b987')
@@ -1257,6 +1262,12 @@ function weighhouse(b,origin,surface,farm){
     beam(b,pt(-.26,.25,side*.16),pt(-.13,.44,side*.16),.016,'#977450')
   }
   beam(b,pt(-.34,.60,0),pt(.34,.60,0),.020,'#d5bb8c')
+  // The cream and teal valance breaks up the long roof edge at district scale.
+  for(let j=0;j<5;j++){
+    const u=-.32+j*.127
+    b.quad(pt(u,.44,.233),pt(u+.124,.44,.233),pt(u+.124,.405,.233),pt(u,.405,.233),j%2?'#e0c695':'#456e68')
+    b.tri(pt(u,.405,.233),pt(u+.124,.405,.233),pt(u+.062,.378,.233),j%2?'#e0c695':'#456e68')
+  }
   beam(b,pt(-.25,.31,.16),pt(-.25,.31,.33),.018,'#af8b58')
   beam(b,pt(-.25,.31,.32),pt(.10,.31,.32),.015,'#665744')
   for(const u of [-.23,.075]){
@@ -1264,6 +1275,7 @@ function weighhouse(b,origin,surface,farm){
     beam(b,pt(u,.30,.32),pt(u+.04,.20,.32),.006,'#76634b')
     rings(b,x+u,y+.18,z+.32,[[.037,0],[.064,.024]],7,'#cbac6e')
   }
+  return {...parts,end:b.positions.length,x,y,z}
 }
 
 // The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
@@ -1292,7 +1304,7 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   const stops=[[-.72,-.47],[-.42,-.27],[-.12,.04],[.28,.31],[.62,.46],[fx-.21,fz-.69],[fx+.18,fz-.72],[fx+.41,fz-.53]]
   wardLane(b,stops,surface)
   if(yard)timberSkidway(b,origin,surface,yard==='loaded')
-  if(level===2)weighhouse(b,origin,surface,farm)
+  const district=level===2?weighhouse(b,origin,surface,farm):null
   b.id=reedbankWard.estate
   const x=fx+.035,z=fz-.51,y=farm.y+.035
   // Retain the field rows and the cottage. Even the unbuilt headrig has a small handcart.
@@ -1342,7 +1354,7 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
       }
       mark(start)
     }
-    return
+    return district
   }
   if(level===1)return
   // A high ventilated salt loft. Split clay roof, pale vent and indigo shutters face the river.
@@ -1367,6 +1379,7 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   beam(b,point(.28,.60,0),point(.28,1.03,0),.012,'#66533d')
   b.tri(point(.28,1.02,0),point(.51,.95,-.02),point(.28,.90,0),'#4b8277')
   mark(ventStart)
+  return district
 }
 
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
@@ -1485,8 +1498,8 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   }
   const parts=[]
   const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
-  if(lots>0)reedbankWardMesh(b,origin,ward,style,parts,yard)
-  const mesh=b.mesh();mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  const district=lots>0?reedbankWardMesh(b,origin,ward,style,parts,yard):null
+  const mesh=b.mesh();mesh.userData.district=district;mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh
 }
 
@@ -1540,6 +1553,7 @@ function brineLift(b,charged){
 }
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
+  let saltRange=null
   if(lift?.landings)brineLift(b,lift.primed)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
@@ -1549,12 +1563,14 @@ export function marketLoads(m,factorSite,lift){
         const farm=geography[reedbankWard.estate],slot=i-(count-inlandCount)
         const annex=slot===0&&rowanBay(m)==='occupied',porch=annex?rowanPorch():null
         b.id=annex?reedbankWard.weighhouse:reedbankWard.estate
-        const height=annex?porch.y+.05:farm.y+.20
+        const height=annex?porch.y+.05:farm.y+.20,begin=b.positions.length
         for(let n=0;n<2;n++){
           const x=(annex?porch.x-.11:farm.x-.14)+n*.14,z=annex?porch.z+.07:farm.z-.57
           rings(b,x,height,z,[[.061,0,.046],[.074,.044,.050],[.056,.10,.038],[.020,.125,.016]],7,'#eee0b8',.35)
           beam(b,[x-.019,height+.111,z],[x+.025,height+.111,z],.009,'#997d5e')
+          if(annex)b.quad([x-.033,height+.03,z+.044],[x+.031,height+.03,z+.043],[x+.029,height+.065,z+.042],[x-.031,height+.065,z+.044],'#a66b52')
         }
+        if(annex)saltRange=[begin,b.positions.length]
         continue
       }
       if(id==='market'&&i===4&&m.riverLots===2){
@@ -1582,7 +1598,7 @@ export function marketLoads(m,factorSite,lift){
     beam(b,[x,y+.25,z],[x,y+.20,z],.006,'#94744e')
     rings(b,x,y+.08,z,[[.009,0,.008],[.035,.06,.013],[.019,.11,.01],[.03,.13,.01]],6,'#8fa19a',.2)
   }
-  const mesh=b.mesh();mesh.userData.march=true;return mesh
+  const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;return mesh
 }
 
 export {Surface,paintedFace,noise,rings,color,beam,corner,home,slit,beacon}

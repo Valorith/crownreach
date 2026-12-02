@@ -370,6 +370,10 @@
 #march-slip .salt-relay[hidden],#march-ledger .salt-relay[hidden]{display:none}
 #march-slip[data-following=true] :is(.march-stations,.march-chain,.march-courses,.march-tally,.march-factor,.march-terms){display:none}
 #march-slip[data-following=true] .march-moving{font-weight:650}
+#strategic-atlas .rowan-district polyline:first-child{stroke:#284d47;stroke-width:5}
+#strategic-atlas .rowan-district polyline:nth-child(2){stroke:#ebc483;stroke-width:2}
+#strategic-atlas .rowan-district path:first-child{fill:#47776f;stroke:#ffdea1;stroke-width:1.5}
+#strategic-atlas .rowan-district path:last-child{fill:#f4dcad;stroke:#6a5144;stroke-width:1}
 #strategic-atlas .relay-mark svg{position:static;width:22px;height:22px}
 #strategic-atlas .relay-mark path:first-child{fill:none;stroke:#402f22}
 #strategic-atlas .relay-mark path:nth-child(2){fill:#376d6b;stroke:#f1d49a}
