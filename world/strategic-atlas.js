@@ -1,9 +1,10 @@
 import {sign} from '/regional-instrument.js'
+import {ochre} from '/regional-catalog.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const positions=[['loom','Rainward Weald'],['frost','White Reach'],['market','Pearl Narrows'],['rose','Ochre March']]
 const NS='http://www.w3.org/2000/svg'
 const svgNode=(parent,name)=>{const node=document.createElementNS(NS,name);parent.append(node);return node}
-export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
+export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCourse}){
   const svg=svgNode(box,'svg')
   svg.setAttribute('aria-hidden','true')
   const shadow=svgNode(svg,'path'),course=svgNode(svg,'path'),leaders=svgNode(svg,'path'),now=svgNode(svg,'circle'),quay=svgNode(svg,'circle')
@@ -17,11 +18,35 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
     b.innerHTML='<b></b><small></small>';b.firstChild.textContent=label
     b.onclick=fn;parent.append(b);return b
   }
-  let trip,priorWide,revision,drawnTrip,tracked=true
-  const regions=positions.map(([id,label])=>make(box,label,()=>visit(id),'region'))
+  let trip,priorWide,revision,drawnTrip,tracked=true,selected=null,homeRegion=null,plan=null,showPlan=true
+  const marks={loom:'canopy',frost:'floe',rose:'mesa'}
+  const regions=positions.map(([id,label])=>{
+    const b=make(box,label,()=>visit(homeRegion===id?selected:id),'region')
+    if(marks[id])b.firstChild.innerHTML=sign(marks[id])+label
+    return b
+  })
   const harbour=make(box,'',()=>visit(trip.end),'harbour'),warning=make(box,'',()=>visit(trip.warning.site,trip.warning.works),'warning')
   const portLog=make(ledger,'',()=>goLedger(trip.end),'harbour'),warningLog=make(ledger,'',()=>goLedger(trip.warning.site,trip.warning.works),'warning')
-  const toggle=make(box,'',()=>{tracked=!tracked;revision=null;redraw()},'switch')
+  const toggle=make(box,'',()=>{if(trip)tracked=!tracked;else showPlan=!showPlan;revision=null;redraw()},'switch')
+  const origin=make(box,'',()=>visit(plan.source),'origin')
+  const approaches=[['ridge','pass','mesa'],['barge','slip','barge']].map(([way,site,glyph])=>{
+    const button=make(box,'',()=>inspectCourse(way,site,plan.source),'approach')
+    button.firstChild.innerHTML=sign(glyph)+ochre.nodes[site].name
+    const line=svgNode(svg,'polyline');line.classList.add('survey-'+way)
+    return {way,site,button,line}
+  })
+  const destination=svgNode(svg,'g')
+  destination.classList.add('survey-port')
+  const ring=svgNode(destination,'circle');ring.setAttribute('r',5)
+  const portName=svgNode(destination,'text');portName.textContent='Galehaven'
+  portName.setAttribute('x',-9);portName.setAttribute('y',4);portName.setAttribute('text-anchor','end')
+  function select(site,region,source,course,offers){
+    if(selected!==site||homeRegion!==region){selected=site;homeRegion=region;revision=null}
+    if((plan?.source??null)!==source){plan=source?{source,paths:Object.fromEntries(approaches.map(({way})=>[way,{region:'ochre',source,course:way,step:0}]))}:null;showPlan=true;revision=null}
+    if(plan&&(plan.course!==course||plan.offers!==offers)){
+      Object.assign(plan,{course,offers});revision=null
+    }
+  }
   const coast=regions[positions.findIndex(([id])=>id==='market')]
   let available=false
   function sync(next,enabled,fallback,stage){
@@ -48,18 +73,28 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
   function draw(wide,camera){
     const active=wide&&available
     box.hidden=!active
-    camera.chartLanes(!active||!trip||!tracked)
+    const planning=Boolean(!trip&&plan&&showPlan)
+    camera.chartLanes(!active||(!planning&&(!trip||!tracked)))
     if(!active){priorWide=false;return}
     if(priorWide&&revision===camera.revision&&drawnTrip===trip)return
     priorWide=true;revision=camera.revision;drawnTrip=trip
     const w=box.clientWidth,h=box.clientHeight,tracking=Boolean(trip&&tracked)
     box.dataset.tracking=String(tracking)
-    toggle.hidden=!trip;toggle.firstChild.textContent=tracking?'Show regions':'Track freight'
+    box.dataset.planning=String(planning)
+    toggle.hidden=!trip&&!plan;toggle.firstChild.textContent=tracking||planning?'Show regions':trip?'Track freight':'Compare crossings'
     const pin=id=>typeof id==='number'?camera.project(id,.3):camera.marchPin(id)
     const points=tracking?camera.shipmentPoints(trip.load):[]
-    const obstacles=points.flatMap((p,i)=>i?[p,{x:(p.x+points[i-1].x)/2,y:(p.y+points[i-1].y)/2}]:[p])
+    const surveyPaths=planning?approaches.map(({way})=>camera.shipmentPoints(plan.paths[way])):[]
+    const obstacles=[points,...surveyPaths].flatMap(path=>path.flatMap((p,i)=>i?[p,{x:(p.x+path[i-1].x)/2,y:(p.y+path[i-1].y)/2}]:[p]))
     const anchors=tracking?[points[0]??pin(trip.at),pin(trip.end)]:[]
     const placed=[]
+    destination.style.display=planning?'':'none'
+    if(planning){
+      const end=pin('market')
+      destination.setAttribute('transform','translate('+end.x+' '+end.y+')')
+      anchors.push(end,pin(plan.source),...approaches.map(({site})=>pin(site)))
+      placed.push({x:end.x-36,y:end.y,w:64,h:16})
+    }
     function label(b,p,side=0){
       const bw=b.offsetWidth,bh=b.offsetHeight
       const dx=bw/2+12,dy=bh/2+10
@@ -78,7 +113,28 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
       return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+x+' '+y
     }
     const lines=[]
-    regions.forEach((b,i)=>{b.hidden=tracking;if(!tracking)lines.push(label(b,pin(positions[i][0])))})
+    regions.forEach((b,i)=>{
+      const id=positions[i][0],current=homeRegion===id
+      b.hidden=tracking||planning;b.setAttribute('aria-pressed',String(current))
+      if(!b.hidden)lines.push(label(b,pin(current?selected:id)))
+    })
+    origin.hidden=!planning
+    if(planning){
+      origin.firstChild.textContent=ochre.nodes[plan.source].name
+      origin.setAttribute('aria-description','Salt supplier for Galehaven Smokehouse')
+      lines.push(label(origin,pin(plan.source),1))
+    }
+    for(const [index,{way,site,button,line}] of approaches.entries()){
+      button.hidden=!planning;line.style.display=planning?'':'none'
+      if(!planning)continue
+      const eta=plan.offers[way],chosen=plan.course===way
+      button.lastChild.textContent=(eta.towpath?'Towpath out':eta.held?'Dust hold':way==='ridge'?'Ridge road':'Well & barge')+' · T'+eta.tide
+      button.setAttribute('aria-pressed',String(chosen))
+      button.setAttribute('aria-label','Inspect '+ochre.nodes[site].name+', '+button.lastChild.textContent)
+      line.dataset.chosen=String(chosen)
+      line.setAttribute('points',surveyPaths[index].map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '))
+      lines.push(label(button,pin(site),-1))
+    }
     harbour.hidden=!tracking;warning.hidden=!tracking||!trip?.warning
     now.style.display=quay.style.display=crate.style.display=tracking?'':'none'
     arrow.style.display='none'
@@ -104,5 +160,5 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
     }
     leaders.setAttribute('d',lines.join(''));shadow.setAttribute('d',d);course.setAttribute('d',d)
   }
-  return {sync,draw}
+  return {sync,draw,select}
 }

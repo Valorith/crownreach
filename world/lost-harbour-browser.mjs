@@ -126,12 +126,16 @@ async function playLostHarbour(){
 }
 try{
   await start()
-  if(process.argv.includes('--reedbank')){
+  const restart=async()=>{
+    const port=Number(new URL(host.url).port)
+    await browser.close();browser=null;await host.close();host=null;await start(port)
+  }
+  if(process.argv.includes('--landmarks')){
+    const {landmarkVoyage}=await import('./route-landmark-browser.mjs')
+    await landmarkVoyage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--reedbank')){
     await playReedbank({open,close,view,reach,salt,berth,pages,mkdir,output:path.resolve('outputs',process.argv.includes('--towpath')?'towpath':'reedbank'),timber:process.argv.includes('--towpath')?(process.argv.includes('--sell')?'sale':'repair'):null,idle:process.argv.includes('--idle'),
-      restart:async()=>{
-        const port=Number(new URL(host.url).port)
-        await browser.close();browser=null;await host.close();host=null;await start(port)
-      }})
+      restart})
   }else await playLostHarbour()
   assert.deepEqual(errors,[])
 }finally{try{if(browser)await browser.close()}finally{if(host)await host.close();await rm(dir,{recursive:true,force:true})}}

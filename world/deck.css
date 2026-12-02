@@ -296,3 +296,16 @@
 .river-tenders button{display:inline-flex;align-items:center;gap:3px;min-height:44px;flex:1;padding:2px 5px}
 .river-tenders svg{width:16px;height:16px;flex:none}
 .river-tenders button[hidden]{display:none}
+#strategic-atlas polyline {fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#strategic-atlas .survey-port text {fill:#ffedc8;stroke:#203e3d;stroke-width:3px;paint-order:stroke;font:600 12px Georgia,serif;letter-spacing:.2px}
+#strategic-atlas .survey-ridge {stroke:#ffd093;stroke-width:2.5;stroke-dasharray:2 5}
+#strategic-atlas .survey-barge {stroke:#dbf6e9;stroke-width:2.5;stroke-dasharray:10 4}
+#strategic-atlas polyline[data-chosen=false] {opacity:.77;stroke-width:2}
+#voyage #strategic-atlas .atlas-region[aria-pressed=true],#voyage #strategic-atlas .atlas-approach[aria-pressed=true] {outline:2px solid #f1d49a;outline-offset:-2px}
+#strategic-atlas .atlas-approach svg {width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+#voyage #strategic-atlas .atlas-origin {background:#584934;color:#fff0ce}
+#voyage #deck-context.survey-stop {width:max-content;max-width:min(225px,calc(100% - 16px));padding:9px 10px}
+#voyage #deck-context.survey-stop #march-slip {display:none}
+#voyage #deck-context.survey-stop #deck-detail {display:block;margin:2px 0;font:600 12px/1.35 system-ui}
+#voyage #deck-context.survey-stop #deck-caption {display:block;padding-right:23px}
+#voyage #deck-context.survey-stop #deck-action {min-height:44px}

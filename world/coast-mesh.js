@@ -557,13 +557,27 @@ export function buildMarch(){
         beam(b,[x-.24,y+.03,z-.08],[x-.04,y+.03,z-.05],.017,'#ba9261')
       }
       if(role==='well'){saltPalm(b,x-.28,y,z+.18,.84,3);rings(b,x+.14,y,z,[[.18,0],[.18,.17],[.11,.175,undefined,0,0,'#78a99a']],8,'#cdaf80')}
-      if(role==='pass')for(const side of [-1,1])rings(b,x+side*.38,y,z,[[.26,0,.22],[.18,.50,.16],[.12,.63,.13]],5,'#af7559',seed)
+      if(role==='pass'){
+        // Two offset, weather-cut teeth frame the actual saddle. A pale cap marks the western approach.
+        for(const [dx,dz,h,r] of [[-.49,-.15,.94,.32],[.46,.12,.73,.29],[-.67,.18,.33,.19]]){
+          rings(b,x+dx,y-.06,z+dz,[[r,0,r*.77],[r*.94,h*.17,r*.72],[r*.67,h*.38,r*.55,.035,0,'#c88967'],
+            [r*.70,h*.45,r*.57,.03,0,'#e1b18a'],[r*.46,h*.61,r*.43,.07,0,'#b77b64'],
+            [r*.31,h*.90,r*.31,.10,-.02,'#bc8167'],[r*.24,h,r*.27,.11,-.02,'#ebbd91']],6,'#a9705d',.30,.12,seed)
+        }
+        const pole=[x-.14,y+.74,z+.29]
+        beam(b,[x-.14,y,z+.29],pole,.022,'#885f42')
+        b.tri(pole,[x+.17,y+.68,z+.25],[x+.07,y+.56,z+.27],'#ece0ad')
+        b.tri([x+.17,y+.68,z+.25],[x+.27,y+.62,z+.21],[x+.07,y+.56,z+.27],'#bd654c')
+      }
       if(role==='landing'){
         shadeCanopy(b,x-.23,y,z+.13,'#577e79');pier(b,x+.28,.18,z-.72,.48,-.86)
         // Timber shear legs straddle the slip. The sling carries the load beneath the crossbeam.
         beam(b,[x-.16,y-.04,z-.52],[x+.32,y+.75,z-.74],.048,'#976a44')
         beam(b,[x+.54,.16,z-.97],[x+.32,y+.75,z-.74],.045,'#a27b4f')
         beam(b,[x+.32,y+.71,z-.76],[x+.68,y+.62,z-1.11],.033,'#bc9159')
+        // The striped sail loft and hoist read as a quay even when no private lighter is present.
+        home(b,x+.26,y,z+.10,.29,-.39,'#59857b','#e0ba88')
+        for(const dx of [-.12,.025])rings(b,x+dx,y,z-.20,[[.078,0],[.090,.10],[.068,.175]],8,'#b48860')
         rings(b,x+.63,y+.54,z-1.06,[[.047,0],[.050,.08]],7,'#9b793f')
       }
     }

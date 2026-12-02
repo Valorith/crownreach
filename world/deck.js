@@ -107,12 +107,16 @@ export function deck({submit,found,reload,acknowledge}){
     if(!options.length)box.textContent='No affordable opening this tide.'
   }
   const allStops={...ochre.nodes,...whiteReach.nodes,...rainward.nodes}
+  let survey=null
   const atlas=strategicAtlas($('strategic-atlas'),$('shipment-ledger'),{
     redraw:()=>positions(wide),
     name:id=>typeof id==='number'?portName(id):allStops[id].name,
     visit:(id,works)=>{
       focusAfterZoom=true
       if(typeof id==='number')pick(id,works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
+    },
+    inspectCourse:(way,site,source)=>{
+      desk.chooseCourse(way);survey={site,source};focusAfterZoom=true;pickMarch(site)
     },
     goLedger:(id,works)=>{
       if(typeof id==='number'){
@@ -128,7 +132,7 @@ export function deck({submit,found,reload,acknowledge}){
     }
   })
   const regionPins=new Map()
-  const desk=regionalDesk($('march-slip'),{file:submit,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
+  const desk=regionalDesk($('march-slip'),{file:submit,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{file:submit,pick:id=>{station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
   const winterLedger=winterDesk($('winter-ledger').lastElementChild,{file:submit,pick:id=>{winterStation=id;paint()},plot:()=>{}})
@@ -156,6 +160,7 @@ export function deck({submit,found,reload,acknowledge}){
   $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
   function pickMarch(id){
     if(!allStops[id])return
+    if(survey&&id!==survey.site)survey=null
     stow()
     regionsOpen=false
     if(returnedCargo?.site!==id)returnedCargo=null
@@ -218,7 +223,7 @@ export function deck({submit,found,reload,acknowledge}){
     atlas.draw(wide,coast)
     const charting=wide&&Boolean(state?.interregions?.fishery)
     el.classList.toggle('world-overview',charting)
-    ctx.classList.toggle('under-chart',charting&&(mode==='footing'||mode!=='found'&&$('strategic-atlas').dataset.tracking==='true'))
+    ctx.classList.toggle('under-chart',charting&&(mode==='footing'||mode==='march'||mode!=='found'&&$('strategic-atlas').dataset.tracking==='true'))
     if(charting){if(tag&&!ctx.classList.contains('under-chart'))anchorCard();return}
     anchorCard()
     if(focusAfterZoom&&!ctx.hidden){
@@ -293,6 +298,9 @@ export function deck({submit,found,reload,acknowledge}){
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
+    if(!crewFree)survey=null
+    const inspecting=mode==='march'&&survey?.site===station
     const fish=v.interregions?.fishery
     $('region-index').hidden=!fish;$('region-index').setAttribute('aria-expanded',String(regionsOpen))
     const directory=el.querySelector('.deck-regions')
@@ -302,6 +310,7 @@ export function deck({submit,found,reload,acknowledge}){
     $('berth-slip').hidden=!(fish&&mode==='march'&&station==='loft')
     ctx.classList.toggle('ice-desk',mode==='march'&&station==='gate')
     ctx.classList.toggle('sill-desk',mode==='march'&&station==='sill'&&v.interregions?.jungle?.passages)
+    ctx.classList.toggle('survey-stop',inspecting)
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnedCargo?.site===station))
     if(!$('berth-slip').hidden)berth.update(v)
@@ -361,7 +370,17 @@ export function deck({submit,found,reload,acknowledge}){
       if(returnedCargo?.site===station)$('deck-caption').textContent='Delivered while away · tide '+returnedCargo.tide
       $('deck-name').textContent=allStops[station].name;$('deck-detail').hidden=true
       const selectedDesk=verdant?jungle:polar?winter:desk
-      selectedDesk.update(v,station);action('',null,null)
+      selectedDesk.update(v,station)
+      if(inspecting){
+        const eta=v.interregions.regions[0].courses[desk.course]
+        $('deck-caption').textContent=ochre.courses[desk.course].name+' · arrival T'+eta.tide
+        $('deck-detail').hidden=false
+        $('deck-detail').textContent=eta.towpath?'Towpath closed until T'+eta.tide+'.':desk.course==='ridge'?
+          (eta.held?'Dust delays this load '+eta.held+(eta.held===1?' tide.':' tides.'):'Clear at crossing.'):'Change from cart to barge here.'
+        action('Book at '+ochre.nodes[survey.source].name,'chart',()=>{
+          const source=survey.source;pickMarch(source);$('deck-name').focus({preventScroll:true})
+        })
+      }else action('',null,null)
     }else if(mode==='tile' && choice!=null){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
       $('deck-caption').textContent=t.address+' / '+(unit??names[t.kind])
@@ -412,6 +431,10 @@ export function deck({submit,found,reload,acknowledge}){
         }
       }
     }
+    const site=mode==='march'?station:null
+    const region=site==null?null:['market','loft','winch'].includes(site)?'market':rainward.nodes[site]?'loom':whiteReach.nodes[site]?'frost':'rose'
+    const source=crewFree&&region==='rose'?(ochre.nodes[site]?.role==='producer'?site:survey?.site===site?survey.source:null):null
+    atlas.select(site,region,source??null,desk.course,v.interregions?.regions[0]?.courses)
     $('deck-flood').hidden=!v.freshet
     if(coast)positions(wide)
   }

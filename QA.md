@@ -695,3 +695,20 @@ Run `npm.cmd run world:play:reedbank -- --towpath --sell` and `npm.cmd run world
 Both orders cost one store. Both charts retained the level-two settlement and fifth rack. The profiles and server closed before settlement and again after payment. Same-cutoff reads and reopens preserved the receipt, balance and shared works. The local D1 test restored an older pilot, settled a repair and paid the carrier once across concurrent reads. The independent rules test also delivered an unassisted ridge caravan on tide 22, let an unpaid towpath reopen naturally, rejected a stale tender, left an unsuccessful bidder's stores untouched, and waited until a future four-tide watch before applying the rule to a legacy world. All 102 world and five private D1 tests passed.
 
 On 390 px Chrome with reduced motion, the late captain used the regional chart mark and filed by touch or keyboard. After keyboard filing, focus moved to Withdraw order. Losing WebGL exposed the same outcome in the market ledger. Local headless desktop samples ran around 30 draws per second, with zero resting draws under reduced motion. The fixed-camera examples are `outputs/towpath/sale-t22.png` and `outputs/towpath/repair-t22.png`. These runs used synthetic captains and accelerated local cutoffs. They do not establish how often human captains would sacrifice the three credits, or how the choice feels on a physical phone.
+
+## Finding the Ochre crossings from the four-region chart
+
+At `ef15339`, two new merchants each visited all four regions, chose Fennec Pans and the barge, zoomed out and selected Ochre March. Both landed at Rose Steps. The tide-4 phone capture is `outputs/route-landmarks/original-phone.png`.
+
+Run `npm.cmd run world:play:landmarks` from the checkout. In two isolated local Chrome profiles (1100 × 740 keyboard and 390 × 844 emulated touch, both reduced motion), both captains visited White Reach, Rainward, Pearl Narrows and Ochre. Each scouted both actual crossings, toggled back to the regions, reopened their selected supplier and booked via the landmark. All three chart controls fit, stayed at least 44 px high and did not overlap. Scouting and filing left the other captain's full state response unchanged.
+
+| Filed at tide 4 | Route | Sale at Galehaven |
+| --- | --- | --- |
+| Fennec Pans | Red Notch, three tides of forecast dust delay | Tide 10, 4 credits |
+| Rose Steps | Sirocco Slip, final leg by barge | Tide 8, 5 credits |
+
+Both profiles and the local server closed after filing. Reopening recovered both orders. Both captains closed and returned again with freight in motion. Only the ridge captain saw the dust warning on their own shipment. On tide 8 the next dispatch favored the ridge (tide 11) over the barge (tide 12). Disabling WebGL on the returned phone and visiting Fennec Pans by keyboard showed those same two quotes in the ledger. Receipts are specific to this market and its arrival order. The test uses an accelerated local clock. Real-player recognition, a physical phone and live hosted behavior remain unmeasured.
+
+Local captures in `outputs/route-landmarks/` are `crossings-wide.png`, `red-notch-close.png`, `crossings-phone.png` and `slip-phone.png`. The last shows the selected handoff at touch width. `npm.cmd run world:play:wide` exercises the existing in-transit overlays, keyboard, reduced-motion rendering and WebGL fallback.
+
+The local regression run passed all 102 world tests and five private-preview D1 tests. Both local Worker builds succeeded. Repeating the Reedbank storm repair with a late captain reopened the towpath and unloaded the waiting salt at tide 22 for 5 credits. The reduced-motion camera recorded zero resting draws per second in that run.

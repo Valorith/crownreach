@@ -335,15 +335,16 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }
     dirty=true;wake()
   }
-  let itinerary=null,chartPath=[]
+  const itineraries=new WeakMap()
   function shipmentPoints(load){
-    if(itinerary!==load){
-      itinerary=load
+    let chartPath=itineraries.get(load)
+    if(!chartPath){
       if(load.region){
         const region=load.region==='white'?whiteReach:load.region==='rainward'?rainward:ochre
         const leg=region===ochre?legPoints:region===rainward?reedPoints:winterPoints
         chartPath=region.courses[load.course].stops.slice(load.step).flatMap((_,i)=>leg(load.source,load.course,load.step+i))
       }else chartPath=load.legs.flatMap(leg=>leg.points.map(id=>geography[id]))
+      itineraries.set(load,chartPath)
     }
     return chartPath.map(p=>{
       const pt=new T.Vector3(p.x,p.y+.08,p.z).project(camera)

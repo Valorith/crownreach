@@ -10,12 +10,14 @@ const draw={
  mesa:'<path fill="#c08767" d="m2 19 4-8 2-8h7l2 8 5 8z"/><path d="M6 11h10M4 16h15"/>',
  keg:'<path fill="#be8e5c" d="M7 3q5-2 10 0 5 9 0 18-5 2-10 0-5-9 0-18z"/><path d="m6 7 12 .2M5 16l14 .2M11 4q-3 8 0 16"/>',
  awning:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>',
+ canopy:'<path fill="#76a384" d="m2 11 2-5 4-1 3-3 3 2 5 1 3 6-4 3-5-1-5 2z"/><path d="m8 12 3 4v4m5-8-3 4v5M4 21h15"/>',
+ floe:'<path fill="#bedbdf" d="m2 15 6-8 3 3 4-7 7 12-6 2-4-2-5 3z"/><path d="m6 13 2-3 2 3m3-3 2-4 2 5M3 20l5 1 4-2 6 1"/>',
  timber:'<path fill="#c49a63" d="m3 14 12-9 5 3-12 9z"/><path fill="#a07851" d="m8 17 12-9v4L8 21z"/><path fill="#e8c78a" d="m3 14 5 3v4l-5-3z"/>',
  break:'<path d="M2 18v-7l6-2 2 3m4-4 2-4 6-1v9M2 21l6-2m8-4 6-2"/><path stroke="#efbc86" d="m13 2-3 6 4 1-4 7"/>',
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
-export function regionalDesk(el,{file,pick,plot}){
+export function regionalDesk(el,{file,pick,plot,onCourse}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
   const chain=document.createElement('div'),tally=document.createElement('div')
@@ -36,7 +38,7 @@ export function regionalDesk(el,{file,pick,plot}){
   }
   let lastView,lastKey
   const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
-  const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>{route=id;update(lastView,lastKey)})])
+  const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>{route=id;update(lastView,lastKey);onCourse?.()})])
   async function send(cmd){if(running)return;running=true;button.disabled=true;factorButton.disabled=true
     const focusTender=cmd?.type==='river-timber'&&timber.contains(document.activeElement)
     let failure
@@ -133,5 +135,5 @@ export function regionalDesk(el,{file,pick,plot}){
     }
     else button.hidden=true
   }
-  return {update}
+  return {update,get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
 }
