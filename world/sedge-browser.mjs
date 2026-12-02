@@ -4,9 +4,16 @@ import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
+import {execFileSync} from 'node:child_process'
+import {recordViewport} from './viewport-recording.mjs'
+
+const before=process.argv.includes('--before'),visual=before||process.argv.includes('--visual')
+const reference=new Map()
+if(before)for(const file of ['coast-camera.js','coast-mesh.js','jungle-mesh.js'])
+  reference.set(file,execFileSync('git',['show','5aa75bc:world/'+file],{encoding:'utf8'}))
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'cr-sedge-yard-'))
-const out=path.join('outputs','sedge-house'),errors=[]
+const out=visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
 let browser
 async function voyage(plan){
   let host,port=0,clock=0
@@ -20,6 +27,24 @@ async function voyage(plan){
       hasTouch:Boolean(i),reducedMotion:'reduce'})
     const page=await context.newPage()
     people[i]={page,context};page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message))
+    if(visual){
+      for(const [file,body] of reference)if(file!=='coast-camera.js')
+        await page.route('**/'+file,r=>r.fulfill({contentType:'text/javascript',body}))
+      await page.route('**/coast-camera.js',async r=>{
+        const response=await r.fetch(),src=reference.get('coast-camera.js')??await response.text(),mark='renderer.render(scene,camera)'
+        assert.ok(src.includes(mark))
+        const probe=`
+          window.sedgeCost=[renderer.info.render.calls,renderer.info.render.triangles]
+          const rotor=rigging?.userData.rotor
+          if(rotor){
+            const hit=rotor.localToWorld(new T.Vector3(.31,.10,.035)).project(camera)
+            window.sedgeHit={x:(hit.x+1)*w/2,y:(1-hit.y)*h/2}
+          }
+          if(window.samples?.length<200)window.samples.push([now,performance.now()-submitted,rotor?.rotation.z??0])
+        `
+        await r.fulfill({response,body:src.replace(mark,'const submitted=performance.now();'+mark+probe)})
+      })
+    }
     await page.goto(host.url);await page.locator('.bridge-ready').waitFor()
     return page
   }
@@ -71,6 +96,20 @@ async function voyage(plan){
     await p.locator('#deck-close').press('Enter');await p.locator('#deck-plus').press('Enter')
     await p.waitForTimeout(350)
     await p.screenshot({path:path.join(out,'t05-'+plan+'.png')})
+    if(visual&&plan==='wheel'){
+      await p.emulateMedia({reducedMotion:'no-preference'});await p.waitForTimeout(300)
+      await p.evaluate(()=>{window.samples=[]});await p.waitForTimeout(2200)
+      const {cost,samples}=await p.evaluate(()=>({cost:window.sedgeCost,samples:window.samples.splice(0)}))
+      const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)]
+      console.log('close draw calls / triangles',cost,'frames',samples.length,'median interval / CPU submit ms',
+        median(samples.slice(1).map((s,i)=>s[0]-samples[i][0])),median(samples.map(s=>s[1])))
+      await p.emulateMedia({reducedMotion:'reduce'});await p.locator('#deck-wide').press('Enter')
+      await p.locator('#voyage[data-wide=true]').waitFor();await p.locator('#strategic-atlas').getByRole('button',{name:/Rainward Weald/}).waitFor()
+      await p.screenshot({path:path.join(out,'t05-strategic.png')})
+      console.log('strategic draw',await p.evaluate(()=>window.sedgeCost))
+      await p.locator('#strategic-atlas').getByRole('button',{name:/Rainward Weald/}).press('Enter')
+      await p.locator('#voyage[data-wide=false]').waitFor()
+    }
     if(plan==='idle'){
       // A captain without the 3D map can review and cancel either construction.
       await p.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
@@ -89,7 +128,28 @@ async function voyage(plan){
     await work.getByRole('button',{name:'Paired lay'}).tap()
     await work.locator('.reed-file').tap();await work.locator('.booking-confirm').tap()
     await work.getByRole('button',{name:'Withdraw order'}).waitFor()
-    await until(7)
+    const film=visual&&plan==='wheel',late=people[1].page
+    if(film){
+      await late.locator('#deck-close').tap();await late.locator('#deck-plus').tap()
+      await late.setViewportSize({width:1060,height:730});await late.emulateMedia({reducedMotion:'no-preference'})
+      await late.waitForTimeout(500);await late.evaluate(()=>{window.samples=[]})
+      const stop=before?null:await recordViewport(people[1].context,late,path.join(out,'two-ply-at-sedge.webm'),{everyNthFrame:1,frameLimit:170})
+      try{
+        await until(7);await late.waitForTimeout(1150);await until(8);await late.waitForTimeout(1250)
+        const poses=await late.evaluate(()=>new Set(window.samples.map(s=>s[2])).size)
+        if(!before)assert.ok(poses>=3,'Settled paired lay turns the actual wheel')
+        assert.equal((await state(0)).interregions.own.braid??null,null)
+        console.log('distinct rotor poses',poses)
+      }finally{if(stop)await stop()}
+      await late.emulateMedia({reducedMotion:'reduce'});await late.setViewportSize({width:390,height:844});await late.waitForTimeout(300)
+      await late.screenshot({path:path.join(out,'t08-willow-phone.png')})
+      await late.evaluate(()=>{window.samples=[]});await late.waitForTimeout(750)
+      const idle=await late.evaluate(()=>window.samples.length);console.log('reduced 750ms idle draws',idle);assert.equal(idle,0)
+      if(!before){
+        await late.locator('#coast-canvas').tap({position:await late.evaluate(()=>window.sedgeHit)})
+        await late.locator('#jungle-slip').waitFor();assert.equal(await late.locator('#deck-name').textContent(),'Sedge House')
+      }
+    }else await until(7)
     assert.equal((await state(1)).interregions.own.braid.ready,plan==='wheel'?8:9)
     if(plan==='loft')await until(15)
     await close();await start();await open(0);await open(1)
@@ -97,10 +157,10 @@ async function voyage(plan){
     assert.equal(recovered.me.name,'Willow Packet')
     assert.equal(recovered.interregions.jungle.sedgeFit,plan)
     const restored=await yard(1)
-    await restored.getByRole('button',{name:/Flood chute/}).tap()
+    await restored.getByRole('button',{name:film?/Reed ferries/i:/Flood chute/}).tap()
     await restored.locator('.reed-file').tap();await restored.locator('.booking-confirm').tap()
     await restored.getByRole('button',{name:'Withdraw order'}).waitFor()
-    const arrival=plan==='wheel'?9:17
+    const arrival=film?11:plan==='wheel'?9:17
     await until(arrival)
     const v=await state(1)
     assert.equal(v.interregions.own.credit,4);assert.equal(v.interregions.own.reedReceipt.tide,arrival)
@@ -114,6 +174,7 @@ async function voyage(plan){
 try{
   await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true})
+  console.log('Chrome',browser.version())
   for(const plan of ['idle','wheel','loft'])await voyage(plan)
   assert.deepEqual(errors,[])
 }finally{try{await browser?.close()}finally{await rm(temp,{recursive:true,force:true})}}

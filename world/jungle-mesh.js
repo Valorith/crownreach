@@ -1,5 +1,5 @@
 import {rainward} from '/jungle-catalog.js'
-import {Surface,noise,rings,color,beam,corner,regionalPosition} from '/coast-mesh.js'
+import {Surface,paintedFace,noise,rings,color,beam,corner,regionalPosition} from '/coast-mesh.js'
 
 function leaf(b,x,y,z,angle,length,width,tint){
   const dx=Math.cos(angle),dz=Math.sin(angle),mid=[x+dx*length*.46,y+length*.25,z+dz*length*.46]
@@ -28,11 +28,11 @@ function fern(b,x,y,z,size,seed){
   for(let i=0;i<6;i++)leaf(b,x,y+.04,z,seed+i*1.05,size*(.6+.4*noise(i+seed)),size*.14,i%2?'#829c57':'#5d905f')
   if(seed%3===0)rings(b,x,y+.03,z,[[.029,0],[.04,.13],[.014,.20]],5,'#d28959',seed)
 }
-function hall(b,x,y,z){
+function hall(b,x,y,z,openRoof=false){
   for(const dx of [-.40,.40])for(const dz of [-.30,.04])beam(b,[x+dx,y-.34,z+dz],[x+dx,y+.56,z+dz],.031,'#785c46')
   for(let i=0;i<8;i++){const u=x-.49+i*.124;b.quad([u,y,z-.37],[u+.12,y,z-.37],[u+.12,y,z+.39],[u,y,z+.39],i%2?'#b58d63':'#aa835b')}
   // The eaves rise away from the working side so the shuttle and warp stay visible.
-  for(let i=0;i<7;i++){
+  for(let i=0;!openRoof&&i<7;i++){
     const u=x-.52+i*.15,t=i%2?'#567b76':'#72958a'
     b.quad([u,y+.53,z-.40],[u+.16,y+.53,z-.40],[u+.18,y+.77,z-.12],[u+.02,y+.77,z-.12],t)
     b.quad([u+.02,y+.77,z-.12],[u+.18,y+.77,z-.12],[u+.14,y+.55,z+.07],[u,y+.55,z+.07],t)
@@ -182,6 +182,92 @@ export function crownleafGear(){
   pose('empty',1,0)
   return {shuttle,hanks,pose}
 }
+const sedge=regionalPosition(rainward.nodes.plait)
+const clamp01=n=>Math.max(0,Math.min(1,n))
+function sedgeWash([x,y,z],base){
+  const u=x-sedge.x,v=z-sedge.z
+  const reach=clamp01((3.35-Math.hypot(u,v))/.85)
+  if(!reach)return base
+  const stroke=.5*Math.sin(4*u+1.5*v)+.28*Math.sin(6*v-2*u)+.16*Math.sin(11*u+5*v)
+  const wash=color('#87955f',1).lerp(color('#bac18a',1),clamp01(.48+.5*stroke))
+  const silt=clamp01((.27-y)*7+.11*stroke)
+  wash.lerp(color('#b1a179',1),silt)
+  const path=Math.abs(u+.46+.48*Math.sin(1.9*v))
+  wash.lerp(color('#cfb789',1),clamp01((.5-path)*3)*clamp01(1.5-Math.abs(v)))
+  // Grounded contact shade below the raised workshop, fading into its worn approach.
+  const shade=clamp01(1-(u-.1)**2/.62-(v+.05)**2/.40)
+  return base.clone().lerp(wash.multiplyScalar(1-.25*shade),reach)
+}
+function sedgeReeds(b,x,y,z,seed,size){
+  const count=5+Math.floor(noise(seed+3)*4)
+  for(let i=0;i<count;i++){
+    const a=seed+i*2.40,dx=Math.cos(a),dz=Math.sin(a)
+    const u=x+.045*dx,v=z+.045*dz,len=size*(.66+.62*noise(seed+i)),w=size*.080
+    const blade=(d,h,side)=>[u+dx*d*len-dz*w*side,y+h*len,v+dz*d*len+dx*w*side]
+    const tint=['#5e875a','#83a36a','#728e53','#a3a45e'][i%4]
+    const base=blade(0,-.04,0),fold=blade(.32,.58,0)
+    for(const side of [-1,1]){
+      const edge=blade(.26,.50,side),tip=blade(.72,.60+.30*noise(i+seed),0)
+      b.tri(base,edge,fold,tint);b.tri(fold,edge,tip,color(tint,.92))
+    }
+    if(i===2&&noise(seed+11)>.24){
+      const end=blade(.27,1.09,0)
+      beam(b,[u,y-.01,v],end,.007,'#849457')
+      rings(b,end[0],end[1]-.038,end[2],[[.013,0],[.019,.038],[.010,.071]],6,'#a66a43',a)
+    }
+  }
+}
+// The dyer's apron is occupied only while this captain's paid braid is on the frame.
+function sedgeSpinner(b,x,z){
+  const y=.69
+  for(const d of [-.054,.053]){
+    beam(b,[x+d,y+.22,z],[x+d,y+.06,z+.027],.034,'#575d52')
+    rings(b,x+d,y+.012,z+.047,[[.052,0,.069],[.05,.043,.061]],6,'#805945')
+  }
+  rings(b,x,y+.16,z,[[.112,0,.085],[.103,.12,.079],[.126,.208,.064],[.060,.253,.05]],8,'#98715b',.2)
+  b.quad([x-.07,y+.175,z+.077],[x+.078,y+.175,z+.077],[x+.069,y+.34,z+.078],[x-.065,y+.34,z+.078],'#637d79')
+  rings(b,x+.025,y+.40,z-.016,[[.048,0],[.073,.046,.062],[.069,.11,.061],[.046,.133]],8,'#ba8765',.1)
+  rings(b,x+.016,y+.49,z-.017,[[.085,0,.073],[.084,.035,.072],[.055,.072,.053]],8,'#c5b696',.1)
+  for(const [d,reach] of [[-.096,.14],[.096,.20]]){
+    const elbow=[x+d+.01,y+.27,z+.085],hand=[x+reach,y+.29+d*.25,z-.059]
+    beam(b,[x+d,y+.36,z],elbow,.039,'#9e7965');beam(b,elbow,hand,.024,'#b88161')
+    beam(b,hand,[x+.19,.96,z-.14],.008,'#ecce86')
+  }
+}
+function sedgeHouse(b,x,z){
+  hall(b,x,.69,z,true)
+  // Overlapping palm mats follow a shallow camber and rise clear of the working side.
+  for(let j=0;j<4;j++)for(let i=0;i<6;i++){
+    const u=-.56+i*.186,v=-.53+j*.158
+    const mat=(du,dv)=>{
+      const a=u+du,c=v+dv
+      return [x+a,1.44-.66*(c+.20)**2-.11*a*a+.012*(3-j),z+c]
+    }
+    const tone=['#6e8974','#687e6b','#84937a','#768875'][(j*7+i*3)%4]
+    b.quad(mat(0,0),mat(0,.173),mat(.185,.173),mat(.185,0),tone)
+    const end=mat(.185,.173),start=mat(0,.173)
+    b.quad(start,end,[end[0],end[1]-.021,end[2]],[start[0],start[1]-.021,start[2]],'#506952')
+  }
+  // A reed-plaster back wall, recessed dye niche and a scalloped waxed-cloth sunshade.
+  const wall=(x0,x1,y0,y1,tone)=>b.quad([x+x0,y0,z-.25],[x+x1,y0,z-.25],[x+x1,y1,z-.25],[x+x0,y1,z-.25],tone)
+  wall(-.40,-.18,.70,1.21,'#d7b98b');wall(.13,.40,.70,1.21,'#ddc69a')
+  wall(-.18,.13,.70,.85,'#bc976c');wall(-.18,.13,1.07,1.21,'#d4b587')
+  beam(b,[x-.21,.85,z-.23],[x+.16,.85,z-.23],.032,'#815640')
+  for(let i=0;i<7;i++){
+    const edge=(u,d)=>[x+u,1.245-.11*d+.095*d*d+.07*(u/.51)**2,z+.045+d*.32]
+    const u=-.52+i*.15,v=u+.15,tone=i===1||i===5?'#a2ab80':i%2?'#528e82':'#60978a'
+    b.quad(edge(u,0),edge(u,.55),edge(v,.55),edge(v,0),tone)
+    b.quad(edge(u,.55),edge(u,1),edge(v,1),edge(v,.55),tone)
+    const lip=edge((u+v)/2,1);lip[1]-=.055
+    b.tri(edge(u,1),lip,edge(v,1),tone)
+  }
+  for(const dx of [-.50,.48])beam(b,[x+dx,.70,z+.33],[x+dx,1.29,z+.35],.021,'#b78a5d')
+  for(const [dx,dz,h,tone] of [[-.51,.30,.24,'#af6950'],[-.60,.17,.17,'#658a80']]){
+    const u=x+dx,v=z+dz
+    rings(b,u,.49,v,[[.056,0],[.088,h*.32],[.083,h*.72],[.052,h*.90],[.057,h]],9,tone,.31,.06,3)
+    rings(b,u,.49+h+.001,v,[[.037,0]],9,'#594538')
+  }
+}
 export function buildRainward(){
   const b=new Surface(),points=[],cells=new Set(),rimHeights=new Map(),sites=Object.entries(rainward.nodes).filter(([,n])=>n.col!=null)
   const rimKey=p=>[Math.round(p[0]*1000),Math.round(p[1]*1000)].join()
@@ -195,13 +281,17 @@ export function buildRainward(){
     const col=r.col+i,p=regionalPosition({col,row:r.row}),{x,z}=p,kind=r.shape[i],seed=177+col*6+r.row*13
     const nearest=sites.map(([id,n])=>[id,Math.hypot(col-n.col,r.row-n.row)]).sort((a,d)=>a[1]-d[1])[0]
     const named=nearest[1]===0;b.id=nearest[0];points.push(p)
+    const terraceBank=Math.hypot(x-sedge.x,z-sedge.z)<3.8
     const grove=Math.abs(col+4)<=2&&Math.abs(r.row-6)<=2,faces=[]
     const y=kind==='H' ? .76+noise(seed)*.34:kind==='s' ? .17:kind==='u' ? .47:.38+noise(seed)*.13
     for(let j=0;j<6;j++){
       const a=corner(p,j),c=corner(p,j+1)
       const aa=[a[0],rim(a),a[1]],cc=[c[0],rim(c),c[1]]
       const tint=kind==='s'?'#a19765':kind==='H'?'#869361':kind==='u'?'#c1a875':'#9aa373'
-      if(grove){
+      if(terraceBank){
+        const u=[x,y,z],tone=color(tint,1)
+        faces.push([u,aa,cc]);paintedFace(b,u,aa,cc,tone,5,sedgeWash)
+      }else if(grove){
         const terrace=d=>[x+(d[0]-x)*.53,y+(d[1]-y)*.24,z+(d[2]-z)*.53]
         const u=terrace(aa),v=terrace(cc)
         const loam=kind==='u'?'#c0a779':kind==='H'?'#758b63':'#859765'
@@ -213,7 +303,26 @@ export function buildRainward(){
       if(!cells.has([column,row].join())){
         const ledge=(d,f,h)=>[x+(d[0]-x)*f,h,z+(d[2]-z)*f]
         const footA=ledge(aa,1.09,-.03),footC=ledge(cc,1.09,-.03)
-        if(grove){
+        if(terraceBank){
+          const side=d=>ledge(d,1.14,.068),toe=d=>ledge(d,1.24,-.033)
+          const mid=[(aa[0]+cc[0])*.5,(aa[1]+cc[1])*.5,(aa[2]+cc[2])*.5]
+          const lip=d=>ledge(d,1.035,d[1]-.055)
+          const bulge=1.19+.075*noise(seed+j)
+          const m=ledge(mid,bulge,.092),f=ledge(mid,bulge+.14,-.035)
+          for(const [a,c,h,k,l,n] of [[aa,mid,side(aa),m,toe(aa),f],[mid,cc,m,side(cc),f,toe(cc)]]){
+            b.quad(a,c,lip(c),lip(a),'#99a26b')
+            b.quad(lip(a),lip(c),k,h,'#b09a71');b.quad(h,k,n,l,'#998c71')
+          }
+          if(noise(seed+j*8)>.20){
+            const drift=(noise(seed+j)-.5)*.32
+            sedgeReeds(b,m[0]+drift,m[1],m[2],seed+j,.25+.22*noise(seed+j*3))
+            for(let i=0;i<3;i++){
+              const d=.12+i*.21+noise(seed+i)*.09,u=m[0]+(cc[0]-mid[0])*d,v=m[2]+(cc[2]-mid[2])*d+.055*Math.sin(seed+i*2)
+              const size=.68+.70*noise(seed+i+j)
+              rings(b,u,.046,v,[[.08*size,0,.055*size],[.10*size,.035*size,.071*size],[.06*size,.078*size,.046*size]],7,i%2?'#9c9780':'#858979',i,.18,seed+i)
+            }
+          }
+        }else if(grove){
           const capA=ledge(aa,1.025,aa[1]-.058),capC=ledge(cc,1.025,cc[1]-.058)
           const mudA=ledge(aa,1.065,.077),mudC=ledge(cc,1.065,.077)
           b.quad(aa,cc,capC,capA,'#9b9e68');b.quad(capA,capC,mudC,mudA,'#ab7955')
@@ -234,16 +343,28 @@ export function buildRainward(){
         fanPalm(b,x+.37,floor(.37,-.61),z-.61,.60,.4)
         for(let j=0;j<3;j++)fern(b,x-.74+.12*j,floor(-.74+.12*j,.16-j*.08),z+.16-j*.08,.22+j*.02,seed+j)
       }else if(id==='plait'){
-        hall(b,x,.69,z)
+        sedgeHouse(b,x,z)
+        for(let j=0;j<5;j++){
+          const v=.09+j*.11,u=-.46-.18*Math.sin(1.9*v)+.035*Math.sin(j*4)
+          rings(b,x+u,floor(u,v)-.012,z+v,[[.13,0,.066],[.121,.032,.06],[.099,.041,.052]],7,j%2?'#a39878':'#ae9e7d',.42+j*.28,.18,seed+j)
+        }
         const angle=-2.08,dx=Math.cos(angle),dz=Math.sin(angle)
         for(let j=0;j<7;j++){
           const d=.28+j*.12,u=x+dx*d,v=z+dz*d,h=.68-j*.071
           const board=(along,side)=>[u+dx*along-dz*side,h,v+dz*along+dx*side]
           b.quad(board(0,-.14),board(.117,-.14),board(.117,.14),board(0,.14),j%2?'#b99868':'#a68053')
         }
-        canopy(b,x-.63,y,z-.48,1.06,seed)
+        riverFig(b,x-.66,floor(-.66,-.49),z-.49,.98,seed)
+        sedgeReeds(b,x-.58,floor(-.58,.43),z+.43,seed,.25)
+        fanPalm(b,x+.39,floor(.39,-.59),z-.59,.55,.6)
         for(let j=0;j<4;j++)beam(b,[x+.56+j*.04,y,z-.29],[x+.55+j*.045,y+.39,z-.27],.018,'#c9aa68')
       }else if(id==='bend'){hall(b,x,.42,z);fern(b,x-.56,y,z+.16,.31,seed)}
+    }else if(terraceBank){
+      if(kind==='f'||kind==='H')riverFig(b,x-.39,floor(-.39,-.39),z-.39,.75+.46*noise(seed),seed)
+      if(kind!=='s')fanPalm(b,x+.23,floor(.23,-.16),z-.16,.49+.22*noise(seed+1),seed)
+      const dx=.48*Math.sin(seed),dz=.37*Math.cos(seed*.73)
+      sedgeReeds(b,x+dx,floor(dx,dz),z+dz,seed,.32+.12*noise(seed))
+      if(kind==='s'&&noise(seed)>.49)fallenLimb(b,x-.28,floor(-.28,.14),z+.14,seed)
     }else if(grove&&kind==='H'){
       riverFig(b,x-.12,floor(-.12,-.14),z-.14,1.16+.38*noise(seed),seed)
       fanPalm(b,x+.40,floor(.4,.27),z+.27,.47,seed)
@@ -410,17 +531,30 @@ function sedgeAnnex(b,fit){
       beam(b,[x+.24,.68,z+d],[x,h,z+d],.044,'#79563e')
     }
     beam(b,[x,h,z-.21],[x,h,z+.23],.050,'#e3b568')
-    const rim=a=>[x+Math.cos(a)*r,h+Math.sin(a)*r,z+.15]
-    for(let i=0;i<12;i++){
-      const pt=rim(i*Math.PI/6)
-      beam(b,pt,rim((i+1)*Math.PI/6),.034,i%3?'#bc8445':'#e3bd75')
-      if(i%2===0)beam(b,[x,h,z+.15],pt,.020,'#855b38')
+    const wheel=new Surface(),ring=(a,d,radius)=>[Math.cos(a)*radius,Math.sin(a)*radius,d]
+    // Bevelled bentwood rim and a pale quadrant that can be followed through a turn.
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8,c=(i+1)*Math.PI/8,tint=i<4?'#e6bd77':'#a97649'
+      for(const [d,e,s,t] of [[-.043,-.052,r-.053,r-.012],[-.052,0,r-.012,r],[0,.049,r,r-.013],[.049,.037,r-.013,r-.058],[.037,-.043,r-.058,r-.053]])
+        wheel.quad(ring(a,d,s),ring(c,d,s),ring(c,e,t),ring(a,e,t),tint)
+      if(i%2===0)beam(wheel,[0,0,0],ring(a,0,r-.027),.024,'#9b653d')
     }
+    beam(wheel,[0,0,-.075],[0,0,.077],.068,'#cf965f')
+    beam(wheel,[0,0,.070],[.16,.03,.070],.025,'#dbbb74')
+    beam(wheel,[.16,.03,.070],[.16,.03,.145],.039,'#764f38')
     beam(b,[x-r,h,z+.15],[p.x+.18,.97,p.z+.17],.014,'#e5cc90')
+    const rotor=wheel.mesh()
+    rotor.position.set(x,h,z+.15);rotor.userData.regionNode='plait'
+    return rotor
   }else{
     for(const u of [-.22,.24])for(const v of [-.21,.21])post(u,.66,v,1.26)
     for(const h of [.81,.97])for(const v of [-.19,.18])
       beam(b,[x-.22,h,z+v],[x+.24,h,z+v],.026,'#c89d5d')
+    for(let i=0;i<6;i++){
+      const u=x-.22+.087*i
+      beam(b,[u,.82,z-.20],[u,.82,z+.235],.022,'#dcc296')
+      beam(b,[u,1.13,z+.18],[u,1.06,z+.23],.013,'#b78956')
+    }
     // Steep folded palm thatch sheds the flood rain beyond the raised rack.
     for(let i=0;i<6;i++){
       const u=x-.33+i*.115
@@ -441,19 +575,28 @@ export function reedWorks(m,job,tide){
     for(let j=0;j<3;j++)beam(b,[u+j*.017,.70,loom.z+.28],[u-.044+j*.018,1.06,loom.z+.255],.019,j%2?'#d7ba74':'#b99759')
     beam(b,[u-.027,.86,loom.z+.286],[u+.052,.86,loom.z+.286],.018,'#767953')
   }
-  if(m.sedgeFit==='wheel'||m.sedgeFit==='loft')sedgeAnnex(b,m.sedgeFit)
+  const fitted=m.sedgeFit==='wheel'||m.sedgeFit==='loft'
+  const rotor=fitted?sedgeAnnex(b,m.sedgeFit):null
   if(job&&job.site!=='loom'){
     const n=regionalPosition(rainward.nodes[job.site]);b.id=job.site
     if(tide<job.ready){
+      if(job.site==='plait')sedgeSpinner(b,n.x-.20,n.z+.32)
       const total=job.coils===1?6:10
       for(let i=0;i<total;i++){
         const x=n.x-.25+i*(.50/(total-1))
         beam(b,[x,.74,n.z+.143],[x+.015,1.043,n.z+.289],.017,i%2?'#eab961':'#ecd29b')
       }
       beam(b,[n.x-.21,.89,n.z+.225],[n.x+.12,.97,n.z+.27],.026,'#9b5343')
+    }else if(fitted&&job.site==='plait'){
+      // The wheel delivers its hanks to the apron; the loft stores them under the eaves.
+      const loft=m.sedgeFit==='loft'
+      const x=loft ? .50 : .23, y=loft ? .81 : .69, z=loft ? .48 : .46
+      for(let i=0;i<job.coils;i++)boundHank(b,n.x+x+i*.23,y,n.z+z,.132)
     }else for(let i=0;i<job.coils;i++)coil(b,n.x-.12+i*.24,.69,n.z+.26,.13)
   }
-  const mesh=b.mesh();mesh.userData.march=true;return mesh
+  const mesh=b.mesh();mesh.userData.march=true
+  if(rotor){mesh.add(rotor);mesh.userData.rotor=rotor}
+  return mesh
 }
 export function reedCanoe(count){
   const b=new Surface()

@@ -209,14 +209,14 @@ function groundWash(pos,base){
   wash.lerp(pigment('#d3bf92'),.85*(1-smooth(.16,.35,y+.022*brush)))
   return base.clone().lerp(wash,weight)
 }
-function paintedFace(b,a,c,d,tone,n=3){
+function paintedFace(b,a,c,d,tone,n=3,wash=groundWash){
   // Subdivide on the face plane and keep each triangle attached to its holding.
   const rows=[]
   for(let i=0;i<=n;i++){
     const row=[]
     for(let j=0;j<=n-i;j++){
       const point=a.map((v,k)=>v+(c[k]-v)*i/n+(d[k]-v)*j/n)
-      row.push({point,tint:groundWash(point,tone)})
+      row.push({point,tint:wash(point,tone)})
     }
     rows.push(row)
   }
@@ -1538,7 +1538,7 @@ export function marketLoads(m,factorSite,lift){
   const mesh=b.mesh();mesh.userData.march=true;return mesh
 }
 
-export {Surface,noise,rings,color,beam,corner,home,slit,beacon}
+export {Surface,paintedFace,noise,rings,color,beam,corner,home,slit,beacon}
 
 // A struck house pennant or a divided towline marks one change remembered by the returning captain.
 export function returnStandard(id,change,seat){

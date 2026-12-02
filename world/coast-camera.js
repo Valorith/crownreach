@@ -280,6 +280,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(t===1){const angle=company.rotation.y;showLeague(mode,run);company.position.copy(curve.getPoint(1));company.rotation.y=angle;companyLeg=null}
   }
   let weald=null,sill=null,rigging=null,waterPhase,boardingPhase,riverRise=null,riverHeight=0,cordState=''
+  let wheelStart=null
   let loomWork=null,loomStart=null,loomPhase='empty',loomCount=0,loomKey=''
   function riverLevel(high,continuous){
     if(high===waterPhase)return
@@ -312,7 +313,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       loomStart=consecutive&&phase!=='empty'&&nearby&&seen&&!document.hidden&&!reduced.matches?performance.now():null
       loomWork.pose(phase,loomStart===null?1:0,loomCount);renderer.shadowMap.needsUpdate=true
     }
-    const signature=[m.rack,m.used,m.sedgeFit,m.fiber.loom,job?.site,job?.coils,job&&v.tide>=job.ready].join('/')
+    // Animate only the owner's newly accepted paired commission or its actual finish.
+    if(prior?.tide+1===v.tide&&m.sedgeFit==='wheel'&&job?.site==='plait'&&job.coils===2){
+      const last=prior.interregions?.own?.braid,p=regionalPosition(rainward.nodes.plait)
+      if((last?.ready!==job.ready||v.tide===job.ready)&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span&&seen&&!document.hidden&&!reduced.matches)wheelStart=performance.now()
+    }
+    const signature=[m.rack,m.used,m.sedgeFit,m.fiber.loom,job?.site,job?.coils,job?.ready,job&&v.tide>=job.ready].join('/')
     if(signature!==cordState){if(rigging){scene.remove(rigging);disposeObject(rigging)}
       rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }
@@ -937,6 +943,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
       if(carpenters)poseWard(reduced.matches?1:clamp((now-carpenters.start)/1080,0,1))
+      if(wheelStart!==null){
+        const t=reduced.matches||isWide()?1:clamp((now-wheelStart)/940,0,1)
+        if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=t===1?0:-2*Math.PI*t*t*(3-2*t)
+        if(t===1)wheelStart=null
+      }
       if(loomStart!==null){
         const t=reduced.matches?1:clamp((now-loomStart)/770,0,1)
         loomWork.pose(loomPhase,t*t*(3-2*t),loomCount)
@@ -1029,6 +1040,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   // Both paths share the pending handle so the next refresh is booked only once.
   function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   function wake(){
+    if(wheelStart!==null&&(!seen||document.hidden||reduced.matches||!active)){
+      wheelStart=null;if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=0
+    }
     if(carpenters&&(!seen||document.hidden||reduced.matches||!active))poseWard(1)
     dirty=true;queueFrame()
   }
