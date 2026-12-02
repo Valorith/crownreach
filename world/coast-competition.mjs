@@ -14,7 +14,8 @@ import {greatSites as sites,greatGraph as graph} from '../public/great-chart.js'
 
 const self=fileURLToPath(import.meta.url),calendar=Date.UTC(2030,0,1),duration=56
 // The earlier menu is loaded from the reviewed, immutable local revision only on request.
-const baseline=process.argv.includes('--baseline')
+const direct=Boolean(process.argv[1])&&path.resolve(process.argv[1])===self
+const baseline=direct&&process.argv.includes('--baseline')
 const leads=baseline?(await import('data:text/javascript;base64,'+execFileSync('git',['show','e641808:world/foothold.js'],{cwd:path.dirname(self)}).toString('base64'))).leads:currentLeads
 // The ordinary loopback server owns SQLite. Only the parent controls the fixture clock via IPC.
 async function serveFixture(){
@@ -62,7 +63,7 @@ const names={crown:'Tamarack Crown',guided:'Harbour Guild',ranger:'Crossriver Co
 const own=v=>v.interregions.own
 const landCount=v=>v.owners.filter(k=>k===v.me.seat).length
 const randomKey=(t,id,seed)=>{let x=Math.imul(t+1,2654435761)^Math.imul(id+11,1597334677)^seed;x=Math.imul(x^(x>>>16),2246822519);return (x>>>0)/4294967296}
-function landing(v,seed,aggressive){
+export function landing(v,seed,aggressive){
   const score=r=>{
     const owner=v.kingdoms[r.holding],adjacent=graph[r.to].filter(id=>v.owners[id]===v.me.seat).length
     return (aggressive&&owner&&!owner.npc?7:0)+(r.holding==null?3:0)+(sites[r.to].estate||sites[r.to].kind===5?3:0)+Math.min(2,adjacent)-r.fee+randomKey(v.tide,r.to,seed)
@@ -73,7 +74,7 @@ function landing(v,seed,aggressive){
   return r&&{to:r.to,effort:r.effort}
 }
 // Both merchants know the same costs and use only their own chart. A navigator opens all three regional desks.
-function offers(v){
+export function offers(v){
   const a=v.interregions,t=own(v),o=a.regions[0],w=a.winter,j=a.jungle,items=[]
   if(t.cargo||v.me.cargo||t.braid)return items
   for(const src of Object.keys(o.supply))if(o.supply[src]&&v.me.stores+t.credit>=2&&o.stock<(o.capacity??4)&&o.price>0){
@@ -121,7 +122,7 @@ function choose(v,role,seed,serviceFirst){
   return null
 }
 function digest(v){return {tide:v.tide,due:v.due,me:v.me,freight:own(v),works:v.freshet,owners:v.owners,berth:v.interregions.fishery,log:v.journal}}
-function stance(v,order){
+export function stance(v,order){
   if(order?.to!=null&&sites[order.to].isle===v.forecast[0].region)return {policy:'shelter'}
   const post=!order&&v.contacts.filter(c=>c.tile!==v.me.home&&v.me.supplied.includes(c.tile)&&c.cut.length)
     .sort((a,b)=>b.cut.length-a.cut.length)[0]
@@ -236,8 +237,8 @@ function summary(run){
   }
   return {start:run.starts,cases:results,...run.stats}
 }
-if(process.argv.includes('--fixture'))await serveFixture()
-else{
+if(direct&&process.argv.includes('--fixture'))await serveFixture()
+else if(direct){
   if(process.argv.includes('--sensitivity')){
     for(const serviceFirst of [false,true]){
       const trial=await play({offset:17,seed:2603,serviceFirst})

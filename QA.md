@@ -773,3 +773,27 @@ Run `npm.cmd run world:play:seine` for the two-profile Chrome scenario through t
 - `outputs/marsh-seine/marsh-seine-rack.png` — “Ready for salt.” The commissioned net hangs on the Marsh frame after cold return, with one credit paid.
 
 All 112 world tests and seven local Worker/D1 tests passed. Both Worker targets built locally. The prior Heron Sill route and the new net boat each passed their real-browser scenarios.
+
+### Four-region campaign audit and the Heather League’s trade account
+
+Four paired 144-tide campaigns combine a crown that expands and contests land, a specialist who trades and then takes relief work, and a late captain who seeks two supplied holdings while taking regional orders and available repair work. All three use their personal charts. The live simulation supplies the NPC books, cargo, weather, nets and territorial costs. The pilot offsets were 0 and 9 tides. Offsets 22 and 37, different home ports, landing tie-breaks and newcomer arrival ages were reserved until after choosing the rule. Each coast saw four ferry floods, actual freight delays and territorial raids. At campaign age 60 a serialized copy resumes with pending orders; every subsequent settled state must equal uninterrupted play. Another captain’s regional trade view must remain identical across each private filing.
+
+A credit stall counts only when the League has an empty hold, stock, a funded berth, sufficient net demand and no priority loft action, but cannot fit the cheapest fare in its account. Across all affected intervals its treasury could draw at least some money. The implemented test for drawing requires room for the entire shortfall. The change uses the existing player order for one tide. It reserves no future cargo. No tariff, stock, grant or treasury limit was changed.
+
+| Starting offset | Longest credit stall, old → new | League departures, old → new | Extra smoked catches, old → new | Late captain’s gross regional receipts, old → new |
+| --- | ---: | ---: | ---: | ---: |
+| 0, pilot | 0 → 0 | 5 → 5 | 16 → 16 | 96 → 96 |
+| 9, pilot | 26 → 1 | 5 → 7 | 21 → 22 | 85 → 87 |
+| 22, reserved | 0 → 0 | 5 → 5 | 19 → 19 | 82 → 82 |
+| 37, reserved | 7 → 1 | 6 → 7 | 20 → 19 | 95 → 83 |
+
+On the affected pilot, total qualifying stall tides fell from 36 to 1. On the affected reserved table they fell from 13 to 1. That table also saw two worked reed seines instead of one. The late captain kept three supplied holdings, got a first foothold on their third active tide and received their first freight payment on the fourth under both rules. Their longest payment gap grew from five to eleven tides. The incumbent retained six holdings on both versions of that table. On the affected pilot the incumbent still held six but ended with three supplied instead of six. The specialist still completed 8–17 relief deliveries across the revised tables.
+
+The specialist finished 129–133 of their 140 active tides with both credit and treasury full. They could still earn relief standing; this policy did not buy factors or experiment with every other way to spend money. The next comparison should pit those existing outlets against continued relief on the same coast before changing a cap. The four scripted tables do not establish a preferred human strategy or population-scale fairness.
+
+The browser comparison starts at naturally reached tide 67 with six earned League credits. Version 4 used tide 68 to draw five; the other version retained six. On tide 69 Amber Strand had one keg and one berth left in the revised game, versus two of each in the older one. The League’s loaded crew and standard appeared only after the real loading commitment. A newly founded independent merchant used the other yard and delivered for three credits on tide 73 in both versions. The browser received no private League wallet or order. The two local captures use the same viewport, camera, yard and tide.
+
+- `outputs/league-accounts/old-amber.png` — Amber Strand under the original fishery rules.
+- `outputs/league-accounts/working-amber.png` — the loaded Heather League crew and the remaining berth at Amber Strand.
+
+All 114 world tests and seven local Worker/D1 tests passed. The existing 56-tide SQLite tournament completed both seat rotations. The cold restore rehearsal rejected seven invalid or occupied restores and settled overlapping callbacks once. Both Worker targets built locally. Only the two comparison images were retained from the new browser fixture.

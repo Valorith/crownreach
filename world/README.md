@@ -317,3 +317,9 @@ On the regional map, **Choose a charter** opens the register. A crown starts wit
 Commission **Hand lay** at Crownleaf Loomhouse or Sedge House. When the coil is ready, choose its destination on the loom. **Alder** pays two credits and keeps the coil on its twin-lift rack. **Marsh seine** pays one credit to send it by Kingfisher Bend to Marsh Net Loft. The smokehouse reserves the fare on loading and leaves at least one credit in its salt purse. An unsuccessful boat keeps its coil and can still sail to Alder.
 
 Marsh has one public frame. The four cork floats mark a strung net. Once it works a catch with one Galehaven salt, the frame reopens and the net carrier earns a fishery stamp. A captain who delivered the salt can earn a separate stamp from the same catch. The regular pitch crews retain their rack and their place in line. A second reed seine waits behind a tarred net if one is ready. A stamp and one trade credit allow a captain to apply for the existing working berth when its term opens.
+
+### Heather League accounts
+
+A new fishery uses version 4. When the Heather League has a funded pitch passage and stock but insufficient space in its trade account for the fare, it can spend a tide drawing earned credit at Galehaven. Its treasury must have enough room after relief obligations. On the following tide it can compete for whatever stock and berths remain. The usual berth claims, supplies and fares still apply. Previously established version 2 and 3 fisheries keep their original dispatch decisions.
+
+Run `npm.cmd run world:campaign:coast` for two local 144-tide campaigns. Add `-- --holdout` for the two reserved starting configurations or `-- --legacy` to use version 3. The flags can be combined. `npm.cmd run world:play:accounts` opens both fishery versions in local Chrome at the same campaign checkpoint and saves the harbour comparison.

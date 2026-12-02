@@ -1,4 +1,5 @@
 import {arrival} from './regional-catalog.js'
+import {liquidLimit} from './relief.mjs'
 import {catchShare,loftBerths,whiteReach} from './winter-catalog.js'
 // Version two ties real cured lots to the public landing attached to the net loft.
 export const loftTile=3
@@ -6,7 +7,7 @@ const term=4,claimWindow=8
 export function openFishery(w){
   const a=w.interregions
   if(!a?.jungle||a.fishery)return false
-  a.fishery={version:3,opened:w.tide,salt:Array(a.markets.ochre.stock).fill(null),pitch:Array(a.winter.pitch).fill(null),
+  a.fishery={version:4,opened:w.tide,salt:Array(a.markets.ochre.stock).fill(null),pitch:Array(a.winter.pitch).fill(null),
     nets:Array(a.winter.nets).fill(null),stamps:{},berth:null,last:null}
   return true
 }
@@ -74,11 +75,19 @@ export function fisheryBook(w,k,book,legal){
   if(k.cargo||t?.cargo)return book.order?.type==='packet'&&t?.cargo?{...book,order:null}:book
   const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white').length
   const berths=loftBerths(m,shipped)
-  if(!berths||m.nets+m.pitch*2+shipped*2>=3||(t?.credit??0)+1+catchShare(m,berths)>8)return book
+  if(!berths||m.nets+m.pitch*2+shipped*2>=3)return book
   const yards=['drift','frost']
   if(f.version>=3)yards.sort((a,b)=>m.stock[b]-m.stock[a])
   const source=yards.find(id=>m.stock[id]>0)
   if(!source)return book
+  const fare=1+catchShare(m,berths)
+  const excess=(t?.credit??0)+fare-8
+  if(excess>0){
+    // Clearing the receivable takes this tide's order. The next boat still competes at the yard.
+    if(f.version>=4&&liquidLimit(w,k.seat)-k.stores>=excess)
+      return {...book,order:{type:'trade-draw',region:'ochre'}}
+    return book
+  }
   // Salt on the racks can earn a catch if the loft gets fresh nets in time.
   // Leave a provision in reserve and pay for the runner only when the ice saves a tide.
   const rush=f.version>=3&&a.markets.ochre.stock>0&&!m.nets&&!m.pitch&&!shipped&&k.stores>=2&&

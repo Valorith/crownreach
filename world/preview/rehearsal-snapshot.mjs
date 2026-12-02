@@ -21,7 +21,7 @@ function verify(data,scope){
   const [row]=rows.preview_sea
   requireValid(rows.preview_sea.length===1&&row.id===1&&Number.isSafeInteger(row.revision)&&row.revision>=0,'revision')
   const w=JSON.parse(row.state),a=w.interregions,f=a?.fishery
-  requireValid(w.version===1&&w.coast?.revision===6&&[2,3].includes(f?.version)&&a.jungle&&a.winter,'unsupported coast')
+  requireValid(w.version===1&&w.coast?.revision===6&&[2,3,4].includes(f?.version)&&a.jungle&&a.winter,'unsupported coast')
   const yard=a.markets?.ochre
   requireValid(yard&&(!Object.hasOwn(yard,'riverLots')||[0,1,2].includes(yard.riverLots)),'river works')
   if(Object.hasOwn(yard,'towpath')){
