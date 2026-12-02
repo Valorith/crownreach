@@ -33,6 +33,12 @@ export function registerPlate(el,edition,id,cargo){
   const caption=item.label+(count?' · '+count+' '+item.unit+(count===1?'':'s')+' aboard':'')
   if(plate.lastChild.textContent!==caption)plate.lastChild.textContent=caption
 }
+function shoreNote(shore){
+  if(!shore)return ''
+  if(shore.state==='draining')return 'Flooded bed · salt due T'+(shore.tide+1)
+  const line={exposed:'Surge delays uncovered salt',covered:'Roof shelters shore salt',dried:'Shore bed recovered 1 salt load',full:'Shore bed drained · racks full',saved:'Roof saved 1 salt load'}
+  return line[shore.state]+' · T'+shore.tide
+}
 export function wardDesk(el,file,visit,visitRowan){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')
@@ -75,7 +81,7 @@ export function wardDesk(el,file,visit,visitRowan){
     else if(filed)button.textContent='Withdraw construction'
     else{
       button.textContent=(item?.site?(level?'Roof ':'Build ')+item.label:next===1?'Build drying floor':'Roof the salt loft')+cost
-      if(level<2)description+=m.riverLots<next?' · needs a second paid salt load':(level===1?' · opens Rowan’s public bay':' · adds one rack for everyone')
+      if(level<2)description+=m.riverLots<next?' · needs a second paid salt load':(level===1?' · opens Rowan’s public bay':m.shoreBed?' · +1 public rack · surge delays open beds 1 tide':' · adds one rack for everyone')
       const receipt=v.interregions.own?.wardReceipt
       if(receipt?.tide===v.tide)description+=receipt.accepted?' · your work opened':' · bid uncharged'
     }
@@ -87,6 +93,7 @@ export function wardDesk(el,file,visit,visitRowan){
       alternative.title='Alternative plan for this parcel. The first settled floor determines its roof.'
       alternative.onclick=()=>file(build(plan.id))
     }else if(alternative){alternative.remove();alternative=null}
+    if(!visit&&m.shore)description+=' · '+shoreNote(m.shore)+(m.shore.state==='exposed'&&level===1?(v.tide+1===m.shore.tide?' · new roof too late for this harvest':' · finish roof by T'+(m.shore.tide-1)):'')
     if(summary.textContent!==description)summary.textContent=description
     if(readingWork&&(!focused.isConnected||focused.hidden||focused.disabled))summary.focus({preventScroll:true})
   }
@@ -161,7 +168,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const b=document.createElement('button');b.type='button';b.innerHTML=sign(symbol)+'<span></span>';b.lastChild.textContent=name;b.title=name;b.onclick=fn;parent.append(b);return b
   }
   let lastView,lastKey
-  const nav=[...producers(ochre),'market','well'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':id==='well'?'well':'salt',()=>pick(id))])
+  const nav=[...producers(ochre),'market','well'].map(id=>[id,add(stations,id==='market'?'Market':ochre.nodes[id].name,id==='market'?'fish':id==='well'?'well':'salt',()=>pick(id))])
   const worksPanel=document.createElement('section');worksPanel.className='tamarisk-works';el.append(worksPanel)
   const wellNote=document.createElement('p');wellNote.setAttribute('role','status');worksPanel.append(wellNote)
   const ticket=bookingSlip(worksPanel,{readChart,file,reload})
@@ -328,6 +335,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
         'The fifth rack takes cargo from any captain.'
       ][m.riverLots]
     }
+    if(id==='market'&&m.shore)terms.textContent=shoreNote(m.shore)+' · '+m.stock+'/'+m.capacity+' racks'
     const works=m.towpath,phase=towpathPhase(works,v.tide)
     const waiting=canCallForTow(works,own,v.tide)
     timber.hidden=!works||(id!=='market'&&!(id==='slip'&&waiting))

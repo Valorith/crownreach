@@ -8,7 +8,8 @@ import {recordViewport} from './viewport-recording.mjs'
 
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-rowan-'))
 const film=process.argv.includes('--film')
-const out=path.resolve('outputs',film?'rowan-raising':'rowan-weighhouse')
+const surge=process.argv.includes('--shore-surge')
+const out=path.resolve('outputs',surge?'shore-surge':film?'rowan-raising':'rowan-weighhouse')
 const errors=[],contexts=[],pages=[]
 let host,browser,clock=0,port=0,builderCookie,stopFilm
 async function start(name){
@@ -67,8 +68,8 @@ try{
   await freight(founder,'Fennec Pans');await tide(13)
   const checkpoint=await read(founder),startTime=clock
   builderCookie=await contexts[0].storageState();await close()
-  for(const roof of [false,true]){
-    const name=roof?'roof':'wait'
+  for(const name of (surge?['wait','import','roof']:['wait','roof'])){
+    const roof=name==='roof'
     await copyFile(path.join(directory,'floor.sqlite'),path.join(directory,name+'.sqlite'))
     clock=startTime;await start(name);let p=await enter(false,builderCookie)
     assert.deepEqual(await read(p),checkpoint)
@@ -80,6 +81,49 @@ try{
     const guestCookie=await contexts[1].storageState()
     await close();await start(name);p=await enter(false,builderCookie);const guest=await enter(true,guestCookie)
     assert.equal((await read(p)).me.order?.type,roof?'ward-build':undefined)
+    if(surge){
+      await tide(16)
+      const market=async page=>{
+        const d=await desk(page)
+        const receipt=page.locator('#return-market')
+        if(await receipt.isVisible())await use(page,receipt)
+        await use(page,d.getByRole('button',{name:'Visit Galehaven Smokehouse'}))
+        return d.locator('.march-terms')
+      }
+      await (await market(guest)).getByText(roof?/Roof shelters shore salt/:/Surge delays uncovered salt/).waitFor()
+      if(name==='import')await freight(guest,'Rose Steps')
+      await tide(17)
+      if(name==='import')assert.equal((await read(guest)).interregions.own.cargo.good,'salt')
+      await close();await start(name);p=await enter(false,builderCookie);const back=await enter(true,guestCookie)
+      if(name==='wait'){
+        await tide(19);await market(p)
+        await use(p,p.locator('#march-slip').getByRole('button',{name:'Visit Amber Dye Gardens'}))
+        await p.locator('#estate-rack').getByText(/new roof too late for this harvest/).waitFor()
+      }
+      await tide(20)
+      const m=(await read(p)).interregions.regions[0],v=await read(back)
+      assert.deepEqual(m,v.interregions.regions[0])
+      assert.equal(m.shore.state,roof?'saved':'draining')
+      assert.equal(m.stock,name==='wait'?0:1)
+      if(name==='import'){assert.equal(v.interregions.own.receipt.result,'sold');assert.equal(v.interregions.own.receipt.amount,5)}
+      const card=await market(p)
+      await card.getByText(roof?/Roof saved 1 salt load/:/Flooded bed/).waitFor()
+      if(name!=='import'){
+        await p.locator('#deck-close').press('Enter')
+        await p.waitForTimeout(350)
+        await p.screenshot({path:path.join(out,name+'-t20.png')})
+      }else{
+        await market(back)
+        await back.locator('#march-slip .march-moving').getByText(/Sold for 5/).waitFor()
+        await back.screenshot({path:path.join(out,'merchant-t20.png')})
+      }
+      await tide(21)
+      const m21=(await read(p)).interregions.regions[0]
+      console.log({branch:name,stock:m.stock,bid:m.price,lateCredits:v.interregions.own.credit,curedNext:m21.cured-m.cured})
+      assert.equal(m21.cured-m.cured,name==='wait'?0:1)
+      await close()
+      continue
+    }
     const canvas=p.locator('#coast-canvas')
     await amber(p);await use(p,p.locator('#deck-close'))
     await amber(guest);await use(guest,guest.locator('#deck-close'))

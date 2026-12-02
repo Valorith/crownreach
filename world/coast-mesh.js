@@ -1609,9 +1609,29 @@ export function tamariskReserve(plan){
   return mesh
 }
 
+// The shallow shore bed stands beside the collecting quay. Slats drain brine;
+// after a surge the exposed bed holds water, while a covered harvest leaves its screen raised.
+function shoreBed(b,state){
+  const p=regionalPosition(ochre.nodes.market),x=p.x+.45,y=p.y+.018,z=p.z+.28
+  b.id='market'
+  const wet=state==='draining',covered=state==='covered'||state==='saved'
+  rings(b,x,y,z,[[.33,0,.205],[.32,.047,.20]],8,'#a57553',.15)
+  rings(b,x,y+.047,z,[[.285,0,.157],[.282,.008,.154]],8,wet?'#69aaa8':'#dbc798',.15)
+  for(const dx of [-.19,0,.19]){
+    if(!wet)beam(b,[x+dx,y+.061,z-.12],[x+dx,y+.061,z+.12],.017,'#f4e6c5')
+    else beam(b,[x+dx-.045,y+.060,z+.02],[x+dx+.045,y+.060,z+.028],.009,'#c2ded3')
+  }
+  for(const dx of [-.26,.26])beam(b,[x+dx,y,z-.13],[x+dx,y+.31,z-.13],.023,'#815941')
+  const lip=covered ? .19 : -.075
+  for(let i=0;i<4;i++){
+    const left=x-.31+i*.155,right=left+.155
+    b.quad([left,y+.30,z-.17],[right,y+.30,z-.17],[right,y+.255,z+lip],[left,y+.255,z+lip],i%2?'#a15c43':'#e6c58c')
+  }
+}
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
   let saltRange=null
+  if(m.shoreBed&&m.uplandRack>=1)shoreBed(b,m.shore?.state??(m.uplandRack===2?'covered':'clear'))
   if(lift?.landings)brineLift(b,lift.primed)
   if(m.wellWorks)tamariskWorks(b,m.wellWorks)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){

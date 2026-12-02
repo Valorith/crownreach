@@ -1,5 +1,7 @@
 import {regionalCatalog,wellPlans,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
+import {forecast} from './weather.mjs'
+import {greatSites} from '../public/great-chart.js'
 import {openFishery,berthView,useLot} from './fishery.mjs'
 import {extendRainward,jungleView,settleJungle} from './jungle-economy.mjs'
 import {extendWinter,winterView,settleWinter} from './winter-economy.mjs'
@@ -15,7 +17,7 @@ export function openAtlas(w){
   const newMarch=!w.interregions
   const opened=openJungleRoads(w)
   const newFishery=openFishery(w)
-  if(newMarch&&newFishery)w.interregions.markets.ochre.wellWorks=null
+  if(newMarch&&newFishery)Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null})
   return newFishery||opened
 }
 export function regionalExtension(preset){
@@ -33,6 +35,28 @@ const saltCost=w=>w.itemEdition?.items.salt?.loadCost??2
 const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
 function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)+(market.uplandRack??0)}
+const shoreSurge=tide=>forecast(tide).region===greatSites[reedbankWard.quay].isle
+// Only the staffed drying floor moves local gathering onto the tidal beds.
+function worksShore(m){return Object.hasOwn(m,'shoreHarvest')&&m.uplandRack>=1}
+function shoreReading(m,tide,period){
+  if(!worksShore(m))return null
+  const next=tide+period-tide%period
+  if(next-tide<=4&&shoreSurge(next))return {tide:next,state:m.uplandRack===2?'covered':'exposed'}
+  const last=m.shoreHarvest
+  return last&&tide-last.tide<=2?last:null
+}
+function harvestShore(m,fishery,tide,capacity,period){
+  const draining=m.shoreHarvest?.state==='draining'&&m.shoreHarvest.tide+1===tide
+  if(!draining&&tide%period!==0)return
+  if(draining)m.shoreHarvest={tide,state:m.stock<capacity?'dried':'full'}
+  if(m.stock>=capacity)return
+  if(!draining&&worksShore(m)&&shoreSurge(tide)){
+    const sheltered=m.uplandRack===2
+    m.shoreHarvest={tide,state:sheltered?'saved':'draining'}
+    if(!sheltered)return
+  }
+  m.stock++;fishery?.salt.push(null)
+}
 const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
 // The inland cutting yields one saleable log raft per announced downstream surge.
 const firstWarning=17,notice=4,stormCycle=36,timberBid=3
@@ -125,11 +149,12 @@ export function regionalView(w,k,limit){
       towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
+    const shore=shoreReading(m,w.tide,cfg.nodes.market.substitute)
     const price=bid(cfg,m)
     const offers=contract?Object.fromEntries(producers(cfg).map(source=>{
       const good=panGood(contract,source);return [source,{good,price:saleBid(price,contract,good)}]
     })):null
-    return {...river,...(!contract&&Object.hasOwn(m,'wellWorks')?{wellWorks:m.wellWorks&&{...m.wellWorks}}:{}),...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
+    return {...river,...(Object.hasOwn(m,'shoreHarvest')?{shoreBed:true}:{}),...(shore?{shore}:{}),...(!contract&&Object.hasOwn(m,'wellWorks')?{wellWorks:m.wellWorks&&{...m.wellWorks}}:{}),...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
@@ -150,7 +175,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     if(atlas.fishery&&key==='ochre')settleTowpath(w,m,crowns,tide)
     // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
     if(tide%buyer.consume===0 && m.stock>0){m.stock--;useLot(atlas.fishery,'salt',tide);m.cured++;m.till=Math.min(12,m.till+3)}
-    if(tide%buyer.substitute===0&&m.stock<rackCapacity(buyer,m)){m.stock++;atlas.fishery?.salt.push(null)}
+    harvestShore(m,atlas.fishery,tide,rackCapacity(buyer,m),buyer.substitute)
     const works=m.wellWorks
     const pan=cfg.nodes.fennec
     const overflow=works&&!works.held&&m.supply.fennec===2&&tide%pan.restock===pan.phase

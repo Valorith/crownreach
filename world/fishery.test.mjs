@@ -452,3 +452,54 @@ test('regional bearings select a bookable yard and loom from the captain’s own
   delete v.interregions.winter;delete v.interregions.jungle
   assert.deepEqual(jobs(),[])
 })
+
+test('a forecast surge takes only the exposed shore harvest; imports and an early roof pay different costs',()=>{
+  const base=createReliefCoast(0);openAtlas(base)
+  const founder=found(base,'Amber Porters',0,'merchant')
+  const build=level=>({type:'ward-build',region:'ochre',tile:48,level})
+  put(base,founder,cargo('rose'));until(base,8)
+  put(base,founder,build(1));tick(base)
+  put(base,founder,cargo('fennec'));until(base,16)
+  const late=found(base,'Salt Trader',0,'merchant')
+  const region=w=>chart(w,late).interregions.regions[0]
+  assert.deepEqual(region(base).shore,{tide:20,state:'exposed'})
+  for(const pan of ['rose','fennec'])assert.doesNotThrow(()=>put(structuredClone(base),late,cargo(pan)))
+  const cases={}
+  for(const choice of ['wait','import','roof','late roof','legacy']){
+    const w=structuredClone(base),yard=w.interregions.markets.ochre
+    if(choice==='legacy'){delete yard.shoreHarvest;openAtlas(w);assert.equal(region(w).shore,undefined)}
+    if(choice==='roof')put(w,founder,build(2))
+    if(choice==='import')put(w,late,cargo('rose'))
+    until(w,19)
+    if(choice==='late roof')put(w,founder,build(2))
+    const cold=JSON.parse(JSON.stringify(w));tick(w);tick(cold);assert.deepEqual(cold,w)
+    const r=region(w)
+    assert.equal(r.stock,['import','roof','legacy'].includes(choice)?1:0)
+    assert.equal(r.shore?.state,choice==='legacy'?undefined:choice==='roof'?'saved':'draining')
+    if(choice==='import')assert.equal(chart(w,late).interregions.own.receipt.amount,5)
+    checkLots(w)
+    cases[choice]=w
+  }
+  assert.equal(cases.roof.interregions.traders[founder].credit,cases.wait.interregions.traders[founder].credit-2)
+  const waiting=cases.wait,covered=cases.roof,arrived=cases.import
+  for(const w of [waiting,covered,arrived]){const m=w.interregions.markets.ochre,n=m.cured;tick(w);assert.equal(m.cured-n,w===waiting?0:1);checkLots(w)}
+  assert.equal(region(waiting).stock,1);assert.equal(region(waiting).shore.state,'dried')
+  assert.equal(arrived.interregions.fishery.stamps[late].kind,'salt')
+  assert.equal(covered.interregions.fishery.stamps[late],undefined)
+  assert.equal(cases['late roof'].interregions.markets.ochre.uplandRack,2)
+  until(waiting,30);assert.equal(region(waiting).stock,1)
+  // Storage control: one attributed lot already in the public rack at the original cutoff.
+  const stocked=structuredClone(base);until(stocked,19)
+  stocked.interregions.markets.ochre.stock=1;stocked.interregions.fishery.salt=[late]
+  tick(stocked);assert.deepEqual(stocked.interregions.fishery.salt,[late])
+  tick(stocked);assert.equal(stocked.interregions.fishery.stamps[late].kind,'salt')
+  // At the next coincident harvest, nets carried by Heather League need the very same salt.
+  for(const w of [waiting,covered]){
+    until(w,69)
+    const a=w.interregions,catches=a.winter.extraCatch
+    assert.equal(a.markets.ochre.stock,0);assert.equal(a.fishery.nets[0],4)
+    tick(w);checkLots(w)
+    assert.equal(a.winter.extraCatch-catches,Number(w===covered))
+    assert.equal(a.fishery.stamps[4]?.tide===70,w===covered)
+  }
+})

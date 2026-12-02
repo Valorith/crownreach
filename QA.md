@@ -1824,3 +1824,23 @@ The return choice uses the captain's own accepted receipt; the public chart expo
 Repeat with `node world/lost-harbour-browser.mjs --downs --careers` and add `--dismiss` for the independent acknowledgement check. Both profiles used reduced-motion Chromium, one 1100 × 740 desktop with keyboard and one 390 × 844 touch emulation. The five local captures are in `outputs/crossing-careers/`: `before-steward.png`, `steward-ferry.png`, `steward-bank.png`, `trader-sale.png` and `trader-next-load.png`. The timber mark reuses the original art in `world/item-marks.js`. These scripted choices establish reachability and persistence. Unaided human discovery and physical-device input remain to be observed.
 
 All 231 automated checks passed (161 persistent-world, 48 match, 13 catalog, nine local Worker/D1). The local Sites package build also passed. The matched two-captain screenshots exercised the SQLite playtest server.
+
+## Galehaven's tidal drying beds
+
+A settling town can move its local brine harvest onto the Amber drying floor. The floor and its timber yard give the town more capacity. The exposed beds take one extra tide to drain when Galehaven's own forecast surge coincides with the ten-tide local harvest. The shared Amber roof must be standing before that harvest to shelter it. Salt already racked and cargo already aboard keep their ownership and attribution. A full market cannot overflow into extra stored salt. The rule is pinned when opening a new four-region atlas; earlier worlds, an undeveloped shore and ordinary harvest tides retain their existing supply schedule.
+
+The first experiment removed the whole local lot. It disturbed Heather League's longer trade cycle. A one-tide delay applied to every shore also changed unrelated early pitch and relief openings. The accepted design confines the exposure to a working tidal floor and releases one delayed lot after the next regular curing shift, subject to the usual rack limit. No event changes the published routes or awards extra credits.
+
+Three copies of one T13 SQLite save began with the same two paid desert deliveries and open drying floor. A late merchant founded in each branch. The steward could fund the public roof for one store and two trade credits. The merchant could buy salt at either desert pan. Both browsers closed at T17, including while the import was at sea, and returned after a server restart.
+
+| Choice before the local T20 surge | T20 result | T21 curing shift |
+| --- | --- | --- |
+| Keep the floor uncovered, wait | Empty rack, posted bid 5 | Misses one catch. The shore bed then releases one public salt lot. |
+| Send a Rose Steps barge on T16 | Late captain paid 5 on T20, one salt on rack. The purchase emptied the buyer’s purse. | Cures one catch using the imported salt. The delayed shore lot can still go on the rack. |
+| Roof the floor in advance | One public salt, posted bid 4. No private payment for protecting it. | Cures one catch using the sheltered harvest. |
+
+At the later T70 surge, Heather League's own nets produced one extra catch with the prepared roof and zero on the uncovered shore that tide. In both cases a real NPC net and a real salt lot are needed. A separate stored-lot control retained its contributor through the surge. A roof completed on T20 survived but arrived too late to shelter that harvest. The exact-rule test compared a serialized pre-surge world with uninterrupted settlement, then continued through subsequent harvests.
+
+Run `node world/rowan-browser.mjs --shore-surge` for the actual Chrome, keyboard and 390 × 844 reduced-motion touch rehearsal, or `npm.cmd run world:playtest` for a fresh disposable table. The close views share their camera and tide: `outputs/shore-surge/wait-t20.png`, `outputs/shore-surge/roof-t20.png`. The late captain's market receipt is `outputs/shore-surge/merchant-t20.png`. Browser evidence uses the local SQLite server and synthetic time. Physical phones, human choice frequency and production behavior were not measured.
+
+All 162 persistent-world checks, 48 match checks, 13 catalog checks and nine local Worker/D1 checks passed. The Sites package built locally. The three surge branches used SQLite rather than hosted storage.
