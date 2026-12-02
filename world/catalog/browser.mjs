@@ -7,15 +7,20 @@ import {chromium} from 'playwright-core'
 import {startLab} from './lab.mjs'
 import {freightRehearsal} from './freight-browser.mjs'
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-catalog-browser-'))
+const markStudy=process.argv.includes('--marks')
 const works=process.argv.includes('--works')
 const freight=process.argv.includes('--freight')
-const out=path.resolve('outputs',works?'catalog-works':freight?'catalog-freight':'harbour-register')
+const out=path.resolve('outputs',markStudy?'workshop-marks':works?'catalog-works':freight?'catalog-freight':'harbour-register')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(s=>s&&existsSync(s))
 let time=Date.now(),host,browser,port=0
 const open=async name=>{host=await startLab({directory,name,port,now:()=>time,tideSeconds:30});port=+new URL(host.url).port}
 const stop=async()=>{const previous=host;host=null;if(previous)await previous.close()}
 async function rehearse(){
-  await mkdir(out,{recursive:true});await open('first')
+  await mkdir(out,{recursive:true})
+  if(markStudy){
+    const {seedEarlierRegister}=await import('./marks-browser.mjs');await seedEarlierRegister(directory)
+  }
+  await open('first')
   browser=await chromium.launch({executablePath,headless:true})
   const owner=await browser.newContext({viewport:{width:1080,height:860},reducedMotion:'reduce'})
   const normal=await browser.newContext({viewport:{width:1030,height:740},reducedMotion:'reduce'})
@@ -25,13 +30,18 @@ async function rehearse(){
   const code=(await admin.getByRole('status').textContent()).match(/[a-f0-9]{8}$/)??(await admin.getByText(/At the terminal/).textContent()).match(/[a-f0-9]{8}$/)
   assert.ok(host.approve(code[0]))
   await admin.getByRole('link',{name:/Open register/}).click()
+  if(markStudy){
+    const {markRehearsal}=await import('./marks-browser.mjs')
+    await markRehearsal({admin,player,normal,out,open,stop,url:()=>host.url,timeAt:t=>{time=t}})
+    assert.deepEqual(errors,[]);return
+  }
   if(freight||works){
     const verify=works?(await import('./works-browser.mjs')).worksRehearsal:freightRehearsal
     await verify({admin,player,normal,out,open,stop,url:()=>host.url,timeAt:t=>{time=t},approve:code=>host.approve(code)})
     assert.deepEqual(errors,[]);return
   }
   await admin.locator('#label').fill('Sunpan salt')
-  await admin.getByRole('button',{name:'Use salt mark',exact:true}).press('Enter')
+  await admin.getByRole('button',{name:'Use Salt crystals mark',exact:true}).press('Enter')
   await admin.locator('#cost').fill('3');await admin.getByRole('button',{name:'Save draft'}).click()
   await admin.getByText('Draft saved.',{exact:true}).waitFor()
   assert.equal((await normal.request.get(host.url+'/catalog/items')).status(),403)

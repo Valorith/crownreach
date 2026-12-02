@@ -4,7 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import {mkdtemp,rm} from 'node:fs/promises'
 import {openCatalog} from './store.mjs'
-import {seeds,validate} from './registry.mjs'
+import {markIds,marks,markSvg,stageMarks} from '../item-marks.js'
+import {models,seeds,validate} from './registry.mjs'
 import {startLab} from './lab.mjs'
 import {createReliefCoast,chart,found,setOrders,tick} from '../engine.mjs'
 import {openAtlas} from '../regional-trade.mjs'
@@ -201,4 +202,20 @@ test('either plan can win the parcel once; a later bidder can roof only the winn
     }
     assert.deepEqual(winners,new Set([sailHouse.id,'reedbank-rack']))
   }finally{db.close()}
+})
+
+test('maker marks cover each build stage, keep historical IDs, and give unknown marks a safe silhouette',()=>{
+  for(const id of ['stock','salt','juniper','keg','coil','granary','saltLoft','awning','timber','fish'])assert.ok(markIds.includes(id))
+  for(const item of seeds)assert.ok(markIds.includes(item.icon))
+  for(const [id,model] of Object.entries(models))if(model.kind==='structure')assert.ok(markIds.includes(stageMarks[id]),id)
+  assert.equal(new Set(markIds.map(id=>marks[id].art)).size,markIds.length)
+  assert.equal(new Set(markIds.map(id=>marks[id].name)).size,markIds.length)
+  const historical={...seeds.find(item=>item.id==='pitch'),icon:'keg'}
+  assert.equal(validate(historical).icon,'keg')
+  assert.notEqual(marks.keg.art,marks.resin.art);assert.notEqual(marks.linen.art,marks.canvasHall.art)
+  assert.notEqual(stageMarks['reedbank-floor'],stageMarks['reedbank-loft'])
+  for(const id of ['retired-mark','cart','constructor','<image>',null]){
+    assert.equal(markSvg(id),markSvg('unregistered'));assert.match(markSvg(id),/data-mark="unregistered"/)
+    assert.throws(()=>validate({...historical,icon:id}))
+  }
 })

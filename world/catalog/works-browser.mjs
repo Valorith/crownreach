@@ -42,7 +42,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   }
   await admin.getByRole('button',{name:/New definition/}).click();await admin.locator('#key').fill(id)
   await admin.locator('#label').fill(name);await admin.locator('#kind').selectOption('structure')
-  await admin.getByRole('button',{name:'Use awning mark',exact:true}).click()
+  await admin.getByRole('button',{name:'Use Market stall mark',exact:true}).click()
   await admin.locator('#site').selectOption('reedbank-public-rack');await admin.locator('#save').click()
   await admin.getByText('Draft saved.',{exact:true}).waitFor()
   assert.equal((await read()).interregions.itemEdition.items[id],undefined)
@@ -68,6 +68,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   v=await reach(9);assert.equal(v.interregions.regions[0].wardItem,id)
   assert.equal(v.interregions.own.credit,4);assert.equal(v.interregions.regions[0].capacity,5)
   await works.getByText(/Sail trestles/).waitFor()
+  await works.locator('.ward-stage [data-mark=trestles]').waitFor()
   assert.equal(await works.getByRole('button',{name:/Roof/}).isEnabled(),false)
   await captureStage('settled-trestles.png')
   await book('Fennec Pans');v=await reach(13);assert.equal(v.interregions.own.receipt.result,'sold')
@@ -83,6 +84,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   v=await reach(14);await parcel()
   assert.equal(v.interregions.own.wardReceipt.accepted,true);assert.equal(v.interregions.regions[0].uplandRack,2)
   assert.equal(v.interregions.regions[0].capacity,7)
+  await works.locator('.ward-stage [data-mark=canvasHall]').waitFor()
   await works.getByText(/Canvas hall/).waitFor();await works.locator('.item-plate').getByText(name).waitFor()
   await captureStage('settled-canvas-hall.png')
   const credit=v.interregions.own.credit

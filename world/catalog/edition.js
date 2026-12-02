@@ -1,4 +1,4 @@
-import {sign} from '/regional-instrument.js'
+import {markSvg as sign} from '/item-marks.js'
 import {ochre} from '/regional-catalog.js'
 const ledger=document.querySelector('#edition-ledger'),list=ledger.querySelector('div')
 ledger.addEventListener('toggle',async()=>{

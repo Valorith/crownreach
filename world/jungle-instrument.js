@@ -1,3 +1,4 @@
+import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
 import {rainward as cfg,braidOrders,portageLimit,sillPassages} from '/jungle-catalog.js'
 const art={
@@ -114,8 +115,10 @@ export function jungleDesk(el,{file,pick,plot}){
     choices.hidden=!mode;front.textContent=m.high?'High water at the sill':'Low water · flood T'+m.nextFlood
     const route=load?.course??(me?.order?.type==='braid-ship'?me.order.course:atJob?course:null)
     plot(load?.source??j?.site,route)
-    terms.textContent=producer?m.fiber[id]+' bast bundles · '+(atJob?(v.tide<j.ready?'on the frame':'coiled at landing'):m.available[id]?'open next tide':'loom engaged'):
-      id==='winch'?m.rack+'/2 hawsers · '+m.used+' used at the ferry':id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
+    const cordMark=a.itemEdition?.items.raincord?.icon??'coil'
+    if(producer)supplyRow(terms,[['bast',m.fiber[id]+' bast bundles'],[null,atJob?(v.tide<j.ready?'on the frame':'coiled at landing'):m.available[id]?'open next tide':'loom engaged']])
+    else if(id==='winch')supplyRow(terms,[[cordMark,m.rack+'/2 hawsers'],[null,m.used+' used at the ferry']])
+    else terms.textContent=id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
     status.textContent='';action.hidden=false;action.disabled=working||!me
     if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent='Filed for tide '+(v.tide+1);return}
     if(load&&id!=='winch'){action.hidden=true;status.textContent=load.coils+(load.coils===1?' hawser':' hawsers')+' aboard · '+cfg.nodes[load.at].name;return}

@@ -226,7 +226,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   },plot:()=>{}})
   $('deck-jungle').innerHTML=reedSign('plait')+'<span>Rainward</span>'
   $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?rainward.courses[t.reedReceipt.course]?.stops.at(-1)??'winch':'loom'))}
-  const crestTools={saltIcon:sign('salt'),ropeIcon:reedSign('quick')}
+  const crestTools={saltIcon:sign('stock'),ropeIcon:sign('coil')}
   const crestMap=crestTicket($('crest-offers'),{...crestTools,visit:id=>{
     if(id==='timber'){$('deck-action').focus();return}
     pickMarch(id);$('deck-name').focus({preventScroll:true})

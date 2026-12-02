@@ -1,4 +1,4 @@
-import {sign} from '/regional-instrument.js'
+import {marks,markSvg as sign,stageMarks} from '/item-marks.js'
 const $=id=>document.getElementById(id)
 const form=$('definition'),shelf=$('shelf')
 let data,record,mark='stock',intent=null,dirty=false
@@ -29,7 +29,9 @@ function modelsPreview(ids){
   for(const id of ids.filter(Boolean)){
     const m=data.models[id],figure=document.createElement('figure'),canvas=document.createElement('canvas'),label=document.createElement('figcaption')
     canvas.width=150;canvas.height=94;canvas.setAttribute('aria-hidden','true')
-    label.textContent=m.name;figure.append(canvas,label);strip.append(figure)
+    label.textContent=m.name
+    if(stageMarks[id])label.insertAdjacentHTML('afterbegin',sign(stageMarks[id]))
+    figure.append(canvas,label);strip.append(figure)
     import('/catalog/specimen.js').then(module=>module.specimen(canvas,m)).catch(()=>{canvas.hidden=true;label.textContent=m.name+' · preview unavailable'})
   }
 }
@@ -53,7 +55,9 @@ function display(){
   modelsPreview(goods?[$('model').value]:[$('built').value,$('upgrade').value])
   $('stamp').innerHTML=sign(mark);$('title').textContent=$('label').value||'New definition'
   $('state').textContent=record?state(record)+' · revision '+record.rev:'Unpublished'
-  for(const b of $('icons').children)b.setAttribute('aria-pressed',String(b.dataset.mark===mark))
+  const markName=Object.hasOwn(marks,mark)?marks[mark].name:'Unregistered mark'
+  $('stamp').setAttribute('aria-label',markName);$('mark-name').textContent=markName
+  for(const b of $('icons').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mark===mark))
   $('save').disabled=Boolean(record?.retired)||!dirty
   $('activate').disabled=!record?.draft||dirty||record.retired
   $('retire').disabled=!record?.active||dirty||record.retired||['salt','pitch','raincord','granary'].includes(id)
@@ -104,9 +108,18 @@ async function open(){
     for(const [key,m] of Object.entries(data.models))if(m.kind===(id==='model'?'goods':'structure'))$(id).append(option(key,m.name))
   }
   for(const unit of ['load','keg','coil','crate'])$('unit').append(option(unit,unit))
+  const groups=new Map()
   for(const key of data.icons){
-    const b=document.createElement('button');b.type='button';b.dataset.mark=key;b.title=key;b.setAttribute('aria-label','Use '+key+' mark');b.innerHTML=sign(key)
-    b.onclick=()=>{mark=key;change()};$('icons').append(b)
+    if(!Object.hasOwn(marks,key))continue
+    const {group,name}=marks[key]
+    if(!groups.has(group)){
+      const section=document.createElement('fieldset'),legend=document.createElement('legend'),buttons=document.createElement('div')
+      legend.textContent=group;section.append(legend,buttons);$('icons').append(section);groups.set(group,buttons)
+    }
+    const b=document.createElement('button');b.type='button';b.dataset.mark=key
+    b.setAttribute('aria-label','Use '+name+' mark');b.innerHTML=sign(key)
+    const label=document.createElement('span');label.textContent=name;b.append(label)
+    b.onclick=()=>{mark=key;change()};groups.get(group).append(b)
   }
   select(data.items.find(r=>r.id==='salt'))
   document.querySelector('.desk').hidden=false;$('loading').hidden=true

@@ -6,6 +6,12 @@ Search by label, type or stable ID. Choose a maker’s mark, adjust the definiti
 
 Type `stop` at the terminal. To play the activated edition, launch with a **new** name, for example `npm.cmd run world:catalog -- second-coast`. To resume the first world, use its original name and the same browser. New worlds pin a copy of all activated, circulating definitions at creation. Two captains on the same coast receive the same edition. Every launch revokes prior admin approval. One browser at a time can hold the local grant. Approve another browser or stop the process to revoke it. The request number only names a short-lived request; the server operator makes the grant. No password, OAuth client or browser-storage token is required for the editor. The playtest uses the existing HttpOnly same-site charter cookie under a separate name per world.
 
+## Choose a maker’s mark
+
+The picker shows 17 original marks at their in-game scale, grouped into freight, materials and stores, and buildings and stages. Tab to a named button and press Enter to preview it on the definition. Save the draft and activate it to use that mark in a new coast. Existing published definitions and worlds keep their selected IDs. A fresh register uses the resin-and-drop mark for Rimepine pitch. For an existing register whose pitch still uses the barrel, select **Rimepine pitch** in the picker and activate that revision when wanted.
+
+The marks identify more than saleable goods. The sailcloth roll illustrates a material, while the trestles and striped hall identify settled building stages. A mark alone creates neither inventory nor construction rights. The fixed stage marks follow the registered models; a captain can still recognize the floor and roof when an admin chooses another maker’s mark for the building. A historical mark the client cannot recognize displays a plain parcel tag alongside the saved item name. New drafts must use a registered mark.
+
 ## Saved IDs and effective fields
 
 | Permanent definition | Existing gameplay/save representation | Effect in a catalog world |

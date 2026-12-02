@@ -1,5 +1,5 @@
 import {ochre} from '/regional-catalog.js'
-import {sign} from '/regional-instrument.js'
+import {markSvg} from '/item-marks.js'
 
 // The ferry ticket reads the same public board and personal account as the regional desks.
 export function crestTicket(box,{saltIcon,ropeIcon,visit}){
@@ -29,8 +29,13 @@ export function crestTicket(box,{saltIcon,ropeIcon,visit}){
     const offer=m.offers?.[saltSite],price=offer?.price??m.price
     const item=a.itemEdition?.items[offer?.good??'salt']
     if(item&&salt.dataset.good!==item.id){
-      salt.firstElementChild.outerHTML=sign(item.icon);salt.dataset.good=item.id
+      salt.firstElementChild.outerHTML=markSvg(item.icon);salt.dataset.good=item.id
       salt.querySelector('b').textContent=item.label
+    }
+    const hawser=a.itemEdition?.items.raincord
+    if(hawser&&rope.dataset.mark!==hawser.icon){
+      rope.firstElementChild.outerHTML=markSvg(hawser.icon);rope.dataset.mark=hawser.icon
+      rope.querySelector('b').textContent=hawser.label
     }
     const space=8-credit+fromWallet
     const bid='bid now '+price+' cr'+(space<price?' (wallet fits '+space+')':'')

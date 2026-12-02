@@ -1,10 +1,7 @@
+import {marks,markSvg,stageMarks} from '/item-marks.js'
 import {ochre,reedbankWard,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
- coil:'<path fill="#af9162" d="M3 13c0-8 18-10 18-2s-15 10-15 4 11-8 11-4-7 6-7 3"/><path d="m4 15 2 5 11-2 4 3"/>',
- granary:'<path fill="#c69b64" d="M2 10 12 3l10 7-2 2H4z"/><path fill="#7d9580" d="M5 12h14v7H5z"/><path d="M7 19v3m10-3v3M9 14h6v5"/>',
- juniper:'<path fill="#dcc092" d="m5 11 4-4-1-4 7 1-1 4 5 4 2 7-5 3-11-2z"/><path d="m8 8 7 1m-7 7 8-5"/><path fill="#74937b" d="m12 13-2-4 4 2 3-1-1 4z"/><circle fill="#596d88" cx="12" cy="16" r="2"/><circle fill="#72849a" cx="16" cy="15" r="2"/>',
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
- stock:'<path fill="#c58a58" d="m3 10 9-3 9 3-1 10-8 2-8-3z"/><path fill="#ebc7ac" d="m4 10 4-6 3 3 4-5 5 8-8 3z"/><path d="m4 14 8 3 8-3m-8-1v9"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
  seal:'<path fill="#e9d2a3" d="M4 3h12v15H4z"/><path d="M7 6h6m-6 3h5"/><path fill="#bd6b4f" d="m15 13 3 1 2-1 1 8-4-2-3 2z"/><circle fill="#dfa76b" cx="17" cy="13" r="4"/><path d="m15 13 1.5 1 2-2"/>',
  relay:'<path d="M5 21V3"/><path fill="#376d6b" d="m6 4 15 2-4 4 3 4-14-2z"/><path fill="#f3cd87" d="m10 5 3 4-3 3-2-.3 2.6-3L8 4.6z"/>',
@@ -12,37 +9,33 @@ const draw={
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
  wind:'<path d="M2 9h13q6 0 5-4-1-3-4-1M3 13h13m-12 4h7q4 0 3 3"/><path fill="#cd9877" d="m16 19 3-3 3 3z"/>',
  well:'<path fill="#92ac90" d="M4 12 12 5l8 7z"/><path d="M7 11v7m10-7v7"/><path fill="#cab18a" d="M4 16h16v5H4z"/>',
- salt:'<path fill="#f4c9ae" d="m2 18 5-10 5 3 4-8 6 15-10 4z"/><path d="m7 8 2 9 7-14m-4 19 3-11"/>',
  cart:'<path fill="#b48a55" d="M3 8h13l2 7H5z"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/><path d="m17 11 5-4"/>',
  barge:'<path fill="#a76d4e" d="M2 15h20l-5 6H6z"/><path fill="#ebdbaf" d="M11 4v9H4z"/>',
  mesa:'<path fill="#c08767" d="m2 19 4-8 2-8h7l2 8 5 8z"/><path d="M6 11h10M4 16h15"/>',
- keg:'<path fill="#be8e5c" d="M7 3q5-2 10 0 5 9 0 18-5 2-10 0-5-9 0-18z"/><path d="m6 7 12 .2M5 16l14 .2M11 4q-3 8 0 16"/>',
- saltLoft:'<path fill="#b87350" d="m2 10 4-4h4V4h5v2h3l4 4z"/><path fill="#79a291" d="M5 11h14v7H5z"/><path d="M7 13h10m-10 2h10M4 19h16m-14 0v3m12-3v3"/>',
- awning:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>',
  canopy:'<path fill="#76a384" d="m2 11 2-5 4-1 3-3 3 2 5 1 3 6-4 3-5-1-5 2z"/><path d="m8 12 3 4v4m5-8-3 4v5M4 21h15"/>',
  floe:'<path fill="#bedbdf" d="m2 15 6-8 3 3 4-7 7 12-6 2-4-2-5 3z"/><path d="m6 13 2-3 2 3m3-3 2-4 2 5M3 20l5 1 4-2 6 1"/>',
- timber:'<path fill="#c49a63" d="m3 14 12-9 5 3-12 9z"/><path fill="#a07851" d="m8 17 12-9v4L8 21z"/><path fill="#e8c78a" d="m3 14 5 3v4l-5-3z"/>',
  towSignal:'<path d="M19 22V3L5 2m4 1v3"/><path fill="#eed196" d="m9 6 6 7-6 7-6-7zm0 5-2 2 2 3 2-3z" fill-rule="evenodd"/>',
  break:'<path d="M2 18v-7l6-2 2 3m4-4 2-4 6-1v9M2 21l6-2m8-4 6-2"/><path stroke="#efbc86" d="m13 2-3 6 4 1-4 7"/>',
- fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
-export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
+export const sign=key=>Object.hasOwn(marks,key)||!Object.hasOwn(draw,key)?markSvg(key):'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
 export function registerPlate(el,edition,id,cargo){
   const item=edition?.items[id]
   if(!item)return
   let plate=el.querySelector(':scope > .item-plate')
   if(!plate){
     plate=document.createElement('div');plate.className='catalog-manifest item-plate';plate.dataset.itemId=id
-    plate.innerHTML=sign(item.icon);plate.append(document.createElement('span'));el.append(plate)
+    plate.innerHTML=markSvg(item.icon);plate.append(document.createElement('span'));el.append(plate)
   }
-  if(plate.dataset.itemId!==id){plate.dataset.itemId=id;plate.firstElementChild.outerHTML=sign(item.icon)}
+  if(plate.dataset.itemId!==id){plate.dataset.itemId=id;plate.firstElementChild.outerHTML=markSvg(item.icon)}
   const count=cargo?.good===id?(cargo.coils??1):0
   const caption=item.label+(count?' · '+count+' '+item.unit+(count===1?'':'s')+' aboard':'')
   if(plate.lastChild.textContent!==caption)plate.lastChild.textContent=caption
 }
 export function wardDesk(el,file,visit){
   const summary=document.createElement('span'),button=document.createElement('button')
-  button.type='button';el.classList.add('ward-desk');el.append(summary,button)
+  const stageLine=document.createElement('div'),badge=document.createElement('i')
+  stageLine.className='ward-stage';stageLine.append(badge,summary)
+  button.type='button';el.classList.add('ward-desk');el.append(stageLine,button)
   let order=null,alternative=null
   button.onclick=()=>visit?visit():file(order)
   return (v,m,active)=>{
@@ -57,6 +50,9 @@ export function wardDesk(el,file,visit){
     registerPlate(el,edition,id)
     const cost=' · 1 store + '+next+(next===1?' credit':' credits')
     const legal=next===wardPermit(m,v.me,v.interregions.own)
+    const model=item?.stages?.[level-1]??['reedbank-floor','reedbank-loft'][level-1]
+    badge.hidden=!level
+    if(level&&badge.dataset.model!==model){badge.dataset.model=model;badge.innerHTML=markSvg(stageMarks[model])}
     const stage=level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
     summary.textContent=stage+' · '+m.capacity+' public racks'
     button.hidden=!visit&&!filed&&level===2
@@ -189,7 +185,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const carried=load&&v.interregions.itemEdition?.items[load.good]
     manifest.hidden=!carried
     if(carried&&manifest.dataset.itemId!==load.good){
-      manifest.dataset.itemId=load.good;manifest.innerHTML=sign(carried.icon)
+      manifest.dataset.itemId=load.good;manifest.innerHTML=markSvg(carried.icon)
       const entry=document.createElement('span');entry.textContent=carried.label+' · 1 '+carried.unit+' aboard';manifest.append(entry)
     }
     if(salt&&docket.dataset.itemId!==salt.id){
@@ -197,7 +193,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       docket.setAttribute('aria-label',salt.label+' market quote')
       discard.setAttribute('aria-label','Discard '+salt.label+' quote')
       const cell=docket.firstChild
-      cell.firstChild.outerHTML=sign(salt.icon)
+      cell.firstChild.outerHTML=markSvg(salt.icon)
       cell.lastChild.firstChild.nodeValue=salt.label
     }
     const pending=v.me?.order,regional=['regional-load','trade-draw','regional-factor','river-timber','ward-build'].includes(pending?.type)

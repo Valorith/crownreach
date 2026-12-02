@@ -1,3 +1,4 @@
+import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
 import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {arrival} from '/regional-catalog.js'
@@ -141,10 +142,12 @@ export function winterDesk(el,{file,pick,plot}){
     lanes.hidden=!source||Boolean(load||filed)
     plot(load?.source??(filed?pending.source:source?id:null),load?.course??(filed?pending.course:route))
     const dispatch=source&&m.stock[id]?dispatchModel(m):null
-    if(source){terms.textContent=m.stock[id]+(m.stock[id]===1?' pitch keg':' pitch kegs')+' · '+m.berths+(m.berths===1?' loft berth':' loft berths')
-      if(!m.stock[id])terms.textContent+=' · refill T'+m.gathering[id]
+    const pitchMark=atlas.itemEdition?.items.pitch?.icon??'resin'
+    if(source){
+      const berth=m.berths+(m.berths===1?' loft berth':' loft berths')
+      supplyRow(terms,[[pitchMark,m.stock[id]+(m.stock[id]===1?' pitch keg':' pitch kegs')],[null,berth+(!m.stock[id]?' · refill T'+m.gathering[id]:'')]])
       front.title=id==='frost'?'The pine yard renders a keg every four tides.':'The strand crew recovers resin on two breakup tides in nine.'
-    }else if(id==='loft'){terms.textContent=m.pitch+(m.pitch===1?' keg':' kegs')+' · '+m.nets+(m.nets===1?' fishing net':' fishing nets')+' · '+m.extraCatch+' extra smoked catch';front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
+    }else if(id==='loft'){supplyRow(terms,[[pitchMark,m.pitch+(m.pitch===1?' keg':' kegs')],['net',m.nets+(m.nets===1?' fishing net':' fishing nets')],['fish',m.extraCatch+' extra smoked catch']]);front.title='The loft dresses two nets per keg on even tides. One net and one Galehaven salt can land an extra catch.'}
     else{terms.textContent=id==='gate'?'The runners cross only on firm ice.':'A lee anchorage stays open through breakup.';front.title=terms.textContent}
     if(source&&dispatch)front.title+=' The raised '+(dispatch==='cutter'?'boat':'sled')+' marks the quickest funded passage.'
     lanes.setAttribute('aria-description',source&&dispatch?front.title:'')

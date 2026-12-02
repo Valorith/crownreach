@@ -1,3 +1,5 @@
+import {supplyRow} from './item-marks.js'
+
 export const berthIcon='<svg viewBox="0 0 30 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path fill="#d0a359" d="m3 20 13-5 11 3-14 6z"/><path d="M6 21v4m15-6v5M10 19V3"/><path fill="#77a498" d="m10 4 13 1-3 3 2 4-12-2z"/><path d="m4 26 6-2 5 2 6-2"/></svg>'
 export function landingTerms(r,stores){
   const loss=r.approach?.loss??0,min=(r.holding==null?1:2)+loss
@@ -143,7 +145,8 @@ export function berthSlip(el,{file,land}){
     detail.textContent=pending?'Filed for next tide. Only the winning crew pays.':lost?.accepted===false&&lost.tide===v.tide?'Your application missed. You kept the stamp and credit.':
       ours?'Land at Marsh Fell or supply it while you hold the pier.':f.stamp?stampWork(f.stamp)+' at T'+f.stamp.tide+'. Stamp valid through T'+f.stamp.expires+'. The winning crew pays one credit for four tides.':
       'Supply salt that gets smoked or pitch used in a fishing net. Apply with the stamp and one credit for four tides.'
-    terms.lastChild.textContent=winter.pitch+' kegs · '+winter.nets+' nets · '+winter.extraCatch+' extra catches'
+    const pitchMark=v.interregions.itemEdition?.items.pitch?.icon??'resin'
+    supplyRow(terms.lastChild,[[pitchMark,winter.pitch+(winter.pitch===1?' keg':' kegs')],['net',winter.nets+(winter.nets===1?' net':' nets')],['fish',winter.extraCatch+(winter.extraCatch===1?' extra catch':' extra catches')]])
     const plot=ours&&!f.canFile&&land&&v.routes.some(r=>r.to===f.tile&&r.fee+1<=k.stores)
     const focused=action===document.activeElement
     action.hidden=!plot&&!f.canFile&&!pending;action.disabled=working

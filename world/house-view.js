@@ -1,3 +1,4 @@
+import {supplyRow} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
 import {greatSites as tiles} from '/geography.js'
 const $=id=>document.getElementById(id)
@@ -110,7 +111,8 @@ export function estateDesk(el,file){
     if(opened)status+=' Opened T'+v.tide+'.'
     const lots=v.relief?.stock[tile]
     if(Number.isInteger(lots))status+=' Public export rack holds '+lots+(lots===1?' lot.':' lots.')
-    if(note.textContent!==status)note.textContent=status
+    if(mine)supplyRow(note,[['keg',house.stock+'/'+house.capacity+' reserve barrels'],[null,status]])
+    else if(note.textContent!==status)note.textContent=status
     if(!q&&!filed&&document.activeElement===button)summary.focus({preventScroll:true})
     action=filed?null:{type:'build',tile}
     button.hidden=!q&&!filed

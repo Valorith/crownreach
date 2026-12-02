@@ -29,8 +29,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #shelf svg{width:30px;height:30px}
 #shelf small{display:block;font-size:11px}
 fieldset{margin:16px 0 0;border:0;padding:0}
-#icons{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-#icons button{width:44px;padding:7px}
+#icons{display:grid;gap:10px;margin:8px 0 12px}
+#icons fieldset{margin:0;min-width:0}
+#icons legend{font:600 12px system-ui;color:#576757;margin-bottom:4px}
+#icons fieldset div{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
+#icons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font:600 11px/1.1 system-ui}
+#mark-name{font-weight:500}
+#models figcaption svg{width:24px;height:24px;vertical-align:middle;margin-right:3px}
 #icons button[aria-pressed=true]{background:#d1ddc5;outline:2px solid #52836e}
 #icons svg{display:block;width:26px;height:26px}
 #save,#confirm{background:var(--teal);color:#fff6df}

@@ -1,3 +1,5 @@
+import {stageMarks} from './item-marks.js'
+
 // Map locations, supply sites and routes use stable keys independent of coast hex IDs.
 export const ochre={
   id:'ochre',name:'The Ochre March',biome:'salt-desert',
@@ -69,9 +71,9 @@ export function reedbankMark(m,tide,edition){
   if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
   if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}
   const item=edition?.items[m.wardItem]
-  if(item?.site)return {name:item.label+' · '+(m.uplandRack===1?'trestles':'roofed hall'),glyph:item.icon}
+  if(item?.site)return {name:item.label+' · '+(m.uplandRack===1?'trestles':'roofed hall'),glyph:stageMarks[item.stages[m.uplandRack-1]]??item.icon}
   if(m.uplandRack===2)return {name:reedbankWard.names[2],glyph:'saltLoft'}
-  if(m.uplandRack===1)return {name:reedbankWard.names[1],glyph:'keg'}
+  if(m.uplandRack===1)return {name:reedbankWard.names[1],glyph:'dryingFloor'}
   return mark
 }
 export function arrival(region,course,index,tide,works){

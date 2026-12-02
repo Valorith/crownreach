@@ -1,5 +1,6 @@
 // IDs on the left are durable. Model entries correspond to the original procedural builders.
-export const icons=['stock','salt','juniper','keg','coil','granary','saltLoft','awning','timber','fish']
+import {markIds} from '../item-marks.js'
+export const icons=markIds
 export const models={
   'hoisted-salt':{kind:'goods',name:'Salt sling',builder:'coast-mesh.js#hoistedSalt'},
   'pitch-sledge':{kind:'goods',name:'Laden pitch sledge',builder:'winter-mesh.js#winterCarrier'},
@@ -12,7 +13,7 @@ export const models={
 }
 export const seeds=[
   {id:'salt',label:'Rose salt',icon:'stock',type:'goods',unit:'load',model:'hoisted-salt',loadCost:2},
-  {id:'pitch',label:'Rimepine pitch',icon:'keg',type:'goods',unit:'keg',model:'pitch-sledge'},
+  {id:'pitch',label:'Rimepine pitch',icon:'resin',type:'goods',unit:'keg',model:'pitch-sledge'},
   {id:'raincord',label:'Crownleaf hawser',icon:'coil',type:'goods',unit:'coil',model:'coil-carrier'},
   {id:'granary',label:'Estate granary',icon:'granary',type:'structure',footprint:1,stages:['estate-granary']},
   {id:'reedbank-rack',label:'Reedbank salt works',icon:'saltLoft',type:'structure',footprint:1,stages:['reedbank-floor','reedbank-loft']}
