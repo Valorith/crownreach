@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
-import {snapshot} from './rehearsal-snapshot.mjs'
+import {snapshot,restore} from './rehearsal-snapshot.mjs'
 import {localPreview,emulator,owner,origin} from './local.mjs'
 import {advanceDue} from './sea.mjs'
 import {PERIOD} from '../engine.mjs'
@@ -16,8 +16,8 @@ const signaling=process.argv.includes('--signal')
 const careers=process.argv.includes('--careers')
 const contexts=[],pages=[],errors=[]
 let app,browser,port=0,time=Date.UTC(2020,0,1)
-async function start(){
-  app=await localPreview(dir,{port,fixtureAccounts:true,regions:'play',now:()=>time})
+async function start(measure,storage=dir){
+  app=await localPreview(storage,{port,fixtureAccounts:true,regions:'play',now:()=>time})
   port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
   for(const [i,account] of ['Cairn','Lantern'].entries()){
@@ -25,8 +25,22 @@ async function start(){
     const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
     assert.equal((await ctx.request.get(app.url+'/state')).status(),401)
     await p.goto(app.url);await p.getByRole('link',{name:'Use a local test account'}).click()
+    const began=performance.now(),reads=[]
+    let registerMs
+    if(measure)p.on('response',res=>{
+      const path=new URL(res.url()).pathname
+      if(path==='/'&&res.status()===200)registerMs=Math.round(performance.now()-began)
+      if(path==='/state'){
+        const ms=Math.round(performance.now()-began)
+        reads.push(res.json().then(body=>({status:res.status(),tide:body.tide,ms})))
+      }
+    })
     await p.getByRole('button',{name:account+' captain'}).click()
     await p.locator('.bridge-ready').waitFor()
+    if(measure){
+      await p.locator('#deck-age').getByText('Tide '+measure.tide,{exact:true}).waitFor()
+      measure.rows.push({account,registerMs,mapMs:Math.round(performance.now()-began),reads:await Promise.all(reads)})
+    }
   }
 }
 async function close(){
@@ -248,6 +262,50 @@ async function playCampaign(){
   await reach(18)
   const stormVoyage=await salt('Rose Steps',/^Well & barge/)
   assert.equal(stormVoyage.course,'barge')
+  if(process.argv.includes('--weekend')){
+    const [ward,packet]=await reach(19)
+    assert.equal(packet.interregions.own.cargo.course,'barge');assert.equal(market(packet).towpath.crest,21)
+    await pages[0].locator('#deck-nav').press('Enter')
+    await pages[0].getByRole('button',{name:/Scout a landing/}).press('Enter')
+    const order=await privateOrder(0,()=>pages[0].locator('#deck-action').press('Enter'))
+    const archive=await snapshot(app.database(),{owner,origin})
+    await close()
+    const {rehearseGapCopies,sameRecoveredCoast}=await import('./weekend-recovery.mjs')
+    const gap=await rehearseGapCopies(temp,archive,seats[1])
+    const weekendDir=path.join(temp,'weekend-login'),copy=await emulator(weekendDir)
+    try{await restore(copy.db,archive,{owner,origin})}finally{await copy.mf.dispose()}
+    time=gap.weekend.cutoff
+    const weekend={tide:31,rows:[]};await start(weekend,weekendDir)
+    for(const row of weekend.rows)assert.deepEqual(row.reads.map(r=>[r.status,r.tide]),[[200,31]])
+    await sameRecoveredCoast(app.database(),gap.weekend.expected)
+    console.log('Weekend login from synthetic account selection (ms):',JSON.stringify(weekend.rows))
+    // Keep one authenticated HTTP client, but close every page so no poll can advance the test.
+    await Promise.all(pages.map(p=>p.close()))
+    time=gap.cutoff
+    const late=await contexts[0].request.post(app.url+'/orders',{headers:{Origin:app.url},data:{tide:31,policy:'harvest',order}})
+    assert.equal(late.status(),409);assert.match((await late.json()).error,/settling missed tides/)
+    const tail=await advanceDue(app.database(),time)
+    assert.deepEqual(tail,{ticks:17,tide:72,behind:false})
+    await sameRecoveredCoast(app.database(),gap.expected)
+    await close()
+    // The original disposable fixture remains at T19. Both accounts now enter it cold.
+    const measure={tide:72,rows:[]};await start(measure)
+    const [crownBack,merchantBack]=await pair();common([crownBack,merchantBack])
+    assert.deepEqual(measure.rows[0].reads.map(r=>[r.status,r.tide]),[[202,43],[202,67],[200,72]])
+    assert.deepEqual(measure.rows[1].reads.map(r=>[r.status,r.tide]),[[200,72]])
+    assert.equal(crownBack.me.seat,ward.me.seat);assert.equal(crownBack.me.order,null)
+    assert.equal(merchantBack.interregions.own.receipt.tide,26)
+    assert.equal(crownBack.homecoming.since,19)
+    assert.equal(merchantBack.homecoming.recentFrom,41)
+    await sameRecoveredCoast(app.database(),gap.expected)
+    const stale=await contexts[0].request.post(app.url+'/orders',{headers:{Origin:app.url},data:{tide:19,policy:'harvest',order}})
+    assert.equal(stale.status(),409)
+    await sameRecoveredCoast(app.database(),gap.expected)
+    assert.deepEqual(errors,[])
+    console.log('Cold login timings from synthetic account selection (ms):',JSON.stringify(measure.rows))
+    console.log('T72 both charts agreed. T19 filing rejected with 409; checkpoint, private balances and D1 history preserved.')
+    return
+  }
   const [,stalled]=await away(22)
   assert.equal(stalled.interregions.own.receipt.result,'held');assert.equal(stalled.interregions.own.receipt.reason,'towpath')
   assert.equal(market(stalled).towpath.opens,26);assert.equal(market(stalled).towpath.used,null)

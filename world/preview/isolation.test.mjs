@@ -15,6 +15,7 @@ import {requireWorldStorage} from './storage-boundary.mjs'
 
 const tableOrigin='https://table-isolation.invalid'
 const wrongOrigin='https://misbound-isolation.invalid'
+const missingOrigin='https://unbound-isolation.invalid'
 const scope={origin,owner}
 const tableNames=['rooms','sessions','account_links','login_requests','link_requests']
 const worldNames=['preview_sea','preview_charters','preview_tides','sessions','account_links','login_requests']
@@ -78,6 +79,8 @@ test('dedicated world storage admits normal play and refuses multiplayer or mixe
   const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-isolation-'))
   const config={host:'127.0.0.1',cf:false,d1Persist:directory,workers:[
     {name:'tables',routes:[new URL(tableOrigin).host+'/*'],modules:true,compatibilityDate:'2026-05-15',script:release,d1Databases:{DB:'synthetic-matches'}},
+    {name:'unbound',routes:[new URL(missingOrigin).host+'/*'],modules:true,compatibilityDate:'2026-05-15',script:preview,
+      bindings:{...bindings,PREVIEW_ORIGIN:missingOrigin}},
     ...[['world','synthetic-world',origin],['wrong','synthetic-matches',wrongOrigin]].map(([name,id,host])=>({
       name,modules:true,compatibilityDate:'2026-05-15',script:preview,routes:[new URL(host).host+'/*'],d1Databases:{WORLD_DB:id},bindings:{...bindings,PREVIEW_ORIGIN:host}
     }))
@@ -85,6 +88,12 @@ test('dedicated world storage admits normal play and refuses multiplayer or mixe
   let runtime
   try{
     runtime=new Miniflare(config)
+    for(const [route,body] of [['/'],['/state'],['/orders',{tide:19,order:null,policy:'harvest'}]]){
+      const denied=await send(runtime,missingOrigin,route,null,body)
+      assert.equal(denied.status,503)
+      assert.deepEqual(await denied.json(),{error:'The private chart is unavailable. Reopen it to try again.'})
+      assert.equal(denied.headers.get('set-cookie'),null)
+    }
     const tdb=await runtime.getD1Database('DB','tables'),wdb=await runtime.getD1Database('WORLD_DB','world')
     await migrate(tdb,new URL('../../drizzle/',import.meta.url),v6Migrations)
     await requireWorldStorage(wdb,{beforeMigration:true})
