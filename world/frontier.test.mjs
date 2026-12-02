@@ -9,6 +9,7 @@ import {greatSites as tiles,greatGraph as graph,merehaven,chartId} from '../publ
 import {chart,createFrontierCoast,createReliefCoast,found,setOrders,tick} from './engine.mjs'
 import {regionalExtension} from './regional-trade.mjs'
 import {serve} from './server.mjs'
+import {frontierEpisode} from './frontier-campaign.mjs'
 
 const tile=name=>tiles.find(t=>t.name===name).id
 function trial(){
@@ -102,4 +103,18 @@ test('The loopback host rejects a crossed chart binding before settling either e
       assert.equal(read(),prior)
     }
   }finally{await rm(dir,{recursive:true,force:true})}
+})
+
+test('a watch at the river head changes the contest without closing the shared harbour',()=>{
+  const pilot={start:4,lead:7}
+  const millWatch=frontierEpisode(pilot,'blockade','mixed',false)
+  const riverWatch=frontierEpisode(pilot,'patrol','mixed',false)
+  const bankWatch=frontierEpisode(pilot,'patrol','mixed',false,{guardRoot:true})
+  assert.ok(millWatch.firstAtJoin&&millWatch.doubleGate>24)
+  assert.ok(millWatch.lateTookMill&&millWatch.latePaid)
+  assert.ok(riverWatch.firstMill>millWatch.firstMill&&riverWatch.longestDry>=12)
+  const freight=frontierEpisode(pilot,'patrol','mixed',false,{guardRoot:true,freight:true})
+  assert.ok(freight.sales>0&&freight.fares>freight.loadCost&&freight.stormSales>0)
+  assert.equal(bankWatch.longestDry,0)
+  assert.ok(bankWatch.firstMill>24&&bankWatch.lateSupply>riverWatch.lateSupply)
 })

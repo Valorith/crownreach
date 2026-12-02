@@ -28,6 +28,7 @@
     "world:solo:check": "node tests/solo-soundings.mjs --node",
     "world:playtest": "node world/playtest.mjs",
     "world:playtest:check": "node world/playtest-browser.mjs",
+    "world:frontier:campaign": "node world/frontier-campaign.mjs",
     "world:frontier:check": "node world/frontier-browser.mjs",
     "world:frontier": "node world/server.mjs --frontier",
     "world:play": "node world/server.mjs --play",

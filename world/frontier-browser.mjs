@@ -8,15 +8,17 @@ import {chromium} from 'playwright-core'
 import {execFileSync} from 'node:child_process'
 import {recordViewport} from './viewport-recording.mjs'
 import {serve} from './server.mjs'
+import {captain,decide} from './frontier-campaign.mjs'
 import {greatSites,merehaven} from '../public/merehaven-chart.js'
 const at=name=>greatSites.find(t=>t.name===name).id
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
+const campaign=process.argv.includes('--campaign')
 const millPass=process.argv.includes('--mill')||process.argv.includes('--mill-before')
 const baseline=process.argv.includes('--mill-before'),quiet=process.argv.includes('--reduced')
 const reference=new Map()
 if(baseline)for(const file of ['coast-camera.js','coast-mesh.js','deck.js','pilot.js'])
   reference.set(file,execFileSync('git',['show','0dd9c57:world/'+file],{encoding:'utf8'}))
-const dest=millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
+const dest=campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
 const contexts=[],pages=[],cookies=[],errors=[]
 let browser,host,port=0,time=0
 async function start(){
@@ -32,7 +34,7 @@ async function open(i){
   for(const [file,body] of reference)if(file!=='coast-camera.js')
     await p.route('**/'+file,r=>r.fulfill({contentType:'text/javascript',body}))
   // Count only coastal blocks actually submitted for the game's colour pass.
-  await p.route('**/coast-camera.js',async route=>{
+  if(!campaign)await p.route('**/coast-camera.js',async route=>{
     const response=await route.fetch(),src=reference.get('coast-camera.js')??await response.text()
     const trace=millPass&&!baseline?`
       window.millFrames??=[]
@@ -92,9 +94,130 @@ async function disconnect(){
   }
   if(host){await host.close();host=null}
 }
-try{
-  await mkdir(dest,{recursive:true});await start()
-  browser=await chromium.launch({executablePath,headless:true})
+async function longReturn(){
+  const mill=at('Rillwater Mill'),hook=at('Hook Weir'),coppice=at('High Coppice')
+  const patrol=process.argv.includes('--patrol')
+  await found(0,'Merehaven Toll')
+  const first=captain((await view(0)).me.seat,patrol?'patrol':'blockade'),players=[first]
+  async function post(i,a){
+    const p=pages[i],v=await view(i)
+    if(!a.order&&v.me.policy===a.policy&&(a.watchAt==null||v.watchPost===a.watchAt))return
+    if(i===1&&a.order?.to===mill){
+      await act(i,p.locator('#deck-nav'))
+      await act(i,p.locator('#footing-choices button').filter({hasText:'Rillwater Mill'}))
+    }
+    await act(i,p.locator('#deck-ledger'))
+    const packet=p.locator('#packet-mode')
+    if(await packet.getAttribute('aria-pressed')==='true')await act(i,packet)
+    await p.locator('#policy').selectOption(a.policy)
+    if(a.watchAt!=null)await p.locator('#watch-at').selectOption(String(a.watchAt))
+    await p.locator('#target').selectOption(a.order?String(a.order.to):'')
+    if(a.order)await p.locator('#effort').selectOption(String(a.order.effort))
+    const saved=p.waitForResponse(r=>r.url()===host.url+'/orders'&&r.request().method()==='POST')
+    await act(i,p.locator('#send'))
+    assert.ok((await saved).ok())
+    const {me}=await view(i)
+    assert.deepEqual(me.order,a.order)
+    assert.equal(me.policy,a.policy)
+    await act(i,p.locator('#back-bridge'))
+  }
+  for(let tide=4;tide<(patrol?20:19);tide++){
+    if(tide===11){
+      const incumbent=await view(0)
+      assert.ok([mill,hook,coppice].every(id=>incumbent.owners[id]===first.seat))
+      assert.equal(incumbent.watchPost,patrol?hook:mill);assert.equal(incumbent.me.policy,'watch')
+      await found(1,'West Bank Charter')
+      players.push({...captain((await view(1)).me.seat,'mixed'),guardRoot:patrol})
+    }
+    const views=await Promise.all(players.map((_,i)=>view(i)))
+    const actions=players.map((c,i)=>decide(views[i],c))
+    for(const [i,a] of actions.entries())await post(i,a)
+    if(tide===13){
+      await disconnect();await start();for(let i=0;i<2;i++)await open(i)
+      const [inc,late]=await Promise.all([view(0),view(1)])
+      assert.equal(late.me.order.to,hook);assert.equal(late.me.order.effort,3)
+      assert.equal(inc.kingdoms[late.me.seat].order,undefined)
+      assert.equal(inc.watchPost,patrol?hook:mill)
+    }
+    await advance(tide+1)
+    const after=await Promise.all(players.map((_,i)=>view(i)))
+    for(const [i,c] of players.entries())if(c.chosen!=null&&after[i].owners[c.chosen]!==c.seat&&!after[i].me.order)c.retry.set(c.chosen,tide+5)
+    if(!patrol&&tide===13){
+      assert.equal(after[0].owners[mill],first.seat)
+      assert.ok(!after[0].me.supplied.includes(mill))
+    }
+    if(!patrol&&tide===16){
+      const late=after[1],p=pages[1]
+      assert.equal(late.owners[mill],late.me.seat);assert.equal(late.me.millReceipt.tide,17)
+      assert.equal(views[1].forecast[0].region,greatSites[mill].isle)
+      await p.locator('#deck-name').getByText('Rillwater Mill',{exact:true}).waitFor()
+      await p.locator('#deck-detail').getByText(/Mill grain received/).waitFor()
+      await p.screenshot({path:path.join(dest,'tide-17-mill.png')})
+    }
+    if(!patrol&&tide===17)assert.ok(!after[1].me.supplied.includes(mill))
+    if(patrol&&tide===14){
+      const late=after[1],bank=at('Rillwater Bank · H16')
+      assert.equal(actions[0].order.to,bank);assert.equal(actions[0].order.effort,3)
+      assert.equal(late.watchPost,bank)
+      assert.ok(late.me.supplied.includes(bank))
+      assert.ok(late.journal.at(-1).events.some(e=>e.kind==='held'&&e.tile===bank))
+      const p=pages[1]
+      await act(1,p.locator('#deck-nav'))
+      await act(1,p.locator('#footing-choices button').filter({hasText:'Inspect the watch'}))
+      await p.locator('#deck-detail').getByText(/Held T15.*Guard 3/).waitFor()
+      await p.screenshot({path:path.join(dest,'tide-15-bank-watch.png')})
+    }
+    if((!patrol&&tide===18)||(patrol&&tide===19)){
+      const [inc,late]=after
+      assert.ok([hook,coppice].every(id=>inc.owners[id]===first.seat))
+      if(patrol){
+        assert.equal(inc.owners[mill],first.seat)
+        assert.equal(inc.owners[at('Willow Causeway')],first.seat)
+        assert.ok(late.me.supplied.includes(at('Rillwater Bank · H16')))
+      }else{
+        assert.ok(late.me.supplied.includes(mill))
+        assert.equal(late.me.millReceipt.tide,19)
+      }
+      assert.equal(inc.kingdoms[late.me.seat].millReceipt,undefined)
+      await disconnect();await start();for(let i=0;i<2;i++)await open(i)
+      const recovered=await view(1)
+      assert.deepEqual(recovered.me,late.me);assert.deepEqual((await view(0)).owners,inc.owners)
+      if(patrol)console.log('T15 a three-crew raid failed at the late captain’s watched bank. T20 the incumbent retook the causeway and held the mill. Late captain retained two linked western banks across cold restart.')
+      else console.log('T11 both mouths and a watched mill. T14 Hook cut; T17 sheltered challenge and private grain. T18 countercut; T19 paid western bank restores mill supply while incumbent controls both mouths. Both charters recovered after cold restart.')
+    }
+  }
+  if(patrol){
+    // The defended bank charter can spend a real order on freight while its watch remains ashore.
+    const late=await view(1),yard=late.interregions.regions[0],p=pages[1]
+    const source=yard.supply.rose?'rose':'fennec'
+    const course=yard.courses.ridge.tide<=yard.courses.barge.tide?'ridge':'barge'
+    if(!await p.locator('#deck-march').isVisible())await act(1,p.locator('#region-index'))
+    await act(1,p.locator('#deck-march'))
+    const desk=p.locator('#march-slip')
+    await act(1,desk.getByRole('button',{name:'Visit '+(source==='rose'?'Rose Steps':'Fennec Pans')}))
+    await act(1,desk.getByRole('button',{name:course==='ridge'?/^Ridge road/:/^Well & barge/}))
+    await act(1,desk.locator('.march-file'))
+    await desk.getByRole('button',{name:'Withdraw order'}).waitFor()
+    const filed=await view(1)
+    assert.equal(filed.me.order.course,course);assert.equal(filed.me.policy,'watch')
+    assert.equal((await view(0)).kingdoms[filed.me.seat].order,undefined)
+    let paid=null
+    for(let tide=20;tide<30&&!paid;tide++){
+      const a=decide(await view(0),first)
+      await post(0,a);await advance(tide+1)
+      const inc=await view(0),v=await view(1)
+      if(first.chosen!=null&&inc.owners[first.chosen]!==first.seat&&!inc.me.order)first.retry.set(first.chosen,tide+5)
+      if(tide===20)assert.equal(v.interregions.own.receipt.result,'loaded')
+      if(v.interregions.own.receipt.result==='sold')paid=v
+    }
+    assert.ok(paid?.interregions.own.receipt.amount>yard.loadCost)
+    assert.equal(paid.journal.at(-1).front,greatSites[mill].isle)
+    assert.ok(paid.me.supplied.includes(at('Rillwater Bank · H16')))
+    console.log('After cold return the guarded charter spent',yard.loadCost,'on',course,'freight and earned',paid.interregions.own.receipt.amount,'at T'+paid.tide+'.')
+  }
+  assert.deepEqual(errors,[])
+}
+async function firstRace(){
   await found(0,'Cedar Company')
   await file(0,'High Coppice');await advance(5)
   await found(1,'Willow Company')
@@ -196,6 +319,12 @@ try{
   }
   assert.deepEqual(errors,[])
   console.log('Two charter sessions, seven paid landings including two pending across restart; T8 stores 8/10, supplied 4/3. Fifth chart marker navigated to Merehaven. Captures in '+dest)
+}
+try{
+  await mkdir(dest,{recursive:true});await start()
+  browser=await chromium.launch({executablePath,headless:true})
+  if(campaign)await longReturn()
+  else await firstRace()
 }finally{
   try{await disconnect()}finally{try{await browser?.close()}finally{await rm(dir,{recursive:true,force:true})}}
 }
