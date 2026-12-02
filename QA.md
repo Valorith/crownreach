@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Salt bid or public ferry repair
+
+Run `npm.cmd run world:play:crest -- --film` from the repo root with Node 24. It drives two independent Chrome profiles through the normal four-region entry on one disposable SQLite world, using eight-second wall-clock tides. Crownleaf Cordage commissions one coil and dispatches it over the outer reed ferries. The open rack receives it and pays the ordinary two credits. From the same T14 forecast, this captain sees a two-credit salt loading cost while the other sees two stores. Selecting either quote opens the ordinary order desk.
+
+The second captain uses the 390 px reduced-motion view, loses WebGL, and books the barge through the same comparison in the logbook. The five-credit bid clears at five on T18. The keyboard captain commits three stores and one staged coil. The forecast changes from unassisted T20 to T16, a public reopening event occurs on T16, and the repair earns zero credits. Each sealed order leaves the other charter’s account and freight view unchanged before the cutoff. The rerunnable clip follows the repair captain’s actual viewport in `outputs/alder-crest/salt-or-hawser.webm`; the phone comparison is `outputs/alder-crest/ferry-choice-phone.png`. Automated choices establish functionality. Player preference still needs a human playtest.
+
 ## Four-region competitive campaign
 
 Six 56-tide rotations and a separate ferry-service comparison ran against the local SQLite game. Each cold restart preserved filed orders and the due time. A continuous replay matched every recorded tide of the first campaign. Two independent Chrome profiles verified a current berth holder could choose **Carry rose salt** from the map, file and withdraw the order by keyboard, and continue contesting Marsh Fell. The same run exercised 390 px touch, reduced motion and NPC recapture. The world suite passed 93 tests, the local Worker/D1 preview passed five, and the preview bundle built. See the [campaign evidence and commands](world/COMPETITION.md).

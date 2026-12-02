@@ -32,3 +32,7 @@ The new original model source in `world/winter-mesh.js` contains six tracked flo
 The visual comparison used the creator's garden still with a small cabbage tag and distinct growth silhouettes. At the crossing, an intact pair of runner tracks, separated ice, and the gate boom convey the route state, while a small ticket carries the figures. The first Crownreach capture showed the alternate route passing across the Warden Steps building. The final pass gives it a modeled waterside handoff and a distinct bell silhouette at the next turn. [ThinMatrix's official HomeGrown still](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1894560/570cc596f81262cc7aaed5775a9a57e1fe53c8eb/ss_570cc596f81262cc7aaed5775a9a57e1fe53c8eb.600x338.jpg)
 
 For a compact milestone backup, keep the listed source files from the specified Git revision and the selected gameplay evidence. The full working implementation and test harness are versioned in the checkout. Generated Worker bundles, package installations, browser profiles, databases, credentials, captures from unrelated tests and reference-game screenshots are unnecessary for the art backup.
+
+### Alder crest tickets
+
+The paired slip reuses the original salt crystal in `world/regional-instrument.js` and hand-laid rope in `world/jungle-instrument.js`. The ticket arrangement and styling are in `world/crest-ticket.js` and `world/deck.css`. The chart placements are in `world/deck.js` and `world/chart.html`. No new model, raster texture or outside illustration was authored for this pass.

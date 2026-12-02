@@ -220,3 +220,12 @@
 #jungle-slip .sill-yard,#jungle-ledger .sill-yard{max-width:44px}
 #jungle-slip .sill-post,#jungle-ledger .sill-post{background:#3d624f;color:#fff1cc}
 .sill-yard svg{width:24px;height:24px}.sill-ticket button:focus-visible{outline:3px solid #b07732;outline-offset:1px}
+/* Paired fare and ferry-work tickets hang beside the selected landing. */
+#deck-context.crest-desk:not(.chart-tag){width:min(222px,calc(100% - 18px))}
+.crest-ticket{display:grid;gap:4px;margin:5px 0}
+.crest-ticket[hidden]{display:none}
+#voyage .crest-ticket button,.crest-ticket button{display:grid;grid-template-columns:25px 1fr 10px;align-items:center;gap:6px;min-height:44px;width:100%;padding:4px 7px;text-align:left;border:1px solid #ab9372;border-radius:5px;background:#f6ead2;color:#304943}
+.crest-ticket button svg{width:24px;height:24px}.crest-ticket button span{display:grid}
+.crest-ticket button b{font:600 14px Georgia,serif}.crest-ticket button small,.crest-ticket p{font:500 11px/1.35 system-ui,sans-serif}
+.crest-ticket button i{font:20px Georgia,serif}.crest-ticket p{margin:1px 0;color:inherit}
+#crest-ledger{max-width:25rem;margin:8px 0}

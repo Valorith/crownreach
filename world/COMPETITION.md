@@ -45,7 +45,7 @@ At a fourth starting phase (17 NPC tides, seed 2603), Crossriver entered at tide
 | Ferry reopened | Tide 55 | Tide 52 |
 | Tide reports showing the crossing closed | 4 | 1 |
 
-The coast consumed one hawser in each branch. Having it ready before the crest reopened the same crossing three tides sooner. The service-first captain earned eight fewer gross credits. That is a credible public benefit and a real private cost. The result does not establish how often players will willingly choose it. The next useful test is a local human decision at a forecast crest. Can a captain read the difference between the immediate salt return and the likely reopening tide, and does that change which job they take?
+The coast consumed one hawser in each branch. Having it ready before the crest reopened the same crossing three tides sooner. The service-first captain earned eight fewer gross credits. That is a credible public benefit and a real private cost. The result does not establish how often players will willingly choose it. The local ferry now shows the two choices side by side. The next useful test is a human decision at a forecast crest. Can a captain read the difference between the immediate salt return and the likely reopening tide, and does that change which job they take?
 
 ## Reproduce on Windows
 

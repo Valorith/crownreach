@@ -1,4 +1,5 @@
 import {greatSites as tiles} from '/geography.js'
+import {crestTicket} from '/crest-ticket.js'
 import {leads,berthIcon,berthSlip} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
@@ -71,6 +72,20 @@ export function deck({submit,found,reload}){
   const jungleLedger=jungleDesk($('jungle-ledger').lastElementChild,{file:submit,pick:id=>{jungleStation=id;paint()},plot:()=>{}})
   $('deck-jungle').innerHTML=reedSign('plait')+'<span>Rainward</span>'
   $('deck-jungle').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='rainward'?t.cargo.at:t?.braid?.site??(t?.reedReceipt?.result==='delivered'?'winch':'loom'))}
+  const crestTools={saltIcon:sign('salt'),ropeIcon:reedSign('quick')}
+  const crestMap=crestTicket($('crest-offers'),{...crestTools,visit:id=>{
+    if(id==='timber'){$('deck-action').focus();return}
+    pickMarch(id);$('deck-name').focus({preventScroll:true})
+  }})
+  const crestLedger=crestTicket($('crest-ledger'),{...crestTools,visit:id=>{
+    if(id==='timber'){$('file-timber').focus();return}
+    const inland=Boolean(rainward.nodes[id])
+    if(inland)jungleStation=id;else station=id
+    paint()
+    const panel=$(inland?'jungle-ledger':'march-ledger')
+    panel.scrollIntoView({block:'center'})
+    panel.querySelector('button[aria-pressed=true], button:not(:disabled)').focus({preventScroll:true})
+  }})
   $('deck-rig').onclick=()=>pickMarch('winch')
   $('deck-winter').innerHTML=iceSign('gate')+'<span>White Reach</span>'
   $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?'loft':'frost')}
@@ -209,7 +224,10 @@ export function deck({submit,found,reload}){
     $('deck-jungle').hidden=!jm
     $('jungle-ledger').hidden=!(disabled&&jm)
     if(!$('jungle-ledger').hidden){$('jungle-ledger').querySelector('h3').textContent=rainward.nodes[jungleStation].name;jungleLedger.update(v,jungleStation)}
-    $('deck-rig').hidden=!(jm&&mode==='tile'&&unit==='Alder ferry')
+    const atFerry=mode==='tile'&&unit==='Alder ferry'
+    crestMap(v,atFerry);crestLedger(v,disabled)
+    ctx.classList.toggle('crest-desk',!$('crest-offers').hidden)
+    $('deck-rig').hidden=!(jm&&atFerry&&$('crest-offers').hidden)
     $('jungle-slip').hidden=mode!=='march'||!verdant
     $('deck-winter').hidden=!winterM
     $('winter-ledger').hidden=!(disabled&&winterM)
@@ -226,6 +244,10 @@ export function deck({submit,found,reload}){
     if(marchWeather)$('deck-forecast').textContent=dustAt(ochre,v.tide)?'Dust at Red Notch':'Red Notch dust · T'+v.interregions.regions[0].nextDust
     if(mode==='march'&&polar&&winterM)$('deck-forecast').textContent=(winterM.hard?'Breakup T':'Freeze T')+winterM.changes
     if(mode==='march'&&verdant&&jm)$('deck-forecast').textContent=jm.high?'Heron Sill flooded':'Flood T'+jm.nextFlood
+    if(v.freshet&&mode!=='march'){
+      const f=v.freshet
+      $('deck-forecast').textContent=v.tide<f.crest?'Alder crest · T'+f.crest:v.tide<f.opens?'Alder opens T'+f.opens:'Alder ferry open'
+    }
     $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
@@ -292,7 +314,7 @@ export function deck({submit,found,reload}){
       if(f?.canFile && k){
         if(k.order?.type==='timber')action('Withdraw timber','x',()=>submit(null))
         else{
-          $('deck-detail').textContent+=' · Reopen T'+f.earliest+' with timber, T'+f.opens+' unaided.'
+          if($('crest-offers').hidden)$('deck-detail').textContent+=' · Reopen T'+f.earliest+' with timber, T'+f.opens+' unaided.'
           action((k.order?'Replace order':'Send timber')+' · '+f.price+' stores','chest',()=>submit({type:'timber',crest:f.crest}))
           $('deck-action').disabled=busy||k.stores<f.price
         }
@@ -339,7 +361,7 @@ export function deck({submit,found,reload}){
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)
   $('deck-unfold').innerHTML=icon('arrow')
-  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,.winter-stations button,.jungle-stations button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
+  $('deck-unfold').onclick=()=>{folded=false;positions(wide);const next=Array.from(ctx.querySelectorAll('#packet-choices button,.march-stations button,.winter-stations button,.jungle-stations button,#crest-offers button,#deck-action')).find(b=>b.offsetWidth&&!b.disabled);(next??$('deck-close')).focus({preventScroll:true})}
   $('deck-wide').onclick=()=>{folded=!wide;if(wide)coast?.close();else coast?.overview()}
   $('deck-refresh').onclick=busyRun(()=>reload())
   $('deck-effort').onclick=e=>{if(e.target.tagName==='BUTTON'){effort=Number(e.target.value);paint()}}

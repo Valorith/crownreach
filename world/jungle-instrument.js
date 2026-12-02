@@ -115,7 +115,7 @@ export function jungleDesk(el,{file,pick,plot}){
       id==='winch'?m.rack+'/2 hawsers · '+m.used+' used at the ferry':id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
     status.textContent='';action.hidden=false;action.disabled=working||!me
     if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent='Filed for tide '+(v.tide+1);return}
-    if(load){action.hidden=true;status.textContent=load.coils+(load.coils===1?' hawser':' hawsers')+' aboard · '+cfg.nodes[load.at].name;return}
+    if(load&&id!=='winch'){action.hidden=true;status.textContent=load.coils+(load.coils===1?' hawser':' hawsers')+' aboard · '+cfg.nodes[load.at].name;return}
     if(id==='winch'){
       const f=v.freshet;cmd={type:'timber',crest:f?.crest,rig:true};action.textContent=me?.order?'Replace order · twin lift':'Rig twin lift · 3 stores'
       action.hidden=!f?.canFile||!f.rigReady;action.disabled||=(me?.stores??0)<3

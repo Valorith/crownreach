@@ -4,6 +4,10 @@ The local flagship is one continuing world. The Pearl Narrows are its first regi
 
 For a reproducible 56-tide contest between an established crown, two merchant charters and the NPCs, run `npm.cmd run world:play:competition`. The [campaign report](COMPETITION.md) compares gross receipts, spendable balances, connected holdings and flood recovery.
 
+## Read the Alder crest from the ferry
+
+When the tide clock forecasts the Alder crest, select its wave button or the ferry on the coast. **Rose salt** shows the loading cost against your own stores and credit plus Galehaven’s current bid. **Ferry hawser** shows the cost of raising both timber loads from a staged coil, the early opening, and when the river clears by itself. The public crossing serves supply and relief packets. Either ticket opens its normal desk, where you choose whether to file. The logbook has the same comparison when WebGL is unavailable.
+
 ## Finding a foothold on the four-region atlas
 
 With Node 24, run `npm.cmd run world:play` and open `http://127.0.0.1:4188`. The old `world:jungle` command is an alias. After founding a crown or a free merchant, **Harbour bearings** charts an affordable local landing and a real freight opportunity when available. Reopen it with **Find a foothold** or **Fishery stamp** at the foot of the map. **Regions** unfolds the full index at any time.
