@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -196,7 +196,48 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(!planned&&survey){scene.remove(survey);disposeObject(survey);survey=null}
     canvas.dataset.wardSurvey=String(Boolean(survey));renderer.shadowMap.needsUpdate=true
   }
+  let reservePiece=null,reserveKey='',reserveLeg=null
+  function poseReserve(plan,fill){
+    const p=regionalPosition(ochre.nodes.well)
+    const cistern=plan==='cistern',travel=1-fill
+    reservePiece.position.set(p.x+.51,p.y+(cistern ? .075+.165*fill : .084+.061*fill),
+      p.z-.14+(cistern?0:.24+.39*travel))
+    // The skid crosses the last strip of salt pan; brine spreads inside its fixed rim.
+    const arrival=Math.min(1,fill*(cistern?2.4:4))
+    reservePiece.scale.set(arrival,cistern?1:arrival,arrival)
+    reservePiece.visible=fill>0
+  }
+  function finishReserve(){
+    const {plan,held}=reserveLeg
+    poseReserve(plan,held?1:0);reserveLeg=null
+    canvas.dataset.wellReserve=held?'stored':'empty';renderer.shadowMap.needsUpdate=true
+  }
+  function setReserve(works,prior){
+    const key=works?[works.built,works.plan,works.held].join('/'):''
+    if(reserveKey===key)return
+    if(reserveLeg)finishReserve()
+    reserveKey=key
+    if(!works||reservePiece?.userData.plan!==works.plan){
+      if(reservePiece){scene.remove(reservePiece);disposeObject(reservePiece);reservePiece=null}
+      if(works){
+        reservePiece=tamariskReserve(works.plan);reservePiece.userData.plan=works.plan;scene.add(reservePiece)
+      }
+    }
+    if(!works){delete canvas.dataset.wellReserve;return}
+    const {plan,held}=works,previous=prior?.interregions?.regions[0]?.wellWorks,p=regionalPosition(ochre.nodes.well)
+    const witnessed=prior?.tide+1===view.tide&&previous?.built===works.built&&previous?.plan===plan&&
+      previous.held!==held&&(held||works.released===view.tide)&&active&&seen&&!document.hidden&&
+      !reduced.matches&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span
+    if(witnessed){
+      reserveLeg={plan,held,start:performance.now()};poseReserve(plan,held?0:1)
+      canvas.dataset.wellReserve=held?'receiving':'releasing'
+    }else{
+      poseReserve(plan,held?1:0);canvas.dataset.wellReserve=held?'stored':'empty'
+    }
+    renderer.shadowMap.needsUpdate=true
+  }
   function setYardLoads(m,prior){
+    setReserve(m.wellWorks,prior)
     const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,m.uplandRack,m.wardItem,phase,m.towpath?.used,m.towpath?.towSignal].join('/')
     if(m.riverLots!=null&&key!==villageStage){
       if(carpenters)poseWard(1)
@@ -224,7 +265,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const factor=view?.interregions?.own?.factor?.source
     const lift=view.interregions.winter?.panLift
-    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings),m.wellWorks?.plan,m.wellWorks?.held])
+    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings),m.wellWorks?.plan])
     if(signature===loadSignature)return
     if(receivingSalt)poseReceiving(1)
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
@@ -549,6 +590,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
     }
+    if(id==='well'&&travel&&view?.interregions?.regions[0]?.wellWorks&&!view.interregions.own?.cargo){
+      // Keep the original spring on the left and bring the working bench into the same close shot.
+      goal.x+=.16;targetSpan=w<620?5.15:3.9
+    }
     if(id==='frost'&&travel){goal.y-=.12;targetSpan=w<620?4.85:4.0}
     if(id==='rose'&&travel){goal.x-=w<620?.42:.18;goal.y-=.30;targetSpan=w<620?4.95:3.75}
     if(id==='market'&&travel&&village){
@@ -721,7 +766,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible||(o===yardLoads&&id!=='well'))continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
@@ -1009,6 +1054,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
       if(carpenters)poseWard(reduced.matches||isWide()?1:clamp((now-carpenters.start)/(carpenters.district?1520:1080),0,1))
       if(receivingSalt)poseReceiving(reduced.matches||isWide()?1:clamp((now-receivingSalt.start)/820,0,1))
+      if(reserveLeg){
+        const t=clamp((now-reserveLeg.start)/1050,0,1)
+        if(t===1||reduced.matches||isWide())finishReserve()
+        else{const k=t*t*(3-2*t);poseReserve(reserveLeg.plan,reserveLeg.held?k:1-k)}
+      }
       if(wheelStart!==null){
         const t=reduced.matches||isWide()?1:clamp((now-wheelStart)/940,0,1)
         if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=t===1?0:-2*Math.PI*t*t*(3-2*t)
@@ -1106,6 +1156,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   // Both paths share the pending handle so the next refresh is booked only once.
   function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   function wake(){
+    if(reserveLeg&&(!seen||document.hidden||reduced.matches||!active))finishReserve()
     if(wheelStart!==null&&(!seen||document.hidden||reduced.matches||!active)){
       wheelStart=null;if(rigging?.userData.rotor)rigging.userData.rotor.rotation.z=0
     }
@@ -1117,7 +1168,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();active=false;pointer.clear();if(carpenters)poseWard(1)
+    e.preventDefault();active=false;pointer.clear();if(reserveLeg)finishReserve();if(carpenters)poseWard(1)
     if(receivingSalt)poseReceiving(1)
     cancelAnimationFrame(raf);raf=0;onLost()
   })

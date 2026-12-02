@@ -136,3 +136,7 @@ The Rowan receiving runners, scalloped sailcloth valance and striped salt sack a
 ### Tamarisk Well
 
 The original procedural basin, domed filter jar, reed ladder, striped pack shade and reserve bales are in `world/coast-mesh.js` (`tamariskWorks`, using the project's `Surface`, `rings`, `beam` and `saltBales`). Both workshops share the existing well footprint's eastern bench. `world/coast-camera.js` integrates them into the existing freight geometry and maps the triangles back to the well. A blue basin surface or a pair of bound sacks represents one banked public lot. The silhouettes remain after release. These assets need no downloaded materials, textures or external model files.
+
+### Tamarisk reserve in motion
+
+`world/coast-mesh.js` contains the original geometry for the twin clay headers, graduated gauge, limestone lip, cork float, open lee shed, scalloped canvas, loading runners, strapped salt skid and broken gypsum apron. The meshes use Crownreach's existing vertex pigments and procedural primitives. `world/coast-camera.js` places the single reserve piece and moves it between its settled positions when a captain witnesses an actual change in public stock. Those two files are the original sources for private art backup. The existing palm, spring, mesas and coastal outline retain their positions. The recorded HomeGrown devlog frames at 5:08 and 8:34 informed the use of a short object-side movement and a state readable from the silhouette. All models and materials were made for Crownreach.

@@ -1551,32 +1551,62 @@ function brineLift(b,charged){
   for(const dz of [-.11,.11])beam(b,[x+.22,y+.12,z+dz],[x+.65,y+.09,z+dz],.035,'#c49b68')
   b.quad([x+.22,y+.11,z-.10],[x+.65,y+.08,z-.10],[x+.65,y+.08,z+.10],[x+.22,y+.11,z+.10],charged?'#81a9a4':'#a78863')
 }
-// Both workshops share the bare bench east of the original palm and draw well.
+// The plaster and rails sit on the same salt-crusted bench in either plan.
 function tamariskWorks(b,works){
-  const p=regionalPosition(ochre.nodes.well),x=p.x+.48,y=p.y,z=p.z-.17
+  const p=regionalPosition(ochre.nodes.well),x=p.x+.51,y=p.y,z=p.z-.14
+  const clay='#af7050',lime='#f1d6a2',wood='#724c36',glaze='#386f6c'
   b.id='well'
-  const clay='#ad7055',lime='#efd7a9',wood='#80593f',glaze='#528d87'
-  if(works.plan==='cistern'){
-    // Lime-lined basin, domed filter jar and gravity-fed spout. Only impounded brine shows blue.
-    rings(b,x,y,z,[[.36,0,.29],[.33,.22,.27],[.34,.25,.28],[.28,.25,.22,0,0,lime],
-      [.26,works.held ? .20 : .07,.20,0,0,works.held?glaze:'#b38362']],10,clay,.19)
-    rings(b,x+.09,y,z-.22,[[.14,0],[.20,.28],[.17,.47],[.085,.60],[.055,.64,undefined,0,0,lime]],9,clay)
-    beam(b,[x+.09,y+.35,z-.22],[x+.09,y+.30,z+.03],.033,glaze)
-    for(const dx of [-.24,-.13])beam(b,[x+dx,y+.03,z+.33],[x+dx,y+.27,z+.19],.018,wood)
-    for(const t of [.25,.65])beam(b,[x-.24,y+.03+.24*t,z+.33-.14*t],[x-.13,y+.03+.24*t,z+.33-.14*t],.011,wood)
-  }else{
-    // A striped ridge tent straddles the pack platform; the front remains open to the well road.
-    for(const dz of [-.22,.22]){
-      for(const dx of [-.30,.30])beam(b,[x+dx,y,z+dz],[x+dx,y+.35,z+dz],.026,wood)
-      beam(b,[x,y,z+dz],[x,y+.61,z+dz],.025,wood)
-    }
-    for(let i=0;i<4;i++){
-      const a=z-.29+i*.145,c=a+.145,dye=i%2?'#c87753':'#edc184'
-      for(const side of [-1,1])b.quad([x,y+.61,a],[x+side*.37,y+.35,a],[x+side*.37,y+.34,c],[x,y+.61,c],dye)
-    }
-    for(const dx of [-.21,-.07,.07,.21])beam(b,[x+dx,y+.055,z-.19],[x+dx,y+.055,z+.28],.052,'#ab8358')
-    if(works.held)saltBales(b,x,y+.11,z+.12,.77)
+  for(const [dx,dz,size] of [[.16,.28,.40],[.35,.33,.22],[-.20,.29,.24],[.44,-.13,.19]]){
+    rings(b,x+dx,y+.005,z+dz,[[size,0,size*.48],[size*.88,.019,size*.43]],6,'#e4bc87',dx+.2)
   }
+  if(works.plan==='cistern'){
+    // A cut-lime tank with an exposed gauge beneath a pair of clay header towers.
+    rings(b,x,y,z,[[.41,0,.32],[.42,.09,.32],[.38,.26,.29],[.39,.29,.30,0,0,lime],
+      [.31,.29,.23,0,0,lime],[.29,.072,.215,0,0,'#a1805e']],12,clay,.10)
+    for(const dx of [-.22,.22]){
+      rings(b,x+dx,y,z-.23,[[.115,0,.12],[.132,.24,.13],[.103,.55,.105],[.12,.59,.12,0,0,lime],
+        [.099,.60,.098],[.086,.67,.085,0,0,glaze]],6,clay,.15)
+    }
+    beam(b,[x-.24,y+.58,z-.23],[x+.26,y+.58,z-.23],.047,wood)
+    beam(b,[x+.20,y+.50,z-.25],[x+.14,y+.44,z+.024],.038,glaze)
+    beam(b,[x-.11,y+.07,z+.01],[x-.11,y+.52,z+.01],.016,wood)
+    for(const h of [.24,.38,.50])beam(b,[x-.14,y+h,z+.01],[x-.08,y+h,z+.01],.009,lime)
+  }else{
+    // A lee wall and half awning shelter the rear of the loading skid.
+    const wall=[[x-.39,y,z-.28],[x+.35,y,z-.28],[x+.31,y+.45,z-.27],[x-.36,y+.52,z-.27]]
+    b.quad(...wall,clay)
+    for(const dx of [-.34,.31]){
+      beam(b,[x+dx,y,z-.25],[x+dx,y+.64,z-.25],.037,wood)
+      beam(b,[x+dx,y,z+.025],[x+dx,y+.43,z+.025],.032,wood)
+      beam(b,[x+dx,y+.55,z-.27],[x+dx,y+.42,z+.13],.035,wood)
+    }
+    for(let i=0;i<5;i++){
+      const a=x-.43+i*.165,c=a+.165,dye=i===1||i===3?'#ae6247':'#f1cc87'
+      b.quad([a,y+.62,z-.34],[c,y+.62,z-.34],[c,y+.48,z-.07],[a,y+.48,z-.07],dye)
+      b.quad([a,y+.48,z-.07],[c,y+.48,z-.07],[c,y+.45,z+.105],[a,y+.45,z+.105],dye)
+      b.tri([a,y+.45,z+.105],[c,y+.45,z+.105],[(a+c)/2,y+.38,z+.115],dye)
+    }
+    for(const dx of [-.18,.18]){
+      beam(b,[x+dx,y+.13,z+.05],[x+dx,y+.065,z+.61],.039,wood)
+    }
+    for(const dz of [.11,.26,.41])beam(b,[x-.22,y+.14-(dz-.11)*.12,z+dz],[x+.22,y+.14-(dz-.11)*.12,z+dz],.026,'#cca574')
+  }
+}
+
+// One lot has two physical forms: impounded brine with a cork gauge, or a tied pack skid.
+export function tamariskReserve(plan){
+  const b=new Surface()
+  if(plan==='cistern'){
+    rings(b,0,0,0,[[.30,0,.22],[.303,.014,.222]],12,'#559d95',.10)
+    rings(b,-.11,.012,.01,[[.079,0,.065],[.074,.045,.06],[.044,.058,.039,0,0,'#ebc96b']],8,'#d6994d')
+  }else{
+    for(const dx of [-.13,.13])beam(b,[dx,.015,-.10],[dx,.015,.13],.027,'#8b563b')
+    saltBales(b,0,.044,0,1.32)
+    beam(b,[-.20,.044,.078],[.20,.044,.078],.019,'#cb9959')
+  }
+  const mesh=b.mesh()
+  mesh.userData.regionNode='well'
+  return mesh
 }
 
 export function marketLoads(m,factorSite,lift){

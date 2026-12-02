@@ -1732,3 +1732,22 @@ A fresh canonical market has one buildable bench at Tamarisk Well. An order and 
 Run `node world/lost-harbour-browser.mjs --tamarisk` once with each of `--idle`, `--cistern` and `--shed`. Isolated profiles founded ordinary charters and used the local four-region server. The 390 px captain reviewed, backed out, filed and withdrew a proposal without changing an observer's chart or the idle control. A desktop captain sealed each real build with the keyboard, closed the profile and server, then recovered the filing before settlement. Two carriers emptied a pan. A later captain collected the reserve, taking the ordinary barge for 5 credits at T18 (Fennec) or 3 at T23 (Rose). Those bids came from different sale tides and are not guaranteed construction returns.
 
 Matched tide-12 captures are in `outputs/tamarisk/idle-T12.png`, `cistern-T12.png` and `shed-T12.png`; the touch-emulated well is in `cistern-phone.png`. The original palm, draw well, pass and coast remain in the same positions. Both structures are part of the existing cargo mesh, with no extra draw loop. Physical phone performance, unattended human uptake and the relative frequency of the two shortages in long campaigns remain unmeasured.
+
+### Tamarisk Well presentation and reserve replay
+
+Run `node world/lost-harbour-browser.mjs --tamarisk --art --cistern` and `node world/lost-harbour-browser.mjs --tamarisk --art --shed --film` from the checkout. Append `--before` for the same actions with the renderer from 8bd9737. The harness uses the ordinary chart, local SQLite and fresh browser contexts. Its clock steps between tides. It closes its own browser and server and removes its temporary database.
+
+At T11 both settled works were empty. At T12 the same surplus filled one public reserve. The close camera now frames the palm and the working bench together. The cistern’s brass-colored cork and brine rise inside a fixed lime rim. A strapped pack skid slides underneath the shed’s cut canvas edge. On a witnessed release the motion reverses. A same-tide refresh added no receiving frames. A cold restart displayed the stored piece immediately. Two carriers then emptied the relevant pan. Fennec received the cistern lot during the T14 dust window; the late captain sold it for 5 at T18. Rose received the shed lot on clear T19; the late captain sold it for 3 at T23. Both releases rendered in the close view. Keyboard navigation, the 390 × 844 touch interface and its public reserve label passed. The reduced-motion phone rendered zero new frames in a measured 350 ms after settling. The regular scene continues its existing water animation.
+
+Headless Windows Chrome 158.0.8127.37, renderer-reported calls / triangles, 1100 × 740 unless noted. Values are settled samples. The earlier close framing submits a larger part of the coast.
+
+| Stored view | Previous release | New models in previous framing | Final player view |
+| --- | ---: | ---: | ---: |
+| Cistern | 6 / 27,092 | 7 / 27,341 | 6 / 18,813 |
+| Pack shed | 6 / 27,113 | 7 / 27,228 | 6 / 18,700 |
+| Cistern, strategic | 66 / 127,312 | 67 / 127,561 | 67 / 127,561 |
+| Cistern, 390 px | 5 / 18,564 | 6 / 18,813 | 6 / 18,813 |
+
+The final empty views used five calls per frame. The separate movable lot adds one visible draw when stored and none after release. The surrounding architecture and salt crust stay batched. The 1.05 s movement uses the existing renderer loop. The 154 persistent-world, 48 match and 13 catalog tests passed, and the local Sites build validated. Physical phone GPU timing and unprompted human recognition remain unmeasured.
+
+Matched game states and the 2.5 s pack-skid recording are in `outputs/tamarisk-work/`. Within `after/`, compare `cistern-empty.png` with `cistern-stored.png`, or `shed-empty.png` with `shed-stored.png`. Each pair keeps its camera fixed across tides. `cistern-phone.png`, `cistern-chart.png` and `shed-harvest.webm` show touch, overview and witnessed motion. `before/` contains the previous renderer at the same game states.
