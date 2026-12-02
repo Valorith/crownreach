@@ -334,3 +334,38 @@ test('Sedge fits are sealed, single purchase, and leave older Rainward worlds an
   assert.equal(at(parallel,b).own.braid.ready,8,'A simultaneous build cannot change the filed quote')
   assert.equal(at(parallel,a).jungle.sedgeFit,'wheel')
 })
+
+test('Heather finances one surplus Sedge line for the warned ferry, leaving another captain a paid crossing',()=>{
+  const w=createReliefCoast(0),builder=found(w,'Slip Keeper',undefined,'merchant')
+  openAtlas(w);file(w,builder,fit('wheel'));until(w,13)
+  const legacy=structuredClone(w);delete legacy.interregions.jungle.leagueService
+  const quiet=structuredClone(w);quiet.ferryWorks={crest:15,loads:2,opens:16}
+  const scarce=structuredClone(w);scarce.interregions.jungle.fiber.plait=1
+  const stocked=structuredClone(w);stocked.interregions.jungle.rack=1
+  for(const other of [legacy,quiet,scarce,stocked]){
+    tick(other);assert.equal(at(other,4).own.braid??null,null)
+    assert.equal(at(other,4).own.credit,2)
+  }
+  until(legacy,20);assert.equal(legacy.ferryWorks?.loads??0,0)
+  assert.equal(at(legacy,builder).jungle.rack,0);assert.equal(chart(legacy,builder).freshet.opens,20)
+  const localBast=w.interregions.jungle.fiber.plait
+  tick(w);assert.equal(at(w,4).own.braid.site,'plait');assert.equal(at(w,4).jungle.fiber.plait,localBast-1)
+  assert.equal(at(w,builder).jungle.packet,undefined,'the public pennant waits for real cargo')
+  const late=found(w,'Last Reed',undefined,'merchant'),other=chart(w,builder)
+  file(w,late,loom());assert.deepEqual(chart(w,builder),other)
+  tick(w);assert.deepEqual(at(w,late).jungle.packet,{source:'plait',course:'chute',at:'plait',step:0,eta:16})
+  assert.equal(at(w,late).jungle.space,1);assert.equal(at(w,late).jungle.rack,0)
+  const solo=structuredClone(w);file(w,late,ship('chute'))
+  const restored=JSON.parse(JSON.stringify(w));until(restored,16);tick(w);assert.deepEqual(restored,w)
+  assert.equal(at(w,4).own.credit,4);assert.equal(at(w,late).jungle.rack,1)
+  assert.equal(at(w,late).jungle.packet.delivered,16)
+  file(w,builder,{type:'timber',crest:15,rig:true});tick(w)
+  assert.deepEqual([at(w,late).own.credit,at(w,late).jungle.rack,w.ferryWorks.opens],[2,1,18])
+  assert.equal(at(w,builder).own.reedReceipt.result,'fitted')
+  until(solo,16);file(solo,builder,{type:'timber',crest:15,rig:true});until(solo,50)
+  assert.equal(at(solo,builder).jungle.packet.course,'meander')
+  assert.equal(at(solo,builder).jungle.packet.eta,52)
+  tick(solo);assert.equal(at(solo,builder).jungle.packet.at,'bend')
+  const cold=JSON.parse(JSON.stringify(solo));tick(cold);tick(solo);assert.deepEqual(cold,solo)
+  assert.deepEqual([at(solo,4).own.credit,at(solo,builder).jungle.rack,at(solo,builder).jungle.packet.delivered],[7,1,52])
+})

@@ -100,6 +100,10 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     button.onclick=()=>ticket.review(latest,{type:'sedge-fit',region:cfg.id,plan:key},button,action)
     plans.append(button)
   }
+  const packet=document.createElement('button');packet.type='button';packet.className='league-pennon';packet.hidden=true
+  packet.innerHTML=reedSign('canoe')+'<span></span>'
+  packet.onclick=()=>{const run=latest?.interregions?.jungle?.packet;if(run)pick(run.at)}
+  el.append(packet)
   const manifest=loomManifest(el,ticket,key=>{course=key;update(latest,place)})
   const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
@@ -110,6 +114,13 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   function update(v,id){
     latest=v;place=id;ticket.sync(v,id);manifest.update(v,id)
     const a=v.interregions,m=a?.jungle;if(!m)return
+    const run=m.packet
+    packet.hidden=!run
+    if(run){
+      const text=run.delivered?'Alder received 1 hawser':'1 hawser · '+(run.course==='meander'?'Bend':'Sill')+' → Alder T'+run.eta
+      packet.lastChild.textContent='Heather · '+text
+      packet.setAttribute('aria-label','Visit Heather League at '+cfg.nodes[run.at].name+'. '+text)
+    }
     registerPlate(el,a.itemEdition,'raincord',null)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
     const filed=['braid','braid-ship','sedge-fit'].includes(me?.order?.type),timber=me?.order?.type==='timber'

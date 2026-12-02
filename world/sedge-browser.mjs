@@ -13,7 +13,8 @@ if(before)for(const file of ['coast-camera.js','coast-mesh.js','jungle-mesh.js']
   reference.set(file,execFileSync('git',['show','5aa75bc:world/'+file],{encoding:'utf8'}))
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'cr-sedge-yard-'))
-const out=visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
+const packet=process.argv.includes('--packet'),seine=packet&&process.argv.includes('--seine')
+const out=packet?path.join('outputs','rainward-packet'):visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
 let browser
 async function voyage(plan){
   let host,port=0,clock=0
@@ -93,6 +94,65 @@ async function voyage(plan){
     }
     await until(5)
     assert.equal((await state(0)).interregions.jungle.sedgeFit,plan==='idle'?null:plan)
+    if(packet){
+      await until(14);const late=await found(1),phone=await yard(1)
+      await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
+      await phone.locator('.reed-file').tap();await phone.locator('.booking-confirm').tap()
+      await phone.getByRole('button',{name:'Withdraw order'}).waitFor()
+      assert.equal((await state(0)).interregions.own.braid??null,null)
+      await until(15)
+      const publicLoad=(await state(1)).interregions.jungle.packet
+      assert.deepEqual(publicLoad,{source:'plait',course:'chute',at:'plait',step:0,eta:16})
+      await phone.locator('.league-pennon').tap()
+      await late.locator('#deck-name').getByText('Sedge House').waitFor()
+      await late.locator('#coast-canvas[data-league-at=plait][data-league-mode=canoe]').waitFor()
+      await late.locator('#deck-close').tap()
+      if(!seine)await late.screenshot({path:path.join(out,'t15-league-launch-phone.png')})
+      await yard(1);await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
+      await phone.getByRole('button',{name:seine?/^Marsh seine$/:/Flood chute/}).tap()
+      await phone.locator('.reed-file').tap();await phone.locator('.booking-confirm').tap()
+      await phone.getByRole('button',{name:'Withdraw order'}).waitFor()
+      await close();await start();const keeper=await open(0);await open(1)
+      assert.equal((await state(1)).me.order.course,seine?'seine':'chute')
+      assert.deepEqual((await state(0)).interregions.jungle.packet,publicLoad)
+      const stage=await yard(0);await stage.locator('.league-pennon').press('Enter')
+      await keeper.locator('#deck-close').press('Enter');await keeper.emulateMedia({reducedMotion:'no-preference'})
+      const stop=process.argv.includes('--film')?await recordViewport(people[0].context,keeper,path.join(out,'heather-repair-packet.webm'),{everyNthFrame:2,frameLimit:150}):null
+      try{
+        await keeper.waitForTimeout(400);await until(16);await keeper.waitForTimeout(1300)
+        await keeper.emulateMedia({reducedMotion:'reduce'});await yard(0)
+        await stage.locator('.league-pennon').press('Enter');await keeper.waitForTimeout(400)
+      }finally{if(stop)await stop()}
+      await keeper.locator('#deck-name').getByText('Alder Rope Stage').waitFor()
+      await keeper.locator('#coast-canvas[data-league-at=winch]').waitFor()
+      if(!seine)await keeper.screenshot({path:path.join(out,'t16-alder-handoff.png')})
+      await stage.getByRole('button',{name:/Rig twin lift/}).press('Enter')
+      await stage.getByRole('button',{name:'Withdraw order'}).waitFor()
+      if(seine){
+        await until(18)
+        const fish=await state(1)
+        assert.deepEqual([fish.interregions.own.reedReceipt.course,fish.interregions.own.credit,fish.interregions.jungle.rack,fish.freshet.opens],['seine',1,0,18])
+        await until(50);await stage.locator('.league-pennon').press('Enter')
+        const next=(await state(1)).interregions.jungle.packet
+        assert.deepEqual([next.course,next.eta],['meander',52])
+        await until(51);await stage.locator('.league-pennon').press('Enter')
+        await keeper.locator('#deck-name').getByText('Kingfisher Bend').waitFor()
+        await keeper.locator('#deck-close').press('Enter')
+        await keeper.screenshot({path:path.join(out,'t51-outer-ferry.png')})
+        await close();await start();await open(0);await open(1)
+        assert.equal((await state(0)).interregions.jungle.packet.at,'bend')
+        await until(52);assert.equal((await state(1)).interregions.jungle.rack,1)
+        console.log('Late captain supplied Marsh for 1 credit T18. Low-water Heather packet boarded T50, reached the bend T51 and delivered T52 after cold reopen.')
+        return
+      }
+      await until(17)
+      const paid=await state(1)
+      assert.deepEqual([paid.interregions.own.credit,paid.interregions.jungle.rack,paid.freshet.opens],[2,1,18])
+      assert.equal((await state(0)).interregions.own.credit,0)
+      await until(18);assert.equal((await state(1)).freshet.closed,false)
+      console.log('Heather delivered one real line T16, late Willow earned two credits T17, keeper reopened Alder T18.')
+      return
+    }
     await p.locator('#deck-close').press('Enter');await p.locator('#deck-plus').press('Enter')
     await p.waitForTimeout(350)
     await p.screenshot({path:path.join(out,'t05-'+plan+'.png')})
@@ -175,6 +235,6 @@ try{
   await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true})
   console.log('Chrome',browser.version())
-  for(const plan of ['idle','wheel','loft'])await voyage(plan)
+  for(const plan of packet?['wheel']:['idle','wheel','loft'])await voyage(plan)
   assert.deepEqual(errors,[])
 }finally{try{await browser?.close()}finally{await rm(temp,{recursive:true,force:true})}}

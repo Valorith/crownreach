@@ -598,13 +598,22 @@ export function reedWorks(m,job,tide){
   if(rotor){mesh.add(rotor);mesh.userData.rotor=rotor}
   return mesh
 }
-export function reedCanoe(count){
+export function reedCanoe(count,league=false){
   const b=new Surface()
   rings(b,0,.022,0,[[.36,0,.048],[.53,.085,.12],[.56,.126,.12],[.48,.141,.079]],8,'#854f3d',0)
   for(const end of [-1,1])beam(b,[end*.43,.10,0],[end*.60,.23,0],.027,'#d2a15f')
   for(let i=0;i<count;i++)coil(b,i*.22-.04,.136,0,.091)
   rings(b,-.22,.13,0,[[.067,0],[.070,.11],[.042,.16]],7,'#57747b')
   rings(b,-.22,.28,0,[[.061,0],[.058,.065]],7,'#cb9d6d')
+  if(league){
+    // Heather's forked plum pennant and a bronze ferrule mark the hired reed boat.
+    beam(b,[.31,.13,-.03],[.31,.65,-.03],.017,'#b89158')
+    const point=(x,h)=>[x,h,-.036+.04*Math.sin(8*x)]
+    b.quad(point(.31,.64),point(.08,.63),point(.08,.49),point(.31,.49),'#805273')
+    b.tri(point(.08,.63),point(-.04,.61),point(.08,.55),'#b97f96')
+    b.tri(point(.08,.55),point(-.04,.46),point(.08,.49),'#b97f96')
+    b.quad(point(.21,.613),point(.14,.572),point(.21,.527),point(.265,.572),'#ead7a3')
+  }
   const oar=new Surface()
   beam(oar,[0,.08,.04],[.17,-.19,-.22],.016,'#cfab75')
   oar.quad([.13,-.13,-.15],[.18,-.12,-.16],[.25,-.23,-.26],[.19,-.25,-.25],'#ae835a')

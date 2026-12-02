@@ -1,8 +1,9 @@
+import {freshetView} from './freshet.mjs'
 import {retainDelivery} from './freight-receipts.js'
 import {rainward as cfg,highWater,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,sillPassages} from './jungle-catalog.js'
 export function extendRainward(w){
   if(!w.interregions?.winter||w.interregions.jungle)return false
-  w.interregions.jungle={fiber:{loom:2,plait:2},sedgeFit:null,rack:0,delivered:0,used:0,last:-1}
+  w.interregions.jungle={fiber:{loom:2,plait:2},sedgeFit:null,leagueService:1,rack:0,delivered:0,used:0,last:-1}
   return true
 }
 const traders=a=>Object.values(a.traders)
@@ -44,11 +45,39 @@ export function jungleOrder(w,k,cmd){
     throw Error('Check the finished braid, ferry rack space, freight hold, credit space and sailing water.')
   return {type:'braid-ship',region:cfg.id,course:cmd.course}
 }
+// Heather carries one repair line only when the warned ferry can still use it.
+export function leagueRepairOrder(w,k){
+  const a=w.interregions,m=a?.jungle,t=a?.traders[k.seat]
+  if(m?.leagueService!==1||!m.sedgeFit||!k.npc||k.seat!==4||k.cargo||t?.cargo||(t?.credit??0)>6)return null
+  const works=freshetView(w)
+  if(!works?.canFile||works.loads!==0||space(a)!==2)return null
+  const job=t?.braid,boards=w.tide+(job?1:2)
+  const course=highWater(boards)?'chute':'meander'
+  const arrival=boards+cfg.courses[course].stops.length
+  // Leave time for an ordinary captain to rig the hawser after it arrives.
+  if(arrival+2>=works.opens)return null
+  if(job){
+    const cmd={type:'braid-ship',region:cfg.id,course}
+    return canShip(a,k,t,cmd,boards)?cmd:null
+  }
+  // The fitted Sedge yard sells its third bundle. Two remain for a captain's paired lay.
+  const cmd={type:'braid',region:cfg.id,site:'plait',pattern:'quick'}
+  return m.fiber.plait===3&&canWeave(a,k,cmd,w.tide+1)?cmd:null
+}
+function leaguePassage(w){
+  const a=w.interregions,t=w.kingdoms[4]?.npc&&a.traders[4]
+  if(a.jungle.leagueService!==1||!t)return null
+  const load=t.cargo,r=t.reedReceipt
+  if(load?.region===cfg.id)return {source:load.source,course:load.course,at:load.at,step:load.step,eta:w.tide+cfg.courses[load.course].stops.length-load.step}
+  if(r?.result==='delivered'&&r.tide===w.tide)return {source:r.source,course:r.course,at:'winch',delivered:w.tide}
+  return null
+}
 export function jungleView(w){
   const a=w.interregions,m=a.jungle,cutoff=w.tide+1
   const passages=sillPassages(cutoff)
   const seine=seineOffer(a)
-  return {...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),...(Object.hasOwn(m,'sedgeFit')?{sedgeFit:m.sedgeFit}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+  const packet=leaguePassage(w)
+  return {...(packet?{packet}:{}),...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),...(Object.hasOwn(m,'sedgeFit')?{sedgeFit:m.sedgeFit}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
     rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
     nextFlood:passages.chute.boards}
 }

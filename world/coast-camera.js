@@ -240,31 +240,50 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   let company=null,companyLeg=null,companyKey='',companyTide=-1
   function leagueMooring(id){return new T.Vector3(id==='skerry' ? .23:-.29,.015,.14)}
+  function packetBerth(id){
+    // Moor on the water side of Sedge's drying bank, in the lee of the apron.
+    if(id==='plait')return seaStep([-1,10])
+    if(id==='bend')return seaStep([0,7]).lerp(seaStep([-1,7]),.19)
+    return riverLanding(id).add(leagueMooring(id))
+  }
+  function packetLeg(run){
+    if(run.step){
+      const c=rainward.courses[run.course]
+      return [packetBerth(run.at),...c.via[run.step].map(seaStep),packetBerth(c.stops[run.step])]
+    }
+    // Skirt the two shoal tiles east of Sedge before entering the upper channel.
+    const approach=[[-1,9],[0,8],[0,7]].map(seaStep)
+    if(run.course==='chute')approach.push(...[[0,6],[-1,6],[-2,7]].map(seaStep))
+    const dest=rainward.courses[run.course].stops[0]
+    const channel=run.course==='chute'?[riverLanding('sill'),...rainward.courses.chute.via[0].slice(1).map(seaStep)]:[]
+    return [packetBerth('plait'),...approach,...channel,packetBerth(dest)]
+  }
   function showLeague(mode,run){
     const key=mode+'/'+Boolean(run.delivered)
     if(company&&companyKey!==key){scene.remove(company);disposeObject(company);company=null}
-    if(!company){company=winterCarrier(mode==='cutter',true,Boolean(run.delivered));company.scale.setScalar(1.13);scene.add(company);companyKey=key}
+    if(!company){company=mode==='canoe'?reedCanoe(run.delivered?0:1,true):winterCarrier(mode==='cutter',true,Boolean(run.delivered));company.scale.setScalar(1.13);scene.add(company);companyKey=key}
     company.userData.regionNode=run.at
     canvas.dataset.leagueMode=mode
   }
   function drawLeague(v,prior){
     if(companyTide===v.tide)return
     companyTide=v.tide;companyLeg=null
-    const run=v.interregions?.fishery?.companyRun,last=prior?.interregions?.fishery?.companyRun
+    const river=v.interregions?.jungle?.packet,run=river??v.interregions?.fishery?.companyRun
+    const last=river?prior?.interregions?.jungle?.packet:prior?.interregions?.fishery?.companyRun
     if(!run){
       if(company){scene.remove(company);disposeObject(company);company=null}
       delete canvas.dataset.leagueAt;delete canvas.dataset.leagueMode;return
     }
-    const route=whiteReach.courses[run.course],mode=route.legs[run.step]??route.legs.at(-1)
+    const legs=river?null:whiteReach.courses[run.course].legs,mode=river?'canoe':(legs[run.step]??legs.at(-1))
     canvas.dataset.leagueAt=run.at
     const offset=leagueMooring(run.at)
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&last&&!last.delivered&&last.source===run.source&&last.course===run.course&&last.at!==run.at){
-      const path=winterPoints(run.source,run.course,last.step),from=leagueMooring(last.at)
-      const ps=path.map((p,i)=>p.add(from.clone().lerp(offset,i/(path.length-1))))
-      showLeague(route.legs[last.step],last)
+      const from=leagueMooring(last.at),path=river?packetLeg(last):winterPoints(run.source,run.course,last.step)
+      const ps=river?path:path.map((p,i)=>p.add(from.clone().lerp(offset,i/(path.length-1))))
+      showLeague(river?'canoe':legs[last.step],last)
       companyLeg={curve:new T.CatmullRomCurve3(ps),start:performance.now(),mode,run};company.position.copy(ps[0])
     }else{
-      showLeague(mode,run);company.position.copy(polarPoint(run.at)).add(offset)
+      showLeague(mode,run);company.position.copy(river?packetBerth(run.at):polarPoint(run.at).add(offset))
       company.rotation.y=mode==='cutter' ? .14:.36
     }
   }
@@ -273,6 +292,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const {curve,start,mode,run}=companyLeg,t=reduced.matches?1:clamp((now-start)/1200,0,1)
     const heading=curve.getTangent(Math.min(.998,t))
     company.rotation.y=-Math.atan2(heading.z,heading.x);company.position.copy(curve.getPoint(t))
+    if(mode==='canoe')company.userData.paddle.rotation.x=.48*Math.sin(t*4*Math.PI)
     if(t>.78&&mode==='cutter'){
       const turn=.14-company.rotation.y
       company.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(t-.78)/.22
@@ -481,6 +501,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         p.copy(polarPoint(id))
         if(view?.interregions?.fishery?.companyRun?.at===id)p.add(leagueMooring(id))
       }
+      if(view?.interregions?.jungle?.packet?.at===id)p.lerp(packetBerth(id),.46)
       const workingLoft=id==='loft'&&view?.interregions?.fishery
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)

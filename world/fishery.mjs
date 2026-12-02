@@ -1,3 +1,4 @@
+import {leagueRepairOrder} from './jungle-economy.mjs'
 import {arrival} from './regional-catalog.js'
 import {liquidLimit} from './relief.mjs'
 import {catchShare,loftBerths,whiteReach} from './winter-catalog.js'
@@ -73,6 +74,8 @@ export function fisheryBook(w,k,book,legal){
   }
   const t=a.traders[k.seat],m=a.winter
   if(k.cargo||t?.cargo)return book.order?.type==='packet'&&t?.cargo?{...book,order:null}:book
+  const repair=leagueRepairOrder(w,k)
+  if(repair)return {...book,order:repair}
   const shipped=Object.values(a.traders).filter(v=>v.cargo?.region==='white'&&v.cargo.course!=='pans').length
   const berths=loftBerths(m,shipped)
   if(!berths||m.nets+m.pitch*2+shipped*2>=3)return book
