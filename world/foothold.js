@@ -56,11 +56,20 @@ export function leads(v,name=id=>'Tile '+id){
       else hint='Earn 1 trade credit to apply'
     }
     choices.push({site:'loft',kind:'berth',title:ours?'Your working berth':'Visit the working berth',hint})
-    if(f.canFile||k.order?.type==='loft-berth')return choices
+    if((f.canFile&&!t?.braid)||k.order?.type==='loft-berth')return choices
   }
   if(cargo){choices.push({site:cargo.at,kind:'trade',title:'Find your freight',hint:a.itemEdition?.items[cargo.good]?.label??{white:'Rimepine pitch',ochre:'Rose salt',rainward:'Raincord'}[cargo.region]})}
-  else if(t?.braid){choices.push({site:t.braid.site,kind:'trade',title:'Visit your loom',hint:'Collect by T'+t.braid.expires})}
   else if(!k.cargo){
+    if(t?.braid){
+      const job=t.braid
+      // The reed ferries can always sail to Alder. A single coil may also fit the Marsh frame.
+      const stranded=!v.settling&&job.ready<=v.tide+1&&['meander','seine'].every(course=>
+        !bookingTerms(v,{type:'braid-ship',region:'rainward',course})?.available)
+      const outlet=job.coils>1&&a.jungle.space<job.coils?(a.jungle.space?'Alder has one space':'Alder rack full'):'no dispatch'
+      choices.push({site:job.site,kind:'trade',title:'Visit your loom',mark:a.itemEdition?.items.raincord?.icon??'coil',
+        hint:(stranded?job.coils+(job.coils===1?' coil ashore':' coils ashore')+' · '+outlet+' · by T':'Collect by T')+job.expires})
+      if(!stranded||k.order)return choices
+    }
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]
     const funded=m&&k.stores+(t?.credit??0)>=m.loadCost
     if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
