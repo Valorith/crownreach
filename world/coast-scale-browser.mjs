@@ -6,11 +6,15 @@ import path from 'node:path'
 import os from 'node:os'
 import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
+import {reviewTerrain} from './coast-terrain-probe.mjs'
 import {PERIOD} from './engine.mjs'
 import {pilotTables,runCoast} from './combined-coast.mjs'
 
 const capture=process.argv.includes('--capture')
 const baseline=process.argv.includes('--baseline')
+const terrainBaseline=process.argv.includes('--terrain-baseline')
+const check=process.argv.includes('--terrain-check')
+const originalMesh=baseline||terrainBaseline||check?execFileSync('git',['show','f8d5d78:world/coast-mesh.js'],{encoding:'utf8'}):null
 const previous=baseline?execFileSync('git',['show','0556b76:world/coast-camera.js'],{encoding:'utf8'}):null
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 assert.ok(executablePath,'Set CHROME_PATH to an installed Chromium browser.')
@@ -21,6 +25,8 @@ const browser=await chromium.launch({executablePath,headless:true})
 
 async function instrument(page){
   // Only the browser running this experiment receives the counters.
+  if(baseline||terrainBaseline)await page.route('**/coast-mesh.js',route=>route.fulfill({contentType:'text/javascript',body:originalMesh}))
+  if(check)await page.route('**/local-terrain-reference.js',route=>route.fulfill({contentType:'text/javascript',body:originalMesh}))
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
     let src=previous??await response.text()
@@ -33,14 +39,44 @@ async function instrument(page){
       built.ground.traverse(obj=>{
         if(obj.isMesh)obj.onBeforeRender=()=>{coastTriangles+=(obj.geometry.index?.count??obj.geometry.attributes.position.count)/3}
       })
+      const gl=renderer.getContext(),timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+      const pending=[]
+      let samples=0
+      function gpuSample(){
+        if(!timer)return null
+        const disjoint=gl.getParameter(timer.GPU_DISJOINT_EXT)
+        while(pending.length&&(disjoint||gl.getQueryParameter(pending[0].query,gl.QUERY_RESULT_AVAILABLE))){
+          const {query,frame}=pending.shift()
+          if(!disjoint)frame.gpuMs=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6
+          gl.deleteQuery(query)
+        }
+        if(disjoint||++samples%4||pending.length>=3)return null
+        const query=gl.createQuery()
+        gl.beginQuery(timer.TIME_ELAPSED_EXT,query)
+        return query
+      }
+      window.chartTimer=Boolean(timer)
       window.chartFrames=[];window.chartTicks=[]
     `)
     insert('function tick(now){','window.chartTicks.push(now);')
     const target='renderer.render(scene,camera)'
     assert.ok(src.includes(target))
-    src=src.replace(target,`coastTriangles=0;const began=performance.now();renderer.render(scene,camera);
-      window.chartFrames.push({at:now,move,movingCrews:Number(Boolean(companyLeg))+Number(Boolean(carrierLeg)),ms:performance.now()-began,
-        lanes:lanes.visible?lanes.children.filter(l=>l.visible).length:0,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,coastTriangles});`)
+    src=src.replace(target,`coastTriangles=0;const query=gpuSample(),began=performance.now();renderer.render(scene,camera);
+      const submitMs=performance.now()-began;if(query)gl.endQuery(timer.TIME_ELAPSED_EXT);
+      window.chartFrames.push({at:now,move,movingCrews:Number(Boolean(companyLeg))+Number(Boolean(carrierLeg)),ms:submitMs,
+        lanes:lanes.visible?lanes.children.filter(l=>l.visible).length:0,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,coastTriangles});
+      if(query)pending.push({query,frame:window.chartFrames.at(-1)});`)
+    if(check){
+      src=src.replace('coastTriangles=0;const query=gpuSample()', 'window.coastReview?.record();coastTriangles=0;const query=gpuSample()')
+      const anchor='  return {update:v=>'
+      assert.ok(src.includes(anchor))
+      src=src.replace(anchor,`  window.prepareTerrainReview=async()=>{
+        const ref=(await import('/local-terrain-reference.js')).buildLand()
+        window.coastReview=(${reviewTerrain.toString()})({T,built,renderer,scene,camera,geography,go,wake},ref)
+        const {faces,tiles,patches,extremes}=window.coastReview
+        return {faces,tiles,patches,extremes}
+      };\n`+anchor)
+    }
     await route.fulfill({response,body:src})
   })
 }
@@ -64,8 +100,66 @@ function report(samples,moving=false){
     intervals.push(...timestamps.slice(1).map((t,i)=>t-timestamps[i]))
   }
   return {frames:frames.length,ticks,duplicateTicks,duplicateDraws,intervalMs:distribution(intervals),
+    gpuMs:distribution(frames.flatMap(f=>f.gpuMs==null?[]:[f.gpuMs])),gpuSamples:frames.filter(f=>f.gpuMs!=null).length,
     submitMs:distribution(frames.map(v=>v.ms)),calls:distribution(frames.map(v=>v.calls)),
     triangles:distribution(frames.map(v=>v.triangles)),coastTriangles:distribution(frames.map(v=>v.coastTriangles))}
+}
+
+async function checkTerrain(page,phone){
+  const info=await page.evaluate(()=>window.prepareTerrainReview())
+  const samples=[]
+  async function inspect(pose,index=null){
+    const sample=await page.evaluate(i=>i===null?window.coastReview.inspect():window.coastReview.inspectSweep(i),index)
+    assert.equal(sample.omitted,0,pose+': offscreen rejection must preserve framebuffer pixels')
+    assert.ok(sample.visible/sample.pixels<0.0002,`${pose}: ${sample.visible} pixels differ by more than eight colour levels`)
+    samples.push({pose,...sample})
+  }
+  await page.waitForTimeout(200)
+  if(capture&&!phone){
+    const out=path.resolve('outputs','coast-scale')
+    await mkdir(out,{recursive:true})
+    await page.screenshot({path:path.join(out,'marsh-loft-terrain.png')})
+  }
+  await inspect('loft')
+  const wide=page.locator('#deck-wide')
+  if(phone)await wide.tap();else await wide.press('Enter')
+  await page.locator('#voyage[data-wide=true]').waitFor();await page.waitForTimeout(200)
+  await inspect('overview')
+  for(const id of info.extremes){
+    await page.evaluate(id=>window.coastReview.centre(id),id)
+    await page.waitForTimeout(160);await inspect('outer hex '+id)
+  }
+  // Use actual native wheel / pointer or multi-touch input at the final edge.
+  const {width:w,height:h}=page.viewportSize(),x=Math.round(w*.44),y=Math.round(h*.56)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  const before=await page.evaluate(()=>{window.coastReview.beginSweep();return window.coastReview.pose()})
+  if(phone){
+    const touch=await page.context().newCDPSession(page)
+    try{
+      const dispatch=(type,points)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:points})
+      await dispatch('touchStart',[{x:x-25,y,id:1},{x:x+25,y,id:2}])
+      await dispatch('touchMove',[{x:x-58,y:y-5,id:1},{x:x+58,y:y+5,id:2}])
+      await dispatch('touchEnd',[])
+      await dispatch('touchStart',[{x,y,id:1}])
+      for(const dx of [18,50,79,113])await dispatch('touchMove',[{x:x+dx,y:y+dx*.3,id:1}])
+      await dispatch('touchEnd',[])
+    }finally{await touch.detach()}
+  }else{
+    await page.mouse.move(x,y);await page.mouse.wheel(0,-260)
+    await page.mouse.down();await page.mouse.move(x+170,y-45,{steps:5});await page.mouse.up()
+    await page.mouse.wheel(0,140)
+  }
+  await page.waitForTimeout(240)
+  assert.notDeepEqual(await page.evaluate(()=>window.coastReview.pose()),before)
+  const steps=await page.evaluate(()=>window.coastReview.endSweep())
+  assert.ok(steps>=3,'The gesture traverses distinct camera positions')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForTimeout(120)
+  await inspect('after gesture')
+  for(const fraction of [.25,.5,.75])await inspect('gesture '+fraction,Math.floor((steps-1)*fraction))
+  const tiles=new Set(samples.flatMap(s=>s.tiles))
+  assert.equal(tiles.size,120)
+  console.log(JSON.stringify({terrain:phone?'touch':'desktop',...info,poses:samples.map(s=>[s.pose,s.rays,s.omitted,s.visible,s.changed,s.maxChannel]),tiles:tiles.size}))
 }
 
 async function measure(phone){
@@ -108,7 +202,7 @@ async function measure(phone){
     const destination=map.getByRole('button',{name:/Inspect Marsh Net Loft/})
     await wide();await destination.waitFor()
     await begin();await page.waitForTimeout(1500);const overview=await sample()
-    if(capture&&!baseline&&!phone){
+    if(capture&&!check&&!baseline&&!terrainBaseline&&!phone){
       const out=path.resolve('outputs','coast-scale')
       await mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'two-cutters-overview.png')})
     }
@@ -160,8 +254,13 @@ async function measure(phone){
       assert.equal(phase.duplicateDraws,0,'A scene frame is submitted once')
     }
     assert.deepEqual(errors,[])
-    console.log(JSON.stringify({baseline,view:phone?'390x844 touch DPR2':'1280x800 desktop DPR1',
-      ...phases,openLanes:network.frames[0].lanes,crews,delivery:delivered.interregions.own.winterReceipt.tide}))
+    console.log(JSON.stringify({baseline,terrainBaseline,view:phone?'390x844 touch DPR2':'1280x800 desktop DPR1',
+      ...phases,gpuTimer:await page.evaluate(()=>window.chartTimer),openLanes:network.frames[0].lanes,crews,delivery:delivered.interregions.own.winterReceipt.tide}))
+    if(check){
+      assert.ok(phases.closeIdle.coastTriangles[1]<phases.overview.coastTriangles[0],'The loft view must cull offscreen land')
+      await checkTerrain(page,phone)
+    }
+    assert.deepEqual(errors,[])
   }finally{await ctx?.close();await host?.close()}
 }
 

@@ -15,6 +15,8 @@ const cornerKey=(x,z)=>Math.round(x*1000)+','+Math.round(z*1000)
 const corner=(p,j,r=1)=>[p.x+Math.sin(j*tau/6)*r,p.z+Math.cos(j*tau/6)*r]
 for(const s of sites)for(let j=0;j<6;j++){const [x,z]=corner(geography[s.id],j),k=cornerKey(x,z);if(!shores.has(k))shores.set(k,[]);shores.get(k).push(s.id)}
 
+const paintedMaterial=()=>new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
+
 // Each triangle carries its source hex, including roof, tree and cliff faces.
 class Surface{
   positions=[];colors=[];tiles=[];id=-1
@@ -25,12 +27,12 @@ class Surface{
     this.tiles.push(this.id)
   }
   quad(a,b,c,d,t){this.tri(a,b,c,t);this.tri(a,c,d,t)}
-  mesh(){
+  mesh(material=paintedMaterial()){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3))
     g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3))
     g.computeVertexNormals()
-    const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide}))
+    const m=new T.Mesh(g,material)
     m.userData.tiles=this.tiles;m.castShadow=true;m.receiveShadow=true
     return m
   }
@@ -204,9 +206,13 @@ function chalkTexture(mat){
   }
 }
 export function buildLand(){
-  const b=new Surface(),reef=new Surface()
+  const blocks=new Map(),reef=new Surface()
   for(const s of sites){
-    const id=s.id,p=geography[id],{x,y,z}=p; b.id=reef.id=id
+    // Keep each hex and its overhanging props together in world coordinates.
+    const block=Math.floor(s.col/8)+','+Math.floor(s.row/6)
+    if(!blocks.has(block))blocks.set(block,new Surface())
+    const b=blocks.get(block),id=s.id,p=geography[id],{x,y,z}=p
+    b.id=reef.id=id
     const edge=Array.from({length:6},(_,i)=>perimeter(p,i))
     const mid=edge.map(([u,h,v])=>[x+(u-x)*.60,y+(h-y)*.12,z+(v-z)*.60])
     for(let j=0;j<6;j++){
@@ -267,7 +273,16 @@ export function buildLand(){
       }
     }
   }
-  const ground=b.mesh(),shallows=reef.mesh();shallows.castShadow=false;chalkTexture(ground.material)
+  const ground=new T.Group(),shallows=reef.mesh()
+  shallows.castShadow=false
+  const material=paintedMaterial()
+  chalkTexture(material)
+  for(const surface of blocks.values()){
+    const patch=surface.mesh(material)
+    // Three culls the actual vertices independently for the view and shadow cameras.
+    patch.geometry.computeBoundingBox();patch.geometry.computeBoundingSphere()
+    ground.add(patch)
+  }
   return {ground,shallows}
 }
 export function picket(id,ink){
