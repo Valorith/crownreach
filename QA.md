@@ -1168,3 +1168,22 @@ The granary bought one refill at T6 and issued a barrel at T8. Its benefit was t
 - `node world/estate-browser.mjs` runs two fresh local worlds in Chrome. A player founds from the map, takes a two-crew landing in one world and files construction at 390 px in the other. A separate cookie identity uses the local game API for its own foothold. Each world closes, reopens from SQLite at T8 and verifies both accounts. The browser picks the physical granary, reads the reserve and current-tide service, and reopens the accessible Storehouses ledger with WebGL disabled. The camera probe only frames the photos and locates the land for touch input. Orders and outcomes come from the running game.
 - `npm.cmd run test:sites` built the release Worker and passed its local D1 concurrency, restart, deadline and desktop smoke test.
 - Fixed camera, same tide, reduced motion: `outputs/estate-charter/expansion-t8.png` and `outputs/estate-charter/parish-t8.png`. Node and Chrome used isolated, disposable local saves. Physical phone legibility and human preference between the two openings remain untested.
+
+## Heather League at the Tern loading tide
+
+The audit followed real paid moves from the canonical opening. After Tern Survey expanded through tiles 52 and 58, the League acquired Tern Spice Gardens. Rook Wharf founded at T18, landed at tile 35 on T19 and shipped a crate from Tern on T21. The public rack held one lot, the League had nine stores and the T22 forecast put the Western Fens under surge.
+
+| T22, same starting state and merchant watch | Previous League policy | New-table League policy |
+| --- | --- | --- |
+| Tide order | Eight stores for three crew to raid the bank | Five stores to staff the parish at Tern |
+| Settled public export rack | One lot | Two lots |
+| League purse after settlement | Two stores | Six stores |
+| Rook Wharf | Held the bank, five legal landing routes | Held the bank, five legal landing routes |
+
+The new charter used its first barrel immediately. The original market reached two lots at T24. On a full rack the League still raided. Another real loading tide, T28, had the same one lot and nine-store purse with a clear forecast. The market refilled normally and the League kept its crew. A controlled five-store purse also declined the charter, preserving a store for the first refill as part of the League's investment decision.
+
+The League does not read the merchant's sealed book. Without Rook Wharf's watch, Pearl Company took the bank when the League withdrew from the raid. With a sheltered three-crew challenge, Rook could instead take the estate itself for five stores at the same cutoff, lose the bank to Pearl, and prevent construction. In the watch branch Rook's funded freight arrived on T24 for two standing. This is a contested opening with an earlier market lot; it does not establish how often human players will supply the opportunity.
+
+- Run `node --test world/league-estate.test.mjs` for four comparisons, including old-save behavior, deterministic replay from a serialized T21, private reserves and a failed charter after capture.
+- Run `node world/league-estate-browser.mjs` for the local Chrome rehearsal. A disposable loopback world plays the setup to T18. The browser charters at the quay, files the landing, posts the watch, and returns after a cold SQLite restart. The freight order uses that captain’s normal local order endpoint. The finished granary and its public export rack are visible; its private reserve and grant are absent from the merchant's view. The camera probe frames the real parcel for the capture. See `outputs/league-estate/heather-tern-t22.png`.
+- `npm.cmd run world:test` passed all 129 tests. All eight local Worker/D1 preview regressions and the local release build also passed. This slice reuses the existing granary mesh and drawings. The only new visual is the parcel’s public opening and stock text.

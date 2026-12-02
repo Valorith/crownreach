@@ -248,6 +248,8 @@ From the tide after opening, each third tide can buy one barrel for one store. T
 
 On return, **Harvest dispatch → Inspect holding** shows whose crop was saved and what your crew spent. Other captains can see a house and who operates it. Stored grain and purchases belong to its keeper. Both participants see a grant. Relief worlds saved before this addition start with no houses, using existing titles and treasuries.
 
+On newly founded relief coasts, the Heather League may invest its single building crew in a captured export estate. It considers a parish when the public rack has space, the next loading tide threatens that crop, and it can afford the charter and keep a store for a refill. Its original relief station keeps its normal commissioning rules. The League can forgo a raid for the work. A rival can still take the site before construction settles. Select the finished granary to see its keeper and the public export rack.
+
 ### The shared berth register
 
 New relief coasts give each issuing quay a small public register. If several carriers can fill one commission, loading starts with the first filing charter number after the last contested delivery there, wrapping to the lowest filing number. The first tie follows tide order. A solo carrier can load immediately. Only delivery of the contested crate advances the register. Changing course to the same destination preserves the claim. Diverting it to another issuer leaves the original register in place. Stock, voyages, escrow and service pay use the same rules as before.

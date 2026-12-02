@@ -104,6 +104,10 @@ export function estateDesk(el,file){
     }else if(mine){
       status=(house.linked?'Linked reserve':'Cut off · refill suspended')+(issue?' · Supplied '+name(issue.tile)+' on T'+v.tide+'.':'')
     }else status=house.keeper==null?'Vacant walls can be refitted by a supplied landholder.':'Kept by '+v.kingdoms[house.keeper].name+'.'
+    const opened=v.journal.at(-1)?.events.some(e=>e.kind==='house-built'&&e.tile===tile)
+    if(opened)status+=' Opened T'+v.tide+'.'
+    const lots=v.relief?.stock[tile]
+    if(Number.isInteger(lots))status+=' Public export rack holds '+lots+(lots===1?' lot.':' lots.')
     if(note.textContent!==status)note.textContent=status
     if(!q&&!filed&&document.activeElement===button)summary.focus({preventScroll:true})
     action=filed?null:{type:'build',tile}

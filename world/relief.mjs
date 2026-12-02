@@ -22,6 +22,8 @@ export const stretches = [
   {name:'Lighthouse ascent',points:[60,61],camp:true}
 ]
 export const depots=[36,65,108]
+export const depotCapacity=2
+export const loadingTide=(port,tide)=>(tide+port)%2===0
 const sponsors=[{seat:3,port:65},{seat:4,port:108}]
 const purseCap=12, bounty=3
 export function liquidLimit(w,seat){
@@ -279,8 +281,8 @@ export function movePackets(w,crowns,tide,events) {
 }
 export function provision(w,k,productive,working,tide,events){
   const r=w.relief
-  for(const port of depots)if(working.includes(port) && (tide+port)%2===0)
-    r.stock[port]=Math.min(2,r.stock[port]+1)
+  for(const port of depots)if(working.includes(port) && loadingTide(port,tide))
+    r.stock[port]=Math.min(depotCapacity,r.stock[port]+1)
   const district=sponsors.find(s=>s.seat===k.seat)
   const camp=campFor(w,k.seat)
   if(camp && occupied(w,camp)){

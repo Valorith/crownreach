@@ -5,8 +5,8 @@ import {ferryClosed,freshetView,worksOrder,settleFerry} from './freshet.mjs'
 import {campFor,occupied} from './camps.mjs'
 import {warrant,articlesOrder,ratify,roadsteadView} from './roadsteads.mjs'
 import {forecast} from './weather.mjs'
-import {buildingOrder,build,closeLost,distribute,restock,houseView,visibleHouseEvent} from './storehouses.mjs'
-import {emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
+import {buildingOrder,build,closeLost,distribute,restock,houseView,siteQuote,visibleHouseEvent} from './storehouses.mjs'
+import {depots,depotCapacity,loadingTide,emptyRelief, validatePacket, validatePilot, rivalPacket, movePackets, provision, reliefView, liquidLimit} from './relief.mjs'
 
 import {berthOrder,hasLoft,loftTile,fisheryBook,settleBerth} from './fishery.mjs'
 import {jungleOrder} from './jungle-economy.mjs'
@@ -210,6 +210,7 @@ export function createCoast(now, relief=false) {
 export function createReliefCoast(now){
   const world=createCoast(now,true)
   world.coast.revision=6
+  world.coast.estateStewardship=1
   return world
 }
 export function createFrontierCoast(now){
@@ -250,6 +251,23 @@ function npcBook(world, k) {
   const r = picks[0]
   return { tide: world.tide, policy, order: r ? {to:r.to, effort:3} : null }
 }
+function produces(world,id){
+  return (narrows(world)&&id===58)||(world.coast&&id===65)||tiles[id].estate||tiles[id].kind===5
+}
+// The Heather League can use its one building crew at an acquired export estate.
+// Use public rack stock and the published front, never another captain's filed order.
+function estateBook(world,k,book,link,front){
+  if(world.coast?.estateStewardship!==1||!world.relief||k.seat!==4||book.order?.type||book.policy!=='harvest')return book
+  const home=capital(world,k.seat),original=estate(world,k.seat)
+  const field=depots.find(id=>id!==original&&link.has(id)&&world.owners[id]===k.seat&&
+    world.relief.stock[id]<depotCapacity&&loadingTide(id,front.tide)&&exposed(id,front,world))
+  if(field==null||Object.values(world.storehouses??{}).some(h=>h.keeper===k.seat))return book
+  const healthy=[...link].filter(id=>id!==home&&produces(world,id)&&!exposed(id,front,world))
+  if(healthy.length>=3)return book
+  const quote=siteQuote(world,k,field,home,link)
+  if(!quote||k.stores<quote.cost+1)return book
+  return {...book,order:{type:'build',tile:field}}
+}
 function tideIncome(working,replacement,policy){
   return 2+Math.min(3,working+replacement)+Number(policy==='harvest'&&working>0)
 }
@@ -260,7 +278,8 @@ export function tick(world) {
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for(const k of crowns)if(k.npc){
     const book=rivalPacket(world,k,npcBook(world,k))
-    setOrders(world,k.seat,world.interregions?.fishery?fisheryBook(world,k,book,routes(world,k.seat)):book)
+    const proposed=world.interregions?.fishery?fisheryBook(world,k,book,routes(world,k.seat)):book
+    setOrders(world,k.seat,estateBook(world,k,proposed,supply[k.seat],front))
   }
   if(world.relief)movePackets(world,crowns,tide,events)
   moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
@@ -319,7 +338,7 @@ export function tick(world) {
   for(const k of crowns){
     const link=linked(world,k.seat)
     const territory=[...link].filter(id=>id!==capital(world,k.seat))
-    const productive=territory.filter(id=>(narrows(world)&&id===58)||(world.coast&&id===65)||tiles[id].estate||tiles[id].kind===5)
+    const productive=territory.filter(id=>produces(world,id))
     const working=productive.filter(id=>k.policy==='shelter'||!exposed(id,front,world))
     economies.set(k.seat,{link,territory,productive,working,natural:working.length})
   }

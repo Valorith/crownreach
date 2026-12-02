@@ -49,7 +49,7 @@
     "world:local": "node world/server.mjs",
     "world:tick": "node world/server.mjs --tick",
     "world:regions:browser": "node world/regions-browser.mjs",
-    "world:test": "node --test world/frontier.test.mjs world/playtest.test.mjs world/fishery.test.mjs world/jungle.test.mjs world/winter.test.mjs world/regional-trade.test.mjs world/world.test.mjs world/coast.test.mjs world/harbours.test.mjs world/relief.test.mjs world/pilots.test.mjs world/roadsteads.test.mjs world/freshet.test.mjs world/camps.test.mjs world/exchange.test.mjs world/storehouses.test.mjs world/campaign.test.mjs world/combined-coast.test.mjs world/pilot-credit-study.test.mjs world/clock-trial/trial.test.mjs world/d1.test.mjs",
+    "world:test": "node --test world/frontier.test.mjs world/playtest.test.mjs world/fishery.test.mjs world/jungle.test.mjs world/winter.test.mjs world/regional-trade.test.mjs world/world.test.mjs world/coast.test.mjs world/harbours.test.mjs world/relief.test.mjs world/pilots.test.mjs world/roadsteads.test.mjs world/freshet.test.mjs world/camps.test.mjs world/exchange.test.mjs world/league-estate.test.mjs world/storehouses.test.mjs world/campaign.test.mjs world/combined-coast.test.mjs world/pilot-credit-study.test.mjs world/clock-trial/trial.test.mjs world/d1.test.mjs",
     "world:campaign": "node world/campaign.mjs",
     "world:bridge": "node world/bridge-browser.mjs",
     "world:profile:coast": "node world/coast-scale-browser.mjs",
