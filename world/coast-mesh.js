@@ -1083,6 +1083,40 @@ export function returnStandard(id,change,seat){
   return b.mesh()
 }
 
+// Tally stakes and a waxed cord are laid over the inspected supply connection.
+export function supplyCord(chain,broken){
+  const b=new Surface(),points=chain.map(id=>{
+    const p=geography[id]
+    return [p.x-.25,p.y+.33,p.z+.19]
+  })
+  points.forEach(([x,y,z],i)=>{
+    beam(b,[x,y-.39,z],[x,y+.04,z],.035,'#75553b')
+    rings(b,x,y-.035,z,[[.052,0],[.061,.052],[.04,.081]],6,'#e4b96e')
+    if(i===0){
+      beam(b,[x-.12,y,z],[x+.12,y,z],.035,'#735537')
+      for(const dx of [-.09,.09])beam(b,[x+dx,y-.02,z],[x+dx,y+.10,z],.023,'#e7cb8b')
+    }
+  })
+  for(let i=1;i<points.length;i++){
+    const [a,c]=[points[i-1],points[i]]
+    const point=(u,drop)=>[a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u-drop,a[2]+(c[2]-a[2])*u]
+    if(broken&&i===1){
+      for(const [start,end] of [[a,.28],[c,.72]]){
+        const loose=point(end,.23)
+        beam(b,start,loose,.025,'#d5b786')
+        beam(b,loose,[loose[0]+.045,loose[1]-.045,loose[2]+.02],.028,'#904d39')
+      }
+    }else{
+      const mid=point(.5,.12)
+      for(const [from,to] of [[a,mid],[mid,c]]){
+        beam(b,from,to,.044,'#795d40')
+        beam(b,[from[0],from[1]+.029,from[2]],[to[0],to[1]+.029,to[2]],.028,'#efcf85')
+      }
+    }
+  }
+  return b.mesh()
+}
+
 export function coastalWatch(tile){
   const b=new Surface(),p=geography[tile],x=p.x-.31,z=p.z+.48,y=p.y
   b.id=tile

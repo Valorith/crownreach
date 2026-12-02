@@ -12,13 +12,14 @@ import {captain,decide} from './frontier-campaign.mjs'
 import {greatSites,merehaven} from '../public/merehaven-chart.js'
 const at=name=>greatSites.find(t=>t.name===name).id
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
-const campaign=process.argv.includes('--campaign')
+const bankLine=process.argv.includes('--bank-line')
+const campaign=bankLine||process.argv.includes('--campaign')
 const millPass=process.argv.includes('--mill')||process.argv.includes('--mill-before')
 const baseline=process.argv.includes('--mill-before'),quiet=process.argv.includes('--reduced')
 const reference=new Map()
 if(baseline)for(const file of ['coast-camera.js','coast-mesh.js','deck.js','pilot.js'])
   reference.set(file,execFileSync('git',['show','0dd9c57:world/'+file],{encoding:'utf8'}))
-const dest=campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
+const dest=bankLine?'outputs/rillwater-supply':campaign?'outputs/rillwater-campaign':millPass?'outputs/rillwater-work/'+(baseline?'before':'after'):'outputs/rillwater',dir=await mkdtemp(path.join(os.tmpdir(),'cr-rillwater-'))
 const contexts=[],pages=[],cookies=[],errors=[]
 let browser,host,port=0,time=0
 async function start(){
@@ -51,7 +52,8 @@ async function open(i){
       built.ground.traverse(m=>{if(m.isMesh)m.onBeforeRender=()=>{coastFaces+=m.geometry.attributes.position.count/3}})
     `).replace(draw,`coastFaces=0;${draw};window.frontierDraw={faces:coastFaces,calls:renderer.info.render.calls};${trace}`)})
   })
-  await p.goto(host.url);await p.locator('.bridge-ready').waitFor()
+  await p.goto(host.url)
+  try{await p.locator('.bridge-ready').waitFor()}catch(error){throw Error('Coast failed to open: '+errors.join(', '),{cause:error})}
 }
 const act=(i,locator)=>i?locator.tap():locator.press('Enter')
 const view=async i=>(await (await contexts[i].request.get(host.url+'/state')).json())
@@ -120,6 +122,81 @@ async function longReturn(){
     assert.deepEqual(me.order,a.order)
     assert.equal(me.policy,a.policy)
     await act(i,p.locator('#back-bridge'))
+  }
+  if(bankLine){
+    const watch=!process.argv.includes('--unwatched')
+    const root=at('Rillwater Bank · H16'),bank=at('Rillwater Bank · H17'),outer=at('Rillwater Bank · G18')
+    const land=(to,effort=1)=>to==null?null:{to,effort}
+    for(let tide=4;tide<14;tide++){
+      const to=[hook,at('Willow Causeway'),mill,coppice][tide-4]
+      await post(0,{policy:tide<8?'harvest':'watch',...(tide<8?{}:{watchAt:hook}),order:land(to)})
+      if(tide===11)await found(1,'West Bank Charter')
+      if(tide>=11)await post(1,{policy:'harvest',order:land([root,bank][tide-11])})
+      await advance(tide+1)
+    }
+    const p=pages[1]
+    await p.setViewportSize({width:1120,height:760})
+    await p.locator('#deck-nav').click()
+    await p.locator('#footing-choices button').filter({hasText:'Inspect the watch'}).click()
+    const line=p.locator('#bank-line')
+    await line.getByRole('button',{name:'Trace to H17'}).click()
+    await line.getByText('H17 depends on H16',{exact:true}).waitFor()
+    await p.waitForTimeout(350)
+    if(watch)await p.screenshot({path:path.join(dest,'western-cord.png')})
+    const before=await view(1)
+    await post(0,{policy:'watch',watchAt:hook,order:land(root,3)})
+    assert.deepEqual(await view(1),before,'A sealed raid cannot change the defender’s chart')
+    await post(1,{policy:'harvest',order:land(outer)})
+    await p.setViewportSize({width:390,height:844})
+    await line.getByRole('button',{name:'Trace to H16'}).press('Enter')
+    const rival=await view(0)
+    if(watch){
+      await p.locator('#watch-policy').tap()
+      await p.getByRole('button',{name:'Switch to harvest'}).first().waitFor()
+      assert.equal((await view(1)).watchPost,root)
+    }
+    assert.deepEqual((await view(1)).me.order,land(outer),'A watch preserves the already filed expedition')
+    assert.deepEqual(await view(0),rival,'The inspecting captain’s watch is private')
+    await line.getByRole('button',{name:'Trace to H17'}).tap()
+    await advance(15)
+    const late=await view(1)
+    assert.equal(late.me.supplied.includes(bank),watch)
+    assert.equal(late.owners[bank],late.me.seat)
+    await line.locator('small').getByText(watch?/watch posted/:/cut off/).waitFor()
+    await p.waitForTimeout(180)
+    await p.screenshot({path:path.join(dest,watch?'watch-held.png':'cord-broken.png')})
+    if(!watch){
+      await line.getByRole('button',{name:'Survey I17 · 5 stores'}).press('Enter')
+      await p.locator('#deck-name').getByText('Hook Weir',{exact:true}).waitFor()
+      assert.match(await p.locator('#deck-action').innerText(),/Challenge.*5 stores/)
+      assert.equal((await view(1)).me.order,null,'Surveying must not spend or file')
+    }
+    await disconnect();await start();for(let i=0;i<2;i++)await open(i)
+    const phone=pages[1]
+    const recovered=await view(1)
+    assert.deepEqual(recovered.me,late.me)
+    await phone.locator('#coast-canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    await phone.locator('#voyage').waitFor({state:'hidden'})
+    if(await phone.locator('#packet-mode').getAttribute('aria-pressed')==='true')await phone.locator('#packet-mode').press('Enter')
+    if(await phone.locator('#scope').getAttribute('aria-pressed')==='true')await phone.locator('#scope').press('Enter')
+    await phone.locator('#map [data-id="'+bank+'"]').press('Enter')
+    const log=phone.locator('#bank-log')
+    await log.locator('small').getByText(watch?/watch posted/:/cut off/).waitFor()
+    assert.equal(await phone.locator('#bank-ink path').count(),2)
+    if(watch){
+      await log.getByRole('button',{name:'Trace to H16'}).press('Enter')
+      await log.getByRole('button',{name:'Switch to harvest'}).press('Enter')
+      await log.getByRole('button',{name:'Post watch here'}).waitFor()
+    }else{
+      await log.getByRole('button',{name:/^Survey /}).press('Enter')
+      const target=Number(await phone.locator('#target').inputValue())
+      assert.equal(target,hook)
+      assert.equal(await phone.locator('#effort').inputValue(),'3')
+      assert.ok(recovered.routes.some(r=>r.to===target&&r.fee===2))
+    }
+    assert.deepEqual(errors,[])
+    console.log('T14 same sealed raid and expansion; T15 '+(watch?'H16 held; H17 stayed supplied':'H16 lost; H17 stayed owned but cut off')+'. Two cold profiles, keyboard, mouse, touch and lost-WebGL chart passed.')
+    return
   }
   for(let tide=4;tide<(patrol?20:19);tide++){
     if(tide===11){

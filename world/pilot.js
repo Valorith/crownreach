@@ -1,3 +1,4 @@
+import {bankSupply,showSupplyControl} from '/supply-line.js'
 import {call} from '/session.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
@@ -47,6 +48,23 @@ function readTile(id) {
     ...(state.diplomacy?.public??[]).filter(a=>a.tile===id).map(a=>state.kingdoms[a.seat].name+' holds pilotage through tide '+a.until),
     coast && tile.isle===state.forecast[0].region ? 'Surge next tide' : '',
     route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
+  const bank=bankSupply(state,id,graph)
+  showSupplyControl($('bank-log'),bank,id,tiles,{
+    inspect:next=>{readTile(next);$('map').querySelector('[data-id="'+next+'"]').focus({preventScroll:true})},
+    plot:(next,crew)=>{readTile(next);$('target').value=String(next);$('effort').value=String(crew);quote();$('effort').focus()},
+    watch:async(policy,watchAt)=>{
+      try{render(await call('/orders',{tide:state.tide,standing:true,policy,...(watchAt==null?{}:{watchAt})}));readTile(id)}
+      catch(error){showError(error)}
+    }
+  })
+  $('bank-ink')?.remove()
+  if(bank){
+    const paths=bank.chain.slice(1).map((tile,i)=>{
+      const [x,y]=tiles[bank.chain[i]].xy,[a,b]=tiles[tile].xy
+      return bank.broken&&i===0?'M'+x+' '+y+'l'+(a-x)*.27+' '+(b-y)*.27+' M'+a+' '+b+'l'+(x-a)*.27+' '+(y-b)*.27:'M'+x+' '+y+'L'+a+' '+b
+    }).join(' ')
+    $('map').insertAdjacentHTML('beforeend','<g id="bank-ink" pointer-events="none" aria-hidden="true" fill="none" stroke-linecap="round"><path stroke="#634e38" stroke-width="5" d="'+paths+'"/><path stroke="#eee0aa" stroke-width="2" d="'+paths+'"/></g>')
+  }
   housePanel(state,id)
   if($('works-layer'))$('works-layer').innerHTML=drawHouses(state,id)
   for (const t of $('map').querySelectorAll('[data-id]')) {

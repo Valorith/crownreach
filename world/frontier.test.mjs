@@ -9,6 +9,7 @@ import {greatSites as tiles,greatGraph as graph,merehaven,chartId} from '../publ
 import {chart,createFrontierCoast,createReliefCoast,found,setOrders,tick} from './engine.mjs'
 import {regionalExtension} from './regional-trade.mjs'
 import {serve} from './server.mjs'
+import {bankSupply} from './supply-line.js'
 import {frontierEpisode} from './frontier-campaign.mjs'
 
 const tile=name=>tiles.find(t=>t.name===name).id
@@ -117,4 +118,34 @@ test('a watch at the river head changes the contest without closing the shared h
   assert.ok(freight.sales>0&&freight.fares>freight.loadCost&&freight.stormSales>0)
   assert.equal(bankWatch.longestDry,0)
   assert.ok(bankWatch.firstMill>24&&bankWatch.lateSupply>riverWatch.lateSupply)
+})
+
+test('selected supply follows an owned cut, an alternate crossing and the actual raid outcome',()=>{
+  const w=trial(),owner=found(w,'West Bank',merehaven,'merchant'),rival=found(w,'Toll',merehaven,'merchant')
+  const root=tile('Rillwater Bank · H16'),bank=tile('Rillwater Bank · H17')
+  land(w,owner,tiles[root].name);tick(w);land(w,owner,tiles[bank].name);tick(w);tick(w)
+  const read=(world,seat,id)=>bankSupply(chart(world,seat),id,graph)
+  const linked=read(w,owner,bank)
+  assert.deepEqual(linked,{root,chain:[root,bank],count:1,broken:false,watched:false})
+  assert.equal(read(w,rival,bank),null)
+  assert.equal(read(w,-1,bank),null)
+  assert.equal(read(createReliefCoast(0),-1,bank),null)
+  const ring=structuredClone(w)
+  land(ring,owner,'Hook Weir');tick(ring)
+  assert.ok(!chart(ring,owner).contacts.some(c=>c.tile===root&&c.cut.includes(bank)))
+  assert.equal(read(ring,owner,bank),null,'Two independent links remove the single-connection reading')
+
+  land(w,rival,tiles[root].name,3)
+  assert.deepEqual(read(w,owner,bank),linked,'Sealed pressure adds no cue')
+  const watched=structuredClone(w)
+  setOrders(watched,owner,{tide:watched.tide,policy:'watch',watchAt:root,standing:true})
+  tick(watched);tick(w)
+  assert.equal(read(watched,owner,bank).watched,true)
+  const cut=read(w,owner,bank)
+  assert.equal(cut.broken,true);assert.equal(cut.root,root);assert.deepEqual(cut.chain,[root,bank])
+  assert.notEqual(cut.offer.tile,root,'The defeated holding has a capture respite')
+  const route=chart(w,owner).routes.find(r=>r.to===cut.offer.tile)
+  assert.equal(cut.offer.cost,cut.offer.crew+route.fee)
+  land(w,owner,tiles[cut.offer.tile].name,cut.offer.crew);tick(w)
+  assert.ok(chart(w,owner).me.supplied.includes(bank),'Taking the surveyed crossing really reconnects this bank')
 })

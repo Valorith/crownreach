@@ -1,0 +1,92 @@
+import {landingTerms} from './foothold.js'
+
+// A local reading of the captain's chart. The server supplies every vulnerable cut
+// and legal landing. Walking the board here only locates the cord between them.
+function paths(start,graph,allowed){
+  const from=new Map([[start,null]])
+  for(const tile of from.keys())for(const next of graph[tile]){
+    if(next>=120&&allowed.has(next)&&!from.has(next))from.set(next,tile)
+  }
+  return from
+}
+function pathTo(from,end){
+  if(!from.has(end))return []
+  const path=[]
+  for(let at=end;at!=null;at=from.get(at))path.unshift(at)
+  return path
+}
+export function bankSupply(v,id,graph){
+  const k=v?.me
+  if(v?.coast?.chart!=='merehaven-v1'||!k||id==null||id<120||id===k.home)return null
+  const supplied=new Set(k.supplied),reachable=new Set([k.home,...supplied])
+  if(supplied.has(id)){
+    const from=paths(id,graph,supplied)
+    const cuts=v.contacts.filter(c=>c.tile>=120&&c.cut.length&&(c.tile===id||c.cut.includes(id)))
+    let nearest=null
+    for(const c of cuts){
+      const end=c.tile===id?c.cut.find(t=>graph[id].includes(t))??c.cut.find(t=>from.has(t)):c.tile
+      const chain=pathTo(from,end)
+      if(chain.length<2||nearest&&chain.length>=nearest.chain.length)continue
+      nearest={root:c.tile,chain:c.tile===id?chain:chain.reverse(),count:c.cut.length}
+    }
+    if(!nearest)return null
+    return {...nearest,broken:false,watched:k.policy==='watch'&&v.watchPost===nearest.root}
+  }
+  const stranded=new Set(v.owners.flatMap((seat,t)=>seat===k.seat&&!supplied.has(t)&&t>=120?[t]:[]))
+  const start=stranded.has(id)?id:graph[id].find(t=>stranded.has(t))
+  if(start==null)return null
+  const from=paths(start,graph,stranded)
+  const crossings=[]
+  for(const tile of from.keys())for(const gap of graph[tile]){
+    if(gap<120||gap===k.home||v.owners[gap]===k.seat||!graph[gap].some(n=>reachable.has(n)))continue
+    const route=v.routes.find(r=>r.to===gap)
+    const terms=route&&landingTerms(route,k.stores)
+    const cost=terms?.viable?terms.cost:Infinity
+    const chain=[gap,...pathTo(from,tile).reverse()]
+    crossings.push({root:gap,chain,cost,crew:terms?.crew})
+  }
+  if(!crossings.length)return null
+  if(!stranded.has(id)&&!crossings.some(c=>c.root===id))return null
+  // A recently lost connection remains visible even during its capture respite.
+  const lost=v.journal.slice().reverse().flatMap(entry=>entry.events.filter(e=>e.kind==='raid'&&e.defender===k.seat&&
+    entry.events.some(claim=>claim.kind==='claim'&&claim.tile===e.tile)).map(e=>e.tile))
+  const shown=crossings.find(c=>c.root===id)??crossings.find(c=>lost.includes(c.root))??crossings[0]
+  const offer=crossings.filter(c=>c.cost<=k.stores).sort((a,b)=>a.cost-b.cost||a.chain.length-b.chain.length||a.root-b.root)[0]
+  return {broken:true,root:shown.root,chain:shown.chain,count:from.size,offer:offer?{tile:offer.root,cost:offer.cost,crew:offer.crew}:null}
+}
+export function supplyCaption(read,id,tiles){
+  if(read.broken)return tiles[read.chain.at(-1)].address+' cut off · gap at '+tiles[read.root].address
+  const root=tiles[read.root].address
+  return id===read.root?'Supply through '+root+' · '+read.count+' beyond':tiles[id].address+' depends on '+root+(read.watched?' · watch posted':'')
+}
+
+// The existing watch and landing commands remain the only ways to change the world.
+export function showSupplyControl(box,read,id,tiles,{inspect,watch,plot,hasWatchButton=false}){
+  const [note,button]=box.children
+  if(!read){
+    if(!box.hidden){note.textContent='';button.textContent='';button.onclick=null;delete box.dataset.state}
+    box.hidden=true
+    return
+  }
+  box.hidden=false
+  box.dataset.state=read.broken?'cut':'linked'
+  note.textContent=supplyCaption(read,id,tiles)
+  button.hidden=false;button.removeAttribute('title')
+  if(read.broken){
+    if(!read.offer){button.hidden=true;note.textContent+=' · no affordable crossing';return}
+    if(read.offer.tile===id){button.hidden=true;return}
+    button.textContent='Survey '+tiles[read.offer.tile].address+' · '+read.offer.cost+' stores'
+    button.onclick=()=>plot(read.offer.tile,read.offer.crew)
+  }else if(id!==read.root){
+    button.textContent='Trace to '+tiles[read.root].address
+    button.onclick=()=>inspect(read.root)
+  }else if(hasWatchButton){
+    const end=read.chain.at(-1)
+    button.textContent='Trace to '+tiles[end].address
+    button.onclick=()=>inspect(end)
+  }else{
+    button.textContent=read.watched?'Switch to harvest':'Post watch here'
+    button.title=read.watched?'Stand down the watch':'Move your one watch to this holding; forgo the harvest bonus'
+    button.onclick=()=>watch(read.watched?'harvest':'watch',read.watched?null:id)
+  }
+}

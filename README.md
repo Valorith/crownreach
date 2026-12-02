@@ -30,6 +30,8 @@ Run `npm.cmd run world:frontier` with Node 24, then open `http://127.0.0.1:4191`
 
 Follow the timber causeway for the shorter, exposed route or the stone-edged ridge for shelter. When the mill contributes to your stores, its wheel turns and a sack appears on the receiving bench.
 
+Select a western holding to trace its supply cord. At the upstream stake you can post your watch. If the cord breaks, select the isolated holding to survey an affordable crossing. The logbook map offers the same inspection and actions.
+
 For a disposable long-campaign rehearsal, run `npm.cmd run world:frontier:campaign` for the strategy comparison or `npm.cmd run world:frontier:check -- --campaign --patrol` to replay a blockade, bank watch and freight return with two browser captains. The browser rehearsal runs headless and saves its gameplay capture in `outputs/rillwater-campaign/`.
 
 This opt-in coast has 153 land hexes. It keeps its own `.crownreach/world-lab/merehaven-frontier-v1.sqlite` and charter cookie. Run `npm.cmd run world:frontier -- --tide-seconds=30` when creating a new world for a short local playtest. Restart with the same command to resume. Ctrl+C stops the server.

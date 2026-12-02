@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,coastalWatch,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,supplyCord,coastalWatch,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -579,6 +579,15 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
     }else delete canvas.dataset.mooring
     renderer.shadowMap.needsUpdate=true;wake()
   }
+  let cordMesh=null,cordKey=''
+  function showSupply(read){
+    const key=read?(read.broken?'cut/':'linked/')+read.chain.join('/'):''
+    if(key===cordKey)return
+    cordKey=key
+    if(cordMesh){scene.remove(cordMesh);disposeObject(cordMesh);cordMesh=null}
+    if(read){cordMesh=supplyCord(read.chain,read.broken);scene.add(cordMesh)}
+    renderer.shadowMap.needsUpdate=true;wake()
+  }
   let watchModel=null,watchTile=null
   function updateWatch(v){
     const target=v.interregions?.fishery&&v.me?.policy==='watch'&&v.me.supplied.includes(v.watchPost)?v.watchPost:null
@@ -905,6 +914,6 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
-    surveyMooring,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
+    showSupply,surveyMooring,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

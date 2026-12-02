@@ -30,11 +30,13 @@ export function leads(v,name=id=>'Tile '+id){
       if(alternative)landing(alternative)
     }
   }
-  const risk=v.contacts?.find(c=>k.supplied.includes(c.tile)&&c.approaches.some(p=>p.earliest<=v.tide+2))
+  const exposedPosts=v.contacts?.filter(c=>k.supplied.includes(c.tile)&&c.approaches.some(p=>p.earliest<=v.tide+2))??[]
+  const fork=v.coast?.chart==='merehaven-v1'&&exposedPosts.find(c=>c.tile>=120&&c.cut.some(id=>id>=120))
+  const risk=fork||exposedPosts[0]
   const gained=v.journal?.at(-1)?.events.find(e=>e.kind==='claim'&&e.seat===k.seat&&k.supplied.includes(e.tile))
   if(risk||gained){
     const tile=risk?.tile??gained.tile
-    choices.push({tile,kind:'watch',title:risk?'Inspect the watch':'Inspect your foothold',hint:name(tile)+' · '+(risk?'one watch station':'newly supplied')})
+    choices.push({tile,kind:'watch',title:risk?'Inspect the watch':'Inspect your foothold',hint:fork?name(tile)+' · supplies '+fork.cut.length+' beyond':name(tile)+' · '+(risk?'one watch station':'newly supplied')})
   }
   const cargo=t?.cargo
   if(f.canFile||k.order?.type==='loft-berth'||f.berth?.seat===k.seat||f.stamp){
