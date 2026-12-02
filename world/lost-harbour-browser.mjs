@@ -132,7 +132,10 @@ try{
     const port=Number(new URL(host.url).port)
     await browser.close();browser=null;await host.close();host=null;await start(port)
   }
-  if(process.argv.includes('--seine')){
+  if(process.argv.includes('--regional-openings')){
+    const {regionalStarts}=await import('./regional-openings-browser.mjs')
+    await regionalStarts({open,close,view,reach,restart})
+  }else if(process.argv.includes('--seine')){
     const {netBoat}=await import('./net-boat-browser.mjs')
     await netBoat({open,close,view,reach,restart})
   }else if(process.argv.includes('--moorings')){

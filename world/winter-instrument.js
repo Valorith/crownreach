@@ -237,5 +237,5 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
     }
 
   }
-  return {update,discard:ticket.close,selectPanRun(stock){route='pans';return stock.frost>=stock.drift?'frost':'drift'}}
+  return {update,discard:ticket.close,chooseCourse(value){route=value},selectPanRun(stock){route='pans';return stock.frost>=stock.drift?'frost':'drift'}}
 }

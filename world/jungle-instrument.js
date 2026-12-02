@@ -194,5 +194,5 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
       status.textContent=short||spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+braidDates(id,pattern,m.sedgeFit,v.tide+1).ready+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
-  return {update,discard(){ticket.close();manifest.close()},chooseCourse(value){course=value}}
+  return {update,discard(){ticket.close();manifest.close()},chooseCourse(value){course=value},choosePattern(value){pattern=value}}
 }

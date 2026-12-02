@@ -26,7 +26,7 @@ test('upgrade retains old fish, pitch, claims, orders and due time without attri
 })
 test('two independent exporters and an incumbent contest actual processed goods, a berth, supply and the same parcel',()=>{
   const w=createReliefCoast(0),a=found(w,'Glass',0,'merchant'),b=found(w,'Foam',0,'merchant');openAtlas(w)
-  assert.deepEqual(leads(chart(w,a)).map(x=>x.kind),['land','trade'])
+  assert.deepEqual(leads(chart(w,a)).map(x=>x.kind),['land','trade','trade','trade'])
   assert.ok(!chart(w,a).routes.some(r=>r.to===3));assert.throws(()=>put(w,a,lease),/stamp/)
   put(w,a,cargo('rose'));put(w,b,cargo('fennec'));until(w,8);assert.equal(chart(w,a).interregions.fishery.stamp,null)
   until(w,9);assert.equal(chart(w,a).interregions.fishery.stamp.kind,'salt')
@@ -436,4 +436,19 @@ test('the roof buys a real seventh unloading place, with the same purse and bid'
   assert.equal(rowanBay({uplandRack:2,stock:1}),'occupied')
   assert.equal(rowanBay({uplandRack:2,stock:0}),'open')
   assert.equal(rowanBay({stock:2}),null)
+})
+
+test('regional bearings select a bookable yard and loom from the captain’s own chart',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const seat=found(w,'Spruce',0,'merchant'),v=chart(w,seat)
+  const jobs=()=>leads(v).filter(o=>o.review).map(o=>[o.review,o.site])
+  assert.deepEqual(jobs(),[['cutter','frost'],['quick','loom']])
+  v.interregions.winter.stock.frost=0;v.interregions.jungle.available.loom=false
+  assert.deepEqual(jobs(),[['cutter','drift'],['quick','plait']])
+  v.me.stores=0;assert.deepEqual(jobs(),[['cutter','drift']])
+  v.interregions.winter.berths=0;assert.deepEqual(jobs(),[])
+  v.me.stores=4;v.interregions.jungle.space=0;v.interregions.jungle.seine='drying'
+  assert.deepEqual(jobs(),[])
+  delete v.interregions.winter;delete v.interregions.jungle
+  assert.deepEqual(jobs(),[])
 })

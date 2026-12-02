@@ -1,6 +1,7 @@
 import {estateDesk} from '/house-view.js'
 import {bankSupply,showSupplyControl,showMillpool} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
+import {markSvg} from '/item-marks.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
 import {chartShipment} from '/shipment-chart.js'
@@ -126,7 +127,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       filed.scrollIntoView({block:'center',behavior:'instant'});filed.tabIndex=-1;filed.focus({preventScroll:true})
       return
     }
-    if(move.site)pickMarch(move.site)
+    if(move.site)visitLead(move)
     else{pick(move.tile,null,true);if(move.effort){effort=move.effort;paint()}}
     $('deck-name').focus({preventScroll:true})
   }
@@ -175,18 +176,31 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     folded=false;freight.reset();mode='footing';choice=state.me.home;unit=null;notice=''
     coast?.markMarch(null,null);coast?.choose(choice,true);paint()
   }
+  function visitLead(q){
+    if(q.review==='cutter')winter.chooseCourse('cutter')
+    if(q.review==='quick')jungle.choosePattern('quick')
+    pickMarch(q.site)
+  }
   function paintLeads(v){
     const options=leads(v,title),key=JSON.stringify(options)
     if(key===leadKey)return
     leadKey=key;const box=$('footing-choices');box.replaceChildren()
+    let workRail
     for(const q of options){
       const btn=document.createElement('button');btn.type='button'
-      btn.innerHTML=(q.kind==='land'?icon('flag'):q.kind==='watch'?icon('watch'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
-      btn.querySelector('b').textContent=q.title;btn.querySelector('small').textContent=q.hint
+      btn.innerHTML=(q.mark?markSvg(q.mark):q.kind==='land'?icon('flag'):q.kind==='watch'?icon('watch'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
+      btn.querySelector('b').textContent=q.short??q.title;btn.querySelector('small').textContent=q.hint
+      if(q.review){
+        if(!workRail){workRail=document.createElement('div');workRail.className='footing-work';box.append(workRail)}
+        const label=q.title+' · '+q.detail+' · '+q.hint
+        btn.setAttribute('aria-label',label);btn.title=label
+      }
       btn.onclick=e=>{
-        if(q.site)pickMarch(q.site);else pick(q.tile,null,true)
+        if(q.site)visitLead(q);else pick(q.tile,null,true)
         if(e.detail===0)$('deck-name').focus({preventScroll:true})
-      };box.append(btn)
+      }
+      const parent=q.review?workRail:box
+      parent.append(btn)
     }
     if(!options.length)box.textContent='No affordable opening this tide.'
   }

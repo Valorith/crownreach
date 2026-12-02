@@ -1,3 +1,6 @@
+import {bookingTerms} from './booking-terms.js'
+import {braidDates,braidOrders,rainward} from './jungle-catalog.js'
+import {whiteReach} from './winter-catalog.js'
 import {supplyRow} from './item-marks.js'
 
 export const berthIcon='<svg viewBox="0 0 30 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path fill="#d0a359" d="m3 20 13-5 11 3-14 6z"/><path d="M6 21v4m15-6v5M10 19V3"/><path fill="#77a498" d="m10 4 13 1-3 3 2 4-12-2z"/><path d="m4 26 6-2 5 2 6-2"/></svg>'
@@ -61,9 +64,28 @@ export function leads(v,name=id=>'Tile '+id){
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]
     const funded=m&&k.stores+(t?.credit??0)>=m.loadCost
     if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
-    if((!choices.some(l=>l.kind==='trade')||a.winter.catchShare)&&a.winter.berths&&(t?.credit??0)+1+(a.winter.catchShare??0)<=8&&a.winter.purse>=1){
-      const site=['drift','frost'].find(s=>a.winter.stock[s]>0)
-      if(site)choices.push({site,kind:'trade',title:'Crew the pitch cutter',hint:a.winter.catchShare?(1+a.winter.catchShare)+' credits · includes fishery share':'1 credit on delivery · stamp when a net fishes'})
+    if(!k.order){
+      const winter=a.winter,jungle=a.jungle
+      for(const site of ['frost','drift']){
+        const quote=bookingTerms(v,{type:'winter-run',source:site,course:'cutter'})
+        if(!quote?.available)continue
+        const fare=whiteReach.courses.cutter.fee+(winter.catchShare??0)
+        choices.push({site,kind:'trade',review:'cutter',mark:quote.mark,title:'Crew the pitch cutter',short:'Pitch cutter',
+          hint:'Pays '+fare+' · T'+winter.courses.cutter.tide,
+          detail:'White Reach · '+whiteReach.nodes[site].name+' · no stores · '+fare+' on delivery'})
+        break
+      }
+      if(jungle&&((jungle.space>=1&&t.credit<=6)||(jungle.seine==='open'&&t.credit<8))){
+        for(const site of ['loom','plait']){
+          const quote=bookingTerms(v,{type:'braid',site,pattern:'quick'})
+          if(!quote?.available)continue
+          const spec=braidOrders.quick,ready=braidDates(site,'quick',jungle.sedgeFit,v.tide+1).ready
+          choices.push({site,kind:'trade',review:'quick',mark:quote.mark,title:'Work the loom',short:'Hand loom',
+            hint:spec.cost+' store · ready T'+ready,
+            detail:'Rainward · '+rainward.nodes[site].name+' · one hawser ready T'+ready+' to dispatch'})
+          break
+        }
+      }
     }
   }
   return choices

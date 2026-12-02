@@ -191,6 +191,10 @@
 #footing-choices button svg{width:26px;height:26px;flex-shrink:0}
 #footing-choices button b,#footing-choices button small{display:block;font:600 13px Georgia,serif}
 #footing-choices button small{font:11px/1.3 system-ui,sans-serif}
+#footing-choices .footing-work{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#voyage #footing-choices .footing-work button{position:relative;display:block;padding:6px 2px 5px;text-align:center;border-top:2px solid #698878;background:#e6e4cb}
+#footing-choices .footing-work svg{width:22px;height:22px;vertical-align:middle}
+#footing-choices .footing-work small{white-space:nowrap}
 #berth-slip,#fishery-ledger{color:#334e49}
 #berth-slip p,#fishery-ledger p{margin:3px 0;font:600 12px/1.3 system-ui,sans-serif}
 #berth-slip small,#fishery-ledger small{display:block;font:11px/1.35 system-ui,sans-serif}
