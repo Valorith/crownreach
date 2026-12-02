@@ -399,6 +399,11 @@
 #estate-granary summary::after{content:'+';margin-left:auto;font:600 17px Georgia,serif}
 #estate-granary[open] summary::after{content:'-'}
 #estate-granary p{font-size:12px;line-height:1.3;margin:2px 0 6px}
+#deck-context.granary-survey .standard-granary>.item-plate{display:none}
+#deck-context.granary-survey>:is(#deck-detail,#bank-line,#watch-tools,#estate-rack,#deck-effort,#deck-action,#moor-open){display:none}
+#granary-survey:not([hidden]){display:block;width:100%;min-height:44px;margin-top:5px;background:#eee4cb;color:#375545;border:1px solid #ac9b72;border-radius:4px;font:600 13px Georgia,serif}
+.grain-sites:not([hidden]){display:block;margin:4px 0 6px;color:#52614a;font:600 11px system-ui}
+.grain-sites select{display:block;width:100%;min-height:44px;margin:2px 0;padding:3px 5px;color:#324d40;background:#eee5ca;border:1px solid #b4a377;border-radius:4px;font:600 12px Georgia,serif}
 #estate-granary summary:focus-visible{outline:2px solid #815c28}
 #voyage #estate-granary button{width:100%;min-height:44px;background:#34574a;color:#fbebc5;border-radius:4px;margin:0 0 5px}
 

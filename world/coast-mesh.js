@@ -1433,8 +1433,37 @@ export function supplyCord(chain,broken){
 }
 
 // Raised on mushroom stones, with the loading apron facing the near bank.
+// Both the private survey and the settled work use the same ground plan.
+const estatePlot={x:.30,z:.33,scale:1,yaw:-.18}
+const surveyedPlots={
+  0:{x:0,z:.60,scale:.64,yaw:0},    // South yard outside Hearth's ring of cottages.
+  24:{x:.25,z:-.40,scale:.90,yaw:0} // Glade behind the Alder orchard.
+}
+function setGranaryFootprint(mesh,tile){
+  const ground=geography[tile],plot=surveyedPlots[tile]??estatePlot
+  mesh.position.set(ground.x+plot.x,ground.y,ground.z+plot.z)
+  mesh.scale.setScalar(plot.scale)
+  mesh.rotation.y=plot.yaw
+  return mesh
+}
+
+// Survey cord outlines the gable and loading deck of the registered granary.
+export function granaryStakes(tile){
+  const b=new Surface(),corners=[[-.35,-.23],[.35,-.23],[.35,.38],[-.35,.38]]
+  for(const [i,[x,z]] of corners.entries()){
+    beam(b,[x,-.04,z],[x,.23,z],.022,'#95602f')
+    beam(b,[x,.20,z],[x,.26,z],.026,'#f4d89b')
+    const [nx,nz]=corners[(i+1)%corners.length]
+    beam(b,[x,.16,z],[nx,.16,nz],.014,'#f3cf7e')
+  }
+  const [x,z]=corners[0]
+  beam(b,[x,0,z],[x,.52,z],.018,'#805336')
+  b.tri([x,.52,z],[x+.20,.46,z+.01],[x,.39,z],'#57978b')
+  return setGranaryFootprint(b.mesh(),tile)
+}
+
 export function estateGranary(site){
-  const b=new Surface(),ground=geography[site.tile],active=site.keeper!=null
+  const b=new Surface(),active=site.keeper!=null
   const roof=!active?'#98866c':site.kind==='crown'?'#bd8e4b':'#527e76'
   const at=(x,y,z)=>[x,y,z]
   for(const x of [-.25,.25])for(const z of [-.16,.16]){
@@ -1467,9 +1496,8 @@ export function estateGranary(site){
     rings(b,x,.136,.30,[[.049,0],[.061,.039],[.061,.047,undefined,0,0,'#586054'],[.062,.079],[.060,.088,undefined,0,0,'#586054'],[.05,.125]],8,'#c29c64')
   }
   const mesh=b.mesh()
-  mesh.position.set(ground.x+.30,ground.y,ground.z+.33)
-  mesh.rotation.y=-.18;mesh.userData.tile=site.tile;mesh.userData.unit='Granary'
-  return mesh
+  mesh.userData.tile=site.tile;mesh.userData.unit='Granary'
+  return setGranaryFootprint(mesh,site.tile)
 }
 
 export function coastalWatch(tile){

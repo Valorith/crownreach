@@ -79,10 +79,12 @@ export function drawHouses(v,id){
   return '<g class="works-ink" aria-hidden="true">'+dots+sites+plan+labels+'</g>'
 }
 
-export function estateDesk(el,file){
+export function estateDesk(el,file,visit){
   const summary=el.querySelector('summary'),emblem=summary.querySelector('svg'),label=summary.lastElementChild
   const use=el.querySelector('.grain-use'),note=el.querySelector('.grain-state'),button=el.querySelector('button')
-  let selected=null,symbol='',action=null
+  const plots=el.querySelector('.grain-sites'),menu=plots.querySelector('select')
+  let selected=null,symbol='',action=null,plotKey=''
+  menu.onchange=()=>visit(Number(menu.value))
   button.onclick=()=>file(action)
   return (v,tile,busy)=>{
     const house=v.houses?.sites.find(h=>h.tile===tile),q=v.houses?.quotes.find(s=>s.tile===tile)
@@ -91,18 +93,29 @@ export function estateDesk(el,file){
     if(tile!==selected){el.open=false;selected=tile}
     if(!site)return
     registerPlate(el,v.interregions?.itemEdition,'granary')
+    const item=v.interregions?.itemEdition?.items.granary
+    el.classList.toggle('standard-granary',!item||item.label==='Estate granary'&&item.icon==='granary')
+    const own=v.houses.sites.find(h=>h.keeper!=null&&h.keeper===v.me?.seat)
+    const options=v.houses.quotes.map(q=>[q.tile,q.cost])
+    if(own)options.unshift([own.tile,null])
+    if(!q&&own?.tile!==tile)options.unshift([tile,null])
+    const key=JSON.stringify(options)
+    if(key!==plotKey){
+      menu.replaceChildren(...options.map(([id,cost])=>new Option(tiles[id].address+' · '+name(id)+(cost==null?' · built':''),id)))
+      plotKey=key
+    }
+    menu.value=String(tile);plots.hidden=options.length<2
     const mine=house?.keeper!=null&&house.keeper===v.me?.seat
     const filed=v.me?.order?.type==='build'&&v.me.order.tile===tile
     const shape=site.kind+'/'+(house?.keeper===null)
     if(shape!==symbol){symbol=shape;emblem.innerHTML=granary(site.kind,house?.keeper===null)}
     label.textContent=title(site.kind)+(filed?' · filed':q?' · '+q.cost+' stores':mine?' · '+house.stock+'/'+house.capacity:'')
-    const own=v.houses.sites.find(h=>h.keeper!=null&&h.keeper===v.me?.seat)
-    const coverage=site.kind==='crown'?'Rescues one flooded crop in the keeper’s linked realm.':'Rescues one flooded crop within two land steps. Neighbours have first call.'
+    const coverage=site.kind==='crown'?'Protected · covers your linked crops.':'Contestable · neighbours within two land steps get first call.'
     use.textContent=coverage+(site.next?' Next surge T'+site.next.tide+' at '+name(site.next.tile)+'.':'')
     const issue=v.journal.at(-1)?.events.find(e=>e.kind==='grain-issued'&&e.houseTile===tile)
     let status
     if(q){
-      status='Opens with one barrel. Every third tide, a working crop and supply can buy one refill for 1 store.'+
+      status='Opens 1/'+q.capacity+' full. A linked harvest buys one refill for 1 store every third tide.'+
         (own?' Moving the crew closes '+name(own.tile)+' and forfeits its grain.':'')
     }else if(mine){
       status=(house.linked?'Linked reserve':'Cut off · refill suspended')+(issue?' · Supplied '+name(issue.tile)+' on T'+v.tide+'.':'')

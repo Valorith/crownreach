@@ -1375,3 +1375,18 @@ Run `node world/catalog/browser.mjs --parcel` for a disposable two-captain Chrom
 In a pre-fishery world, the parcel shows only Alder. Historical worlds without a published register use the original coil mark and name. A pinned edition supplies its own raincord name and mark. The manifest reads the existing commission, cargo and destination state and needs no save migration.
 
 Two 390 px captures from the rehearsal are in `outputs/loom-parcel/workshop-outlets.png` (Sedge after the missed pickup) and `outputs/loom-parcel/net-boat-manifest.png` (Crownleaf's actual cargo after restart). Physical-phone ergonomics remain a separate check.
+
+### Surveying a granary plot
+
+Open **Harbour bearings → Survey granary sites**. The plot selector visits holdings that the server quotes for this charter. It also lists the captain's existing works when occupied. The four stakes and survey cord mark the building and its loading deck. Browsing sites does not file an order. The five-store build uses one tide order, rechecks title, supply and funds at settlement, and installs one crew. Moving that crew forfeits its old stock. Vacant walls still cost three stores to refit.
+
+Reproduce with `node world/catalog/browser.mjs --plots`. Two independent captains played two disposable copies of the canonical coast. In both, Hearth acquired Alder Downs at tide 5, the new merchant landed on the western approach and took Tern at tide 8. The pending granary survived a cold SQLite restart with its price unspent. The rival saw the building only after it settled and could not inspect its stock.
+
+| First captain's site | Tide 15 surge at Tern | Keeper's reserve / total seals |
+| --- | --- | --- |
+| Hearth Quay, D3 | The protected crown reserve had no linked crop at the late captain's Tern holding. | 1 barrel / 3 seals |
+| Alder Downs, C3 | The parish issued a barrel to its neighbour's flooded crop two land steps away. | 0 barrels / 4 seals |
+
+At tide 15 the entrant still had four legal routes. In both branches the entrant filed a five-store parish charter on Tern and installed its own crew there on tide 16. The trial uses real costs, weather, capture and service rules. It demonstrates one tradeoff across these two sites. The granary uses its registered `estate-granary` model for occupied and vacant works. Reedbank retains its separate floor and roof progression. The survey adds no save fields, new stage or catalog migration.
+
+The original survey geometry and shared building transform are in `world/coast-mesh.js`. Hearth uses its south yard and Alder uses the clearing behind its orchard. The local captures in `outputs/granary-plots/` pair the private survey and accepted building at each site. The Hearth views use 1040 × 720, the Downs views 390 × 844. The run covers desktop Chrome, emulated touch and keyboard, and separate profiles. Physical-device ergonomics and visual clearance at every possible plot on the full chart remain unverified.

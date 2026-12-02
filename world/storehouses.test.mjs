@@ -147,3 +147,33 @@ test('same opening: taking a third title or provisioning the Tern harvest leaves
     assert.equal(w.relief.stock[estate],2)
   }
 })
+
+test('a single survey crew can stay protected or supply a late neighbour across the same storm',()=>{
+  const w=createReliefCoast(0);openAtlas(w);const owner=found(w,'Hearth')
+  sail(w,owner,{to:24,effort:1});tick(w)
+  const late=found(w,'Bend',0,'merchant')
+  assert.deepEqual(chart(w,owner).houses.quotes.map(q=>q.tile).sort((a,b)=>a-b),[0,24,36])
+  const results=[]
+  for(const tile of [0,24]){
+    const branch=structuredClone(w),before=chart(branch,late)
+    build(branch,owner,tile)
+    assert.deepEqual(chart(branch,late),before);assert.equal(branch.storehouses,undefined)
+    sail(branch,late,{to:35,effort:1})
+    const cold=JSON.parse(JSON.stringify(branch))
+    for(const run of [branch,cold]){
+      tick(run);assert.equal(run.kingdoms[owner].buildNotice.cost,5)
+      assert.throws(()=>build(run,owner,tile))
+      tick(run);sail(run,late,{to:36,effort:3},'shelter');tick(run)
+      sail(run,late,null);to(run,15)
+    }
+    assert.deepEqual(branch,cold)
+    const own=chart(branch,owner),visitor=chart(branch,late),house=own.houses.sites[0]
+    assert.equal(own.owners[36],late);assert.equal(own.houses.sites.length,1)
+    assert.equal(house.stock,tile?0:1);assert.equal(visitor.houses.sites[0].stock,undefined)
+    assert.ok(visitor.houses.quotes.some(q=>q.tile===36))
+    const service=own.journal.at(-1).events.filter(e=>e.kind==='grain-issued'&&e.houseTile===tile)
+    assert.equal(service.length,tile?1:0);if(tile)assert.equal(service[0].seat,late)
+    results.push(own.me.seals)
+  }
+  assert.equal(results[1],results[0]+1)
+})

@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,supplyCord,coastalWatch,estateGranary,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -633,6 +633,16 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(read){cordMesh=supplyCord(read.chain,read.broken);scene.add(cordMesh)}
     renderer.shadowMap.needsUpdate=true;wake()
   }
+  let surveyTile=null,stakes=null
+  function surveyGranary(tile){
+    if(tile===surveyTile)return
+    surveyTile=tile
+    if(stakes){scene.remove(stakes);disposeObject(stakes);stakes=null}
+    if(tile!=null){
+      stakes=granaryStakes(tile);scene.add(stakes);canvas.dataset.granaryPlot=String(tile)
+    }else delete canvas.dataset.granaryPlot
+    wake()
+  }
   const granaries=new Map()
   function updateGranaries(v){
     const sites=v.houses?.sites??[]
@@ -1009,6 +1019,6 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
     followSalt:value=>{followingSalt=value},followStop:frameRelayStop,
-    showSupply,surveyMooring,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
+    showSupply,surveyMooring,surveyGranary,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

@@ -38,8 +38,23 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   let followingSalt=false
   const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))())
   const granaryControl=$('estate-granary')
-  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))())
-  granaryControl.addEventListener('toggle',()=>{if(coast&&!disabled)anchorCard()})
+  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot)
+  function visitPlot(id){
+    pick(id,null,true);granaryControl.open=true;surveyPlot()
+    const menu=granaryControl.querySelector('select')
+    const control=menu.offsetWidth?menu:granaryControl.querySelector('summary')
+    control.focus({preventScroll:true})
+  }
+  function surveyPlot(){
+    const active=mode==='tile'&&granaryControl.open&&!granaryControl.hidden&&!disabled
+    const quote=active&&state?.houses?.quotes.find(q=>q.tile===choice)
+    ctx.classList.toggle('granary-survey',Boolean(active))
+    coast?.surveyGranary(quote?choice:null)
+    if(active&&coast)anchorCard()
+  }
+  granaryControl.addEventListener('toggle',surveyPlot)
+  function firstPlot(v){return v.houses?.sites.find(h=>h.keeper===v.me?.seat)??v.houses?.quotes[0]}
+  $('granary-survey').onclick=()=>{const site=firstPlot(state);if(site)visitPlot(site.tile)}
   let returnReceipt=null,berthFlash=null,focusAfterZoom=false
   // A captain can reach the ticket before the camera finishes traveling from the strategic view.
   ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
@@ -416,7 +431,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    const top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(ctx.classList.contains('granary-survey')&&!wide?115:mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
@@ -482,6 +497,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     showReturnPost(v)
     showWard(v,v.interregions?.regions.find(m=>m.id==='ochre'),mode==='tile'&&choice===reedbankWard.estate)
     showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)
+    $('granary-survey').hidden=mode!=='footing'||!firstPlot(v)
+    surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
     coast?.showSupply(bank)
