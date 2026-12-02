@@ -3,10 +3,10 @@ import {rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
-import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
+import {ochre,reedbankWard,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -115,7 +115,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
-  let village=null,villageStage=''
+  let village=null,villageStage='',carpenters=null,survey=null
   let yardLoads=null,loadSignature='',dustStream=null,roadArm=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null,paidSalt=null
@@ -129,13 +129,63 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(paidSalt)paidSalt.visible=visible
   }
   function clearShift(){clearGroup(transfer);liftSalt=null}
-  function setYardLoads(m){
+  function poseWard(progress){
+    if(!carpenters)return
+    const {attribute,parts,level,rig}=carpenters
+    const hoistOffset=-.34*(1-progress*progress*(3-2*progress))
+    attribute.clearUpdateRanges()
+    for(const [index,part] of parts.entries()){
+      const {offset,rest}=part
+      // Floor planks travel from the handcart in laying order. The rig lifts the
+      // assembled roof as one cap, leaving the previously paid floor in place.
+      const t=level===1?clamp(progress*2.1-index*.1375,0,1):progress
+      const eased=t*t*(3-2*t),left=1-eased
+      const dx=level===1?-(.036+index*.08)*left:0
+      const dy=level===1?left*(.17-index*.009)+.19*Math.sin(Math.PI*t):hoistOffset
+      const dz=level===1?.11*left:0
+      for(let i=0;i<rest.length;i+=3){
+        attribute.array[offset+i]=rest[i]+dx
+        attribute.array[offset+i+1]=rest[i+1]+dy
+        attribute.array[offset+i+2]=rest[i+2]+dz
+      }
+      attribute.addUpdateRange(offset,rest.length)
+    }
+    attribute.needsUpdate=true
+    if(rig)rig.userData.lift(hoistOffset)
+    if(progress===1){
+      if(rig){scene.remove(rig);disposeObject(rig)}
+      village.geometry.boundingSphere.radius=carpenters.finishedRadius
+      carpenters=null
+      canvas.dataset.wardWork='settled';renderer.shadowMap.needsUpdate=true
+    }
+  }
+  function setWardSurvey(planned){
+    if(Boolean(planned)===Boolean(survey))return
+    if(planned){survey=wardRig(true);scene.add(survey)}
+    if(!planned&&survey){scene.remove(survey);disposeObject(survey);survey=null}
+    canvas.dataset.wardSurvey=String(Boolean(survey));renderer.shadowMap.needsUpdate=true
+  }
+  function setYardLoads(m,prior){
     const phase=towpathPhase(m.towpath,view.tide),key=[m.riverLots,m.uplandRack,m.wardItem,phase,m.towpath?.used,m.towpath?.towSignal].join('/')
     if(m.riverLots!=null&&key!==villageStage){
+      if(carpenters)poseWard(1)
       if(village){scene.remove(village);disposeObject(village)}
       const model=view.interregions.itemEdition?.items[m.wardItem]?.stages[m.uplandRack-1]
       const style=model==='sail-rack'||model==='sail-hall'?'sail':null
       village=reedbank(m.riverLots,phase,m.towpath?.used,m.towpath?.towSignal,m.uplandRack,style);scene.add(village);villageStage=key
+      const level=m.uplandRack??0,previous=prior?.interregions?.regions[0],farm=geography[reedbankWard.estate]
+      canvas.dataset.wardLevel=String(level);canvas.dataset.wardWork='settled'
+      if(previous&&prior.tide+1===view.tide&&level===(previous.uplandRack??0)+1&&
+        active&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-farm.x,focus.y-farm.z)<span){
+        const attribute=village.geometry.getAttribute('position'),rig=level===2?wardRig(false):null
+        const parts=village.userData.wardParts.map(([offset,end])=>({offset,rest:attribute.array.slice(offset,end)}))
+        village.geometry.computeBoundingSphere()
+        const bounds=village.geometry.boundingSphere
+        carpenters={start:performance.now(),level,parts,attribute,rig,finishedRadius:bounds.radius}
+        bounds.radius+=.8 // Include the cart-to-sill arc in culling and picking during assembly.
+        if(rig)scene.add(rig)
+        canvas.dataset.wardWork=level===1?'laying':'raising';poseWard(0)
+      }
       renderer.shadowMap.needsUpdate=true
     }
     const factor=view?.interregions?.own?.factor?.source
@@ -503,7 +553,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if((marchTravel||liftSalt)&&prior?.tide===v.tide)return
     clearShift();canvas.dataset.relay='settled'
     if(!landed)landingBales(false)
-    setYardLoads(landed&&prior?.tide+1===v.tide&&prior?.interregions?.own?.cargo?.region==='ochre'&&!reduced.matches&&seen?{...m,stock:Math.max(0,m.stock-1)}:m)
+    setYardLoads(landed&&prior?.tide+1===v.tide&&prior?.interregions?.own?.cargo?.region==='ochre'&&!reduced.matches&&seen?{...m,stock:Math.max(0,m.stock-1)}:m,prior)
     if(!c&&!landed){if(caravan){scene.remove(caravan);disposeObject(caravan);caravan=null}marchTravel=null;return}
     const previous=caravan?.position.clone(),last=prior?.interregions?.own?.cargo,key=c?.course??own.receipt.course
     const route=ochre.courses[key],at=c?.at??'market'
@@ -731,6 +781,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function update(v){
     const prior=view;view=v
+    setWardSurvey(v.me?.order?.type==='ward-build')
     if(mill){
       const paid=v.me?.millReceipt?.tide===v.tide&&v.owners[millSite.id]===v.me.seat
       const arrived=paid&&prior?.tide+1===v.tide
@@ -864,6 +915,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(carpenters)poseWard(reduced.matches?1:clamp((now-carpenters.start)/1080,0,1))
       if(loomStart!==null){
         const t=reduced.matches?1:clamp((now-loomStart)/770,0,1)
         loomWork.pose(loomPhase,t*t*(3-2*t),loomCount)
@@ -950,12 +1002,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   // Switching chart lanes during recamera can wake the scene from inside tick.
   // Both paths share the pending handle so the next refresh is booked only once.
   function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
-  function wake(){dirty=true;queueFrame()}
+  function wake(){
+    if(carpenters&&(!seen||document.hidden||reduced.matches||!active))poseWard(1)
+    dirty=true;queueFrame()
+  }
   const ro=new ResizeObserver(()=>{sizePending=true;wake()});ro.observe(canvas)
   const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();active=false;pointer.clear()
+    e.preventDefault();active=false;pointer.clear();if(carpenters)poseWard(1)
     cancelAnimationFrame(raf);raf=0;onLost()
   })
   canvas.addEventListener('webglcontextrestored',()=>onRestored?.())

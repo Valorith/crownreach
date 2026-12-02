@@ -1109,7 +1109,9 @@ export function saltTrain(boat,laden=true){
 }
 
 // The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
-function reedbankWardMesh(b,origin,level,style){
+function reedbankWardMesh(b,origin,level,style,parts){
+  // Spans address only the boards or canopy. The road, stone feet and earlier floor stay fixed.
+  function mark(start){parts.push([start,b.positions.length])}
   const parcels=[reedbankWard.quay,reedbankWard.estate,47]
   const faces=[]
   for(const id of parcels){
@@ -1158,8 +1160,9 @@ function reedbankWardMesh(b,origin,level,style){
     beam(b,[x+dx,y+.09,z+dz],[x+dx,y+(level===2?.55:.22),z+dz],.033,'#76553c')
   }
   for(let n=0;n<9;n++){
-    const u=x-.354+n*.08
+    const u=x-.354+n*.08,start=b.positions.length
     b.quad([u,y+.15,z-.24],[u+.076,y+.15,z-.24],[u+.076,y+.15,z+.24],[u,y+.15,z+.24],n%2?'#d4af77':'#bb915c')
+    if(level===1)mark(start)
   }
   // Fixed drying trays are empty unless marketLoads assigns a real stock unit here.
   for(const dz of [-.105,.095]){
@@ -1181,6 +1184,7 @@ function reedbankWardMesh(b,origin,level,style){
         beam(b,pt(u,.56,-.23),pt(u,.75,0),.021,'#b29468')
         beam(b,pt(u,.75,0),pt(u,.56,.23),.021,'#b29468')
       }
+      const start=b.positions.length
       for(let i=0;i<5;i++){
         const left=-.365+i*.146,right=left+.146,cloth=i%2?'#627f77':'#eed6a7'
         for(const side of [-1,1]){
@@ -1189,6 +1193,7 @@ function reedbankWardMesh(b,origin,level,style){
           b.tri(pt(left,.55,side*.275),pt(right,.55,side*.275),pt((left+right)/2,.48,side*.275),cloth)
         }
       }
+      mark(start)
     }
     return
   }
@@ -1196,7 +1201,9 @@ function reedbankWardMesh(b,origin,level,style){
   // A high ventilated salt loft. Split clay roof, pale vent and indigo shutters face the river.
   const point=(dx,dy,dz)=>[x+dx,y+dy,z+dz]
   for(const side of [-1,1]){
+    const start=b.positions.length
     b.quad(point(-.40,.53,side*.26),point(.40,.53,side*.26),point(.40,.72,side*.065),point(-.40,.72,side*.065),side>0?'#ad6449':'#c47c54')
+    mark(start)
     const end=side===1?.055:.33
     b.quad(point(-.33,.23,side*.185),point(end,.23,side*.185),point(end,.49,side*.185),point(-.33,.49,side*.185),'#557d79')
     for(const h of [.29,.365,.44])beam(b,point(-.31,h,side*.19),point(end-.02,h,side*.19),.010,'#adc1a0')
@@ -1207,10 +1214,12 @@ function reedbankWardMesh(b,origin,level,style){
   beam(b,point(.29,.44,.16),point(.29,.63,.33),.016,'#886342')
   beam(b,point(.29,.65,.34),point(.29,.28,.34),.007,'#695b45')
   beam(b,point(.29,.28,.34),point(.26,.26,.34),.012,'#675749')
+  const ventStart=b.positions.length
   for(const u of [-.27,0,.27])beam(b,point(u,.67,0),point(u,.82,0),.021,'#725a43')
   for(const side of [-1,1])b.quad(point(-.34,.77,side*.105),point(.34,.77,side*.105),point(.34,.85,0),point(-.34,.85,0),'#e6c482')
   beam(b,point(.28,.60,0),point(.28,1.03,0),.012,'#66533d')
   b.tri(point(.28,1.02,0),point(.51,.95,-.02),point(.28,.90,0),'#4b8277')
+  mark(ventStart)
 }
 
 // Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
@@ -1327,8 +1336,42 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
         beam(b,[tx+dx,.18+h,tz],[tx+dx+.09,.18+h,tz+.31],.050,'#bd8b52')
     }
   }
-  if(lots>0)reedbankWardMesh(b,origin,ward,style)
-  const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  const parts=[]
+  if(lots>0)reedbankWardMesh(b,origin,ward,style,parts)
+  const mesh=b.mesh();mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  return mesh
+}
+
+// The private survey and the public carpenter's rig share the settled building's sill.
+export function wardRig(survey){
+  const b=new Surface(),farm=geography[reedbankWard.estate]
+  const p=(x,h,z)=>[x,h,z]
+  if(survey){
+    for(const x of [-.39,.39])for(const z of [-.25,.25]){
+      beam(b,p(x,-.09,z),p(x,.22,z),.018,'#794e34')
+      beam(b,p(x,.18,z),p(x-Math.sign(x)*.13,.18,z),.021,'#f1d494')
+      beam(b,p(x,.18,z),p(x,.18,z-Math.sign(z)*.11),.021,'#f1d494')
+    }
+  }else{
+    // Shear legs and a two-legged sling pick up the cap from the loading end.
+    for(const z of [-.37,.38])beam(b,p(.42,-.05,z),p(.30,1.04,-z*.07),.029,'#af8857')
+    beam(b,p(.30,1.03,0),p(-.56,.015,-.30),.009,'#aa976e')
+    beam(b,p(.30,1.01,.02),p(.55,.025,.49),.009,'#aa976e')
+    rings(b,.30,.95,0,[[.045,0],[.047,.065]],7,'#e1c393')
+    const first=b.positions.length
+    beam(b,p(.30,.95,0),p(.30,.81,0),.009,'#796147')
+    for(const z of [-.13,.13])beam(b,p(.30,.81,0),p(.30,.66,z),.009,'#ae9061')
+    b.slingStart=first
+  }
+  const mesh=b.mesh();mesh.position.set(farm.x+.035,farm.y+.035,farm.z-.51)
+  if(!survey){
+    const attribute=mesh.geometry.getAttribute('position'),start=b.slingStart
+    const rest=attribute.array.slice(start)
+    mesh.userData.lift=offset=>{
+      for(let i=1;i<rest.length;i+=3)if(rest[i]<.90)attribute.array[start+i]=rest[i]+offset
+      attribute.clearUpdateRanges();attribute.addUpdateRange(start,rest.length);attribute.needsUpdate=true
+    }
+  }
   return mesh
 }
 
