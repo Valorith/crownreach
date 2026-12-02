@@ -462,7 +462,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&(portaged||last?.region===cfg.id&&last.at!==at)){
-      let ps=portaged?crownleafPortage().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,last.course,last.step)
+      let ps=portaged?crownleafPortage().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,river?last.course:load?.course??last.course,last.step)
       // A boat that sailed with yesterday's flood is downstream of the drying bar.
       if(river&&landed&&last?.course==='chute'&&!waterPhase)ps=ps.slice(2)
       const curve=new T.CurvePath()

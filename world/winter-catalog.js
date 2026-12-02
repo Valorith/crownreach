@@ -1,3 +1,5 @@
+import {arrival} from './regional-catalog.js'
+
 // Authored in the same odd-row coordinates as the coast and Ochre March.
 export const whiteReach={
   id:'white',name:'The White Reach',goods:{pitch:{name:'Rimepine pitch',use:'Dresses the winter fishery’s nets'}},
@@ -26,6 +28,16 @@ export const hardIce=tide=>!whiteReach.weather.closed.includes(tide%whiteReach.w
 export function iceRoadState(winter){
   if(!winter.hard)return 'broken'
   return winter.courses.runners.held>0?'last-ice':'firm'
+}
+
+// A loaded runner can leave by the winter mail while it is still at its yard.
+export function leePassage(winter,cargo,tide){
+  if(!winter?.leeTransfer||cargo?.region!=='white'||cargo.course!=='runners'||cargo.step!==0||
+    cargo.at!==cargo.source||whiteReach.nodes[cargo.source]?.role!=='producer')return null
+  const sled=arrival(whiteReach,'runners',0,tide+1),cutter=arrival(whiteReach,'cutter',0,tide+1)
+  if(!sled.held||cutter.tide>=sled.tide)return null
+  const share=cargo.catchShare??0
+  return {sled:sled.tide,cutter:cutter.tide,keep:whiteReach.courses.runners.fee+share,transfer:whiteReach.courses.cutter.fee+share}
 }
 
 export const loftBerths=(winter,underway)=>Math.max(0,Math.min(2-winter.pitch-underway,winter.purse))

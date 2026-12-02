@@ -1683,3 +1683,18 @@ Run `node world/lost-harbour-browser.mjs --amber-strand --before` for the 314886
 | Strategic chart tracking the shipment, T6 | 53 → 53 | 126,225 → 126,878 |
 
 The moving keg used 20 calls and 57,131 triangles during the handoff. In the separate recorded run the chart frame showed 126,842 triangles and the same 53 calls. These are local headless Chrome Three.js render counters, not physical-phone frame times. Records are under `outputs/amber-strand/{before,after}`: `strand.png`, `chart.png`, `phone-quote.png`, `on-runners.png` and the after-only `strand-departure.webm`. The original procedural art lives in `world/winter-mesh.js`, with the witnessed pickup wired in `world/coast-camera.js`. The geometry uses the existing Crownreach primitives in `world/coast-mesh.js` and station layout in `world/winter-catalog.js`. No external art files are required. Human recognition of the new landmark and hardware phone performance remain open.
+
+### White Reach · transshipping an icebound pitch keg
+
+On 5daa222 the yard showed one keg aboard at tide 8, with the sled unable to deliver before tide 15. Its action button disappeared on loading. New winter yards offer the same booked keg to the lee cutter only while the sled remains at its source and changing course would arrive strictly earlier. Booking uses one order and gives the unused one-credit tariff back to the loft purse, up to its usual cap. The original provision has been spent. The catch share and berth remain reserved. Earlier winter saves retain their original passage rules.
+
+Reproduce with `node world/lost-harbour-browser.mjs --lee-transfer --film`. The test founds two independent merchants through the four-region game, closes both profiles and the local server, then forks the same tide-7 SQLite save. In one branch the phone captain keeps the sled. In the other the desktop captain seals a transfer, both profiles close again, and the same sealed order is recovered at Cairnwick. The other captain's chart is identical before and after filing.
+
+| Same source, keg and booked loft | Tide 9 | Payout |
+| --- | --- | --- |
+| Keep ice runners | Wait at Cairnwick; keep the order slot | 2 credits at T15 |
+| Transfer to the lee cutter | Move to Warden Steps, then Bell Skerry | 1 credit at T11 |
+
+The 390 px touch profile opens the comparison and cancels. With WebGL unavailable the same captain can review and dismiss it in the ledger using the keyboard. The desktop confirms with Enter. The strategic chart traces the settled cutter to Marsh Net Loft. The rules comparison also exercises a zero-store crew booking, a two-credit catch share, unchanged rival views, cold replay, a legacy loaded sled, and the earlier keg dressing two additional nets by T12. On firm ice a newly booked sled paid 2 at T7 and its direct cutter alternative paid 1 at T8.
+
+Capture files are `outputs/lee-transfer/phone-decision.png`, `lee-chart.png` and `lee-passage.webm`. The movement reuses the original sled and cutter meshes and their existing route points. This checkpoint adds no model or texture file. Browser evidence uses local Chrome, synthetic profiles, a disposable database and an injected test tide. Physical touch, human preference between the offers and hosted execution remain unmeasured.

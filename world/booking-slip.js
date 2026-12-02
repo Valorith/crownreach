@@ -47,9 +47,10 @@ export function bookingSlip(el,{readChart,file,reload}){
     panel.hidden=false;el.dataset.reviewing='true'
     head.firstChild.innerHTML=markSvg(quote.mark);head.querySelector('b').textContent=quote.name
     head.querySelector('small').textContent=quote.stock;route.textContent=quote.route;result.textContent=quote.result
-    confirm.querySelector('b').textContent=quote.prior?'Confirm replacement':'Confirm booking'
+    const confirmLabel=quote.prior?'Confirm replacement':cmd.type==='winter-transfer'?'Confirm transfer':'Confirm booking'
+    confirm.querySelector('b').textContent=confirmLabel
     confirm.querySelector('small').textContent=quote.cost
-    confirm.setAttribute('aria-label',(quote.prior?'Confirm replacement':'Confirm booking')+' · '+quote.cost)
+    confirm.setAttribute('aria-label',confirmLabel+' · '+quote.cost)
     message.textContent='';confirm.disabled=false;confirm.focus({preventScroll:true})
   }
   back.onclick=()=>close(true)

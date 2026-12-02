@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mkdtemp,mkdir,rm} from 'node:fs/promises'
+import {copyFile,mkdtemp,mkdir,rm} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -147,6 +147,19 @@ try{
   }else if(process.argv.includes('--league')){
     const {leaguePassage}=await import('./league-browser.mjs')
     await leaguePassage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--lee-transfer')){
+    const {leePassage}=await import('./lee-transfer-browser.mjs')
+    let saved
+    const fork=async restore=>{
+      const port=Number(new URL(host.url).port)
+      await close(0);await close(1)
+      await browser.close();browser=null;await host.close();host=null
+      const live=path.join(dir,'sea.sqlite'),copy=path.join(dir,'fork.sqlite')
+      if(restore){await copyFile(copy,live);time=saved.time;profiles.splice(0,2,...structuredClone(saved.profiles))}
+      else{await copyFile(live,copy);saved={time,profiles:structuredClone(profiles)}}
+      await start(port)
+    }
+    await leePassage({open,close,reach,view,restart,fork})
   }else if(process.argv.includes('--amber-strand')){
     const {amberStrand}=await import('./amber-strand-browser.mjs')
     await amberStrand({open,reach,view})

@@ -1,4 +1,4 @@
-import {whiteReach} from './winter-catalog.js'
+import {whiteReach,leePassage} from './winter-catalog.js'
 import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
 
 const quantity=(count,unit)=>count+' '+unit+(count===1?'':'s')
@@ -10,6 +10,13 @@ export function bookingTerms(v,cmd){
     tide:v.tide,prior:k.order??null,policy:k.policy,id,mark:a.itemEdition?.items[id]?.icon??mark,
     name:a.itemEdition?.items[id]?.label??name,route,stock,result,cost,available:Boolean(available)
   })
+  if(cmd.type==='winter-transfer'){
+    const passage=leePassage(a.winter,own?.cargo,v.tide)
+    if(!passage)return null
+    return paper('pitch','resin','Rimepine pitch','Lee cutter → Marsh Net Loft · T'+passage.cutter,
+      '1 keg aboard · '+(a.winter.hard?'breakup T'+a.winter.changes:'Blue Gate closed'),'Cutter +'+passage.transfer+' cr · keep sled for +'+passage.keep+' cr at T'+passage.sled,
+      '1 order · no provision refund',true)
+  }
   if(cmd.type==='winter-run'){
     const m=a.winter,c=whiteReach.courses[cmd.course],from=whiteReach.nodes[cmd.source]
     if(!m||from?.role!=='producer'||!c)return null

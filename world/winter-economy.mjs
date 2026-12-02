@@ -1,12 +1,12 @@
 import {retainDelivery} from './freight-receipts.js'
 import {useLot} from './fishery.mjs'
-import {whiteReach,hardIce,catchShare,loftBerths} from './winter-catalog.js'
+import {whiteReach,hardIce,catchShare,loftBerths,leePassage} from './winter-catalog.js'
 import {arrival,ochre,dustAt} from './regional-catalog.js'
 const cfg=whiteReach
 const pressingIncome=2
 export function extendWinter(w){
   if(!w.interregions||w.interregions.winter)return false
-  w.interregions.winter={opened:w.tide,stock:{frost:1,drift:1},pitch:0,nets:0,made:0,extraCatch:0,purse:6,last:-1,catchFund:0,panLift:{primed:false,landings:0,lots:0}}
+  w.interregions.winter={opened:w.tide,leeTransfer:true,stock:{frost:1,drift:1},pitch:0,nets:0,made:0,extraCatch:0,purse:6,last:-1,catchFund:0,panLift:{primed:false,landings:0,lots:0}}
   return true
 }
 function inFlight(atlas){return Object.values(atlas.traders).filter(t=>t.cargo?.region===cfg.id&&t.cargo.course!=='pans').length}
@@ -27,6 +27,11 @@ function canEmbark(w,k,trader,cmd,share=catchShare(w.interregions.winter,openBer
 }
 export function winterOrder(w,k,cmd){
   const a=w.interregions,m=a?.winter,t=a?.traders[k.seat]
+  if(cmd.type==='winter-transfer'){
+    if(cmd.region!==cfg.id||Object.keys(cmd).length!==2||!leePassage(m,t?.cargo,w.tide))
+      throw Error('The lee cutter can only take your loaded sled at its yard when it saves a tide.')
+    return {type:'winter-transfer',region:cfg.id}
+  }
   if(!m||cmd.region!==cfg.id||Object.keys(cmd).length!==4||!Object.hasOwn(m.stock,cmd.source)||!Object.hasOwn(cfg.courses,cmd.course))throw Error('Choose a winter yard and a posted course.')
   if(!canEmbark(w,k,t,cmd))throw Error('Check the berth, keg, provisions and credit space for this course.')
   return {type:'winter-run',region:cfg.id,source:cmd.source,course:cmd.course}
@@ -38,7 +43,7 @@ export function winterView(w){
     return [id,Array.from({length:g.cycle},(_,i)=>w.tide+i+1).find(t=>gathers(g,t))]
   }))
   const offer=panOffer(w)
-  return {...(offer?{panLift:{...m.panLift,offer}}:{}),stock:{...m.stock},gathering,pitch:m.pitch,nets:m.nets,purse:m.purse,made:m.made,extraCatch:m.extraCatch,berths:openBerths(a),catchShare:catchShare(m,openBerths(a)),hard:hardIce(w.tide),
+  return {...(m.leeTransfer?{leeTransfer:true}:{}),...(offer?{panLift:{...m.panLift,offer}}:{}),stock:{...m.stock},gathering,pitch:m.pitch,nets:m.nets,purse:m.purse,made:m.made,extraCatch:m.extraCatch,berths:openBerths(a),catchShare:catchShare(m,openBerths(a)),hard:hardIce(w.tide),
     changes:Array.from({length:9},(_,i)=>w.tide+i+1).find(t=>hardIce(t)!==hardIce(w.tide)),
     courses:Object.fromEntries(Object.keys(cfg.courses).filter(key=>key!=='pans'||offer).map(key=>[key,arrival(cfg,key,0,w.tide+2)]))}
 }
@@ -70,9 +75,15 @@ export function settleWinter(w,crowns,tide){
   const seats=[...crowns].sort((x,y)=>distanceFromLast(x)-distanceFromLast(y))
   for(const k of seats){
     const cmd=k.order,own=cmd?.type==='winter-run'
-    if(own)k.order=null
+    const transfer=cmd?.type==='winter-transfer'
+    if(own||transfer)k.order=null
     let t=a.traders[k.seat];const load=t?.cargo
     if(load?.region===cfg.id){
+      if(transfer&&leePassage(m,load,tide-1)){
+        // Keep the existing berth, keg and catch share. The loft recovers the unused sled tariff.
+        m.purse=Math.min(6,m.purse+cfg.courses.runners.fee-cfg.courses.cutter.fee)
+        load.course='cutter'
+      }
       const course=cfg.courses[load.course]
       if(course.hazards[load.step]&&!hardIce(tide)){t.winterReceipt={result:'held',at:load.at,tide};continue}
       load.at=course.stops[load.step++]

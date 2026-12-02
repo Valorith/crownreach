@@ -218,3 +218,44 @@ test('one additional salt lot changes a later two-captain loading race at the sa
     for(const seat of carrying)assert.equal(at(w,seat).own.receipt?.result,'sold')
   }
 })
+
+const transfer={type:'winter-transfer',region:'white'}
+test('an icebound captain can trade one reserved credit for an earlier arrival of the same pitch',()=>{
+  const {w,a,b}=create();openWinterRoads(w);until(w,7)
+  w.interregions.winter.catchFund=4
+  file(w,a,winter('runners'));tick(w)
+  const held=structuredClone(w),reserved=at(w,a).own.cargo,terms=reserved.catchShare??0
+  assert.equal(terms,2)
+  const rival=chart(w,b),old=structuredClone(w);delete old.interregions.winter.leeTransfer
+  assert.throws(()=>file(old,a,transfer),/loaded sled/)
+  assert.throws(()=>file(w,b,transfer),/loaded sled/)
+  assert.throws(()=>file(w,a,{...transfer,fee:4}),/loaded sled/)
+  file(w,a,transfer);assert.deepEqual(chart(w,b),rival)
+  file(w,a,null);assert.deepEqual(w,held)
+  file(w,a,transfer);const replay=JSON.parse(JSON.stringify(w))
+  for(const state of [w,replay,held,old])tick(state)
+  const lee=at(w,a),stay=at(held,a)
+  assert.deepEqual([lee.own.cargo.at,stay.own.cargo.at],['steps','frost'])
+  assert.deepEqual(lee.winter.stock,stay.winter.stock);assert.equal(lee.winter.berths,stay.winter.berths)
+  assert.equal(lee.winter.purse,stay.winter.purse+1)
+  assert.equal(lee.own.cargo.catchShare,terms);assert.equal(w.kingdoms[a].stores,held.kingdoms[a].stores)
+  assert.throws(()=>file(w,a,transfer),/loaded sled/)
+  until(w,11);until(held,11);assert.equal(at(w,a).own.credit,1+terms);assert.equal(at(held,a).own.credit,0)
+  until(w,12);until(held,12)
+  assert.equal(at(w,a).winter.made-at(held,a).winter.made,2)
+  assert.throws(()=>file(held,a,transfer),/loaded sled/,'The cutter now ties the sled, so no lower-paying transfer is offered')
+  until(w,16);until(replay,16);until(held,16);until(old,16)
+  assert.deepEqual(w,replay)
+  assert.deepEqual(at(old,a).own,at(held,a).own)
+  assert.deepEqual([at(w,a).own.winterReceipt.tide,at(held,a).own.winterReceipt.tide],[11,15])
+  assert.equal(at(held,a).own.credit,2+terms)
+})
+test('firm ice keeps the fast sled and a new captain with zero stores can crew the cutter directly',()=>{
+  const {w,a,b}=create();openWinterRoads(w)
+  w.kingdoms[b].stores=0
+  assert.throws(()=>file(w,b,winter('runners')),/provisions/)
+  file(w,b,winter('cutter','drift'));file(w,a,winter('runners'));tick(w)
+  assert.throws(()=>file(w,a,transfer),/loaded sled/)
+  until(w,7);assert.equal(at(w,a).own.credit,2);assert.equal(at(w,b).own.credit,0)
+  until(w,8);assert.equal(at(w,b).own.credit,1)
+})

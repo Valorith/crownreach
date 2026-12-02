@@ -2,7 +2,7 @@ import {bookingTerms} from '/booking-terms.js'
 import {bookingSlip} from '/booking-slip.js'
 import {markSvg,supplyRow} from '/item-marks.js'
 import {registerPlate,sign} from '/regional-instrument.js'
-import {whiteReach as cfg,iceRoadState,dispatchModel} from '/winter-catalog.js'
+import {whiteReach as cfg,iceRoadState,dispatchModel,leePassage} from '/winter-catalog.js'
 import {arrival,ochre} from '/regional-catalog.js'
 const pitchStop=id=>cfg.nodes[id]??ochre.nodes[id]
 const drawings={
@@ -56,6 +56,8 @@ function crossingCard(box,{file,pick,plot,chosen,choose,ticket}){
       const crossing=v.tide+2+m.courses.runners.held
       passage=key==='runners'?(eta.held?'Wait '+eta.held+(eta.held===1?' tide':' tides')+' · cross T'+crossing:'Cross on firm ice T'+crossing):'Via Bell Skerry · no ice wait'
     }
+    const escape=leePassage(m,cargo,v.tide)
+    if(escape)passage+=' · cutter from '+yardName+' T'+escape.cutter
     if(!cargo&&key==='pans')passage='Ochre packet · via Sirocco Slip to Fennec Pans'
     if(!cargo&&key==='runners')passage=(eta.held?'One lamp':'Two lamps')+' · '+passage
     if(reading.textContent!==passage)reading.textContent=passage
@@ -232,6 +234,15 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
       const place=pitchStop(load.at).name
       if(status.dataset.cargo!==cargoMark||!status.firstElementChild){
         status.innerHTML=markSvg(cargoMark);status.append(document.createElement('span'));status.dataset.cargo=cargoMark
+      }
+      const passage=id===load.source&&leePassage(m,load,v.tide)
+      if(passage){
+        const sealed=pending?.type==='winter-transfer'
+        status.lastChild.textContent=cargoName+' × 1 · sled T'+passage.sled+' · +'+passage.keep+' cr'
+        button.hidden=false;button.disabled=busy||v.settling
+        cmd=sealed?null:{type:'winter-transfer',region:cfg.id}
+        button.textContent=sealed?'Withdraw transfer':'Lee cutter · T'+passage.cutter+' · +'+passage.transfer+' cr'
+        return
       }
       status.lastChild.textContent=cargoName+' × 1 aboard · '+(r?.result==='held'?'holding for ice at ':'')+place
     }
