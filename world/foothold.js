@@ -82,6 +82,9 @@ export function returnBearing(v){
   move??=options.find(q=>q.kind==='trade')??options.find(q=>q.kind==='land')??options[0]
   return {tile,change,since:log.since,move}
 }
+export function stampWork(stamp){
+  return {salt:'Your salt cured fish',nets:'Your net landed a catch'}[stamp?.kind]??'Fishery stamp earned'
+}
 // A divided shore is public geography. Applications and other crews' stamps never enter this signal.
 export function berthSignal(v){
   const f=v.interregions?.fishery
@@ -132,7 +135,7 @@ export function berthSlip(el,{file,land}){
     terms.firstChild.textContent=accessible
     const lost=v.interregions.own?.berthNotice
     detail.textContent=pending?'Filed for next tide. Only the winning crew pays.':lost?.accepted===false&&lost.tide===v.tide?'Your application missed. You kept the stamp and credit.':
-      ours?'Land at Marsh Fell or supply it while you hold the pier.':f.stamp?'Stamp valid through T'+f.stamp.expires+'. One credit buys four tides.':
+      ours?'Land at Marsh Fell or supply it while you hold the pier.':f.stamp?stampWork(f.stamp)+' at T'+f.stamp.tide+'. Stamp valid through T'+f.stamp.expires+'. The winning crew pays one credit for four tides.':
       'Supply salt that gets smoked or pitch used in a fishing net. Apply with the stamp and one credit for four tides.'
     terms.lastChild.textContent=winter.pitch+' kegs · '+winter.nets+' nets · '+winter.extraCatch+' extra catches'
     const plot=ours&&!f.canFile&&land&&v.routes.some(r=>r.to===f.tile&&r.fee+1<=k.stores)

@@ -220,7 +220,7 @@
 .loft-terms b{font:600 12px system-ui,sans-serif}
 .loft-tools button:focus-visible{outline:3px solid #245e6b;outline-offset:1px}
 #voyage .working-loft #berth-slip [hidden],#fishery-ledger [hidden]{display:none}
-#voyage .working-loft.returning-freight:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight .winter-status{display:block}
+#voyage .working-loft.earned-stamp:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight .winter-status{display:block}
 
 /* Route book at the crossing, with the winter surface and its lee passage still visible. */
 #winter-slip .winter-crossing,#winter-ledger .winter-crossing{width:100%;margin-top:3px;gap:6px;background:#dce4dc;color:#365357}

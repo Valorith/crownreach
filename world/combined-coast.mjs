@@ -9,7 +9,7 @@ const roles=['incumbent','carrier','newcomer']
 export const pilotTables=[{offset:0,late:24,port:0,seed:311},{offset:9,late:35,port:4,seed:967}]
 export const reserveTables=[{offset:22,late:43,port:8,seed:1277},{offset:37,late:29,port:20,seed:5219}]
 
-function decide(v,role,seed){
+export function coastOrder(v,role,seed){
   const k=v.me,a=v.interregions,t=a.own,j=a.jungle,f=a.fishery,m=a.regions[0]
   const land=landing(v,seed,role==='incumbent')
   if(role==='incumbent')return land??null
@@ -72,7 +72,7 @@ export function runCoast({offset,late,port,seed},{legacy=false,replay=false,onFi
       seats.push(join(w));if(mirror)join(mirror)
     }
     for(const [index,seat] of seats.entries()){
-      const v=chart(w,seat),ordinary=decide(v,roles[index],seed)
+      const v=chart(w,seat),ordinary=coastOrder(v,roles[index],seed)
       const order=orderFor?orderFor({world:w,view:v,role:roles[index],ordinary,age}):ordinary
       // An absent charter files nothing and keeps its last standing policy.
       if(order===undefined)continue

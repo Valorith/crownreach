@@ -13,6 +13,7 @@ const temp=await mkdtemp(path.join(os.tmpdir(),'crownreach-canonical-campaign-')
 const captures=process.argv.includes('--capture'),out=path.join('outputs','canonical-campaign')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 const signaling=process.argv.includes('--signal')
+const careers=process.argv.includes('--careers')
 const contexts=[],pages=[],errors=[]
 let app,browser,port=0,time=Date.UTC(2020,0,1)
 async function start(){
@@ -103,7 +104,7 @@ async function yard(i){
   await act(i,desk.getByRole('button',{name:/^(Visit|Watch) Galehaven Smokehouse$/}))
   return desk
 }
-try{
+async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
   for(const [i,name] of ['Willow Ward','Lantern Packet'].entries()){
@@ -118,6 +119,45 @@ try{
   const trade=await salt('Rose Steps',/^Well & barge/)
   await close();await start()
   const pending=await pair();common(pending);assert.deepEqual(pending.map(v=>v.me.order),[land,trade])
+  if(careers){
+    const [holder,supplier]=await away(9)
+    assert.ok(holder.homecoming.gained.includes(land.to)&&holder.me.supplied.includes(land.to))
+    assert.equal(supplier.interregions.fishery.stamp?.tide,9)
+    assert.ok(supplier.interregions.fishery.canFile)
+    const [desktop,phone]=pages
+    const watch=desktop.locator('#watch-policy'),apply=phone.locator('#berth-slip .berth-order')
+    await desktop.locator('#deck-caption').getByText('Newly supplied since T4',{exact:true}).waitFor()
+    await phone.locator('#deck-caption').getByText('Delivered while away · tide 8',{exact:true}).waitFor()
+    await phone.getByRole('button',{name:'Visit earned berth'}).tap()
+    await phone.locator('#deck-caption').getByText('Your salt cured fish · tide 9',{exact:true}).waitFor()
+    assert.equal(holder.interregions.fishery.stamp,null)
+    assert.equal(await desktop.getByText(/Your salt cured fish/).count(),0)
+    await watch.waitFor();await apply.waitFor()
+    if(captures){
+      const dir=path.join('outputs','charter-careers');await mkdir(dir,{recursive:true})
+      for(const [i,file] of ['supplied-landing','earned-berth'].entries()){
+        await pages[i].screenshot({path:path.join(dir,file+'.png')})
+      }
+    }
+    const priorMerchant=await read(1)
+    await watch.press('Enter')
+    await desktop.getByRole('button',{name:'Switch to harvest'}).first().waitFor()
+    assert.deepEqual(await read(1),priorMerchant)
+    const priorCrown=await read(0)
+    assert.equal(priorCrown.watchPost,land.to)
+    await apply.tap();await phone.locator('#berth-slip').getByRole('button',{name:'Withdraw application'}).waitFor()
+    assert.equal((await read(1)).me.order.type,'loft-berth')
+    assert.deepEqual(await read(0),priorCrown)
+    const [guard,tenant]=await away(10)
+    assert.equal(guard.watchPost,land.to)
+    assert.equal(tenant.interregions.fishery.berth.seat,seats[1])
+    assert.deepEqual(tenant.interregions.fishery.berth,guard.interregions.fishery.berth)
+    assert.equal(tenant.interregions.own.credit,4)
+    assert.ok(tenant.routes.some(r=>r.to===tenant.interregions.fishery.tile))
+    assert.deepEqual(errors,[])
+    console.log('Crown posted a private watch on tile',land.to,'by keyboard. Merchant tapped the stamp earned at T9; public berth and legal Marsh Fell landing at T10, 5 → 4 credits. Both cold profiles agreed.')
+    return
+  }
   const [crown,merchant]=await away(8)
   assert.deepEqual([crown.me.seat,merchant.me.seat],seats)
   assert.equal(crown.owners[land.to],seats[0]);assert.ok(crown.me.supplied.includes(land.to))
@@ -210,4 +250,5 @@ try{
   assert.deepEqual((await pair()).map(v=>v.me.order),[nextLand,nextSalt])
   assert.deepEqual(errors,[])
   console.log('T14 market: five racks, Alder: one hawser. T22 storm held the barge. T23 timber',timberOrder.use,'; barge settled T'+sale.tide,'for',sale.amount,'credits. Next private orders: crown landing',nextLand.to,'and merchant',nextSalt.source,nextSalt.course+'.')
-}finally{try{await close()}finally{await rm(temp,{recursive:true,force:true})}}
+}
+try{await playCampaign()}finally{try{await close()}finally{await rm(temp,{recursive:true,force:true})}}

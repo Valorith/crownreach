@@ -3,7 +3,7 @@ import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
-import {leads,landingTerms,berthIcon,berthSlip,returnBearing} from '/foothold.js'
+import {leads,landingTerms,berthIcon,berthSlip,returnBearing,stampWork} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
@@ -203,6 +203,15 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   $('deck-winter').innerHTML=iceSign('gate')+'<span>White Reach</span>'
   $('deck-winter').onclick=()=>{const t=state.interregions.own;pickMarch(t?.cargo?.region==='white'?t.cargo.at:t?.winterReceipt?.result==='delivered'?'loft':'frost')}
   $('deck-march').innerHTML=sign('mesa')+'<span>Ochre March</span>';$('deck-march').onclick=()=>pickMarch((state.interregions?.own?.cargo?.region==='ochre'?state.interregions.own.cargo.at:null)??(state.interregions?.own?.receipt?.result==='sold'?'market':'rose'))
+  function canVisitEarnedBerth(v){
+    const fish=v.interregions.fishery
+    return fish?.canFile&&v.homecoming&&fish.stamp?.tide>v.homecoming.since&&!v.me.order&&!v.me.cargo&&!v.interregions.own?.cargo
+  }
+  function visitStamp(v){
+    const stamp=v.interregions.fishery.stamp
+    returnReceipt={site:'loft',tide:stamp.tide,label:stampWork(stamp),stamp:true}
+    pickMarch('loft')
+  }
   function pickMarch(id){
     if(!allStops[id])return
     if(survey&&id!==survey.site)survey=null
@@ -358,7 +367,8 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.classList.toggle('sill-desk',mode==='march'&&station==='sill'&&v.interregions?.jungle?.passages)
     ctx.classList.toggle('survey-stop',inspecting)
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
-    ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station))
+    ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp))
+    ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
@@ -459,10 +469,13 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
         action('Book at '+ochre.nodes[survey.source].name,'chart',()=>{
           const source=survey.source;pickMarch(source);$('deck-name').focus({preventScroll:true})
         })
+      }else if(returnReceipt?.site===station&&station!=='loft'&&canVisitEarnedBerth(v)){
+        action('Visit earned berth','flag',()=>{visitStamp(v);$('deck-name').focus({preventScroll:true})})
       }else action('',null,null)
     }else if(mode==='tile' && choice!=null){
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
-      $('deck-caption').textContent=t.address+' / '+(unit??names[t.kind])
+      const gained=!unit&&v.homecoming?.gained?.includes(choice)&&k?.supplied.includes(choice)
+      $('deck-caption').textContent=gained?'Newly supplied since T'+v.homecoming.since:t.address+' / '+(unit??names[t.kind])
       $('deck-name').textContent=title(choice)
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
       let detail=owner?.name??frontierTerrain[t.landmark]??'Open ground'
@@ -646,6 +659,11 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
         label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
       const latest=receipts.filter(r=>r.tide>v.homecoming.since).sort((a,b)=>b.tide-a.tide)[0]
       if(latest){returnReceipt=latest;pickMarch(latest.site)}
+      else if(canVisitEarnedBerth(v))visitStamp(v)
+      else if(!own?.cargo&&!v.me.cargo){
+        const landing=v.homecoming.gained?.find(id=>id!==v.me.home&&v.owners[id]===v.me.seat&&v.me.supplied.includes(id))
+        if(landing!=null)pick(landing,null,true)
+      }
     }
   }
 }
