@@ -71,6 +71,7 @@ export async function sillPassage({open,sessions,state,tide,errors}){
   await a.use(a.p.locator('#region-index'));await a.use(a.p.locator('#deck-jungle'))
   assert.equal((await state(0)).freshet.opens,20)
   await a.use(a.desk.getByRole('button',{name:'Rig twin lift · 3 stores'}))
+  await a.use(a.desk.locator('.booking-confirm'))
   await a.desk.getByRole('button',{name:'Withdraw order'}).waitFor()
   const lift=await tide(0,16)
   assert.deepEqual([lift.freshet.opens,lift.freshet.loads,lift.interregions.jungle.rack,lift.interregions.jungle.used],[17,2,1,1])

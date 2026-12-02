@@ -1,18 +1,35 @@
 import {cordOutlets} from './cord-outlets.js'
 import {rainward} from './jungle-catalog.js'
-import {markSvg} from './item-marks.js'
+import {markSvg,supplyRow} from './item-marks.js'
 
+export function paintRepairRack(row,jungle,mark){
+  const inbound=2-jungle.space-jungle.rack
+  const signature=[jungle.rack,inbound,mark].join('/')
+  if(row.dataset.rack===signature&&row.querySelector('.rack-bays'))return
+  row.dataset.rack=signature;row.setAttribute('role','group')
+  const bays=document.createElement('span');bays.className='rack-bays'
+  for(let i=0;i<2;i++){
+    const state=i<jungle.rack?'stock':i<jungle.rack+inbound?'due':'free'
+    const label={stock:'On rack',due:'Inbound',free:'Free'}[state],bay=document.createElement('span')
+    bay.dataset.bay=state
+    if(state!=='free')bay.innerHTML=markSvg(mark)
+    else{const vacancy=document.createElement('i');vacancy.setAttribute('aria-hidden','true');bay.append(vacancy)}
+    bay.append(document.createTextNode(label));bays.append(bay)
+  }
+  row.replaceChildren(document.createTextNode('Public repair rack'),bays)
+  row.setAttribute('aria-label','Public repair rack: '+jungle.rack+' delivered, '+inbound+' reserved in transit, '+jungle.space+' free')
+}
 export function coilParcel(v,id){
   const a=v.interregions,own=a?.own,job=own?.braid,load=own?.cargo
   const item=a?.itemEdition?.items?.raincord
   const label=item?.label??'Crownleaf hawser',icon=item?.icon??'coil'
   if(load?.region==='rainward'&&load.at===id){
     const course=rainward.courses[load.course],end=course.stops.at(-1)==='loft'?'Marsh Net Loft':'Alder Rope Stage'
-    return {kind:'cargo',label,icon,count:load.coils,line:'In your hold',note:course.name+' → '+end+' · T'+(v.tide+course.stops.length-load.step)}
+    return {kind:'cargo',label,icon,count:load.coils,line:'In your hold',note:course.name+' → '+end+' · T'+(v.tide+course.stops.length-load.step)+(load.course==='seine'?' · Net frame reserved':' · Alder rack reserved')}
   }
   if(!job||job.site!==id)return null
   const filed=v.me?.order?.type==='braid-ship',outlets=filed?null:cordOutlets(v,{includeSingleOutlet:true})
-  return {kind:'commission',label,icon,count:job.coils,line:v.tide<job.ready?'Your loom · ready T'+job.ready:'Your landing · collect by T'+job.expires,
+  return {kind:'commission',label,icon,count:job.coils,line:filed?'Your booking · awaits pickup T'+(v.tide+1):v.tide<job.ready?'Your loom · ready T'+job.ready:'Your landing · collect by T'+job.expires,
     stock:a.jungle.fiber[id],note:filed?'Dispatch filed · pickup T'+(v.tide+1):outlets?'':'Freight hold occupied',ends:outlets?.ends}
 }
 
@@ -48,14 +65,21 @@ export function loomManifest(el,ticket,showCourse){
     const next=coilParcel(v,id)
     if(id!==place||next?.kind!==parcel?.kind||(parcel?.ends&&!next?.ends))expand(false)
     place=id;latest=v;parcel=next
-    rail.hidden=!parcel;el.toggleAttribute('data-has-parcel',Boolean(parcel))
+    rail.hidden=!parcel
+    if(parcel)rail.dataset.parcel=parcel.kind==='cargo'?'aboard':v.me?.order?.type==='braid-ship'?'filed':v.tide<v.interregions.own.braid.ready?'working':'ready'
+    else delete rail.dataset.parcel
+    el.toggleAttribute('data-has-parcel',Boolean(parcel))
     if(!parcel)return
     if(mark.dataset.id!==parcel.icon){mark.innerHTML=markSvg(parcel.icon);mark.dataset.id=parcel.icon}
     caption.firstChild.textContent=parcel.label
     caption.lastChild.textContent=parcel.line;quantity.textContent='×'+parcel.count
     inspect.setAttribute('aria-label','Inspect '+parcel.count+' × '+parcel.label+' · '+parcel.line)
-    const stock=parcel.stock==null?'':'Workshop stock · '+parcel.stock+' bast'
-    note.textContent=[stock,parcel.note].filter(Boolean).join(' / ')
+    if(parcel.stock==null)note.textContent=parcel.note
+    else{
+      const parts=[['bast','Workshop stock · '+parcel.stock+' raw bast']]
+      if(parcel.note)parts.push([null,parcel.note])
+      supplyRow(note,parts)
+    }
     for(const [key,b] of offers){
       const q=parcel.ends?.[key];b.hidden=!q
       if(!q)continue

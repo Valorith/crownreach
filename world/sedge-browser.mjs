@@ -13,8 +13,9 @@ if(before)for(const file of ['coast-camera.js','coast-mesh.js','jungle-mesh.js']
   reference.set(file,execFileSync('git',['show','5aa75bc:world/'+file],{encoding:'utf8'}))
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'cr-sedge-yard-'))
-const packet=process.argv.includes('--packet'),seine=packet&&process.argv.includes('--seine')
-const out=packet?path.join('outputs','rainward-packet'):visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
+const inventory=process.argv.includes('--inventory')
+const packet=inventory||process.argv.includes('--packet'),seine=packet&&process.argv.includes('--seine')
+const out=inventory?path.join('outputs','rainward-inventory'):packet?path.join('outputs','rainward-packet'):visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
 let browser
 async function voyage(plan){
   let host,port=0,clock=0
@@ -97,7 +98,16 @@ async function voyage(plan){
     if(packet){
       await until(14);const late=await found(1),phone=await yard(1)
       await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
-      await phone.locator('.reed-file').tap();await phone.locator('.booking-confirm').tap()
+      if(inventory){
+        await phone.locator('.reed-terms [data-mark=bast]').waitFor()
+        assert.ok(await late.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches))
+      }
+      await phone.locator('.reed-file').tap()
+      if(inventory){
+        assert.match(await phone.locator('.booking-confirm').innerText(),/1 store \+ 1 local bast bundle/)
+        await phone.locator('.booking-head [data-mark=coil]').waitFor()
+      }
+      await phone.locator('.booking-confirm').tap()
       await phone.getByRole('button',{name:'Withdraw order'}).waitFor()
       assert.equal((await state(0)).interregions.own.braid??null,null)
       await until(15)
@@ -107,12 +117,16 @@ async function voyage(plan){
       await late.locator('#deck-name').getByText('Sedge House').waitFor()
       await late.locator('#coast-canvas[data-league-at=plait][data-league-mode=canoe]').waitFor()
       await late.locator('#deck-close').tap()
-      if(!seine)await late.screenshot({path:path.join(out,'t15-league-launch-phone.png')})
+      if(!inventory&&!seine)await late.screenshot({path:path.join(out,'t15-league-launch-phone.png')})
       await yard(1);await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
       await phone.getByRole('button',{name:seine?/^Marsh seine$/:/Flood chute/}).tap()
       await phone.locator('.reed-file').tap();await phone.locator('.booking-confirm').tap()
       await phone.getByRole('button',{name:'Withdraw order'}).waitFor()
-      await close();await start();const keeper=await open(0);await open(1)
+      if(inventory){
+        await phone.locator('[data-parcel=filed] .parcel-inspect [data-mark=coil]').waitFor()
+        assert.equal((await state(1)).interregions.own.cargo,null)
+      }
+      await close();await start();const keeper=await open(0),returning=await open(1)
       assert.equal((await state(1)).me.order.course,seine?'seine':'chute')
       assert.deepEqual((await state(0)).interregions.jungle.packet,publicLoad)
       const stage=await yard(0);await stage.locator('.league-pennon').press('Enter')
@@ -127,7 +141,42 @@ async function voyage(plan){
       await keeper.locator('#coast-canvas[data-league-at=winch]').waitFor()
       if(!seine)await keeper.screenshot({path:path.join(out,'t16-alder-handoff.png')})
       await stage.getByRole('button',{name:/Rig twin lift/}).press('Enter')
+      const seal=stage.locator('.booking-confirm')
+      if(inventory){
+        assert.equal((await state(0)).me.order,null)
+        assert.match(await seal.innerText(),/3 stores \+ 1 public hawser/)
+        assert.equal(await stage.locator('.regional-receipt').isVisible(),false)
+        if(!await returning.locator('#deck-jungle').isVisible())await returning.locator('#region-index').tap()
+        await returning.locator('#deck-jungle').tap()
+        const ownDesk=returning.locator('#jungle-slip')
+        await ownDesk.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
+        await ownDesk.locator('[data-parcel=aboard] .parcel-inspect [data-mark=coil]').waitFor()
+        await ownDesk.getByRole('button',{name:'Visit Alder Rope Stage'}).tap()
+        assert.equal(await ownDesk.locator('[data-bay=stock]').count(),1)
+        assert.equal(await ownDesk.locator('[data-bay=due]').count(),1)
+        await ownDesk.locator('.league-pennon [data-mark=coil]').waitFor()
+        await returning.screenshot({path:path.join(out,'t16-public-and-reserved-phone.png')})
+        // Confirmation itself discovers the cutoff while its old offer is still on screen.
+        clock=(await state(0)).due
+        await seal.press('Enter')
+        await stage.locator('.booking-change').getByText('Terms changed. Review the route again.').waitFor()
+        assert.equal((await state(0)).me.order,null);assert.ok(await seal.isDisabled())
+        await stage.locator('.booking-back').press('Enter')
+        await stage.getByRole('button',{name:/Rig twin lift/}).press('Enter')
+        await keeper.screenshot({path:path.join(out,'t17-lift-quote.png')})
+      }
+      await seal.press('Enter')
       await stage.getByRole('button',{name:'Withdraw order'}).waitFor()
+      if(inventory){
+        await until(18);const paid=await state(1),works=await state(0)
+        assert.deepEqual([paid.interregions.own.credit,works.interregions.own.credit,works.freshet.opens,works.interregions.jungle.rack],[2,0,19,1])
+        const receipt=returning.locator('#jungle-slip .regional-receipt')
+        await receipt.locator('summary').getByText('Your sale · +2 cr · T17').waitFor()
+        await receipt.locator('summary').tap();await receipt.locator('[data-mark=coil]').waitFor()
+        assert.equal(await stage.locator('.regional-receipt').isVisible(),false)
+        console.log('T16: one Heather coil landed, one Willow coil reserved. Expired quote filed nothing. T17 private sale +2; renewed lift opened T19, builder +0.')
+        return
+      }
       if(seine){
         await until(18)
         const fish=await state(1)

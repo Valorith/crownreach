@@ -52,7 +52,7 @@ export function crestTicket(box,{saltIcon,ropeIcon,visit}){
       !f.canFile?'Works closed · opens T'+f.opens:
       f.loads?'One timber load needed · '+f.price+' stores':
       !f.rigReady?(inbound?'Your rope is en route':a.own.braid?'Your rope is at the loom':'None staged · commission from 1 store'):
-      '1 staged rope + '+(f.price+1)+' stores · 0 cr'
+      '1 public hawser + '+(f.price+1)+' stores · 0 cr'
     if(f.canFile&&f.loads)ropeSite='timber'
     const opening=f.canFile&&(f.rigReady||f.loads)?'With repairs T'+f.earliest+' · unassisted T'+f.opens:
       'Crossing '+(v.tide>=f.opens?'open':'opens T'+f.opens)

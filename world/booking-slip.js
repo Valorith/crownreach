@@ -33,7 +33,9 @@ export function bookingSlip(el,{readChart,file,reload}){
     if(paid){
       const winter=paid.at==='loft'||paid.at==='fennec',item=v.interregions.itemEdition?.items[winter?'pitch':'raincord']
       const amount=paid.amount??2*paid.coils
-      receipt.firstChild.textContent='Last delivery · T'+paid.tide
+      const summary=receipt.firstChild,icon=item?.icon??(winter?'resin':'coil')
+      if(summary.firstElementChild?.dataset.mark!==icon)summary.innerHTML=markSvg(icon)+'<span></span>'
+      summary.lastChild.textContent='Your sale · +'+amount+' cr · T'+paid.tide
       receipt.lastChild.textContent=(item?.label??(winter?'Rimepine pitch':'Crownleaf hawser'))+' · +'+amount+(amount===1?' credit':' credits')
     }
     if(current&&!current.filing&&!current.expired&&current.signature!==JSON.stringify(bookingTerms(v,current.cmd)))changed()

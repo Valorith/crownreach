@@ -240,7 +240,7 @@ test('ice desk quotes agree with a pinned edition, public stock and the tide of 
 test('one hand-laid coil has different recipients, reservations and uses',()=>{
   const w=createReliefCoast(0);openAtlas(w);const seat=found(w,'Weald crew',0,'merchant')
   const commission={type:'braid',region:'rainward',site:'loom',pattern:'quick'}
-  const first=bookingTerms(chart(w,seat),commission);assert.equal(first.available,true);assert.equal(first.cost,'1 store')
+  const first=bookingTerms(chart(w,seat),commission);assert.equal(first.available,true);assert.equal(first.cost,'1 store + 1 local bast bundle')
   setOrders(w,seat,{tide:w.tide,policy:w.kingdoms[seat].policy,order:commission});tick(w)
   const v=chart(w,seat),ship=course=>bookingTerms(v,{type:'braid-ship',region:'rainward',course})
   assert.equal(ship('seine').available,true);assert.match(ship('seine').result,/1 fishing net.*1 credit$/)
@@ -249,6 +249,21 @@ test('one hand-laid coil has different recipients, reservations and uses',()=>{
   assert.equal(ship('seine').available,false);assert.equal(ship('meander').available,true)
   delete v.interregions.jungle.seine
   assert.equal(ship('seine').available,false)
+})
+
+test('twin lift quote uses a landed public coil, own stores and the current crest',()=>{
+  const w=createReliefCoast(0);openAtlas(w);const seat=found(w,'Alder carrier',0,'merchant')
+  while(w.tide<14)tick(w)
+  const v=chart(w,seat),cmd={type:'timber',rig:true,crest:v.freshet.crest}
+  assert.equal(bookingTerms(v,cmd).available,false)
+  v.interregions.jungle.rack=1;v.freshet.rigReady=true
+  v.interregions.itemEdition={items:{raincord:{label:'Local cable',icon:'linen'}}}
+  v.me.stores=2
+  assert.equal(bookingTerms(v,cmd).available,false)
+  v.me.stores=3
+  const q=bookingTerms(v,cmd)
+  assert.deepEqual([q.available,q.name,q.mark,q.cost],[true,'Local cable','linen','3 stores + 1 public hawser'])
+  assert.equal(bookingTerms(v,{...cmd,crest:cmd.crest+1}),null)
 })
 
 test('a later loom commission keeps the paid net slip on the private charter after restore',()=>{

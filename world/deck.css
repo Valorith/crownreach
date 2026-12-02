@@ -564,3 +564,17 @@
 .sedge-plot>div:not([hidden]){display:flex;gap:4px}
 .sedge-plot svg{width:24px;height:24px;flex-shrink:0}
 .sedge-plot small{display:block;padding:4px 0;color:#4b5646}
+
+/* The repair rack has exactly two berths. A dashed outline denotes an inbound coil. */
+.reed-terms[data-rack]{display:grid;gap:4px;font:600 11px/1.2 system-ui;color:#455448}
+.rack-bays{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.rack-bays>span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:30px;
+  border:1px solid #a38e66;border-bottom:3px solid #847252;border-radius:4px;background:#e6d7ae}
+.rack-bays [data-bay=due]{border-style:dashed;background:#f3ecda}
+.rack-bays [data-bay=free]{background:transparent;color:#555c50}
+.rack-bays i{width:18px;height:8px;border:1px solid #927e5e;border-top:0;border-radius:0 0 5px 5px}
+.rack-bays svg,#voyage .rack-bays svg,.regional-receipt summary svg{width:23px;height:23px}
+.regional-receipt summary svg{margin-right:5px;vertical-align:middle}
+.loom-manifest[data-parcel=filed] .parcel-inspect{border-left:3px dashed #8b7555}
+.loom-manifest[data-parcel=aboard] .parcel-inspect{border-left:3px solid #546e65}
+#jungle-slip .league-pennon:active,.parcel-outlets button:active,.parcel-inspect:active{box-shadow:inset 0 1px 3px #715f4e66}

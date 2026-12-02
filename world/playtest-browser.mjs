@@ -87,6 +87,7 @@ try{
   await merchant.locator('#march-slip .march-file').tap();await merchant.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()
   await crown.locator('#crest-offers').getByRole('button',{name:/Ferry hawser/}).press('Enter')
   await crown.locator('#jungle-slip').getByRole('button',{name:'Rig twin lift · 3 stores'}).press('Enter')
+  await crown.locator('#jungle-slip .booking-confirm').press('Enter')
   await crown.locator('#jungle-slip').getByRole('button',{name:'Withdraw order'}).waitFor()
   const salt=await read(1),rope=await read(0)
   assert.equal(salt.me.order.type,'regional-load');assert.equal(rope.me.order.rig,true)

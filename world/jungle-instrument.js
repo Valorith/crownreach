@@ -1,4 +1,4 @@
-import {loomManifest} from '/loom-manifest.js'
+import {loomManifest,paintRepairRack} from '/loom-manifest.js'
 import {bookingSlip} from '/booking-slip.js'
 import {supplyRow,markSvg} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
@@ -108,18 +108,20 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
   action.onclick=async()=>{if(working)return
-    if(cmd?.type==='braid'||cmd?.type==='braid-ship'){ticket.review(latest,cmd,action);return}
+    if(cmd?.type==='braid'||cmd?.type==='braid-ship'||cmd?.rig===true){ticket.review(latest,cmd,action);return}
     working=true;action.disabled=true;let error
     try{await file(cmd)}catch(e){error=e.message}finally{working=false;update(latest,place);if(error)status.textContent=error}}
   function update(v,id){
     latest=v;place=id;ticket.sync(v,id);manifest.update(v,id)
     const a=v.interregions,m=a?.jungle;if(!m)return
+    const cordMark=a.itemEdition?.items?.raincord?.icon??'coil'
     const run=m.packet
     packet.hidden=!run
     if(run){
-      const text=run.delivered?'Alder received 1 hawser':'1 hawser · '+(run.course==='meander'?'Bend':'Sill')+' → Alder T'+run.eta
-      packet.lastChild.textContent='Heather · '+text
-      packet.setAttribute('aria-label','Visit Heather League at '+cfg.nodes[run.at].name+'. '+text)
+      if(packet.firstElementChild.dataset.mark!==cordMark)packet.firstElementChild.outerHTML=markSvg(cordMark)
+      const notice=run.delivered?'Delivered to public rack':'1 hawser · '+(run.course==='meander'?'Bend':'Sill')+' → Alder T'+run.eta
+      packet.lastChild.textContent='Heather · '+notice
+      packet.setAttribute('aria-label','Visit Heather League at '+cfg.nodes[run.at].name+'. '+notice)
     }
     registerPlate(el,a.itemEdition,'raincord',null)
     const me=v.me,t=a.own,j=t?.braid,load=t?.cargo?.region===cfg.id?t.cargo:null,r=t?.reedReceipt
@@ -154,9 +156,9 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     choices.hidden=!mode;front.textContent=m.high?'High water at the sill':'Low water · flood T'+m.nextFlood
     const route=load?.course??(me?.order?.type==='braid-ship'?me.order.course:atJob?course:null)
     plot(load?.source??j?.site,route)
-    const cordMark=a.itemEdition?.items.raincord?.icon??'coil'
-    if(producer)supplyRow(terms,[['bast',m.fiber[id]+' bast bundles'],[null,atJob?(v.tide<j.ready?'on the frame':'coiled at landing'):m.available[id]?'open next tide':'loom engaged']])
-    else if(id==='winch')supplyRow(terms,[[cordMark,m.rack+'/2 hawsers'],[null,m.used+' used at the ferry']])
+    if(id!=='winch'){delete terms.dataset.rack;terms.removeAttribute('aria-label');terms.removeAttribute('role')}
+    if(producer)supplyRow(terms,[['bast',m.fiber[id]+' raw bast'],[null,atJob?(v.tide<j.ready?'on the frame':'coiled at landing'):m.available[id]?'open next tide':'loom engaged']])
+    else if(id==='winch')paintRepairRack(terms,m,cordMark)
     else terms.textContent=id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
     status.textContent='';action.hidden=false;action.disabled=working||!me
     if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent=(me?.order?.type==='sedge-fit'?sedgePlans[me.order.plan].name+' · ':'')+'Filed for tide '+(v.tide+1);return}
@@ -164,7 +166,8 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     if(id==='winch'){
       const f=v.freshet;cmd={type:'timber',crest:f?.crest,rig:true};action.textContent=me?.order?'Replace order · twin lift':'Rig twin lift · 3 stores'
       action.hidden=!f?.canFile||!f.rigReady;action.disabled||=(me?.stores??0)<3
-      status.textContent=f?.loads===2?'Both timber loads raised · ferry opens T'+f.opens:f?.canFile&&f.rigReady?'One hawser lifts both loads. A single remaining load costs 2 and keeps the line.':r?.result==='delivered'&&r.course!=='seine'?'Delivered '+r.coils+' · +'+(2*r.coils)+' credit':'A stocked winch can lift two loads during ferry repairs.'
+      status.textContent=f?.loads===2?'Both timber loads raised · ferry opens T'+f.opens:f?.canFile&&f.rigReady?'Public lift · opens T'+f.earliest+' · no pay':f?.loads===1?'One timber load remains · hawser stays on rack':m.rack?'Ready for the next repair':'Awaiting a hawser'
+      if(f?.canFile&&f.rigReady&&me&&me.stores<f.price+1)status.textContent='Need '+(f.price+1)+' stores · you have '+me.stores
       return
     }
     if(atJob&&course==='seine'){
@@ -185,8 +188,10 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     }
     if(producer&&!j){const spec=braidOrders[pattern];cmd={type:'braid',region:cfg.id,site:id,pattern}
       action.textContent=(me?.order?'Replace order · commission':'Commission')+' · '+spec.cost+(spec.cost===1?' store':' stores')
-      action.disabled||=!m.available[id]||m.fiber[id]<spec.coils||(me?.stores??0)<spec.cost
-      status.textContent=spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+braidDates(id,pattern,m.sedgeFit,v.tide+1).ready+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
+      const short=!m.available[id]?'Loom occupied next tide':m.fiber[id]<spec.coils?'Need '+spec.coils+' raw bast · '+m.fiber[id]+' here':
+        me&&me.stores<spec.cost?'Need '+spec.cost+(spec.cost===1?' store':' stores')+' · you have '+me.stores:''
+      action.disabled||=Boolean(short)
+      status.textContent=short||spec.coils+(spec.coils===1?' hawser':' hawsers')+' ready T'+braidDates(id,pattern,m.sedgeFit,v.tide+1).ready+(m.seine?' · Alder pays 2 per coil; Marsh pays 1 for a single.':' · 2 credit per delivery coil');return}
     action.hidden=true;if(j)status.textContent='Your commission is at '+cfg.nodes[j.site].name
   }
   return {update,discard(){ticket.close();manifest.close()},chooseCourse(value){course=value}}

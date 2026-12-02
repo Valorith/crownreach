@@ -30,6 +30,14 @@ export function bookingTerms(v,cmd){
   }
   const m=a.jungle
   if(!m)return null
+  if(cmd.type==='timber'&&cmd.rig===true){
+    const f=v.freshet
+    if(!f||cmd.crest!==f.crest)return null
+    return paper('raincord','coil','Crownleaf hawser','Twin lift · Alder ferry',
+      m.rack+' on public rack · if one load remains, 2 stores and the hawser stays',
+      'Supply and relief cross T'+f.earliest+' instead of T'+f.opens+' · no pay',
+      (f.price+1)+' stores + 1 public hawser',f.canFile&&f.rigReady&&k.stores>=f.price+1)
+  }
   if(cmd.type==='sedge-fit'){
     const plan=sedgePlans[cmd.plan]
     if(!plan||m.sedgeFit===undefined)return null
@@ -43,7 +51,7 @@ export function bookingTerms(v,cmd){
     const dates=braidDates(cmd.site,cmd.pattern,m.sedgeFit,cut)
     return paper('raincord','coil','Crownleaf hawser',spec.name+' · '+site.name,
       quantity(m.fiber[cmd.site],'bast bundle'),quantity(spec.coils,'coil')+' ready T'+dates.ready+(cmd.site==='plait'&&m.sedgeFit==='loft'?' · collect by T'+dates.expires:''),
-      quantity(spec.cost,'store'),!own?.braid&&m.available[cmd.site]&&m.fiber[cmd.site]>=spec.coils&&k.stores>=spec.cost)
+      quantity(spec.cost,'store')+' + '+quantity(spec.coils,'local bast bundle'),!own?.braid&&m.available[cmd.site]&&m.fiber[cmd.site]>=spec.coils&&k.stores>=spec.cost)
   }
   const j=own?.braid,c=rainward.courses[cmd.course]
   if(cmd.type!=='braid-ship'||!j||!c)return null
