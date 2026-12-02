@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+import path from 'node:path'
+
+export async function downsTrial({open,close,view,reach,restart}){
+  const hold=process.argv.includes('--hold'),out=path.join('outputs','downs-common')
+  await mkdir(out,{recursive:true})
+  async function found(i,name){
+    const p=await open(i)
+    await p.locator('#deck-found').press('Enter')
+    await p.locator('#deck-charter-name').fill(name);await p.locator('#deck-merchant').check()
+    await p.locator('#moor-found-open').press('Enter')
+    for(let n=0;n<7&&(await p.locator('#deck-name').innerText())!=='Hearth Quay';n++)await p.locator('#moor-next').press('Enter')
+    assert.equal(await p.locator('#deck-name').innerText(),'Hearth Quay')
+    await p.locator('#moor-use').press('Enter')
+    await p.locator('#deck-founder button[type=submit]').press('Enter')
+    await p.locator('#footing-choices button').first().waitFor();return p
+  }
+  async function inspect(p,touch=false){
+    const mark=p.getByRole('button',{name:/Inspect Alder Downs, /})
+    if(!await mark.isVisible())await p.locator('#deck-wide').press('Enter')
+    await mark.waitFor()
+    if(touch){
+      const r=await mark.boundingBox();assert.ok(r.height>=44&&r.width>=44&&r.x>=0&&r.x+r.width<=390)
+      await mark.tap()
+    }else await mark.press('Enter')
+    await p.locator('#downs-slip').waitFor()
+  }
+  async function landing(p,to,crew,touch=false){
+    const use=b=>touch?b.tap():b.press('Enter')
+    await use(p.locator('#deck-ledger'))
+    if(!await p.locator('#orders').isVisible())await use(p.getByRole('button',{name:'Coastal orders'}))
+    await p.locator('#target').selectOption(String(to));await p.locator('#effort').selectOption(String(crew))
+    await use(p.locator('#send'));await p.locator('#filed').getByText(/Filed for tide/).waitFor()
+    await use(p.locator('#back-bridge'))
+  }
+  let ward=await found(1,'Alder Ward')
+  for(const [n,to] of [24,35,52].entries()){
+    await landing(ward,to,1);await reach(1,5+n)
+  }
+  let late=await found(0,'Second Standard')
+  await inspect(ward);await ward.locator('#watch-policy').press('Enter')
+  await ward.locator('#watch-policy').getByText('Switch to harvest').waitFor()
+  const side=await view(0)
+  if(!hold){
+    const plot=ward.locator('#downs-slip')
+    await plot.getByRole('button',{name:'Review handback'}).press('Enter')
+    await plot.getByText(/Save 1 store per tide/).waitFor()
+    await ward.screenshot({path:path.join(out,'decision.png')})
+    assert.equal((await view(1)).me.order,null)
+    await plot.getByRole('button',{name:'Keep holding'}).press('Enter')
+    await plot.getByRole('button',{name:'Review handback'}).press('Enter')
+    await plot.getByRole('button',{name:'Confirm handback'}).press('Enter')
+    const withdraw=plot.getByRole('button',{name:'Withdraw order'})
+    await withdraw.waitFor();assert.ok(await withdraw.evaluate(el=>document.activeElement===el))
+    assert.deepEqual(await view(0),side)
+  }
+  await close(1);await close(0);await restart()
+  ward=await open(1);late=await open(0)
+  assert.equal((await view(1)).me.order?.type,hold?undefined:'open-common')
+  const a=await reach(1,8);await reach(0,8)
+  assert.equal(a.me.stores,hold?9:10);assert.equal(a.me.burden,hold?1:0)
+  await inspect(ward);await ward.locator('#deck-close').press('Enter');await ward.waitForTimeout(450)
+  await ward.screenshot({path:path.join(out,hold?'held.png':'common.png')})
+  if(!hold){
+    await late.locator('#deck-wide').press('Enter')
+    await late.getByRole('button',{name:'Inspect Alder Downs, common landing'}).waitFor()
+    await late.screenshot({path:path.join(out,'common-chart-phone.png')})
+  }else{await reach(0,9)}
+  await inspect(late,true)
+  await late.getByRole('button',{name:hold?'Commit three crew':'Commit one crew'}).tap()
+  await late.locator('#deck-action').tap();await late.locator('#deck-action').getByText('Withdraw order').waitFor()
+  const result=await reach(0,hold?10:9)
+  assert.equal(result.owners[24],hold?a.me.seat:result.me.seat)
+  if(hold){
+    for(const due of [12,15,17]){
+      await reach(0,due-1)
+      await landing(late,35,3,true)
+      const contested=await reach(0,due)
+      assert.equal(contested.owners[24],a.me.seat)
+      assert.equal(contested.owners[35],due===17?result.me.seat:a.me.seat)
+      if(due===17)assert.ok(contested.me.supplied.includes(35))
+      else assert.ok(contested.journal.at(-1).events.some(e=>e.kind==='raid'&&e.tile===35&&contested.kingdoms[e.seat].npc))
+    }
+    console.log('Heather contested the Weald at T12 and T15. The entrant took a supplied Weald at T17; the posted Downs stayed held.')
+  }else{
+    await inspect(late,true)
+    const plot=late.locator('#downs-slip')
+    await plot.getByRole('button',{name:'Review handback'}).tap()
+    await plot.getByText(/Upkeep stays the same/).waitFor()
+    const keep=plot.getByRole('button',{name:'Keep holding'}),confirm=plot.getByRole('button',{name:'Confirm handback'})
+    for(const b of [keep,confirm])assert.ok(await b.evaluate(el=>{
+      const r=el.getBoundingClientRect()
+      return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===el
+    }))
+    await keep.tap();assert.equal((await view(0)).me.order,null)
+    // Reload in a genuinely graphics-free profile and use the SVG map and ordered log controls.
+    await late.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:original.call(this,type,...args)}
+    })
+    await late.reload();await late.locator('#map').waitFor()
+    await late.locator('#map [data-id="24"]').first().press('Enter')
+    const form=late.locator('#downs-log')
+    await form.getByRole('button',{name:'Review handback'}).press('Enter')
+    await form.getByRole('button',{name:'Confirm handback'}).press('Enter')
+    await form.getByRole('button',{name:'Withdraw order'}).waitFor()
+    assert.deepEqual((await view(0)).me.order,{type:'open-common',tile:24})
+    await form.getByRole('button',{name:'Withdraw order'}).press('Enter')
+    await form.getByRole('button',{name:'Review handback'}).waitFor()
+    assert.equal((await view(0)).me.order,null)
+  }
+  console.log(hold?'Held at T10':'Landless entrant supplied at T9',a.me.stores,'incumbent stores T8;',result.me.stores,'entrant stores after landing')
+}

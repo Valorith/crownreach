@@ -67,6 +67,41 @@ export function highRoadQuote(v){
   options.sort((a,b)=>b.r.approach.step-a.r.approach.step||a.terms.cost-b.terms.cost)
   return options[0]??null
 }
+// The map and the graphics-free log use the same private terms and public title.
+export function showDowns(box,v,id,file){
+  const downs=v.downs
+  box.hidden=!downs||id!==downs.tile
+  if(box.hidden){delete box.dataset.review;return}
+  const [note,action,confirm]=box.children,terms=downs.release
+  const filed=v.me?.order?.type==='open-common',stamp=v.tide+'/'+v.me?.seat
+  const review=terms&&!filed&&box.dataset.review===stamp
+  if(!review)delete box.dataset.review
+  let message
+  if(review){
+    const upkeep=terms.upkeep?'Save 1 store per tide at your current size.':'Upkeep stays the same.'
+    const supply=terms.cut.length?terms.cut.length+' other '+(terms.cut.length===1?'holding loses':'holdings lose')+' supply.':'Other holdings keep supply.'
+    const house=terms.grain==null?'':terms.grain?' Your granary closes and loses '+terms.grain+' stored grain.':' Your empty granary closes.'
+    message='Give up title next tide. '+upkeep+' '+supply+house+' A rival can take it.'
+  }else if(filed)message='Withdrawal filed for tide '+(v.tide+1)+'. The boundary still stands.'
+  else if(downs.owner!=null)message='Boundary held by '+v.kingdoms[downs.owner].name+'.'
+  else message=downs.fileFrom?'Common landing · rest until filing tide '+downs.fileFrom+'.':'Common landing · ordinary landing fees and crew bids apply.'
+  if(note.textContent!==message)note.textContent=message
+  action.hidden=!terms;confirm.hidden=!review
+  action.disabled=Boolean(v.settling||v.me?.order&&!filed)
+  action.textContent=filed?'Withdraw order':review?'Keep holding':'Review handback'
+  action.onclick=()=>{
+    if(filed)return file(null)
+    if(review)delete box.dataset.review
+    else box.dataset.review=stamp
+    showDowns(box,v,id,file)
+  }
+  confirm.onclick=async event=>{
+    if(!review)return
+    delete box.dataset.review
+    await file({type:'open-common',tile:id})
+    if(event.detail===0&&!box.hidden&&!action.hidden&&[document.body,confirm].includes(document.activeElement))action.focus({preventScroll:true})
+  }
+}
 export function showMillpool(box,v,id,tiles,file,inspect){
   const pool=v.millpool
   box.hidden=!pool?.banks.includes(id)

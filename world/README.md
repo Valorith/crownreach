@@ -357,3 +357,9 @@ Use the [harbour register](catalog/README.md) to edit draft goods and building p
 ### Tamarisk Well
 
 In a fresh four-region world, open **Regions → Ochre March → Tamarisk Well**. Any captain with a free freight hold can spend one order and two stores to build on the single public plot. The brine cistern keeps Fennec's overflow for its next empty rack during dust. The pack shed keeps the same overflow for an empty Rose Steps rack during clear weather. Review the destination before confirming. The first settled plan occupies the plot permanently. Either work holds one surplus harvest, then releases one lot on an eligible tide. Ordinary merchants collect it through the pan's existing loading queue and sell it at the market bid. The builder receives no priority.
+
+### The Alder Downs boundary
+
+In new Pearl Narrows and Rillwater worlds, select Alder Downs beside Hearth Quay. Its holder can post the ordinary watch or choose **Review handback**. The confirmation shows the change in upkeep and how many other holdings would lose supply on the current map. **Confirm handback** uses the next tide’s order. The filing stays private and can be withdrawn until settlement. Releasing the title costs the holder its garrison and saves one store per tide only while that holding would incur upkeep.
+
+At settlement the gate opens. Already-filed contenders pay their quoted fee and compete with their actual crews. The outgoing garrison stands down. If the holder staffed a granary here, the review also shows the grain that will be lost when it closes. A later captain still needs a reachable landing, an available quay departure and enough stores. Existing capture respite runs to its normal end. Any captain can take the Downs again under the ordinary rules. Older charters without this boundary agreement continue under their original rules. The same controls are available by selecting Alder Downs on the logbook map.

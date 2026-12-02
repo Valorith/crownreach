@@ -132,7 +132,10 @@ try{
     const port=Number(new URL(host.url).port)
     await browser.close();browser=null;await host.close();host=null;await start(port)
   }
-  if(process.argv.includes('--regional-openings')){
+  if(process.argv.includes('--downs')){
+    const {downsTrial}=await import('./downs-browser.mjs')
+    await downsTrial({open,close,view,reach,restart})
+  }else if(process.argv.includes('--regional-openings')){
     const {regionalStarts}=await import('./regional-openings-browser.mjs')
     await regionalStarts({open,close,view,reach,restart})
   }else if(process.argv.includes('--seine')){

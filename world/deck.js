@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showMillpool} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showMillpool} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {strategicAtlas} from '/strategic-atlas.js'
@@ -211,7 +211,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     name:id=>typeof id==='number'?portName(id):allStops[id].name,
     visit:(id,works)=>{
       focusAfterZoom=true
-      if(typeof id==='number')pick(id,tiles[id].landmark==='quay'?null:works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
+      if(typeof id==='number')pick(id,tiles[id].landmark==='quay'||works==='boundary'?null:works?'Alder ferry':'Receiving quay',true);else pickMarch(id)
     },
     reviewCord:(source,course,log)=>{
       if(log){
@@ -550,6 +550,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
+    showDowns($('downs-slip'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd))())
     showMillpool($('pool-slip'),v,mode==='tile'?choice:null,tiles,cmd=>busyRun(()=>submit(cmd))(),id=>{pick(id,null,true);$('deck-name').focus({preventScroll:true})})
     coast?.showSupply(bank)
     ctx.classList.toggle('supply-dependent',Boolean(bank&&!bank.broken&&choice!==bank.root))
@@ -858,6 +859,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
+    atlas.boundary(v)
     atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,reedbankMark(v.interregions?.regions[0],v.tide,v.interregions?.itemEdition),cordOutlets(v),rowanBay(v.interregions?.regions[0]))
     posts(v);if(!disabled)coast?.update(v)
     if(followingSalt){

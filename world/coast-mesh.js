@@ -1806,6 +1806,26 @@ export function estateGranary(site){
   return setGranaryFootprint(mesh,site.tile)
 }
 
+// A laid-down hurdle becomes two upright road leaves when the title returns to common use.
+export function downsGate(tile,owner){
+  const b=new Surface(),p=geography[tile],open=owner==null,at=(x,h,z)=>[p.x+x,p.y+h,p.z+z]
+  b.id=tile
+  const ink=open?'#d1bd85':seatInks[owner%seatInks.length]
+  for(const side of [-1,1]){
+    const x=.06+side*.32,z=.36
+    rings(b,p.x+x,p.y,p.z+z,[[.080,0],[.068,.33],[.083,.36,undefined,0,0,'#e9cc94']],6,'#88664a')
+    const end=open?at(x,.57,z-.28):at(.06+side*.018,.28,z)
+    beam(b,at(x,.23,z),end,.038,ink)
+    beam(b,at(x,.11,z),open?at(x,.44,z-.28):at(.06+side*.018,.15,z),.026,'#b39360')
+    if(!open){
+      beam(b,at(x,.34,z),at(x,.53,z),.016,'#896d46')
+      b.tri(at(x,.50,z),at(x-side*.18,.46,z),at(x,.38,z),ink)
+    }
+  }
+  for(const dx of [-.105,.105])beam(b,at(.06+dx,.019,.18),at(.06+dx,.018,.61),.015,'#c3a079')
+  const m=b.mesh();m.userData.tile=tile;return m
+}
+
 export function coastalWatch(tile){
   const b=new Surface(),p=geography[tile],x=p.x-.31,z=p.z+.48,y=p.y
   b.id=tile

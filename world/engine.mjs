@@ -28,6 +28,24 @@ const capitals = world => homes.map((_, i) => capital(world,i))
 const narrows = world => world.coast?.revision >= 2
 const ferry = [35,58]
 const poolCost=3
+const alderDowns=24
+function downsTerms(w,k){
+  if(w.coast?.downsCharter!==1)return null
+  const owner=w.owners[alderDowns]
+  const terms={tile:alderDowns,owner}
+  if(owner==null&&w.respite[alderDowns]>w.tide)terms.fileFrom=w.respite[alderDowns]
+  if(!k||owner!==k.seat||capital(w,k.seat)===alderDowns||estate(w,k.seat)===alderDowns)return terms
+  const kept=linked(w,k.seat,alderDowns)
+  terms.release={upkeep:Number(burden(w,k.seat)>0),
+    cut:[...linked(w,k.seat)].filter(id=>id!==alderDowns&&!kept.has(id))}
+  const house=w.storehouses?.[alderDowns]
+  if(house?.keeper===k.seat)terms.release.grain=house.stock
+  return terms
+}
+function commonOrder(w,k,cmd){
+  if(cmd.tile!==alderDowns||Object.keys(cmd).length!==2||!downsTerms(w,k)?.release)throw Error('Only the Alder Downs holder can return this landing to common use.')
+  return {type:'open-common',tile:alderDowns}
+}
 function poolOpen(world,tide){
   return isFrontier(world)&&world.coast.poolCharter===1&&Number.isInteger(world.coast.poolBuilt)&&
     tide>world.coast.poolBuilt&&forecast(tide).region!==tiles[millpoolBanks[0]].isle
@@ -188,7 +206,7 @@ export function setOrders(world, seat, change) {
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
   const regional=['regional-load','trade-draw','regional-factor','river-timber','ward-build','well-build'].includes(order?.type)
-  const service=order?.type==='pool-ferry'?poolOrder(world,k,order):order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship','sedge-fit'].includes(order?.type)?jungleOrder(world,k,order):['winter-run','winter-transfer'].includes(order?.type)?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='open-common'?commonOrder(world,k,order):order?.type==='pool-ferry'?poolOrder(world,k,order):order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship','sedge-fit'].includes(order?.type)?jungleOrder(world,k,order):['winter-run','winter-transfer'].includes(order?.type)?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -226,6 +244,7 @@ export function createReliefCoast(now){
   const world=createCoast(now,true)
   world.coast.revision=6
   world.coast.estateStewardship=1
+  world.coast.downsCharter=1
   return world
 }
 export function createFrontierCoast(now){
@@ -300,7 +319,7 @@ export function tick(world) {
   if(world.relief)movePackets(world,crowns,tide,events)
   moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
   settleFerry(world,crowns,tide,events)
-  const workOrders=crowns.filter(k=>['build','articles','pool-ferry'].includes(k.order?.type)).map(k=>{
+  const workOrders=crowns.filter(k=>['build','articles','pool-ferry','open-common'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
     return {k,cmd}
   })
@@ -328,6 +347,11 @@ export function tick(world) {
     bids.get(to).push({seat:k.seat, power})
     k.order = null
   }
+  // Collect bids at their filed fees. A crew standing down cannot also defend the landing.
+  for(const {k,cmd} of workOrders)if(cmd.type==='open-common'&&downsTerms(world,k)?.release){
+    world.owners[alderDowns]=null
+    events.push({kind:'common-opened',tile:alderDowns,seat:k.seat})
+  }
   const posts = world.kingdoms.map((k,i) => k ? watchPost(world,i) : null)
   for (const [id, attempts] of bids) {
     const old = world.owners[id]
@@ -347,7 +371,7 @@ export function tick(world) {
   }
   closeLost(world,tide,events)
   for(const {k,cmd} of workOrders){
-    if(cmd.type==='pool-ferry')continue
+    if(cmd.type==='pool-ferry'||cmd.type==='open-common')continue
     if(cmd.type==='articles')ratify(world,k,cmd,tide,events)
     else build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
   }
@@ -466,7 +490,8 @@ export function chart(world, seat) {
     open:poolOpen(world,world.tide+1),surge:forecast(world.tide+1).region===tiles[millpoolBanks[0]].isle,
     permits:me?millpoolBanks.filter(id=>canRigPool(world,me,id)):[]
   }:null
-  return { ...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  const downs=downsTerms(world,me)
+  return { ...(downs?{downs}:{}),...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,

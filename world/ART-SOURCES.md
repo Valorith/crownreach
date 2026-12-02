@@ -140,3 +140,7 @@ The original procedural basin, domed filter jar, reed ladder, striped pack shade
 ### Tamarisk reserve in motion
 
 `world/coast-mesh.js` contains the original geometry for the twin clay headers, graduated gauge, limestone lip, cork float, open lee shed, scalloped canvas, loading runners, strapped salt skid and broken gypsum apron. The meshes use Crownreach's existing vertex pigments and procedural primitives. `world/coast-camera.js` places the single reserve piece and moves it between its settled positions when a captain witnesses an actual change in public stock. Those two files are the original sources for private art backup. The existing palm, spring, mesas and coastal outline retain their positions. The recorded HomeGrown devlog frames at 5:08 and 8:34 informed the use of a short object-side movement and a state readable from the silhouette. All models and materials were made for Crownreach.
+
+### Alder Downs common landing
+
+The two pivoting hurdle shapes, capped boundary posts, split pennants and wheel ruts are original procedural geometry in `world/coast-mesh.js` (`downsGate`). `world/coast-camera.js` selects the open or held shape from the settled public title. The landmark shares the project's vertex pigments, primitive builders and existing tile picking. `world/strategic-atlas.js` positions the corresponding chart mark. These three files are the private art backup inputs. The boundary uses a single static mesh and no additional animation loop.

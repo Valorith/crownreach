@@ -27,7 +27,12 @@ export function needsReturnReport(v,before){
 }
 export function homecoming(v, before, recent) {
   const at=checkpoint(v)
-  const lost=before.holdings.filter(id=>!at.holdings.includes(id))
+  const missing=before.holdings.filter(id=>!at.holdings.includes(id))
+  // A witnessed handback is voluntary. A later paid recapture supersedes it.
+  const ownTitles=recent.filter(entry=>entry.tide>before.tide).flatMap(entry=>entry.events)
+    .filter(e=>e.seat===v.me.seat&&(e.kind==='common-opened'||e.kind==='claim'))
+  const handedBack=missing.filter(id=>ownTitles.findLast(e=>e.tile===id)?.kind==='common-opened')
+  const lost=missing.filter(id=>!handedBack.includes(id))
   const gained=at.holdings.filter(id=>!before.holdings.includes(id))
   const isolated=before.linked.filter(id=>at.holdings.includes(id)&&!at.linked.includes(id))
   const restored=at.linked.filter(id=>before.holdings.includes(id)&&!before.linked.includes(id))
@@ -43,7 +48,7 @@ export function homecoming(v, before, recent) {
   const purchases=grain.filter(e=>e.kind==='grain-bought').length
   const ferry=recent.flatMap(entry=>entry.events.filter(e=>e.kind==='ferry-flood'||e.kind==='ferry-open')).at(-1)
   const delivery=lastDelivery(v,before.tide)
-  return {...(delivery?{delivery}:{}),...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
+  return {...(handedBack.length?{handedBack}:{}),...(delivery?{delivery}:{}),...(ferry?{ferry:{kind:ferry.kind,tide:ferry.tide}}:{}),grain:{grant:grant??null,change:change??null,purchases,from:recent[0]?.tide??v.tide},since:before.tide, elapsed:v.tide-before.tide,lost,gained,isolated,restored,
     seals:at.seals-before.seals,battles:battles.slice(-3),recentFrom:recent[0]?.tide??v.tide}
 }
 export function nextMoves(v,log) {

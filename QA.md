@@ -1751,3 +1751,19 @@ Headless Windows Chrome 158.0.8127.37, renderer-reported calls / triangles, 1100
 The final empty views used five calls per frame. The separate movable lot adds one visible draw when stored and none after release. The surrounding architecture and salt crust stay batched. The 1.05 s movement uses the existing renderer loop. The 154 persistent-world, 48 match and 13 catalog tests passed, and the local Sites build validated. Physical phone GPU timing and unprompted human recognition remain unmeasured.
 
 Matched game states and the 2.5 s pack-skid recording are in `outputs/tamarisk-work/`. Within `after/`, compare `cistern-empty.png` with `cistern-stored.png`, or `shed-empty.png` with `shed-stored.png`. Each pair keeps its camera fixed across tides. `cistern-phone.png`, `cistern-chart.png` and `shed-harvest.webm` show touch, overview and witnessed motion. `before/` contains the previous renderer at the same game states.
+
+### Alder Downs boundary and the Weald counterattack
+
+Two matched local games used paid landings from Hearth Quay to establish the same three supplied holdings (Downs, Weald, and tile 52) by tide 7. A second merchant then founded at Hearth. The incumbent posted its one watch at the Downs in both games. Only the handback order differed at the fork.
+
+| Outcome | Retain the Downs | Return the Downs to common use |
+| --- | --- | --- |
+| Incumbent treasury and upkeep at T8 | 9 stores, 1 upkeep | 10 stores, 0 upkeep |
+| First entrant landing attempt | 5-store challenge at T10 held; 3 stores left | 2-store landing at T9 secured the Downs; 6 stores left after income |
+| Later counterplay | Heather also bid on the Weald at T12 and T15. On T17 the entrant took a supplied Weald for 5 stores; the Downs still belonged to the incumbent. | The entrant could immediately plot the Weald through ordinary territorial routes. Its new Downs title can itself be released or challenged. |
+
+The sealed proposal and the private supply estimate were invisible to the other captain. The map and server were closed and reopened with both profiles before settlement. A simultaneous paid bid can win at the outgoing gate that tide. A private filing never assigns a beneficiary or removes existing capture respite. A voluntary handback recorded in the return journal is distinguished from an involuntary loss. Old worlds lacking the agreement reject the command and omit the new chart control.
+
+From the checkout, run `node --test world/downs.test.mjs`, then `node world/lost-harbour-browser.mjs --downs` and repeat with `--hold`. The browser rehearsal uses keyboard and a separate 390 × 844 touch-emulated profile. It also reloads with WebGL disabled, selects the Downs on the engraved map, files and cancels the new holder's order, and verifies the saved order each time. Matched desktop captures are `outputs/downs-common/held.png` and `outputs/downs-common/common.png`. The entrant's actionable overview is `outputs/downs-common/common-chart-phone.png`. The tests use disposable local storage. The two openings demonstrate achievable outcomes under one set of weather and NPC decisions. They do not measure human strategy preference or physical-phone performance.
+
+The final suite passed 157 persistent-world, 48 match and 13 catalog checks, plus the local package build. The ten-minute first-session browser rehearsal reached tide 20 with its ordinary salt sale and public ferry repair intact. On the 390 px handback review the cancel and confirm buttons had separate, unobstructed 44 px-or-larger touch targets. The real holder's decision is captured in `outputs/downs-common/decision.png`. A staffed parish granary is a further cost: the private review discloses its stored grain, and settlement closes the house through the normal title-loss rule.

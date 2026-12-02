@@ -33,6 +33,21 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     if(marks[id])b.firstChild.innerHTML=sign(marks[id])+label
     return b
   })
+  let gate=null
+  const gateMark=make(box,'',()=>visit(gate.tile,'boundary'),'boundary')
+  gateMark.hidden=true
+  function boundary(v){
+    const d=v.downs
+    const relevant=d&&v.me&&(v.me.home===0||v.me.seat===d.owner||v.journal.some(entry=>entry.events.some(e=>e.kind==='common-opened')))
+    const next=relevant?d:null
+    if(Boolean(next)!==Boolean(gate)||next?.owner!==gate?.owner||next?.fileFrom!==gate?.fileFrom)revision=null
+    gate=next
+    if(gate){
+      gateMark.firstChild.textContent=gate.fileFrom?'Rest until T'+gate.fileFrom:gate.owner==null?'Open landing':'Held landing'
+      gateMark.lastChild.textContent='Alder Downs'
+      gateMark.setAttribute('aria-label','Inspect Alder Downs, '+(gate.fileFrom?'filing opens tide '+gate.fileFrom:gate.owner==null?'common landing':'held by '+v.kingdoms[gate.owner].name))
+    }
+  }
   const harbour=make(box,'',()=>visit(trip.end),'harbour'),warning=make(box,'',()=>visit(trip.warning.site,trip.warning.works),'warning')
   const portLog=make(ledger,'',()=>goLedger(trip.end),'harbour'),warningLog=make(ledger,'',()=>goLedger(trip.warning.site,trip.warning.works),'warning')
   const toggle=make(box,'',()=>{if(trip)tracked=!tracked;else showPlan=!showPlan;revision=null;redraw()},'switch')
@@ -187,6 +202,8 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+x+' '+y
     }
     const lines=[]
+    gateMark.hidden=!gate||trace||tracking||planning
+    if(!gateMark.hidden)lines.push(label(gateMark,pin(gate.tile),-1))
     regions.forEach((b,i)=>{
       const id=positions[i][0],current=homeRegion===id
       b.hidden=trace||tracking||planning;b.setAttribute('aria-pressed',String(current))
@@ -250,5 +267,5 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     }
     leaders.setAttribute('d',lines.join(''));shadow.setAttribute('d',d);course.setAttribute('d',d)
   }
-  return {sync,draw,select}
+  return {sync,draw,select,boundary}
 }
