@@ -1,4 +1,4 @@
-import {ochre,producers} from '/regional-catalog.js'
+import {ochre,producers,reedbankStages} from '/regional-catalog.js'
 const draw={
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
@@ -8,6 +8,8 @@ const draw={
  cart:'<path fill="#b48a55" d="M3 8h13l2 7H5z"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/><path d="m17 11 5-4"/>',
  barge:'<path fill="#a76d4e" d="M2 15h20l-5 6H6z"/><path fill="#ebdbaf" d="M11 4v9H4z"/>',
  mesa:'<path fill="#c08767" d="m2 19 4-8 2-8h7l2 8 5 8z"/><path d="M6 11h10M4 16h15"/>',
+ keg:'<path fill="#be8e5c" d="M7 3q5-2 10 0 5 9 0 18-5 2-10 0-5-9 0-18z"/><path d="m6 7 12 .2M5 16l14 .2M11 4q-3 8 0 16"/>',
+ awning:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>',
  fish:'<path fill="#86a599" d="M2 12q7-10 15-2l5-4-1 12-4-4q-8 8-15-2z"/><circle cx="7" cy="11" r="1"/>'
 }
 export const sign=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
@@ -68,11 +70,20 @@ export function regionalDesk(el,{file,pick,plot}){
     const now=load?load.course:regional?pending.course:route
     plot(load?.source??(regional?pending.source:home?id:null),now)
     const eta=m.courses[route]
-    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · 2 to load':selected.role==='buyer'?m.stock+'/4 racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
+    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · 2 to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
     moving.textContent=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?'Dust hold · ':'Cargo at ')+ochre.nodes[load.at].name):
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':
       home?(route==='ridge'?(eta.held?eta.held+' tides held by dust':'Pass open at crossing'):'Cistern stops · final leg by barge'):'Rose salt preserves the fish catch.'
+    if(id==='market'&&m.riverLots!=null){
+      const stage=reedbankStages[m.riverLots].name
+      terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'
+      if(!load&&!regional&&r?.result!=='sold')moving.textContent=[
+        'First paid salt load lays the towpath.',
+        'One more paid salt load opens a fifth rack.',
+        'The fifth rack takes cargo from any captain.'
+      ][m.riverLots]
+    }
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}

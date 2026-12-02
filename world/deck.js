@@ -7,7 +7,7 @@ import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign} from '/winter-instrument.js'
-import {ochre,dustAt} from '/regional-catalog.js'
+import {ochre,dustAt,reedbankStages} from '/regional-catalog.js'
 import {regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
@@ -170,6 +170,11 @@ export function deck({submit,found,reload,acknowledge}){
         $('march-pennants').append(b);regionPins.set(id,b)
       }
     }
+    const stage=reedbankStages[v.interregions?.regions[0]?.riverLots],market=regionPins.get('market')
+    if(stage&&market&&market.title!==stage.name){
+      market.innerHTML=sign(stage.glyph);market.title=stage.name
+      market.setAttribute('aria-description',stage.name)
+    }
     if(v.interregions?.winter&&!regionPins.has('frost')){
       for(const id of ['frost','drift','loft','gate']){
         const b=document.createElement('button');b.type='button';b.hidden=true;b.innerHTML=iceSign(id)
@@ -267,7 +272,7 @@ export function deck({submit,found,reload,acknowledge}){
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true);paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,state.interregions?.regions[0]?.riverLots);paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   async function open(){
     if(disabled||coast)return
@@ -484,7 +489,7 @@ export function deck({submit,found,reload,acknowledge}){
       if(cargo){choice=cargo.at;unit='Relief packet';coast?.choose(choice,false,unit)}
       else if(r?.tide===v.tide&&r.result==='delivered'){choice=r.tile;unit='Packet landing';coast?.choose(choice,false,unit)}
     }
-    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled)
+    atlas.sync(chartShipment(v),Boolean(v.interregions?.fishery),disabled,v.interregions?.regions[0]?.riverLots)
     posts(v);coast?.update(v);paint()
     const returning=(!old&&mode==='idle')||bearing
     if(returning){

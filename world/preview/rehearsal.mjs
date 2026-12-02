@@ -55,7 +55,13 @@ async function signIn(browser,url,captain,errors){
 async function rejectionChecks(db,archive){
   await assert.rejects(restore(db,{...archive,document:archive.document+' '},scope),/checksum/)
   await assert.rejects(restore(db,archive,{...scope,owner:'another-owner'}),/scope/)
-  for(const alter of [d=>d.tables.preview_tides.pop(),d=>{d.tables.preview_charters[0].seat=4},d=>{const s=d.tables.preview_sea[0],w=JSON.parse(s.state);w.interregions.fishery.version=99;s.state=JSON.stringify(w)}]){
+  const changeWorld=alter=>d=>{
+    const row=d.tables.preview_sea[0],world=JSON.parse(row.state)
+    alter(world);row.state=JSON.stringify(world)
+  }
+  for(const alter of [d=>d.tables.preview_tides.pop(),d=>{d.tables.preview_charters[0].seat=4},
+    changeWorld(w=>{w.interregions.fishery.version=99}),
+    changeWorld(w=>{w.interregions.markets.ochre.riverLots=3})]){
     const payload=JSON.parse(archive.document);alter(payload);const document=JSON.stringify(payload)
     const changed={document,sha256:createHash('sha256').update(document).digest('hex')}
     await assert.rejects(restore(db,changed,scope),/Invalid world snapshot/)
@@ -112,6 +118,7 @@ async function rehearse(){
     for(const time of [receipt.first,receipt.last])assert.equal((await advanceDue(runtime.db,time)).ticks,0)
     assert.deepEqual(await snapshot(runtime.db,scope),before)
     const settled=await getWorld(runtime.db)
+    assert.equal(settled.interregions.markets.ochre.riverLots,1)
     assert.equal(settled.interregions.markets.ochre.stock,1)
     assert.equal(settled.interregions.traders[seat].receipt.amount,5)
     assert.equal(settled.interregions.traders[seat].cargo,null)
@@ -134,7 +141,7 @@ async function rehearse(){
     const other=await signIn(browser,address,'Lantern',errors),stranger=await other.read()
     assert.equal(stranger.me,null);assert.equal(stranger.interregions.own,null);assert.deepEqual(errors,[])
     await other.ctx.close()
-    console.log('Browser / → signed local issuer → charter and rose-salt barge. Closed browser and gateway, restored T4 to empty D1. Independent local timer: T5 dispatch, delayed T6–8, simultaneous callback applied 3 + 0 tides. Paid snapshot restored into another empty D1; replay: 0 + 0. T8 one salt lot, five credits, eight journal rows. Fresh same-subject login recovered the seat and map receipt; different subject had no charter or private cargo. Six invalid/occupied restores rejected; interrupted batch rolled back.')
+    console.log('Browser / → signed local issuer → charter and rose-salt barge. Closed browser and gateway, restored T4 to empty D1. Independent local timer: T5 dispatch, delayed T6–8, simultaneous callback applied 3 + 0 tides. Paid snapshot restored into another empty D1; replay: 0 + 0. T8 one salt lot, one Reedbank cooperage, five credits, eight journal rows. Fresh same-subject login recovered the seat and map receipt; different subject had no charter or private cargo. Seven invalid/occupied restores rejected; interrupted batch rolled back.')
   }finally{
     if(child?.connected){const ended=once(child,'exit');child.kill();await ended}
     await browser?.close();await app?.close();await runtime?.mf.dispose()

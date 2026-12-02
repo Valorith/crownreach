@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {returnStandard,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,geography,buildLand,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -109,11 +109,17 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
+  let village=null,villageStage=-1
   let yardLoads=null,loadSignature='',dustStream=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null
   function clearShift(){clearGroup(transfer);liftSalt=null}
   function setYardLoads(m){
+    if(m.riverLots!=null&&m.riverLots!==villageStage){
+      if(village){scene.remove(village);disposeObject(village)}
+      village=reedbank(m.riverLots);scene.add(village);villageStage=m.riverLots
+      renderer.shadowMap.needsUpdate=true
+    }
     const factor=view?.interregions?.own?.factor?.source
     const signature=JSON.stringify([m.supply,m.stock,Math.min(4,m.cured),factor])
     if(signature===loadSignature)return
@@ -314,6 +320,10 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
     }
+    if(id==='market'&&travel&&village){
+      const p=nodePoint('market')
+      goal.set(p.x-.88,p.z-.90);targetSpan=w<620?4.5:3.7
+    }
     if(id==='sill'&&travel){
       const p=nodePoint('sill').lerp(riverLanding('loom'),.24);goal.set(p.x,p.z)
       targetSpan=Math.max(4.65,(w<620?4.8:4.45)*h/w)
@@ -439,7 +449,7 @@ export function makeCoast(canvas,{select,onCamera,onLost}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...(village?[village]:[]),...(inland?[inland.mesh]:[]),...(weald?[weald.mesh,sill,rigging]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[])]:[]),...(caravan?[caravan]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(o.userData.regionNode)return {region:o.userData.regionNode}
       if(o.userData.march){if(id)return {region:id};return null}

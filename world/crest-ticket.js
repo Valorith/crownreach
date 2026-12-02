@@ -32,7 +32,7 @@ export function crestTicket(box,{saltIcon,ropeIcon,visit}){
     if(a.own.cargo||v.me.cargo)term='Hold occupied · '+bid
     else if(!m.supply[saltSite])term='Pans empty · '+bid
     else if(v.me.stores<fromStores)term='Need '+cost+' · '+bid
-    else if(m.stock>=ochre.nodes.market.capacity||m.price===0)term='Buyer waiting · load '+cost
+    else if(m.stock>=(m.capacity??ochre.nodes.market.capacity)||m.price===0)term='Buyer waiting · load '+cost
     saltNote.textContent=term
     const inbound=a.own.cargo?.region==='rainward'?a.own.cargo:null
     ropeSite=f.loads||a.jungle.rack?'winch':inbound?.at??a.own.braid?.site??'loom'

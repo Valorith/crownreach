@@ -85,3 +85,54 @@ test('a returning merchant can inspect an existing filing or cargo even during a
   assert.equal(move.title,'Find your freight')
   assert.equal(returnBearing({...sailing,homecoming:null}),null)
 })
+
+test('Reedbank adds lasting works only on paid arrivals, while the same idle coast stays a landing',()=>{
+  const make=()=>{
+    const w=createReliefCoast(0);openAtlas(w)
+    const a=found(w,'Willow',0,'merchant')
+    return {w,a}
+  }
+  const {w,a}=make(),idle=make()
+  const market=(w,s)=>chart(w,s).interregions.regions[0]
+  const before=structuredClone(w.interregions.markets.ochre)
+  assert.equal(Object.hasOwn(before,'riverLots'),false)
+  assert.equal(market(w,a).riverLots,0)
+  put(w,a,cargo('fennec'));tick(w)
+  assert.equal(market(w,a).riverLots,0)
+  until(w,9);put(w,a,lease);tick(w)
+  const b=found(w,'Glasswake',0,'merchant')
+  assert.equal(chart(w,b).interregions.fishery.berth.seat,a)
+  const visible=chart(w,a)
+  put(w,b,cargo('rose'));assert.deepEqual(chart(w,a),visible)
+  assert.equal(market(w,b).riverLots,1)
+  const restored=JSON.parse(JSON.stringify(w))
+  until(w,14);until(restored,14);until(idle.w,14)
+  assert.deepEqual(restored,w)
+  const sold=chart(w,b).interregions.own
+  assert.equal(sold.receipt.tide,14);assert.ok(sold.receipt.amount>0)
+  assert.equal(market(w,b).capacity,5);assert.equal(market(w,b).riverLots,2)
+  assert.equal(market(idle.w,idle.a).riverLots,0);assert.equal(market(idle.w,idle.a).capacity,4)
+  assert.ok(market(idle.w,idle.a).cured>0,'local substitute curing does not build the town')
+  const held=sold.credit
+  tick(w);assert.equal(chart(w,b).interregions.own.credit,held)
+  until(w,40);assert.equal(market(w,b).riverLots,2)
+})
+
+test('the fifth rack buys a physical arrival with a finite bid; a full or unfunded yard cannot build',()=>{
+  function arrival(lots,till){
+    const w=createReliefCoast(0);openAtlas(w);const a=found(w,'Rill',0,'merchant')
+    put(w,a,cargo('rose'));until(w,7)
+    const m=w.interregions.markets.ochre
+    m.riverLots=lots;m.stock=4;m.till=till
+    w.interregions.fishery.salt=Array(4).fill(null)
+    tick(w)
+    return {m,trader:chart(w,a).interregions.own}
+  }
+  const full=arrival(1,5)
+  assert.equal(full.trader.receipt.reason,'yard');assert.equal(full.m.riverLots,1)
+  const poor=arrival(2,0)
+  assert.equal(poor.trader.receipt.reason,'purse');assert.equal(poor.trader.credit,0)
+  const open=arrival(2,5)
+  assert.equal(open.m.stock,5);assert.equal(open.m.riverLots,2)
+  assert.equal(open.trader.receipt.amount,1);assert.equal(open.m.till,4)
+})

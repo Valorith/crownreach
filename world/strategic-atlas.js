@@ -1,3 +1,5 @@
+import {reedbankStages} from '/regional-catalog.js'
+import {sign} from '/regional-instrument.js'
 const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const positions=[['loom','Rainward Weald'],['frost','White Reach'],['market','Pearl Narrows'],['rose','Ochre March']]
 const NS='http://www.w3.org/2000/svg'
@@ -21,8 +23,14 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw}){
   const harbour=make(box,'',()=>visit(trip.end),'harbour'),warning=make(box,'',()=>visit(trip.warning.site,trip.warning.works),'warning')
   const portLog=make(ledger,'',()=>goLedger(trip.end),'harbour'),warningLog=make(ledger,'',()=>goLedger(trip.warning.site,trip.warning.works),'warning')
   const toggle=make(box,'',()=>{tracked=!tracked;revision=null;redraw()},'switch')
+  const coast=regions[positions.findIndex(([id])=>id==='market')]
   let available=false
-  function sync(next,enabled,fallback){
+  function sync(next,enabled,fallback,riverLots){
+    const stage=reedbankStages[riverLots]
+    if(stage&&coast.title!==stage.name){
+      coast.firstChild.innerHTML=sign(stage.glyph)+'Pearl Narrows';coast.title=stage.name
+      coast.setAttribute('aria-description',stage.name);revision=null
+    }
     if(!trip||!next||next.load.loaded!==trip.load.loaded||next.load.source!==trip.load.source||next.load.course!==trip.load.course)tracked=true
     trip=next;available=enabled;ledger.hidden=!(fallback&&next)
     if(!next)return

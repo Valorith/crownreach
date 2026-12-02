@@ -76,7 +76,7 @@ function landing(v,seed,aggressive){
 function offers(v){
   const a=v.interregions,t=own(v),o=a.regions[0],w=a.winter,j=a.jungle,items=[]
   if(t.cargo||v.me.cargo||t.braid)return items
-  for(const src of Object.keys(o.supply))if(o.supply[src]&&v.me.stores+t.credit>=2&&o.stock<4&&o.price>0){
+  for(const src of Object.keys(o.supply))if(o.supply[src]&&v.me.stores+t.credit>=2&&o.stock<(o.capacity??4)&&o.price>0){
     const course=o.courses.ridge.tide<=o.courses.barge.tide?'ridge':'barge'
     items.push({site:src,kind:'salt',value:(Math.min(o.price,8-Math.max(0,t.credit-2))-2)/(o.courses[course].tide-v.tide),
       order:{type:'regional-load',region:'ochre',source:src,course}})

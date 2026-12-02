@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {serve} from './server.mjs'
+import {playReedbank} from './reedbank-browser.mjs'
 
 const dir=await mkdtemp(path.join(os.tmpdir(),'lost-harbour-')),output=path.resolve('outputs','lost-harbour')
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(s=>s&&existsSync(s))
@@ -53,8 +54,7 @@ async function berth(i,landing=false){
     await p.locator('#deck-action').getByText('Withdraw order').waitFor()
   }
 }
-try{
-  await start()
+async function playLostHarbour(){
   for(const [i,name] of ['Glasswake','Willow Hands'].entries()){
     const p=await open(i);await p.locator('#deck-found').click();await p.locator('#deck-charter-name').fill(name)
     await p.locator('#deck-merchant').check();await p.locator('#deck-founder button[type=submit]').click()
@@ -123,5 +123,15 @@ try{
     assert.equal(paid.interregions.own.receipt.amount,5)
     console.log('T'+back.homecoming.since+' departure, T15 cold return and lost Marsh Fell; barge sold',paid.interregions.own.receipt.amount,'credits at T'+paid.interregions.own.receipt.tide)
   }
+}
+try{
+  await start()
+  if(process.argv.includes('--reedbank')){
+    await playReedbank({open,close,view,reach,salt,berth,pages,mkdir,output:path.resolve('outputs','reedbank'),idle:process.argv.includes('--idle'),
+      restart:async()=>{
+        const port=Number(new URL(host.url).port)
+        await browser.close();browser=null;await host.close();host=null;await start(port)
+      }})
+  }else await playLostHarbour()
   assert.deepEqual(errors,[])
 }finally{try{if(browser)await browser.close()}finally{if(host)await host.close();await rm(dir,{recursive:true,force:true})}}

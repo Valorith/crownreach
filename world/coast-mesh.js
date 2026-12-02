@@ -643,11 +643,90 @@ export function saltTrain(boat,laden=true){
   root.add(b.mesh());root.userData.walk=walk;return root
 }
 
+// Reedbank is part of Galehaven's public salt quay. Both banks retain their footprint at every stage.
+export function reedbank(lots){
+  const b=new Surface(),origin=regionalPosition(ochre.nodes.market)
+  b.id='market'
+  const channel=[[-1.70,-2.02],[-1.47,-1.64],[-1.18,-1.35],[-1.04,-1.00],[-1.13,-.63],[-1.01,-.32],[-.78,-.08]]
+  const widths=[.09,.38,.48,.48,.41,.33,.11]
+  function strip(rows,tints){
+    for(let i=1;i<rows.length;i++)for(let k=0;k<tints.length;k++)
+      b.quad(rows[i-1][k],rows[i][k],rows[i][k+1],rows[i-1][k+1],tints[k])
+  }
+  // Vary the near and far banks independently around a continuous navigable channel.
+  for(const side of [-1,1]){
+    const bank=[],path=[]
+    for(const [i,[x,z]] of channel.entries()){
+      const a=channel[Math.max(0,i-1)],c=channel[Math.min(channel.length-1,i+1)]
+      const len=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=(c[1]-a[1])/len*side,nz=-(c[0]-a[0])/len*side
+      const pt=(offset,y)=>[x+nx*offset,y,z+nz*offset]
+      const lip=.09+.014*Math.sin(i),w=widths[i]*(side===1?1:.75)
+      bank.push([pt(lip-.055,-.022),pt(lip,.075),pt(lip+.075,.145),pt(lip+w,.15),pt(lip+w+.15,.047),pt(lip+w+.21,-.025)])
+      path.push([pt(lip+w*.41,.154),pt(lip+w*.72,.156)])
+    }
+    strip(bank,['#c9b993','#917b5e','#a7ae73','#899e6f','#c9bc92'])
+    if(lots>=1&&side===1)strip(path,['#d7b785'])
+  }
+  const piling=(x,z)=>beam(b,[x,-.025,z],[x,.21,z],.025,'#705845')
+  function jetty(x,z,n){
+    for(let i=0;i<n;i++)b.quad([x-.12,.19,z+i*.063],[x+.12,.19,z+i*.063],[x+.12,.19,z+i*.063+.053],[x-.12,.19,z+i*.063+.053],'#c5996a')
+    for(const u of [-.10,.10])for(const d of [0,(n-1)*.063])piling(x+u,z+d)
+  }
+  jetty(-1.40,-1.13,4)
+  // A narrow punt and its painter follow the inside of the bend in all three views.
+  const hull=[[-1.09,-.97],[-1.035,-.89],[-1.060,-.72],[-1.12,-.60],[-1.16,-.72],[-1.14,-.90]]
+  for(let i=0;i<hull.length;i++){
+    const [x,z]=hull[i],[u,v]=hull[(i+1)%hull.length]
+    b.quad([x,.030,z],[u,.030,v],[u,.095,v],[x,.095,z],'#975f46')
+    b.tri([x,.055,z],[u,.055,v],[-1.10,.055,-.80],'#775a41')
+  }
+  beam(b,[-1.14,.083,-.82],[-1.045,.083,-.80],.016,'#e4bd87')
+  beam(b,[-1.09,.09,-.97],[-1.30,.20,-.96],.006,'#cfb487')
+  home(b,-1.54,.15,-1.07,.29,-.38,'#87664d','#e5ca96')
+  for(const [x,z,h] of [[-1.94,-1.61,.39],[-1.89,-1.51,.28],[-.85,-1.74,.29]]){
+    beam(b,[x,.11,z],[x+.035,.16+h*.58,z],.026,'#795b43')
+    rings(b,x+.03,.14+h*.30,z,[[.055,0],[h*.40,h*.23,h*.32],[h*.33,h*.55,h*.30],[.055,h*.66]],7,'#709470',.5)
+  }
+  if(lots>=1){
+    home(b,-.83,.15,-1.43,.39,.33,'#577d78','#edc596')
+    // The cooper's bentwood sign and pale door lintel face the towpath.
+    beam(b,[-1.01,.44,-1.35],[-1.10,.44,-1.25],.018,'#af885a')
+    rings(b,-1.086,.325,-1.27,[[.042,0],[.051,.064],[.040,.102]],6,'#c89b54')
+    const keg=(x,z)=>rings(b,x,.15,z,[[.059,0],[.073,.06],[.073,.085,undefined,0,0,'#62675b'],[.058,.13]],8,'#bb884d')
+    keg(-.71,-1.15);keg(-.58,-1.24);keg(-.50,-1.16)
+    for(const x of [-1.42,-1.18,-.94])beam(b,[x,.24,-1.47],[x+.055,.24,-1.32],.04,'#d9b385')
+    beam(b,[-1.42,.23,-1.44],[-.86,.23,-1.44],.047,'#a27c57')
+    beam(b,[-1.36,.23,-1.32],[-.81,.23,-1.32],.047,'#a27c57')
+  }
+  if(lots>=2){
+    shadeCanopy(b,-.72,.16,-.80,'#aa5b42')
+    for(const x of [-.95,-.69]){
+      beam(b,[x,.15,-.48],[x,.38,-.56],.016,'#806340')
+      beam(b,[x,.15,-.62],[x,.38,-.56],.016,'#806340')
+    }
+    beam(b,[-.98,.38,-.56],[-.66,.38,-.56],.018,'#b98952')
+    rings(b,-.74,.16,-.79,[[.16,0,.083],[.18,.11,.084],[.18,.13,.084,0,0,'#d4a56e']],4,'#9c754e',.12)
+    for(let i=0;i<4;i++)rings(b,-.85+i*.066,.29,-.79,[[.045,0,.03],[.035,.047,.028]],5,i%2?'#dfba88':'#b66e57')
+    for(const [x,z,col] of [[-.85,-.55,'#527c7b'],[-.61,-.58,'#bc784d']]){
+      rings(b,x,.16,z,[[.036,0],[.057,.12],[.035,.17]],6,col)
+      rings(b,x,.32,z,[[.036,0],[.044,.039],[.032,.072]],6,'#bd916b')
+    }
+    beam(b,[-.52,.16,-.90],[-.52,.86,-.90],.021,'#8d714d')
+    b.tri([-.52,.84,-.90],[-.28,.78,-.85],[-.52,.68,-.90],'#b85f43')
+  }
+  const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  return mesh
+}
+
 export function marketLoads(m,factorSite){
   const b=new Surface()
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){
+      if(id==='market'&&i===4&&m.riverLots===2){
+        rings(b,p.x-.81,.16,p.z-.56,[[.064,0,.045],[.077,.075,.052],[.047,.11,.039]],7,'#edd1a9')
+        continue
+      }
       const x=p.x-.31+(i%2)*.13,z=p.z-.15+Math.floor(i/2)*.15
       rings(b,x,p.y,z,[[.079,0,.058],[.087,.082,.063],[.061,.13,.049],[.045,.145,.035,0,0,'#ebc2b3']],7,'#b38b66',i)
       beam(b,[x-.065,p.y+.095,z],[x+.065,p.y+.095,z],.014,'#d7b080')

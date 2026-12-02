@@ -281,3 +281,7 @@ Run `npm.cmd run world:test` and `npm.cmd run world:browser -- --relief`. Captur
 5. **Release.** Keep public multiplayer and existing saves on the sandbox. Production gates include account-isolated world joins and orders in D1, restoration from a backup, overlapping order versus clock submissions, long-running economy/abuse tests, a six-person playtest, phone map readability and a verified unattended tide with no visitors. The pilot does not migrate any existing game state.
 
 Local captures from the two-profile run are in `outputs/world-pilot/persistent-chart.png` and `outputs/world-pilot/standing-orders-phone.png`.
+
+### Reedbank at Galehaven
+
+Visit the Galehaven Smokehouse or select Pearl Narrows on the strategic chart to see Reedbank. A paid salt delivery from either pan lays the towpath and opens the cooperage. The next paid delivery opens the riverside market. Its fifth rack can buy one more cargo before curing frees space. Its purse, bidding rules and charter credit limit still apply. Any captain can sell, including a newcomer while another crew holds the fishery berth. The buildings stay when the yard empties. An older four-region save starts counting its next paid arrivals because previous saves did not record how many consignments funded public works.

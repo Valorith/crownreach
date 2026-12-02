@@ -667,3 +667,18 @@ At baseline 38cc744, Glasswake's private log recorded the loss but the 390 × 84
 The matched mobile images are `outputs/lost-harbour/before.png` and `outputs/lost-harbour/after.png`. Capture uses the game server and real orders with accelerated local cutoffs. Human comprehension, physical touch, hosted Google identity and unattended hosted timing remain separate checks.
 
 Checkpoint regressions passed all 99 world tests and all five private D1 preview tests. The separate local restore rehearsal recovered a charter with a signed fixture identity and paid one delivery across overlapping callbacks. The browser-only solo regression restored Tern Passage with zero mutating server requests. Both Worker bundles built locally. [Conditions for hosted validation](world/preview/README.md#outstanding-hosted-validation).
+
+## Reedbank riverside settlement
+
+Run `npm.cmd run world:play:reedbank -- --idle` followed by `npm.cmd run world:play:reedbank`. Each command runs on loopback with disposable SQLite, an accelerated tide clock and two isolated Chrome profiles. The game accepts the same charter, loading and berth orders as the normal local chart. Both profiles and the server close and reopen before arrival, then again after payment.
+
+| Same tide 14 | Paid salt arrivals | Shared buildings | Salt racks | Late captain's payment |
+| --- | ---: | --- | ---: | ---: |
+| Elapsed time and local shore salt | 0 | Original landing | 4 | 0 |
+| Two paid consignments | 2 | Towpath, cooperage and market beside the original landing | 5 | 5 credits |
+
+Willow Hands shipped the first load and held the fishery berth at tide 10. Glasswake founded a merchant charter that tide, loaded at the other pan and sold by barge at tide 14. Willow's entire chart response was identical across the private filing. Both captains saw the same completed market after restart. Repeating tide 14 preserved the buyer's ledger, receipt and balance. The deterministic suite also sold into the fifth rack for one credit from the buyer's purse, and refused full-yard and unfunded sales. Public works cap at two improvements. Traffic and wealth can still concentrate at Galehaven.
+
+The D1 restore rehearsal separately observed one cooperage and one five-credit sale. Overlapping callbacks applied three missed tides and zero duplicates. Two replays after restoring the paid snapshot applied zero tides. A snapshot with an impossible third improvement was rejected. The 56-tide seed-143 competition pair also passed in both arrival orders. The late trader earned 21 or 22 gross credits and held three supplied parcels in either rotation. This single seed does not establish long-campaign balance.
+
+At 1100 × 740, the close-view samples stayed near the chart's 30 draws/second budget at both stages, and resting reduced-motion samples drew zero frames. These are 1.2-second local headless Chrome samples. The 390 × 844 profile used the strategic Pearl Narrows mark to open the settlement by keyboard. After losing its WebGL context, the restored chart also exposed the same growth stage through the keyboard-operated market ledger. Fixed-angle captures are `outputs/reedbank/landing-t14.png` and `outputs/reedbank/market-t14.png`. Physical phones, human recognition and a real hosted clock remain untested.

@@ -24,6 +24,8 @@ export function regionalExtension(preset){
 const capacity=8
 const buyCost=2
 const mandateLength=6
+// A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
+function rackCapacity(buyer,market){return buyer.capacity+Number(market.riverLots===2)}
 const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock))
 export function openRegionalRoads(w){
   if(!w.relief||w.interregions)return false
@@ -54,7 +56,8 @@ export function regionalView(w,k,limit){
   if(!atlas)return null
   return {...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
-    return {id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
+    const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,capacity:rackCapacity(cfg.nodes.market,m)}:{}
+    return {...river,id:key,stock:m.stock,supply:{...m.supply},price:bid(cfg,m),till:m.till,cured:m.cured,loadCost:buyCost,
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
@@ -73,7 +76,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     const cfg=regionalCatalog[key],buyer=cfg.nodes.market
     // Shore salt is slow but local. The smokehouse only earns from fish it actually cures.
     if(tide%buyer.consume===0 && m.stock>0){m.stock--;useLot(atlas.fishery,'salt',tide);m.cured++;m.till=Math.min(12,m.till+3)}
-    if(tide%buyer.substitute===0&&m.stock<buyer.capacity){m.stock++;atlas.fishery?.salt.push(null)}
+    if(tide%buyer.substitute===0&&m.stock<rackCapacity(buyer,m)){m.stock++;atlas.fishery?.salt.push(null)}
     for(const id of producers(cfg)){
       const p=cfg.nodes[id]
       if(tide%p.restock===p.phase)m.supply[id]=Math.min(2,m.supply[id]+1)
@@ -103,10 +106,11 @@ export function moveRegionalCargo(w,crowns,tide,limit){
         load.at=course.stops[at];load.step++
         if(load.step<course.stops.length){trader.receipt={result:'moved',tide,at:load.at};continue}
         // A full yard cannot buy another consignment until the smokehouse consumes a load.
-        const reason=m.stock>=buyer.capacity?'yard':m.till<price||price===0?'purse':trader.credit>=capacity?'account':null
+        const reason=m.stock>=rackCapacity(buyer,m)?'yard':m.till<price||price===0?'purse':trader.credit>=capacity?'account':null
         if(reason){load.step--;trader.receipt={result:'waiting',reason,tide,at:load.at};continue}
         const settled=Math.min(price,m.till,capacity-trader.credit)
         m.stock++;atlas.fishery?.salt.push(k.seat);m.till-=settled;trader.credit+=settled;trader.cargo=null
+        if(atlas.fishery&&key==='ochre')m.riverLots=Math.min(2,(m.riverLots??0)+1)
         trader.receipt={result:'sold',region:key,good:load.good,tide,at:load.at,source:load.source,course:load.course,amount:settled,price}
         continue
       }

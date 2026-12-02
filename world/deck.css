@@ -290,3 +290,4 @@
   margin-top:4px;background:none;text-align:left;padding:3px 5px 0 0;font:650 13px/1.2 system-ui
 }
 #return-standard button:focus-visible {outline:2px solid #ffe5a5;outline-offset:-2px}
+#strategic-atlas .atlas-region svg {width:17px;height:17px;vertical-align:-3px;margin-right:4px}

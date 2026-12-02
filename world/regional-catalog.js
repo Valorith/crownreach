@@ -22,6 +22,11 @@ export const ochre={
     barge:{name:'Well & barge',stops:['well','slip','market'],legs:['cart','cart','barge'],hazards:[null,null,null],via:[[],[],[[21,-1],[20,-1],[19,-1],[18,-1],[17,-1],[16,-1],[16,0],[15,1],[15,2]]]}
   }
 }
+export const reedbankStages=[
+  {name:'Reedbank landing',glyph:'barge'},
+  {name:'Reedbank cooperage',glyph:'keg'},
+  {name:'Reedbank market',glyph:'awning'}
+]
 export const regionalCatalog={ochre}
 export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
 export const dustAt=(region,tide)=>region.weather.closed.includes(tide%region.weather.cycle)

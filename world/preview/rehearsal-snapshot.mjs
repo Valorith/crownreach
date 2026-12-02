@@ -22,6 +22,9 @@ function verify(data,scope){
   requireValid(rows.preview_sea.length===1&&row.id===1&&Number.isSafeInteger(row.revision)&&row.revision>=0,'revision')
   const w=JSON.parse(row.state),a=w.interregions,f=a?.fishery
   requireValid(w.version===1&&w.coast?.revision===6&&f?.version===2&&a.jungle&&a.winter,'unsupported coast')
+  const yard=a.markets?.ochre
+  requireValid(yard&&(!Object.hasOwn(yard,'riverLots')||[0,1,2].includes(yard.riverLots)),'river works')
+  requireValid(Number.isSafeInteger(yard.stock)&&yard.stock>=0&&yard.stock<=(yard.riverLots===2?5:4),'salt racks')
   requireValid(Number.isSafeInteger(w.due)&&w.due>0&&Number.isSafeInteger(w.tide)&&w.tide>=4,'deadline')
   requireValid(w.tideLength===undefined||(Number.isSafeInteger(w.tideLength)&&w.tideLength>=5000&&w.tideLength<=86400000),'tide length')
   requireValid(Array.isArray(w.kingdoms)&&w.owners?.length===greatSites.length&&w.respite?.length===w.owners.length,'geography')
