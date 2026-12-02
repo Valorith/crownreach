@@ -1638,3 +1638,23 @@ The reduced-motion touch captain commissioned on T4, then chose the Reed ferries
 The complementary `node world/lost-harbour-browser.mjs --moorings` browser run took two coastal holdings by keyboard. A late touch captain sold Ochre salt for four credits at T10, then shifted mooring for one store and took supplied Alder Weald at T11. Its fallback ledger retained the holding after graphics loss.
 
 The separate `node world/coast-competition.mjs --quick` comparison ran two 56-tide campaigns with the merchant entry times reversed at T11/T25 (seed 143), and replayed the first campaign without a restart. The bearings-following merchant earned 33 credits with early entry and 25 with late entry. Ridge salt supplied 25 and 17 of those respectively. In both rotations the land captain ended with six holdings. Salt drew most of this policy's income, but it chooses the first viable lead and the UI still lists salt first. These runs support showing alternative jobs. They do not measure human preference or establish a need to rebalance fares. Hardware phone taps, screen-reader speech and unaided human discovery remain open.
+
+### A late hawser against a full Alder rack
+
+Run `node world/sedge-browser.mjs --rack-race` for two reduced-motion Chrome profiles, 1120 × 768 and 390 × 844, and a disposable canonical SQLite coast. Replay both branches from the same T15 save. Heather League has one real hawser aboard at Sedge. The incumbent has already filed a sealed order for the other bay. A merchant founded on T14 and commissioned a hawser in time to read a T15 Alder quote of two credits on T17. The incumbent's filing is invisible to the merchant and occupies no space until settlement.
+
+| At the same tide | Heather takes the chute | Heather takes the outer channel |
+| --- | --- | --- |
+| T16 Alder, landed / inbound | 1 / 1 | 0 / 2, Heather at Kingfisher Bend |
+| T17 Alder, landed / inbound | 2 / 0 | 2 / 0 |
+| First paying sale if confirmed on T15 (exact rules) | Marsh, +1 at T18 | Marsh, +1 at T18 |
+| First paying sale after letting the quote expire (browser) | Marsh, +1 at T19 | Marsh, +1 at T19 |
+| T19 after one public rigging order, landed / free | 1 / 1 | 1 / 1 |
+
+At T15 both Alder approaches were quotable. When the merchant also filed for Alder on a copy of that save, the incumbent won priority and the entrant received a missed receipt on T16 with zero pay. The browser captain instead kept the quote open across cutoff. Confirmation correctly disabled, booked nothing, and offered a review. Changing to Marsh required a fresh confirmation. Closing both profiles and restarting the outer-channel branch recovered the sealed Marsh order and Heather's boat at the bend. T17 then showed one private coil in the merchant's hold with a net frame reserved at Marsh. From the expanded hold, a 44-pixel keyboard/touch control now goes straight to Alder's public rack. Previously a captain inspecting cargo for Marsh had no link there. A same-tide refresh retained the single T19 payment. The incumbent collected two credits for its own earlier Alder delivery.
+
+**Scope of the diversion.** Rainward chooses the course at boarding. No existing rain or flood reroutes an underway Heather packet. After the merchant actually reads the quote, the outer branch changes only that boat's course in the closed disposable save. This measures whether a loaded boat taking the longer channel changes access or payout. It does not show an NPC autonomously diverting for weather. The separate coastal relief transport check uses an existing, legal diversion order for an NPC's loaded packet. In the Alder swell the sheltered course delivers at T32 versus T34 outside, once in either case. That relief contract and the hawser rack serve different markets.
+
+Run `node --test --test-name-pattern="either captain can reserve|loaded company packet" world/jungle.test.mjs world/relief.test.mjs` for the transport and capacity checks. In both seat rotations one captain could take both bays with a two-coil load. From T9 both coils were public, and the other captain could fit one to free a bay at T14. With nobody using the rack it stayed full through T24. Slow public consumption can therefore block sales at Alder even after exclusive transit reservations end. The paired scenario demonstrates an alternate payout under one busy tide and seat priority; it does not measure overall market balance.
+
+Matched phone evidence is in `outputs/alder-rack-race/chute-rack-t16.png`, `outer-rack-t16.png` and `late-cargo-t17.png`. Browser checks used Chrome 158 with emulated touch. Physical-phone use remains unverified.

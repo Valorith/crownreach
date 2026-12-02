@@ -104,7 +104,7 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
   packet.innerHTML=reedSign('canoe')+'<span></span>'
   packet.onclick=()=>{const run=latest?.interregions?.jungle?.packet;if(run)pick(run.at)}
   el.append(packet)
-  const manifest=loomManifest(el,ticket,key=>{course=key;update(latest,place)})
+  const manifest=loomManifest(el,ticket,key=>{course=key;update(latest,place)},()=>pick('winch'))
   const crossing=sillTicket(box,{pick,file,plot,ticket});let yard='loom'
   const create=(parent,label,symbol,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=reedSign(symbol)+'<span></span>';b.lastChild.textContent=label;b.onclick=fn;parent.append(b);return b}
   action.onclick=async()=>{if(working)return

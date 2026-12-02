@@ -176,3 +176,38 @@ test('a persistent peaceful guild and six affiliated applicants can settle each 
     console.log('Peaceful guild from tide',from,'for 72 tides, applicants',size,'posted',posted.size,'delivered by all',settled.size,'credited stores',credited,'returned to issuers',returned,'guild seals',seals,'unfilled guild bids',crowded)
   }
 })
+
+test('a loaded company packet can spend one diversion to beat the Alder swell',()=>{
+  const w=createCoast(0,true),entrant=found(w,'Reed',0,'merchant')
+  proceed(w,28)
+  const seat=3,k=w.kingdoms[seat],bid=routes(w,seat,65,108).find(q=>q.course==='outside')
+  assert.ok(k.npc&&bid.wait>0)
+  assert.ok(routes(w,entrant,65,108).some(q=>q.call===bid.call))
+  // Isolate the transport phase: exercise each legal company order explicitly.
+  // The ordinary NPC chooser does not issue an underway diversion.
+  function advance(w,tide){
+    const events=[]
+    movePackets(w,[w.kingdoms[seat]],tide,events)
+    w.tide=tide
+    return events
+  }
+  file(w,seat,bid);advance(w,29)
+  const loaded=structuredClone(k.cargo),stock=w.relief.stock[65]
+  assert.equal(loaded.loaded,29)
+  for(const diverted of [false,true]){
+    const branch=structuredClone(w),carrier=branch.kingdoms[seat]
+    assert.deepEqual(carrier.cargo,loaded)
+    if(diverted)file(branch,seat,chart(branch,seat).relief.quotes.find(q=>q.call===loaded.call&&q.course==='sheltered'))
+    let deliveries=0
+    for(let tide=30;tide<=34;tide++){
+      deliveries+=advance(branch,tide).filter(e=>e.kind==='relief'&&e.seat===seat).length
+      if(tide===30&&diverted){
+        assert.equal(carrier.cargo.diverted,true)
+        assert.deepEqual(chart(branch,seat).relief.quotes,[])
+      }
+      if(tide<=32&&!diverted)assert.equal(carrier.packetReceipt.result,'swell')
+    }
+    assert.equal(deliveries,1);assert.equal(carrier.lastDelivery.tide,diverted?32:34)
+    assert.equal(branch.relief.stock[65],stock);assert.equal(carrier.cargo,null)
+  }
+})

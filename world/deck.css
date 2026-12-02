@@ -523,6 +523,8 @@
 .loom-manifest .parcel-inspect[aria-expanded=true] strong::after{transform:rotate(225deg);vertical-align:-2px}
 .loom-manifest i{display:flex}
 #voyage .loom-manifest svg,.loom-manifest svg{width:26px;height:26px}
+#voyage .loom-manifest .parcel-rack,.loom-manifest .parcel-rack{min-height:44px;padding:5px 9px;background:#37574e;color:#fff1d1;border:1px solid #9b9d78;border-radius:4px}
+.loom-manifest .parcel-rack[hidden]{display:none}
 .loom-manifest .parcel-tray p{margin:6px 0;font:600 11px/1.2 system-ui}
 .parcel-outlets{display:grid;gap:3px}
 #jungle-slip .parcel-outlets button,#jungle-ledger .parcel-outlets button{border-left:3px solid #598270;background:#e9e4ca}

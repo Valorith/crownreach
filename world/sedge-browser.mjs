@@ -13,15 +13,16 @@ if(before)for(const file of ['coast-camera.js','coast-mesh.js','jungle-mesh.js']
   reference.set(file,execFileSync('git',['show','5aa75bc:world/'+file],{encoding:'utf8'}))
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'cr-sedge-yard-'))
+const joint=process.argv.includes('--rack-race')
 const inventory=process.argv.includes('--inventory')
 const packet=inventory||process.argv.includes('--packet'),seine=packet&&process.argv.includes('--seine')
-const out=inventory?path.join('outputs','rainward-inventory'):packet?path.join('outputs','rainward-packet'):visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
+const out=joint?path.join('outputs','alder-rack-race'):inventory?path.join('outputs','rainward-inventory'):packet?path.join('outputs','rainward-packet'):visual?path.join('outputs','sedge-riverbank',before?'before':'after'):path.join('outputs','sedge-house'),errors=[]
 let browser
 async function voyage(plan){
-  let host,port=0,clock=0
+  let host,port=0,clock=0,file=path.join(temp,plan+'.sqlite')
   const people=[],cookies=[]
   async function start(){
-    host=await serve({regions:'play',file:path.join(temp,plan+'.sqlite'),port,now:()=>clock})
+    host=await serve({regions:'play',file,port,now:()=>clock})
     port=Number(new URL(host.url).port)
   }
   async function open(i){
@@ -95,6 +96,14 @@ async function voyage(plan){
     }
     await until(5)
     assert.equal((await state(0)).interregions.jungle.sedgeFit,plan==='idle'?null:plan)
+    if(joint){
+      const {rackRace}=await import('./rack-race-browser.mjs')
+      await rackRace({temp,base:file,out,found,open,close,yard,until,state,
+        restart:async(next,at)=>{file=next;clock=at;await start()},
+        switchCourse:async(change)=>{await host.close();host=null;change(file);await start()},
+        setTime:at=>{clock=at},time:()=>clock})
+      return
+    }
     if(packet){
       await until(14);const late=await found(1),phone=await yard(1)
       await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
@@ -284,6 +293,6 @@ try{
   await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true})
   console.log('Chrome',browser.version())
-  for(const plan of packet?['wheel']:['idle','wheel','loft'])await voyage(plan)
+  for(const plan of packet||joint?['wheel']:['idle','wheel','loft'])await voyage(plan)
   assert.deepEqual(errors,[])
 }finally{try{await browser?.close()}finally{await rm(temp,{recursive:true,force:true})}}

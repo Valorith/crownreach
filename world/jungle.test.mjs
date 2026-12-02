@@ -369,3 +369,22 @@ test('Heather finances one surplus Sedge line for the warned ferry, leaving anot
   const cold=JSON.parse(JSON.stringify(solo));tick(cold);tick(solo);assert.deepEqual(cold,solo)
   assert.deepEqual([at(solo,4).own.credit,at(solo,builder).jungle.rack,at(solo,builder).jungle.packet.delivered],[7,1,52])
 })
+
+test('either captain can reserve two Alder bays in transit and either can use the landed goods',()=>{
+  for(const first of [true,false]){
+    const {w,a,b}=setup();openAtlas(w)
+    const holder=first?a:b,other=first?b:a
+    file(w,holder,loom('loom','double'));until(w,6);file(w,holder,ship('meander'))
+    assert.equal(at(w,other).jungle.space,2,'a sealed order occupies no bay')
+    tick(w)
+    assert.deepEqual([at(w,other).jungle.rack,at(w,other).jungle.space],[0,0])
+    assert.equal(at(w,holder).own.cargo.coils,2)
+    until(w,8);assert.equal(at(w,holder).own.cargo.at,'bend')
+    until(w,9);assert.equal(at(w,holder).own.cargo,null)
+    const quiet=structuredClone(w);until(quiet,24)
+    assert.equal(at(quiet,other).jungle.rack,2,'unused public stock can block further Alder sales')
+    until(w,13);file(w,other,{type:'timber',crest:15,rig:true});tick(w)
+    assert.deepEqual([at(w,other).jungle.rack,at(w,other).jungle.space],[1,1])
+    assert.equal(at(w,holder).own.credit,4)
+  }
+})

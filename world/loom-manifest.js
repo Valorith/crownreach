@@ -33,13 +33,23 @@ export function coilParcel(v,id){
     stock:a.jungle.fiber[id],note:filed?'Dispatch filed · pickup T'+(v.tide+1):outlets?'':'Freight hold occupied',ends:outlets?.ends}
 }
 
-export function loomManifest(el,ticket,showCourse){
+export function loomManifest(el,ticket,showCourse,visitRack){
   const rail=document.createElement('section')
   rail.className='loom-manifest';rail.hidden=true
   rail.setAttribute('aria-label','Your consignment')
   rail.innerHTML='<button type="button" class="parcel-inspect"><i></i><span><b></b><small></small></span><strong></strong></button><div class="parcel-tray" hidden><p></p><div class="parcel-outlets"></div></div>'
   el.prepend(rail)
   const [inspect,tray]=rail.children,[mark,caption,quantity]=inspect.children,[note,slots]=tray.children
+  const rack=document.createElement('button')
+  rack.type='button';rack.className='parcel-rack';rack.textContent='Inspect Alder repair rack'
+  rack.onclick=e=>{
+    visitRack()
+    if(e.detail===0){
+      const heading=el.closest('#jungle-ledger')?.querySelector('h3')??document.getElementById('deck-name')
+      heading?.focus({preventScroll:true})
+    }
+  }
+  tray.append(rack)
   const offers=new Map()
   let latest,parcel,place,open=false
   function expand(on){
@@ -70,6 +80,8 @@ export function loomManifest(el,ticket,showCourse){
     else delete rail.dataset.parcel
     el.toggleAttribute('data-has-parcel',Boolean(parcel))
     if(!parcel)return
+    rack.hidden=parcel.kind!=='cargo'
+    if(!rack.hidden)rack.textContent='Inspect Alder repair rack · '+v.interregions.jungle.space+' free'
     if(mark.dataset.id!==parcel.icon){mark.innerHTML=markSvg(parcel.icon);mark.dataset.id=parcel.icon}
     caption.firstChild.textContent=parcel.label
     caption.lastChild.textContent=parcel.line;quantity.textContent='×'+parcel.count
