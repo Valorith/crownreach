@@ -6,6 +6,12 @@ For a reproducible 56-tide contest between an established crown, two merchant ch
 
 For a fresh, disposable table on one laptop, run `npm.cmd run world:playtest`. The [two-captain playtest sheet](LOCAL-PLAYTEST.md) covers opening the two profiles, the ten-minute session, returning, stopping and resetting.
 
+## Booking rose salt
+
+At Rose Steps or Fennec Pans, the slatted crate shows how many loads the pan can supply. The hand and coin show Galehaven's current bid. Select **Ridge** or **Barge** to compare the forecast arrival and any hold at the crossing. **Confirm booking** files the voyage for the next tide. Its seal shows the exact trade credit and stores due if the cargo loads. The return arrow discards the quote. A filed voyage can still be withdrawn before the tide.
+
+Another captain can take the last load. If stock or terms change while the ticket is open, review the new quote. The arrival receipt shows the price actually credited. These controls also work in the market logbook.
+
 ## Reedbank and Amber Dye Gardens
 
 The bend at Galehaven (tile 8) opens a cart lane onto the adjoining productive estate, Amber Dye Gardens (tile 48), after its first paid salt delivery. From the smokehouse choose **Visit Amber Dye Gardens**, or select the estate on the map. **Build drying floor** uses one order, one store, and one earned trade credit. After two paid deliveries, **Roof the salt loft** upgrades that floor for one store and two credits. Each completed stage adds one rack at Galehaven for every carrier. The market's purse, bids, consumption and towpath closures still govern whether a load can sell.
@@ -339,5 +345,5 @@ Run `npm.cmd run world:campaign:coast` for two local 144-tide campaigns. Add `--
 ## Next local design milestones
 
 1. **Construction and tile fit.** Use the Reedbank drying floor and upgrade as the first player-built civic district. Rehearse an occupied estate with a nearby moving unit at normal touch zoom. Try a larger-footprint isolated fixture only if placement and camera adjustments leave a demonstrated collision. Keep chart scale, adjacency and saves stable.
-2. **Markets and trade.** Compare a real stall transaction at close and strategic zoom with HomeGrown's object-side controls. Put the good, available quantity, price, route, arrival and confirmation beside the cargo or modeled stall. Preserve keyboard, touch and ledger access.
+2. **Markets and trade.** The first salt voyage now uses a stall-side quote, costed seal, and paid landing receipt. Use playtest observations before applying this pattern to other goods.
 3. **Item administration.** Seed a persisted catalog from actual salt, pitch, raincord and granary definitions. Stable item IDs survive renames and are shared by inventory, cargo and markets. Each definition has an original icon. Distinguish tradable goods, placeable structures and any necessary cosmetic props. Goods can be icon-only in inventory and use a cargo model where shown in the world. Placeables require validated model IDs per build and upgrade stage, a footprint, costs and stat ranges. The in-game editor must show model assignments or their absence, allow search, creation and edits, and retire an in-use item from new circulation while preserving existing holdings and orders. Draft changes need explicit validation and activation before they can affect the economy. The first local fixture must demonstrate a persisted edit reaching both inventory and market, validate model and icon references, and prove ordinary accounts cannot read or mutate the editor through server endpoints.

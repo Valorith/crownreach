@@ -185,6 +185,33 @@ async function playCordTrace(){
   assert.deepEqual(errors,[])
   console.log('T5: both outlets open. Marsh selected by keyboard; private filing survived restart. T6: frame booked, Sedge traced the Alder flood chute at 390px and dispatched in the fallback ledger. T8: one net, one hawser; +1 and +2 credits; duplicate callback advanced zero.')
 }
+async function saltCounterRace(){
+  const p=pages[0]
+  await region(0,'march')
+  const stall=p.locator('#march-slip')
+  await stall.getByRole('button',{name:'Visit Fennec Pans'}).press('Enter')
+  await stall.getByRole('button',{name:/^Well & barge/}).press('Enter')
+  assert.match(await stall.locator('.salt-docket').innerText(),/1 load/)
+  assert.equal((await read(0)).me.order,null)
+  const visible=await read(0)
+  await salt('Fennec Pans',/^Well & barge/)
+  assert.deepEqual(await read(0),visible)
+  await reach(5)
+  await stall.getByText('Quote changed',{exact:true}).waitFor()
+  assert.match(await stall.locator('.salt-docket').innerText(),/0 loads/)
+  assert.ok(await stall.locator('.march-file').isDisabled())
+  assert.equal((await read(0)).me.order,null)
+  await salt('Rose Steps',/^Well & barge/,0)
+  const views=await away(9)
+  for(const [i,v] of views.entries()){
+    const r=v.interregions.own.receipt
+    assert.equal(r.result,'sold');assert.equal(r.tide,i?8:9);assert.equal(r.source,i?'fennec':'rose')
+    assert.equal(v.interregions.own.credit,r.amount)
+    await pages[i].locator('#deck-detail').getByText('Salt sold · '+r.amount+' credits',{exact:true}).waitFor()
+  }
+  console.log('Fennec at T4: one public load. Another captain filed privately. T5: zero stock, old confirmation disabled. Rose alternative settled T9. Sales:',views.map(v=>v.interregions.own.credit))
+  assert.deepEqual(errors,[])
+}
 async function returnPost(){
   const ordinary=await away(5)
   assert.ok(ordinary.every(v=>v.homecoming==null))
@@ -361,6 +388,7 @@ async function playCampaign(){
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  if(process.argv.includes('--salt-counter'))return saltCounterRace()
   if(process.argv.includes('--return-post'))return returnPost()
   if(process.argv.includes('--cord-trace'))return playCordTrace()
   const first=await pair();common(first)

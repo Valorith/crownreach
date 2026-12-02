@@ -214,7 +214,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       heading.tabIndex=-1;heading.focus({preventScroll:true})
     }
   }
-  const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt}
+  const relayControls={follow:toggleSalt,isFollowing:()=>followingSalt,reload}
   const desk=regionalDesk($('march-slip'),{visitWard:()=>{pick(reedbankWard.estate,null,true);$('deck-name').focus({preventScroll:true})},...relayControls,file:submit,signalTow,onCourse:paint,pick:pickMarch,plot:(s,c)=>coast?.markMarch(s,c)})
   const ledgerDesk=regionalDesk($('march-ledger').lastElementChild,{...relayControls,file:submit,signalTow,pick:id=>{stopSalt();station=id;paint()},plot:()=>{}})
   const winter=winterDesk($('winter-slip'),{file:submit,pick:pickMarch,plot:(s,c,both)=>coast?.markMarch(s,c,both)})
@@ -296,6 +296,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   }
   function pickMarch(id){
     if(!allStops[id])return
+    if(mode!=='march'||station!==id)desk.discard()
     stopSalt()
     if(survey&&id!==survey.site)survey=null
     stow()
@@ -446,6 +447,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
   function pick(id,kind,travel=false){
+    desk.discard()
     stopSalt();stow();coast?.markMarch(null,null);folded=false
     freight.reset(kind==='Receiving quay'?id:null)
     choice=id;unit=kind;mode=id==null?'idle':'tile'
@@ -581,7 +583,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
         $('deck-detail').textContent=eta.towpath?'Towpath closed until T'+eta.tide+'.':desk.course==='ridge'?
           (eta.held?'Dust delays this load '+eta.held+(eta.held===1?' tide.':' tides.'):'Clear at crossing.'):'Change from cart to barge here.'
         action('Book at '+ochre.nodes[survey.source].name,'chart',()=>{
-          const source=survey.source;pickMarch(source);$('deck-name').focus({preventScroll:true})
+          const source=survey.source;pickMarch(source);desk.review();$('deck-name').focus({preventScroll:true})
         })
       }else if(returnReceipt?.site===station&&station!=='loft'&&canVisitEarnedBerth(v)){
         action('Visit earned berth','flag',()=>{visitStamp(v);$('deck-name').focus({preventScroll:true})})

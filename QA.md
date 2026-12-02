@@ -1,5 +1,36 @@
 # Crownreach release checklist
 
+## Salt counter, booking and paid arrival
+
+On `676c0ba`, a fresh captain saw three station buttons, two routes, a bid, weather, two descriptions and a load button together. The two-unit fee appeared twice without its source. The revised stall shows stock and current bid with distinct pictograms. Choosing a route prepares a quote with both arrivals still visible. Back returns keyboard focus to that route. Only the seal files an order. The charge uses the actual credit-first funding rule, and the buyer's bid may move before sale.
+
+The packaged local Worker was opened through **Four-region solo practice** in fresh Chromium profiles. At T4 Red Notch dust delayed the ridge three tides (arrival T10). The well and barge course arrived T8. The first quote cost two stores on loading and the sale earned five credits. A new quote after cold reopen drew its two units entirely from earned credit. Discarding it kept the balance. An explicit refresh and, separately, an attempted confirmation just after cutoff both replaced a T4 Rose quote (one load) with T5 terms (two loads). Neither filed the stale order. Confirming the new route settled at T9. The ledger-only run disabled WebGL. The solo tests observed zero HTTP mutations.
+
+The independent landmark run paid five credits on the T8 barge and four on the dust-delayed T10 ridge. At T8 the quoted ridge became the faster route, T11 against T12. Those comparisons use actual courses and settlements.
+
+Two synthetic accounts also competed for the last Fennec load on the private local Worker/D1. Filing a rival tender left the other chart unchanged. After the tide the open quote showed zero stock and disabled booking. The losing captain could book at Rose instead. With both profiles closed, overlapping callbacks advanced four tides once. The Fennec and Rose sales returned to their respective owners at T8 and T9 for five credits apiece.
+
+| Matched T4 barge quote | Before | After |
+| --- | ---: | ---: |
+| Desktop, 1000 × 660 | 248 × 287 px | 240 × 180 px |
+| Portrait, 390 × 844 | 224 × 287 px | 240 × 180 px |
+| Landscape, 740 × 360 | 310 × 219 px | 310 × 170 px |
+
+Both routes, the discard control and the booking seal measured at least 44 × 44 px. The landscape review caught a simulated hover that washed out the seal. The final touch target retained an opaque dark background. The touch regression also checked that a near miss and a pinch cannot file a booking, and that resuming a hidden tab settles only once. Browser emulation, keyboard, and the accessible logbook were exercised. Physical phones, screen-reader speech, human discovery times and hosted scheduling remain separate checks.
+
+```powershell
+npm.cmd run build:sites
+node tests/first-voyage.mjs --counter --film
+node tests/first-voyage.mjs --counter --phone --requote
+node tests/first-voyage.mjs --counter --phone --missed-cutoff
+node tests/first-voyage.mjs --counter --phone --landscape
+node tests/first-voyage.mjs --counter --ledger
+node world/preview/canonical-campaign.mjs --salt-counter
+```
+
+Evidence is in `outputs/salt-counter/`. The separate Reedbank browser regression still picked the completed salt loft and its riverside stall at normal scale. It did not measure picking a moving unit in a crowded city. The six PNG files match the before/after desktop, phone and landscape views. `rose-stall-to-paid-quay.webm` records the actual packaged game from course selection to settlement, with the local fixture clock advancing tides.
+
+
 ## Reedbank grows onto Amber Dye Gardens
 
 All three local Worker/D1 runs ended at tide 14 with the same 1120 × 760 camera, regional weather and two synthetic accounts. A 390 × 844 merchant filed the civic orders at the selected estate. A second merchant joined at T9. The first two columns record choices and public results, and the last records actual personal balances.

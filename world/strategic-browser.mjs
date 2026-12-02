@@ -15,7 +15,7 @@ export async function strategicRun({open,reopen,state,tide,errors}){
   await phone.locator('#deck-wide').tap();await phone.locator('#voyage[data-wide=true]').waitFor()
   const lead=desk.locator('#footing-choices').getByRole('button',{name:/Carry rose salt/})
   await lead.press('Enter')
-  await tide(0,5);await desk.locator('#march-slip .march-file').press('Enter')
+  await tide(0,5);await desk.locator('#march-slip').getByRole('button',{name:/^Ridge road/}).press('Enter');await desk.locator('#march-slip .march-file').press('Enter')
   await desk.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()
   assert.equal((await state(1)).interregions.own.cargo,null)
   const loaded=await tide(0,6)

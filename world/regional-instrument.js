@@ -1,5 +1,9 @@
 import {ochre,reedbankWard,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
+ back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
+ stock:'<path fill="#c58a58" d="m3 10 9-3 9 3-1 10-8 2-8-3z"/><path fill="#ebc7ac" d="m4 10 4-6 3 3 4-5 5 8-8 3z"/><path d="m4 14 8 3 8-3m-8-1v9"/>',
+ bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
+ seal:'<path fill="#e9d2a3" d="M4 3h12v15H4z"/><path d="M7 6h6m-6 3h5"/><path fill="#bd6b4f" d="m15 13 3 1 2-1 1 8-4-2-3 2z"/><circle fill="#dfa76b" cx="17" cy="13" r="4"/><path d="m15 13 1.5 1 2-2"/>',
  relay:'<path d="M5 21V3"/><path fill="#376d6b" d="m6 4 15 2-4 4 3 4-14-2z"/><path fill="#f3cd87" d="m10 5 3 4-3 3-2-.3 2.6-3L8 4.6z"/>',
  scales:'<path d="M12 3v16M5 7l14-2m-13 2-3 7h6zm12-2-3 8h6z"/><path fill="#c69d68" d="M2 14h8q-4 6-8 0zm12-1h8q-4 6-8 0zM7 21l5-4 5 4z"/>',
  coin:'<ellipse fill="#ddaf61" cx="12" cy="15" rx="8" ry="5"/><ellipse fill="#f2ce85" cx="12" cy="11" rx="8" ry="5"/><path d="m9 11 3-2 3 2-3 2z"/>',
@@ -44,12 +48,27 @@ export function wardDesk(el,file,visit){
     }
   }
 }
-export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard}){
+export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFollowing,visitWard,reload}){
   el.innerHTML='<div class="march-stations"></div><div class="march-courses"></div><p class="march-terms"></p><p class="march-moving"></p><button class="march-file" type="button"></button>'
   const stations=el.children[0],courses=el.children[1],terms=el.children[2],moving=el.children[3],button=el.children[4]
+  const docket=document.createElement('div'),signature=document.createElement('div'),discard=document.createElement('button')
+  docket.className='salt-docket'
+  docket.innerHTML='<span>'+sign('stock')+'<b>Rose salt<small></small></b></span><span>'+sign('bid')+'<b>Galehaven<small></small></b></span>'
+  docket.setAttribute('role','group');docket.setAttribute('aria-label','Salt market quote')
+  const changeNotice=document.createElement('span')
+  changeNotice.className='salt-change';changeNotice.setAttribute('role','status');docket.append(changeNotice)
+  el.insertBefore(docket,courses)
+  signature.className='salt-signature';el.append(signature);signature.append(button,discard)
+  discard.type='button';discard.className='salt-discard';discard.setAttribute('aria-label','Discard salt quote')
+  discard.title='Back to route comparison';discard.innerHTML=sign('back');discard.hidden=docket.hidden=true
+  const seal=document.createElement('span'),costLine=document.createElement('small')
+  seal.className='salt-seal';seal.innerHTML=sign('seal')
+  const face=document.createElement('span'),faceLabel=document.createElement('b')
+  face.append(faceLabel,costLine)
+  let quoted=null,stale=false
   const pennant=document.createElement('button')
   pennant.type='button';pennant.className='salt-relay';pennant.hidden=true
-  pennant.innerHTML=sign('relay')+'<span></span>';el.insertBefore(pennant,button)
+  pennant.innerHTML=sign('relay')+'<span></span>';el.insertBefore(pennant,signature)
   pennant.onclick=()=>follow?.()
   moving.setAttribute('role','status')
   const chain=document.createElement('div'),tally=document.createElement('div')
@@ -88,26 +107,44 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   }
   let lastView,lastKey
   const nav=[...producers(ochre),'market'].map(id=>[id,add(stations,ochre.nodes[id].name,id==='market'?'fish':'salt',()=>pick(id))])
-  const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>{route=id;update(lastView,lastKey);onCourse?.()})])
+  function quoteKey(v,id,way){
+    const m=v.interregions.regions.find(r=>r.id===ochre.id),lane=m.courses[way]
+    return JSON.stringify([v.tide,id,way,m.supply[id],m.price,m.loadCost,lane.tide,lane.held,lane.towpath,
+      Math.min(m.loadCost,v.interregions.own?.credit??0),v.me?.order])
+  }
+  function review(way){
+    route=way;stale=false;quoted=quoteKey(lastView,lastKey,way)
+    update(lastView,lastKey);onCourse?.()
+  }
+  const lanes=Object.entries(ochre.courses).map(([id,c])=>[id,add(courses,c.name,id==='ridge'?'cart':'barge',()=>review(id))])
+  discard.onclick=()=>{
+    quoted=null;stale=false;update(lastView,lastKey);onCourse?.()
+    lanes.find(([key])=>key===route)[1].focus({preventScroll:true})
+  }
   async function send(cmd){if(running)return;running=true;button.disabled=true;factorButton.disabled=true
+    const focusLoad=cmd?.type==='regional-load'&&document.activeElement===button
     const focusTender=cmd?.type==='river-timber'&&timber.contains(document.activeElement)
     let failure
-    try{await file(cmd)}catch(e){failure=e.message}
+    try{await file(cmd)}catch(e){failure=e.message;if(cmd?.type==='regional-load')await reload?.()}
     finally{
       running=false;button.disabled=false
       if(lastView)update(lastView,lastKey)
-      if(failure)moving.textContent=failure
-      else if(focusTender&&!button.hidden)button.focus({preventScroll:true})
+      if(failure){moving.textContent=failure;moving.dataset.failed='true'}
+      else if((focusTender||focusLoad)&&!button.hidden)button.focus({preventScroll:true})
     }
   }
   for(const [b,use,glyph] of [[sell,'sale','coin'],[repair,'repair','timber']]){
     b.innerHTML=sign(glyph)+'<span></span>'
     b.onclick=()=>send({type:'river-timber',region:'ochre',crest:lastView.interregions.regions[0].towpath.crest,use})
   }
-  button.onclick=()=>send(order)
+  button.onclick=()=>{
+    if(order?.type==='regional-load'&&quoted!==quoteKey(lastView,lastKey,route)){review(route);return}
+    void send(order)
+  }
   factorButton.onclick=()=>send({type:'regional-factor',region:ochre.id,source:lastKey})
   function update(v,id){
-    lastView=v;lastKey=id
+    if(lastKey!==id){quoted=null;stale=false}
+    lastView=v;lastKey=id;delete moving.dataset.failed
     const m=v.interregions?.regions.find(r=>r.id===ochre.id);if(!m)return
     showWard(v,m,id==='market')
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'
@@ -191,18 +228,65 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       repair.title='Haul the timber for one store. Every barge may unload next tide.'
     }
     if(pending?.type==='river-timber')report=(pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
-    if(moving.textContent!==report)moving.textContent=report
+    const paidLanding=Boolean(watching&&paid&&id==='market')
+    el.dataset.paidLanding=String(paidLanding)
+    if(paidLanding){
+      if(!moving.querySelector('svg'))moving.innerHTML=sign('bid')+'<span></span>'
+      moving.lastChild.textContent=report
+    }else if(moving.textContent!==report||moving.firstElementChild)moving.textContent=report
     button.hidden=false;button.disabled=running||!v.me
     if(regional){order=null;button.textContent='Withdraw order'}
     else if(load&&!(id==='market'&&own.credit)){button.hidden=true}
-    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route};button.textContent=(pending?'Replace order':'Load rose salt')+' · 2';button.disabled||=!m.supply[id]||Boolean(v.me?.cargo||own?.cargo)||(v.me?.stores??0)+(own?.credit??0)<2}
+    else if(home){order={type:'regional-load',region:ochre.id,source:id,course:route};button.disabled||=!m.supply[id]||Boolean(v.me?.cargo||own?.cargo)||(v.me?.stores??0)+(own?.credit??0)<2}
     else if(id==='market'&&own?.credit){
       const available=Math.min(v.interregions.drawRoom,own.credit)
       order={type:'trade-draw',region:ochre.id}
       button.textContent=available?(pending?'Replace order · draw ':'Draw balance · ')+available:'Treasury full · credit held'
       button.disabled||=available===0
+      if(paidLanding&&!available)button.hidden=true
     }
     else button.hidden=true
+
+    const selling=home&&!load&&!regional
+    el.dataset.stall=String(selling)
+    docket.hidden=!selling
+    if(!selling){quoted=null;stale=false}
+    else if(quoted&&quoted!==quoteKey(v,id,route)){quoted=null;stale=true}
+    const changed=stale?'Quote changed. Review a route before booking.':''
+    if(changeNotice.textContent!==changed)changeNotice.textContent=changed
+    el.dataset.quoted=String(Boolean(quoted))
+    discard.hidden=!selling||!quoted
+    signature.hidden=button.hidden&&discard.hidden
+    button.removeAttribute('aria-label')
+    button.classList.remove('salt-confirm')
+    if(selling){
+      stations.hidden=Boolean(quoted)
+      const [stock,buyer]=docket.children
+      stock.lastChild.lastChild.textContent=m.supply[id]+(m.supply[id]===1?' load':' loads')
+      stock.title=m.supply[id]+' loads of rose salt available at '+selected.name
+      buyer.lastChild.lastChild.textContent='Bid now · '+m.price
+      buyer.title='Galehaven currently offers '+m.price+' trade credits per load. Payment uses the bid and available credit space at delivery.'
+      for(const [way,b] of lanes){
+        const arrival=m.courses[way],delay=arrival.towpath?'Towpath':arrival.held?'Dust +'+arrival.held:''
+        b.lastChild.textContent=(way==='ridge'?'Ridge':'Barge')+' · T'+arrival.tide+(delay?' · '+delay:'')
+        b.setAttribute('aria-label',ochre.courses[way].name+' · T'+arrival.tide+(delay?' · '+delay:''))
+      }
+      const credit=Math.min(own?.credit??0,m.loadCost),stores=m.loadCost-credit
+      const cost=[stores?stores+(stores===1?' store':' stores'):'',credit?credit+(credit===1?' credit':' credits'):''].filter(Boolean).join(' + ')
+      button.classList.add('salt-confirm')
+      if(!button.contains(face))button.replaceChildren(seal,face)
+      faceLabel.textContent=quoted?(pending?'Confirm replacement':'Confirm booking'):stale?'Quote changed':'Review load'
+      costLine.textContent=quoted?cost+' on loading':''
+      costLine.hidden=!quoted
+      button.setAttribute('aria-label',quoted?(pending?'Confirm replacement':'Confirm')+' · '+cost+' if loaded':
+        stale?'Quote changed. Review current terms':'Review salt loading quote')
+      button.title=quoted?ochre.courses[route].name+' to Galehaven, expected tide '+m.courses[route].tide+'. Charged only when loaded. The bid can change before sale.':'Review the current load and route before filing.'
+      if(quoted)button.setAttribute('aria-description',button.title)
+      else button.removeAttribute('aria-description')
+    }else{
+      button.title='';button.removeAttribute('aria-description')
+      for(const [,b] of lanes)b.removeAttribute('aria-label')
+    }
   }
-  return {update,get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
+  return {update,review:()=>review(route),discard:()=>{quoted=null;stale=false},get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
 }
