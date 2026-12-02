@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {createCoast,found,chart,setOrders,tick,PERIOD,routes} from './engine.mjs'
+import {openAtlas} from './regional-trade.mjs'
+import {createReliefCoast,createCoast,found,chart,setOrders,tick,PERIOD,routes} from './engine.mjs'
 import {defenderBook} from './coast-trials.mjs'
 import {openSea} from './store.mjs'
 const sail=(w,id,order,policy='harvest')=>setOrders(w,id,{tide:w.tide,policy,order})
@@ -113,4 +114,36 @@ test('an offline charter builds, serves its neighbour and restocks once after a 
     assert.deepEqual(sea.read(keeper).homecoming,v.homecoming);assert.equal(sea.advance().ticks,0)
     assert.deepEqual(sea.history(),Array.from({length:9},(_,i)=>i+1))
   }finally{sea?.close();rmSync(dir,{recursive:true,force:true})}
+})
+
+test('same opening: taking a third title or provisioning the Tern harvest leaves another captain a foothold',()=>{
+  const start=createReliefCoast(0)
+  openAtlas(start)
+  const keeper=found(start,'Alder Crown'),packet=found(start,'Bend Packet',0,'merchant')
+  const estate=chart(start,keeper).me.estate
+  assert.equal(estate,36)
+  for(const developing of [false,true]){
+    const w=structuredClone(start)
+    sail(w,keeper,developing?{type:'build',tile:estate}:{to:9,effort:2})
+    sail(w,packet,{to:35,effort:1})
+    assert.equal(chart(w,packet).kingdoms[keeper].order,undefined)
+    assert.deepEqual(chart(w,packet).houses.sites,[])
+    tick(w)
+    assert.equal(w.owners.filter(s=>s===keeper).length,developing?2:3)
+    assert.equal(w.kingdoms[keeper].stores,developing?5:8)
+    assert.equal(w.owners[35],packet)
+    const restored=JSON.parse(JSON.stringify(w))
+    to(w,8);to(restored,8)
+    assert.deepEqual(JSON.parse(JSON.stringify(w)),restored)
+    assert.equal(w.relief.stock[estate],developing?2:1)
+    assert.equal(w.kingdoms[keeper].stores,12)
+    assert.equal(chart(w,packet).routes.length,5)
+    if(developing){
+      assert.equal(chart(w,keeper).houses.sites[0].stock,1)
+      assert.equal(chart(w,packet).houses.sites[0].stock,undefined)
+      assert.equal(chart(w,packet).journal.at(-1).events.some(e=>e.kind==='grain-issued'),false)
+    }
+    to(w,10)
+    assert.equal(w.relief.stock[estate],2)
+  }
 })

@@ -76,3 +76,40 @@ export function drawHouses(v,id){
   const labels=on?[...new Set([id,...reach])].map(t=>'<text class="grain-place" x="'+tiles[t].xy[0]+'" y="'+(tiles[t].xy[1]+(t===id?-24:22))+'">'+name(t)+'</text>').join(''):''
   return '<g class="works-ink" aria-hidden="true">'+dots+sites+plan+labels+'</g>'
 }
+
+export function estateDesk(el,file){
+  const summary=el.querySelector('summary'),emblem=summary.querySelector('svg'),label=summary.lastElementChild
+  const use=el.querySelector('.grain-use'),note=el.querySelector('.grain-state'),button=el.querySelector('button')
+  let selected=null,symbol='',action=null
+  button.onclick=()=>file(action)
+  return (v,tile,busy)=>{
+    const house=v.houses?.sites.find(h=>h.tile===tile),q=v.houses?.quotes.find(s=>s.tile===tile)
+    const site=q??house
+    el.hidden=!site
+    if(tile!==selected){el.open=false;selected=tile}
+    if(!site)return
+    const mine=house?.keeper!=null&&house.keeper===v.me?.seat
+    const filed=v.me?.order?.type==='build'&&v.me.order.tile===tile
+    const shape=site.kind+'/'+(house?.keeper===null)
+    if(shape!==symbol){symbol=shape;emblem.innerHTML=granary(site.kind,house?.keeper===null)}
+    label.textContent=title(site.kind)+(filed?' · filed':q?' · '+q.cost+' stores':mine?' · '+house.stock+'/'+house.capacity:'')
+    const own=v.houses.sites.find(h=>h.keeper!=null&&h.keeper===v.me?.seat)
+    const coverage=site.kind==='crown'?'Rescues one flooded crop in the keeper’s linked realm.':'Rescues one flooded crop within two land steps. Neighbours have first call.'
+    use.textContent=coverage+(site.next?' Next surge T'+site.next.tide+' at '+name(site.next.tile)+'.':'')
+    const issue=v.journal.at(-1)?.events.find(e=>e.kind==='grain-issued'&&e.houseTile===tile)
+    let status
+    if(q){
+      status='Opens with one barrel. Every third tide, a working crop and supply can buy one refill for 1 store.'+
+        (own?' Moving the crew closes '+name(own.tile)+' and forfeits its grain.':'')
+    }else if(mine){
+      status=(house.linked?'Linked reserve':'Cut off · refill suspended')+(issue?' · Supplied '+name(issue.tile)+' on T'+v.tide+'.':'')
+    }else status=house.keeper==null?'Vacant walls can be refitted by a supplied landholder.':'Kept by '+v.kingdoms[house.keeper].name+'.'
+    if(note.textContent!==status)note.textContent=status
+    if(!q&&!filed&&document.activeElement===button)summary.focus({preventScroll:true})
+    action=filed?null:{type:'build',tile}
+    button.hidden=!q&&!filed
+    button.disabled=busy||(!filed&&(!q||v.me.stores<q.cost))
+    if(button.hidden)return
+    button.textContent=filed?'Withdraw granary charter':(v.me?.order?'Replace order · ':'')+(q?.cost===3?'Refit':'Build')+' · '+(q?.cost??0)+' stores'
+  }
+}

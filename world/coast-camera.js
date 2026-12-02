@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,returnStandard,supplyCord,coastalWatch,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
+import {reedbank,returnStandard,supplyCord,coastalWatch,estateGranary,harbourRing,geography,buildLand,rillwaterWorks,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -584,7 +584,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible)continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
@@ -621,6 +621,22 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
     if(cordMesh){scene.remove(cordMesh);disposeObject(cordMesh);cordMesh=null}
     if(read){cordMesh=supplyCord(read.chain,read.broken);scene.add(cordMesh)}
     renderer.shadowMap.needsUpdate=true;wake()
+  }
+  const granaries=new Map()
+  function updateGranaries(v){
+    const sites=v.houses?.sites??[]
+    for(const [tile,model] of granaries){
+      if(sites.some(s=>s.tile===tile))continue
+      scene.remove(model);disposeObject(model);granaries.delete(tile);renderer.shadowMap.needsUpdate=true
+    }
+    for(const site of sites){
+      const signature=[site.kind,site.keeper,site.stock].join('/')
+      const old=granaries.get(site.tile)
+      if(old?.userData.signature===signature)continue
+      if(old){scene.remove(old);disposeObject(old)}
+      const model=estateGranary(site);model.userData.signature=signature
+      granaries.set(site.tile,model);scene.add(model);renderer.shadowMap.needsUpdate=true
+    }
   }
   let watchModel=null,watchTile=null
   function updateWatch(v){
@@ -705,7 +721,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onPan}){
         renderer.shadowMap.needsUpdate=true
       }
     }
-    updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
+    updateGranaries(v);updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
     const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
     const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
     if(keyLanding!==landingKey){

@@ -237,7 +237,7 @@ Run `npm.cmd run world:browser -- --pilots` for the keyboard-funded crossing and
 
 ### Charter a granary
 
-On the local relief coast, open **Storehouses**, select a holding, then choose **File building charter**. The survey marks the proposed house and at-risk harvests. The desk quotes the price, capacity and next exposed crop. Five stores and one tide order open a house with one barrel. Reusing vacant walls costs three. The crew can run one site, so moving it closes the former house and forfeits its grain. The investment settles after raids. A lost or disconnected building site costs nothing and the existing crew stays put if its original holding survives.
+Select a supplied holding on the 3D coast and open **Crown granary** or **Parish granary** to inspect the price and the next exposed crop. Select the finished building to inspect its reserve and current-tide service. In the accessible chart, open **Storehouses**, select a holding, then choose **File building charter**. The survey marks the proposed house and at-risk harvests. The desk quotes the price, capacity and next exposed crop. Five stores and one tide order open a house with one barrel. Reusing vacant walls costs three. The crew can run one site, so moving it closes the former house and forfeits its grain. The investment settles after raids. A lost or disconnected building site costs nothing and the existing crew stays put if its original holding survives.
 
 | Site | Who it can feed during a surge | What is at stake |
 | --- | --- | --- |

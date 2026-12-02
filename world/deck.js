@@ -1,3 +1,4 @@
+import {estateDesk} from '/house-view.js'
 import {bankSupply,showSupplyControl} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {strategicAtlas} from '/strategic-atlas.js'
@@ -35,6 +36,9 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let bankReading=null,bearing=null
   let followingSalt=false
+  const granaryControl=$('estate-granary')
+  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))())
+  granaryControl.addEventListener('toggle',()=>{if(coast&&!disabled)anchorCard()})
   let returnReceipt=null,berthFlash=null,focusAfterZoom=false
   // A captain can reach the ticket before the camera finishes traveling from the strategic view.
   ctx.addEventListener('focusin',()=>{focusAfterZoom=false})
@@ -363,7 +367,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
     const lowLandscape=cw>ch&&ch<=450
-    const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march')&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
+    const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march'||!granaryControl.hidden)&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
     const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
     const partner=bankReading&&coast.project(choice===bankReading.root?bankReading.chain.at(-1):bankReading.root,.33)
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
@@ -388,7 +392,15 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){stopSalt();stow();coast?.markMarch(null,null);folded=false;freight.reset(kind==='Receiving quay'?id:null);choice=id;unit=kind;mode=id==null?'idle':'tile';const route=state?.routes.find(r=>r.to===id);effort=route?.approach?landingTerms(route,state.me.stores).crew:1;notice='';coast?.choose(id,travel,kind);paint()}
+  function pick(id,kind,travel=false){
+    stopSalt();stow();coast?.markMarch(null,null);folded=false
+    freight.reset(kind==='Receiving quay'?id:null)
+    choice=id;unit=kind;mode=id==null?'idle':'tile'
+    const route=state?.routes.find(r=>r.to===id)
+    effort=route?.approach?landingTerms(route,state.me.stores).crew:1
+    notice='';coast?.choose(id,travel,kind);paint()
+    if(kind==='Granary'&&!granaryControl.hidden)granaryControl.open=true
+  }
   function busyRun(fn){return async()=>{if(busy)return;busy=true;paint()
     try{await fn()}catch(e){notice=e.message;await reload()}finally{busy=false;paint()}}}
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
@@ -412,6 +424,7 @@ export function deck({submit,signalTow,standWatch,moveMooring,found,reload,ackno
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp))
     ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
+    showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
     coast?.showSupply(bank)

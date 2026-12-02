@@ -1150,3 +1150,21 @@ Reproduce with `npm.cmd run build:sites`, `node tests/touch-coast.mjs` and `node
 3. In the isolated frontier, tap **Rillwater Reach** and immediately rotate during the approach. Check that Merehaven stays selected, the tide control clears the wordmark and the charter button clears the browser chrome, notch and home indicator. Repeat with larger system text.
 
 One headless screenshot sampled 350 ms after rotation showed the ticket over a flat background. The later settled capture shows Rose Steps; the run completed its voyage. Check for a visible blank frame during actual device rotation. All 15 frontier, regional trade and packaged Worker/D1 tests passed. Native iOS Safari, OS suspension or process eviction, the software keyboard, safe-area insets and real finger accuracy remain physical-device gates.
+
+## Tern Spice Gardens estate charter
+
+From the canonical local coast at tide 4, a new crown chose between committing two crew to a neutral landing and spending five stores to open a parish granary. A second, initially landless charter filed for tile 35 in both branches. The measured rules comparison used harvest in both branches.
+
+| Result | Expand | Build at Tern Spice Gardens |
+| --- | ---: | ---: |
+| Crown holdings / stores at T5 | 3 / 8 | 2 / 5 |
+| Available Tern market lots after the T8 surge | 1 | 2 |
+| Second captain's legal landing routes at T8 | 5 | 5 |
+| Available Tern lots at T10 | 2 | 2 |
+
+The granary bought one refill at T6 and issued a barrel at T8. Its benefit was timing during the surge. Development still uses the existing tide order and single crew. Direct chartering, the finished building, its private loading apron and the service receipt are presentation changes. The simulation and save format retain their existing semantics.
+
+- `npm.cmd run world:test` includes the matched decision, a JSON rejoin with identical final state, competitor privacy, old worlds, invalid construction, capture and refit, third-tide purchasing and offline settlement.
+- `node world/estate-browser.mjs` runs two fresh local worlds in Chrome. A player founds from the map, takes a two-crew landing in one world and files construction at 390 px in the other. A separate cookie identity uses the local game API for its own foothold. Each world closes, reopens from SQLite at T8 and verifies both accounts. The browser picks the physical granary, reads the reserve and current-tide service, and reopens the accessible Storehouses ledger with WebGL disabled. The camera probe only frames the photos and locates the land for touch input. Orders and outcomes come from the running game.
+- `npm.cmd run test:sites` built the release Worker and passed its local D1 concurrency, restart, deadline and desktop smoke test.
+- Fixed camera, same tide, reduced motion: `outputs/estate-charter/expansion-t8.png` and `outputs/estate-charter/parish-t8.png`. Node and Chrome used isolated, disposable local saves. Physical phone legibility and human preference between the two openings remain untested.

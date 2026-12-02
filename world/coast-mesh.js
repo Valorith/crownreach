@@ -1316,6 +1316,46 @@ export function supplyCord(chain,broken){
   return b.mesh()
 }
 
+// Raised on mushroom stones, with the loading apron facing the near bank.
+export function estateGranary(site){
+  const b=new Surface(),ground=geography[site.tile],active=site.keeper!=null
+  const roof=!active?'#98866c':site.kind==='crown'?'#bd8e4b':'#527e76'
+  const at=(x,y,z)=>[x,y,z]
+  for(const x of [-.25,.25])for(const z of [-.16,.16]){
+    rings(b,x,-.15,z,[[.055,0],[.045,.24],[.084,.255],[.073,.285]],7,'#998d72')
+  }
+  const cross=[[-.22,.13],[-.22,.40],[-.17,.51],[0,.63],[.17,.51],[.22,.40],[.22,.13]]
+  for(let i=1;i<cross.length;i++){
+    const [z,y]=cross[i-1],[v,h]=cross[i]
+    b.quad(at(-.31,y,z),at(.31,y,z),at(.31,h,v),at(-.31,h,v),i===1||i===6?'#c99c68':roof)
+    for(const x of [-.31,.31])b.tri(at(x,.27,0),at(x,y,z),at(x,h,v),'#a97f55')
+  }
+  for(const x of [-.30,-.10,.10,.30])beam(b,at(x,.13,.224),at(x,.405,.224),.015,'#6d513b')
+  beam(b,at(-.35,.633,0),at(.35,.633,0),.019,'#dbb173')
+  b.quad(at(-.34,.135,.17),at(.34,.135,.17),at(.34,.135,.38),at(-.34,.135,.38),'#be945f')
+  b.quad(at(-.105,.14,.230),at(.105,.14,.230),at(.105,.38,.230),at(-.105,.38,.230),active?'#475247':'#775844')
+  if(active){
+    for(const x of [-.12,.12])beam(b,at(x,.39,.22),at(x,.46,.34),.011,'#785c40')
+    b.quad(at(-.15,.39,.22),at(.15,.39,.22),at(.15,.46,.34),at(-.15,.46,.34),'#d9ad72')
+    beam(b,at(.265,.43,0),at(.265,.79,0),.011,'#775a3e')
+    b.tri(at(.265,.78,0),at(.46,.72,.038),at(.265,.66,0),seatInks[site.keeper%seatInks.length])
+  }else{
+    beam(b,at(-.10,.16,.24),at(.10,.35,.24),.019,'#d2aa73')
+  }
+  if(active && site.stock===undefined){
+    b.quad(at(-.10,.15,.235),at(.10,.15,.235),at(.10,.37,.235),at(-.10,.37,.235),'#a98256')
+  }
+  // Counts are only present in the keeper's projection of the world.
+  for(let i=0;i<(site.stock??0);i++){
+    const x=-.21+i*.14
+    rings(b,x,.136,.30,[[.049,0],[.061,.039],[.061,.047,undefined,0,0,'#586054'],[.062,.079],[.060,.088,undefined,0,0,'#586054'],[.05,.125]],8,'#c29c64')
+  }
+  const mesh=b.mesh()
+  mesh.position.set(ground.x+.30,ground.y,ground.z+.33)
+  mesh.rotation.y=-.18;mesh.userData.tile=site.tile;mesh.userData.unit='Granary'
+  return mesh
+}
+
 export function coastalWatch(tile){
   const b=new Surface(),p=geography[tile],x=p.x-.31,z=p.z+.48,y=p.y
   b.id=tile
