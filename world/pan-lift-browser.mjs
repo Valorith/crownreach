@@ -83,7 +83,7 @@ try{
     const desk=p.locator('#winter-slip')
     const resin=await desk.locator('.winter-terms [data-mark=resin]').innerHTML()
     await lanes.getByRole('button',{name:/Lee cutter/}).press('Enter')
-    await desk.locator('.winter-status').getByText(/Dress 2 nets/).waitFor()
+    await desk.locator('.winter-status').getByText(/Stock 1 keg for net dressing/).waitFor()
     await lanes.getByRole('button',{name:/Fennec Pans/}).press('Enter')
     await desk.locator('.winter-file').press('Enter')
     assert.equal(await desk.locator('.regional-booking [data-mark=resin]').innerHTML(),resin)

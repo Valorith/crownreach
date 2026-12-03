@@ -1,5 +1,5 @@
 import {passageSignal} from '/shipment-chart.js'
-import {bookingTerms} from '/booking-terms.js'
+import {bookingTerms,loftPitchUse} from '/booking-terms.js'
 import {bookingSlip} from '/booking-slip.js'
 import {markSvg,supplyRow} from '/item-marks.js'
 import {registerPlate,sign} from '/regional-instrument.js'
@@ -202,7 +202,7 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
     if(comparing){
       cmd={type:'winter-run',region:cfg.id,source:id,course:route}
       const quote=bookingTerms(v,cmd),cost=offer.provisions?'1 store':'no stores'
-      const service=pans?'Line the lift · 1 extra public salt lot':'Dress 2 nets · salt needed for catch'
+      const service=pans?'Line the lift · 1 extra public salt lot':loftPitchUse(m)
       let line=service
       if(!quote?.available){
         if(!v.me)line='Found a charter to book'

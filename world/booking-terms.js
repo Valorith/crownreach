@@ -3,6 +3,9 @@ import {whiteReach,leePassage} from './winter-catalog.js'
 import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,shellStairDry} from './jungle-catalog.js'
 
 const quantity=(count,unit)=>count+' '+unit+(count===1?'':'s')
+export function loftPitchUse(winter){
+  return 'Stock 1 keg for net dressing · '+quantity(winter.nets,'net')+' on hand'
+}
 export function bookingTerms(v,cmd){
   const a=v?.interregions,k=v?.me
   if(!a||!k||v.settling)return null
@@ -47,7 +50,7 @@ export function bookingTerms(v,cmd){
     const route=c.name+' → Marsh Net Loft · T'+eta.tide
     const supply=quantity(stock,'keg')+' · '+quantity(m.berths,'berth')+' shared'
     const crossing=cmd.course==='cutter'?'Lee passage':eta.held?'Ice wait +'+eta.held:'Firm crossing'
-    return paper('pitch','resin','Rimepine pitch',route,supply,crossing+' · +'+quantity(fee,'credit')+' · dresses 2 nets',
+    return paper('pitch','resin','Rimepine pitch',route,supply,crossing+' · +'+quantity(fee,'credit')+' · '+loftPitchUse(m),
       c.provisions?quantity(c.provisions,'store'):'Crew berth · no stores',
       !occupied&&stock>0&&m.berths>0&&m.purse>=c.fee&&k.stores>=c.provisions&&(own?.credit??0)+fee<=8)
   }
