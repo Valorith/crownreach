@@ -2,9 +2,8 @@ import * as oidc from 'openid-client'
 import { generateKeyPairSync, createHash, sign } from 'node:crypto'
 import assert from 'node:assert/strict'
 // In-process provider fixture. Only the authorization page is simulated by the browser driver.
-export function issuerFixture() {
-  const issuer = 'https://issuer.example.test',
-    clientId = 'crownreach-test',
+export function issuerFixture(issuer='https://issuer.example.test') {
+  const clientId = 'crownreach-test',
     codes = new Map()
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 }),
     jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'local-test', alg: 'RS256', use: 'sig' }
@@ -74,5 +73,12 @@ export function issuerFixture() {
     target.searchParams.set('state', alter === 'state' ? 'incorrect' : params.get('state'))
     return target
   }
-  return { config, stats, issue }
+  async function respond(req){
+    const url=new URL(req.url)
+    assert.equal(url.origin,issuer)
+    if(url.pathname==='/.well-known/openid-configuration')return Response.json(config.serverMetadata())
+    assert.ok(['/token','/jwks'].includes(url.pathname))
+    return config[oidc.customFetch](req.url,{body:await req.text()})
+  }
+  return {config,stats,issue,respond}
 }

@@ -81,3 +81,11 @@ The normal build commands are `npm.cmd run build:sites` and `npm.cmd run world:p
 | Private, `world/preview/dist/server/index.js` | 1,406,258 | `30eeb527baa7620d63c5e9578d385cd2f74e20d6211352f4531484f7323beca5` |
 
 For a future public candidate the rollback target is **saved v6** (`appgver_ddbd5a5829cc8191857c23188f0150eb`), with its recorded archive checksum and settings revision 5 above. For the private trial, the tested recovery inputs are a scoped snapshot and an empty dedicated database. Local fixtures provide no hosted deployment ID, snapshot or schedule authorization.
+
+## Unified root candidate (local release rehearsal)
+
+Run `npm.cmd run test:unified-package` with local Chrome, OpenSSL and the installed dependencies. The test launches a loopback HTTPS fixture, a synthetic Google issuer and disposable workerd/D1. It builds the ordinary table release and the candidate; the same two browser profiles and databases survive the switch. The candidate server is in `.crownreach/unified-release/dist/server/index.js`. Its companion world migrations are outside the legacy migration directory.
+
+- **Locally passed** — signed-out landing, three code-flow callbacks, direct authenticated return to /, logout revocation and re-entry, legacy room and browser-only solo save retained. Two captains switched between 3D and chart at one revision, filed concurrent private orders and reopened the ferry once. Cold reads agreed after two overdue tides. Missing, aliased and swapped database bindings failed closed.
+- **Hosted gate** — confirm the platform supports an independently provisioned WORLD_DB alongside the existing table/session DB. The documented Sites manifest provides one D1 binding. Do not apply the separate world migrations to the table database. Before any release, back up both stores, verify roles and restore on isolated storage, and retain v7 as the application rollback.
+- **Still requires authorized live verification** — actual Google consent, callback, logout and independent rejoin on the real origin; static assets and readback against correctly bound hosted data. The package advances due tides on authenticated visits. Unattended scheduling is unverified. No writer route is included.

@@ -1,10 +1,12 @@
 import { practiceAssets } from './practice-assets.mjs'
 import { build } from 'esbuild'
 import { readFile, mkdir, copyFile, cp, stat } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath,pathToFileURL } from 'node:url'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 const root = fileURLToPath(new URL('../', import.meta.url))
+const unified=process.argv.includes('--unified')
+const output=path.join(root,unified?'.crownreach/unified-release/dist':'dist')
 const files = {
   '/': 'index.html',
   '/app.js': 'app.js',
@@ -29,23 +31,27 @@ const assets = Object.fromEntries(
   ),
 )
 Object.assign(assets, await practiceAssets(root))
+if(unified){
+  const {unifiedAssets}=await import('./unified-assets.mjs')
+  await unifiedAssets(root,assets)
+}
 const manifest = JSON.parse(await readFile(path.join(root, '.openai/hosting.json'), 'utf8'))
 assert.equal(manifest.d1, 'DB')
 assert.equal(manifest.static, undefined)
-await mkdir(path.join(root, 'dist/.openai'), { recursive: true })
+await mkdir(path.join(output, '.openai'), { recursive: true })
 await copyFile(
   path.join(root, '.openai/hosting.json'),
-  path.join(root, 'dist/.openai/hosting.json'),
+  path.join(output, '.openai/hosting.json'),
 )
-await cp(path.join(root, 'drizzle'), path.join(root, 'dist/.openai/drizzle'), { recursive: true })
+await cp(path.join(root, 'drizzle'), path.join(output, '.openai/drizzle'), { recursive: true })
 await build({
   absWorkingDir: root,
-  entryPoints: ['worker/index.js'],
+  entryPoints: [unified?'worker/unified.js':'worker/index.js'],
   bundle: true,
   format: 'esm',
   platform: 'browser',
   target: 'es2022',
-  outfile: 'dist/server/index.js',
+  outfile: path.join(output,'server/index.js'),
   plugins: [
     {
       name: 'original-atlas-assets',
@@ -61,9 +67,10 @@ await build({
     },
   ],
 })
-const file = new URL('../dist/server/index.js', import.meta.url)
+if(unified)await cp(path.join(root,'world/preview/drizzle'),path.resolve(output,'../world-migrations'),{recursive:true})
+const file = pathToFileURL(path.join(output,'server/index.js'))
 const mod = await import(file)
 assert.equal(typeof mod.default.fetch, 'function')
 console.log(
-  'Validated Sites Worker at dist/server/index.js (' + (await stat(file)).size + ' bytes).',
+  'Validated '+fileURLToPath(file)+' (' + (await stat(file)).size + ' bytes).',
 )

@@ -1,3 +1,4 @@
+import {orderBody} from './order-body.mjs'
 import assets from 'soundings:preview-assets'
 import {requireWorldStorage} from './storage-boundary.mjs'
 import {visit,ChartError} from './sea.mjs'
@@ -7,24 +8,6 @@ import {legacyKey,legacyName,linkLegacy,signInPage,claimPage,clearLegacy} from '
 
 const responses={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}
 const reply=(status,body,other={})=>Response.json(body,{status,headers:{...responses,...other}})
-async function orderBody(request){
-  const reader=request.body?.getReader()
-  if(!reader)throw new ChartError(400,'Missing order.')
-  const decoder=new TextDecoder()
-  let size=0,body=''
-  for(;;){
-    const {value,done}=await reader.read()
-    if(done)break
-    size+=value.length
-    if(size>2048){await reader.cancel();throw new ChartError(413,'Order is too large.')}
-    body+=decoder.decode(value,{stream:true})
-  }
-  try{
-    const input=JSON.parse(body+decoder.decode())
-    if(!input || typeof input!=='object' || Array.isArray(input))throw Error()
-    return input
-  }catch{throw new ChartError(400,'Send a JSON order object.')}
-}
 export async function handle(request,env,now=Date.now){
   const url=new URL(request.url)
   const owner=request.headers.get('oai-authenticated-user-id')
