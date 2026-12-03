@@ -537,8 +537,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
           top=Math.max(62,Math.min(top,viewButton.offsetTop-height-6))
         }
       }
+    }else if(lowLandscape&&mode==='march'&&!viewButton.hidden&&left>pt.x&&top+height>viewButton.offsetTop){
+      // A route button at the end of a wide ticket can land beneath the chart switch.
+      const beside=viewButton.offsetLeft-width-6
+      if(left>beside){
+        if(beside>=pt.x+4)left=beside
+        else if(pt.x>=width+gap+12)left=pt.x-width-gap
+      }
     }
-    // Keep the chart switch and the object's controls independently tappable.
     if(phone && !viewButton.hidden && left+width>viewButton.offsetLeft-6){
       top=Math.min(top,Math.max(78,viewButton.offsetTop-height-6))
     }

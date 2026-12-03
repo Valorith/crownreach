@@ -2788,3 +2788,13 @@ At 390 × 844 the card previously covered 26.2% of the viewport and now covers 1
 All eight enabled inspector buttons received keyboard focus in order with a clear center hit at each size. The touch-emulated city walk reached Amber Dye Gardens, Rowan weighhouse, the cargo at Sirocco Slip and Galehaven again. The chart round trip kept the market selected. There were zero gameplay callbacks, unexpected requests, page errors or extra draws in the final 700 ms idle interval on each layout. Physical handset use remains untested.
 
 Matched local captures are in `outputs/galehaven-inspector/`, named by width. Player directions are in `outputs/city-freight-walk/two-minute-walk.md`.
+
+## Compare Rose Steps and Cairnwick on a small screen
+
+Local read-only T4 opening projections reproduce the two route desks. At Rose Steps compare Red Notch (T10, three tides of dust delay) and Well & barge (T8), then discard the one-store quote. At Cairnwick compare the sled to Marsh (T7, +2 credits), cutter to Marsh (T8, +1) and packet to Fennec (T9, +2). Review the packet and press Escape. The selected commodity remains visible in both yards.
+
+The 740 × 360 landscape chart switch used to intercept the center of Cairnwick's Ice road control. Tab could focus the control, but a tap there would select the chart. The regional inspector now fits beside the switch when there is room. An actual tap opened Blue Gate. Galehaven kept its existing receiving-yard placement at 844 × 390.
+
+At 390 × 844 portrait, 740 × 360 landscape and native 200% Chrome zoom (632 × 377 CSS pixels), all seven salt and nine pitch controls received focus and passed the center-point hit test. Comparing two salt routes produced two click events. Comparing three pitch routes and opening the quote produced four. Both final confirmation buttons passed the hit test, cancellation filed nothing, and each 2D/3D round trip kept the selected yard. The run used isolated reduced-motion Chrome contexts, intercepted local assets and no backend. It observed zero action callbacks, unexpected requests or page errors. Physical phones and settlement were outside this check.
+
+Matched captures: `outputs/regional-market-coverage/before-landscape.png` and `after-landscape.png`.
