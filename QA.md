@@ -2020,3 +2020,22 @@ Run `node world/preview/canonical-campaign.mjs --lift-reserve --dray-yard --dray
 Five samples per viewport through close-to-medium wheel zoom checked projected geometry, including the cart, canopy, loading ramp and supports. The final placement left at least 3.2 px of separating space along the wheel-track normal and at least 72 px of screen margin at those samples. The first approach failed this clearance check and was moved forward. Cursor drift at the roof was 0.19 px on desktop and 0.26 px at phone width. Pan issued no order, and settled reduced-motion views drew zero additional frames in 350 ms. Results are local headless Chrome observations; arbitrary camera positions, human finger accuracy, hardware Safari and other GPU performance are unmeasured.
 
 Original procedural model and lane: `world/coast-mesh.js`. Staging and motion: `world/coast-camera.js`. Selection and controls: `world/deck.js`. Matched frames live under `outputs/tamarisk-dray/{before,after}/` (`phone-close.png`, `phone-medium.png`, `desktop-close.png`, `desktop-medium.png`). The real T9–T10 viewport recording is `outputs/tamarisk-dray/after/salt-dray.webm`.
+
+### Reedbank cart road from Amber to Rowan
+
+From Galehaven Smokehouse, visit Amber Dye Gardens. With a drying floor in place, **Survey Rowan Roads** frames the two neighboring parcels together. The string, corner posts and porch ridge show where the cart road and weighing bay would go. **Review roof at Amber** returns to the existing priced order. Touring the survey is free. The completed cart road has a timber crossing at the tile boundary and ends at the weighing porch. Growth leaves the river bend, cottages, floor and public land ownership in place.
+
+Two real local Chrome profiles used the canonical Worker/D1 campaign. Each branch starts with the same actions through tide 13, including two paid salt deliveries. At tide 13 the 390 px captain surveyed the neighboring parcel while the other profile kept its own view. Neither account’s state changed on inspection. Only one branch filed the roof for 1 store and 2 trade credits. Both profiles and the gateway closed before tide 14. Two concurrent local advances applied the single due tide once, and replay applied zero. Reopened profiles agreed on the completed stage.
+
+| Same tide and camera | Keep the drying floor | Roof the loft |
+| --- | --- | --- |
+| Public capacity at tide 14 | 6 racks | 7 racks |
+| Rowan Roads | Bare verge | Graded cart lane and open public weighing porch |
+| Later captain’s Rose Steps barge sale at tide 18 | 5 credits | 5 credits |
+| Location of the first load shown on reload | Existing yard | Occupied Rowan weighing bench |
+
+The upgraded run selected both distinct roofs using desktop mouse clicks and 390 px touch taps (4/4). The wheel zoom moved the projected roof point by 0.34 px at desktop width and 0.27 px at phone width. Dragging away left the inspector closed and both game states unchanged. The desktop captain also navigated the survey and booking controls with Enter. Both profiles used reduced motion. These are automated local desktop Chrome and touch-emulation checks. Physical-phone finger accuracy and live hosting still need separate verification.
+
+Reproduce with `node world/preview/canonical-campaign.mjs --rowan-road=floor --capture` and then `node world/preview/canonical-campaign.mjs --rowan-road=roof --capture`. Matched views are under `outputs/rowan-cart-road/` as `floor-T14-desktop.png`, `roof-T14-desktop.png`, the corresponding `-phone.png` pair and `private-survey.png`. Authored geometry and materials live in `world/coast-mesh.js`; survey staging and framing live in `world/coast-camera.js`. No additional texture or model files are required.
+
+The world regression suite passed 164/164. `npm run test:unified-package` built and exercised the exact local Worker package with two concurrent orders, a delivered pitch voyage, restored legacy table and solo save, three rejected storage bindings and zero browser errors. The construction-specific comparison above ran on the local canonical Worker preview.

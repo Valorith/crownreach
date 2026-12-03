@@ -29,6 +29,7 @@ async function start(measure,storage=dir){
   for(const [i,account] of ['Cairn','Lantern'].entries()){
     const ctx=contexts[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1120,height:760},hasTouch:Boolean(i),reducedMotion:'reduce'})
     const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
+    if(process.argv.some(x=>x.startsWith('--rowan-road=')))await (await import('./rowan-road.mjs')).observeRoad(p)
     if(process.argv.includes('--dray-yard'))await (await import('./dray-yard.mjs')).observeDray(p)
     if(process.argv.includes('--busy-ward'))await observeWard(p)
     assert.equal((await ctx.request.get(app.url+'/state')).status(),401)
@@ -336,6 +337,12 @@ async function cityWard(stage){
   await reach(13)
   if(stage===2){
     assert.equal((await read(0)).interregions.own.receipt.result,'sold')
+    const road=process.argv.find(x=>/^--rowan-road=(roof|floor)$/.test(x))
+    if(road){
+      const {roadRun}=await import('./rowan-road.mjs')
+      await roadRun({pages,act,read,reach,away,yard,salt,captures,roof:road.endsWith('=roof')})
+      assert.deepEqual(errors,[]);return
+    }
     if(!unbuilt)await works(2)
   }
   const views=await away(14)
@@ -425,7 +432,7 @@ async function playCampaign(){
   if(captures)await mkdir(out,{recursive:true})
   await start()
   const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
-  if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')))return cityWard(2)
+  if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')||arg.startsWith('--rowan-road=')))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
   if(process.argv.includes('--crowded-freight')){
     const {playLateEntry,playReliefEntry}=await import('./crowded-freight.mjs')

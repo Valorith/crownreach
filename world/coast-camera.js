@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
+import {reedbank,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -190,6 +190,13 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       carpenters=null
       canvas.dataset.wardWork='settled';renderer.shadowMap.needsUpdate=true
     }
+  }
+  let rowanPegs=null
+  function showRowanSurvey(show){
+    if(Boolean(rowanPegs)===show)return
+    if(show){rowanPegs=rowanSurvey();scene.add(rowanPegs)}
+    else{scene.remove(rowanPegs);disposeObject(rowanPegs);rowanPegs=null}
+    canvas.dataset.rowanPlan=show?'pegged':'clear';renderer.shadowMap.needsUpdate=true;wake()
   }
   function setWardSurvey(planned){
     if(Boolean(planned)===Boolean(survey))return
@@ -934,6 +941,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       const other=geography[view.millpool.banks.find(bank=>bank!==id)]
       goal.x+=(other.x-p.x)*.36
     }
+    const market=view?.interregions?.regions[0]
+    if(close&&(pickedUnit==='Cart road'||id===reedbankWard.estate&&market?.uplandRack===1&&market.riverLots>=2)){
+      const a=geography[reedbankWard.estate],b=geography[reedbankWard.weighhouse]
+      // Keep the earlier drying floor in view while inspecting the proposed receiving porch.
+      goal.set((a.x+b.x)/2-.12,(a.z+b.z)/2-.29)
+      const across=Math.abs(.896*(a.x-b.x)-.444*(a.z-b.z))
+      targetSpan=Math.max(5.35,(across+2.25)*h/w)
+      dirty=true;return
+    }
     if(close)targetSpan=piece?(w<620?4.9:4.6):pickedUnit==='Alder ferry'?(w<620?5.3:4.1):w<600?5.25:5.85;dirty=true}
   function overview(){
     zoomAnchor=null
@@ -1348,6 +1364,6 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
     followSalt:value=>{followingSalt=value},followStop:frameRelayStop,
-    showSupply,surveyMooring,surveyGranary,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
+    showRowanSurvey,showSupply,surveyMooring,surveyGranary,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

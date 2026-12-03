@@ -55,7 +55,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   }
   let bankReading=null,bearing=null
   let followingSalt=false
-  function visitParcel(id){pick(id,null,true);$('deck-name').focus({preventScroll:true})}
+  function visitParcel(id){pick(id,id===reedbankWard.weighhouse?'Cart road':null,true);$('deck-name').focus({preventScroll:true})}
   const showWard=wardDesk($('estate-rack'),cmd=>busyRun(()=>submit(cmd))(),null,()=>visitParcel(reedbankWard.weighhouse))
   const scale=$('rowan-scale')
   scale.innerHTML=sign('stock')+'<span></span>'
@@ -595,7 +595,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(!$('berth-slip').hidden)berth.update(v)
     showReturnPost(v)
     const ochreMarket=v.interregions?.regions.find(m=>m.id==='ochre')
-    showWard(v,ochreMarket,mode==='tile'&&choice===reedbankWard.estate)
+    const amber=mode==='tile'&&choice===reedbankWard.estate
+    const road=mode==='tile'&&choice===reedbankWard.weighhouse&&unit==='Cart road'
+    coast?.showRowanSurvey(ochreMarket?.uplandRack===1&&(road||amber&&ochreMarket.riverLots>=2))
+    showWard(v,ochreMarket,amber)
     scale.hidden=!(mode==='tile'&&choice===reedbankWard.weighhouse&&ochreMarket?.uplandRack>=1)
     if(!scale.hidden)scale.lastChild.textContent=rowanBay(ochreMarket)?'Review Rose salt loads':'Review roof at Amber'
     timberBerth.hidden=!(mode==='tile'&&choice===reedbankWard.timber&&hasTimberYard(ochreMarket?.riverLots,ochreMarket?.uplandRack))
@@ -733,7 +736,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')
       if(!scale.hidden){
         const bay=rowanBay(ochreMarket)
-        detail=(owner?.name??'Unclaimed land')+' · '+(bay?'Public weighhouse · '+(bay==='occupied'?'1 load on bench':'empty bench'):'Surveyed verge · opens with Amber roof')
+        detail=(owner?.name??'Unclaimed land')+' · '+(bay?'Public weighhouse · '+(bay==='occupied'?'1 load on bench':'empty bench'):road?'Surveyed verge · cart road to Amber · 7th public rack': 'Surveyed verge · opens with Amber roof')
       }
       if(k?.millReceipt?.tile===choice&&k.millReceipt.tide===v.tide)detail='Mill grain received · 1 store'
       if(route?.viaPool)detail+=' · Via Millpool ferry'

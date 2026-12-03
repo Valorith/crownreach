@@ -1221,14 +1221,14 @@ function timberSkidway(b,origin,surface,loaded){
   }
 }
 
-function wardLane(b,stops,surface){
+function wardLane(b,stops,surface,width=1){
   let last=null
   for(let i=1;i<stops.length;i++){
     const a=stops[i-1],c=stops[i],length=Math.hypot(c[0]-a[0],c[1]-a[1]),steps=Math.ceil(length/.09)
     for(let j=i===1?0:1;j<=steps;j++){
       const t=j/steps,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t
       const row=[-.080,-.052,.055,.080].map(d=>{
-        const u=x+d*(c[1]-a[1])/length,v=z-d*(c[0]-a[0])/length
+        const u=x+width*d*(c[1]-a[1])/length,v=z-width*d*(c[0]-a[0])/length
         return [u,surface(u,v).y+.023,v]
       })
       b.id=surface(x,z).id
@@ -1243,13 +1243,99 @@ function rowanPorch(){
   const p=geography[reedbankWard.weighhouse]
   return {x:p.x-.36,y:p.y+.13,z:p.z-.44}
 }
+function wardSurface(origin){
+  const parcels=[reedbankWard.quay,reedbankWard.estate,reedbankWard.timber,reedbankWard.weighhouse]
+  const faces=[]
+  for(const id of parcels){
+    const p=geography[id],centre=[p.x,p.y,p.z],edge=Array.from({length:6},(_,i)=>perimeter(p,i))
+    const mid=edge.map(([x,y,z])=>[p.x+(x-p.x)*.60,p.y+(y-p.y)*.12,p.z+(z-p.z)*.60])
+    for(let i=0;i<6;i++){
+      const k=(i+1)%6
+      faces.push([id,centre,mid[i],mid[k]],[id,mid[i],edge[i],edge[k]],[id,mid[i],edge[k],mid[k]])
+    }
+  }
+  return function surface(x,z){
+    for(const [id,a,c,d] of faces){
+      const dx=x+origin.x-a[0],dz=z+origin.z-a[2],ux=c[0]-a[0],uz=c[2]-a[2],vx=d[0]-a[0],vz=d[2]-a[2],det=ux*vz-uz*vx
+      const u=(dx*vz-dz*vx)/det,v=(ux*dz-uz*dx)/det
+      if(u>=-.0001&&v>=-.0001&&u+v<=1.0001)return {id,y:a[1]+u*(c[1]-a[1])+v*(d[1]-a[1])}
+    }
+    return {id:reedbankWard.quay,y:.17}
+  }
+}
+
+function rowanRoad(origin,farm){
+  const porch=rowanPorch(),x=porch.x-origin.x,z=porch.z-origin.z
+  return [[farm.x-origin.x+.41,farm.z-origin.z-.53],[farm.x-origin.x+.61,farm.z-origin.z-.28],
+    [farm.x-origin.x+.58,farm.z-origin.z+.38],[x-.27,z-.19],[x-.27,z+.04]]
+}
+
+// Cut the timber threshold where the cart road actually crosses the parcel boundary.
+function cartThreshold(b,road,surface,planned){
+  const [a,c]=road.slice(2,4),dx=c[0]-a[0],dz=c[1]-a[1],length=Math.hypot(dx,dz)
+  const dir=[dx/length,dz/length]
+  let t=0
+  while(t<1&&surface(a[0]+dx*t,a[1]+dz*t).id!==reedbankWard.weighhouse)t+=1/48
+  const point=(along,side,h)=>{
+    const x=a[0]+dx*t+along*dir[0]+side*dir[1],z=a[1]+dz*t+along*dir[1]-side*dir[0]
+    return [x,surface(x,z).y+h,z]
+  }
+  if(!planned){
+    for(let i=0;i<9;i++){
+      const u=-.46+i*.106,at=point(u,0,0);b.id=surface(at[0],at[2]).id
+      b.quad(point(u,-.23,.058),point(u+.101,-.23,.058),point(u+.101,.23,.058),point(u,.23,.058),i%3?'#b99565':'#caa877')
+    }
+  }
+  for(const side of [-1,1]){
+    for(const u of [-.40,.40]){
+      const base=point(u,side*.24,.015);b.id=surface(base[0],base[2]).id
+      if(planned){
+        beam(b,base,point(u,side*.24,.24),.016,'#ad7549')
+        beam(b,point(u,side*.24,.19),point(u,side*.24,.26),.019,'#f3d99b')
+      }else{
+        rings(b,...base,[[.075,0,.066],[.068,.12,.060],[.051,.16,.049]],6,'#a39b84')
+        beam(b,point(u,side*.24,.13),point(u,side*.24,.30),.034,'#796047')
+        rings(b,...point(u,side*.24,.285),[[.054,0],[.049,.052]],6,'#508079')
+      }
+    }
+    if(!planned){
+      // Split the guide rail at the boundary so each half picks its own holding.
+      for(const [s,e] of [[-.40,0],[0,.40]]){
+        const mid=point((s+e)/2,side*.24,0);b.id=surface(mid[0],mid[2]).id
+        beam(b,point(s,side*.24,.23),point(e,side*.24,.23),.024,'#aa8859')
+      }
+    }
+  }
+}
+
+export function rowanSurvey(){
+  const b=new Surface(),origin=regionalPosition(ochre.nodes.market),farm=geography[reedbankWard.estate]
+  const road=rowanRoad(origin,farm),surface=wardSurface(origin)
+  for(const [i,[x,z]] of road.entries()){
+    const y=surface(x,z).y
+    beam(b,[x,y+.02,z],[x,y+.28,z],.018,'#9c7148')
+    if(i===road.length-1)continue
+    const [u,v]=road[i+1],dy=surface(u,v).y
+    beam(b,[x,y+.23,z],[(x+u)/2,(y+dy)/2+.14,(z+v)/2],.011,'#f4d99b')
+    beam(b,[(x+u)/2,(y+dy)/2+.14,(z+v)/2],[u,dy+.23,v],.011,'#f4d99b')
+  }
+  cartThreshold(b,road,surface,true)
+  const porch=rowanPorch(),x=porch.x-origin.x,z=porch.z-origin.z
+  for(const u of [-.30,.30]){
+    for(const v of [-.19,.19])beam(b,[x+u,surface(x+u,z+v).y,z+v],[x+u,porch.y+.44,z+v],.018,'#986e45')
+    for(const v of [-.19,.19])beam(b,[x+u,porch.y+.44,z+v],[x+u,porch.y+.60,z],.013,'#f4d99b')
+  }
+  beam(b,[x-.30,porch.y+.60,z],[x+.30,porch.y+.60,z],.011,'#f4d99b')
+  const mesh=b.mesh();mesh.position.set(origin.x,0,origin.z);return mesh
+}
+
 function weighhouse(b,origin,surface,farm){
   const parts={start:b.positions.length}
   const porch=rowanPorch(),x=porch.x-origin.x,z=porch.z-origin.z,y=porch.y
   const pt=(u,h,v)=>[x+u,y+h,z+v]
-  const road=[[farm.x-origin.x+.41,farm.z-origin.z-.53],[farm.x-origin.x+.61,farm.z-origin.z-.28],
-    [farm.x-origin.x+.58,farm.z-origin.z+.38],[x-.27,z-.19],[x-.27,z+.04]]
-  wardLane(b,road,surface)
+  const road=rowanRoad(origin,farm)
+  wardLane(b,road,surface,2.25)
+  cartThreshold(b,road,surface,false)
   parts.roadEnd=b.positions.length
   b.id=reedbankWard.weighhouse
   // Open salt bench and a counterweighted scale. The two painted gables face the road.
@@ -1350,24 +1436,7 @@ function dryingYard(b,x,z,surface,roofed){
 function reedbankWardMesh(b,origin,level,style,parts,yard){
   // Spans address only the boards or canopy. The road, stone feet and earlier floor stay fixed.
   function mark(start){parts.push([start,b.positions.length])}
-  const parcels=[reedbankWard.quay,reedbankWard.estate,reedbankWard.timber,reedbankWard.weighhouse]
-  const faces=[]
-  for(const id of parcels){
-    const p=geography[id],centre=[p.x,p.y,p.z],edge=Array.from({length:6},(_,i)=>perimeter(p,i))
-    const mid=edge.map(([x,y,z])=>[p.x+(x-p.x)*.60,p.y+(y-p.y)*.12,p.z+(z-p.z)*.60])
-    for(let i=0;i<6;i++){
-      const k=(i+1)%6
-      faces.push([id,centre,mid[i],mid[k]],[id,mid[i],edge[i],edge[k]],[id,mid[i],edge[k],mid[k]])
-    }
-  }
-  function surface(x,z){
-    for(const [id,a,c,d] of faces){
-      const dx=x+origin.x-a[0],dz=z+origin.z-a[2],ux=c[0]-a[0],uz=c[2]-a[2],vx=d[0]-a[0],vz=d[2]-a[2],det=ux*vz-uz*vx
-      const u=(dx*vz-dz*vx)/det,v=(ux*dz-uz*dx)/det
-      if(u>=-.0001&&v>=-.0001&&u+v<=1.0001)return {id,y:a[1]+u*(c[1]-a[1])+v*(d[1]-a[1])}
-    }
-    return {id:reedbankWard.quay,y:.17}
-  }
+  const surface=wardSurface(origin)
   const farm=geography[reedbankWard.estate],fx=farm.x-origin.x,fz=farm.z-origin.z
   const stops=[[-.72,-.47],[-.42,-.27],[-.12,.04],[.28,.31],[.62,.46],[fx-.21,fz-.69],[fx+.18,fz-.72],[fx+.41,fz-.53]]
   wardLane(b,stops,surface)

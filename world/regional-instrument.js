@@ -71,7 +71,7 @@ export function wardDesk(el,file,visit,visitRowan){
     const focused=document.activeElement,readingWork=!visit&&(focused===button||focused===alternative)
     let description=stage+' · '+m.capacity+' public racks'
     const bay=rowanBay(m)
-    if(rowan){rowan.hidden=level<1;rowan.lastChild.textContent=bay?'Visit Rowan weighhouse':'Survey Rowan Roads'}
+    if(rowan){rowan.hidden=level<1;rowan.lastChild.textContent=bay?'Visit Rowan weighhouse':'Survey Rowan Roads';rowan.title=bay?'Inspect the cart road and receiving porch':'See the proposed cart road and weighhouse before filing'}
     if(bay)description+=' · Rowan bay '+(bay==='occupied'?'holds 1 load':'open')
     button.hidden=!visit&&!filed&&level===2
     button.disabled=!visit&&!filed&&(Boolean(pending)||!legal)
