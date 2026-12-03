@@ -41,6 +41,9 @@ function shoreNote(shore){
   return line[shore.state]+' · T'+shore.tide
 }
 function creditRoomAfterLoading(balance,cost){return tradeCreditLimit-Math.max(0,balance-cost)}
+export function wardStageName(level,item){
+  return level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
+}
 export function wardDesk(el,file,visit,visitRowan){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')
@@ -54,7 +57,7 @@ export function wardDesk(el,file,visit,visitRowan){
   }
   let order=null,alternative=null
   button.onclick=()=>visit?visit():file(order)
-  return (v,m,active)=>{
+  return (v,m,active,inspectingWorks=false)=>{
     const edition=v.interregions?.itemEdition
     const plans=active&&m?.riverLots?wardPlans(edition,m):[]
     el.hidden=!plans.length
@@ -69,9 +72,9 @@ export function wardDesk(el,file,visit,visitRowan){
     const model=item?.stages?.[level-1]??['reedbank-floor','reedbank-loft'][level-1]
     badge.hidden=!level
     if(level&&badge.dataset.model!==model){badge.dataset.model=model;badge.innerHTML=markSvg(stageMarks[model])}
-    const stage=level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
+    const stage=wardStageName(level,item)
     const focused=document.activeElement,readingWork=!visit&&(focused===button||focused===alternative)
-    let description=stage+' · '+m.capacity+' public racks'
+    let description=(inspectingWorks?'':stage+' · ')+m.capacity+' public racks'
     const bay=rowanBay(m)
     if(rowan){rowan.hidden=level<1;rowan.lastChild.textContent=bay?'Visit Rowan weighhouse':'Survey Rowan Roads';rowan.title=bay?'Inspect the cart road and receiving porch':'See the proposed cart road and weighhouse before filing'}
     if(bay)description+=' · Rowan bay '+(bay==='occupied'?'holds 1 load':'open')

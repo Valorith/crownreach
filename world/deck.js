@@ -13,7 +13,7 @@ import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign,missedPitchOnReturn} from '/winter-instrument.js'
 import {ochre,reedbankWard,hasTimberYard,rowanBay,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
-import {wardDesk,regionalDesk,sign} from '/regional-instrument.js'
+import {wardDesk,wardStageName,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
@@ -505,10 +505,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(paper||!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
     const gate=mode==='tile'&&!unit&&choice===state?.downs?.tile&&coast.gatePin?.()
-    const pt=(mode==='march'&&coast.marchPin(unit==='well-cart'?unit:station))||gate||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
+    const pt=(mode==='march'&&coast.marchPin(unit==='well-cart'?unit:station))||gate||actual||(unit==='Reedbank works'&&coast.wardPin())||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
     const lowLandscape=cw>ch&&ch<=450
-    const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march'||!granaryControl.hidden)&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
+    const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||unit==='Reedbank works'||mode==='march'||!granaryControl.hidden)&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
     const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
     const partner=bankReading&&coast.project(choice===bankReading.root?bankReading.chain.at(-1):bankReading.root,.33)
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
@@ -658,7 +658,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const amber=mode==='tile'&&choice===reedbankWard.estate
     const road=mode==='tile'&&choice===reedbankWard.weighhouse&&unit==='Cart road'
     coast?.showRowanSurvey(ochreMarket?.uplandRack===1&&(road||amber&&ochreMarket.riverLots>=2))
-    showWard(v,ochreMarket,amber)
+    showWard(v,ochreMarket,amber,unit==='Reedbank works')
     scale.hidden=!(mode==='tile'&&choice===reedbankWard.weighhouse&&ochreMarket?.uplandRack>=1)
     if(!scale.hidden)scale.lastChild.textContent=rowanBay(ochreMarket)?'Review Rose salt loads':'Review roof at Amber'
     timberBerth.hidden=!(mode==='tile'&&choice===reedbankWard.timber&&hasTimberYard(ochreMarket?.riverLots,ochreMarket?.uplandRack))
@@ -791,6 +791,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       const gained=!unit&&v.homecoming?.gained?.includes(choice)&&k?.supplied.includes(choice)
       $('deck-caption').textContent=gained?'Newly supplied since T'+v.homecoming.since:t.address+' / '+(unit??names[t.kind])
       $('deck-name').textContent=title(choice)
+      if(unit==='Reedbank works'&&ochreMarket?.uplandRack){
+        $('deck-caption').textContent=t.address+' / '+title(choice)
+        $('deck-name').textContent=wardStageName(ochreMarket.uplandRack,v.interregions.itemEdition?.items[ochreMarket.wardItem])
+      }
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
       const publicWorks=choice===reedbankWard.estate&&v.interregions?.regions[0]?.uplandRack
       let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')

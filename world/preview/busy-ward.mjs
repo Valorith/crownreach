@@ -10,11 +10,16 @@ const scenic=process.argv.find(arg=>/^--quayside=(before|after)$/.test(arg))?.sp
 const study=oldYard||process.argv.includes('--yard-study')||Boolean(scenic)
 const studyDir=scenic?path.join('outputs','quayside-light',scenic):path.join('outputs','reedbank-workyard',oldYard?'before':'after')
 export async function observeWard(page){
+  const oldSelection=process.argv.includes('--yard-selection=before')
+  if(oldSelection)for(const asset of ['coast-mesh.js','deck.js','regional-instrument.js']){
+    await page.route('**/'+asset,r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','de6503d:world/'+asset],{encoding:'utf8'})}))
+  }
   if(scenic==='before')await page.route('**/coast-mesh.js',r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','54a2b47:world/coast-mesh.js'],{encoding:'utf8'})}))
   if(oldYard)await page.route('**/coast-mesh.js',r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','21ce0fd:world/coast-mesh.js'],{encoding:'utf8'})}))
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
     let source=process.argv.includes('--original-view')?execFileSync('git',['show','7984dff:world/coast-camera.js'],{encoding:'utf8'}):await response.text()
+    if(oldSelection)source=execFileSync('git',['show','de6503d:world/coast-camera.js'],{encoding:'utf8'})
     source=observedCamera(source)
     if(process.argv.includes('--dock-trial')){
       const mooring='p.x-=1.98;p.z-=.96';assert.ok(source.includes(mooring))
@@ -48,6 +53,15 @@ export async function observeWard(page){
         apron:loft(.335,.03,.23),approach:quay(-.47,.19,-.32),jetty:quay(-1.40,.192,-1.04),
         crossing:quay(-1.20,.46,-.30),bales:paidSalt?.visible&&paidSalt.position.clone().add(new T.Vector3(0,.11,0)),
         hood:caravan&&caravan.localToWorld(new T.Vector3(-.28,.48,0)),bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
+      if(key==='field'){
+        const roof=samples.roof.project(camera),r=canvas.getBoundingClientRect()
+        for(let radius=18;radius<=170;radius+=12)for(let i=0;i<12;i++){
+          const x=r.left+(roof.x+1)*w/2+radius*Math.cos(i*Math.PI/6),y=r.top+(1-roof.y)*h/2+radius*Math.sin(i*Math.PI/6)
+          if(document.elementFromPoint(x,y)!==canvas)continue
+          const hit=hitsAt(x,y)[0]
+          if(hit&&built.ground.getObjectById(hit.object.id)&&faceTarget(hit)?.id===48)return {x,y,over:canvas.id,frame:renderer.info.render.frame,at:performance.now()}
+        }
+      }
       const pt=samples[key];if(!pt)return null
       pt.project(camera);const r=canvas.getBoundingClientRect(),x=(pt.x+1)*r.width/2+r.left,y=(1-pt.y)*r.height/2+r.top
       return {x,y,frame:renderer.info.render.frame,at:performance.now(),over:document.elementFromPoint(x,y)?.closest('button')?.getAttribute('aria-label')??document.elementFromPoint(x,y)?.closest('button')?.textContent??document.elementFromPoint(x,y)?.id,wide:isWide(),phase:canvas.dataset.relay,progress:liftSalt?(performance.now()-liftSalt.start)/780:marchTravel?(performance.now()-marchTravel.start)/marchTravel.duration:null}
@@ -99,6 +113,52 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     const row={viewport:i?'390':'1120',scale,key,target,expected,title,ok:target===expected,over:pt?.over,point:pt&&[Math.round(pt.x),Math.round(pt.y)],sampleFrame:pt?.frame,inputMs:tap?.down?.at-pt?.at,...tap}
     rows.push(row);console.log(row.viewport,scale,key,'=>',target,pt?.over,JSON.stringify(row.point),title,tap?.phase,tap?.onBoat);return row
   }
+  const hand=process.argv.find(arg=>/^--yard-selection=(before|after)$/.test(arg))
+  if(hand){
+    const edition=hand.split('=')[1],output=path.join('outputs','reedbank-selection',edition)
+    await mkdir(output,{recursive:true})
+    for(const [i,p] of pages.entries()){
+      await frame(i)
+      const earlier=await read(i),writes=[]
+      p.on('request',r=>{if(r.method()==='POST')writes.push(new URL(r.url()).pathname)})
+      assert.ok((await attempt(i,'roof',48,'structure')).ok)
+      const report=async()=>({title:await p.locator('#deck-name').textContent(),caption:await p.locator('#deck-caption').textContent()})
+      const roof=await report(),chart=p.locator('#deck-view')
+      const roofTitle=edition==='before'?'Amber Dye Gardens':'Reedbank salt loft'
+      assert.equal(roof.title,roofTitle)
+      await p.screenshot({path:path.join(output,i?'roof-phone.png':'roof-desktop.png')})
+      async function roundTrip(place,heading){
+        await chart.press('Enter');assert.equal(await p.locator('#paper-chart select').inputValue(),place)
+        await chart.press('Enter');assert.equal(await p.locator('#deck-name').textContent(),heading)
+      }
+      // No close or camera reset between the building and the neighboring quay.
+      assert.ok((await attempt(i,'approach','market','road')).ok)
+      await roundTrip('market','Galehaven Smokehouse')
+      await p.locator('#coast-canvas').press('Escape')
+      assert.ok((await attempt(i,'neighbor',47,'ground')).ok)
+      const ground=await report()
+      await frame(i);assert.ok((await attempt(i,'roof',48,'return')).ok)
+      await roundTrip('tile-48',roofTitle)
+      assert.ok((await attempt(i,'field',48,'same estate')).ok)
+      assert.equal((await report()).title,'Amber Dye Gardens')
+      console.log('Roof / quay / ground',i,roof,ground)
+      if(i&&process.argv.includes('--film-selection')){
+        await frame(i)
+        await p.emulateMedia({reducedMotion:'no-preference'})
+        const {recordViewport}=await import('../viewport-recording.mjs')
+        const finish=await recordViewport(p.context(),p,path.join(output,'inspect-works.webm'),{everyNthFrame:1})
+        try{
+          await p.waitForTimeout(550)
+          assert.ok((await attempt(i,'roof',48,'film')).ok)
+          await p.waitForTimeout(1000)
+          assert.ok((await attempt(i,'approach','market','film')).ok)
+          await p.waitForTimeout(1100)
+        }finally{await finish();await p.emulateMedia({reducedMotion:'reduce'})}
+      }
+      assert.deepEqual(await read(i),earlier);assert.deepEqual(writes,[])
+    }
+    return
+  }
   if(!process.argv.includes('--handoff-only'))for(const [i,p] of pages.entries()){
     await frame(i)
     for(const [key,expected] of [['roof',48],['floor',48],['west',48],['east',48],['apron',48],['neighbor',47],['jetty','market'],['approach','market']]){
@@ -123,7 +183,8 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
       await p.getByRole('button',{name:'Show 2D strategic chart'}).press('Enter')
       assert.equal(await index.inputValue(),'tile-48')
       await p.getByRole('button',{name:'Show 3D world'}).press('Enter')
-      await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+      const inspectedTitle=scenic==='before'?'Amber Dye Gardens':'Reedbank salt loft'
+      await p.locator('#deck-name').getByText(inspectedTitle,{exact:true}).waitFor()
       // A drag of the visible board beside the open building must leave its selection intact.
       const [x,y]=await p.locator('#coast-canvas').evaluate(el=>{
         const r=el.getBoundingClientRect()
@@ -139,7 +200,7 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
           await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y])=>({x,y,id:1}))})}
         finally{await cdp.detach()}
       }else{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+40,y+20,{steps:8});await p.mouse.up()}
-      assert.equal(await p.locator('#deck-name').textContent(),'Amber Dye Gardens')
+      assert.equal(await p.locator('#deck-name').textContent(),inspectedTitle)
       assert.deepEqual(await read(i),prior)
     }
     // The regional directory and site control remain explicit at chart scale.

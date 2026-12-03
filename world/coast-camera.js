@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase,slipBoard} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,notchDrifts,roseRoadArm,slipDayboard,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
+import {reedbank,wardCorners,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,notchDrifts,roseRoadArm,slipDayboard,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -952,6 +952,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
     if(!o.visible||(o===yardLoads&&id!=='well'))return
     if(o.userData.regionNode)return {region:o.userData.regionNode}
+    const works=o.userData.wardBuilding
+    if(works&&hit.faceIndex>=works.firstFace&&hit.faceIndex<works.endFace)return {id,unit:'Reedbank works'}
     if(o.userData.march){
       if(Number.isInteger(id)&&id>=0)return {id}
       return typeof id==='string'?{region:id}:null
@@ -986,6 +988,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(kind==='Alder ferry'){
       const pts=Array.from({length:41},(_,i)=>new T.Vector3(crossing.x+.53*Math.cos(i*Math.PI/20),.025,crossing.z+.53*Math.sin(i*Math.PI/20)))
       selection.add(line(pts,white))
+    }else if(kind==='Reedbank works'&&village?.userData.wardBuilding){
+      selection.add(wardCorners(village.userData.wardBuilding))
     }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
     dirty=true
   }
@@ -1515,6 +1519,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   resize();wake()
   return {resume,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
+    wardPin:()=>village?.userData.wardBuilding&&project(null,.16,village.userData.wardBuilding),
     get revision(){return cameraRevision},shipmentPoints,chartLanes:show=>{
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()

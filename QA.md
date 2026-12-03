@@ -23,6 +23,14 @@ On the original live locator, the loaded ship was more than 4,500 screen pixels 
 
 The regression uses one normal zoom-out on phone. After the real tide-8 response it waits for a submitted frame with an exposed, frontmost market hull under a canvas pixel. It holds only that frame for trusted input, resumes rendering, checks the shared chart selection, then taps nearby land and checks its tile ID. Reduced motion exercises the docked vessel. Two consecutive four-case runs passed on Worker `7b9c1119d169` (360 and 390 px, 4× CPU, normal and reduced motion). All eight selected land tile 8 and sent zero browser POSTs. The desktop and phone navigation regression also passed. The fixture measures identification and picking; human reaction time, physical-device compositing and phone touch latency require a device playtest.
 
+## Selecting the Reedbank salt loft
+
+At tide 14, two local captains reopened the same roofed estate. Before this change, a click at desktop pixel (816, 532) and a touch at phone pixel (282, 465) both titled the building “Amber Dye Gardens” and outlined its parcel. At the same coordinates, the inspector now names the settled “Reedbank salt loft”, keeps the estate address above it, and marks the sill with four corner shoes. The marker is one 128-triangle mesh drawn only for direct building selection.
+
+At 1120 × 760 and 390 × 844, each profile picked the roof, the neighboring quay approach, Brass Downs, the roof again and bare Amber ground. The phone ground tap (312, 465) remained on tile 48 and returned to ordinary estate inspection. Roof and quay each kept their place through a keyboard 3D/2D round trip. The reduced-motion sequence sent zero POSTs after setup and left both state reads identical. The normal-motion phone recording shows the direct roof-to-quay handoff. These were scripted Chrome inputs.
+
+Run `node world/preview/canonical-campaign.mjs --busy-ward --yard-selection=before`, then repeat with `--yard-selection=after --film-selection`. The baseline loads the four relevant client modules from `de6503d`. Matched frames and the 2.7-second clip are under `outputs/reedbank-selection`. The new original mesh is authored in `world/coast-mesh.js`.
+
 ## Current-board packaged acceptance matrix
 
 From the Windows checkout, run `node tests/current-board-matrix.mjs`. It builds the unified Worker once, then runs six checks serially in disposable storage. The default compatibility input is the distributed `d085ef00ff62` Windows ZIP. If it lives elsewhere, pass its path as the single argument. The check extracts only its Worker and SQL to a temporary directory. It needs the existing project dependencies, Git history and installed Chrome.

@@ -1587,6 +1587,8 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   for(const dx of [-.08,0,.08])beam(b,[cartX+dx,axle+.05,cartZ-.089],[cartX+dx,axle+.05,cartZ+.089],.040,'#caa26e')
   if(!level)return
   dryingYard(b,x,z,surface,level===2)
+  // The lane, cart and shade awning retain their land address. Only the built sill upward is the works.
+  b.wardBuilding={firstFace:b.tiles.length,x:origin.x+x,y,z:origin.z+z}
   // A public drying floor on staddle stones. The same sill and posts support the upgraded roof.
   for(const dx of [-.29,.29])for(const dz of [-.18,.18]){
     const base=surface(x+dx,z+dz).y-.035
@@ -1836,7 +1838,25 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   const parts=[]
   const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
   const district=lots>0?reedbankWardMesh(b,origin,ward,style,parts,yard):null
-  const mesh=b.mesh();mesh.userData.district=district;mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  const mesh=b.mesh()
+  if(b.wardBuilding)mesh.userData.wardBuilding={...b.wardBuilding,endFace:b.tiles.length}
+  mesh.userData.district=district;mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
+  return mesh
+}
+
+// Four brass corner shoes surround the sill only while the actual building is inspected.
+export function wardCorners(footprint){
+  const b=new Surface()
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=sx*.47,z=sz*.33
+    for(const [dx,dz] of [[-sx*.18,0],[0,-sz*.14]]){
+      beam(b,[x,.18,z],[x+dx,.18,z+dz],.027,'#79583b')
+      beam(b,[x,.21,z],[x+dx,.21,z+dz],.020,'#ffe5a5')
+    }
+  }
+  const mesh=b.mesh()
+  mesh.position.set(footprint.x,footprint.y,footprint.z)
+  mesh.castShadow=false
   return mesh
 }
 
