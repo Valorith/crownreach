@@ -42,3 +42,34 @@ export const sessions = sqliteTable('sessions', {
   name: text('name').notNull(),
   expires: integer('expires').notNull(),
 }, table => [index('session_expiry').on(table.expires)])
+
+export const worldLoginRequests = sqliteTable('crw_login_requests', {
+  digest: text('digest').primaryKey(),
+  verifier: text('verifier').notNull(),
+  state: text('state').notNull(),
+  nonce: text('nonce').notNull(),
+  expires: integer('expires').notNull(),
+}, table => [index('crw_login_expiry').on(table.expires)])
+
+export const worldSessions = sqliteTable('crw_sessions', {
+  digest: text('digest').primaryKey(),
+  subject: text('subject').notNull(),
+  name: text('name').notNull(),
+  expires: integer('expires').notNull(),
+}, table => [index('crw_session_expiry').on(table.expires)])
+
+export const worldCharters = sqliteTable('crw_charters', {
+  digest: text('digest').primaryKey(),
+  owner: text('owner').notNull(),
+  seat: integer('seat').notNull().unique(),
+  checkpoint: text('checkpoint').notNull(),
+})
+export const worldSea = sqliteTable('crw_sea', {
+  id: integer('id').primaryKey(),
+  revision: integer('revision').notNull(),
+  state: text('state').notNull(),
+})
+export const worldTides = sqliteTable('crw_tides', {
+  tide: integer('tide').primaryKey(),
+  record: text('record').notNull(),
+})

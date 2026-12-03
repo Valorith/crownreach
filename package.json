@@ -81,6 +81,8 @@
     "test:register-world": "npm run build:sites && npm run build:unified && node tests/unified-package.mjs --register",
     "test:unified-package": "npm run build:sites && npm run build:unified && node tests/unified-package.mjs",
     "build:sites": "node scripts/build-sites.mjs",
+    "build:site-world": "node scripts/build-site-world.mjs",
+    "test:site-world": "node tests/site-world-release.mjs && node tests/site-world-d1.mjs",
     "test:sites": "npm run build:sites && node --test tests/sites.integration.mjs"
   },
   "engines": {

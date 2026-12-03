@@ -1,4 +1,4 @@
-import {ChartError} from './sea.mjs'
+import {ChartError} from './charter-repository.mjs'
 
 export async function orderBody(request){
   const reader=request.body?.getReader()
