@@ -298,6 +298,15 @@ async function cityWard(stage){
     await p.locator('#deck-merchant').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  async function captureEstate(label){
+    if(!process.argv.includes('--yard-study'))return
+    const p=pages[1],desk=await yard(1)
+    await desk.getByRole('button',{name:'Visit Amber Dye Gardens'}).tap()
+    await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+    await p.locator('#deck-close').tap();await p.waitForTimeout(200)
+    const target=path.join('outputs','reedbank-workyard','stages')
+    await mkdir(target,{recursive:true});await p.screenshot({path:path.join(target,label+'.png')})
+  }
   async function works(level){
     const p=pages[1],marketDesk=await yard(1)
     await marketDesk.getByRole('button',{name:'Visit Amber Dye Gardens'}).tap()
@@ -314,8 +323,9 @@ async function cityWard(stage){
   await foundAt(1)
   if(stage)await salt('Rose Steps',/^Well & barge/)
   await reach(8)
+  await captureEstate('unbuilt')
   if(stage&&!unbuilt)await works(1)
-  await reach(9);await foundAt(0)
+  await reach(9);await foundAt(0);await captureEstate('drying-floor')
   if(stage===2)await salt('Fennec Pans',/^Well & barge/,0)
   await reach(13)
   if(stage===2){
@@ -323,6 +333,7 @@ async function cityWard(stage){
     if(!unbuilt)await works(2)
   }
   const views=await away(14)
+  await captureEstate('roofed-yard')
   for(const v of views){
     assert.equal(market(v).uplandRack,unbuilt?0:stage)
     assert.equal(market(v).capacity,unbuilt?5:[4,5,7][stage])

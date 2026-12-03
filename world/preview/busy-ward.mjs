@@ -4,7 +4,11 @@ import path from 'node:path'
 import {execFileSync} from 'node:child_process'
 
 // Observe the ordinary camera and the result of genuine pointer events. No game-state or picking overrides.
+const oldYard=process.argv.includes('--yard-before')
+const study=oldYard||process.argv.includes('--yard-study')
+const studyDir=path.join('outputs','reedbank-workyard',oldYard?'before':'after')
 export async function observeWard(page){
+  if(oldYard)await page.route('**/coast-mesh.js',r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','21ce0fd:world/coast-mesh.js'],{encoding:'utf8'})}))
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
     let source=process.argv.includes('--original-view')?execFileSync('git',['show','7984dff:world/coast-camera.js'],{encoding:'utf8'}):await response.text()
@@ -27,11 +31,12 @@ export async function observeWard(page){
       const mooring=relayPoint('market',true),jetty=regionalPosition(ochre.nodes.market)
       return {left:Math.round(left),right:Math.round(right),clip:Math.round(100*(Math.max(0,-left)+Math.max(0,right-w))/(right-left)),quayGap:Math.round((jetty.x-1.40-mooring.x)*100)/100}
     }
+    window.wardBudget=()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,villageFaces:village.geometry.attributes.position.count/3})
     window.wardPoint=(key)=>{
       const farm=geography[48],origin=regionalPosition(ochre.nodes.market)
       const loft=(x,y,z)=>new T.Vector3(farm.x+.035+x,farm.y+.035+y,farm.z-.51+z)
       const quay=(x,y,z)=>new T.Vector3(origin.x+x,y,origin.z+z)
-      const samples={neighbor:new T.Vector3(geography[47].x,geography[47].y+.02,geography[47].z),roof:loft(0,.65,.14),floor:loft(0,.15,0),west:loft(-.348,.15,.222),east:loft(.347,.15,.223),
+      const samples={canopy:loft(-.82,.51,-.37),neighbor:new T.Vector3(geography[47].x,geography[47].y+.02,geography[47].z),roof:loft(0,.65,.14),floor:loft(0,.15,0),west:loft(-.348,.15,.222),east:loft(.347,.15,.223),
         apron:loft(.335,.03,.23),approach:quay(-.47,.19,-.32),jetty:quay(-1.40,.192,-1.04),
         crossing:quay(-1.20,.46,-.30),bales:paidSalt?.visible&&paidSalt.position.clone().add(new T.Vector3(0,.11,0)),
         bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
@@ -89,10 +94,43 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     for(const [key,expected] of [['roof',48],['floor',48],['west',48],['east',48],['apron',48],['neighbor',47],['jetty','market'],['approach','market']]){
       await frame(i);await attempt(i,key,expected,'close')
     }
+    if(study&&!oldYard){await frame(i);assert.ok((await attempt(i,'canopy',48,'close')).ok)}
     await frame(i,true)
+    if(study){
+      await mkdir(studyDir,{recursive:true})
+      if(!i)await p.screenshot({path:path.join(studyDir,'district-wide.png')})
+      console.log('STRATEGIC',i,await p.evaluate(()=>wardBudget()))
+    }
     if(captures&&!original)await p.screenshot({path:path.join(out,i?'chart-phone.png':'chart-wide.png')})
     for(const [key,expected] of [['roof',48],['east',48],['jetty','market']]){
       await frame(i,true);await attempt(i,key,expected,'strategic')
+    }
+    if(study&&!oldYard){
+      await frame(i,true);assert.ok((await attempt(i,'canopy',48,'strategic')).ok)
+      await frame(i)
+      assert.ok((await attempt(i,'roof',48,'inspect')).ok)
+      const prior=await read(i),index=p.getByLabel('Select a place on the strategic map')
+      await p.getByRole('button',{name:'Show 2D strategic chart'}).press('Enter')
+      assert.equal(await index.inputValue(),'tile-48')
+      await p.getByRole('button',{name:'Show 3D world'}).press('Enter')
+      await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
+      // A drag of the visible board beside the open building must leave its selection intact.
+      const [x,y]=await p.locator('#coast-canvas').evaluate(el=>{
+        const r=el.getBoundingClientRect()
+        for(const dy of [.42,.63,.30])for(const dx of [.19,.45,.62]){
+          const x=r.x+r.width*dx,y=r.y+r.height*dy
+          if(document.elementFromPoint(x,y)===el&&document.elementFromPoint(x+40,y+20)===el)return [x,y]
+        }
+        throw Error('No map space beside the building')
+      })
+      if(i){
+        const cdp=await p.context().newCDPSession(p)
+        try{for(const [type,points] of [['touchStart',[[x,y]]],['touchMove',[[x+19,y+8]]],['touchMove',[[x+40,y+20]]],['touchEnd',[]]])
+          await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y])=>({x,y,id:1}))})}
+        finally{await cdp.detach()}
+      }else{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+40,y+20,{steps:8});await p.mouse.up()}
+      assert.equal(await p.locator('#deck-name').textContent(),'Amber Dye Gardens')
+      assert.deepEqual(await read(i),prior)
     }
     // The regional directory and site control remain explicit at chart scale.
     await leaveChart(i);await yard(i);await p.getByRole('button',{name:'Visit Amber Dye Gardens'}).filter({visible:true}).first().press('Enter')
@@ -101,7 +139,7 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     await p.locator('#coast-canvas').press('Escape')
   }
   for(const r of rows){
-    if(r.key==='approach')assert.ok([8,'market'].includes(r.target),'The town boundary belongs to Galehaven.')
+    if(r.key==='approach'&&(oldYard||original))assert.ok([8,'market'].includes(r.target),'Historical approach could select Galehaven.')
     else if(r.scale==='strategic'&&r.over==='Pearl Narrows')assert.equal(r.title,'Galehaven Smokehouse')
     else assert.ok(r.ok,JSON.stringify(r))
   }
@@ -148,6 +186,7 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
       await frame(i);const landed=await attempt(i,key,'market','landing')
       if(!original||!i||key!=='bow')assert.ok(landed.ok,JSON.stringify(landed))
     }
+    if(study){await frame(i);await p.screenshot({path:path.join(studyDir,i?'paid-phone.png':'paid-desktop.png')});console.log('SETTLED',i,await p.evaluate(()=>wardBudget()))}
     if(captures&&(i||!original)){await frame(i);await p.screenshot({path:path.join(out,i?'paid-quay-phone.png':'paid-quay-desktop.png')})}
   }
   console.log('All selections',rows.filter(r=>r.ok).length,'of',rows.length)

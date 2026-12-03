@@ -1285,6 +1285,63 @@ function weighhouse(b,origin,surface,farm){
   return {...parts,end:b.positions.length,x,y,z}
 }
 
+// A loading apron marks the physical end of the smokehouse berth. Its visible
+// boards select the market; the unpaved ground beyond still selects its parcel.
+function quayThreshold(b,surface){
+  b.id='market'
+  const pt=(along,across,lift=0)=>{
+    const x=-.48+along*.78-across*.625,z=-.34+along*.625+across*.78
+    return [x,Math.max(.182,surface(x,z).y)+.041+lift,z]
+  }
+  for(let i=0;i<9;i++){
+    const at=-.42+i*.084
+    b.quad(pt(at,-.245),pt(at+.080,-.245),pt(at+.080,.245),pt(at,.245),i%3?'#b68f63':'#cba676')
+  }
+  for(const along of [-.38,.28]){
+    const foot=pt(along,-.26)
+    rings(b,...foot,[[.049,-.03],[.057,.115],[.054,.145],[.034,.155]],6,'#6b6350',.2)
+  }
+  const heel=pt(-.32,.26)
+  beam(b,heel,[heel[0],heel[1]+.39,heel[2]],.031,'#765641')
+  b.quad([heel[0]-.012,heel[1]+.36,heel[2]],[heel[0]+.23,heel[1]+.34,heel[2]],[heel[0]+.18,heel[1]+.245,heel[2]],[heel[0]-.012,heel[1]+.265,heel[2]],'#57877b')
+}
+
+// The drying yard occupies the headrig beside the paid floor. Its trestles are
+// empty equipment; marketLoads alone supplies visible stock from the ledger.
+function dryingYard(b,x,z,surface,roofed){
+  const yardX=x-.76,yardZ=z-.26
+  const at=(u,v,h=0)=>[yardX+u,surface(yardX+u,yardZ+v).y+.027+h,yardZ+v]
+  const edge=[[-.40,-.26],[.24,-.29],[.40,-.13],[.37,.25],[-.22,.33],[-.45,.16]]
+  const centre=at(0,0)
+  for(let i=0;i<edge.length;i++){
+    const a=edge[i],c=edge[(i+1)%edge.length]
+    b.tri(centre,at(...a),at(...c),i%3?'#c4aa86':'#ccb791')
+    if(i===0||i===5)beam(b,at(...a,.034),at(...c,.034),.038,'#a8997c')
+  }
+  for(const v of [-.135,.10]){
+    for(const u of [-.25,.12])beam(b,at(u,v,-.018),at(u,v,.16),.032,'#786149')
+    beam(b,at(-.31,v,.15),at(.19,v,.15),.038,'#986c47')
+  }
+  for(let i=0;i<6;i++){
+    const u=-.28+i*.082
+    b.quad(at(u,-.18,.18),at(u+.069,-.18,.18),at(u+.069,.15,.18),at(u,.15,.18),'#c29967')
+  }
+  if(!roofed)return
+  // A separate loading bay opens onto the yard. Two sailcloth panels hang
+  // from a timber ridge, with a clear cart passage at the front.
+  for(const u of [-.34,.22]){
+    for(const v of [-.23,.19])beam(b,at(u,v,-.018),at(u,v,.414),.028,'#805f43')
+    beam(b,at(u,-.25,.409),at(u,.22,.409),.026,'#8b684b')
+    beam(b,at(u,-.21,.42),at(u,-.05,.56),.019,'#805f43')
+    beam(b,at(u,-.05,.56),at(u,.20,.413),.019,'#805f43')
+  }
+  for(const [left,right,tint] of [[-.41,-.055,'#507e76'],[-.055,.29,'#e2c899']]){
+    b.quad(at(left,-.29,.45),at(right,-.29,.45),at(right,-.05,.58),at(left,-.05,.58),tint)
+    b.quad(at(left,-.05,.58),at(right,-.05,.58),at(right,.25,.42),at(left,.25,.42),tint)
+    b.quad(at(left,.25,.42),at(right,.25,.42),at(right,.245,.36),at(left,.245,.36),tint)
+  }
+}
+
 // The estate lane follows the triangles used by buildLand, from the low wharf onto Amber's headrig.
 function reedbankWardMesh(b,origin,level,style,parts,yard){
   // Spans address only the boards or canopy. The road, stone feet and earlier floor stay fixed.
@@ -1310,15 +1367,26 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   const farm=geography[reedbankWard.estate],fx=farm.x-origin.x,fz=farm.z-origin.z
   const stops=[[-.72,-.47],[-.42,-.27],[-.12,.04],[.28,.31],[.62,.46],[fx-.21,fz-.69],[fx+.18,fz-.72],[fx+.41,fz-.53]]
   wardLane(b,stops,surface)
+  quayThreshold(b,surface)
   if(yard)timberSkidway(b,origin,surface,yard==='loaded')
   const district=level===2?weighhouse(b,origin,surface,farm):null
   b.id=reedbankWard.estate
   const x=fx+.035,z=fz-.51,y=farm.y+.035
   // Retain the field rows and the cottage. Even the unbuilt headrig has a small handcart.
-  for(const u of [-.085,.085])rings(b,x-.39+u,y+.01,z,[[.035,0],[.040,.055]],6,'#715845')
-  beam(b,[x-.46,y+.08,z-.07],[x-.30,y+.08,z+.08],.065,'#c29964')
-  beam(b,[x-.38,y+.08,z],[x-.53,y+.12,z-.13],.016,'#926b48')
+  const cartX=x-.94,cartZ=z+.22,axle=surface(cartX,cartZ).y+.092
+  for(const side of [-1,1]){
+    const wheelZ=cartZ+side*.095
+    for(let i=0;i<8;i++){
+      const rim=(j,d)=>[cartX+Math.cos(j*Math.PI/4)*.09,axle+Math.sin(j*Math.PI/4)*.09,wheelZ+side*d]
+      b.quad(rim(i,0),rim(i+1,0),rim(i+1,.022),rim(i,.022),'#665844')
+      b.tri([cartX,axle,wheelZ+side*.022],rim(i,.022),rim(i+1,.022),i%2?'#9b7350':'#a87e54')
+    }
+    beam(b,[cartX-.10,axle+.04,wheelZ],[cartX+.29,axle+.097,wheelZ],.017,'#967349')
+    beam(b,[cartX-.13,axle+.10,wheelZ],[cartX+.08,axle+.10,wheelZ],.026,'#b59162')
+  }
+  for(const dx of [-.08,0,.08])beam(b,[cartX+dx,axle+.05,cartZ-.089],[cartX+dx,axle+.05,cartZ+.089],.040,'#caa26e')
   if(!level)return
+  dryingYard(b,x,z,surface,level===2)
   // A public drying floor on staddle stones. The same sill and posts support the upgraded roof.
   for(const dx of [-.29,.29])for(const dz of [-.18,.18]){
     const base=surface(x+dx,z+dz).y-.035
