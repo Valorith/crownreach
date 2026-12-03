@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import {existsSync,mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {emptyRelief} from '../world/relief.mjs'
+import {moveRegionalCargo} from '../world/regional-trade.mjs'
 import {fixture,origin} from './fixtures/site-world.mjs'
 
 if(!process.argv.includes('--rehearse'))throw Error('Pass --rehearse to open the disposable browser.')
 const errors=[], contexts=[], fixtures=[]
-const output='outputs/first-player-v8'
+const delivery=process.argv.includes('--delivery')
+const output=delivery?'outputs/rose-delivery-return':'outputs/first-player-v8'
 mkdirSync(output,{recursive:true})
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
 let browser
@@ -66,19 +68,63 @@ try{
     const confirm=button('Confirm · 2 stores if loaded')
     assert.ok(await confirm.isVisible())
     assert.deepEqual(writes,[['/found',201]])
-    if(!i)await page.screenshot({path:output+'/desktop-route.png'})
+    if(!i&&!delivery)await page.screenshot({path:output+'/desktop-route.png'})
     await act(confirm)
     const receipt=page.getByRole('status').filter({hasText:'Ridge road filed for T1 · Galehaven Smokehouse ETA T3'})
     await receipt.waitFor()
     await page.reload();await ready();await receipt.waitFor()
     assert.ok(await page.getByText('Red Notch closed now',{exact:true}).first().isVisible())
-    if(i)await page.screenshot({path:output+'/mobile-filed.png'})
+    if(i&&!delivery)await page.screenshot({path:output+'/mobile-filed.png'})
     await act(button('Show 2D strategic chart'))
     await page.locator('#paper-chart:visible svg').first().waitFor();await receipt.waitFor()
     const order=(await view()).order
     assert.deepEqual(order,{type:'regional-load',region:'ochre',source:'rose',course:'ridge'})
     await act(button('Show 3D world'));await ready();await receipt.waitFor()
     assert.deepEqual((await view()).order,order)
+    if(delivery){
+      const seat=(await view()).seat
+      const booked=JSON.parse(f.sql.prepare('SELECT state FROM crw_sea').get().state)
+      assert.ok(!Object.hasOwn(booked,'due'))
+      const replay=structuredClone(booked)
+      const market=replay.interregions.markets.ochre,carrier=replay.kingdoms[seat]
+      const state=()=>page.evaluate(async()=>await(await fetch('/state')).json())
+      const quote=(await state()).interregions.regions.find(r=>r.id==='ochre')
+      const initial={bid:quote.price,stock:market.stock,purse:market.till,stores:carrier.stores,source:market.supply.rose}
+      const project=async tide=>{
+        // Run only the ordinary freight settlement on a timeless copy, then reopen its projection.
+        replay.tide=tide
+        moveRegionalCargo(replay,replay.kingdoms.filter(Boolean),tide,()=>{throw Error('Unexpected trade withdrawal')})
+        f.sql.prepare('UPDATE crw_sea SET state=?,revision=revision+1 WHERE id=1').run(JSON.stringify(replay))
+        await page.reload();await ready()
+        return state()
+      }
+      const loaded=await project(1)
+      assert.equal(loaded.interregions.own.cargo.at,'rose')
+      assert.equal(loaded.interregions.own.cargo.good,'salt')
+      assert.equal(loaded.me.stores,initial.stores-2)
+      assert.equal(market.supply.rose,initial.source-1)
+      const approaching=await project(2)
+      assert.equal(approaching.interregions.own.cargo.at,'pass')
+      assert.equal(approaching.interregions.own.credit,0)
+      if(!i)await page.screenshot({path:output+'/before.png'})
+      const sold=await project(3)
+      const own=sold.interregions.own,r=own.receipt
+      assert.deepEqual([r.result,r.source,r.course,r.good,r.at,r.tide,r.price,r.amount],['sold','rose','ridge','salt','market',3,initial.bid,5])
+      assert.equal(own.credit,r.amount);assert.equal(own.cargo,null);assert.equal(sold.me.order,null)
+      assert.equal(market.stock,initial.stock+1);assert.equal(market.till,initial.purse-r.amount)
+      assert.equal(sold.homecoming?.delivery?.sale,r.amount)
+      const panel=page.getByRole('region',{name:'Selected coastal object'})
+      console.log('RETURN '+name+' '+(await panel.ariaSnapshot()).slice(0,1000))
+      await panel.getByRole('heading',{name:'Galehaven Smokehouse'}).waitFor()
+      await panel.getByText('Salt sold · 5 credits',{exact:true}).waitFor()
+      if(!i)await page.screenshot({path:output+'/after.png'})
+      await act(button('Show 2D strategic chart'));await page.locator('#paper-chart:visible svg').first().waitFor()
+      await panel.getByText('Salt sold · 5 credits',{exact:true}).waitFor()
+      const second=await page.evaluate(async()=>await(await fetch('/state')).json())
+      assert.deepEqual(second.interregions.own,own)
+      assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,JSON.stringify(replay))
+      console.log('PASS '+name+' 1 Rose salt: 2 stores loaded T1, Red Notch T2, Galehaven sold T3 at 5; account 0→5, stock '+initial.stock+'→'+market.stock+', till '+initial.purse+'→'+market.till+'; automatic 3D receipt and identical chart')
+    }
     assert.deepEqual(writes,[['/found',201],['/orders',200]])
     console.log('PASS '+name+': visible charter, salt bid 5, 2 stores on loading, ridge T3 vs barge T4, one accepted order, same receipt after reload and in both views')
   }
