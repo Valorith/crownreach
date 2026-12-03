@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Following a Rainward net boat
+
+The Tide 6 Sedge House manifest at `49b4b93` named Marsh Net Loft as the destination of a hawser, but its only inspection control took both a keyboard player and a touch player to Alder Rope Stage. Opening the same cargo now offers the net frame and its arrival tide first. The public Alder rack remains available for comparison. Its label now uses the full button width and takes one 44 px row on the 390 px view.
+
+Run `npm run build:unified` and `node tests/rainward-receiver.mjs --capture`. The exact Worker is exercised with local D1 and a synthetic captain. The fixture files a real commission and dispatch, then opens a fresh browser context on each return. Desktop keyboard and 390 px emulated touch each inspected Marsh and Alder from the same hold. Keyboard focus reached the selected map heading. Both visits preserved the complete captain view, and T8 delivered one net to Marsh and one credit to the captain. The two reduced-motion phone captures are `outputs/rainward-receiver/before-390.png` and `outputs/rainward-receiver/after-390.png`. Physical touch hardware and screen-reader speech were not exercised.
+
 ## Rainward’s Shell Stair
 
 The coast already distinguishes productive estates from the links that supply them. Ochre’s pans have different reserves and shore access. White Reach’s pitch sites replenish on different schedules and can ship by sled or cutter. In Rainward, the two shoals below Sedge House had the same terrain and no effect on local freight. New full-atlas worlds now have a shell-limestone spine through the western shoal at column −2, row 8. It connects the yard to the existing Heron Sill.

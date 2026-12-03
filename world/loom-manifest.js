@@ -24,8 +24,8 @@ export function coilParcel(v,id){
   const item=a?.itemEdition?.items?.raincord
   const label=item?.label??'Crownleaf hawser',icon=item?.icon??'coil'
   if(load?.region==='rainward'&&load.at===id){
-    const course=rainward.courses[load.course],end=course.stops.at(-1)==='loft'?'Marsh Net Loft':'Alder Rope Stage'
-    return {kind:'cargo',label,icon,count:load.coils,line:'In your hold',note:course.name+' → '+end+' · T'+(v.tide+course.stops.length-load.step)+(load.course==='seine'?' · Net frame reserved':' · Alder rack reserved')}
+    const course=rainward.courses[load.course],destination=course.stops.at(-1),end=destination==='loft'?'Marsh Net Loft':'Alder Rope Stage'
+    return {kind:'cargo',destination,arrival:v.tide+course.stops.length-load.step,label,icon,count:load.coils,line:'In your hold',note:course.name+' → '+end+' · T'+(v.tide+course.stops.length-load.step)+(load.course==='seine'?' · Net frame reserved':' · Alder rack reserved')}
   }
   if(!job||job.site!==id)return null
   const filed=v.me?.order?.type==='braid-ship',outlets=filed?null:cordOutlets(v,{includeSingleOutlet:true})
@@ -33,23 +33,29 @@ export function coilParcel(v,id){
     stock:a.jungle.fiber[id],note:filed?'Dispatch filed · pickup T'+(v.tide+1):outlets?'':'Freight hold occupied',ends:outlets?.ends}
 }
 
-export function loomManifest(el,ticket,showCourse,visitRack){
+export function loomManifest(el,ticket,showCourse,visit){
   const rail=document.createElement('section')
   rail.className='loom-manifest';rail.hidden=true
   rail.setAttribute('aria-label','Your consignment')
   rail.innerHTML='<button type="button" class="parcel-inspect"><i></i><span><b></b><small></small></span><strong></strong></button><div class="parcel-tray" hidden><p></p><div class="parcel-outlets"></div></div>'
   el.prepend(rail)
   const [inspect,tray]=rail.children,[mark,caption,quantity]=inspect.children,[note,slots]=tray.children
-  const rack=document.createElement('button')
-  rack.type='button';rack.className='parcel-rack';rack.textContent='Inspect Alder repair rack'
-  rack.onclick=e=>{
-    visitRack()
-    if(e.detail===0){
-      const heading=el.closest('#jungle-ledger')?.querySelector('h3')??document.getElementById('deck-name')
-      heading?.focus({preventScroll:true})
+  const landing=document.createElement('button')
+  landing.type='button';landing.className='parcel-landing';landing.hidden=true
+  landing.innerHTML=markSvg('net')+'<span>Visit Marsh Net Loft</span><strong></strong>'
+  function visitLanding(id,event){
+    const ledger=el.closest('#jungle-ledger')
+    visit(id)
+    if(event.detail===0){
+      const heading=ledger?(id==='loft'?document.getElementById('winter-ledger'):ledger).querySelector('h3'):document.getElementById('deck-name')
+      if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
     }
   }
-  tray.append(rack)
+  landing.onclick=e=>{if(parcel?.destination==='loft')visitLanding(parcel.destination,e)}
+  const rack=document.createElement('button')
+  rack.type='button';rack.className='parcel-rack';rack.textContent='Inspect Alder repair rack'
+  rack.onclick=e=>visitLanding('winch',e)
+  tray.append(landing,rack)
   const offers=new Map()
   let latest,parcel,place,open=false
   function expand(on){
@@ -80,13 +86,18 @@ export function loomManifest(el,ticket,showCourse,visitRack){
     else delete rail.dataset.parcel
     el.toggleAttribute('data-has-parcel',Boolean(parcel))
     if(!parcel)return
+    landing.hidden=parcel.destination!=='loft'
+    if(!landing.hidden){
+      landing.lastChild.textContent='T'+parcel.arrival
+      landing.setAttribute('aria-label','Visit Marsh Net Loft, cargo due tide '+parcel.arrival)
+    }
     rack.hidden=parcel.kind!=='cargo'
     if(!rack.hidden)rack.textContent='Inspect Alder repair rack · '+v.interregions.jungle.space+' free'
     if(mark.dataset.id!==parcel.icon){mark.innerHTML=markSvg(parcel.icon);mark.dataset.id=parcel.icon}
     caption.firstChild.textContent=parcel.label
     caption.lastChild.textContent=parcel.line;quantity.textContent='×'+parcel.count
     inspect.setAttribute('aria-label','Inspect '+parcel.count+' × '+parcel.label+' · '+parcel.line)
-    if(parcel.stock==null)note.textContent=parcel.note
+    if(parcel.stock==null)note.textContent=parcel.destination==='loft'?'Marsh net boat · Net frame reserved':parcel.note
     else{
       const parts=[['bast','Workshop stock · '+parcel.stock+' raw bast']]
       if(parcel.note)parts.push([null,parcel.note])

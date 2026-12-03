@@ -704,3 +704,9 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 #deck-filed small{font:600 10px/1.25 system-ui,sans-serif;color:#685038}
 #deck-filed strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 Georgia,serif}
 #deck-filed:focus-visible{outline:3px solid #fff3b8;outline-offset:2px}
+
+/* A net boat's receiving frame, alongside the public repair-rack lookup. */
+:is(#jungle-ledger,#jungle-slip) .loom-manifest .parcel-landing{align-items:center;margin:0 0 4px;background:#35584d;color:#fff3cf;border:1px solid #ac9a6c;border-radius:4px}
+.loom-manifest .parcel-landing strong{margin-left:auto}
+:is(#jungle-ledger,#jungle-slip) .loom-manifest .parcel-rack{display:block}
+:is(#jungle-ledger,#jungle-slip) .loom-manifest .parcel-landing:not([hidden])+.parcel-rack{background:transparent;color:#364b40}
