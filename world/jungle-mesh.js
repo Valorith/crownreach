@@ -33,10 +33,26 @@ function landingDeck(b,x,y,z,postHeight=()=>.56){
   for(let i=0;i<8;i++){const u=x-.49+i*.124;b.quad([u,y,z-.37],[u+.12,y,z-.37],[u+.12,y,z+.39],[u,y,z+.39],i%2?'#b58d63':'#aa835b')}
 }
 
+export function bendBerth(){
+  const {x,z}=regionalPosition(rainward.nodes.bend)
+  // Outside the flared toe of the western sandbank; a canoe lies lengthwise to shore.
+  return {x:x-2.48,y:-.036,z:z+.16}
+}
 // A split-cane hood shelters the relay crew. Leave the front of the deck clear for boats.
 function bendLanding(b,x,z){
   const y=.42
   landingDeck(b,x,y,z,(dx,dz)=>(dx<0 ? .65 : .83)-(dz>0 ? .15 : .115))
+  const berth=bendBerth(),end=berth.x+.18,head=x-.48
+  for(const side of [-.112,.112]){
+    beam(b,[head,y-.055,berth.z+side],[end,.105,berth.z+side],.029,'#795a43')
+    beam(b,[end+.06,-.09,berth.z+side],[end+.06,.17,berth.z+side],.033,'#776049')
+  }
+  for(let i=0;i<13;i++){
+    const plank=(t,side)=>[head+(end-head)*t,y+(.15-y)*t,berth.z+side]
+    const a=i/13,c=(i+.94)/13
+    b.quad(plank(a,-.145),plank(c,-.145),plank(c,.145),plank(a,.145),i%3?'#b4986c':'#a7875c')
+  }
+  beam(b,[end+.04,-.10,berth.z+.23],[end+.04,.37,berth.z+.23],.035,'#76563e')
   const ribs=[[-.52,.15,.71],[-.39,.24,.65],[-.15,.25,.62],[.12,.25,.64],[.34,.23,.76],[.53,.14,.96]]
   const cover=([u,width,rise],side,edge)=>[
     x+u,y+rise-(edge ? .16 : 0),z-.15+(edge ? side*width : 0)
