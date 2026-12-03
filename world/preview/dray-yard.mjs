@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {contactTrials,observedCamera,observeContact} from './moving-contact.mjs'
 import {execFileSync} from 'node:child_process'
 import {mkdir} from 'node:fs/promises'
 import {recordViewport} from '../viewport-recording.mjs'
@@ -12,6 +13,7 @@ export async function observeDray(p){
       const response=await route.fetch()
       let source=before?execFileSync('git',['show','b975532:world/'+file],{encoding:'utf8'}):await response.text()
       if(file==='coast-camera.js'){
+        source=observedCamera(source)
         const anchor='  function local(x,y)'
         assert.ok(source.includes(anchor))
         source=source.replace('renderer.render(scene,camera);lastDraw=now',
@@ -49,7 +51,7 @@ export async function observeDray(p){
         }
 `+anchor)
       }
-      await route.fulfill({response,body:source})
+      await route.fulfill({response,body:file==='coast-camera.js'?observeContact(source):source})
     })
   }
 }
@@ -135,6 +137,7 @@ export async function inspectDray({pages,act,read,captures}){
       }
       await act(i,p.locator('#deck-close'))
     }
+    await contactTrials(p,Boolean(i),true)
     const box=await canvas.boundingBox(),x=box.width*.42,y=box.height*.37,prior=(await sample()).roof
     await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+35,y+19,{steps:5});await p.mouse.up()
     await p.waitForTimeout(120)

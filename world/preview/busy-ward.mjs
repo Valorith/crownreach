@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import {contactTrials,observedCamera,observeContact} from './moving-contact.mjs'
 import {mkdir} from 'node:fs/promises'
 import path from 'node:path'
 import {execFileSync} from 'node:child_process'
 
-// Observe the ordinary camera and the result of genuine pointer events. No game-state or picking overrides.
+// Observe the real arrival and pointer dispatch. The optional contact study also replays two earned model poses.
 const oldYard=process.argv.includes('--yard-before')
 const scenic=process.argv.find(arg=>/^--quayside=(before|after)$/.test(arg))?.split('=')[1]
 const study=oldYard||process.argv.includes('--yard-study')||Boolean(scenic)
@@ -14,6 +15,7 @@ export async function observeWard(page){
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
     let source=process.argv.includes('--original-view')?execFileSync('git',['show','7984dff:world/coast-camera.js'],{encoding:'utf8'}):await response.text()
+    source=observedCamera(source)
     if(process.argv.includes('--dock-trial')){
       const mooring='p.x-=1.98;p.z-=.96';assert.ok(source.includes(mooring))
       source=source.replace(mooring,'p.x-=1.78;p.z-=1.13')
@@ -33,6 +35,10 @@ export async function observeWard(page){
       const mooring=relayPoint('market',true),jetty=regionalPosition(ochre.nodes.market)
       return {left:Math.round(left),right:Math.round(right),clip:Math.round(100*(Math.max(0,-left)+Math.max(0,right-w))/(right-left)),quayGap:Math.round((jetty.x-1.40-mooring.x)*100)/100}
     }
+    canvas.addEventListener('pointerdown',e=>{
+      const d=pick(e.clientX,e.clientY)
+      window.wardDown={hit:d,xy:[e.clientX,e.clientY],at:performance.now(),hood:window.wardPoint('hood'),scroll:[scrollX,scrollY],surfaces:sceneHits().length,boat:!!caravan&&ray.intersectObject(caravan,true).length>0,sack:!!liftSalt&&ray.intersectObject(liftSalt.sack).length>0,frame:renderer.info.render.frame}
+    },true)
     window.wardBudget=()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,villageFaces:village.geometry.attributes.position.count/3})
     window.wardPoint=(key)=>{
       const farm=geography[48],origin=regionalPosition(ochre.nodes.market)
@@ -44,13 +50,14 @@ export async function observeWard(page){
         hood:caravan&&caravan.localToWorld(new T.Vector3(-.28,.48,0)),bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
       const pt=samples[key];if(!pt)return null
       pt.project(camera);const r=canvas.getBoundingClientRect(),x=(pt.x+1)*r.width/2+r.left,y=(1-pt.y)*r.height/2+r.top
-      return {x,y,over:document.elementFromPoint(x,y)?.closest('button')?.getAttribute('aria-label')??document.elementFromPoint(x,y)?.closest('button')?.textContent??document.elementFromPoint(x,y)?.id,wide:isWide(),phase:canvas.dataset.relay,progress:liftSalt?(performance.now()-liftSalt.start)/780:marchTravel?(performance.now()-marchTravel.start)/marchTravel.duration:null}
+      return {x,y,frame:renderer.info.render.frame,at:performance.now(),over:document.elementFromPoint(x,y)?.closest('button')?.getAttribute('aria-label')??document.elementFromPoint(x,y)?.closest('button')?.textContent??document.elementFromPoint(x,y)?.id,wide:isWide(),phase:canvas.dataset.relay,progress:liftSalt?(performance.now()-liftSalt.start)/780:marchTravel?(performance.now()-marchTravel.start)/marchTravel.duration:null}
     }
 `+insert)
-    const dispatch='const v=pick(e.clientX,e.clientY);'
+    const contact=source.includes('const v=contactTarget(a);')
+    const dispatch=contact?'const v=contactTarget(a);':'const v=pick(e.clientX,e.clientY);'
     assert.ok(source.includes(dispatch))
-    source=source.replace(dispatch,dispatch+`window.wardTap={hit:v,phase:canvas.dataset.relay,onSack:!!(liftSalt&&ray.intersectObject(liftSalt.sack).length),onBoat:!!(caravan&&ray.intersectObject(caravan,true).length)};`)
-    await route.fulfill({response,body:source})
+    source=source.replace(dispatch,dispatch+`window.wardTap={hit:v,down:window.wardDown,frame:renderer.info.render.frame,phase:canvas.dataset.relay,onSack:${contact?'!!window.wardDown?.sack':'!!(liftSalt&&ray.intersectObject(liftSalt.sack).length)'},onBoat:${contact?'!!caravan&&!!a.hit&&caravan.getObjectById(a.hit.object.id)!=null':'!!(caravan&&ray.intersectObject(caravan,true).length)'}};`)
+    await route.fulfill({response,body:observeContact(source)})
   })
 }
 export async function busyWard({pages,act,read,region,salt,reach,away,captures,setTime}){
@@ -89,7 +96,7 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     }
     const title=await p.locator('#deck-name').textContent()
     const target=tap?.hit?.region??tap?.hit?.id??null
-    const row={viewport:i?'390':'1120',scale,key,target,expected,title,ok:target===expected,over:pt?.over,point:pt&&[Math.round(pt.x),Math.round(pt.y)],...tap}
+    const row={viewport:i?'390':'1120',scale,key,target,expected,title,ok:target===expected,over:pt?.over,point:pt&&[Math.round(pt.x),Math.round(pt.y)],sampleFrame:pt?.frame,inputMs:tap?.down?.at-pt?.at,...tap}
     rows.push(row);console.log(row.viewport,scale,key,'=>',target,pt?.over,JSON.stringify(row.point),title,tap?.phase,tap?.onBoat);return row
   }
   if(!process.argv.includes('--handoff-only'))for(const [i,p] of pages.entries()){
@@ -156,6 +163,26 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
   await phone.getByRole('button',{name:'Cairn captain'}).click()
   await phone.locator('.bridge-ready').waitFor()
   assert.equal((await read(1)).me.seat,a.me.seat)
+  if(process.argv.includes('--contact-study')){
+    const p=pages[0],relay=p.locator('#march-slip .salt-relay'),cargo=structuredClone(a.interregions.own.cargo)
+    await yard(0);await relay.press('Enter')
+    await p.locator('#march-slip .salt-relay[aria-pressed=true]').waitFor()
+    await relay.press('Enter')
+    await p.locator('#march-slip .salt-relay[aria-pressed=false]').waitFor()
+    await relay.press('Enter')
+    const [x,y]=await p.locator('#coast-canvas').evaluate(el=>{
+      const r=el.getBoundingClientRect()
+      for(const dx of [.23,.5,.77])for(const dy of [.38,.56,.73]){
+        const x=r.x+r.width*dx,y=r.y+r.height*dy
+        if(document.elementFromPoint(x,y)===el)return [x,y]
+      }
+      throw Error('No uncovered board for wheel cancellation')
+    })
+    await p.mouse.move(x,y);await p.mouse.wheel(0,-48)
+    await p.locator('#march-slip .salt-relay[aria-pressed=false]').waitFor()
+    assert.deepEqual((await read(0)).interregions.own.cargo,cargo)
+    console.log('Camera follow cancelled by control and wheel; T17 shipment unchanged.')
+  }
   // Advance each captain's browser into the same real unloading event separately.
   for(const [i,p] of pages.entries())await frame(i)
   // Hold the second profile's next poll until its own live pointer trial.
@@ -185,13 +212,14 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     await p.locator('#deck-refresh').press('Enter')
     // Aim at the visible deck cover once it has entered the viewport. A point
     // above the empty foredeck at the screen edge can already be water on tap-up.
-    const movingTarget=scenic?'hood':'boat'
-    await p.waitForFunction(key=>{
+    const movingTarget=scenic||process.argv.includes('--contact-study')?'hood':'boat'
+    await p.waitForFunction(({key,inset})=>{
       const q=window.wardPoint(key)
-      return q?.phase==='sailing'&&q.progress>.77&&q.over==='coast-canvas'&&q.x>22&&q.x<innerWidth-22
-    },movingTarget)
+      return q?.phase==='sailing'&&q.progress>.77&&q.over==='coast-canvas'&&q.x>inset&&q.x<innerWidth-inset
+    },{key:movingTarget,inset:process.argv.includes('--contact-study')?2:22})
     const sailing=await attempt(i,movingTarget,'market','sailing')
-    assert.ok(sailing.ok&&sailing.onBoat&&sailing.phase==='sailing',JSON.stringify(sailing))
+    if(process.argv.includes('--contact-study'))console.log('LIVE CONTACT',i,JSON.stringify(sailing))
+    if(!process.argv.includes('--contact-before'))assert.ok(sailing.ok&&sailing.onBoat&&sailing.phase==='sailing',JSON.stringify(sailing))
     await p.locator('#coast-canvas').press('Escape')
     await p.waitForFunction(()=>window.wardPoint('sack')?.phase==='unloading'&&window.wardPoint('sack').progress>=.46).catch(async e=>{
       console.log('UNLOAD',i,await p.evaluate(()=>({age:document.querySelector('#deck-age').textContent,hidden:document.hidden,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,phases:window.wardPhases})),(await read(i)).interregions.own);throw e
@@ -209,6 +237,7 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
       await frame(i);const landed=await attempt(i,key,'market','landing')
       if(!original||!i||key!=='bow')assert.ok(landed.ok,JSON.stringify(landed))
     }
+    await contactTrials(p,Boolean(i),false)
     if(study){await frame(i);await p.screenshot({path:path.join(studyDir,i?'paid-phone.png':'paid-desktop.png')});console.log('SETTLED',i,await p.evaluate(()=>wardBudget()))}
     if(captures&&(i||!original)){await frame(i);await p.screenshot({path:path.join(out,i?'paid-quay-phone.png':'paid-quay-desktop.png')})}
   }

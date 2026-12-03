@@ -1,5 +1,32 @@
 # Crownreach release checklist
 
+## Selecting moving freight at the edge of the map
+
+On Windows Chrome 158.0.8127.37 at 390 × 844, the visible blue cover of the arriving Rose lighter moved about 37 CSS pixels in one paint between sampling the target and delivering the touch. The page did not scroll, and the contact coordinates still matched the sampled coordinates. The older picker also waited until release, so even a good press could lose a moving cart or select a passing vessel instead of the underlying tile.
+
+Mouse and touch now retain the actual face under a valid press. A drag, pinch, cancellation, removed target or release outside the map cannot confirm it. On otherwise empty water, touch can test the preceding two painted rigid freight poses for up to 85 ms, with displacement capped at one projected bounding diameter and 48 CSS pixels. A camera revision invalidates the older pose. The test uses the mesh itself; the bound only rejects implausible movement. Reduced motion uses the current picture. The renderer records six reusable transforms across the two units and schedules no additional frames.
+
+| Matched controlled inputs | be7c828 | Current |
+| --- | ---: | ---: |
+| Unit under the press, moves away before release | 0/24 | 24/24 |
+| Neighbor or water under the press, unit moves into the pixel | 0/24 | 24/24 |
+| Drag back to start or explicitly cancel, with no selection | 12/16 | 16/16 |
+
+These are trusted browser inputs over two deliberately separated poses from the real paid lighter journey and the working Tamarisk dray. Each moving-target row covers both units, real desktop Chrome mouse and emulated 390 px touch, two camera spans (6 and 10), and the center and four pixels inside both sides. The counts measure these challenging cases, not a human hit rate.
+
+In the ordinary unpaced T18 unloading sequence, the corrected phone run sampled the cover at (366, 189). By finger-down 34.5 ms later it was at (331, 199); a current-frame ray saw water and the actual tap selected the lighter. The sling, landing, adjacent structures, keyboard selection and the T19 cold return also passed. Separate input checks accepted a just-painted water pixel and rejected the same target after expiry and with reduced motion. The live dray moved 185 px on desktop. Repeated mouse-wheel zoom held the anchor within 0.40 CSS px during easing; moving pinch midpoint drift was below 0.01 CSS px in emulation. Using the relay control or turning the wheel stopped following without changing the filed shipment.
+
+Run locally from the checkout:
+
+```powershell
+node world/preview/canonical-campaign.mjs --busy-ward --contact-study
+node world/preview/canonical-campaign.mjs --lift-reserve --dray-yard --contact-study
+node world/preview/board-space.mjs --check-only
+npm.cmd run test:unified-package -- --first-watch
+```
+
+Add `--contact-before` to either contact study to replay the prior picker. Disposable Worker/D1 cases verified two concurrent orders, one ferry opening, three rejected storage configurations, legacy and solo recovery, and zero browser errors. Both existing Windows kit hashes were rechecked. This fix is in the local checkout. Physical phone bezel gestures, Safari input timing and unaided human accuracy remain unverified.
+
 ## Reedbank salt lighter and cart road
 
 Follow a Rose Steps barge to Galehaven beside a completed Reedbank salt loft. The previous clay-and-cream boat cover resembled the striped market awning, especially in the 390 px view. The trading lighter now has a sprung blue-green canvas hood, a dark lower hull, rope fenders and an open cargo well. The salt bags use the existing loading and settlement states. On land, three overlapping clay courses and the raised vent identify the loft. Wheel tracks, a reed bank and a low retaining wall lead from the river onto the same road. The salt meadow uses vertex pigments sampled across parcel boundaries. The scene uses the original lights and materials, with no extra texture download or idle animation.

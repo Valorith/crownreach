@@ -799,9 +799,54 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function sceneHits(){
     return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
   }
-  function grab(x,y){
+  function hitsAt(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const point=sceneHits().find(hit=>hit.object.visible)?.point??pointOnSea(x,y)
+    return sceneHits()
+  }
+  // Touch input can arrive one paint behind the composited picture. Keep three
+  // rigid freight poses only while a trip is moving. Land and structures always
+  // win at their current pixel; only otherwise empty water can use an older face.
+  function poseHistory(){return {next:0,frames:Array.from({length:3},()=>({matrix:new T.Matrix4()}))}}
+  const freightPoses=[poseHistory(),poseHistory()]
+  function recordPose(track,mesh,now){
+    const frame=track.frames[track.next]
+    frame.meshId=mesh.id;frame.time=now;frame.revision=cameraRevision;frame.matrix.copy(mesh.matrixWorld)
+    track.next=(track.next+1)%track.frames.length
+  }
+  function touchFreight(press){
+    const now=performance.now(),original=ray.ray.clone()
+    try{
+      for(const [index,mesh] of [caravan,dray].entries()){
+        if(!mesh?.visible)continue
+        const track=freightPoses[index]
+        const newest=track.frames[(track.next+2)%3]
+        if(newest.meshId!==mesh.id||now-newest.time>85)continue
+        const sphere=new T.Box3().setFromObject(mesh).getBoundingSphere(new T.Sphere())
+        const radius=sphere.radius*h/span,center=sphere.center.project(camera)
+        if((Math.abs(center.x)-1)*w/2>radius||(Math.abs(center.y)-1)*h/2>radius)continue
+        for(const age of [2,3]){
+          const frame=track.frames[(track.next+3-age)%3]
+          if(frame.meshId!==mesh.id||frame.revision!==cameraRevision||now-frame.time>85)continue
+          const prior=new T.Vector3().setFromMatrixPosition(frame.matrix).project(camera)
+          const current=new T.Vector3().setFromMatrixPosition(mesh.matrixWorld).project(camera)
+          if(Math.hypot((current.x-prior.x)*w/2,(current.y-prior.y)*h/2)>Math.min(48,2*radius))continue
+          // Move the ray between the two rigid poses without moving any scene object.
+          const transform=frame.matrix.clone().invert().premultiply(mesh.matrixWorld)
+          ray.ray.copy(original).applyMatrix4(transform)
+          const hit=ray.intersectObject(mesh,true).find(h=>faceTarget(h))
+          if(hit){press.hit=hit;return faceTarget(hit)}
+        }
+      }
+      return null
+    }finally{ray.ray.copy(original)}
+  }
+  function grab(x,y,press){
+    const hits=hitsAt(x,y)
+    if(press){
+      press.target=pick(x,y,hits,press)
+      if(!hits.length&&press.touch&&!reduced.matches)press.target=touchFreight(press)
+    }
+    const point=hits.find(hit=>hit.object.visible)?.point??pointOnSea(x,y)
     return point?{point,x,y}:null
   }
   function placeAnchor(anchor){
@@ -814,17 +859,36 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     camera.position.x+=x-focus.x;camera.position.z+=z-focus.y
     focus.set(x,z);goal.copy(focus);camera.updateMatrixWorld()
   }
-  function pick(x,y){
-    ray.setFromCamera(local(x,y),camera)
-    const hits=sceneHits()
-    for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
-      if(!o.visible||(o===yardLoads&&id!=='well'))continue
-      if(o.userData.regionNode)return {region:o.userData.regionNode}
-      if(o.userData.march){
-        if(Number.isInteger(id)&&id>=0)return {id}
-        return typeof id==='string'?{region:id}:null
+  function faceTarget(hit){
+    const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
+    if(!o.visible||(o===yardLoads&&id!=='well'))return
+    if(o.userData.regionNode)return {region:o.userData.regionNode}
+    if(o.userData.march){
+      if(Number.isInteger(id)&&id>=0)return {id}
+      return typeof id==='string'?{region:id}:null
+    }
+    if(id>=0)return {id,unit:o.userData.unit}
+  }
+  function pick(x,y,hits=hitsAt(x,y),press){
+    for(const hit of hits){
+      const target=faceTarget(hit)
+      if(target===undefined)continue
+      if(press&&target)press.hit=hit
+      return target
+    }
+    return null
+  }
+  // A moving unit can leave the touched pixel before the finger lifts.
+  // Retain the actual front face, and drop it if settlement removed or repurposed it.
+  function contactTarget(press){
+    if(!press.target)return null
+    for(let o=press.hit.object;o;o=o.parent){
+      if(!o.visible)return null
+      if(o===scene){
+        const current=faceTarget(press.hit),prior=press.target
+        return current&&current.id===prior.id&&current.unit===prior.unit&&current.region===prior.region?current:null
       }
-      if(id>=0)return {id,unit:o.userData.unit}}
+    }
     return null
   }
   function indicate(id,kind){
@@ -1234,6 +1298,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       // can be submitted in the same frame, including at the reduced-motion cap.
       if(fitBuffer){renderer.setSize(w,h,false);bufferWidth=w;bufferHeight=h}
       renderer.render(scene,camera);lastDraw=now;dirty=false
+      if(marchTravel?.incomingBoat)recordPose(freightPoses[0],caravan,now)
+      if(drayStart!==null)recordPose(freightPoses[1],dray,now)
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
     if(!reduced.matches||move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt||dirty)queueFrame()
@@ -1266,6 +1332,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   canvas.addEventListener('wheel',e=>{
     e.preventDefault()
+    if(pointer.size)gesture=true
     const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1)
     const anchor=zoomAnchor?.x===e.clientX&&zoomAnchor.y===e.clientY?zoomAnchor:grab(e.clientX,e.clientY)
     onPan?.();goal.copy(focus);zoom(Math.exp(clamp(delta,-240,240)*.0028),anchor);wake()
@@ -1273,9 +1340,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const midpoint=(a,b)=>[(a.x+b.x)/2,(a.y+b.y)/2]
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0||pointer.size>=2||canvas.clientWidth!==w||canvas.clientHeight!==h)return
-    canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
+    canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{touch:e.pointerType==='touch',x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
     zoomAnchor=null;targetSpan=span;goal.copy(focus)
-    if(pointer.size===1){gesture=false;dragAnchor=grab(e.clientX,e.clientY)}
+    if(pointer.size===1){gesture=false;dragAnchor=grab(e.clientX,e.clientY,pointer.get(e.pointerId))}
     else if(pointer.size===2){
       gesture=true;onPan?.();const [a,b]=pointer.values()
       dragAnchor=grab(...midpoint(a,b));pinch=Math.hypot(a.x-b.x,a.y-b.y)
@@ -1301,8 +1368,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   })
   function releasePointer(e,selectable){
     const a=pointer.get(e.pointerId);if(!a)return
-    if(selectable&&!gesture&&Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<=5&&canvas.clientWidth===w&&canvas.clientHeight===h){
-      const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}
+    if(selectable&&!gesture&&Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<=5&&canvas.clientWidth===w&&canvas.clientHeight===h&&
+       document.elementFromPoint(e.clientX,e.clientY)===canvas){
+      const v=contactTarget(a);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}
     }
     pointer.delete(e.pointerId)
     if(pointer.size===1){
@@ -1343,7 +1411,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }else if(e.key==='+'||e.key==='=')zoom(.76)
     else if(e.key==='-')zoom(1.3)
     else if(e.key==='Home'){onPan?.();go(view?.me?.home??0)}
-    else if(e.key==='Escape'){indicate(null);select(null)}
+    else if(e.key==='Escape'){if(pointer.size)gesture=true;indicate(null);select(null)}
     else return
     e.preventDefault();wake()
   })
