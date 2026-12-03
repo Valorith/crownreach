@@ -962,9 +962,10 @@ function redNotch(b,p){
   const at=(u,v,h)=>[p.x+u,marchGround(p.x+u,p.z+v)+h,p.z+v]
   const lane=[[-1.68,.24],[-1.31,.16],[-.87,.08],[-.38,.025],[0,.015],[.42,.05],[.87,.12],[1.26,.14],[1.67,.115]]
   gardenStrip(b,at,lane,.33,.018,'#c28760')
-  gardenStrip(b,at,lane,.285,.027,'#e0b17d')
+  // Compacted clay and dark wheel grooves stay distinct under pale blown sand.
+  gardenStrip(b,at,lane,.285,.027,'#be916a')
   for(const dz of [-.155,.155])
-    gardenStrip(b,at,lane.map(([u,v])=>[u,v+dz]),.024,.039,'#ab7856')
+    gardenStrip(b,at,lane.map(([u,v])=>[u,v+dz]),.024,.039,'#895f47')
   for(const [dx,dz,w,d,h,lean] of [
     [.06,-.77,.91,.38,1.06,.15],[-.79,-.64,.52,.34,.61,.11],
     [-.43,.86,.72,.30,.46,-.12],[.34,.78,.31,.23,.27,-.065]
