@@ -2550,3 +2550,15 @@ Run `npm.cmd run test:register-world` for the browser cases. Run `npm.cmd run wo
 From the local checkout, run `node tests/register-footprint.mjs` and `node --test world/catalog/catalog.test.mjs`. The browser check opens two signed-in synthetic captains on a disposable loopback world. Only Cairn receives the existing operator-approved register session. Keyboard and emulated touch select Rose salt and Reedbank salt works. The player logbook shows the same labels and marks. The register identifies the salt sling and both models on the one-tile Reedbank parcel. Opening and dismissing the mark picker returns focus to its summary.
 
 On the original renderer at `e69b619`, the 300 × 200 preview clipped the drying floor on three edges and the roofed loft on four. At 1100 and 390 CSS pixels, the revised view retains at least six canvas pixels on every side. Floor and roof still draw 624 and 1,375 triangles respectively at one shared scale. Matched browser captures are in `outputs/register-footprint/{before,after}/{1100,390}.png`. The ordinary captain received HTTP 403 for the desk, definitions and model-preview script. The two browser contexts made zero mutation requests during inspection and the catalog records were identical afterward. Local Chrome emulation only. The test closes its browser and preview and removes only its generated fixture.
+
+### What a landing bid puts at risk
+
+Run `node scripts/build-sites.mjs --unified`, `node tests/landing-stakes.mjs` and `node --test world/downs.test.mjs`. Each browser branch has its own local packaged Worker and disposable D1. The first merchant founds at Hearth. The second arrives at tide 10 and pays for three landings on the approach. At tide 13 this captain has seven stores, one upkeep and two reachable alternatives. Before this pass, both views gave the total and a guard warning but left the rule about paying for a failed attempt in the logbook. The existing landing inspector now breaks the bid into fare and crew beside the filing button and states the risk there.
+
+| T13 order | Cost | T14 title | Stores after income and upkeep | Upkeep |
+| --- | ---: | --- | ---: | ---: |
+| Heather Roads, two crew | 5 | Heather League holds | 5 | 1 |
+| Heather Roads, three crew | 6 | Entrant gains a supplied pass | 3 | 2 |
+| Neutral Pearl Roads, one crew | 3 | Entrant gains a supplied holding | 7 | 2 |
+
+The baseline and revised package produced identical outcomes. Keyboard and 390 px touch emulation reviewed prices in the 2D chart and default 3D board with zero inspection POSTs. Each deliberate filing sent exactly one order. The first captain's state response remained identical across the sealed filing and showed the public title after settlement. The observer independently inspected the held pass on the chart. The screenshots in `outputs/landing-stakes/{before,after}/heather-390.png` show the same two-crew bid. These are scripted local Chrome runs with reduced motion, not a physical-device or unaided comprehension study.

@@ -861,7 +861,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
           const {min}=landingTerms(route,k.stores)
           const report=effort<min?'Too few crew to take this ground.':route.holding==null?'Equal bids hold.':
             effort-route.approach.loss<3?'A supplied garrison holds.':'A posted watch can hold.'
-          $('deck-detail').textContent=detail+' · '+(route.approach.loss?'Surge costs 1 strength. ':'')+report
+          const stakes=route.fee+' fare + '+effort+' crew, paid even if '+(route.holding==null?'outbid.':'repelled.')
+          $('deck-detail').textContent=detail+' · '+(route.approach.loss?'Surge costs 1 strength. ':'')+report+' '+stakes
         }
         action((route.holding==null?'Land':'Challenge')+' · '+(route.fee+effort)+' stores','flag',()=>submit({to:choice,effort}))
         $('deck-action').disabled=busy||route.fee+effort>k.stores
