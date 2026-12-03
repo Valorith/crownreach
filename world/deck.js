@@ -649,7 +649,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(unit==='well-cart'&&!v.interregions?.winter?.panLift?.cartDue)unit=null
     ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
-    if(paper)chart.draw(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice,bank)
+    if(paper)chart.draw(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice,bank,unit)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
     offerMillFreight(v,crewFree)
     if(!crewFree)survey=null

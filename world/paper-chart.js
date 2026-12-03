@@ -1,5 +1,6 @@
 import {greatSites as tiles, greatGraph as neighbours} from '/geography.js'
-import {ochre} from '/regional-catalog.js'
+import {ochre,reedbankWard,rowanBay} from '/regional-catalog.js'
+import {wardStageName} from '/regional-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {rainward} from '/jungle-catalog.js'
 import {chartShipment,passageSignal,passageCuts} from '/shipment-chart.js'
@@ -45,6 +46,8 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   const territory=new Map()
   let breach,breachKey=''
   let manifest,manifestText='',workyard,workyardKey=''
+  let wardLayer,wardIndex
+  const wardMarks=new Map()
   let opener=places
   function activate(key,control=places){
     const target=targets.get(key)
@@ -134,6 +137,29 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     node.dataset.place=key;svg(node,'title').textContent=name
     targets.set(key,{xy,tile,unit,name,node})
   }
+  // Each works shares a tile with selectable ground. Keep its index option and
+  // chart stamp alive across tide reads, including a floor becoming a loft.
+  function wardMark(tile,unit,name,shape){
+    let mark=wardMarks.get(unit)
+    if(!name){
+      if(mark){mark.group.remove();mark.option.remove();targets.delete(unit);wardMarks.delete(unit)}
+      return
+    }
+    if(!mark){
+      const [x,y]=tiles[tile].xy,xy=[x+9,y+4]
+      const group=svg(wardLayer,'g',{transform:'translate('+xy.join(' ')+')',class:'paper-station'})
+      register(group,unit,name,xy,tile,unit)
+      svg(group,'circle',{r:11,fill:'#e9cca0'})
+      const cut=svg(group,'path',{fill:'#514c3e'})
+      const option=new Option(name,unit);wardIndex.append(option)
+      mark={group,cut,option};wardMarks.set(unit,mark)
+    }
+    if(mark.cut.getAttribute('d')!==shape)mark.cut.setAttribute('d',shape)
+    if(mark.option.textContent!==name){
+      mark.option.textContent=mark.group.querySelector('title').textContent=name
+      targets.get(unit).name=name
+    }
+  }
   function construct(v,available){
     map.replaceChildren();places.replaceChildren(new Option('Find a place…',''))
     targets.clear();landmarks.clear();territory.clear();manifestText=''
@@ -146,6 +172,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     map.prepend(sea)
     const group=name=>{const opt=document.createElement('optgroup');opt.label=name;places.append(opt);return opt}
     const coast=group('Great Soundings')
+    wardIndex=coast;wardMarks.clear()
     for(const t of tiles){
       if(t.id>=v.owners.length)continue
       const [x,y]=t.xy,key='tile-'+t.id
@@ -190,6 +217,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
         landmarks.set(id,xy);options.append(new Option(n.name,id))
       }
     }
+    wardLayer=svg(marks,'g')
     const passages=svg(map,'g')
     map.insertBefore(passages,marks)
     makeSignals(passages)
@@ -211,10 +239,17 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const x=Math.min(...xs)-80,y=Math.min(...ys)-100
     map.setAttribute('viewBox',[x,y,Math.max(...xs)-x+90,Math.max(...ys)-y+74].join(' '))
   }
-  function draw(v,key,bank){
+  function draw(v,key,bank,unit){
     const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
     const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
+    const economy=v.interregions?.regions[0],level=economy?.uplandRack
+    const item=v.interregions?.itemEdition?.items[economy?.wardItem]
+    wardMark(reedbankWard.estate,'Reedbank works',level&&wardStageName(level,item),
+      level===2?'M-8 -2l8-6 8 6v2H6v7H2V2h-4v5h-5V0h-1z':'M-8 -3H8v4H6v5H4V1h-8v5h-2V1h-2z')
+    wardMark(reedbankWard.weighhouse,'Cart road',rowanBay(economy)&&'Rowan weighhouse',
+      'M-1 -8h2v3h6v2H1v7h5v2H-6V4h5v-7h-6v-2h6zM-9 1l2-4 2 4zM5 1l2-4 2 4z')
+    if(wardMarks.has(unit)&&key==='tile-'+targets.get(unit).tile)key=unit
     const supplied=new Set(v.me?.supplied)
     for(const [id,mark] of territory){
       const seat=v.owners[id],mine=seat!=null&&seat===v.me?.seat

@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Inspecting the Reedbank works across views
+
+On c888249 a builder and a carrier both visited the upgraded Rowan weighhouse in 3D. Switching to the paper chart turned the selected object into the underlying “Rowan Roads · R5” index entry. The adjacent roofed loft had no entry. The paper chart now uses distinct marks and index options for the settled works and receiving porch. A floor uses a trestle silhouette; the roofed works uses a roof; the porch uses scales. Either underlying parcel is still separately selectable. The map uses the public settled stage and the existing pinned item edition. Surveyed or pending work does not open a receiving porch.
+
+Run `npm run build:unified` then `node tests/reedbank-inspection.mjs --capture`. Two synthetic captains funded the district with real shipments, built its floor and roof, and sent another barge from Rose Steps. At tide 14 the carrier had freight at Sirocco Slip. Desktop keyboard and 390 px touch both retained “Rowan weighhouse” when switching views. An arrow key and a direct tap each selected the adjacent loft, followed by a round trip to 3D and a separate ground selection on tile 48. Through the tide 15 delivery refresh both clients kept the weighhouse selected and keyboard focus on the chart index. Inspections issued zero modifying requests. Both ran Chromium in reduced motion. The touch run establishes that the stamp can be tapped in this fixture, while the native index offers a larger target. Physical device accuracy remains unmeasured. Captures are in `outputs/reedbank-inspection/after/`.
+
 ## Alder ferry storm signals
 
 Before the crest, the old landing still showed its ordinary ship pin and the overview's flood button kept the same wave through warning, washout and reopening. The existing broken ramp and displaced punt communicated damage only after it happened. The dock now hoists a striped storm cone during a public crest notice while its ramp is serviceable. It displays crossed timber blades while the ramp is actually out and stows the signal when the ferry reopens. The existing map controls carry the matching silhouette and an accessible current status. The published crest and reopening tides drive the daymark. The separate forecast for a voyage starting next tide still drives the route preview.
