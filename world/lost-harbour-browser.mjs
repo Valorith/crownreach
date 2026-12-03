@@ -182,6 +182,9 @@ try{
   }else if(process.argv.includes('--rose-steps')){
     const {roseVoyage}=await import('./rose-steps-browser.mjs')
     await roseVoyage({open,close,reach,view,restart})
+  }else if(process.argv.includes('--sightlines')){
+    const {regionalSightlines}=await import('./regional-sightlines.mjs')
+    await regionalSightlines({open,view,reach})
   }else if(process.argv.includes('--landmarks')){
     const {landmarkVoyage}=await import('./route-landmark-browser.mjs')
     await landmarkVoyage({open,close,reach,view,restart})

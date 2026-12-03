@@ -6,7 +6,7 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
+import {reedbank,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,notchDrifts,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -118,7 +118,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
   let village=null,villageStage='',carpenters=null,survey=null
   let receivingSalt=null
-  let yardLoads=null,loadSignature='',dustStream=null,roadArm=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
+  let yardLoads=null,loadSignature='',passDrifts=null,roadArm=null,inland=null,caravan=null,caravanMode=null,marchPath='',marchTravel=null,marchSelection=null
   const trail=new T.Group(),transfer=new T.Group();scene.add(trail,transfer)
   let liftSalt=null,paidSalt=null
   function landingBales(visible){
@@ -691,24 +691,16 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       waterMat.uniforms.chartWidth.value=72*hexRadius
     }
     const m=v.interregions.regions[0]
-    if(!dustStream){
-      const pts=[]
-      for(let i=0;i<18;i++){
-        const x=Math.sin(i*6.17)*.88,y=.18+(i%5)*.07,z=Math.cos(i*2.3)*.63
-        pts.push(x,y,z,x+.18+(i%4)*.08,y+.018,z-.04)
-      }
-      const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3))
-      dustStream=new T.LineSegments(geom,new T.LineBasicMaterial({color:'#ffe0a6',transparent:true,opacity:.84}))
-      scene.add(dustStream)
-    }
-    // Airborne dust is today's weather. The yard arm answers a different question: booking now.
-    dustStream.visible=dustAt(ochre,v.tide)
+    if(!passDrifts){passDrifts=notchDrifts();scene.add(passDrifts)}
+    // The sand describes current pass conditions. The producer arm describes a new booking.
+    const drifted=dustAt(ochre,v.tide)
+    if(passDrifts.visible!==drifted)renderer.shadowMap.needsUpdate=true
+    passDrifts.visible=drifted
     const advisory=m.courses.ridge.held?'held':'clear'
     if(canvas.dataset.ridgeArm!==advisory){
       roadArm.rotation.z=advisory==='held'?0:1.23
       canvas.dataset.ridgeArm=advisory;renderer.shadowMap.needsUpdate=true
     }
-    dustStream.position.copy(nodePoint('pass'));dustStream.userData.origin=dustStream.position.x
     const own=v.interregions.own,c=own?.cargo?.region==='ochre'?own.cargo:null,landed=own?.receipt?.result==='sold'&&own.receipt.tide===v.tide
     if((marchTravel||liftSalt)&&prior?.tide===v.tide)return
     clearShift();canvas.dataset.relay='settled'
@@ -1195,7 +1187,6 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         if(t===1)catchStart=null
       }
       animateRegionalUnit(now);sailLeague(now)
-      if(dustStream?.visible&&!reduced.matches)dustStream.position.x=dustStream.userData.origin+Math.sin(time*.9)*.24
       if(marchTravel){
         const t=reduced.matches?1:clamp((now-marchTravel.start)/marchTravel.duration,0,1)
         const trip=marchTravel,dir=trip.curve.getTangent(Math.min(.999,t))

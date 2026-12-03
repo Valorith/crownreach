@@ -893,6 +893,78 @@ function sandRidge(b,x,y,z,seed){
     b.quad(a,l,ll,aa,'#e1b689');b.quad(l,m,mm,ll,'#efcb9a');b.quad(m,c,cc,mm,'#c18b6a')
   }
 }
+// Match the radial slope of the rendered desert hex so tracks and drifts meet the ground.
+function marchGround(u,v){
+  const {row,col}=gridCell(u,v)
+  let nearest
+  for(let j=row-1;j<=row+1;j++)for(let k=col-1;k<=col+1;k++){
+    const q=regionalPosition({col:k,row:j})
+    if(!nearest||Math.hypot(q.x-u,q.z-v)<Math.hypot(nearest.x-u,nearest.z-v))nearest=q
+  }
+  const du=u-nearest.x,dv=v-nearest.z
+  for(let j=0;j<6;j++){
+    const a=corner(nearest,j),c=corner(nearest,(j+1)%6)
+    const ax=a[0]-nearest.x,az=a[1]-nearest.z,cx=c[0]-nearest.x,cz=c[1]-nearest.z,det=ax*cz-az*cx
+    const l=(du*cz-dv*cx)/det,r=(dv*ax-du*az)/det
+    if(l>=-.00001&&r>=-.00001){
+      const rim=q=>.24+noise(Math.round(q[0]*70)+Math.round(q[1]*90))*.055
+      return nearest.y+l*(rim(a)-nearest.y)+r*(rim(c)-nearest.y)
+    }
+  }
+  return nearest.y
+}
+
+// Red Notch is an east-west teamsters' cut. The rear brow and lower near spur
+// leave the height and centre of an actual passing salt train free.
+function redNotch(b,p){
+  const at=(u,v,h)=>[p.x+u,marchGround(p.x+u,p.z+v)+h,p.z+v]
+  const lane=[[-1.68,.24],[-1.31,.16],[-.87,.08],[-.38,.025],[0,.015],[.42,.05],[.87,.12],[1.26,.14],[1.67,.115]]
+  gardenStrip(b,at,lane,.33,.018,'#c28760')
+  gardenStrip(b,at,lane,.285,.027,'#e0b17d')
+  for(const dz of [-.155,.155])
+    gardenStrip(b,at,lane.map(([u,v])=>[u,v+dz]),.024,.039,'#ab7856')
+  for(const [dx,dz,w,d,h,lean] of [
+    [.06,-.77,.91,.38,1.06,.15],[-.79,-.64,.52,.34,.61,.11],
+    [-.43,.86,.72,.30,.46,-.12],[.34,.78,.31,.23,.27,-.065]
+  ]){
+    const [x,y,z]=at(dx,dz,-.075)
+    rings(b,x,y,z,[[w,0,d],[w*1.03,h*.16,d*.99,0,0,'#aa6853'],
+      [w*.89,h*.34,d*.85,lean*.35,0,'#c98361'],
+      [w*.70,h*.51,d*.64,lean*.52,0,'#a95f4c'],
+      [w*.78,h*.62,d*.78,lean*.72,.025,'#e5a478'],
+      [w*.68,h*.80,d*.71,lean,.027,'#ce875d'],
+      [w*.49,h*.98,d*.53,lean*1.2,0,'#dfa579'],
+      [w*.35,h,d*.40,lean*1.3,0,'#ecbe8f']],9,'#a66854',.17,.13,39+Math.round(w*100))
+  }
+}
+
+// During a dust tide, the crosswind lays three tapering sand tongues over the
+// wheel grooves. A crest and a steep lee face keep the shape legible at rest.
+export function notchDrifts(){
+  const b=new Surface(),p=regionalPosition(ochre.nodes.pass)
+  b.id='pass'
+  for(const [offset,start,reach,height,width] of [
+    [-.78,-.63,.83,.10,.25],[-.27,-.60,1.34,.15,.40],[.86,-.45,.81,.065,.20]
+  ]){
+    let prev
+    for(let i=0;i<=8;i++){
+      const t=i/8,bulge=Math.sin(Math.PI*t),z=start+reach*t
+      const crest=offset+.26*bulge+.41*t,w=width*bulge,h=height*bulge
+      const row=[[-w,.044],[-w*.42,.044+h*.65],[0,.044+h],[w*.56,.044]].map(([dx,dy])=>{
+        const x=p.x+crest+dx,v=p.z+z
+        return [x,marchGround(x,v)+dy,v]
+      })
+      if(prev){
+        b.quad(prev[0],row[0],row[1],prev[1],'#dcb684')
+        b.quad(prev[1],row[1],row[2],prev[2],'#e9c593')
+        b.quad(prev[2],row[2],row[3],prev[3],'#c69870')
+      }
+      prev=row
+    }
+  }
+  return b.mesh()
+}
+
 // Rose Steps reads from the high, dry ridge down through a settling pool and a crystal pan.
 function roseYard(b,p){
   const {x,y,z}=p
@@ -933,47 +1005,27 @@ function roseYard(b,p){
   beam(b,[worker+.051,ground+.21,side],[x-.35,ground+.185,z+.11],.021,'#b78157')
   for(const dx of [.50,.63,.76])
     rings(b,x+dx,y+.08,z-.04,[[.059,0,.04],[.031,.094,.03],[0,.13]],5,'#fff1d5',dx)
-  // Follow the radial slope of the actual hex fan so the two worn beds sit on the ground.
-  const floor=(u,v)=>{
-    const {row,col}=gridCell(u,v)
-    let nearest
-    for(let j=row-1;j<=row+1;j++)for(let k=col-1;k<=col+1;k++){
-      const q=regionalPosition({col:k,row:j})
-      if(!nearest||Math.hypot(q.x-u,q.z-v)<Math.hypot(nearest.x-u,nearest.z-v))nearest=q
-    }
-    const du=u-nearest.x,dv=v-nearest.z
-    for(let j=0;j<6;j++){
-      const a=corner(nearest,j),c=corner(nearest,(j+1)%6)
-      const ax=a[0]-nearest.x,az=a[1]-nearest.z,cx=c[0]-nearest.x,cz=c[1]-nearest.z,det=ax*cz-az*cx
-      const l=(du*cz-dv*cx)/det,r=(dv*ax-du*az)/det
-      if(l>=-.00001&&r>=-.00001){
-        const rim=q=>.24+noise(Math.round(q[0]*70)+Math.round(q[1]*90))*.055
-        return nearest.y+l*(rim(a)-nearest.y)+r*(rim(c)-nearest.y)
-      }
-    }
-    return nearest.y
-  }
   for(const [id,length,dye] of [['pass',2.05,'#b4815b'],['well',1.84,'#cdac79']]){
     const dest=regionalPosition(ochre.nodes[id]),d=Math.hypot(dest.x-x,dest.z-z)
     const dx=(dest.x-x)/d,dz=(dest.z-z)/d
     let previous
     for(let j=0;j<=16;j++){
       const t=j/16,at=t*length,half=.115-.052*t
-      const edge=n=>{const a=x-.27+dx*at-dz*n,c=z+.36+dz*at+dx*n;return [a,floor(a,c)+.018,c]}
+      const edge=n=>{const a=x-.27+dx*at-dz*n,c=z+.36+dz*at+dx*n;return [a,marchGround(a,c)+.018,c]}
       const row=[edge(-half),edge(half)]
       if(previous)b.quad(previous[1],row[1],row[0],previous[0],dye)
       previous=row
     }
   }
   for(const [dx,dz,r] of [[-1.52,.15,.092],[-1.65,.14,.062],[-2.03,.18,.078]]){
-    rings(b,x+dx,floor(x+dx,z+dz),z+dz,[[r,0,r*.78],[r*.84,.055,r*.70],[r*.59,.078,r*.57,0,0,'#dcad85']],5,'#a77b60',.28)
+    rings(b,x+dx,marchGround(x+dx,z+dz),z+dz,[[r,0,r*.78],[r*.84,.055,r*.70],[r*.59,.078,r*.57,0,0,'#dcad85']],5,'#a77b60',.28)
   }
   const post=roseArmPivot()
   rings(b,post.x,y-.15,post.z,[[.14,0,.11],[.115,.23,.09],[.075,.26,.06,0,0,'#e7c298']],6,'#b47c58')
   beam(b,[post.x,y,post.z],[post.x,post.y+.07,post.z],.043,'#6d4f3c')
   // Two turquoise water jars mark the well branch beyond the split.
   for(const [dx,dz,s] of [[-.63,.86,.14],[-.83,.88,.105]]){
-    const base=floor(x+dx,z+dz)
+    const base=marchGround(x+dx,z+dz)
     rings(b,x+dx,base,z+dz,[[s*.55,0],[s,s*.72],[s*.82,s*1.20],[s*.43,s*1.36,undefined,0,0,'#88a89b'],
       [s*.53,s*1.46],[s*.34,s*1.47,undefined,0,0,'#c1b48b'],[s*.30,s*1.40,undefined,0,0,'#3d605c']],7,'#57817b',.3)
   }
@@ -1050,18 +1102,7 @@ export function buildMarch(){
         beam(b,[x-.24,y+.03,z-.08],[x-.04,y+.03,z-.05],.017,'#ba9261')
       }
       if(role==='well'){saltPalm(b,x-.28,y,z+.18,.84,3);rings(b,x+.14,y,z,[[.18,0],[.18,.17],[.11,.175,undefined,0,0,'#78a99a']],8,'#cdaf80')}
-      if(role==='pass'){
-        // Two offset, weather-cut teeth frame the actual saddle. A pale cap marks the western approach.
-        for(const [dx,dz,h,r] of [[-.49,-.15,.94,.32],[.46,.12,.73,.29],[-.67,.18,.33,.19]]){
-          rings(b,x+dx,y-.06,z+dz,[[r,0,r*.77],[r*.94,h*.17,r*.72],[r*.67,h*.38,r*.55,.035,0,'#c88967'],
-            [r*.70,h*.45,r*.57,.03,0,'#e1b18a'],[r*.46,h*.61,r*.43,.07,0,'#b77b64'],
-            [r*.31,h*.90,r*.31,.10,-.02,'#bc8167'],[r*.24,h,r*.27,.11,-.02,'#ebbd91']],6,'#a9705d',.30,.12,seed)
-        }
-        const pole=[x-.14,y+.74,z+.29]
-        beam(b,[x-.14,y,z+.29],pole,.022,'#885f42')
-        b.tri(pole,[x+.17,y+.68,z+.25],[x+.07,y+.56,z+.27],'#ece0ad')
-        b.tri([x+.17,y+.68,z+.25],[x+.27,y+.62,z+.21],[x+.07,y+.56,z+.27],'#bd654c')
-      }
+      if(role==='pass')redNotch(b,p)
       if(role==='landing'){
         shadeCanopy(b,x-.23,y,z+.13,'#577e79');pier(b,x+.28,.18,z-.72,.48,-.86)
         // Timber shear legs straddle the slip. The sling carries the load beneath the crossbeam.

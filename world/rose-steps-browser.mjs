@@ -18,7 +18,7 @@ export async function roseVoyage({open,close,reach,view,restart}){
         if(name==='coast-camera.js'){
           const draw='renderer.render(scene,camera)'
           assert.ok(body.includes(draw))
-          body=body.replace(draw,'const benchStart=performance.now();'+draw+';window.saltDraw=[renderer.info.render.calls,renderer.info.render.triangles];if(window.sampleSalt)window.sampleSalt.push([now,performance.now()-benchStart]);'+(before?'':"if(roadArm){window.armAngle=roadArm.rotation.z;window.passDust=dustStream.visible;const tip=roadArm.localToWorld(new T.Vector3(.25,0,0)).project(camera);window.saltHit=[(tip.x+1)*w/2,(1-tip.y)*h/2]}"))
+          body=body.replace(draw,'const benchStart=performance.now();'+draw+';window.saltDraw=[renderer.info.render.calls,renderer.info.render.triangles];if(window.sampleSalt)window.sampleSalt.push([now,performance.now()-benchStart]);'+(before?'':"if(roadArm){window.armAngle=roadArm.rotation.z;window.passDust=passDrifts.visible;const tip=roadArm.localToWorld(new T.Vector3(.25,0,0)).project(camera);window.saltHit=[(tip.x+1)*w/2,(1-tip.y)*h/2]}"))
         }
         await route.fulfill({response,body})
       })

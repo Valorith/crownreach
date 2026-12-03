@@ -2055,3 +2055,23 @@ Both branches closed both browser profiles and restarted the local SQLite game p
 A separate scripted tide-7 sweep held the same incumbent and watch fixed and excluded the Downs from the entrant's bids. Using only public quotes and their own stores, captains from quays 4, 20 and 8 secured a supplied alternative at tide 8 and the Hearth entrant at tide 10. These are the four offered quays in this fixture. The sweep tests reachable starts; it does not establish balance for other world histories or human players. No rule or save format changed.
 
 Reproduce with `node --test world/downs.test.mjs`, `node world/lost-harbour-browser.mjs --downs --hold` and `node world/lost-harbour-browser.mjs --downs`. Compare `outputs/alder-gate-trial/held.png` and `common.png` at tide 8, or inspect `weald-bearing-phone.png` for the tide-11 bid. Original gate art is in `world/coast-mesh.js`. Regressions passed 165/165 world tests and `npm run test:unified-package` with a preserved legacy room and solo save, two concurrent orders, three rejected storage bindings and zero browser errors. The package check used local Worker/D1 and synthetic sign-in. The territorial browser runs used local Chrome with reduced motion and emulated touch.
+
+## Red Notch • the rutted road and the dust tide
+
+Four regional inspections used one new merchant, tide 4 and a vertical camera span of 5.0 world units (within 0.02). Galehaven has the striped beacon above its working shore. Cairnwick has the pitch station, iced roof and fir shelter. Crownleaf's shaded loom and riverbank read together. Rose Steps has recognizable stepped salt pans, but following its actual ridge route ended at three stone teeth, a flag and airborne lines. Nothing on the ground showed which way a train passed through the notch. The change concentrates on that break in the Ochre journey.
+
+The same Red Notch now has a high sandstone brow and a low, staggered spur with wheel ruts between them. Drifting sand crosses those ruts during the existing dust weather. Static relief works in reduced motion. The Rose Steps booking arm still answers the separate question of what a load filed now will encounter.
+
+| Tide at inspection | What is on the ground | Ridge booking from Rose Steps |
+| --- | --- | --- |
+| 4 | Clear wheel ruts | Arrives tide 10 after three held tides |
+| 6 | Sand over the tracks | Arrives tide 10 after one held tide |
+| 9 | Clear wheel ruts | Arrives tide 12 directly |
+
+The desktop run founded a captain and used keyboard controls to go from the strategic chart to the crossing. The 390 × 844 run used taps. Both used real wheel events to match the camera span and reduced-motion Chrome contexts. Inspecting the crossing left the order slot empty. In independent runs from tide 9, one player confirmed ridge freight and the other confirmed a barge. The loads left Rose Steps on tide 10 and sold at Galehaven for five credits on tides 12 and 13 respectively. Time advanced using the disposable local test clock.
+
+At the fixed desktop camera, WebGL submitted 17,273 triangles before, 17,633 after in the clear and 17,777 after during dust. Phone counts were 5,995 before, 6,355 clear and 6,499 during dust. Draw calls stayed at 3/4 on desktop and 2/3 on phone (clear/dust). These are scene submission counts in local headless Chrome; frame times on physical devices and unaided recognition by a first-time player remain unmeasured. The static drifts introduce no animation loop. All changes are confined to rendering and local QA.
+
+Run `node world/lost-harbour-browser.mjs --sightlines` and repeat with `--phone`. Add `--survey` to either to render the 917b1ea baseline against the same game. See `outputs/notch-crossing/regional-survey.png`, `outputs/notch-crossing/crossing-comparison.png` and the full-resolution `before` and `after` frames in that directory. Local regression commands are `npm run world:test` and `npm run test:unified-package`.
+
+This revision passed all 165 world tests. The packaged local Worker recovered the legacy room and prior solo save, accepted two concurrent orders, settled one ferry opening, rejected three incorrect storage bindings and reported zero browser errors. The packaged route exercise used White Reach; the Red Notch capture and paid bookings above used the normal local game server.
