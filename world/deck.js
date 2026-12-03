@@ -110,6 +110,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     destination.scrollIntoView({behavior:'instant',block:'start'})
   }
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
+  $('deck-home').insertAdjacentHTML('beforeend','<small>Home</small>')
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
   const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind,quote)=>pick(id,kind,true,quote)})
   let station='rose',winterStation='frost',jungleStation='loom'
@@ -735,6 +736,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     }
     $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
     $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
+    const showGestures=!k&&!paper&&mode==='idle'
+    $('landfall-controls').hidden=!showGestures;$('deck-place').hidden=showGestures
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
     $('deck-nav').hidden=!k;$('deck-found').hidden=Boolean(k)
     const charterLabel=fish?'Choose a charter':'Found a kingdom'

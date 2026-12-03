@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Navigation on first landfall
+
+The unchartered landing at performance commit `8bd9a0cacea164594310fbcdcbdce6272105fce3` had a grab cursor on desktop and an accessible name on its home-harbour button. Neither opening showed how zoom was anchored. The icon's visible caption was empty on both layouts. The first-landing subtitle now shows drag and pointer zoom or drag and pinch, and switches to keyboard shortcuts when the canvas has keyboard focus. It yields to object inspection, a founded captain's name, and the paper chart. The existing Home control has a visible caption.
+
+Run `npm run build:unified` and `node tests/navigation-landfall.mjs`. The browser records the initial visible board before interacting. At 1120 × 760 and 390 × 844 the hint cleared the tide forecast, Home retained a target of at least 44 × 44 CSS pixels, and one activation at Rose Steps returned to Hearth Quay. Both views selected tile 0 after the round trip. Inspection and navigation issued zero modifying requests. Matched screenshots are under `outputs/navigation-landfall/{before,after}/`. These are automated checks with fresh synthetic profiles and reduced motion. Unaided human recognition and physical phone gestures await playtesting. The earlier returning-load recording is `outputs/return-load/after/well-to-barge.webm`.
+
 ## Reedbank pan and strategic zoom
 
 On a local packaged Worker, two synthetic captains delivered salt and built the Reedbank loft floor and roof. A second Rose Steps barge reached the working town during a 60-move close pan. Each run then zoomed out to the regional landmarks. Run `npm run build:unified` followed by `node tests/reedbank-pan-budget.mjs`. It uses six disposable browser contexts and Worker fixtures sequentially, three per viewport. The benchmark instruments camera callbacks and renderer submission in the served client, and uses Chrome's layout counters. Each trip checked that freight was animated during the pan and that navigating made zero modifying requests.

@@ -722,3 +722,14 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 .loom-manifest .parcel-landing strong{margin-left:auto}
 :is(#jungle-ledger,#jungle-slip) .loom-manifest .parcel-rack{display:block}
 :is(#jungle-ledger,#jungle-slip) .loom-manifest .parcel-landing:not([hidden])+.parcel-rack{background:transparent;color:#364b40}
+
+#voyage #deck-home{flex-direction:column;gap:1px}
+#deck-home small{font:600 10px/1 system-ui,sans-serif}
+#landfall-controls{display:block;margin-top:5px;color:#fff0d4;font:500 12px/1.25 system-ui,sans-serif;pointer-events:none}
+#landfall-controls :is(.touch-bearing,.key-bearing){display:none}
+@media(pointer:coarse){
+  #landfall-controls .mouse-bearing{display:none}
+  #landfall-controls .touch-bearing{display:inline}
+}
+#voyage:has(#coast-canvas:focus-visible) #landfall-controls :is(.mouse-bearing,.touch-bearing){display:none}
+#voyage:has(#coast-canvas:focus-visible) #landfall-controls .key-bearing{display:inline}
