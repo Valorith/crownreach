@@ -212,6 +212,11 @@
 .loft-signal{gap:4px;font:600 12px/1.2 system-ui,sans-serif;color:#36544b}
 .loft-signal i,.loft-tools i{display:inline-flex;flex:none}
 .loft-signal svg{width:22px;height:22px}
+.berth-stub{display:flex;align-items:center;gap:5px;margin:4px 0;color:#344f45}
+.berth-stub i{display:flex;flex:none}
+.berth-stub svg{width:21px;height:21px}
+.berth-stub b,.berth-stub small{display:block;font:600 11px/1.25 system-ui,sans-serif}
+.berth-stub small{font-weight:450}
 .seine-note{margin:4px 0;color:#675028;font:650 12px/1.3 system-ui}
 .jungle-choices:has([data-key=seine]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .jungle-choices:has([data-key=seine]):not(:has([data-key=carry])) [data-key=chute]{grid-column:1/-1}
@@ -231,7 +236,7 @@
 .loft-terms b{font:600 12px system-ui,sans-serif}
 .loft-tools button:focus-visible{outline:3px solid #245e6b;outline-offset:1px}
 #voyage .working-loft #berth-slip [hidden],#fishery-ledger [hidden]{display:none}
-#voyage .working-loft.earned-stamp:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight .winter-status{display:block}
+#voyage .working-loft.earned-stamp:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight:not(.chart-tag) #deck-caption,#voyage .working-loft.returning-freight.pitch-receipt .winter-status{display:block}
 
 /* Route book at the crossing, with the winter surface and its lee passage still visible. */
 #winter-slip .winter-crossing,#winter-ledger .winter-crossing{width:100%;margin-top:3px;gap:6px;background:#dce4dc;color:#365357}

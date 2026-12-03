@@ -666,6 +666,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     ctx.classList.toggle('survey-stop',inspecting)
     ctx.classList.toggle('working-loft',!$('berth-slip').hidden)
     ctx.classList.toggle('returning-freight',Boolean(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp))
+    const pitchDelivery=v.interregions?.own?.winterReceipt
+    ctx.classList.toggle('pitch-receipt',station==='loft'&&pitchDelivery?.result==='delivered'&&(pitchDelivery.at??'loft')==='loft'&&pitchDelivery.tide===returnReceipt?.tide)
     ctx.classList.toggle('earned-stamp',Boolean(mode==='march'&&station==='loft'&&returnReceipt?.stamp))
     if(!$('berth-slip').hidden)berth.update(v)
     showReturnPost(v)

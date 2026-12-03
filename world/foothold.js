@@ -178,6 +178,9 @@ export function berthSlip(el,{file,land}){
   const [signal,tools,terms]=el.children,[action,help]=tools.children
   const detail=terms.children[1],netNote=document.createElement('p')
   netNote.className='seine-note';netNote.setAttribute('role','status');netNote.hidden=true;signal.after(netNote)
+  const stub=document.createElement('div');stub.className='berth-stub';stub.hidden=true
+  stub.innerHTML='<i>'+signalIcon('file')+'</i><span><b></b><small></small><small></small></span>';netNote.after(stub)
+  const [earned,work,saltSale]=stub.lastChild.children
   let working=false,latest,glyph='',actionGlyph=''
   function disclose(show){
     terms.hidden=!show;help.setAttribute('aria-expanded',String(show))
@@ -203,6 +206,14 @@ export function berthSlip(el,{file,land}){
     netNote.hidden=!seine
     const note=seine+(paid?' · +1 credit':'')
     if(netNote.textContent!==note)netNote.textContent=note
+    stub.hidden=!f.stamp
+    if(f.stamp){
+      earned.textContent='Berth stamp · T'+f.stamp.tide
+      work.textContent=stampWork(f.stamp)
+      const sale=v.interregions.own?.receipt
+      saltSale.hidden=!(f.stamp.kind==='salt'&&sale?.result==='sold'&&sale.good==='salt'&&Number.isFinite(sale.amount))
+      saltSale.textContent=saltSale.hidden?'':'Last salt sale · +'+sale.amount+' cr · T'+sale.tide
+    }else earned.textContent=work.textContent=saltSale.textContent=''
     terms.firstChild.textContent=accessible
     const lost=v.interregions.own?.berthNotice
     detail.textContent=pending?'Filed for next tide. Only the winning crew pays.':lost?.accepted===false&&lost.tide===v.tide?'Your application missed. You kept the stamp and credit.':
@@ -216,7 +227,7 @@ export function berthSlip(el,{file,land}){
     if(focused&&action.hidden)help.focus({preventScroll:true})
     const kind=pending?'undo':plot?'land':'file'
     if(actionGlyph!==kind){actionGlyph=kind;action.firstChild.innerHTML=signalIcon(kind)}
-    action.lastChild.textContent=pending?'Filed · undo':plot?'Land':'Apply · 1'
+    action.lastChild.textContent=pending?'Filed · undo':plot?'Land':'Apply · 1 cr'
     const label=pending?'Withdraw application':plot?'Plot Marsh Fell':(k?.order?'Replace order and apply':'Apply for berth')+' · 1 credit'
     action.setAttribute('aria-label',label);action.title=label
     action.onclick=async()=>{
