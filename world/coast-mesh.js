@@ -1514,6 +1514,17 @@ function weighhouse(b,origin,surface,farm){
     for(const u of [-.21,0,.21])beam(b,pt(u,.445,.23*side),pt(u,.605,0),.007,'#668a7d')
     beam(b,pt(-.26,.25,side*.16),pt(-.13,.44,side*.16),.016,'#977450')
   }
+  // A painted salt-crystal trade sign identifies the public receiving bay even when empty.
+  // Keep it flat on the canopy so it cannot be mistaken for stored cargo.
+  for(const side of [-1,1]){
+    const paint=(u,v)=>pt(u,.60-.16*v/.23+.004,side*v)
+    const left=paint(-.15,.16),low=paint(-.014,.196),right=paint(.15,.155)
+    const first=paint(-.082,.065),notch=paint(-.013,.112),peak=paint(.061,.027)
+    b.tri(left,first,low,'#f3d2ac')
+    b.tri(first,notch,low,'#d6a18c')
+    b.tri(low,peak,notch,'#fff0ce')
+    b.tri(low,right,peak,'#ebbc9b')
+  }
   beam(b,pt(-.34,.60,0),pt(.34,.60,0),.020,'#d5bb8c')
   // The cream and teal valance breaks up the long roof edge at district scale.
   for(let j=0;j<5;j++){
