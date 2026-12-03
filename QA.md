@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Rose Steps crossing quotes
+
+Both stamp-sized route buttons now name the physical crossing. On T4 the Red Notch road forecasts three tides of dust delay (T10 arrival) while transshipment at Sirocco Slip gives a T8 barge arrival. On T8 dust is at the pass now, but a new ridge load reaches it after the dust clears. The ridge stamp reads “T11 · No delay” beside the T12 barge. The regional forecast, raised/lowered booking arm and selected 3D route trace already existed. The stamp uses the existing load-specific quote.
+
+Run `npm run build:unified`, `node tests/rose-route-choice.mjs` and `node tests/unified-package.mjs`. The first synthetic captain booked by touch with reduced motion at 390 × 844. The other booked by keyboard with normal motion at 1120 × 760. Opening the yard and comparing routes issued zero mutations. Each confirmation filed one order, the other captain's state stayed identical and both sales settled at their quoted tide. The labels fit the existing controls at both sizes. Compare `outputs/rose-route-choice/before/phone-T4.png` and `outputs/rose-route-choice/after/phone-T4.png` for matched views. Physical-device and unaided player recognition remain open.
+
 ## Tamarisk loading derrick
 
 At the same tide-10 camera position, the old hoist's spreader lined up with the skid and its rope nearly disappeared against the paving. The revised jib reaches across the skid and suspends an empty slatted cradle on a triangular bridle. The salt stays on the approaching cart. The geometry shares the original well pick ID, material and draw batch. The extra four square-section beams and one six-sided pulley add 62 triangles to the fitted model. There is no new animation loop.

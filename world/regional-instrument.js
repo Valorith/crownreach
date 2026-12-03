@@ -505,9 +505,15 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       buyer.lastChild.lastChild.textContent='Bid now · '+price
       buyer.title=(salt?.trade?'Contract ceiling '+salt.trade.bidLimit+' credits. ':'')+'Galehaven currently offers '+price+' trade credits per load. Payment uses the bid and available credit space at delivery.'
       for(const [way,b] of lanes){
-        const arrival=m.courses[way],delay=arrival.towpath?'Towpath':arrival.held?'Dust +'+arrival.held:''
-        b.lastChild.textContent=(way==='ridge'?'Ridge':'Barge')+' · T'+arrival.tide+(delay?' · '+delay:'')
-        b.setAttribute('aria-label',ochre.courses[way].name+' · T'+arrival.tide+(delay?' · '+delay:''))
+        const arrival=m.courses[way],course=ochre.courses[way]
+        const crossing=ochre.nodes[way==='ridge'?'pass':'slip'].name
+        const delay=arrival.towpath?'Towpath +'+arrival.held:
+          way==='barge'?'By sea':arrival.held?'Dust +'+arrival.held:'No delay'
+        b.lastChild.textContent=crossing+'\nT'+arrival.tide+' · '+delay
+        const wait=arrival.held+(arrival.held===1?' tide':' tides')
+        const reason=arrival.towpath?'Towpath delays unloading by '+wait:
+          way==='ridge'?(arrival.held?'Dust delays this crossing by '+wait:'No dust delay at crossing'):'Transfer from cart to barge'
+        b.setAttribute('aria-label',course.name+' · T'+arrival.tide+' · '+crossing+' · '+reason)
       }
       const credit=Math.min(own?.credit??0,m.loadCost),stores=m.loadCost-credit
       const cost=[stores?stores+(stores===1?' store':' stores'):'',credit?credit+(credit===1?' credit':' credits'):''].filter(Boolean).join(' + ')
