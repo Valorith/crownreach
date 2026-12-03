@@ -3,7 +3,7 @@ import {ochre,reedbankWard,rowanBay} from '/regional-catalog.js'
 import {wardStageName} from '/regional-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {rainward} from '/jungle-catalog.js'
-import {chartShipment,passageSignal,passageCuts} from '/shipment-chart.js'
+import {chartShipment,passageSignal,passageCuts,fennecRack} from '/shipment-chart.js'
 import {groundColors} from '/coastal-art.js'
 
 const ns='http://www.w3.org/2000/svg'
@@ -48,6 +48,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   let manifest,manifestText='',workyard,workyardKey=''
   let wardLayer,wardIndex
   const wardMarks=new Map()
+  let panMark=null
   let opener=places
   function activate(key,control=places){
     const target=targets.get(key)
@@ -161,6 +162,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     }
   }
   function construct(v,available){
+    panMark=null
     map.replaceChildren();places.replaceChildren(new Option('Find a place…',''))
     targets.clear();landmarks.clear();territory.clear();manifestText=''
     map.setAttribute('preserveAspectRatio','xMidYMin meet')
@@ -214,7 +216,14 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
         svg(g,'circle',{r:15,fill})
         const source=['producer','loom'].includes(n.role)
         svg(g,'path',{d:source?'M0 -8l7 8-7 8-7-8z':'M-6 5V-4l6-5 6 5v9z',class:'paper-glyph'})
-        landmarks.set(id,xy);options.append(new Option(n.name,id))
+        const option=new Option(n.name,id)
+        landmarks.set(id,xy);options.append(option)
+        if(id==='fennec'){
+          // An empty skid stays on the map. Each packed lot sits on that same skid.
+          g.querySelector('.paper-glyph').setAttribute('d','M-10 3h20v3h-20zM-7 6v3m14-3v3')
+          const loads=svg(g,'path',{fill:'#fff0bf',stroke:'#5d4b38','stroke-width':1.5})
+          panMark={option,title:g.querySelector('title'),loads}
+        }
       }
     }
     wardLayer=svg(marks,'g')
@@ -244,6 +253,15 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
     const economy=v.interregions?.regions[0],level=economy?.uplandRack
+    const rack=fennecRack(economy,v.tide)
+    if(panMark&&rack){
+      const name=ochre.nodes.fennec.name+' · '+rack.label
+      if(panMark.title.textContent!==name){
+        panMark.title.textContent=panMark.option.textContent=name
+        const bale='M-9 2v-5l2-3h4l2 3v5z'
+        panMark.loads.setAttribute('d',(rack.count?bale:'')+(rack.count>1?' M1 2v-5l2-3h4l2 3v5z':''))
+      }
+    }
     const item=v.interregions?.itemEdition?.items[economy?.wardItem]
     wardMark(reedbankWard.estate,'Reedbank works',level&&wardStageName(level,item),
       level===2?'M-8 -2l8-6 8 6v2H6v7H2V2h-4v5h-5V0h-1z':'M-8 -3H8v4H6v5H4V1h-8v5h-2V1h-2z')

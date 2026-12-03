@@ -5,6 +5,16 @@ import {rainward} from './jungle-catalog.js'
 const routes={ochre,white:whiteReach,rainward}
 const goods={ochre:'Rose salt',white:'Rimepine pitch',rainward:'Raincord'}
 
+// A harvest window is public. It does not reserve the resulting lot for a captain.
+export function fennecRack(m,tide){
+  const count=m?.supply?.fennec
+  if(!Number.isInteger(count)||!Number.isInteger(tide))return null
+  const pan=ochre.nodes.fennec
+  const next=tide+pan.restock-((tide-pan.phase+pan.restock)%pan.restock)
+  const harvest=count===0&&(!m.offers||m.offers.fennec?.good==='salt')?'Pan harvest T'+next:''
+  return {count,harvest,label:count?count+(count===1?' lot ready':' lots ready'):'Rack empty'+(harvest?' · '+harvest:'')}
+}
+
 export const passageCuts={open:'M4 12h14m-6-6 7 6-7 6',held:'M5 3h14M5 21h14M7 4c0 5 2 5 5 8-3 3-5 3-5 8m10-16c0 5-2 5-5 8 3 3 5 3 5 8',closed:'M5 4v16m14-16v16M3 9h18M3 15h18'}
 
 // Passage reports use public crossing forecasts and the posted net-boat offer only.

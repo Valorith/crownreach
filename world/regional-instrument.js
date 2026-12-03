@@ -1,4 +1,4 @@
-import {passageSignal} from '/shipment-chart.js'
+import {passageSignal,fennecRack} from '/shipment-chart.js'
 import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
@@ -522,7 +522,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     if(selling){
       stations.hidden=Boolean(quoted||quaySource||dispatchSite)
       const [stock,buyer]=docket.children
-      stock.lastChild.lastChild.textContent=m.supply[id]+' '+(salt?.unit??'load')+(m.supply[id]===1?'':'s')
+      const rack=id==='fennec'?fennecRack(m,v.tide):null
+      stock.lastChild.lastChild.textContent=rack?.harvest?rack.label:m.supply[id]+' '+(salt?.unit??'load')+(m.supply[id]===1?'':'s')
       stock.title=m.supply[id]+' loads of '+(salt?.label??'rose salt')+' available at '+selected.name
       buyer.lastChild.lastChild.textContent='Bid now · '+price
       buyer.title=(salt?.trade?'Contract ceiling '+salt.trade.bidLimit+' credits. ':'')+'Galehaven currently offers '+price+' trade credits per load. Payment uses the bid and available credit space at delivery.'
