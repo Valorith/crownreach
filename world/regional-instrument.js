@@ -264,7 +264,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const ticket=bookingSlip(worksPanel,{readChart,file,reload,planArt:cmd=>Object.hasOwn(bayElevations,cmd.plan)?bayDrawing(cmd.plan):null})
   const designs={...wellPlans,...wellFittings}
   const plans=Object.entries(designs).map(([key,plan])=>{
-    const b=add(worksPanel,plan.name,Object.hasOwn(wellFittings,key)?plan.mark:key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,cancelWorks))
+    const b=add(worksPanel,plan.name,Object.hasOwn(wellFittings,key)?plan.mark:key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,()=>cancelWorks.hidden?visitPan:cancelWorks))
     b.lastChild.textContent=plan.name+' · '+(plan.cue??ochre.nodes[plan.target].name)
     if(Object.hasOwn(bayElevations,key)){
       b.firstElementChild.outerHTML=bayDrawing(key)

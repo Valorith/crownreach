@@ -16,7 +16,13 @@ export function bookingSlip(el,{readChart,file,reload,planArt}){
   let current=null,site=null
   function close(focus=false){
     const origin=current?.origin,fallback=current?.fallback;current=null;panel.hidden=true;delete el.dataset.reviewing
-    if(focus){const target=origin?.getClientRects().length&&!origin.disabled?origin:fallback;target?.focus({preventScroll:true})}
+    if(!focus)return
+    if(origin?.getClientRects().length&&!origin.disabled){
+      origin.focus({preventScroll:true})
+      return
+    }
+    const target=typeof fallback==='function'?fallback():fallback
+    target?.focus({preventScroll:true})
   }
   function changed(){
     if(!current)return
