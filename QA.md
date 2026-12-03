@@ -1,5 +1,18 @@
 # Crownreach release checklist
 
+## From a broken standard to a supply decision
+
+Selecting a cut-off coastal holding traces one missing connection on the chart and with the existing 3D supply cord. The tile inspector names the gap, its public holder, and the reader's current upkeep. It offers inspection of a second crossing when the chart has one. A bid uses the current landing inspector's crew and fee. On an underfunded crossing it instead shows the minimum credible bid and the stores held. An exposed crossing includes the forecast strength loss when supplied by the server. Inspection only changes the selected tile.
+
+| Campaign state | Observed decision |
+| --- | --- |
+| Tide 73, Border Crown | The old inspector stopped at “Cut off.” The new trace connects Hearth Quay through Tern Spice Gardens (D4, held by Pearl Company) toward Sable Downs. The reader had 1 store, needed at least 6 for a credible challenge, and owed 2 stores per tide in upkeep. Keyboard inspection reached D4 in 3D. The previously filed pitch run and watch remained intact. |
+| Tide 73, new merchant on the same save | Tapping Sable Downs showed the public owner. The merchant received neither a supply cord nor a crossing quote for Border Crown. The second established captain's state response stayed identical across Border Crown's private filing. |
+| Tide 82, Winter Company on the later campaign branch | D4 had no legal landing. The alternate at Alder Weald (C4) quoted a three-crew challenge costing 5 of the captain's 6 stores. A 390 px tap selected C4 and revealed the ordinary enabled 5-store challenge. The browser sent zero POST requests during inspection. |
+| Tide 83, separate rules comparison | From copies of that tide-82 state, the C4 challenge succeeded and resupplied Cairn Roads (D5). Waiting left D5 cut off. This outcome used regular settlement with that fixture's opposition. |
+
+Run `npm.cmd run build:unified` then `node tests/crowded-standards.mjs --crossing`. Matched captures are in `outputs/sable-supply/before.png` and `outputs/sable-supply/after.png`. The reading covers a single intervening landing or the published Alder ferry closure. More distant breaks may require several decisions. Physical phone input and unaided player comprehension remain unverified.
+
 ## Reading a crowded coast at tide 73
 
 The four captains in the seeded 42-tide freight campaign reached tide 73 with 18 occupied tiles, two salt loads at Rose Steps and an open Fennec pitch berth. In the packaged game at `4f262cc`, the chart used the same flag silhouette for every holder. Border Crown's five flags looked alike even though the inspector reported that only Hearth Quay and Alder Downs were supplied. Three outer holdings were cut off.

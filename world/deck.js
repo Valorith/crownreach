@@ -622,7 +622,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     updateFiledSlip(v)
     if(unit==='well-cart'&&!v.interregions?.winter?.panLift?.cartDue)unit=null
     ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
-    if(paper)chart.draw(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
+    const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
+    if(paper)chart.draw(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice,bank)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
     offerMillFreight(v,crewFree)
     if(!crewFree)survey=null
@@ -660,7 +661,6 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     $('granary-survey').hidden=mode!=='footing'||!firstPlot(v)
     surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
-    const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
     showPilotTender($('pilot-tender'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd,v.tide))())
     showDowns($('downs-slip'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd))(),visitParcel)
     showMillpool($('pool-slip'),v,mode==='tile'?choice:null,tiles,cmd=>busyRun(()=>submit(cmd))(),id=>{pick(id,null,true);$('deck-name').focus({preventScroll:true})})

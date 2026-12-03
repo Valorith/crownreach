@@ -43,6 +43,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   const map=host.querySelector('svg'),places=host.querySelector('select')
   let lastPlace=null,geometry='',highlight,targets=new Map(),landmarks=new Map()
   const territory=new Map()
+  let breach,breachKey=''
   let manifest,manifestText='',workyard,workyardKey=''
   let opener=places
   function activate(key,control=places){
@@ -195,6 +196,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const able=canInspect()
     regionMark(marks,[490,354],'Great Soundings','alder-ferry',able)
     for(const {land,label,entry} of available)regionMark(marks,label,land.name.replace(/^The /,''),entry,able)
+    breachKey='';breach=svg(map,'g',{class:'paper-breach','pointer-events':'none'})
     workyardKey=''
     workyard=svg(map,'g',{'pointer-events':'none',class:'paper-mill-road'})
     manifest=svg(map,'g',{class:'paper-manifest'})
@@ -209,7 +211,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const x=Math.min(...xs)-80,y=Math.min(...ys)-100
     map.setAttribute('viewBox',[x,y,Math.max(...xs)-x+90,Math.max(...ys)-y+74].join(' '))
   }
-  function draw(v,key){
+  function draw(v,key,bank){
     const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
     const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
@@ -226,6 +228,21 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
       if(seat!=null){
         mark.flag.setAttribute('d',standards[kind])
         mark.flag.setAttribute('fill',mine?'#fff0c0':inks[seat%inks.length])
+      }
+    }
+    const anchor=bank?.crossings?.[0]?.bank
+    const cord=bank?.crossings?[anchor,...bank.chain].join('/'):''
+    if(cord!==breachKey){
+      breachKey=cord;breach.replaceChildren()
+      if(cord){
+        const pts=bank.chain.map(id=>tiles[id].xy),[x,y]=pts[0]
+        if(anchor!=null&&!bank.opens){
+          const [a,b]=tiles[anchor].xy
+          svg(breach,'line',{x1:a,y1:b,x2:x,y2:y,stroke:'#5a3929','stroke-width':3})
+        }
+        svg(breach,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#5a3929','stroke-width':4,'stroke-dasharray':'6 4'})
+        svg(breach,'path',{transform:'translate('+x+' '+y+')',d:'M-6 -6l12 12m0-12L-6 6',stroke:'#fff0c0','stroke-width':5})
+        svg(breach,'path',{transform:'translate('+x+' '+y+')',d:'M-6 -6l12 12m0-12L-6 6',stroke:'#623c28','stroke-width':2.5})
       }
     }
     readSignals(v)

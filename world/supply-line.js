@@ -16,10 +16,10 @@ export function pearlSignal(v,tile){
 
 // A local reading of the captain's chart. The server supplies every vulnerable cut
 // and legal landing. Walking the board here only locates the cord between them.
-function paths(start,graph,allowed){
+function paths(start,graph,allowed,minTile=120){
   const from=new Map([[start,null]])
   for(const tile of from.keys())for(const next of graph[tile]){
-    if(next>=120&&allowed.has(next)&&!from.has(next))from.set(next,tile)
+    if(next>=minTile&&allowed.has(next)&&!from.has(next))from.set(next,tile)
   }
   return from
 }
@@ -29,9 +29,49 @@ function pathTo(from,end){
   for(let at=end;at!=null;at=from.get(at))path.unshift(at)
   return path
 }
+// Inspect one missing link using only this captain's supplied tiles, public titles
+// and the landings already quoted by the server. Do not infer a rival's defence.
+function coastalBreak(v,id,graph){
+  const k=v.me
+  if(v.owners[id]!==k.seat||k.supplied.includes(id)||id===k.home)return null
+  const supplied=new Set([k.home,...k.supplied])
+  const isolated=new Set(v.owners.flatMap((s,i)=>s===k.seat&&!supplied.has(i)?[i]:[]))
+  const banks=v.ferry
+  if(banks&&!v.freshet?.closed){
+    const [a,b]=banks
+    graph=graph.slice();graph[a]=[...graph[a],b];graph[b]=[...graph[b],a]
+  }
+  const from=paths(id,graph,isolated,0),gaps=new Map()
+  for(const tile of from.keys())for(const gap of graph[tile]){
+    if(gap>=v.owners.length||v.owners[gap]===k.seat||supplied.has(gap)||gaps.has(gap))continue
+    const route=v.routes.find(r=>r.to===gap)
+    const bank=graph[gap].find(n=>supplied.has(n))
+    if(!route&&bank==null)continue
+    const loss=route?.approach?.loss??0
+    const terms=route&&landingTerms(route,k.stores)
+    const cost=terms?(terms.viable?terms.cost:route.fee+terms.min):null
+    gaps.set(gap,{tile:gap,bank,chain:[gap,...pathTo(from,tile).reverse()],cost,loss,
+      holder:v.kingdoms[v.owners[gap]]?.name??null})
+  }
+  const options=[...gaps.values()].sort((a,b)=>(a.cost??Infinity)-(b.cost??Infinity)||a.chain.length-b.chain.length||a.tile-b.tile)
+  const closed=banks&&v.freshet?.closed&&banks.find(tile=>from.has(tile)&&banks.some(n=>supplied.has(n)))
+  if(Number.isInteger(closed)){
+    const root=banks.find(n=>supplied.has(n))
+    return {broken:true,root,chain:[root,...pathTo(from,closed).reverse()],crossings:options.filter(q=>q.cost!=null).slice(0,1),opens:v.freshet.opens,stores:k.stores,burden:k.burden}
+  }
+  if(!options.length)return null
+  // The current board may have several ways in. A recent settled loss, when
+  // visible to this captain, identifies the original break independently of price.
+  const losses=v.journal.slice().reverse().flatMap(e=>e.events.filter(a=>a.kind==='raid'&&a.defender===k.seat&&e.events.some(b=>b.kind==='claim'&&b.tile===a.tile)).map(a=>a.tile))
+  const main=losses.map(tile=>gaps.get(tile)).find(Boolean)??options[0]
+  const other=options.find(q=>q.tile!==main.tile&&q.cost!=null)
+  return {broken:true,root:main.tile,chain:main.chain,crossings:other?[main,other]:[main],stores:k.stores,burden:k.burden}
+}
 export function bankSupply(v,id,graph){
   const k=v?.me
-  if(v?.coast?.chart!=='merehaven-v1'||!k||id==null||id<120||id===k.home)return null
+  if(!k||id==null||id===k.home)return null
+  if(v?.coast?.chart!=='merehaven-v1')return coastalBreak(v,id,graph)
+  if(id<120)return null
   if(v.millpool?.open){
     const [a,b]=v.millpool.banks
     graph=graph.slice();graph[a]=[...graph[a],b];graph[b]=[...graph[b],a]
@@ -178,6 +218,12 @@ export function showMillpool(box,v,id,tiles,file,inspect){
   button.onclick=built?()=>inspect(road?.r.to??other,road?.terms.crew??(cross?.viable?cross.crew:null)):()=>file(filed?null:{type:'pool-ferry',bank:id})
 }
 export function supplyCaption(read,id,tiles){
+  if(read.crossings){
+    if(read.opens)return 'Alder ferry closed · reopens T'+read.opens
+    const gap=read.crossings[0]
+    const from=gap.bank!=null?tiles[gap.bank].address+' → ':''
+    return 'Reconnect via '+from+tiles[gap.tile].address+' · '+(gap.holder??'open ground')+'.'
+  }
   if(read.broken)return tiles[read.chain.at(-1)].address+' cut off · gap at '+tiles[read.root].address
   const root=tiles[read.root].address
   return id===read.root?'Supply through '+root+' · '+read.count+' beyond':tiles[id].address+' depends on '+root+(read.watched?' · watch posted':'')
@@ -185,7 +231,8 @@ export function supplyCaption(read,id,tiles){
 
 // The existing watch and landing commands remain the only ways to change the world.
 export function showSupplyControl(box,read,id,tiles,{inspect,watch,plot,hasWatchButton=false}){
-  const [note,button]=box.children
+  const [note,button,alternate]=box.children
+  if(alternate){alternate.hidden=true;alternate.onclick=null}
   if(!read){
     if(!box.hidden){note.textContent='';button.textContent='';button.onclick=null;delete box.dataset.state}
     box.hidden=true
@@ -195,6 +242,19 @@ export function showSupplyControl(box,read,id,tiles,{inspect,watch,plot,hasWatch
   box.dataset.state=read.broken?'cut':'linked'
   note.textContent=supplyCaption(read,id,tiles)
   button.hidden=false;button.removeAttribute('title')
+  if(read.crossings){
+    if(read.burden)note.textContent+=' Upkeep '+read.burden+'/tide.'
+    button.hidden=true;button.onclick=null
+    for(const [i,q] of read.crossings.entries()){
+      const control=i?alternate:button
+      control.hidden=false
+      const quote=q.cost==null?'landing unavailable':'bid '+(q.cost>read.stores?'≥':'')+q.cost+' stores'+(q.cost>read.stores?' ('+read.stores+' held)':'')
+      control.textContent=(i||read.opens?'Alternate ':'Inspect ')+tiles[q.tile].address+' · '+quote+(q.loss?' · surge −1':'')
+      control.title='Inspect '+tiles[q.tile].name
+      control.onclick=()=>inspect(q.tile)
+    }
+    return
+  }
   if(read.broken){
     if(!read.offer){button.hidden=true;note.textContent+=' · no affordable crossing';return}
     if(read.offer.tile===id){button.hidden=true;return}

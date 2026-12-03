@@ -3,11 +3,12 @@ import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 import {openCaptainMap} from './fixtures/captain-map.mjs'
-import {createReliefCoast,tick,PERIOD} from '../world/engine.mjs'
+import {chart,createReliefCoast,setOrders,tick,PERIOD} from '../world/engine.mjs'
 import {crowdedStart} from '../world/crowded-freight.mjs'
 import {openAtlas} from '../world/regional-trade.mjs'
 import {initialize} from '../world/preview/sea.mjs'
 
+const crossing=process.argv.includes('--crossing'),prior=process.argv.includes('--old-crossing')
 const baseline=process.argv.includes('--baseline'),out='outputs/crowded-colours'
 const game=await openPackagedGame(),errors=[],accounts=[]
 let browser
@@ -33,6 +34,8 @@ try{
   const filed=await request(accounts[seats[3]],'/orders',{tide:w.tide,policy:'watch',watchAt:24,order})
   assert.deepEqual(filed.me.order,order);assert.equal(filed.watchPost,24)
   assert.deepEqual(await request(reader,'/state'),beforeFiling,'private watch and booking changed the other captain’s chart')
+  const gapOut='outputs/sable-supply'
+  if(crossing)await mkdir(gapOut,{recursive:true})
   await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe'})
   for(const [i,seat] of [seats[3],seats[1]].entries()){
@@ -80,7 +83,23 @@ try{
       for(let n=0;n<=target;n++)await index.press('ArrowDown')
     }
     assert.equal(await index.inputValue(),key)
-    if(!phone){
+    if(crossing&&!phone){
+      const box=page.locator('#bank-line')
+      if(prior){assert.equal(await box.isVisible(),false)}
+      else{
+        assert.match(await box.innerText(),/D4/);assert.match(await box.innerText(),/Pearl Company/)
+        assert.match(await box.innerText(),/6 stores/);assert.match(await box.innerText(),/1 held/)
+        assert.equal(await paper.locator('.paper-breach polyline').count(),1)
+      }
+      await page.screenshot({path:gapOut+'/'+(prior?'before':'after')+'.png'})
+      if(!prior){
+        await input(swap);await box.getByRole('button',{name:/Inspect D4/}).press('Enter')
+        assert.equal(await page.locator('#deck-action').isDisabled(),true)
+        await input(swap);assert.equal(await index.inputValue(),'tile-36')
+        await index.selectOption(key)
+      }
+    }
+    if(!phone&&!crossing){
       await page.screenshot({path:out+'/'+(baseline?'before':'after')+'.png',clip:await paper.locator('.paper-scroll').boundingBox()})
     }
     await input(swap);await input(swap)
@@ -88,6 +107,46 @@ try{
     assert.deepEqual((await request(accounts[seat],'/state')).me.order,v.me.order)
     console.log('Tide',v.tide,'seat',seat,'holdings',land.length,'supplied',linked,'cut',cut,'examined',key)
     await page.context().close()
+  }
+  if(crossing){
+    const newcomer=await game.captain('new-sounder')
+    const entrant=await request(newcomer,'/found',{name:'New Sounder',path:'merchant'})
+    assert.equal(entrant.me.supplied.length,0)
+    const p=await openCaptainMap(browser,()=>game,newcomer,true,errors)
+    await p.locator('#deck-view').tap()
+    await p.locator('#paper-chart select').selectOption('tile-25')
+    assert.equal(await p.locator('#bank-line').isVisible(),false)
+    assert.equal(await p.locator('.paper-breach polyline').count(),0)
+    assert.equal((await request(newcomer,'/state')).me.order,null)
+    await p.context().close()
+    if(!prior){
+      // Reopen the later campaign branch. This fixture-only visitor was never in that history.
+      const later=crowdedStart({phase:27,lead:51,seed:6823},'pitch').w
+      later.due=Date.now()+PERIOD
+      await game.coast.prepare('UPDATE preview_sea SET state=?,revision=revision+1 WHERE id=1').bind(JSON.stringify(later)).run()
+      const phone=await openCaptainMap(browser,()=>game,reader,true,errors),swap=phone.locator('#deck-view')
+      const writes=[];phone.on('request',r=>{if(r.method()==='POST')writes.push(new URL(r.url()).pathname)})
+      const view=await request(reader,'/state'),filed=view.me.order
+      assert.equal(view.tide,82);assert.equal(view.me.stores,6)
+      await swap.tap();await phone.locator('#paper-chart select').selectOption('tile-52')
+      const box=phone.locator('#bank-line')
+      assert.match(await box.innerText(),/landing unavailable/)
+      const alt=box.getByRole('button',{name:/Alternate.*5 stores/})
+      await alt.tap();assert.equal(await phone.locator('#paper-chart select').inputValue(),'tile-35')
+      const bid=phone.locator('#deck-action')
+      assert.match(await bid.textContent(),/5 stores/);assert.ok(await bid.isEnabled())
+      assert.deepEqual((await request(reader,'/state')).me.order,filed)
+      assert.deepEqual(writes,[])
+      await phone.context().close()
+      // Check the survey against real resolution in two independent in-memory branches.
+      const idle=structuredClone(later);tick(idle)
+      setOrders(later,view.me.seat,{tide:view.tide,policy:view.me.policy,order:{to:35,effort:3}})
+      tick(later)
+      assert.ok(!chart(idle,view.me.seat).me.supplied.includes(52))
+      assert.ok(chart(later,view.me.seat).me.supplied.includes(52))
+      console.log('T82 phone inspected C4 for 5 stores and sent zero writes. T83 matched rules branches: D5 reconnected only after the successful landing.')
+
+    }
   }
   assert.deepEqual(errors,[])
 }finally{try{await browser?.close()}finally{await game.close()}}
