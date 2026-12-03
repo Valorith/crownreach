@@ -1844,3 +1844,22 @@ At the later T70 surge, Heather League's own nets produced one extra catch with 
 Run `node world/rowan-browser.mjs --shore-surge` for the actual Chrome, keyboard and 390 × 844 reduced-motion touch rehearsal, or `npm.cmd run world:playtest` for a fresh disposable table. The close views share their camera and tide: `outputs/shore-surge/wait-t20.png`, `outputs/shore-surge/roof-t20.png`. The late captain's market receipt is `outputs/shore-surge/merchant-t20.png`. Browser evidence uses the local SQLite server and synthetic time. Physical phones, human choice frequency and production behavior were not measured.
 
 All 162 persistent-world checks, 48 match checks, 13 catalog checks and nine local Worker/D1 checks passed. The Sites package built locally. The three surge branches used SQLite rather than hosted storage.
+
+### Larger tiles and anchored navigation — local shared world
+
+The four-region 3D renderer uses a radius of 2 model units. A regular hex grew from 1.732 × 2 to 3.464 × 4 (2.598 to 10.392 square units). The shore company still measures 0.294 × 0.193 in plan. On its working estate its centre stands 0.965 units from the parcel centre, up from 0.344. Quays, plots, the selected tile's ring and the strategic camera follow the new grid. Existing model geometry, charter rules and 2D locations retain their own scales.
+
+Reproduce the matched tide-4 captures and observations with `node world/preview/board-space.mjs --before` and `node world/preview/board-space.mjs --film`. The first substitutes the renderer sources from cc4cb9c. The tests use the genuine root, two independent local charters and an isolated D1 store. The camera and picking probe only observes. Captures are in `outputs/board-space/`.
+
+| Chrome 158 on this Windows machine | Earlier close | Enlarged close | Strategic before and after |
+|---|---:|---:|---:|
+| 1160 × 720, draws / triangles | 23 / 67,855 | 16 / 47,483 | 72 / 126,761 |
+| 390 × 844 emulation, draws / triangles | 19 / 61,634 | 14 / 61,265 | 73 / 126,849 |
+
+Both strategic views fit all four regions. Close views retain the same camera span. Wider spacing makes individual buildings smaller at overview. These are submitted geometries and draw calls, rather than GPU timings or physical-device measurements. The coast retained all 120 tile IDs, matching coordinates at 325 repeated perimeter corners and finite culling bounds.
+
+- **Input** — four off-centre wheel impulses moved the original point 125.8 px on the earlier desktop view. Pinch moved it 61.4 px on the earlier phone view. Both finished within 0.01 CSS px on the enlarged board, and the animated desktop zoom stayed within 0.46 px across two runs. Translating the two-finger midpoint while zooming also stayed within 0.01 px at release. Mouse and one-finger drags followed the tested translation within 0.01 px and filed no order. Keyboard free-pan, tile navigation, reduced motion and the graphics-free strategic map were exercised.
+- **Occupied district** — `node world/preview/canonical-campaign.mjs --busy-ward` built and roofed a real loft, delivered the barge, restarted and picked both cold roofs. Of 34 initial pointer targets, 33 hit the named address. The remaining 390 px tap hit the legitimate adjoining Galehaven tile at the shared approach. All loft centres and edges, neighboring fields, moving hull, sack and final cargo targets passed. Both hulls stayed within the viewport.
+- **Persistence** — `node world/preview/browser.mjs --unified` verified real orders in the 2D and 3D flows, private pending timber, exactly one reopening on tide 17, and a sold barge on tide 21. `npm.cmd run test:unified-package` passed in the exact local Worker (SHA-256 `30147236fda994a2346d609ffc5a407e2b6e173b7339a5705166c5cd6d14ee35`). World rules passed 162/162 and isolated preview storage passed 9/9. Physical touch/trackpad hardware, Safari and real hosted bindings remain separate gates.
+
+Original procedural art and placement sources for this change are `world/coast-mesh.js`, `world/jungle-mesh.js` and `world/winter-mesh.js`. The camera, route overlays and animation anchors are in `world/coast-camera.js`. No new external assets.

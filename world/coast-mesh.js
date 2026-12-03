@@ -5,14 +5,21 @@ import {greatSites as sites} from '/geography.js'
 export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
 const tau=Math.PI*2
 function noise(n){const x=Math.sin(n*123.73+5.81)*45728.31;return x-Math.floor(x)}
-const centers=sites.map(s=>[(s.col+(s.row%2)/2-10.5)*Math.sqrt(3),(s.row-6.5)*1.5])
+// Board dimensions are independent of model units. Keep the simulation's row/col untouched.
+export const hexRadius=2
+const columnPitch=Math.sqrt(3)*hexRadius,rowPitch=1.5*hexRadius
+function gridPoint(col,row){return {x:(col+Math.abs(row%2)/2-10.5)*columnPitch,z:(row-6.5)*rowPitch}}
+export function gridCell(x,z){
+  const row=Math.round(z/rowPitch+6.5)
+  return {row,col:Math.round(x/columnPitch+10.5-Math.abs(row%2)/2)}
+}
 const colors=new Map()
 function pigment(value){if(!colors.has(value))colors.set(value,new T.Color(value));return colors.get(value)}
 const color=(s,f)=>pigment(s).clone().multiplyScalar(f)
-export const geography=sites.map((s,i)=>({x:centers[i][0],z:centers[i][1],y:[.32,.73,.52,.36,.44,.49,.35][s.kind]+noise(i+2)*.12}))
+export const geography=sites.map((s,i)=>({...gridPoint(s.col,s.row),y:[.32,.73,.52,.36,.44,.49,.35][s.kind]+noise(i+2)*.12}))
 const shores=new Map()
 const cornerKey=(x,z)=>Math.round(x*1000)+','+Math.round(z*1000)
-const corner=(p,j,r=1)=>[p.x+Math.sin(j*tau/6)*r,p.z+Math.cos(j*tau/6)*r]
+const corner=(p,j,r=hexRadius)=>[p.x+Math.sin(j*tau/6)*r,p.z+Math.cos(j*tau/6)*r]
 for(const s of sites)for(let j=0;j<6;j++){const [x,z]=corner(geography[s.id],j),k=cornerKey(x,z);if(!shores.has(k))shores.set(k,[]);shores.get(k).push(s.id)}
 
 const paintedMaterial=()=>new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
@@ -183,20 +190,20 @@ const land=['#aebe74','#a1a58a','#afbd83','#b7ba83','#a4bb76','#7ea474','#c1b56b
 // Tint samples use world coordinates, so the brushwork continues across parcel and chunk edges.
 const gardens=sites.find(s=>s.name==='Tern Spice Gardens')
 const fold=gardens&&geography[gardens.id]
-const headland=fold?sites.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<5.4):[]
-const inHeadland=new Set(headland.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<3.9).map(s=>s.id))
+const headland=fold?sites.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<5.4*hexRadius):[]
+const inHeadland=new Set(headland.filter(s=>Math.hypot(geography[s.id].x-fold.x,geography[s.id].z-fold.z)<3.9*hexRadius).map(s=>s.id))
 const localSoils=['#b9b781','#969f7d','#b5b88b','#b6ad78','#a8b378','#7e9564','#c3a465']
 const mixPoint=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
 const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
 function groundWash(pos,base){
   const [x,y,z]=pos,dx=x-fold.x,dz=z-fold.z
-  const weight=1-smooth(2.15,3.65,Math.hypot(dx,dz))
+  const weight=1-smooth(2.15,3.65,Math.hypot(dx,dz)/hexRadius)
   if(!weight)return base
   const wx=x+.15*Math.sin(z*3.7+x),wz=z+.12*Math.cos(x*3-z*1.7)
   const wash=new T.Color(0,0,0)
   let sum=0
   for(const s of headland){
-    const p=geography[s.id],d=Math.hypot(wx-p.x,wz-p.z)
+    const p=geography[s.id],d=Math.hypot(wx-p.x,wz-p.z)/hexRadius
     if(d>=1.8)continue
     const w=(1-d/1.8)**2,ink=pigment(localSoils[s.kind])
     wash.r+=w*ink.r;wash.g+=w*ink.g;wash.b+=w*ink.b;sum+=w
@@ -336,8 +343,8 @@ function estuaryBank(b,p,foot,previousFoot,n,seed){
 function perimeter(p,j){
   const [x,z]=corner(p,j),group=shores.get(cornerKey(x,z))
   const coastal=group.length<3
-  const v=noise(x*19+z*29)
-  return [x+(v-.5)*.12,coastal?.11+v*.15:group.reduce((a,id)=>a+geography[id].y,0)/3,z+(noise(x*37-z*17)-.5)*.12]
+  const v=noise((x*19+z*29)/hexRadius)
+  return [x+(v-.5)*.12,coastal?.11+v*.15:group.reduce((a,id)=>a+geography[id].y,0)/3,z+(noise((x*37-z*17)/hexRadius)-.5)*.12]
 }
 export function shoreSide(id){
   const p=geography[id]
@@ -444,7 +451,7 @@ export function millpoolFerry(banks){
   const wharves=new Surface(),boat=new Surface(),mid=(west.x+east.x)/2
   const ends=[],gates=[]
   for(const [i,p] of [west,east].entries()){
-    const side=i?-1:1,x=p.x+side*.81
+    const side=i?-1:1,x=p.x+side*.81*hexRadius
     wharves.id=banks[i];ends.push(x)
     for(const dz of [-.21,.21]){
       beam(wharves,[x,-.04,z+dz],[x,.36,z+dz],.05,'#735439')
@@ -534,7 +541,7 @@ export function buildLand(){
       const k=(j+1)%6,tone=color(land[s.kind],.94+.085*noise(id*9+j))
       const [a,c]=[edge[j],edge[k]],joins=shores.get(cornerKey(...corner(p,j))).some(i=>i!==id&&shores.get(cornerKey(...corner(p,k))).includes(i))
       const stone=s.kind===1||s.kind===2
-      const dune=!joins&&inHeadland.has(id)&&!stone&&Math.hypot((a[0]+c[0])/2-fold.x,(a[2]+c[2])/2-fold.z)<2.9
+      const dune=!joins&&inHeadland.has(id)&&!stone&&Math.hypot((a[0]+c[0])/2-fold.x,(a[2]+c[2])/2-fold.z)<2.9*hexRadius
       if(inHeadland.has(id)){
         paintedFace(b,[x,y,z],mid[j],mid[k],tone)
         if(!dune){
@@ -600,7 +607,7 @@ export function buildLand(){
     }else if(s.port>=0){
       const a=shoreSide(id)??[.75,.38]
       harbour(b,s,p)
-      for(let n=0;n<6;n++){const t=n*tau/6;home(b,x+Math.cos(t)*.39,y-.022,z+Math.sin(t)*.35,.17+.07*noise(id+n),t*.65,n%2?'#ab684c':'#648a78')}
+      for(let n=0;n<6;n++){const t=n*tau/6;home(b,x+Math.cos(t)*.39*hexRadius,y-.022,z+Math.sin(t)*.35*hexRadius,.17+.07*noise(id+n),t*.65,n%2?'#ab684c':'#648a78')}
       if(shoreSide(id)){
         pier(b,x+a[0]*.86,.175,z+a[1]*.86,...a)
         const u=x+a[0]*.62,v=z+a[1]*.62
@@ -628,7 +635,7 @@ export function buildLand(){
       for(let i=0;i<3;i++)pine(b,x+.22+i*.07,y,z+.2-.1*i,.37+i*.048,id+i)
     }else{
       const count=s.kind===5?11:5
-      for(let i=0;i<count;i++){const a=noise(id*41+i)*tau,d=Math.sqrt(noise(id*23+i+18))*.53
+      for(let i=0;i<count;i++){const a=noise(id*41+i)*tau,d=Math.sqrt(noise(id*23+i+18))*.53*hexRadius
         const u=x+Math.cos(a)*d,v=z+Math.sin(a)*d,h=.27+noise(id*37+i)*.39
         if(s.kind===5 || (i+id)%4===0)pine(b,u,y-.015,v,h,id+i);else orchard(b,u,y-.015,v,h,id+i)
       }
@@ -815,7 +822,7 @@ export function freightMiniature(ink,cart=false,laden=true){
 const freightQuays=[36,65,108]
 function dockPoint(id,along,across,y){
   const p=geography[id],edge=shoreSide(id),len=Math.hypot(...edge),x=edge[0]/len,z=edge[1]/len
-  return [p.x+along*x-across*z,y,p.z+along*z+across*x]
+  return [p.x+(along+len-.8660254)*x-across*z,y,p.z+(along+len-.8660254)*z+across*x]
 }
 export const hasFreightQuay=id=>freightQuays.includes(id)
 export function dischargePoint(id){
@@ -849,8 +856,8 @@ export function receiptCrate(){
 }
 
 export function regionalPosition(node){
-  if(node.tile!=null){const p=geography[node.tile],offset=node.offset??[0,0];return {x:p.x+offset[0],y:node.elevation??p.y,z:p.z+offset[1]}}
-  return {x:(node.col+(Math.abs(node.row)%2)/2-10.5)*Math.sqrt(3),z:(node.row-6.5)*1.5,y:.40}
+  if(node.tile!=null){const p=geography[node.tile],offset=node.offset??[0,0];return {x:p.x+offset[0]*hexRadius,y:node.elevation??p.y,z:p.z+offset[1]*hexRadius}}
+  return {...gridPoint(node.col,node.row),y:.40}
 }
 function saltPalm(b,x,y,z,size,n){
   const tip=[x+.067*size,y+size*.78,z]
@@ -924,7 +931,7 @@ function roseYard(b,p){
     rings(b,x+dx,y+.08,z-.04,[[.059,0,.04],[.031,.094,.03],[0,.13]],5,'#fff1d5',dx)
   // Follow the radial slope of the actual hex fan so the two worn beds sit on the ground.
   const floor=(u,v)=>{
-    const row=Math.round(v/1.5+6.5),col=Math.round(u/Math.sqrt(3)+10.5-(Math.abs(row)%2)/2)
+    const {row,col}=gridCell(u,v)
     let nearest
     for(let j=row-1;j<=row+1;j++)for(let k=col-1;k<=col+1;k++){
       const q=regionalPosition({col:k,row:j})
@@ -999,7 +1006,7 @@ export function buildMarch(){
       const aa=v(a,heights(a)),cc=v(c,heights(c))
       b.tri([x,y,z],aa,cc,color(k==='s'?'#dcaf85':k==='o'?'#d2ad7d':'#d8a77b',.94+.07*Math.sin(x*.45+z*.32)+noise(seed+j)*.03))
       // Only the perimeter has a cut bank. Interior slopes share their rim.
-      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,rr=Math.round(mz/1.5+6.5),nc=Math.round(mx/Math.sqrt(3)+10.5-(Math.abs(rr)%2)/2)
+      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,{row:rr,col:nc}=gridCell(mx,mz)
       if(!keys.has(nc+','+rr)){
         const ledge=pt=>[x+(pt[0]-x)*1.04,.09,z+(pt[1]-z)*1.04]
         const lip=pt=>[x+(pt[0]-x)*1.12,-.01,z+(pt[1]-z)*1.12]
@@ -1757,7 +1764,7 @@ const surveyedPlots={
 }
 function setGranaryFootprint(mesh,tile){
   const ground=geography[tile],plot=surveyedPlots[tile]??estatePlot
-  mesh.position.set(ground.x+plot.x,ground.y,ground.z+plot.z)
+  mesh.position.set(ground.x+plot.x*hexRadius,ground.y,ground.z+plot.z*hexRadius)
   mesh.scale.setScalar(plot.scale)
   mesh.rotation.y=plot.yaw
   return mesh

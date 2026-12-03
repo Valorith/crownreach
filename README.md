@@ -12,6 +12,8 @@ For a disposable rehearsal, append `--temporary` to the launch command and open 
 
 The local Worker uses its existing isolated D1 world and server-verified account sessions. The explicit fixture flag enables two synthetic accounts on loopback. Plain `npm.cmd start` keeps that fixture disabled. Stop with Ctrl+C and restart with the same command to resume. Local legacy match tables still open with `npm.cmd run start:tables`. Their room/seat database and browser-only solo saves stay in their original formats. Neither is imported into the shared world. Public v7 still runs the separate tables and practice release.
 
+On the 3D map, wheel over a place to zoom toward it. Drag to pan, or use one finger to pan and two to pinch around their midpoint. With the map focused, use arrow keys to select, Shift and arrows to pan, and + or − to zoom.
+
 ## Four-region solo practice
 
 On the [Crownreach Site](https://crownreach.rgagnier06.chatgpt.site/soundings/), choose a crown or merchant charter and play the coast, desert, Arctic and jungle from one chart. Practice saves to this browser profile. A tide takes one minute, and the chart settles missed tides on return. The public homepage also offers Google multiplayer tables. To play solo from this checkout, run `npm.cmd run start:tables` and choose **Four-region solo practice**. For a two-person local shared world, use the [ten-minute playtest](world/LOCAL-PLAYTEST.md).

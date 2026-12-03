@@ -302,7 +302,7 @@ async function cityWard(stage){
     const p=pages[1],marketDesk=await yard(1)
     await marketDesk.getByRole('button',{name:'Visit Amber Dye Gardens'}).tap()
     await p.locator('#deck-name').getByText('Amber Dye Gardens',{exact:true}).waitFor()
-    const btn=p.locator('#estate-rack button')
+    const btn=p.locator('#estate-rack').getByRole('button',{name:/^(Build drying floor|Roof the salt loft)/})
     assert.ok(await btn.isEnabled());assert.ok((await btn.boundingBox()).height>=44)
     const before=await read(0)
     await btn.tap()

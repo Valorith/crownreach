@@ -1,5 +1,5 @@
 import {whiteReach,dispatchModel} from '/winter-catalog.js'
-import {saltTrain,Surface,noise,rings,color,beam,corner,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
+import {saltTrain,Surface,noise,rings,color,beam,corner,gridCell,hexRadius,home,slit,beacon,regionalPosition,seatInks} from '/coast-mesh.js'
 
 function snowFir(b,x,y,z,h,seed){
   const turn=noise(seed)*3
@@ -147,7 +147,7 @@ export function buildWhiteReach(){
       const shoreSnow=col<=9&&r.row>=-5
       const snow=kind==='^'?'#c6d6e1':shoreSnow?'#d3e4e9':'#e0e8ec'
       b.tri([x,y,z],p,q,color(snow,.955+.035*Math.cos(j*Math.PI/3)+noise(seed+j)*.025))
-      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,row=Math.round(mz/1.5+6.5),column=Math.round(mx/Math.sqrt(3)+10.5-Math.abs(row%2)*.5)
+      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,{row,col:column}=gridCell(mx,mz)
       if(keys.has([column,row].join()))continue
       const edge=(pt,f,h)=>[x+(pt[0]-x)*f,h,z+(pt[1]-z)*f]
       if(shoreSnow){
@@ -217,7 +217,7 @@ export function buildWhiteReach(){
 export function winterBerth(id){
   if(id!=='steps'&&id!=='skerry')return null
   const p=regionalPosition(whiteReach.nodes[id])
-  return {x:p.x+(id==='steps'?-1.24:1.10),y:.085,z:p.z+.16}
+  return {x:p.x+(id==='steps'?-1.24:1.10)+(id==='steps'?-1:1)*Math.sqrt(3)/2*(hexRadius-1),y:.085,z:p.z+.16}
 }
 // A tilted slab has a sheer blue upwind face and an overhanging lip of snow.
 function pressureSlab(b,x,y,z,w,h,lean){

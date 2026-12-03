@@ -6,21 +6,22 @@ import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve} from '/coast-mesh.js'
+import {reedbank,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,roseRoadArm,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
 // Bake a small distance field from the real land centres once. No per-tile shader loops.
 const southPan=Math.max(12,...geography.map(p=>p.z+1))
-const seaDepth=Math.max(30,...geography.map(p=>(p.z+2)*2))
+const seaDepth=Math.max(30*hexRadius,...geography.map(p=>(p.z+2*hexRadius)*2))
 function depthChart(points=geography,extent=48){
-  const width=Math.round(extent*256/48),height=Math.round(seaDepth*160/30),bytes=new Uint8Array(width*height)
+  extent*=hexRadius
+  const width=Math.round(extent*256/(48*hexRadius)),height=Math.round(seaDepth*160/(30*hexRadius)),bytes=new Uint8Array(width*height)
   for(const p of points){
-    const cx=(p.x/extent+.5)*width,cy=(p.z/seaDepth+.5)*height,r=width/extent*2
+    const cx=(p.x/extent+.5)*width,cy=(p.z/seaDepth+.5)*height,r=width/extent*2*hexRadius
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(height,cy+r+1);y++)
       for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(width,cx+r+1);x++){
         const d=Math.hypot((x+.5-cx)*extent/width,(y+.5-cy)*seaDepth/height)
-        const val=Math.round(255*clamp((2.0-d)/1.2,0,1))
+        const val=Math.round(255*clamp((2.0-d/hexRadius)/1.2,0,1))
         bytes[y*width+x]=Math.max(bytes[y*width+x],val)
       }
   }
@@ -55,7 +56,7 @@ function line(points,tint,alpha=1){
 }
 function ring(id,radius,tint){
   const {x,y,z}=geography[id],pts=[]
-  for(let j=0;j<=6;j++){const a=j*Math.PI/3;pts.push(new T.Vector3(x+Math.sin(a)*radius,y+.035,z+Math.cos(a)*radius))}
+  for(let j=0;j<=6;j++){const a=j*Math.PI/3;pts.push(new T.Vector3(x+Math.sin(a)*radius*hexRadius,y+.035,z+Math.cos(a)*radius*hexRadius))}
   return line(pts,tint,.95)
 }
 function disposeObject(o){o.traverse(k=>{k.geometry?.dispose();if(k.material)k.material.dispose()})}
@@ -86,9 +87,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
   const scene=new T.Scene();scene.background=new T.Color('#67a2a2')
   scene.add(new T.HemisphereLight('#fff3d2','#97b8af',1.65))
-  const sun=new T.DirectionalLight('#ffeece',2.05);sun.position.set(-17,25,10);scene.add(sun)
+  const sun=new T.DirectionalLight('#ffeece',2.05);sun.position.set(-17*hexRadius,25*hexRadius,10*hexRadius);scene.add(sun)
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
-  Object.assign(sun.shadow.camera,{left:-25,right:25,top:23,bottom:-23,near:.1,far:76})
+  Object.assign(sun.shadow.camera,{left:-25*hexRadius,right:25*hexRadius,top:23*hexRadius,bottom:-23*hexRadius,near:.1,far:76*hexRadius})
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.013;scene.add(sun.target)
   const built=buildLand();scene.add(built.ground,built.shallows)
   const millSite=sites.find(s=>s.landmark==='mill')
@@ -96,7 +97,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   if(mill)scene.add(mill.group)
   let millStart=null,millPaid=false,poolModel=null,poolMotion=null,poolPosition=0
   const waterMat=new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,
-    uniforms:{shoals:{value:depthChart()},chartWidth:{value:48},chartDepth:{value:seaDepth},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
+    uniforms:{shoals:{value:depthChart()},chartWidth:{value:48*hexRadius},chartDepth:{value:seaDepth},clock:{value:0},front:{value:new T.Vector2()},strength:{value:0}}})
   const water=new T.Mesh(new T.PlaneGeometry(500,500),waterMat);water.rotation.x=-Math.PI/2;scene.add(water)
   const borders=new T.Group(),markers=new T.Group(),motion=new T.Group(),selection=new T.Group()
   const lanes=new T.Group()
@@ -112,7 +113,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   let view,sel=null,w=1,h=1,span=8,targetSpan=8,time=0,lastDraw=0,raf=0,dirty=true,seen=true,initialized=false,markKey,outlineKey,anim=null,packet=null,crew=null
   // The historic ferry bends west into clear water before rounding Pearl Roads.
   const delta=new T.Vector2(-1,.24).normalize()
-  const crossing=new T.Vector3(geography[58].x+delta.x,0,geography[58].z+delta.y)
+  const crossing=new T.Vector3(geography[58].x+delta.x*hexRadius,0,geography[58].z+delta.y*hexRadius)
   let landing=null,landingKey='',pickedUnit=null
   let focus=new T.Vector2(),goal=new T.Vector2(),pointer=new Map(),gesture=false,pinch=0,active=true
   let village=null,villageStage='',carpenters=null,survey=null
@@ -399,7 +400,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(!weald){weald=buildRainward();loomWork=crownleafGear()
       scene.add(weald.mesh,loomWork.shuttle,...loomWork.hanks);fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points,...weald.points],80)
-      waterMat.uniforms.chartWidth.value=80;renderer.shadowMap.needsUpdate=true}
+      waterMat.uniforms.chartWidth.value=80*hexRadius;renderer.shadowMap.needsUpdate=true}
     riverLevel(m.high,prior?.tide+1===v.tide)
     const boarding=m.chute?'canoe':'footpath'
     if(boardingPhase!==boarding){
@@ -578,6 +579,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function marchFocus(id,travel=true){
     marchSelection=id
     if(travel){
+      zoomAnchor=null
       const p=nodePoint(id),quay=['slip','market'].includes(id)
       if(quay)p.lerp(relayPoint(id,true),.32)
       // The boat moors offshore at these stations. Keep its berth and the quay together at touch width.
@@ -599,11 +601,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(id==='market'&&travel&&village){
       const p=nodePoint('market')
       goal.set(p.x-.04,p.z-.04);targetSpan=w<620?5.8:4.95
-      const districtSpan=3.45*h/w
+      const farm=geography[reedbankWard.estate],districtSpan=(Math.abs(farm.x-p.x)+3.4)*h/w
       if(w<620&&districtSpan>targetSpan&&view?.interregions?.regions.find(r=>r.id===ochre.id)?.uplandRack){
         // Fit both the off-bank lighter and the uphill loft into a portrait selection.
         // Span is vertical; 3.45 world units of horizontal room includes both outer edges.
-        goal.x-=.10;targetSpan=districtSpan
+        goal.x=(p.x-1.98+farm.x)/2;goal.y=(p.z-.96+farm.z-.51)/2;targetSpan=districtSpan
       }
     }
     if(id==='sill'&&travel){
@@ -618,6 +620,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   let followingSalt=false
   function frameRelayStop(id){
+    zoomAnchor=null
     marchSelection=id
     if(targetSpan>wide()*.77||marchTravel)return
     const quay=id==='market'||id==='slip'
@@ -651,7 +654,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(!inland){
       inland=buildMarch();roadArm=roseRoadArm();scene.add(inland.mesh,roadArm);renderer.shadowMap.needsUpdate=true;fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points],72)
-      waterMat.uniforms.chartWidth.value=72
+      waterMat.uniforms.chartWidth.value=72*hexRadius
     }
     const m=v.interregions.regions[0]
     if(!dustStream){
@@ -750,23 +753,44 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const left=Math.min(...across),right=Math.max(...across),top=Math.min(...along),bottom=Math.max(...along)
     const cx=(left+right)/2,cz=(top+bottom)/2
     chart={x:cx*co+cz*si,z:cz*co-cx*si,az,
-      span:Math.max((right-left+3.1)*h/w/.96,(bottom-top+3.6)*Math.sin(1.24)/.83)}
+      span:Math.max((right-left+3.1*hexRadius)*h/w/.96,(bottom-top+3.6*hexRadius)*Math.sin(1.24)/.83)}
   }
   function wide(){return chart.span}
   const isWide=()=>span>wide()*.77
-  let cameraRevision=0,showLanes=true
+  let cameraRevision=0,showLanes=true,zoomAnchor=null,dragAnchor=null
   function recamera(){
     cameraRevision++
     const t=clamp((span-6)/(wide()-6),0,1),el=.64+t*.60,az=.46+t*(chart.az-.46)
     camera.position.set(focus.x+67*Math.sin(az)*Math.cos(el),67*Math.sin(el),focus.y+67*Math.cos(az)*Math.cos(el))
     camera.lookAt(focus.x,0,focus.y);camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top
-    camera.updateProjectionMatrix();camera.updateMatrixWorld();lanes.visible=isWide()&&showLanes;trail.visible=!isWide()||showLanes;onCamera?.(isWide())
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(zoomAnchor)placeAnchor(zoomAnchor)
+    lanes.visible=isWide()&&showLanes;trail.visible=!isWide()||showLanes;onCamera?.(isWide())
   }
   function local(x,y){const box=canvas.getBoundingClientRect();return new T.Vector2((x-box.left)/box.width*2-1,1-(y-box.top)/box.height*2)}
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
+  // Grab the visible landscape at its actual height. Sea is the fallback between islands.
+  function sceneHits(){
+    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+  }
+  function grab(x,y){
+    ray.setFromCamera(local(x,y),camera)
+    const point=sceneHits().find(hit=>hit.object.visible)?.point??pointOnSea(x,y)
+    return point?{point,x,y}:null
+  }
+  function placeAnchor(anchor){
+    ray.setFromCamera(local(anchor.x,anchor.y),camera)
+    const plane=new T.Plane(new T.Vector3(0,1,0),-anchor.point.y)
+    const under=ray.ray.intersectPlane(plane,new T.Vector3())
+    if(!under)return
+    const x=clamp(focus.x+anchor.point.x-under.x,(weald?-34:-22)*hexRadius,(inland?36:22)*hexRadius)
+    const z=clamp(focus.y+anchor.point.z-under.z,(north?-24:-12)*hexRadius,southPan)
+    camera.position.x+=x-focus.x;camera.position.z+=z-focus.y
+    focus.set(x,z);goal.copy(focus);camera.updateMatrixWorld()
+  }
   function pick(x,y){
     ray.setFromCamera(local(x,y),camera)
-    const hits=ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    const hits=sceneHits()
     for(const hit of hits){const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
       if(!o.visible||(o===yardLoads&&id!=='well'))continue
       if(o.userData.regionNode)return {region:o.userData.regionNode}
@@ -869,8 +893,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(tile!=null&&change!=='steady'){lossStandard=returnStandard(tile,change,seat);scene.add(lossStandard)}
     renderer.shadowMap.needsUpdate=true;wake()
   }
-  function zoom(factor){targetSpan=clamp(targetSpan*factor,3.2,wide());dirty=true}
+  function zoom(factor,anchor=null){zoomAnchor=anchor;targetSpan=clamp(targetSpan*factor,3.2,wide());dirty=true}
   function go(id,close=true){
+    zoomAnchor=null
     const piece=pickedUnit==='Packet landing'?handover: ['Harbour cutter','Packet caravan','Relief packet'].includes(pickedUnit)?packet:null
     const p=piece?.userData.tile===id?piece.position:pickedUnit==='Alder ferry'&&id===58?crossing:geography[id]
     goal.set(p.x,p.z)
@@ -883,6 +908,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     if(close)targetSpan=piece?(w<620?4.9:4.6):pickedUnit==='Alder ferry'?(w<620?5.3:4.1):w<600?5.25:5.85;dirty=true}
   function overview(){
+    zoomAnchor=null
     targetSpan=wide();goal.set(chart.x,chart.z)
     dirty=true
   }
@@ -909,6 +935,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     wake()
   }
   function frameVoyage(q){
+    zoomAnchor=null
     const ids=voyageStops(q);if(!ids.length)return
     const ps=ids.map(berthPoint),xs=ps.map(p=>p.x),zs=ps.map(p=>p.z)
     const dx=Math.max(...xs)-Math.min(...xs),dz=Math.max(...zs)-Math.min(...zs)
@@ -979,7 +1006,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       for(const s of sites){
         const seat=v.owners[s.id];if(seat==null)continue
         const p=geography[s.id],m=picket(s.id,seatInks[seat%seatInks.length])
-        m.position.set(p.x+.37,p.y,p.z+.14);m.userData.tile=s.id;markers.add(m)
+        m.position.set(p.x+.37*hexRadius,p.y,p.z+.14*hexRadius);m.userData.tile=s.id;markers.add(m)
       }
       renderer.shadowMap.needsUpdate=true
     }
@@ -1039,7 +1066,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       const ownClaim=v.journal.flatMap(j=>j.events).filter(e=>e.kind==='claim'&&e.seat===v.me.seat&&v.owners[e.tile]===v.me.seat).at(-1)
       const tile=ownClaim?.tile??v.me.estate??v.me.home
       if(!crew){crew=companyMesh(seatInks[v.me.seat%6]);crew.scale.setScalar(.72);motion.add(crew)}
-      const p=geography[tile],end=new T.Vector3(p.x-.28,p.y+.025,p.z+.20)
+      const p=geography[tile],end=new T.Vector3(p.x-.40*hexRadius,p.y+.025,p.z+.27*hexRadius)
       if(won && resolved===tile && !reduced.matches && seen){
         const from=end.clone().add(new T.Vector3(.45,0,.25))
         anim={model:crew,from,end,start:performance.now(),duration:900};crew.position.copy(from)
@@ -1052,7 +1079,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function resize(){
     const width=canvas.clientWidth,height=canvas.clientHeight
     if(!width||!height||width===w&&height===h)return
-    pointer.clear()
+    pointer.clear();zoomAnchor=null;dragAnchor=null
     w=width;h=height
     // Rotation can land between a harbour tap and the first close frame.
     // Fit a requested overview; keep the destination of an in-flight close approach.
@@ -1196,34 +1223,69 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     active=true;sizePending=true;bufferWidth=0
     renderer.shadowMap.needsUpdate=true;wake()
   }
-  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.0028));wake()},{passive:false})
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault()
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1)
+    const anchor=zoomAnchor?.x===e.clientX&&zoomAnchor.y===e.clientY?zoomAnchor:grab(e.clientX,e.clientY)
+    onPan?.();goal.copy(focus);zoom(Math.exp(clamp(delta,-240,240)*.0028),anchor);wake()
+  },{passive:false})
+  const midpoint=(a,b)=>[(a.x+b.x)/2,(a.y+b.y)/2]
   canvas.addEventListener('pointerdown',e=>{
-    if(canvas.clientWidth!==w||canvas.clientHeight!==h)return
+    if(e.button!==0||pointer.size>=2||canvas.clientWidth!==w||canvas.clientHeight!==h)return
     canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
-    if(pointer.size===1)gesture=false
-    else{gesture=true;const [a,b]=[...pointer.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}
+    zoomAnchor=null;targetSpan=span;goal.copy(focus)
+    if(pointer.size===1){gesture=false;dragAnchor=grab(e.clientX,e.clientY)}
+    else if(pointer.size===2){
+      gesture=true;onPan?.();const [a,b]=pointer.values()
+      dragAnchor=grab(...midpoint(a,b));pinch=Math.hypot(a.x-b.x,a.y-b.y)
+    }
   })
   canvas.addEventListener('pointermove',e=>{
     const a=pointer.get(e.pointerId);if(!a)return
-    if(canvas.clientWidth!==w||canvas.clientHeight!==h){pointer.clear();return}
-    const x=e.clientX,y=e.clientY
+    if(canvas.clientWidth!==w||canvas.clientHeight!==h){pointer.clear();zoomAnchor=null;dragAnchor=null;return}
+    a.x=e.clientX;a.y=e.clientY
     if(pointer.size===2){
-      const b=[...pointer.values()].find(b=>b!==a),d=Math.hypot(x-b.x,y-b.y);if(d>8&&pinch>8)zoom(pinch/d);pinch=d
-    }else{
-      if(!gesture&&Math.hypot(x-a.sx,y-a.sy)>5){gesture=true;onPan?.()}
-      if(gesture){const p=pointOnSea(a.x,a.y),q=pointOnSea(x,y);if(p&&q){goal.x=clamp(goal.x+p.x-q.x,weald?-34:-22,inland?36:22);goal.y=clamp(goal.y+p.z-q.z,north?-24:-12,southPan);focus.copy(goal);recamera()}}
+      const [p,q]=pointer.values(),d=Math.hypot(p.x-q.x,p.y-q.y)
+      if(dragAnchor){
+        const [x,y]=midpoint(p,q);dragAnchor.x=x;dragAnchor.y=y
+        if(d>8&&pinch>8)zoom(pinch/d,dragAnchor)
+        placeAnchor(dragAnchor);onCamera?.(isWide())
+      }
+      pinch=d
+    }else if(pointer.size===1){
+      if(!gesture&&Math.hypot(a.x-a.sx,a.y-a.sy)>5){gesture=true;onPan?.()}
+      if(gesture&&dragAnchor){dragAnchor.x=a.x;dragAnchor.y=a.y;placeAnchor(dragAnchor);cameraRevision++;onCamera?.(isWide())}
     }
-    a.x=x;a.y=y;wake()
+    wake()
   })
-  canvas.addEventListener('pointerup',e=>{
-    if(!pointer.has(e.pointerId))return
-    if(!gesture&&canvas.clientWidth===w&&canvas.clientHeight===h){const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}}
-    pointer.delete(e.pointerId);wake()
-  })
-  canvas.addEventListener('pointercancel',e=>pointer.delete(e.pointerId))
+  function releasePointer(e,selectable){
+    const a=pointer.get(e.pointerId);if(!a)return
+    if(selectable&&!gesture&&Math.hypot(e.clientX-a.sx,e.clientY-a.sy)<=5&&canvas.clientWidth===w&&canvas.clientHeight===h){
+      const v=pick(e.clientX,e.clientY);if(v){if(v.region)select(null,'march/'+v.region);else{indicate(v.id);select(v.id,v.unit)}canvas.focus({preventScroll:true})}
+    }
+    pointer.delete(e.pointerId)
+    if(pointer.size===1){
+      // A touchend can arrive between the last pinch sample and its paint.
+      // Finish that scale at the pinch midpoint before the remaining finger starts a pan.
+      if(zoomAnchor){span=targetSpan;recamera()}
+      zoomAnchor=null
+      const [remaining]=pointer.values();dragAnchor=grab(remaining.x,remaining.y)
+    }
+    else if(!pointer.size)dragAnchor=null
+    wake()
+  }
+  canvas.addEventListener('pointerup',e=>releasePointer(e,true))
+  canvas.addEventListener('pointercancel',e=>releasePointer(e,false))
+  canvas.addEventListener('lostpointercapture',e=>releasePointer(e,false))
   canvas.addEventListener('keydown',e=>{
     const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
     if(d){
+      if(e.shiftKey){
+        e.preventDefault();onPan?.();zoomAnchor=null;targetSpan=span
+        const box=canvas.getBoundingClientRect(),x=box.left+w/2,y=box.top+h/2,p=pointOnSea(x,y)
+        if(p){placeAnchor({point:p,x:x-d[0]*w*.12,y:y-d[1]*h*.12});cameraRevision++;onCamera?.(isWide());wake()}
+        return
+      }
       if(marchSelection){
         const origin=marchPin(marchSelection)
         const rated=Object.keys(rainward.nodes[marchSelection]?rainward.nodes:whiteReach.nodes[marchSelection]?whiteReach.nodes:ochre.nodes).filter(n=>n!==marchSelection).map(n=>{

@@ -1,5 +1,5 @@
 import {rainward} from '/jungle-catalog.js'
-import {Surface,paintedFace,noise,rings,color,beam,corner,regionalPosition} from '/coast-mesh.js'
+import {Surface,paintedFace,noise,rings,color,beam,corner,gridCell,hexRadius,regionalPosition} from '/coast-mesh.js'
 
 function leaf(b,x,y,z,angle,length,width,tint){
   const dx=Math.cos(angle),dz=Math.sin(angle),mid=[x+dx*length*.46,y+length*.25,z+dz*length*.46]
@@ -281,7 +281,7 @@ export function buildRainward(){
     const col=r.col+i,p=regionalPosition({col,row:r.row}),{x,z}=p,kind=r.shape[i],seed=177+col*6+r.row*13
     const nearest=sites.map(([id,n])=>[id,Math.hypot(col-n.col,r.row-n.row)]).sort((a,d)=>a[1]-d[1])[0]
     const named=nearest[1]===0;b.id=nearest[0];points.push(p)
-    const terraceBank=Math.hypot(x-sedge.x,z-sedge.z)<3.8
+    const terraceBank=Math.hypot(x-sedge.x,z-sedge.z)<3.8*hexRadius
     const grove=Math.abs(col+4)<=2&&Math.abs(r.row-6)<=2,faces=[]
     const y=kind==='H' ? .76+noise(seed)*.34:kind==='s' ? .17:kind==='u' ? .47:.38+noise(seed)*.13
     for(let j=0;j<6;j++){
@@ -299,7 +299,7 @@ export function buildRainward(){
         b.tri([x,y,z],u,v,color(loam,.97+.04*noise(seed+j)))
         b.quad(u,aa,cc,v,color(loam,.91+.07*noise(seed+j+3)))
       }else b.tri([x,y,z],cc,aa,color(tint,.96+.046*noise(seed+j)))
-      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,row=Math.round(mz/1.5+6.5),column=Math.round(mx/Math.sqrt(3)+10.5-Math.abs(row%2)*.5)
+      const mx=a[0]+c[0]-x,mz=a[1]+c[1]-z,{row,col:column}=gridCell(mx,mz)
       if(!cells.has([column,row].join())){
         const ledge=(d,f,h)=>[x+(d[0]-x)*f,h,z+(d[2]-z)*f]
         const footA=ledge(aa,1.09,-.03),footC=ledge(cc,1.09,-.03)
