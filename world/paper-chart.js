@@ -29,7 +29,7 @@ export function paperChart(host,{pickTile,pickStop}){
   const map=host.querySelector('svg'),places=host.querySelector('select')
   let lastPlace=null,geometry='',highlight,targets=new Map(),landmarks=new Map()
   const territory=new Map()
-  let manifest,manifestText=''
+  let manifest,manifestText='',workyard,workyardKey=''
   function activate(key){
     const target=targets.get(key)
     if(!target)return
@@ -98,6 +98,8 @@ export function paperChart(host,{pickTile,pickStop}){
       }
     }
     caption(marks,[490,354],'GREAT SOUNDINGS','paper-region')
+    workyardKey=''
+    workyard=svg(map,'g',{'pointer-events':'none',class:'paper-mill-road'})
     manifest=svg(map,'g',{class:'paper-manifest'})
     highlight=svg(map,'g',{class:'paper-locator'})
     svg(highlight,'circle',{r:21});svg(highlight,'path',{d:'M0 -29v7M0 22v7M-29 0h7M22 0h7'})
@@ -120,6 +122,26 @@ export function paperChart(host,{pickTile,pickStop}){
       if(seat!=null)flag.setAttribute('fill',inks[seat%inks.length])
     }
     const selected=targets.get(key)
+    const mill=selected && v.houses?.sites.find(site=>site.tile===selected.tile && site.keeper!=null && site.mill!=null)
+    const road=mill?[mill.tile,mill.mill,mill.keeper!=null&&mill.lastMilled===v.tide].join('/'):''
+    if(road!==workyardKey){
+      workyardKey=road;workyard.replaceChildren()
+      if(mill){
+        const [x,y]=selected.xy,[dx,dy]=tiles[mill.mill].xy
+        svg(workyard,'title').textContent='Packet mill to '+tiles[mill.mill].name
+        const overland=(a,b)=>tiles[a].isle===tiles[b].isle && Math.hypot(tiles[a].xy[0]-tiles[b].xy[0],tiles[a].xy[1]-tiles[b].xy[1])<=60
+        const via=neighbours[mill.tile].find(id=>neighbours[id]?.includes(mill.mill)&&overland(mill.tile,id)&&overland(id,mill.mill))
+        const roadPoints=[selected.xy]
+        if(!overland(mill.tile,mill.mill)&&via!=null)roadPoints.push(tiles[via].xy)
+        roadPoints.push(tiles[mill.mill].xy)
+        svg(workyard,'polyline',{points:roadPoints.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#624830','stroke-width':4,'stroke-dasharray':'5 3'})
+        svg(workyard,'circle',{cx:dx,cy:dy,r:5,fill:'#eac77d',stroke:'#4d4536','stroke-width':2})
+        const sign=svg(workyard,'g',{transform:'translate('+x+' '+y+')'})
+        svg(sign,'circle',{r:10,fill:'#ede1b8',stroke:'#615741','stroke-width':1.5})
+        svg(sign,'path',{d:'M0 0l-7 -3 3 -3zM0 0l3 -7 3 3zM0 0l7 3 -3 3zM0 0l-3 7 -3 -3z',fill:'#527872'})
+        if(mill.keeper!=null&&mill.lastMilled===v.tide)svg(workyard,'rect',{x:dx-3,y:dy-3,width:6,height:6,fill:'#885a30'})
+      }
+    }
     highlight.style.display=selected?'':'none'
     if(selected)highlight.setAttribute('transform','translate('+selected.xy.join(' ')+')')
     if(places.value!==key)places.value=selected?key:''

@@ -92,6 +92,6 @@ export function manifest({submit,paint,plot,selectPort}){
     }else action('',null,null)
     return true
   }
-  return {update,reset:(target=null)=>{port=target;source=null;course='outside';signature='';holder.hidden=true;chord=null},
+  return {update,reset:(target=null,quote=null)=>{port=target;source=quote?.from??null;course=quote?.course??'outside';signature='';holder.hidden=true;chord=null},
     route:()=>chord}
 }

@@ -527,6 +527,11 @@ export function rillwaterWorks(id){
   }
   return {group,pose}
 }
+function landProfile(p){
+  const edge=Array.from({length:6},(_,i)=>perimeter(p,i))
+  const mid=edge.map(([x,h,z])=>[p.x+(x-p.x)*.60,p.y+(h-p.y)*.12,p.z+(z-p.z)*.60])
+  return {edge,mid}
+}
 export function buildLand(){
   const blocks=new Map(),reef=new Surface()
   for(const s of sites){
@@ -535,8 +540,7 @@ export function buildLand(){
     if(!blocks.has(block))blocks.set(block,new Surface())
     const b=blocks.get(block),id=s.id,p=geography[id],{x,y,z}=p
     b.id=reef.id=id
-    const edge=Array.from({length:6},(_,i)=>perimeter(p,i))
-    const mid=edge.map(([u,h,v])=>[x+(u-x)*.60,y+(h-y)*.12,z+(v-z)*.60])
+    const {edge,mid}=landProfile(p)
     for(let j=0;j<6;j++){
       const k=(j+1)%6,tone=color(land[s.kind],.94+.085*noise(id*9+j))
       const [a,c]=[edge[j],edge[k]],joins=shores.get(cornerKey(...corner(p,j))).some(i=>i!==id&&shores.get(cornerKey(...corner(p,k))).includes(i))
@@ -1873,7 +1877,86 @@ export function granaryStakes(tile,mill=false){
   return setGranaryFootprint(b.mesh(),tile)
 }
 
-export function estateGranary(site){
+// The granary keeps its survey footprint. The paved turnout is oriented to its
+// actual packet depot; only a recorded transfer brings the laden dray forward.
+function millCartway(b,site,dispatched){
+  const plot=surveyedPlots[site.tile]??estatePlot,ground=geography[site.tile],depot=geography[site.mill]
+  const yaw=plot.yaw,c=Math.cos(yaw),s=Math.sin(yaw)
+  const dx=depot.x-ground.x-plot.x*hexRadius,dz=depot.z-ground.z-plot.z*hexRadius
+  const bearing=Math.atan2(dz*c+dx*s,dx*c-dz*s)
+  const forward=[Math.cos(bearing),Math.sin(bearing)],normal=[-forward[1],forward[0]]
+  // Run a siding along the façade. Its inbound end serves the stone yard and
+  // its outbound end faces the depot; neither traffic nor sacks sit on the door.
+  const side=normal[1]>=0?1:-1
+  const origin=[normal[0]*.51*side,normal[1]*.51*side]
+  const wx=plot.x*hexRadius+(c*origin[0]+s*origin[1])*plot.scale
+  const wz=plot.z*hexRadius+(-s*origin[0]+c*origin[1])*plot.scale
+  const along=wx*(c*forward[0]+s*forward[1])+wz*(-s*forward[0]+c*forward[1])
+  const radius=hexRadius*.82
+  const room=Math.sqrt(Math.max(0,along*along+radius*radius-wx*wx-wz*wz))
+  const inbound=Math.min(.94,(room+along)/plot.scale),outbound=Math.min(1.06,(room-along)/plot.scale)
+  const {edge,mid}=landProfile(ground),faces=[]
+  for(let i=0;i<6;i++){
+    const j=(i+1)%6
+    faces.push([[ground.x,ground.y,ground.z],mid[i],mid[j]],[mid[i],edge[i],edge[j]],[mid[i],edge[j],mid[j]])
+  }
+  function grade(x,z){
+    for(const [a,b,d] of faces){
+      const bx=b[0]-a[0],bz=b[2]-a[2],dx=d[0]-a[0],dz=d[2]-a[2]
+      const area=bx*dz-bz*dx,px=x-a[0],pz=z-a[2]
+      const u=(px*dz-pz*dx)/area,v=(bx*pz-bz*px)/area
+      if(u>=-.0001&&v>=-.0001&&u+v<=1.0001)return (a[1]+u*(b[1]-a[1])+v*(d[1]-a[1])-ground.y)/plot.scale
+    }
+    return 0
+  }
+  const pt=(t,h,w)=>{
+    const x=origin[0]+forward[0]*t+normal[0]*w,z=origin[1]+forward[1]*t+normal[1]*w
+    const level=grade(ground.x+plot.x*hexRadius+(c*x+s*z)*plot.scale,ground.z+plot.z*hexRadius+(-s*x+c*z)*plot.scale)
+    return [x,h+level,z]
+  }
+  const sections=(start,end,draw)=>{
+    const steps=Math.max(1,Math.ceil((end-start)/.29))
+    for(let i=0;i<steps;i++)draw(start+(end-start)*i/steps,start+(end-start)*(i+1)/steps)
+  }
+  const strip=(start,end,left,right,h,ink)=>sections(start,end,(a,d)=>{
+    b.quad(pt(a,h,left),pt(d,h,left),pt(d,h,right),pt(a,h,right),ink)
+  })
+  // A battered stone bed meets sloping ground all along the siding.
+  for(const w of [-.16,.16]){
+    const toe=w*1.23
+    sections(-inbound,outbound,(a,d)=>b.quad(pt(a,-.06,toe),pt(d,-.06,toe),pt(d,.038,w),pt(a,.038,w),'#94866b'))
+  }
+  for(const t of [-inbound,outbound]){
+    b.quad(pt(t,-.06,-.197),pt(t,-.06,.197),pt(t,.038,.16),pt(t,.038,-.16),'#a39273')
+  }
+  strip(-inbound,outbound,-.16,.16,.038,'#b8a37c')
+  for(const w of [-.125,.107])strip(-inbound+.05,outbound-.04,w,w+.022,.041,'#8e805f')
+  // Spare paired millstones and the unloading ledge stay put between tides.
+  const [mx,my,mz]=pt(-inbound+.12,.04,-side*.18)
+  rings(b,mx,my,mz,[[.14,0],[.14,.062],[.125,.068],[.129,.133],[.119,.145],[.033,.145]],10,'#a9a89b')
+  rings(b,mx,my+.143,mz,[[.031,0],[.031,.003]],8,'#615e53')
+  if(site.keeper==null)return
+  const stop=outbound-.09
+  beam(b,pt(stop,-.10,-.21),pt(stop,.43,-.21),.029,'#836449')
+  b.quad(pt(stop-.08,.29,-.21),pt(stop+.09,.29,-.21),pt(stop+.09,.42,-.21),pt(stop-.08,.42,-.21),'#527872')
+  b.tri(pt(stop+.09,.29,-.21),pt(stop+.17,.355,-.21),pt(stop+.09,.42,-.21),'#e5c487')
+  const cart=dispatched?outbound-.22:-inbound+.32
+  strip(cart-.14,cart+.14,-.092,.092,.19,'#947148')
+  for(const w of [-.123,.123]){
+    const hub=pt(cart,.145,w)
+    for(let i=0;i<8;i++){
+      const rim=n=>pt(cart+.09*Math.cos(n*Math.PI/4),.145+.09*Math.sin(n*Math.PI/4),w)
+      beam(b,rim(i),rim(i+1),.016,'#5d5748')
+      if(i%2===0)beam(b,hub,rim(i),.010,'#d0a76a')
+    }
+    beam(b,pt(cart-.15,.21,w*.74),pt(cart+.26,.16,w*.74),.021,'#ab8050')
+  }
+  if(dispatched)for(const w of [-.04,.045]){
+    const [x,y,z]=pt(cart-.025,.19,w)
+    rings(b,x,y,z,[[.062,0],[.082,.045],[.069,.12],[.034,.145],[.045,.159]],7,'#dbb371')
+  }
+}
+export function estateGranary(site,dispatched=false){
   const b=new Surface(),active=site.keeper!=null
   const roof=!active?'#98866c':site.kind==='crown'?'#bd8e4b':'#527e76'
   const at=(x,y,z)=>[x,y,z]
@@ -1906,7 +1989,7 @@ export function estateGranary(site){
     const x=-.21+i*.14
     rings(b,x,.136,.30,[[.049,0],[.061,.039],[.061,.047,undefined,0,0,'#586054'],[.062,.079],[.060,.088,undefined,0,0,'#586054'],[.05,.125]],8,'#c29c64')
   }
-  if(site.mill!=null)millHead(b,false)
+  if(site.mill!=null){millHead(b,false);millCartway(b,site,dispatched)}
   const mesh=b.mesh()
   mesh.userData.tile=site.tile;mesh.userData.unit='Granary'
   return setGranaryFootprint(mesh,site.tile)

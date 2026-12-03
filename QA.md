@@ -1904,3 +1904,18 @@ At baseline `35e4a5e`, **Carry rose salt** led to a producer sheet with Ridge al
 | Late merchant at tide 9 | Founded after the first captain's sale. Followed the current offer to Fennec, used the yard exit, returned through bearings and tapped the ridge on a 390 × 844 viewport. Ridge forecast tide 12; barge forecast tide 13. | Loaded at tide 10. Sold at tide 12 for 5 credits. At baseline the same late opening instead took the barge and sold at tide 13 for 5. |
 
 Both reduced-motion profiles filed private orders only at confirmation. Each filing left the other captain's entire view identical. Matched frames at both yards are under `outputs/first-manifest/{before,after}-{desktop,phone}.png`. The comparison establishes available actions and actual paid journeys, not how quickly a person would recognize the marks. Physical touch hardware remains untested. The 162 world tests, exact local Worker package, receiving-quay and lost-reply checks passed.
+
+### Alder Weald grain cartway
+
+At plot C4 a captain can spend five stores to establish a parish granary, then either keep its harvest protection or spend three stores to refit it as a packet mill. On the enlarged hex, the mill's loading siding follows the hillside, with spare millstones at the inbound end and a two-wheeled cart facing its actual depot. A laden cart at the outbound end represents a transfer recorded this tide. On the strategic chart, selecting the working mill traces the connection. Inspect freight opens the existing sailing comparison at the supplying depot. Filing requires a separate action. The first rehearsal at 1ca14ce required the late carrier to leave the map and manually select the call and source in the ledger.
+
+| Same saved opening, tide 7 | Keeper's stores | Private grain | Tern's public rack |
+| --- | ---: | ---: | ---: |
+| Keep the granary | 9 | 1 | 0 |
+| Refit the packet mill | 6 | 0 | 1 |
+
+In the loopback SQLite rehearsal both captains closed their pages and the host stopped before the refit settled. On cold reopen both saw the public mill. Only its keeper saw private reserves. The late captain located the mill on the strategic chart, switched to 3D at the same site, tapped the freight control at 390 × 844, then filed with Enter. Inspecting filed nothing. The sealed filing left the keeper's complete projection identical. The load left depot 36 and reached Pearl Light at tide 10, paying three stores and two seals. Forced WebGL loss left the works ledger usable. Separate rules tests cover a parish protecting a neighboring harvest, mills competing for one empty rack, competing packet claims, funded NPC packets, and older worlds without the refit.
+
+Run `node world/catalog/browser.mjs --mill-yard`, `npm.cmd run world:test`, and `npm.cmd run test:unified-package` from the repository. All 162 world regressions passed. The packaged loopback Chrome/Worker test recovered the legacy table and solo save, resolved two concurrent orders once, rejected all three invalid storage bindings and recorded zero browser errors. The mill-specific orders ran through the SQLite game, while the Worker gate exercised the unified root with synthetic identities.
+
+The settled models measured 379 triangles for the stocked granary and 1,032 for the dispatching mill, one merged mesh each. The cart pose changes on settled state and adds no animation loop. These geometry counts are independent of frame rate. Physical-phone performance, human recognition and hosted play remain unmeasured. Original procedural art lives in `world/coast-mesh.js` and `world/paper-chart.js`. Local fixed-camera proof is in `outputs/mill-cartway/{before,t7-parish-granary,t7-packet-mill}.png`, with the late captain's map in `outputs/mill-cartway/phone-chart.png`.

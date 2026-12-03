@@ -534,10 +534,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  function pick(id,kind,travel=false){
+  function pick(id,kind,travel=false,packetQuote=null){
     desk.discard();winter.discard();jungle.discard()
     stopSalt();stow();coast?.markMarch(null,null);folded=false
-    freight.reset(kind==='Receiving quay'?id:null)
+    freight.reset(kind==='Receiving quay'?id:null,packetQuote)
     choice=id;unit=kind;mode=id==null?'idle':'tile'
     const route=state?.routes.find(r=>r.to===id)
     effort=route?.approach?landingTerms(route,state.me.stores).crew:1
@@ -549,11 +549,26 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function action(label,g,fn){const b=$('deck-action');b.hidden=!fn;b.disabled=busy;if(fn){b.innerHTML=icon(g)+'<span></span>';b.lastChild.textContent=label;b.onclick=busyRun(fn)}}
   const ferryStamp=$('ferry-stamp')
   ferryStamp.firstElementChild.innerHTML=markSvg('timber')
+  const millFreight=$('mill-freight')
+  millFreight.innerHTML=stamp('load')+'<span></span>'
+  function offerMillFreight(v,crewFree){
+    const mill=mode==='tile' && !packetUnit(unit) && v.houses?.sites.find(site=>site.tile===choice&&site.keeper!=null&&site.mill!=null)
+    const quote=crewFree && mill && v.relief?.quotes.find(q=>q.from===mill.mill&&!q.barred)
+    millFreight.hidden=!quote
+    millFreight.onclick=null
+    if(!quote)return
+    millFreight.lastChild.textContent='Inspect freight · '+portName(quote.from)
+    millFreight.onclick=()=>{
+      pick(quote.port,'Receiving quay',true,quote)
+      $('packet-track').focus({preventScroll:true})
+    }
+  }
   function paint(){
     if(!state)return
     const v=state,k=v.me
     if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
+    offerMillFreight(v,crewFree)
     if(!crewFree)survey=null
     const inspecting=mode==='march'&&survey?.site===station
     const fish=v.interregions?.fishery

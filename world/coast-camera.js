@@ -849,11 +849,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       scene.remove(model);disposeObject(model);granaries.delete(tile);renderer.shadowMap.needsUpdate=true
     }
     for(const site of sites){
-      const signature=[site.kind,site.keeper,site.stock,site.mill].join('/')
+      const dispatched=site.keeper!=null && site.lastMilled===v.tide
+      const signature=[site.kind,site.keeper,site.stock,site.mill,dispatched].join('/')
       const old=granaries.get(site.tile)
       if(old?.userData.signature===signature)continue
       if(old){scene.remove(old);disposeObject(old)}
-      const model=estateGranary(site);model.userData.signature=signature
+      const model=estateGranary(site,dispatched);model.userData.signature=signature
       granaries.set(site.tile,model);scene.add(model);renderer.shadowMap.needsUpdate=true
     }
   }

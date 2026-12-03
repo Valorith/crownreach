@@ -8,14 +8,15 @@ import {startLab} from './lab.mjs'
 import {freightRehearsal} from './freight-browser.mjs'
 const directory=await mkdtemp(path.join(os.tmpdir(),'crownreach-catalog-browser-'))
 const raising=process.argv.includes('--raising')
-const millStudy=process.argv.includes('--mill')
+const millYard=process.argv.includes('--mill-yard')
+const millStudy=millYard||process.argv.includes('--mill')
 const plotStudy=process.argv.includes('--plots')
 const parcelStudy=process.argv.includes('--parcel')
 const routeStudy=process.argv.includes('--routes')
 const markStudy=process.argv.includes('--marks')
 const works=process.argv.includes('--works')
 const freight=process.argv.includes('--freight')
-const out=path.resolve('outputs',millStudy?'parish-packet-mill':raising?'reedbank-raising':plotStudy?'granary-plots':parcelStudy?'loom-parcel':routeStudy?'regional-bookings':markStudy?'workshop-marks':works?'catalog-works':freight?'catalog-freight':'harbour-register')
+const out=path.resolve('outputs',millYard?'mill-cartway':millStudy?'parish-packet-mill':raising?'reedbank-raising':plotStudy?'granary-plots':parcelStudy?'loom-parcel':routeStudy?'regional-bookings':markStudy?'workshop-marks':works?'catalog-works':freight?'catalog-freight':'harbour-register')
 const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(s=>s&&existsSync(s))
 let time=Date.now(),host,browser,port=0
 const open=async name=>{host=await startLab({directory,name,port,now:()=>time,tideSeconds:30});port=+new URL(host.url).port}

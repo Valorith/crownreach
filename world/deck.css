@@ -436,8 +436,8 @@
 #return-post button span{font:600 12px Georgia,serif}
 #return-post button small{font:10px system-ui}
 
-#voyage :is(#timber-berth,#rowan-scale):not([hidden]){display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px;margin-top:4px;background:#ece0be;border:1px solid #aa936f;color:#34483d;border-radius:4px;font-weight:650}
-#timber-berth svg,#rowan-scale svg,.ward-desk button svg{width:23px;height:23px;vertical-align:middle}
+#voyage :is(#timber-berth,#rowan-scale,#mill-freight):not([hidden]){display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px;margin-top:4px;background:#ece0be;border:1px solid #aa936f;color:#34483d;border-radius:4px;font-weight:650}
+#mill-freight svg,#timber-berth svg,#rowan-scale svg,.ward-desk button svg{width:23px;height:23px;vertical-align:middle}
 .ward-desk button svg{margin-right:5px}
 .ward-desk{border-top:1px solid #bba77d;padding-top:4px;margin-top:4px}
 .ward-desk span{display:block;font:600 11px/1.25 system-ui;color:#46594c}
