@@ -42,7 +42,10 @@ async function found(i,name){const p=await open(i);await p.locator('#deck-found'
     const index=p.locator('#region-index');await index.tap();assert.ok(await p.locator('#deck-march').isVisible())
     await index.tap();await job.tap()
   }else{await job.focus();await p.keyboard.press('Space')}
-  if(i)await p.getByRole('button',{name:'Visit Fennec Pans'}).click()
+  if(i){
+    await p.getByRole('button',{name:/^Explore .* yard$/}).click()
+    await p.getByRole('button',{name:'Visit Fennec Pans'}).click()
+  }
   await p.getByRole('button',{name:/Well & barge/}).click();await p.locator('#march-slip .march-file').click()
   await p.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()
 }
@@ -122,9 +125,10 @@ async function merchantCampaign(){
   await p.locator('#footing-choices').getByRole('button',{name:/Your working berth/}).waitFor()
   await p.locator('#footing-choices').getByRole('button',{name:/Carry rose salt/}).press('Enter')
   const salt=p.locator('#march-slip .march-file')
+  await p.locator('#march-slip').getByRole('button',{name:/^Ridge road/}).press('Enter')
   await salt.press('Enter');await salt.getByText('Withdraw order').waitFor()
   assert.equal((await state(0)).me.order.type,'regional-load')
-  await salt.press('Enter');await salt.getByText(/Load rose salt/).waitFor()
+  await salt.press('Enter');await p.locator('#march-slip .march-courses').waitFor();assert.equal((await state(0)).me.order,null)
   await land(0,1)
   const foothold=await tide(0,11);assert.equal(foothold.owners[3],A);assert.ok(foothold.me.supplied.includes(3))
   const failed=await tide(1,13);assert.equal(failed.interregions.fishery.stamp.kind,'salt');await apply(1)

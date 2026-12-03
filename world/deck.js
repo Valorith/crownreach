@@ -198,6 +198,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(q.review==='cutter')winter.chooseCourse('cutter')
     if(q.review==='quick')jungle.choosePattern('quick')
     pickMarch(q.site)
+    if(q.kind==='trade'&&ochre.nodes[q.site]?.role==='producer')desk.openDispatch()
   }
   function paintLeads(v){
     const options=leads(v,title),key=JSON.stringify(options)

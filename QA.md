@@ -1891,3 +1891,16 @@ At tide 4 on `2dfab7b`, the smokehouse displayed a bid of 5 and had no route but
 - `npm.cmd run world:preview:campaign -- --quay-reconnect --capture` closes both profiles and the local gateway, reopens the same D1 charter and reviews a Galehaven barge quote on the 390 × 844 touch chart. Browser offline mode produced zero order POSTs. Next the test delivered a confirmed POST to the real local adapter and deliberately discarded the response. The chart indicated an uncertain filing. Repeated reads recovered exactly one sealed barge order with **one POST total**. The selected quay and chart view persisted and the peer's state stayed identical.
 - The status and retry control belong to the network-backed world. Recovery rereads the chart, preserves the current view and reconciles filed orders. A captain who cannot fetch the initial HTML at all depends on the browser's offline/reload screen. Local Chrome emulation does not establish physical phone behavior, real Google consent, or hosted D1 provisioning. The standing world regression suite passed all 162 tests.
 - Optional evidence: `outputs/world-recovery/unconfirmed-booking-phone.png`.
+
+### A first freight order from Harbour bearings
+
+Reproduce with `npm.cmd run world:preview:campaign -- --first-manifest --capture`. The shared preview's ordinary root, local test account picker, charter form and D1 order handler are used. Playwright supplied the keyboard and touch input; the harness advanced the fixture's time between game actions.
+
+At baseline `35e4a5e`, **Carry rose salt** led to a producer sheet with Ridge already highlighted, a separate **Review load** button, and four location buttons. Fennec also offered a brine-lift improvement. Choosing Barge from either yard did work. The change gives that specific lead a loading slip beside the yard. The crate, buyer's current bid and loading cost sit beside two explicit route choices. **Yard** opens all ordinary site actions. The first sheet has three buttons. Picking a route opens confirmation; opening or leaving the slip files nothing.
+
+| Charter | Actual arrival and input | Outcome |
+| --- | --- | --- |
+| New merchant at tide 4 | Signed in locally, founded, followed Carry rose salt to Rose Steps, used Tab and Enter to choose the barge. Ridge forecast tide 10 with three dust holds; barge forecast tide 8. | Loaded at tide 5. Sold at tide 8 for 5 credits. |
+| Late merchant at tide 9 | Founded after the first captain's sale. Followed the current offer to Fennec, used the yard exit, returned through bearings and tapped the ridge on a 390 × 844 viewport. Ridge forecast tide 12; barge forecast tide 13. | Loaded at tide 10. Sold at tide 12 for 5 credits. At baseline the same late opening instead took the barge and sold at tide 13 for 5. |
+
+Both reduced-motion profiles filed private orders only at confirmation. Each filing left the other captain's entire view identical. Matched frames at both yards are under `outputs/first-manifest/{before,after}-{desktop,phone}.png`. The comparison establishes available actions and actual paid journeys, not how quickly a person would recognize the marks. Physical touch hardware remains untested. The 162 world tests, exact local Worker package, receiving-quay and lost-reply checks passed.

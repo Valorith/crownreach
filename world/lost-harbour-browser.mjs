@@ -39,7 +39,10 @@ async function salt(i,opening=false){
   const p=pages[i]
   await p.locator('#deck-nav').click()
   await click(i,p.getByRole('button',{name:/Carry rose salt/}))
-  if(i&&opening)await p.getByRole('button',{name:'Visit Fennec Pans'}).click()
+  if(i&&opening){
+    await p.getByRole('button',{name:/^Explore .* yard$/}).click()
+    await p.getByRole('button',{name:'Visit Fennec Pans'}).click()
+  }
   await p.getByRole('button',{name:/Well & barge/}).click()
   await p.locator('#march-slip .march-file').click()
   await p.locator('#march-slip .march-file').getByText('Withdraw order').waitFor()

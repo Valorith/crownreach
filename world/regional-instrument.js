@@ -167,7 +167,16 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const add=(parent,name,symbol,fn)=>{
     const b=document.createElement('button');b.type='button';b.innerHTML=sign(symbol)+'<span></span>';b.lastChild.textContent=name;b.title=name;b.onclick=fn;parent.append(b);return b
   }
-  let lastView,lastKey,site,quaySource=null
+  let lastView,lastKey,site,quaySource=null,dispatchSite=null
+  const dispatch=document.createElement('div');dispatch.className='dispatch-ticket';dispatch.hidden=true
+  const instruction=document.createElement('span')
+  const fee=document.createElement('small')
+  instruction.textContent='Choose passage';instruction.append(fee);dispatch.append(instruction)
+  const explore=add(dispatch,'Yard','awning',()=>{
+    dispatchSite=null;quoted=null;stale=false;sync(lastView,site);onCourse?.()
+    nav.find(([key])=>key===site)?.[1].focus({preventScroll:true})
+  })
+  el.insertBefore(dispatch,courses)
   const pans=producers(ochre)
   const bidBook=document.createElement('div');bidBook.className='quay-bids';el.prepend(bidBook)
   const openBid=add(bidBook,'Compare hauls','bid',()=>{
@@ -188,6 +197,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const market=v.interregions?.regions.find(r=>r.id===ochre.id)
     if(!market)return
     site=at
+    if(dispatchSite!==at||v.me?.order||v.interregions.own?.cargo||v.me?.cargo)dispatchSite=null
+    dispatch.hidden=!dispatchSite;el.dataset.dispatch=dispatchSite??''
     const available=at==='market'&&v.me&&!v.me.cargo&&!v.interregions.own?.cargo&&
       !['regional-load','trade-draw','regional-factor','river-timber','ward-build'].includes(v.me.order?.type)
     if(!available)quaySource=null
@@ -272,12 +283,12 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   let checking=false
   button.onclick=async()=>{
     if(checking||running)return
-    if(quaySource&&quoted&&order?.type==='regional-load'){
+    if((quaySource||dispatchSite)&&quoted&&order?.type==='regional-load'){
       const signature=quoted,cmd=order,tide=lastView.tide
       checking=true
       try{
         const fresh=await readChart()
-        if(quoted!==signature||!quaySource||!button.getClientRects().length)return
+        if(quoted!==signature||!(quaySource||dispatchSite)||!button.getClientRects().length)return
         if(signature!==quoteKey(fresh,cmd.source,cmd.course)){
           quoted=null;stale=true;await reload();return
         }
@@ -297,7 +308,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     paintWell(v,m,id)
     showWard(v,m,id==='market')
     const pan=v.interregions.winter?.panLift
-    lift.hidden=Boolean(quaySource)||id!=='fennec'||!pan||!visitPitch
+    lift.hidden=Boolean(quaySource||dispatchSite)||id!=='fennec'||!pan||!visitPitch
     const pitchReceipt=!lift.hidden&&lastDelivery(v.interregions.own,'fennec')
     landing.hidden=!pitchReceipt
     if(!lift.hidden){
@@ -374,7 +385,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     ridgeButton.setAttribute('aria-description',ridgeButton.title)
     courses.hidden=!home||Boolean(load||regional)
     const now=load?load.course:regional?pending.course:route
-    plot(load?.source??(regional?pending.source:home?id:null),now)
+    plot(load?.source??(regional?pending.source:home&&(!dispatchSite||quoted)?id:null),now)
     const eta=m.courses[route]
     terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · '+m.loadCost+' to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
     let report=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
@@ -450,7 +461,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     button.removeAttribute('aria-label')
     button.classList.remove('salt-confirm')
     if(selling){
-      stations.hidden=Boolean(quoted||quaySource)
+      stations.hidden=Boolean(quoted||quaySource||dispatchSite)
       const [stock,buyer]=docket.children
       stock.lastChild.lastChild.textContent=m.supply[id]+' '+(salt?.unit??'load')+(m.supply[id]===1?'':'s')
       stock.title=m.supply[id]+' loads of '+(salt?.label??'rose salt')+' available at '+selected.name
@@ -473,7 +484,12 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       button.title=quoted?ochre.courses[route].name+' to Galehaven, expected tide '+m.courses[route].tide+'. Charged only when loaded. The bid can change before sale.':'Review the current load and route before filing.'
       if(quoted)button.setAttribute('aria-description',button.title)
       else button.removeAttribute('aria-description')
-      if(quaySource){
+      if(dispatchSite){
+        fee.textContent=cost+' to load'
+        explore.setAttribute('aria-label','Explore '+selected.name+' yard')
+        instruction.firstChild.nodeValue=quoted?'Review passage':stale?'Terms changed':'Choose passage'
+      }
+      if(quaySource||dispatchSite){
         buyer.lastChild.lastChild.textContent='Spot bid · '+price
         for(const [way,b] of lanes)b.setAttribute('aria-pressed',String(Boolean(quoted)&&route===way))
         if(!quoted){button.hidden=true;signature.hidden=true}
@@ -484,5 +500,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       for(const [,b] of lanes)b.removeAttribute('aria-label')
     }
   }
-  return {update:sync,review:()=>review(route),discard:()=>{quoted=null;stale=false;quaySource=null;ticket.close()},get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
+  return {update:sync,openDispatch(){
+    if(ochre.nodes[site]?.role!=='producer'||lastView?.me?.order)return
+    dispatchSite=site;quoted=null;stale=false;sync(lastView,site);onCourse?.()
+  },review:()=>review(route),discard:()=>{quoted=null;stale=false;quaySource=null;dispatchSite=null;ticket.close()},get course(){return route},chooseCourse(key){if(ochre.courses[key])route=key}}
 }

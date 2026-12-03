@@ -658,3 +658,10 @@
 
 body.world-unread #voyage,body.world-unread>main{display:none}
 body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!important}
+
+.dispatch-ticket:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.4rem;color:#374c42}
+.dispatch-ticket>span{font:600 1rem/1.15 Georgia,serif}
+.dispatch-ticket small{display:block;font:500 .8rem/1.25 system-ui}
+#voyage .dispatch-ticket button{display:flex;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:4px 6px;border:1px solid #b6a483;border-radius:4px;background:#eee2c9;color:#4c4b3e}
+.dispatch-ticket svg{width:20px;height:20px}
+#march-slip[data-dispatch]:not([data-dispatch=""]) .march-factor{display:none}
