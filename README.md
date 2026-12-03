@@ -8,7 +8,9 @@ Crownreach’s local game is a persistent four-region world. Found a crown or a 
 
 Double-click **Play Crownreach.cmd** to open the map. Choose a charter and give it a name. For a second player on this PC, type **2** in the launcher window and press Enter. Each captain gets a private browser window in the same world. Tides last 45 seconds. Press **Enter** on a blank line in the launcher or close all playtest windows to finish. The next launch starts a fresh coast.
 
-The Windows x64 kit runs with Node 24 and an installed Chrome or Edge. Extract the entire ZIP before opening the launcher. The kit includes the game and its libraries and runs offline. For a new copy from this prepared checkout, run `npm.cmd run playtest:windows`. The builder tests the extracted game and prints the ZIP path under `outputs/windows-playtest/editions/<worker-hash>/`. The original kit from `54a2b47` is still at `outputs/windows-playtest/Crownreach-Windows-x64.zip`.
+The Windows x64 kit runs with Node 24 and an installed Chrome or Edge. Extract the entire ZIP before opening the launcher. The kit includes the game and its libraries and runs offline. The [strategic passages edition](outputs/windows-playtest/editions/d085ef00ff62/Crownreach-Windows-x64.zip) includes the moving-unit touch fix, Tamarisk shed improvements and public route marks. For a first voyage, found a merchant, open **Regions → Ochre March**, and compare Ridge road with Well & barge at Rose Steps. Confirm one salt load and follow it to Galehaven for your receipt.
+
+To build a new Worker edition from this prepared checkout, run `npm.cmd run playtest:windows`. It plays the extracted archive before keeping it at `outputs/windows-playtest/editions/<worker-hash>/`; an existing edition there is protected from replacement. The original kit from `54a2b47` is still at `outputs/windows-playtest/Crownreach-Windows-x64.zip`.
 
 ## Play the unified local world
 

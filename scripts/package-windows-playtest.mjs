@@ -2,8 +2,8 @@
 import path from 'node:path'
 import os from 'node:os'
 import {createHash} from 'node:crypto'
-import {existsSync} from 'node:fs'
-import {cp,mkdir,mkdtemp,readFile,readdir,rename,rm,writeFile} from 'node:fs/promises'
+import {constants,existsSync} from 'node:fs'
+import {copyFile,cp,mkdir,mkdtemp,readFile,readdir,rename,rm,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {build} from 'esbuild'
 
@@ -35,6 +35,12 @@ async function includePackage(name,parent,optional){
 }
 try{
   execFileSync(process.execPath,['scripts/build-sites.mjs','--unified'],{stdio:'inherit'})
+  const workerFile=path.join(release,'dist/server/index.js')
+  const digest=async p=>createHash('sha256').update(await readFile(p)).digest('hex')
+  const workerHash=await digest(workerFile)
+  const out=path.join(project,'outputs','windows-playtest','editions',workerHash.slice(0,12))
+  const destination=path.join(out,'Crownreach-Windows-x64.zip')
+  if(existsSync(destination))throw Error('This Worker already has a preserved kit: '+destination)
   await mkdir(kit)
   const runtime=path.join(kit,'play.mjs')
   await build({entryPoints:['scripts/play-crownreach.mjs'],outfile:runtime,platform:'node',format:'esm',target:'node24',bundle:true,packages:'external'})
@@ -45,20 +51,26 @@ try{
     for(const sql of (await readdir(folder)).filter(f=>f.endsWith('.sql')))await file(path.join(folder,sql))
   }
   await cp(path.join(installed,'three/LICENSE'),path.join(kit,'licenses/three.txt'))
-  await writeFile(path.join(kit,'Start here.txt'),'Extract the whole folder, then double-click Play Crownreach. Requires Windows x64, Node 24 and Chrome or Edge. Choose a charter on the map. Type 2 and Enter in the launcher for a second captain. Press Enter alone or close both game windows to discard this coast. No personal account is used.\r\n')
+  await writeFile(path.join(kit,'Start here.txt'),[
+    'Crownreach | Windows x64 local playtest',
+    'Worker SHA-256: '+workerHash,
+    'Extract the entire folder, then double-click Play Crownreach. Requires Node 24 or newer and an installed Chrome or Edge.',
+    'Found a merchant charter. Open Regions, choose Ochre March, then compare Ridge road and Well & barge at Rose Steps. Review the fare and arrival tide; confirm one salt shipment. At the paid landing, check your receipt.',
+    'For two captains, type 2 and press Enter in the launcher. The second captain can visit Tamarisk Well in Ochre March and build a Pack shed for two stores. A later order can fit the shed for storm or clear-weather work.',
+    'Tides last 45 seconds. Press Enter alone in the launcher or close both game windows to discard this session. Start again for a fresh coast. Both captains use local test identities.'
+  ].join('\r\n')+'\r\n')
   const zip=path.join(scratch,'Crownreach-Windows-x64.zip')
   execFileSync('tar.exe',['-a','-cf',zip,'-C',scratch,'Crownreach'])
   // Run the distributable from a directory that cannot inherit this checkout's node_modules.
   const unpacked=await mkdtemp(path.join(os.tmpdir(),'crownreach-kit-test-'))
   try{
     execFileSync('tar.exe',['-xf',zip,'-C',unpacked])
+    if(await digest(path.join(unpacked,'Crownreach',workerFile))!==workerHash)throw Error('Extracted Worker digest mismatch')
     execFileSync('cmd.exe',['/d','/c','call "Play Crownreach.cmd" --smoke'],{
       cwd:path.join(unpacked,'Crownreach'),env:{...process.env,CROWNREACH_STARTING_VIEW:path.join(scratch,'first-landfall.png')},
-      windowsVerbatimArguments:true,stdio:['ignore','inherit','inherit'],windowsHide:true,timeout:90000})
+      windowsVerbatimArguments:true,stdio:['ignore','inherit','inherit'],windowsHide:true,timeout:320000})
   }finally{await rm(unpacked,{recursive:true,force:true,maxRetries:4,retryDelay:150})}
-  const edition=createHash('sha256').update(await readFile(path.join(kit,release,'dist/server/index.js'))).digest('hex').slice(0,12)
-  const out=path.join(project,'outputs','windows-playtest','editions',edition)
-  await mkdir(out,{recursive:true});await rename(zip,path.join(out,path.basename(zip)))
+  await mkdir(out,{recursive:true});await copyFile(zip,destination,constants.COPYFILE_EXCL)
   await rename(path.join(scratch,'first-landfall.png'),path.join(out,'first-landfall.png'))
   console.log('Windows playtest: '+path.join(out,path.basename(zip)))
 }finally{await rm(scratch,{recursive:true,force:true,maxRetries:4,retryDelay:150})}

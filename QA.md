@@ -1,5 +1,26 @@
 # Crownreach release checklist
 
+## Windows playtest · strategic passages edition
+
+The packaged game is revision `257f0d4`. The Windows x64 ZIP was written on 2026-12-03 at 14:47:47 UTC. Its 51,783,631 bytes have SHA-256 `5e85770708fe0b8dc06a946ef50fe830b5901cdead841abc40f048bf60c857c7`. The full Worker hash printed inside **Start here.txt** is `d085ef00ff62fbcfcd1b27474b9a39a916178a54ecc30c7b293360cd54d74b85`. The original and earlier visual editions retained their recorded SHA-256 hashes. Each edition keeps one ZIP and a starting screenshot.
+
+**First play.** Extract `outputs/windows-playtest/editions/d085ef00ff62/Crownreach-Windows-x64.zip` and double-click **Play Crownreach.cmd**. Found a merchant and visit **Regions → Ochre March → Rose Steps**. Compare the ridge and barge arrival tides before confirming a salt load. To play a second captain, type **2** and press **Enter** in the launcher. Finish with a blank **Enter** or close both maps. This is a disposable session on one PC.
+
+| Extracted kit check | Observed |
+| --- | --- |
+| Desktop launch | The kit ran outside the checkout using Node 24.22.1 and installed Chrome 158.0.8127.37. Two isolated captains founded charters from the ordinary 3D map. |
+| Voyage | At T4 Rose Steps offered a ridge arrival at T10 with three tides of dust delay and a barge arrival at T8. Review left the order empty. The confirmed barge loaded at T5 and paid five credits at Galehaven on T8. |
+| Public improvement | The second captain reviewed the two-store pack shed, filed it, and recovered the sealed build after a browser reload. Both saw the settled shed and later the storm gallery; only the carrier received the salt receipt. |
+| Shutdown | Closing both game windows ended the launcher successfully. The packager removed its staging and extracted runtime directories. |
+
+The voyage used ordinary 45-second tides (three minutes from T4 to T8), local test identities and browser-driven input. The archive includes the moving-unit pick correction, both Tamarisk bay fittings, and the strategic passage marks. The moving-hull edge measurements are recorded in **Selecting moving freight at the edge of the map**. This packaging run exercised the gallery branch and a sheltered voyage. Physical-phone input, a clean second Windows PC and hosted sessions remain unverified here.
+
+**Prior-save read.** The compatibility rehearsal extracts only the two Workers and their SQL from the previous and current ZIPs. It founds two captains with the older edition and seals a Fennec barge order, closes that Worker, then opens the same disposable D1 storage with the new edition. Its first read preserved the saved world bytes, both seats and the pending order. Concurrent visits settled the loading and one five-credit sale on T8. A repeat read left the settlement intact. Only this compatibility rehearsal moved deadlines directly.
+
+```powershell
+node tests/kit-save-reopen.mjs outputs/windows-playtest/editions/c9f3e9e7fd84/Crownreach-Windows-x64.zip outputs/windows-playtest/editions/d085ef00ff62/Crownreach-Windows-x64.zip
+```
+
 ## Reading public passages from a distance
 
 Open the 2D chart or use the telescope for the strategic 3D overview. Choose **Show regions** if following a shipment. Three approaches show a public condition. Select a mark to inspect that same place in 3D.

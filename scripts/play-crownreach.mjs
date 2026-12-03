@@ -1,5 +1,6 @@
 import {existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
+import {rehearseFirstVoyage} from '../tests/fixtures/kit-first-voyage.mjs'
 import {chromium} from 'playwright-core'
 import {openPackagedGame,playOrigin} from '../tests/fixtures/playtest-worker.mjs'
 import {createReliefCoast} from '../world/engine.mjs'
@@ -53,6 +54,7 @@ try{
       await page.locator('#deck-place').getByText(name).waitFor()
     }
     await first.reload();await first.locator('#deck-place').getByText('North Quay').waitFor()
+    await rehearseFirstVoyage(first,other)
     await other.close();await first.close()
   }else{
     lines=createInterface({input:process.stdin,output:process.stdout})
