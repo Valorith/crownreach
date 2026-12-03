@@ -1,5 +1,19 @@
 # Crownreach release checklist
 
+## Preparing Reedbank for the spring surge
+
+A worked Reedbank announces its T21 surge at T17. On new four-region charts a captain with a free crew can review and confirm **Raise towpath · 2 stores** at Galehaven Smokehouse through T19. Accepted work uses the single Willow Cut raft and protects the public barge landing through the surge. The builder gives up that tide’s order and the later three-credit timber sale. Waiting keeps the raft available for a one-store emergency repair or sale. All captains can also choose the ridge. Existing regional saves retain their original contracts.
+
+| Same T18 departure from Rose Steps | Reedbank on T22 | Actual paid sale |
+| --- | --- | --- |
+| Barge, neither captain prepares the bank | Closed boom, cargo held at Sirocco Slip | 5 credits on T26 |
+| Barge, second captain raises the walk | Public gallery open above high water | 5 credits on T22 |
+| Ridge cart, neither captain prepares the bank | Boom closed to barges, cart unloads overland | 5 credits on T21 |
+
+Two independent browser profiles worked the market up to its normal second stage, then replayed the same T18 forecast. The helper reviewed and confirmed by touch at 390 px. The desktop carrier booked by keyboard. Both profiles closed and the local SQLite server restarted before settlement. Refreshing after the sale produced the same receipt. The deterministic fixture additionally checks the two-store debit below the treasury cap, old regional saves, last safe filing tide, low stores, privacy, competing crews, private return receipt and recovery through T28. Elapsed tides were advanced through the local fixture only. Weather and price make the comparison specific to this departure. Physical phones and unaided humans remain untested.
+
+Run `node world/lost-harbour-browser.mjs --reedbank --high-walk` and repeat with `--brace` and `--ridge`. The older emergency-repair scenario is `node world/lost-harbour-browser.mjs --reedbank --towpath`. `npm run world:test` runs the rules checks. `npm run test:unified-package -- --first-watch` rebuilds and checks the exact local Worker/D1 package separately. Same-camera T22 evidence is in `outputs/reedbank/storm-preparations.png`.
+
 ## The Pearl Company’s tender at Mother-of-Pearl Light
 
 On a new four-region coast, when a captain takes the Company’s light and cuts its link to its own Ochre Weald estate, Pearl can put four of its existing stores in escrow. Its split pennant and chest mark the offer on the tile. Pearl holds its landing crew for one tide. Only the supplied holder can file the deed, privately, with a spare crew and room for the loads. Settlement transfers the productive title and makes the purchase public. Pearl can complete one purchase per world. An unanswered tender refunds the purse and leaves the ordinary paid counterlanding available. Worlds without the charter flag retain their previous rules.

@@ -548,6 +548,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const o=v.me?.order
     if(!o)return null
     if(Number.isInteger(o.to))return {label:title(o.to),tile:o.to}
+    if(o.type==='river-timber')return {label:'Reedbank towpath',site:'market'}
     if(o.type==='pilot-deed')return {label:'Pearl pilot deed',tile:65}
     if(o.type==='timber')return {label:'Alder ferry',goods:'Timber',tile:58,unit:'Alder ferry'}
     if(o.type==='build')return {label:title(o.tile),tile:o.tile,unit:'Granary'}
@@ -644,7 +645,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(!timberBerth.hidden){
       const works=ochreMarket.towpath,phase=towpathPhase(works,v.tide)
       timberBerth.lastChild.textContent=phase==='broken'&&!works.used&&v.tide+1<works.opens?'Review timber haul · 1 store':
-        phase==='warning'?'Timber on skids · surge T'+works.crest:
+        works?.canBrace?'Raise towpath · 2 stores':works?.used==='brace'?'High walk · visit quay':phase==='warning'?'Timber on skids · surge T'+works.crest:
         works?.used==='sale'?'Timber sold · visit quay':works?.used==='repair'?'Towpath rebuilt · visit quay':'Timber yard · visit quay'
     }
     showEstate(v,mode==='tile'&&(!unit||unit==='Granary')?choice:null,busy)

@@ -505,3 +505,49 @@ test('a forecast surge takes only the exposed shore harvest; imports and an earl
     assert.equal(a.fishery.stamps[4]?.tide===70,w===covered)
   }
 })
+
+test('one forecast, one raft: early high walk, overland preparation, or natural recovery',()=>{
+  const start=createReliefCoast(0);openAtlas(start)
+  const carrier=found(start,'Willow',0,'merchant'),hauler=found(start,'Joiner',0,'merchant')
+  put(start,carrier,cargo('fennec'));until(start,18)
+  const brace={type:'river-timber',region:'ochre',crest:21,use:'brace'}
+  const legacy=structuredClone(start);delete legacy.interregions.markets.ochre.highWalk
+  openAtlas(legacy);assert.throws(()=>put(legacy,hauler,brace))
+  const last=structuredClone(start);until(last,20);assert.throws(()=>put(last,hauler,brace))
+  const low=structuredClone(start);low.kingdoms[hauler].stores=1;assert.throws(()=>put(low,hauler,brace))
+  const wallets=[]
+  for(const intervene of [false,true]){
+    const w=structuredClone(start)
+    w.kingdoms[hauler].stores=2
+    if(intervene)put(w,hauler,brace)
+    tick(w);wallets.push(w.kingdoms[hauler].stores)
+  }
+  assert.equal(wallets[0]-wallets[1],2)
+  const results=[]
+  for(const response of ['wait','brace','ridge']){
+    const w=structuredClone(start),m=w.interregions.markets.ochre
+    put(w,carrier,{...cargo('rose'),course:response==='ridge'?'ridge':'barge'})
+    const observer=chart(w,carrier)
+    if(response==='brace'){
+      put(w,hauler,brace);assert.deepEqual(chart(w,carrier),observer)
+      const duplicate=structuredClone(w);put(duplicate,carrier,brace);tick(duplicate)
+      assert.equal([carrier,hauler].filter(s=>duplicate.interregions.traders[s].timberReceipt.accepted).length,1)
+    }
+    const cold=JSON.parse(JSON.stringify(w));until(w,19);until(cold,19);assert.deepEqual(w,cold)
+    if(response==='brace'){
+      const report=homecoming(chart(w,hauler),checkpoint(chart(start,hauler)),w.journal)
+      assert.equal(report.delivery.label,'Your crew raised the towpath before the surge')
+      assert.equal(m.towpath.used,'brace');assert.equal(m.towpath.opens,21)
+      assert.equal(w.interregions.traders[hauler].credit,0)
+      assert.throws(()=>put(w,hauler,brace))
+    }
+    until(w,21)
+    if(response==='brace')assert.throws(()=>put(w,hauler,{...brace,use:'sale'}))
+    until(w,28);until(cold,28);assert.deepEqual(w,cold)
+    const receipt=w.interregions.traders[carrier].receipt
+    assert.equal(receipt.result,'sold');assert.equal(m.riverLots,2)
+    assert.equal(m.towpath,undefined)
+    results.push([receipt.tide,receipt.amount])
+  }
+  assert.deepEqual(results,[[26,5],[22,5],[21,5]])
+})

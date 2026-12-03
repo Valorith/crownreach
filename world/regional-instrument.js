@@ -142,6 +142,14 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   timber.innerHTML='<small></small><button type="button"></button><button type="button"></button>'
   el.append(timber)
   const [riverNote,sell,repair]=timber.children
+  let braceReview=null
+  const brace=document.createElement('button');brace.type='button';brace.hidden=true;brace.innerHTML=sign('timber')+'<span></span>';timber.append(brace)
+  brace.onclick=()=>{
+    const v=lastView,works=v.interregions.regions[0].towpath
+    if(!works?.canBrace)return
+    if(braceReview!==v.tide){braceReview=v.tide;sync(v,site);return}
+    braceReview=null;send({type:'river-timber',region:'ochre',crest:works.crest,use:'brace'},v.tide)
+  }
   const hoist=document.createElement('button')
   hoist.type='button';hoist.hidden=true;hoist.innerHTML=sign('towSignal')+'<span>Hoist public tow signal</span>'
   hoist.title='Tell all captains that a barge needs timber. Your name and filed order stay private.'
@@ -410,13 +418,23 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const works=m.towpath,phase=towpathPhase(works,v.tide)
     const waiting=canCallForTow(works,own,v.tide)
     timber.hidden=!works||(id!=='market'&&!(id==='slip'&&waiting))
+    const canSurvey=phase==='warning'&&works.braceCost&&v.tide+1<works.crest&&id==='market'&&pending?.type!=='river-timber'
+    if(!canSurvey||!works.canBrace||braceReview!==v.tide)braceReview=null
+    brace.hidden=!canSurvey
+    if(canSurvey){
+      brace.disabled=running||!works.canBrace
+      brace.lastChild.textContent=(braceReview!=null?(pending?'Replace order · raise walk':'Confirm high walk'):'Raise towpath')+' · '+works.braceCost+' stores'
+    }
     if(!timber.hidden){
       if(!regional&&!load&&r?.tide!==v.tide&&(phase==='broken'||phase==='warning'))report='Ridge carts can still unload.'
       const taking=works.used,canBook=phase==='broken'&&!taking&&v.tide+1<works.opens
       const receipt=own?.timberReceipt
       riverNote.textContent=phase==='warning'?'Surge T'+works.crest+' · barges wait until T'+works.opens:
         phase==='broken'?(taking==='sale'?'Timber sold · ':'Willow Cut timber · ')+(canBook?'1 store to haul · ':'')+'barges resume T'+works.opens:
+        phase==='shored'?'High walk ready · surge T'+works.crest+' · barges keep passage':
+        phase==='highwalk'?'High water · raised towpath open to every barge':
         phase==='patched'?'Towpath rebuilt · freight open to all':'Towpath dry · freight open to all'
+      if(braceReview!=null)riverNote.textContent='Use the only raft. All barges can pass through the T'+works.crest+' surge. No later timber sale.'
       if(receipt?.tide===v.tide)riverNote.textContent+=receipt.accepted?(receipt.use==='sale'?' · earned '+works.bid:' · your raft laid the deck'):' · raft claimed, store kept'
       hoist.hidden=!waiting||Boolean(works.towSignal)
       if(works.towSignal)riverNote.textContent='Tow signal raised · barge needs timber. '+(waiting?'':'1 store to haul · ')+'opens T'+works.opens+' unaided.'
@@ -429,7 +447,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       sell.title='Sell Willow Cut timber to the cooper for '+works.bid+' credits. Costs one store.'
       repair.title='Haul the timber for one store. Every barge may unload next tide.'
     }
-    if(pending?.type==='river-timber')report=(pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
+    if(pending?.type==='river-timber')report=(pending.use==='brace'?'Raise public towpath':pending.use==='sale'?'Timber sale':'Public repair')+' filed for T'+(v.tide+1)
     const paidLanding=Boolean(watching&&paid&&id==='market')
     el.dataset.paidLanding=String(paidLanding)
     if(paidLanding){

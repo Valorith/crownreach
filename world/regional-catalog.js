@@ -72,6 +72,7 @@ export function nextLiftWindow(landed){
 export const passageClosed=(region,hazard,tide)=>hazard===region.weather.key&&dustAt(region,tide)
 export function towpathPhase(works,tide){
   if(!works)return 'clear'
+  if(works.used==='brace')return tide<works.crest?'shored':tide<works.crest+5?'highwalk':'clear'
   if(tide<works.crest)return 'warning'
   if(tide<works.opens)return 'broken'
   return works.used==='repair'?'patched':'clear'
@@ -88,6 +89,7 @@ export function reedbankMark(m,tide,edition){
   if(!mark)return null
   const phase=towpathPhase(m.towpath,tide)
   if(phase==='broken'&&m.towpath.towSignal)return {name:'Reedbank · barge requests timber',glyph:'towSignal'}
+  if(phase==='shored'||phase==='highwalk')return {name:phase==='shored'?'Reedbank · raised towpath ready for T'+m.towpath.crest:'Reedbank · barges using the high walk',glyph:'timber'}
   if(phase==='patched')return {name:'Reedbank · timber laid, towpath open',glyph:'timber'}
   if(phase==='broken')return {name:mark.name+' · towpath out until T'+m.towpath.opens,glyph:'break'}
   if(phase==='warning')return {name:mark.name+' · surge T'+m.towpath.crest,glyph:'wind'}

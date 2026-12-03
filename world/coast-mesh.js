@@ -1583,7 +1583,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   }
   // Vary the near and far banks independently around a continuous navigable channel.
   for(const side of [-1,1]){
-    const bank=[],path=[]
+    const bank=[],path=[],flood=[]
     for(const [i,[x,z]] of channel.entries()){
       const a=channel[Math.max(0,i-1)],c=channel[Math.min(channel.length-1,i+1)]
       const len=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=(c[1]-a[1])/len*side,nz=-(c[0]-a[0])/len*side
@@ -1591,10 +1591,32 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
       const lip=.09+.014*Math.sin(i),w=widths[i]*(side===1?1:.75)
       bank.push([pt(lip-.055,-.022),pt(lip,.075),pt(lip+.075,.145),pt(lip+w,.15),pt(lip+w+.15,.047),pt(lip+w+.21,-.025)])
       path.push([pt(lip+w*.41,.154),pt(lip+w*.72,.156)])
+      if(i>=2&&i<=6){
+        const height=[.035,.135,.155,.125,.035][i-2]
+        flood.push([pt(-.008,height),pt(lip+(height-.035)*1.25,height)])
+      }
     }
     strip(bank,['#c9b993','#917b5e','#a7ae73','#899e6f','#c9bc92'])
+    if(phase==='broken'||phase==='highwalk')strip(flood,side===1?['#75aaa3']:['#6ca19c'])
     if(lots>=1&&side===1){
-      if(phase==='broken'){
+      const raised=phase==='shored'||phase==='highwalk'
+      if(raised){
+        // Join the two dry ends and bend outside the market awning on timber bents.
+        const ends=[3,5].map(i=>path[i][0])
+        const joints=[ends[0],[-1.03,.32,-.90],[-1.10,.36,-.67],[-1.04,.32,-.49],ends[1]]
+        for(const [i,[px,h,pz]] of joints.entries()){
+          if(i===0||i===joints.length-1)continue
+          for(const dx of [-.09,.09])beam(b,[px+dx,.02,pz],[px+dx,h+(dx<0?.15:0),pz],.023,'#7b563a')
+        }
+        for(let i=1;i<joints.length;i++){
+          const [ax,ay,az]=joints[i-1],[bx,by,bz]=joints[i]
+          const at=(t,dx,dy)=>[ax+(bx-ax)*t+dx,ay+(by-ay)*t+dy,az+(bz-az)*t]
+          for(const dx of [-.076,.076])beam(b,at(0,dx,0),at(1,dx,0),.024,'#805a3a')
+          if(i===2||i===3)beam(b,at(0,-.09,.14),at(1,-.09,.14),.017,'#e5c993')
+          for(let j=0;j<4;j++)b.quad(at(j/4,-.10,.021),at((j+.92)/4,-.10,.021),at((j+.92)/4,.10,.021),at(j/4,.10,.021),j%2?'#e1b784':'#c9955d')
+        }
+      }
+      if(phase==='broken'||raised){
         strip(path.slice(0,4),['#d7b785']);strip(path.slice(5),['#d7b785'])
       }else strip(path,['#d7b785'])
     }

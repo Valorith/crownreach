@@ -16,7 +16,7 @@ function lastDelivery(v,since){
       ...(result==='sold'?{sale:r.amount,...(r.good&&r.good!=='salt'?{good:r.good}:{})}:{})}))
   const timber=own.timberReceipt
   if(timber?.accepted&&timber.tide>since)receipts.push({site:'market',tide:timber.tide,
-    label:timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
+    label:timber.use==='brace'?'Your crew raised the towpath before the surge':timber.use==='repair'?'Your timber reopened the towpath':'Your timber sold'})
   return receipts.sort((a,b)=>b.tide-a.tide)[0]??null
 }
 // Read only settled public events on the two approaches from this charter's home quay.

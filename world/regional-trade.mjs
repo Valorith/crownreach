@@ -18,7 +18,7 @@ export function openAtlas(w){
   const opened=openJungleRoads(w)
   const newFishery=openFishery(w)
   if(newMarch&&newFishery){
-    Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null})
+    Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null,highWalk:true})
     w.interregions.winter.panLift.wellCart=true
   }
   return newFishery||opened
@@ -65,7 +65,9 @@ const bid=(cfg,m)=>Math.min(m.till,Math.max(1,cfg.nodes.market.scarceBid-m.stock
 const firstWarning=17,notice=4,stormCycle=36,timberBid=3
 function canHaul(m,k,trader,use,tide){
   const works=m.towpath
-  return works&&!works.used&&tide>=works.crest&&tide+1<works.opens&&k.stores>=1&&!k.cargo&&!trader?.cargo&&
+  if(!works||works.used||k.cargo||trader?.cargo)return false
+  if(use==='brace')return m.highWalk===true&&tide+1<works.crest&&k.stores>=2
+  return tide>=works.crest&&tide+1<works.opens&&k.stores>=1&&
     (use==='repair'||(use==='sale'&&m.till>=timberBid&&(trader?.credit??0)+timberBid<=capacity))
 }
 export function raiseTowSignal(w,seat){
@@ -88,8 +90,9 @@ function settleTowpath(w,m,crowns,tide){
     const accepted=cmd.crest===works.crest&&canHaul(m,k,t,cmd.use,tide-1)
     t.timberReceipt={tide,use:cmd.use,accepted}
     if(!accepted)continue
-    k.stores--;works.used=cmd.use
-    if(cmd.use==='repair')works.opens=tide
+    k.stores-=cmd.use==='brace'?2:1;works.used=cmd.use
+    if(cmd.use==='brace')works.opens=works.crest
+    else if(cmd.use==='repair')works.opens=tide
     else{m.till-=timberBid;t.credit+=timberBid}
   }
   if(works.towSignal&&(works.used||tide+1>=works.opens))delete works.towSignal
@@ -121,7 +124,7 @@ export function regionalOrder(w,k,cmd,limit){
   if(cmd.type==='river-timber'){
     if(cmd.region!=='ochre'||!m||!w.interregions.fishery||Object.keys(cmd).length!==4||
       cmd.crest!==m.towpath?.crest||!canHaul(m,k,trader,cmd.use,w.tide))
-      throw Error('This timber raft needs an open contract, a free crew and one store.')
+      throw Error(cmd.use==='brace'?'Raise the towpath with two stores and a free crew before the final warning tide.':'This timber raft needs an open contract, a free crew and one store.')
     return {type:cmd.type,region:'ochre',crest:cmd.crest,use:cmd.use}
   }
   const contract=commission(w)
@@ -149,7 +152,7 @@ export function regionalView(w,k,limit){
   return {...(w.itemEdition?{itemEdition:w.itemEdition}:{}),...(atlas.fishery?{fishery:berthView(w,k)}:{}),...(atlas.jungle?{jungle:jungleView(w)}:{}),...(atlas.winter?{winter:winterView(w)}:{}),regions:Object.entries(atlas.markets).map(([key,m])=>{
     const cfg=regionalCatalog[key]
     const river=atlas.fishery&&key==='ochre'?{riverLots:m.riverLots??0,uplandRack:m.uplandRack??0,...(m.wardItem?{wardItem:m.wardItem}:{}),capacity:rackCapacity(cfg.nodes.market,m),...(m.towpath?{
-      towpath:{...m.towpath,bid:timberBid,canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
+      towpath:{...m.towpath,bid:timberBid,...(m.highWalk?{braceCost:2,canBrace:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'brace',w.tide))}:{}),canSell:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'sale',w.tide)),
         canRepair:Boolean(k&&canHaul(m,k,atlas.traders[k.seat],'repair',w.tide))}
     }:{})}:{}
     const shore=shoreReading(m,w.tide,cfg.nodes.market.substitute)

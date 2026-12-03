@@ -70,7 +70,7 @@ function advice(v){
     else if(o.type==='ward-build'){tile=o.tile;preview=(o.structure?(o.level===1?'Build ':'Roof ')+v.interregions.itemEdition.items[o.structure].label:o.level===1?'Build the drying floor':'Roof the salt loft')+' at Amber Dye Gardens. One additional rack opens to all captains.'}
     else if(o.type==='river-timber'){
       tile=8
-      preview=o.use==='sale'?'Haul the Willow Cut raft to the cooper for three credits.':'Rebuild the public towpath for every barge next tide.'
+      preview=o.use==='brace'?'Use the Willow Cut raft and two stores to keep every barge moving through the surge.':o.use==='sale'?'Haul the Willow Cut raft to the cooper for three credits.':'Rebuild the public towpath for every barge next tide.'
     }
     else if(o.type==='trade-draw'){preview='Transfer trading credit to the space in your treasury.'}
     else if(o.type==='packet'){

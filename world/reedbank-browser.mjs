@@ -68,6 +68,43 @@ export async function playReedbank({open,close,view,reach,salt,berth,pages,mkdir
     assert.equal(grown.interregions.own.receipt.tide,14)
   }
   const title=idle?'Reedbank landing':'Reedbank market'
+  if(process.argv.includes('--high-walk')){
+    const response=process.argv.includes('--brace')?'brace':process.argv.includes('--ridge')?'ridge':'wait'
+    await reach(1,18);await reach(0,18);await visit(1,title,null,true);await visit(0,title,null,true)
+    const quay=pages[0].locator('#march-slip .river-tenders'),ship=pages[1].locator('#march-slip')
+    await quay.getByText(/Surge T21/).waitFor()
+    await ship.getByRole('button',{name:'Visit Rose Steps'}).press('Enter')
+    await ship.getByRole('button',{name:response==='ridge'?/Ridge road/:/Well & barge.*T26/}).press('Enter')
+    await ship.locator('.march-file').press('Enter');await ship.getByText('Withdraw order').waitFor()
+    const before=await view(1)
+    if(response==='brace'){
+      const raise=quay.getByRole('button',{name:'Raise towpath · 2 stores'})
+      assert.ok((await raise.boundingBox()).height>=44)
+      await raise.tap();assert.equal((await view(0)).me.order,null)
+      await quay.getByText(/No later timber sale/).waitFor()
+      await quay.getByRole('button',{name:'Confirm high walk · 2 stores'}).tap()
+      await pages[0].locator('#march-slip').getByText('Withdraw order').waitFor()
+      assert.deepEqual(await view(1),before)
+    }
+    await close(0);await close(1);await restart();await open(0);await open(1)
+    assert.equal((await view(0)).me.order?.use,response==='brace'?'brace':undefined)
+    assert.equal((await view(1)).me.order?.course,response==='ridge'?'ridge':'barge')
+    const prepared=await reach(0,19)
+    if(response==='brace')assert.equal(market(prepared).towpath.used,'brace')
+    const water=await reach(1,22);await reach(0,22)
+    const receipt=water.interregions.own.receipt
+    assert.equal(receipt.result,response==='wait'?'held':'sold')
+    await visit(1,title,null,true)
+    await pages[1].locator('#march-slip .river-tenders small').getByText(response==='brace'?/High water/:/(barges resume|Opens) T26/).waitFor()
+    await pages[1].locator('#deck-close').press('Enter');await pages[1].waitForTimeout(500)
+    await pages[1].screenshot({path:path.join(output,'high-walk-'+response+'-t22.png')})
+    const end=await reach(1,27),payment=end.interregions.own.receipt
+    assert.equal(payment.result,'sold');assert.equal(payment.tide,response==='brace'?22:response==='ridge'?21:26)
+    assert.equal(market(end).riverLots,2)
+    assert.deepEqual((await reach(1,27)).interregions.own,end.interregions.own)
+    console.log(JSON.stringify({response,tide22:receipt.result,paid:payment.tide,credits:payment.amount}))
+    return
+  }
   if(timber){
     await reach(1,18);await visit(1,title,null,true)
     const ship=pages[1].locator('#march-slip')
@@ -81,7 +118,10 @@ export async function playReedbank({open,close,view,reach,salt,berth,pages,mkdir
     await reach(0,21)
     const phone=pages[0]
     await phone.locator('#deck-wide').press('Enter')
-    const region=phone.getByRole('button',{name:'Pearl Narrows',exact:true})
+    const region=phone.getByRole('button',{name:/^Pearl Narrows/})
+    const showRegions=phone.getByRole('button',{name:'Show regions'})
+    await region.or(showRegions).first().waitFor()
+    if(await showRegions.isVisible())await showRegions.press('Enter')
     await region.waitFor()
     assert.match(await region.getAttribute('aria-description'),/towpath out until T26/)
     await region.press('Enter')
