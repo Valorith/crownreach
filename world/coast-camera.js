@@ -349,7 +349,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(id==='slip')return relayPoint(id,true)
     if(id==='fennec')return relayPoint(id)
     const berth=winterBerth(id);if(berth)return new T.Vector3(berth.x,berth.y,berth.z)
-    const p=nodePoint(id);p.x-=.19;p.z+=.30
+    const p=nodePoint(id)
+    if(id==='frost')p.add(new T.Vector3(.18,-.059,.96))
+    else{p.x-=.19;p.z+=.30}
     if(id==='gate')p.y=.44
     return p
   }
@@ -496,6 +498,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(raft&&raftKey!==modelKey){scene.remove(raft);disposeObject(raft);raft=null}
     if(!raft){raft=mode==='cart'?pitchTrain():mode==='porter'?coilCarrier():mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
+    if(raft.userData.brake)raft.userData.brake.userData.regionNode=id
   }
   let hoistStart=null,catchStart=null,iceShift=null,iceBookingWait=false
   function updateWinter(v,prior){
@@ -550,6 +553,14 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       carrierLeg={start:performance.now(),duration:790,at,mode:nextMode,count,position,tag:'winterTravel',loading:true}
       canvas.dataset.winterTravel='loading';return
     }
+    if(load?.region==='white'&&nextMode==='sled'&&r?.result==='held'&&r.tide===v.tide){
+      showRegionalUnit('sled',at,count);raft.position.copy(position(at))
+      const firstHold=last?.at===at&&prior.tide+1===v.tide&&prior.interregions.own.winterReceipt?.result!=='held'
+      if(firstHold&&seen&&!document.hidden&&!reduced.matches&&p&&Math.hypot(focus.x-p.x,focus.y-p.z)<span){
+        carrierLeg={braking:true,start:performance.now(),duration:370};canvas.dataset.winterTravel='braking'
+      }else{raft.userData.brake.rotation.z=1.19;canvas.dataset.winterTravel='held'}
+      return
+    }
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&(portaged||last?.region===cfg.id&&last.at!==at)){
       let ps=portaged?(load.source==='plait'?shellStairWalk():crownleafPortage()).map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,river?last.course:load?.course??last.course,last.step)
@@ -559,20 +570,29 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       for(let i=1;i<ps.length;i++)if(ps[i].distanceTo(ps[i-1])>.001)curve.add(new T.LineCurve3(ps[i-1],ps[i]))
       const mode=portaged?'porter':river?'canoe':course.legs[last.step],tag=river?'jungleTravel':'winterTravel'
       showRegionalUnit(mode,at,count);raft.position.copy(ps[0])
-      carrierLeg={start:performance.now(),duration:river?2250:1350,curve,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
+      carrierLeg={start:performance.now(),duration:river?2250:1350,curve,brakeAngle:raft.userData.brake?.rotation.z??0,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
     }else if(landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}}
-    else{showRegionalUnit(nextMode,at,count);raft.position.copy(position(at))}
+    else{
+      showRegionalUnit(nextMode,at,count);raft.position.copy(position(at))
+      if(raft.userData.brake)raft.userData.brake.rotation.z=0
+    }
   }
   function animateRegionalUnit(now){
     if(!carrierLeg)return
     const {curve,start,duration,mode,at,landed,count,position,tag}=carrierLeg
     // A tide can arrive after this frame's timestamp but before its callback.
     const t=reduced.matches?1:clamp((now-start)/duration,0,1)
+    if(carrierLeg.braking){
+      raft.userData.brake.rotation.z=1.19*t*t*(3-2*t)
+      if(t===1){carrierLeg=null;canvas.dataset.winterTravel='held';renderer.shadowMap.needsUpdate=true}
+      return
+    }
     if(carrierLeg.loading){
       raft.userData.stow(t)
       if(t===1){carrierLeg=null;showRegionalUnit(mode,at,count);raft.position.copy(position(at));canvas.dataset[tag]='settled'}
       return
     }
+    if(raft.userData.brake)raft.userData.brake.rotation.z=carrierLeg.brakeAngle*Math.max(0,1-5*t)
     const d=curve.getTangent(Math.min(t,.998))
     raft.position.copy(curve.getPoint(t));raft.rotation.y=-Math.atan2(d.z,d.x)
     for(const {rig,phase} of raft.userData.walk??[])rig.rotation.z=Math.sin(t*Math.PI*10+phase)*.28

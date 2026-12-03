@@ -16,7 +16,11 @@ function staveHall(b,x,y,z,size){
   for(const dx of [-.53,.53])beam(b,[x+dx*size,y,z+.45*size],[x+dx*size,y+.75*size,z+.40*size],.029*size,'#553e3b')
 }
 function pitchKeg(b,x,y,z,s=1){
+  // Iron hoops, pale bung and dark pitch seam identify one closed working keg.
   rings(b,x,y,z,[[.105*s,0],[.126*s,.034*s],[.13*s,.126*s,undefined,0,0,'#a17b52'],[.12*s,.18*s,undefined,0,0,'#4a5456'],[.11*s,.19*s,undefined,0,0,'#d7974a']],8,'#6e5140',.3)
+  rings(b,x,y+.047*s,z,[[.128*s,0],[.133*s,.018*s]],8,'#414e55',.3)
+  rings(b,x+.032*s,y+.19*s,z-.012*s,[[.024*s,0],[.025*s,.008*s]],6,'#f1d29a')
+  b.quad([x-.079*s,y+.192*s,z-.023*s],[x-.068*s,y+.192*s,z-.036*s],[x+.042*s,y+.192*s,z+.065*s],[x+.028*s,y+.192*s,z+.075*s],'#71523a')
 }
 export function pitchTrain(){
   const rig=saltTrain(false,false),b=new Surface()
@@ -24,6 +28,26 @@ export function pitchTrain(){
 }
 function cairnwickKiln(b,p){
   const {x,y,z}=p
+  // The scraped packing way runs below the stock rack; snow overhangs a blue cut face.
+  // The shelf ends feather into the tile, leaving the open runner lane in front.
+  for(const [dx,dz,length,width,rise] of [[-.85,.68,.56,.37,.15],[1.05,.69,.57,.41,.21],[-.95,-.32,.58,.37,.19]]){
+    const ribs=[[-1,0],[-.71,.57],[-.19,1],[.37,.85],[.82,.39],[1,0]].map(([t,k])=>{
+      const u=x+dx+t*length,v=z+dz+.18*t+.12*(1-t*t),ground=y-.066
+      return [[u,ground,v-width*k],[u,ground+rise*k,v-.025*k],[u,ground+(rise+.025)*k,v+width*.65*k],
+        [u,ground+(rise-.045)*k,v+width*.58*k],[u,ground+.025*k,v+width*.44*k],[u,ground-.012,v+width*k]]
+    })
+    const colors=['#ccdce1','#e3ebe9','#b5d4dc','#92b7c4','#c0d7de']
+    for(let i=1;i<ribs.length;i++)for(let j=0;j<colors.length;j++)
+      b.quad(ribs[i-1][j],ribs[i][j],ribs[i][j+1],ribs[i-1][j+1],colors[j])
+  }
+  // A pair of shallow cuts follows the runners out of the packing yard.
+  for(const dz of [-.14,.14]){
+    const mark=[[.42,.96,.022],[.75,.97,.027],[1.09,.99,.022],[1.43,1.025,0]]
+    for(let i=1;i<mark.length;i++){
+      const [a,v,w]=mark[i-1],[c,t,k]=mark[i]
+      b.quad([x+a,y-.027,z+v+dz-w],[x+c,y-.034,z+t+dz-k],[x+c,y-.034,z+t+dz+k],[x+a,y-.027,z+v+dz+w],'#aec5cc')
+    }
+  }
   // A squat sod-backed cookhouse, split spruce billets and the iron pitch retort.
   staveHall(b,x-.40,y,z-.30,.67)
   const u=x+.19,v=z-.19
@@ -487,6 +511,7 @@ export function loadingSledge(id,sledPoint,remaining){
   const sled=winterCarrier(false,false,true),b=new Surface()
   pitchKeg(b,0,0,0,1.12)
   const keg=b.mesh();keg.userData.regionNode=id;sled.add(keg)
+  sled.userData.brake.userData.regionNode=id
   const stock=pitchStockPosition(id,Math.min(1,remaining))
   sled.userData.stow=t=>{
     // Coordinates are relative to polarPoint('frost'). Tip the keg over the skids and stand it in the lashings.
@@ -510,6 +535,11 @@ export function winterCarrier(sailing,league=false,empty=false){
     }else b.tri([-.10,.79,0],[.24,.31,.044],[-.10,.34,.016],'#a75040')
   }else{
     for(const z of [-.14,.14]){beam(b,[-.39,.03,z],[.24,.03,z],.026,'#865b42');beam(b,[.24,.03,z],[.43,.16,z],.025,'#aa744c')}
+    for(const z of [-.14,.14]){
+      beam(b,[.43,.16,z],[.46,.25,z],.029,'#a45a39')
+      beam(b,[-.31,.10,z],[-.35,.32,z],.026,'#79543b')
+    }
+    beam(b,[-.35,.32,-.14],[-.35,.32,.14],.029,'#c89d64')
     for(const x of [-.23,.18])beam(b,[x,.055,-.14],[x,.15,.14],.032,'#6d5045')
     rings(b,0,.12,0,[[.34,0,.17],[.36,.045,.18]],6,'#b58051')
     beam(b,[-.26,.15,-.09],[-.34,.55,-.09],.016,'#815e49')
@@ -531,5 +561,14 @@ export function winterCarrier(sailing,league=false,empty=false){
     b.quad([-.24,bench+.03,-.18],[.17,bench+.03,-.18],[.17,bench-.045,-.17],[-.24,bench-.045,-.17],'#73546b')
   }
   if(!empty)pitchKeg(b,.08,bench,0,1.12)
-  const mesh=b.mesh();return mesh
+  const mesh=b.mesh()
+  if(!sailing&&!league){
+    // Pivoting ice shoe. Upright on the run, toothed against the snow when held.
+    const shoe=new Surface()
+    beam(shoe,[.035,-.04,0],[-.24,.25,0],.040,'#925233')
+    beam(shoe,[-.24,.25,0],[-.32,.28,0],.046,'#405566')
+    beam(shoe,[-.30,.264,-.06],[-.30,.264,.09],.034,'#536c75')
+    const brake=shoe.mesh();brake.position.set(-.29,.20,.16);mesh.add(brake);mesh.userData.brake=brake
+  }
+  return mesh
 }

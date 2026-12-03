@@ -1,5 +1,15 @@
 # Crownreach release checklist
 
+## Cairnwick's ice runner
+
+At the original station camera on `a3b0ee2`, the loaded private sled overlapped the stock rack. A settled ice delay left the sled in its ready pose. The packing way now sits below the rack between wind-cut banks. The same closed pitch keg has an iron hoop, lid seam and bung in the rack, loading animation and sled. On the captain's first witnessed hold the sled plants its iron brake over 370 ms. On a cold visit or with reduced motion the brake is already down. It lifts during the next actual movement. The existing Blue Gate lights still show the crossing forecast for a new booking.
+
+The reference for the shelf, stock and runner was the previously reviewed ThinMatrix HomeGrown devlog WTUB5HXJs94 at 5:08 and 8:34: keep the work side open and give the working object an unmistakable pose. The kiln, pitch sled, cut blue ice and painted wood remain original Crownreach geometry. Art source: `world/winter-mesh.js`; staging and motion: `world/coast-camera.js`.
+
+Run `npm.cmd run build:unified`, then `node tests/cairnwick-runner.mjs --film`. Local Chrome booked the runner with the keyboard on T7, loaded on T8, showed a settled hold on T9, crossed to Blue Gate on T14 and paid two credits on T15. The balance survived a reload. Two mouse clicks on the sled cargo and kiln opened the station, as did the cargo tap in a fresh 390 × 844 reduced-motion profile of the same captain. In the stationary 1120 × 760 view, the 1.2 s draw-counter sample measured 30.7 frames/s before and 29.7 after; neither run drew an idle frame over the 450 ms reduced-motion sample. These are local renderer samples, not physical-phone performance or a perceptual recognition study. The six packaged booking-return checks and all 17 White Reach rules tests passed.
+
+Fixed-camera captures at the same numbered tides are in `outputs/cairnwick-runner/`, including `before-held.png`, `after-held.png`, `held-390.png` and the 2.5 s `freeze-departure.webm`. Baseline images came from the earlier build with `--baseline`. The three distributed ZIPs retained their recorded SHA-256 digests.
+
 ## Returning from a changed quote on a phone
 
 At 390 × 844, pressing Confirm on terms from the previous tide moved focus to the document body in all six cases on `931edbc`. This affected the Alder Rope Stage lift, Sedge House commission and Cairnwick pitch run in both the 3D touch view and the keyboard-operated chart with WebGL disabled. Cancelling a fresh quote already worked.
