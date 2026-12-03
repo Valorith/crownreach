@@ -1,5 +1,15 @@
 # Crownreach release checklist
 
+## Returning to a sealed order
+
+Run `npm run test:unified-package -- --first-watch` from this checkout. This builds the public and unified Worker artifacts and exercises the unified root using a disposable D1 and two synthetic sign-ins.
+
+At tide 15 a fresh merchant could already inspect a landing, salt, pitch or loom work. The 390 px baseline after filing timber and reopening showed the home harbour with Bearings and the logbook, but nothing on the map identified the outstanding order. The new wax-sealed slip shows the due tide and place when browsing the idle map. One tap or Enter returns to the site for inspection. Orders without a known map target open their own logbook entry.
+
+The touch captain scouted Alder Downs, explicitly filed the landing, reloaded, inspected the sealed order and deliberately withdrew it. The second captain could not see that slip. Both then filed timber at Alder ferry. Reopening and inspecting both slips preserved the two orders and the world revision. Following restart the ferry opened once. Desktop used keyboard at 1160 × 720 and touch ran at 390 × 844, both with reduced motion. These are automated browser observations. Unaided first-time players and physical phones remain untested.
+
+Local evidence in `outputs/unified-package/`: `filed-watch-before.png` (527fd32), `filed-watch-after.png` and `first-order-return.png` (matched crops). Original seal artwork is inline in `world/chart.html`; paper, typography and focus styling are in `world/deck.css`.
+
 ## Alder Weald granary or packet mill
 
 One crew can specialize an owned, supplied parish granary on an existing packet road. The three-store refit spends a tide order, retains the grain on hand and exchanges all flood-crop coverage for milling. One existing barrel can fill an **empty** relief rack on a tide between its ordinary loading tides, while an open commission can use that depot. The linked crew still pays one store per routine refill. Any eligible carrier can book the flour. No service seal or packet bounty goes to the miller for making it. The crown granary remains a crop reserve. Moving the crew forfeits its grain; refitting vacant walls starts a new ordinary granary.

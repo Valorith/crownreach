@@ -676,3 +676,11 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 #voyage .paper-landmark:is(:hover,:focus-visible){background:#234b4b;outline:2px solid #e2c084;outline-offset:-4px}
 #voyage.paper-open #deck-context.shelved-bearings{display:none}
 @media(max-width:620px) and (orientation:portrait){#voyage .paper-scroll>svg{padding-top:112px}}
+
+/* The captain's filed slip is tucked above the logbook while the board is clear. */
+#voyage #deck-filed:not([hidden]){position:absolute;bottom:calc(100% + 6px);left:-1px;display:flex;align-items:center;gap:7px;width:max-content;max-width:min(220px,50vw);min-height:44px;padding:4px 11px 4px 7px;color:#313d37;background:#f3e3bd;border:1px solid #a68c5e;border-radius:3px 7px 4px 3px;box-shadow:0 2px 5px #24291f42;text-align:left}
+#deck-filed svg{flex:none;width:26px!important;height:25px!important}
+#deck-filed span{min-width:0}#deck-filed small,#deck-filed strong{display:block}
+#deck-filed small{font:600 10px/1.25 system-ui,sans-serif;color:#685038}
+#deck-filed strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 Georgia,serif}
+#deck-filed:focus-visible{outline:3px solid #fff3b8;outline-offset:2px}

@@ -133,6 +133,28 @@ try{
     await b.screenshot({path:path.resolve('outputs/unified-register/packaged-market.png')})
     assert.equal((await api(b,'/state')).body.me.order,null)
   }
+  if(process.argv.includes('--first-watch')){
+    const scout=b.getByRole('button',{name:/Scout a landing/})
+    await scout.tap()
+    const place=await b.locator('#deck-name').innerText()
+    assert.equal((await api(b,'/state')).body.me.order,null)
+    await b.locator('#deck-action').filter({hasText:/^(Land|Challenge)/}).tap()
+    await b.getByRole('button',{name:'Withdraw order',exact:true}).first().waitFor()
+    const order=(await api(b,'/state')).body.me.order
+    assert.ok(Number.isInteger(order.to))
+    await b.reload();await b.locator('.bridge-ready').waitFor()
+    await a.reload();await a.locator('.bridge-ready').waitFor()
+    assert.equal(await a.locator('#deck-filed').isVisible(),false)
+    const review=b.getByRole('button',{name:'Review '+place+' · filed for tide 16'})
+    await review.waitFor()
+    const box=await review.boundingBox();assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=390)
+    await review.tap();assert.equal(await b.locator('#deck-name').innerText(),place)
+    assert.deepEqual((await api(b,'/state')).body.me.order,order)
+    await b.locator('#deck-action').filter({hasText:'Withdraw order'}).tap()
+    await b.locator('#deck-action').filter({hasText:/^(Land|Challenge)/}).waitFor()
+    assert.equal((await api(b,'/state')).body.me.order,null)
+    console.log('touch landing',place,'sealed, inspected and withdrawn explicitly')
+  }
   const rev=()=>world.prepare('SELECT revision FROM preview_sea WHERE id=1').first('revision')
   const before=await rev()
   for(const p of [a,b]){
@@ -153,6 +175,24 @@ try{
   assert.equal(waiters.length,2);assert.equal(await rev(),before+2)
   const mine=(await api(a,'/state')).body,other=(await api(b,'/state')).body
   assert.equal(mine.me.order.type,'timber');assert.equal(other.me.order.type,'timber')
+  if(process.argv.includes('--first-watch')){
+    const revision=await rev()
+    for(const p of [a,b]){
+      await p.reload();await p.locator('.bridge-ready').waitFor()
+      const review=p.getByRole('button',{name:'Review Timber for Alder ferry · filed for tide 16'})
+      await review.waitFor()
+      if(p===b){
+        await p.screenshot({path:path.join(output,'filed-watch-after.png')})
+        await review.tap()
+      }else await review.press('Enter')
+      await p.locator('#deck-action').getByText('Withdraw timber').waitFor()
+      assert.equal(await p.locator('#deck-name').innerText(),'Alder ferry')
+      if(p===a)assert.equal(await p.evaluate(()=>document.activeElement.id),'deck-name')
+      else assert.ok(await p.locator('#deck-context').evaluate(el=>el.contains(document.activeElement)))
+      assert.deepEqual((await api(p,'/state')).body.me.order,mine.me.order)
+    }
+    assert.equal(await rev(),revision)
+  }
   for(const v of [mine,other])assert.ok(v.kingdoms.filter(Boolean).every(k=>!Object.hasOwn(k,'order')))
   await b.getByRole('button',{name:'Show 2D strategic chart'}).tap()
   await b.screenshot({path:path.join(output,'phone-world-chart.png')})

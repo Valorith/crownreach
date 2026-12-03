@@ -541,6 +541,42 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
+  // A private receipt for an order that is still waiting for the next tide.
+  // Only navigation lives here. The selected site's existing controls own any mutation.
+  const filedSlip=$('deck-filed')
+  function filedPlace(v){
+    const o=v.me?.order
+    if(!o)return null
+    if(Number.isInteger(o.to))return {label:title(o.to),tile:o.to}
+    if(o.type==='timber')return {label:'Alder ferry',goods:'Timber',tile:58,unit:'Alder ferry'}
+    if(o.type==='build')return {label:title(o.tile),tile:o.tile,unit:'Granary'}
+    if(o.type==='ward-build'||o.type==='open-common')return {label:title(o.tile),tile:o.tile}
+    if(o.type==='pool-ferry')return {label:'Millpool ferry',tile:o.bank}
+    const site=o.source??o.site??({ 'loft-berth':'loft','sedge-fit':'plait','well-build':'well','braid-ship':v.interregions?.own?.braid?.site })[o.type]
+    if(site&&allStops[site])return {label:allStops[site].name,site}
+    return {label:'Order in logbook'}
+  }
+  function updateFiledSlip(v){
+    const target=mode==='idle'&&!bearing&&!regionsOpen?filedPlace(v):null
+    filedSlip.hidden=!target
+    if(!target)return
+    const tide=v.tide+1,name='Review '+(target.goods?target.goods+' for ':'')+target.label+' · filed for tide '+tide
+    if(filedSlip.getAttribute('aria-label')===name)return
+    filedSlip.setAttribute('aria-label',name);filedSlip.title=name
+    filedSlip.querySelector('small').textContent=(target.goods?target.goods+' filed':'Filed')+' · T'+tide
+    filedSlip.querySelector('strong').textContent=target.label
+  }
+  filedSlip.onclick=()=>{
+    const target=filedPlace(state)
+    if(!target)return
+    if(target.site||target.tile!=null)focusAfterZoom=true
+    if(target.site)pickMarch(target.site)
+    else if(target.tile!=null)pick(target.tile,target.unit,true)
+    else{
+      const note=$('filed');note.focus({preventScroll:true});note.scrollIntoView({block:'center'});return
+    }
+    $('deck-name').focus({preventScroll:true})
+  }
   function pick(id,kind,travel=false,packetQuote=null){
     desk.discard();winter.discard();jungle.discard()
     stopSalt();stow();coast?.markMarch(null,null);folded=false
@@ -573,6 +609,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    updateFiledSlip(v)
     if(unit==='well-cart'&&!v.interregions?.winter?.panLift?.cartDue)unit=null
     ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
     if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
