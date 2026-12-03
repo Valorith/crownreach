@@ -1,3 +1,4 @@
+import {passageSignal} from '/shipment-chart.js'
 import {loomManifest,paintRepairRack} from '/loom-manifest.js'
 import {bookingSlip} from '/booking-slip.js'
 import {supplyRow,markSvg} from '/item-marks.js'
@@ -159,7 +160,7 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     if(id!=='winch'){delete terms.dataset.rack;terms.removeAttribute('aria-label');terms.removeAttribute('role')}
     if(producer)supplyRow(terms,[['bast',m.fiber[id]+' raw bast'],[null,atJob?(v.tide<j.ready?'on the frame':'coiled at landing'):m.available[id]?'open next tide':'loom engaged']])
     else if(id==='winch')paintRepairRack(terms,m,cordMark)
-    else terms.textContent=id==='sill'?'High water floats a canoe over the gravel sill.':'The outer channel carries freight at either water level.'
+    else terms.textContent=id==='sill'?'High water floats a canoe over the gravel sill.':(id==='bend'&&passageSignal(a,'bend')?.reason)||'The outer channel carries freight at either water level.'
     status.textContent='';action.hidden=false;action.disabled=working||!me
     if(filed||timber&&id==='winch'){cmd=null;action.textContent='Withdraw order';status.textContent=(me?.order?.type==='sedge-fit'?sedgePlans[me.order.plan].name+' · ':'')+'Filed for tide '+(v.tide+1);return}
     if(load&&id!=='winch'){action.hidden=true;status.textContent=load.coils+(load.coils===1?' hawser':' hawsers')+' aboard · '+cfg.nodes[load.at].name;return}

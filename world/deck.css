@@ -666,6 +666,25 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 .dispatch-ticket svg{width:20px;height:20px}
 #march-slip[data-dispatch]:not([data-dispatch=""]) .march-factor{display:none}
 
+#voyage #strategic-atlas .atlas-passage{width:44px;height:44px;padding:8px;min-width:0;background:transparent;border:0;box-shadow:none}
+#strategic-atlas .atlas-passage svg{display:block;width:27px;height:27px;padding:3px;border-radius:50%;background:#f5dfaa;border:2px solid #38554a;fill:none;stroke:#2c4a40;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#strategic-atlas .atlas-passage[data-state=held] svg{border-radius:3px;border-color:#82562e}
+#strategic-atlas .atlas-passage[data-state=closed] svg{border-radius:2px;border-style:double;border-color:#795345}
+/* Three public passage marks belong to the map and scroll with their crossings. */
+.paper-passage polyline,.paper-leader{fill:none;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
+.paper-passage-halo{stroke:#f8e8c3;stroke-width:8}
+.paper-passage-ink,.paper-leader{stroke:#29514b;stroke-width:3.5}
+.paper-leader{stroke-width:1.8}
+.paper-passage[data-state=held] .paper-passage-ink{stroke:#7c4c27;stroke-dasharray:11 7}
+.paper-passage[data-state=closed] .paper-passage-ink{stroke:#654844;stroke-dasharray:1 8}
+#voyage .paper-beacon{height:100%;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:2px;padding:0;border:0;background:transparent;color:#243f39;font:700 20px Georgia,serif;white-space:nowrap}
+.paper-beacon span,.paper-beacon svg{background:#f7e7bc;border:2px solid currentColor}
+.paper-beacon span{border-radius:3px;padding:3px 4px}
+#voyage .paper-beacon svg{width:32px;height:32px;flex:none;border-radius:50%;padding:2px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#voyage [data-state=held] .paper-beacon svg{border-radius:3px;color:#775028}
+#voyage [data-state=closed] .paper-beacon svg{border-radius:2px;color:#684642;border-style:double}
+#voyage .paper-beacon:focus-visible{outline:3px solid #fbe19a;outline-offset:-3px;border-radius:5px}
+
 /* Engraved landfalls sit in the map lettering and scroll with the chart. */
 #voyage .paper-landmark{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 5px;color:#fff0cb;background:radial-gradient(ellipse,#224f50 20%,transparent 73%);border:0;border-radius:12px;text-align:left}
 #voyage .paper-landmark svg{width:54px;height:51px;flex:none;filter:drop-shadow(0 2px 1px #193e3d)}

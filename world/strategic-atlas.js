@@ -1,3 +1,4 @@
+import {passageSignal,passageCuts} from '/shipment-chart.js'
 import {greatSites} from '/geography.js'
 import {reedSign} from '/jungle-instrument.js'
 import {sign} from '/regional-instrument.js'
@@ -33,10 +34,26 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     if(marks[id])b.firstChild.innerHTML=sign(marks[id])+label
     return b
   })
+  const crossings=['pass','gate','bend'].map(site=>{
+    const button=document.createElement('button');button.type='button';button.className='atlas-passage'
+    button.dataset.site=site;button.hidden=true;button.onclick=()=>visit(site)
+    const seal=svgNode(button,'svg');seal.setAttribute('aria-hidden','true');seal.setAttribute('viewBox','0 0 24 24')
+    const ink=svgNode(seal,'path');box.append(button)
+    return {site,button,ink}
+  })
   let gate=null,note=null
   const gateMark=make(box,'',()=>visit(note?.tile??gate.tile,note?'return':'boundary'),'boundary')
   gateMark.hidden=true
   function boundary(v,reading=null){
+    for(const {site,button,ink} of crossings){
+      const report=passageSignal(v.interregions,site),reason=report?.reason??''
+      if(button.title===reason)continue
+      button.title=reason;button.dataset.state=report?.state??'';revision=null
+      if(report){
+        ink.setAttribute('d',passageCuts[report.state])
+        button.setAttribute('aria-label','Inspect '+name(site)+'. '+reason)
+      }
+    }
     const d=v.downs
     const relevant=d&&v.me&&(v.me.home===0||v.me.seat===d.owner||v.journal.some(entry=>entry.events.some(e=>e.kind==='common-opened')))
     const next=relevant?d:null
@@ -210,6 +227,10 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       b.hidden=trace||tracking||planning;b.setAttribute('aria-pressed',String(current))
       if(!b.hidden)lines.push(label(b,pin(current&&!(towRequested&&id==='market')?selected:id)))
     })
+    for(const {site,button} of crossings){
+      button.hidden=trace||tracking||planning||!button.title
+      if(!button.hidden)lines.push(label(button,pin(site)))
+    }
     traceLine.style.display=crossing.style.display=trace?'':'none'
     if(trace){
       const q=cord.ends[recipient],cross=pin(q.course==='chute'?'sill':'bend')

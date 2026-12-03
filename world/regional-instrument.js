@@ -1,3 +1,4 @@
+import {passageSignal} from '/shipment-chart.js'
 import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
@@ -407,7 +408,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const now=load?load.course:regional?pending.course:route
     plot(load?.source??(regional?pending.source:home&&(!dispatchSite||quoted)?id:null),now)
     const eta=m.courses[route]
-    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · '+m.loadCost+' to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?'Ridge convoys need a clear pass.':selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
+    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · '+m.loadCost+' to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?passageSignal(v.interregions,'pass').reason:selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
     let report=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':

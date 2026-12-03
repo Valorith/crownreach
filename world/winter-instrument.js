@@ -1,3 +1,4 @@
+import {passageSignal} from '/shipment-chart.js'
 import {bookingTerms} from '/booking-terms.js'
 import {bookingSlip} from '/booking-slip.js'
 import {markSvg,supplyRow} from '/item-marks.js'
@@ -36,7 +37,8 @@ function crossingCard(box,{file,pick,plot,chosen,choose,ticket}){
     const course=cfg.courses[key],fare=course.fee+(cargo?(cargo.catchShare??0):(m.catchShare??0)),eta=m.courses[key],yardName=cfg.nodes[from].name
     plot(from,key,key!=='pans')
     const ice={'last-ice':'Last ice · breakup T',firm:'Firm ice · breakup T',broken:'Broken lead · freezes T'}[iceRoadState(m)]
-    if(forecast.textContent!==ice+m.changes)forecast.textContent=ice+m.changes
+    const iceReport=ice+m.changes+' · '+passageSignal(a,'gate').reason
+    if(forecast.textContent!==iceReport)forecast.textContent=iceReport
     const receipt=own?.winterReceipt,paid=receipt?.result==='delivered'&&receipt.tide===v.tide
     delivered.hidden=!paid
     if(paid)delivered.textContent=(receipt.course==='pans'?'Fennec lift lined':'Net loft received')+' · +'+receipt.amount+(receipt.amount===1?' credit':' credits')

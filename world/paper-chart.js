@@ -2,7 +2,7 @@ import {greatSites as tiles, greatGraph as neighbours} from '/geography.js'
 import {ochre} from '/regional-catalog.js'
 import {whiteReach} from '/winter-catalog.js'
 import {rainward} from '/jungle-catalog.js'
-import {chartShipment} from '/shipment-chart.js'
+import {chartShipment,passageSignal,passageCuts} from '/shipment-chart.js'
 import {groundColors} from '/coastal-art.js'
 
 const ns='http://www.w3.org/2000/svg'
@@ -85,6 +85,42 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     region.textContent=label+(able?' ↗':'');site.textContent=place.name
     legend.append(region,site);b.append(legend);plaque.append(b)
   }
+  const signals=new Map()
+  function makeSignals(layer){
+    signals.clear()
+    for(const [site,source,course,offset] of [
+      ['pass','rose',ochre.courses.ridge,[55,-51]],
+      ['gate','frost',whiteReach.courses.runners,[110,-9]],
+      ['bend','loom',rainward.courses.seine,[76,55]]
+    ]){
+      const end=landmarks.get(site),start=landmarks.get(source)
+      if(!end||!start)continue
+      const group=svg(layer,'g',{class:'paper-passage'}),[x,y]=end
+      const stops=[start,...course.via[0].map(p=>point(...p)),end]
+      const points=stops.map(p=>p.join(',')).join(' ')
+      svg(group,'polyline',{points,class:'paper-passage-halo'})
+      svg(group,'polyline',{points,class:'paper-passage-ink'})
+      const bx=x+offset[0],by=y+offset[1]
+      svg(group,'path',{d:'M'+x+' '+y+'L'+bx+' '+by,class:'paper-leader'})
+      const tag=svg(group,'foreignObject',{x:bx-88,y:by-40,width:176,height:80})
+      const button=document.createElement('button');button.type='button';button.className='paper-beacon';button.dataset.inspect=site
+      const icon=svg(button,'svg',{viewBox:'0 0 24 24','aria-hidden':'true'})
+      const cut=svg(icon,'path',{})
+      const label=document.createElement('span');button.append(label);tag.append(button)
+      signals.set(site,{group,button,cut,label})
+    }
+  }
+  function readSignals(v){
+    for(const [site,{group,button,cut,label}] of signals){
+      const report=passageSignal(v.interregions,site)
+      group.style.display=report?'':'none'
+      if(!report||button.title===report.reason)continue
+      group.dataset.state=report.state
+      cut.setAttribute('d',passageCuts[report.state])
+      label.textContent=report.label;button.title=report.reason
+      button.setAttribute('aria-label','Inspect '+targets.get(site).name+'. '+report.reason)
+    }
+  }
   function register(node,key,name,xy,tile,unit){
     node.dataset.place=key;svg(node,'title').textContent=name
     targets.set(key,{xy,tile,unit,name,node})
@@ -143,6 +179,9 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
         landmarks.set(id,xy);options.append(new Option(n.name,id))
       }
     }
+    const passages=svg(map,'g')
+    map.insertBefore(passages,marks)
+    makeSignals(passages)
     const able=canInspect()
     regionMark(marks,[490,354],'Great Soundings','alder-ferry',able)
     for(const {land,label,entry} of available)regionMark(marks,label,land.name.replace(/^The /,''),entry,able)
@@ -169,6 +208,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
       flag.style.display=seat==null?'none':''
       if(seat!=null)flag.setAttribute('fill',inks[seat%inks.length])
     }
+    readSignals(v)
     const selected=targets.get(key)
     const mill=selected && v.houses?.sites.find(site=>site.tile===selected.tile && site.keeper!=null && site.mill!=null)
     const road=mill?[mill.tile,mill.mill,mill.keeper!=null&&mill.lastMilled===v.tide].join('/'):''

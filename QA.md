@@ -1,5 +1,21 @@
 # Crownreach release checklist
 
+## Reading public passages from a distance
+
+Open the 2D chart or use the telescope for the strategic 3D overview. Choose **Show regions** if following a shipment. Three approaches show a public condition. Select a mark to inspect that same place in 3D.
+
+| Approach at tide 6 in the fixture | Chart mark | What the captain can act on |
+| --- | --- | --- |
+| Red Notch | Dashed path and hourglass | The next ridge cart waits one tide for dust to clear. Compare the barge before booking. |
+| Blue Gate | Solid path and arrow | The next sled crosses on schedule. The mark reports the crossing for a new booking. |
+| Kingfisher Bend | Dotted path and gate | A loaded net shipment has taken the Marsh boat. The Alder ferries still run. |
+
+Two independently signed local captains saw the same conditions. Filing the Marsh order on tide 5 left the other captain's state and route signs identical. The public booking appeared after the tide settled and loaded the cargo. Only the carrier could see its private manifest.
+
+Run `npm.cmd run build:unified` followed by `node tests/passage-signals.mjs --capture`. The exact local Worker ran with disposable D1 storage. Desktop keyboard and 390 px Chrome touch emulation each followed all three paper marks into their 3D scenes. In the wide 3D view each mark had a hittable center and a target at least 44 px square. Wheel, pan, chart drag and inspection filed zero orders. Choosing the ridge journey and confirming at Rose filed one. The phone profile used reduced motion.
+
+Same-tide captures are `outputs/passage-signals/overview.png` (paper chart), `outputs/passage-signals/red-notch.png` (the selected crossing), and `outputs/passage-signals/phone-overview.png` (3D overview). Coverage is limited to these three approaches. Physical-device input and recognition by a first-time human player remain open.
+
 ## Reinvesting freight earnings at Reedbank
 
 Follow a salt shipment to its paid landing at Galehaven. When credit room could limit a subsequent salt sale and Reedbank has a legal public rack project, the existing link to Amber Dye Gardens now shows the project, its cost, the order it takes, and the extra public rack. Visiting Amber only inspects the parcel. The build button there files the order. The trader can still compare hauls or leave.

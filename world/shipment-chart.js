@@ -5,6 +5,29 @@ import {rainward} from './jungle-catalog.js'
 const routes={ochre,white:whiteReach,rainward}
 const goods={ochre:'Rose salt',white:'Rimepine pitch',rainward:'Raincord'}
 
+export const passageCuts={open:'M4 12h14m-6-6 7 6-7 6',held:'M5 3h14M5 21h14M7 4c0 5 2 5 5 8-3 3-5 3-5 8m10-16c0 5-2 5-5 8 3 3 5 3 5 8',closed:'M5 4v16m14-16v16M3 9h18M3 15h18'}
+
+// Passage reports use public crossing forecasts and the posted net-boat offer only.
+export function passageSignal(atlas,site){
+  if(site==='bend'){
+    const offer=atlas?.jungle?.seine
+    const reading={
+      open:['open','Net open','Marsh net boat accepting one coil.'],
+      booked:['closed','Net booked','Marsh net boat already booked. The Alder ferries still run.'],
+      drying:['closed','Net drying','The Marsh frame is drying a net. The Alder ferries still run.'],
+      unfunded:['closed','No fare','The Marsh net boat has no funded fare. The Alder ferries still run.']
+    }[offer]
+    return reading&&{state:reading[0],label:reading[1],reason:reading[2]}
+  }
+  const ice=site==='gate'
+  const route=ice?atlas?.winter?.courses.runners:atlas?.regions.find(r=>r.id==='ochre')?.courses.ridge
+  if(!route)return
+  const name=ice?'sled':'ridge cart'
+  return route.held?{state:'held',label:(ice?'Ice':'Dust')+' +'+route.held,
+    reason:'Next '+name+' waits '+route.held+(route.held===1?' tide':' tides')+' for '+(ice?'firm ice.':'the dust to clear.')}:
+    {state:'open',label:ice?'Sled clear':'Pass clear',reason:'Next '+name+' crosses on schedule.'}
+}
+
 // Only settled personal freight has a position. An unsealed or rival order never draws a route.
 export function chartShipment(v){
   if(!v?.me)return null
