@@ -197,7 +197,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     coast?.markMarch(null,null);coast?.choose(choice,true);paint()
   }
   function visitLead(q){
-    if(q.review==='cutter')winter.chooseCourse('cutter')
+    if(q.review==='cutter'||q.review==='pans')winter.chooseCourse(q.review)
     if(q.review==='quick')jungle.choosePattern('quick')
     pickMarch(q.site)
     if(q.kind==='trade'&&ochre.nodes[q.site]?.role==='producer')desk.openDispatch()

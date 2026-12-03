@@ -446,7 +446,9 @@ test('regional bearings select a bookable yard and loom from the captain’s own
   v.interregions.winter.stock.frost=0;v.interregions.jungle.available.loom=false
   assert.deepEqual(jobs(),[['cutter','drift'],['quick','plait']])
   v.me.stores=0;assert.deepEqual(jobs(),[['cutter','drift']])
-  v.interregions.winter.berths=0;assert.deepEqual(jobs(),[])
+  v.interregions.winter.berths=0;assert.deepEqual(jobs(),[['pans','drift']])
+  v.interregions.winter.panLift.offer='booked';assert.deepEqual(jobs(),[])
+  delete v.interregions.winter.panLift;assert.deepEqual(jobs(),[])
   v.me.stores=4;v.interregions.jungle.space=0;v.interregions.jungle.seine='drying'
   assert.deepEqual(jobs(),[])
   delete v.interregions.winter;delete v.interregions.jungle

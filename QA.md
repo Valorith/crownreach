@@ -1969,3 +1969,24 @@ Run `npm.cmd run test:unified-package` from the checkout. It builds the ES modul
 Candidate Worker SHA-256 `9079dbb897533f6785233a4e63abd0c0eef8affa1e006836a36b3ad0173d9f97`. For the returned yard capture run `node tests/unified-package.mjs --capture` after building, then open `outputs/unified-package/resumed-pitch-booking.png`. All 164 world tests and the separate two-captain Tamarisk browser campaign also passed.
 
 **Hosted release gate.** The package needs an independently bound world D1 and separate migration targeting alongside the existing match/account database. The historical rollback here uses local source and fixtures. Hosted bindings, hosted backup/restore, live Google consent and a deployed rollback need separate validation. This rehearsal exercises on-visit catch-up only. Phone input is Chromium emulation.
+
+### Crowded-world late entry
+
+Run `node world/crowded-freight.mjs` for the bounded campaign study, or add `--rows` for each pairing. Six starts span tide 30 through 73, varying ice, dust, flood, and landing-policy tie breaks. Each coast has two ordinary NPC kingdoms, a territorial crown, two freight companies, and an early trading house. That house pursues salt, pitch or rope for 26–42 tides. A new merchant then pursues each of those three preferences from a copy of the same save, switching to another paying route when the preferred trade is unavailable. Every booking uses the captain's own chart and ordinary order resolution.
+
+For each of the 54 entries, compare 24 tides with the early house active versus filing no further orders. Its previous holdings, cargoes and budgets persist in both copies. A third, same-calendar control lets the original four captains refrain from filing throughout the head start and then starts their normal policies at entry. NPCs continue in all cases. The latter measures the combined history of the fleet, not the effect of one leader in isolation.
+
+| Result after the bearings change | First three starts (27) | Other three starts (27) |
+| --- | ---: | ---: |
+| First market payment by eight tides | 23 | 24 |
+| First payment delayed by ongoing leader orders | 0 | 0 |
+| First payment delayed versus the quiet-history control | 9 | 13 |
+| Lower gross 24-tide receipts with the leader active | 12 | 13 |
+
+Early houses first earned credits in 3–5 tides. Late salt-first and pitch-first captains had median 4 tides to payment, rope-first 6. All were paid within 14 tides. Gross receipts measure sales and omit costs. These are related scripted branches of 18 opening states, not independent human playtests or evidence about coordinated denial across many accounts.
+
+The slowest entry had genuine scarcity. Against the rope-first house on tide 73, Fennec's pitch berth and the net boat were already booked, the loft had no berth, the ferry rack was full and the smokehouse bid one credit for salt costing two to load. The late captain's first market payment took 14 tides even when the leader stopped filing. Taking an available coastal relief commission instead gave a first service delivery after five tides, with standing and stores counted separately from market credits. At the six-hour cadence, 14 tides is 84 hours. That remains a substantial wait for a player committed to earning credits.
+
+**One bearings change.** Seven active branches exposed an available inland pitch berth while the coastal berth was unavailable. The original northern shortcut disappeared in these windows. The same slot now offers the Fennec packet when a yard can legally book it, with fare, destination and tide on review. Prices, production, capacities and save formats are unchanged. Before and after the edit all 54 branches paid and the worst wait stayed at 14 tides. The number earning within eight remained 47. The existing policy consults live bearings for side jobs, so individual later receipt totals can change.
+
+Run `node world/preview/canonical-campaign.mjs --crowded-freight --capture` for the player flow. The test seeds a disposable local Worker/D1 with the actual earned tide-73 pitch-leader state. Incumbent orders are scripted during preparation, ordinary NPCs continue, and the entrant uses touch controls. Baseline exposed zero shortcuts for the legal packet. On the same state a 390 px profile selected the packet, explicitly confirmed, reloaded its keg on tide 74 and received two credits at Fennec on tide 78. The other profile's chart was identical across filing. See `outputs/crowded-freight/late-bearings.png` and `late-pitch-offer.png` in the same directory. All 164 world tests and the unified Worker rollback/restore gate passed. This checks discoverability of one action and exact settlement, not the time a human needs to notice it.

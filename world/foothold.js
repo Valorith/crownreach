@@ -75,12 +75,14 @@ export function leads(v,name=id=>'Tile '+id){
     if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
     if(!k.order){
       const winter=a.winter,jungle=a.jungle
-      for(const site of ['frost','drift']){
-        const quote=bookingTerms(v,{type:'winter-run',source:site,course:'cutter'})
-        if(!quote?.available)continue
-        const fare=whiteReach.courses.cutter.fee+(winter.catchShare??0)
-        choices.push({site,kind:'trade',review:'cutter',mark:quote.mark,title:'Crew the pitch cutter',short:'Pitch cutter',
-          hint:'Pays '+fare+' · T'+winter.courses.cutter.tide,
+      // Keep one northern opening. A full net loft can still leave a funded inland berth.
+      for(const course of ['cutter','pans']){
+        const site=['frost','drift'].find(source=>bookingTerms(v,{type:'winter-run',source,course})?.available)
+        if(!site)continue
+        const inland=course==='pans',fare=whiteReach.courses[course].fee+(inland?0:winter.catchShare??0)
+        choices.push({site,kind:'trade',review:course,mark:a.itemEdition?.items.pitch?.icon??'resin',
+          title:inland?'Carry pitch to Fennec':'Crew the pitch cutter',short:inland?'Fennec packet':'Pitch cutter',
+          hint:'Pays '+fare+' · T'+winter.courses[course].tide,
           detail:'White Reach · '+whiteReach.nodes[site].name+' · no stores · '+fare+' on delivery'})
         break
       }

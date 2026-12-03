@@ -6,7 +6,7 @@ import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {snapshot,restore} from './rehearsal-snapshot.mjs'
 import {localPreview,emulator,owner,origin} from './local.mjs'
-import {advanceDue} from './sea.mjs'
+import {advanceDue,initialize} from './sea.mjs'
 import {PERIOD} from '../engine.mjs'
 import {observeWard,busyWard} from './busy-ward.mjs'
 
@@ -19,6 +19,11 @@ const contexts=[],pages=[],errors=[]
 let app,browser,port=0,time=Date.UTC(2020,0,1)
 async function start(measure,storage=dir){
   app=await localPreview(storage,{port,fixtureAccounts:true,regions:'play',now:()=>time})
+  if(process.argv.includes('--crowded-freight')){
+    const {busyCoast}=await import('./crowded-freight.mjs')
+    const busy=busyCoast();busy.due=time+PERIOD
+    await initialize(app.database(),busy)
+  }
   port=Number(new URL(app.url).port)
   browser=await chromium.launch({executablePath,headless:true})
   for(const [i,account] of ['Cairn','Lantern'].entries()){
@@ -421,6 +426,10 @@ async function playCampaign(){
   const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
   if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
+  if(process.argv.includes('--crowded-freight')){
+    const {playLateEntry}=await import('./crowded-freight.mjs')
+    await playLateEntry({pages,read,reach,act,captures});assert.deepEqual(errors,[]);return
+  }
   if(process.argv.includes('--lift-reserve')){
     const {liftReserve}=await import('./lift-reserve.mjs')
     await liftReserve({pages,read,reach,act,captures,coastal:process.argv.includes('--coastal')})
