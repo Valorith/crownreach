@@ -33,9 +33,13 @@ function verify(data,scope){
       requireValid(p.towSignal===true&&waiting,'tow signal without a held barge')
     }
     requireValid(p&&yard.riverLots>=1&&Number.isSafeInteger(p.crest)&&p.crest>=21&&(p.crest-21)%36===0&&
-      w.tide>=p.crest-4&&w.tide<=p.crest+5&&[null,'sale','repair'].includes(p.used)&&
-      (!p.used||w.tide>p.crest)&&Number.isSafeInteger(p.opens)&&
-      (p.used==='repair'?p.opens>p.crest&&p.opens<p.crest+5&&p.opens<=w.tide:p.opens===p.crest+5),'towpath')
+      w.tide>=p.crest-4&&w.tide<=p.crest+5,'towpath forecast')
+    if(p.used==='brace'){
+      requireValid(yard.highWalk===true&&w.tide>=p.crest-3&&p.opens===p.crest,'braced towpath')
+    }else{
+      requireValid([null,'sale','repair'].includes(p.used)&&(!p.used||w.tide>p.crest)&&
+        (p.used==='repair'?p.opens>p.crest&&p.opens<p.crest+5&&p.opens<=w.tide:p.opens===p.crest+5),'towpath')
+    }
   }
   requireValid(Number.isSafeInteger(yard.stock)&&yard.stock>=0&&yard.stock<=(yard.riverLots===2?5:4)+(yard.uplandRack??0),'salt racks')
   requireValid(Number.isSafeInteger(w.due)&&w.due>0&&Number.isSafeInteger(w.tide)&&w.tide>=4,'deadline')

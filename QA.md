@@ -1,5 +1,21 @@
 # Crownreach release checklist
 
+## Windows playtest kit and world editions
+
+`npm.cmd run playtest:windows` builds the unified Worker, extracts the Windows x64 ZIP outside the checkout, and runs its own double-click launcher in browser smoke mode. North and South found separate charters on the same coast. North refreshes and recovers its charter. Closing both maps shuts down the harness. A separate visible run of the extracted launcher opened the second captain with 2 and Enter; a blank Enter closed both windows and exited with status 0. The kit includes the Worker, its two SQL schemas and the required installed libraries. The synthetic issuer and identity selection live in the desktop harness. The browser opens at the ordinary game root; all game and issuer traffic runs locally. A new launch uses disposable D1 storage and 45-second tides. Node 24 and an installed Chrome or Edge are prerequisites.
+
+`npm.cmd run test:playtest-editions` exercises the shipping fetch handler. One coast is created in the candidate; the other is created by building Git revision `0f8e4ee`, before both rule additions. Each captain captures the same approach and files the T10 order for Ochre Light. After replacing the earlier Worker and reopening D1, seats and the sealed order survive. The harness moves only due dates in disposable storage and makes ordinary concurrent player visits to resolve them.
+
+| Matched outcome | Fresh coast | Continuing earlier coast |
+| --- | --- | --- |
+| Pearl offer after taking the Light | 4 stores for the title. One sale settled at T12. | Deed rejected. The captain retained the Light at T12. |
+| Joiner offers a two-store high walk before the surge | Accepted. Public route opens at T21. | Order rejected. Original recovery applies. |
+| Rose barge, same cargo and buyer | 5 credits at T22 | 5 credits at T26 |
+
+The packaged first-watch regression also recovered the old match and solo save, accepted two simultaneous orders, rejected three missing or incorrect database bindings, and finished with zero browser errors. The world rules suite passed 167 tests.
+
+Each world produced 22 distinct tide records from T5 through T26. Repeat visits left the settled world intact. The portable snapshot verifier previously rejected a legal T19 high walk. It now accepts that state only on an eligible coast with the correct crest opening. Both editions round-tripped into empty local D1 with matching snapshot hashes. Tests also reject a missing edition flag and a false opening date before any row is restored. This covers a populated four-region coast from the named revision; other historical editions and live identity or scheduler behavior were outside this test.
+
 ## Preparing Reedbank for the spring surge
 
 A worked Reedbank announces its T21 surge at T17. On new four-region charts a captain with a free crew can review and confirm **Raise towpath · 2 stores** at Galehaven Smokehouse through T19. Accepted work uses the single Willow Cut raft and protects the public barge landing through the surge. The builder gives up that tide’s order and the later three-credit timber sale. Waiting keeps the raft available for a one-store emergency repair or sale. All captains can also choose the ridge. Existing regional saves retain their original contracts.

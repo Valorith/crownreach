@@ -31,6 +31,8 @@
     "world:relief": "node world/server.mjs --relief",
     "world:coast": "node world/server.mjs --coast",
     "world:solo:check": "node tests/solo-soundings.mjs --node",
+    "playtest:windows": "node scripts/package-windows-playtest.mjs",
+    "test:playtest-editions": "npm run build:unified && node tests/playtest-editions.mjs",
     "world:playtest": "node world/playtest.mjs",
     "world:playtest:check": "node world/playtest-browser.mjs",
     "world:frontier:campaign": "node world/frontier-campaign.mjs",

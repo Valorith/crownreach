@@ -4,6 +4,12 @@ Crownreach’s local game is a persistent four-region world. Found a crown or a 
 
 [Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). Play solo as a guest or sign in with Google to host, join or rejoin human tables. [Hosted setup and access](SITES.md).
 
+## Local Windows playtest
+
+Double-click **Play Crownreach.cmd** to open the map. Choose a charter and give it a name. For a second player on this PC, type **2** in the launcher window and press Enter. Each captain gets a private browser window in the same world. Tides last 45 seconds. Press **Enter** on a blank line in the launcher or close all playtest windows to finish. The next launch starts a fresh coast.
+
+The Windows x64 kit runs with Node 24 and an installed Chrome or Edge. Extract the entire ZIP before opening the launcher. The kit includes the game and its libraries and runs offline. For a new copy from this prepared checkout, run `npm.cmd run playtest:windows`. The builder tests the extracted game and writes `outputs/windows-playtest/Crownreach-Windows-x64.zip`.
+
 ## Play the unified local world
 
 With Node 24 and the pinned dependencies installed, run `npm.cmd start -- --fixture-accounts` and open `http://127.0.0.1:4190/`. Pick a local test account. Use a separate browser profile for the other captain. The map opens in 3D. **2D chart** shows the same holdings, charter and tide. Select a harbour on the paper chart or use its keyboard-accessible index. **3D world** returns to the same selection. Both views use the same order slip. The logbook remains available for screen readers and graphics-free play.
