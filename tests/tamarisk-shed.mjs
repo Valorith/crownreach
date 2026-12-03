@@ -10,6 +10,8 @@ import {openPackagedGame} from './fixtures/playtest-worker.mjs'
 import {PERIOD} from '../world/engine.mjs'
 
 const output=path.resolve('outputs/tamarisk-shed-bay'),scratch=await mkdtemp(path.join(os.tmpdir(),'crownreach-shed-'))
+const rigging=process.argv.includes('--rigging')
+const comparison=path.resolve('outputs/tamarisk-rigging',process.argv.includes('--baseline')?'before':'after')
 const pictures=[]
 const capture=process.argv.includes('--capture')
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
@@ -81,6 +83,28 @@ async function campaign(fit){
     await pages[0].waitForTimeout(350);await act(0,pages[0].locator('#deck-close'))
     await pages[0].waitForTimeout(160)
     if(capture)pictures.push(await pages[0].screenshot({clip:{x:315,y:78,width:635,height:463}}))
+    if(rigging){
+      const writes=[]
+      const watch=req=>{if(!['GET','HEAD'].includes(req.method()))writes.push(req.method()+' '+new URL(req.url()).pathname)}
+      for(const page of pages)page.on('request',watch)
+      try{
+        for(const i of [0,1]){
+          const page=pages[i]
+          if(i){await visit(i,'rose');await act(i,page.locator('#deck-close'))}
+          await page.bringToFront()
+          assert.equal(await page.locator('#deck-name').isVisible(),false)
+          assert.equal((await state(i)).interregions.regions[0].wellWorks.fit??'basic',fit)
+          await page.screenshot({path:path.join(comparison,fit+(i?'-phone':'-desktop')+'.png')})
+          if(i){
+            // Actual exposed pulley or awning face in the fixed 390 px well view.
+            await page.touchscreen.tap(fit==='derrick'?281:250,291)
+            await page.locator('#deck-name').getByText('Tamarisk Well',{exact:true}).waitFor()
+            await act(i,page.locator('#deck-close'))
+          }
+        }
+      }finally{for(const page of pages)page.off('request',watch)}
+      assert.deepEqual(writes,[])
+    }
     // Fixed camera, on the visible salt load in the normal close view.
     await pages[0].mouse.click(481,425)
     await pages[0].locator('#deck-name').getByText('Fennec salt dray',{exact:true}).waitFor()
@@ -112,9 +136,10 @@ async function campaign(fit){
   }finally{try{await closeProfiles()}finally{await game.close()}}
 }
 try{
+  if(rigging)await mkdir(comparison,{recursive:true})
   if(capture)await mkdir(output,{recursive:true})
   browser=await chromium.launch({executablePath:chrome,headless:true})
-  for(const fit of ['basic','gallery','derrick'])await campaign(fit)
+  for(const fit of (rigging?['basic','derrick']:['basic','gallery','derrick']))await campaign(fit)
   if(capture){
     const page=await browser.newPage({viewport:{width:1536,height:466},deviceScaleFactor:1})
     const captions=[['Pack shed','One reserve. Dispatch to an empty rack in clear weather.'],

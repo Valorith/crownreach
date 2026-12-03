@@ -1996,13 +1996,23 @@ function tamariskWorks(b,works){
         rings(b,bx+dx,y,bz+dz,[[.095,0,.078],[.075,.075,.065]],6,clay)
         beam(b,[bx+dx,y+.06,bz+dz],[bx,y+.88,bz],.038,wood)
       }
-      beam(b,[bx,y+.78,bz-.24],[bx,y+.98,bz+.48],.045,'#986442')
-      beam(b,[bx,y+.42,bz],[bx,y+.93,bz+.36],.028,lime)
-      rings(b,bx,y+.77,bz-.24,[[.12,0,.09],[.11,.14,.08]],6,glaze)
-      beam(b,[bx,y+.95,bz+.45],[bx,y+.32,bz+.45],.009,wood)
-      beam(b,[bx-.09,y+.29,bz+.45],[bx+.09,y+.29,bz+.45],.023,glaze)
-      beam(b,[bx-.09,y+.29,bz+.45],[bx,y+.34,bz+.45],.011,wood)
-      beam(b,[bx+.09,y+.29,bz+.45],[bx,y+.34,bz+.45],.011,wood)
+      // Swing the jib across the skid so the tackle reads clear of the mast.
+      const head=[bx-.10,y+1.13,bz+.44],tail=[bx+.055,y+.76,bz-.23]
+      beam(b,tail,head,.057,wood)
+      beam(b,[bx,y+.48,bz],[bx-.08,y+1.04,bz+.30],.033,'#c39460')
+      rings(b,tail[0],tail[1]-.02,tail[2],[[.12,0,.085],[.105,.15,.08]],6,glaze)
+      rings(b,head[0],head[1]-.055,head[2],[[.056,0,.045],[.068,.056,.054],[.046,.10,.042]],6,'#dfae67')
+      // The empty slatted cradle is permanent handling gear. Only the actual
+      // reserve and cart carry salt. The two falls and open bridle read in silhouette.
+      const cx=head[0],cz=head[2],deck=y+.31,bridle=y+.57
+      for(const side of [-1,1]){
+        beam(b,[cx+side*.028,head[1]-.036,cz],[cx+side*.019,bridle,cz],.015,'#514238')
+        beam(b,[cx,bridle,cz],[cx+side*.131,deck+.022,cz],.021,wood)
+        beam(b,[cx+side*.125,deck,cz-.068],[cx+side*.125,deck,cz+.068],.023,glaze)
+      }
+      for(const dz of [-.055,.055]){
+        beam(b,[cx-.135,deck,cz+dz],[cx+.135,deck,cz+dz],.026,'#c4915c')
+      }
     }
   }
 }

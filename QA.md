@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Tamarisk loading derrick
+
+At the same tide-10 camera position, the old hoist's spreader lined up with the skid and its rope nearly disappeared against the paving. The revised jib reaches across the skid and suspends an empty slatted cradle on a triangular bridle. The salt stays on the approaching cart. The geometry shares the original well pick ID, material and draw batch. The extra four square-section beams and one six-sided pulley add 62 triangles to the fitted model. There is no new animation loop.
+
+Run `npm run build:unified`, then `node tests/tamarisk-shed.mjs --rigging` and `node tests/unified-package.mjs`. The regional test founds two synthetic merchant charters through the local Worker. The 390 px builder confirms the shed, then either keeps it or fits the derrick. Both profiles close before the fit settles. On restart only the builder sees the pending fit. Both see the same public works after settlement (T7 shed, T8 derrick). At T10, the desktop observer closes the inspector with the keyboard. The touch builder closes it and selects the awning or the exposed pulley by tapping the geometry. The inspection sequence issued zero modifying requests in each branch. The salt dray remained selectable across the chart round trip. The normal public reserve and dispatch checks passed.
+
+The before and after phone views of the basic shed were byte-identical. Reduced-motion desktop (1120 × 760) and touch (390 × 844) were exercised in Chromium emulation. Human recognition and physical-device frame time remain unmeasured. The comparison is in `outputs/tamarisk-rigging/tamarisk-hoist.png`; the original model source is `world/coast-mesh.js`. The shipped Windows kits were outside this rehearsal.
+
 ## Wheel reversal at Galehaven
 
 A captain followed a real Rose Steps salt barge into Galehaven Smokehouse. At an 1120 × 760 close view, the test aimed at the wharf 75 CSS pixels off centre and sent six wheel deltas, changing both anchor and direction after the third. On `e31874e`, two first frames continued in the wrong direction, then the scale changed another 3.42% after the final input. The wheel now applies each delta from the displayed scale. Button and landmark travel retain their easing. A wheel update can use the existing active desktop render cadence until its first draw.
