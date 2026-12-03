@@ -202,8 +202,9 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       anchors.push(end,pin(plan.source),...approaches.map(({site})=>pin(site)))
       placed.push({x:end.x-36,y:end.y,w:64,h:16})
     }
-    function label(b,p,side=0){
-      const bw=b.offsetWidth,bh=b.offsetHeight
+    const labels=[]
+    function queueLabel(b,p,side=0){labels.push({b,p,side})}
+    function placeLabel({b,p,side,bw,bh}){
       const dx=bw/2+12,dy=bh/2+10
       const offsets=side?[[side*dx,0],[0,-dy],[0,dy],[-side*dx,0],[-dx,dy],[dx,dy],[-dx,-dy],[dx,-dy]]:[[0,dy],[0,-dy],[-dx,0],[dx,0]]
       let best
@@ -219,17 +220,16 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       b.style.left=x+'px';b.style.top=y+'px';placed.push({x,y,w:bw,h:bh})
       return 'M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+'L'+x+' '+y
     }
-    const lines=[]
     gateMark.hidden=!gate||trace||tracking||planning
-    if(!gateMark.hidden)lines.push(label(gateMark,pin(note?.tile??gate.tile),-1))
+    if(!gateMark.hidden)queueLabel(gateMark,pin(note?.tile??gate.tile),-1)
     regions.forEach((b,i)=>{
       const id=positions[i][0],current=homeRegion===id
       b.hidden=trace||tracking||planning;b.setAttribute('aria-pressed',String(current))
-      if(!b.hidden)lines.push(label(b,pin(current&&!(towRequested&&id==='market')?selected:id)))
+      if(!b.hidden)queueLabel(b,pin(current&&!(towRequested&&id==='market')?selected:id))
     })
     for(const {site,button} of crossings){
       button.hidden=trace||tracking||planning||!button.title
-      if(!button.hidden)lines.push(label(button,pin(site)))
+      if(!button.hidden)queueLabel(button,pin(site))
     }
     traceLine.style.display=crossing.style.display=trace?'':'none'
     if(trace){
@@ -238,14 +238,14 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       traceLine.dataset.closed=String(Boolean(q.reason))
       crossing.setAttribute('transform','translate('+cross.x+' '+cross.y+')')
       const ui=tools[0]
-      lines.push(label(ui.source,pin(cord.source),-1))
-      for(const [i,id] of outlets.entries())lines.push(label(ui.choices[i],pin(id),id==='winch'?-1:1))
+      queueLabel(ui.source,pin(cord.source),-1)
+      for(const [i,id] of outlets.entries())queueLabel(ui.choices[i],pin(id),id==='winch'?-1:1)
     }
     origin.hidden=!planning
     if(planning){
       origin.firstChild.textContent=ochre.nodes[plan.source].name
       origin.setAttribute('aria-description','Salt supplier for Galehaven Smokehouse')
-      lines.push(label(origin,pin(plan.source),1))
+      queueLabel(origin,pin(plan.source),1)
     }
     for(const [index,{way,site,button,line}] of approaches.entries()){
       button.hidden=!planning;line.style.display=planning?'':'none'
@@ -256,7 +256,7 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       button.setAttribute('aria-label','Inspect '+ochre.nodes[site].name+', '+button.lastChild.textContent)
       line.dataset.chosen=String(chosen)
       line.setAttribute('points',surveyPaths[index].map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '))
-      lines.push(label(button,pin(site),-1))
+      queueLabel(button,pin(site),-1)
     }
     harbour.hidden=!tracking;warning.hidden=!tracking||!trip?.warning
     now.style.display=quay.style.display=crate.style.display=tracking?'':'none'
@@ -284,10 +284,13 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
       }
       const current=points[0]??pin(trip.at)
       crate.setAttribute('transform','translate('+current.x+' '+current.y+')')
-      lines.push(label(harbour,end,-1))
-      if(trip.warning)lines.push(label(warning,pin(trip.warning.site),1))
+      queueLabel(harbour,end,-1)
+      if(trip.warning)queueLabel(warning,pin(trip.warning.site),1)
     }
-    leaders.setAttribute('d',lines.join(''));shadow.setAttribute('d',d);course.setAttribute('d',d)
+    // Measure once visibility and captions are final. Moving each absolutely
+    // positioned label between sibling size reads would force a layout per pin.
+    for(const label of labels){label.bw=label.b.offsetWidth;label.bh=label.b.offsetHeight}
+    leaders.setAttribute('d',labels.map(placeLabel).join(''));shadow.setAttribute('d',d);course.setAttribute('d',d)
   }
   return {sync,draw,select,boundary}
 }

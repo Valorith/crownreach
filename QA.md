@@ -1,5 +1,21 @@
 # Crownreach release checklist
 
+## Reedbank pan and strategic zoom
+
+On a local packaged Worker, two synthetic captains delivered salt and built the Reedbank loft floor and roof. A second Rose Steps barge reached the working town during a 60-move close pan. Each run then zoomed out to the regional landmarks. Run `npm run build:unified` followed by `node tests/reedbank-pan-budget.mjs`. It uses six disposable browser contexts and Worker fixtures sequentially, three per viewport. The benchmark instruments camera callbacks and renderer submission in the served client, and uses Chrome's layout counters. Each trip checked that freight was animated during the pan and that navigating made zero modifying requests.
+
+Median across three runs per build, comparing 95f3406 with batched atlas-label measurement:
+
+| Strategic zoom | Before | After |
+| --- | ---: | ---: |
+| Desktop layouts per chart callback | 5.09 | 2.74 |
+| Desktop time in chart callbacks per zoom | 22.8 ms | 16.8 ms |
+| 390 px, 4× CPU layouts per zoom | 157 | 78 |
+| 390 px, 4× CPU time in chart callbacks per zoom | 85.6 ms | 60.9 ms |
+| 390 px, 4× CPU browser layout time per zoom | 34.1 ms | 25.7 ms |
+
+The atlas finishes updating captions and visibility, measures visible labels together, and then positions them in their existing collision order. Close-pan p90 frame intervals stayed around 17.1 ms desktop and 35.1 ms narrow. The wide view still submitted 73 draw calls and 134,852 triangles per median frame. These measurements support less main-thread work at overview zoom. They do not establish higher frame rates or physical-phone battery savings. Machine: Windows, i9-14900KF, RTX 4070 SUPER via ANGLE/D3D11, headless Chrome 158.0.8127.37. The narrow run throttles the CPU on the same desktop GPU.
+
 ## Locate an underway load after a cold return
 
 At tide 7 a salt barge from Rose Steps is at Sirocco Slip, bound for Galehaven. A different captain has built and fitted the public Tamarisk derrick. After closing the cargo inspector on `6fdbb72`, finding it again through Regions and Ochre March reset a chosen desktop camera span from 8.973 to 4.45, and a phone span from 10.284 to 5.1. The captain's slip now names the endpoints and current stop for their own loaded regional freight. Activating it pans once to the vehicle while keeping the lens. Inspecting the upgraded well also leaves the slip within reach. Filed orders retain their existing review flow.
