@@ -184,3 +184,37 @@ test('one well plot charges only its settled builder; old and custom markets kee
   put(old,a,load('fennec','barge'));advance(old,10)
   assert.equal(state(old,a).own.receipt.result,'sold');assert.equal(state(old,a).regions[0].wellWorks,undefined)
 })
+
+test('one public Tamarisk bay serves either a dust shortage or a busy clear rack',()=>{
+  for(const [start,buyers,end] of [[12,2,14],[17,1,19]]){
+    for(const fit of [null,'gallery','derrick']){
+      const {w,a,b}=coast();openAtlas(w)
+      assert.throws(()=>put(w,b,buildWell('gallery')),/Tamarisk/)
+      put(w,a,buildWell('shed'));tick(w)
+      const m=w.interregions.markets.ochre,basic=structuredClone(m.wellWorks)
+      const old=structuredClone(w);delete old.interregions.markets.ochre.shedBay
+      assert.equal(openAtlas(old),false);assert.throws(()=>put(old,b,buildWell('gallery')),/Tamarisk/)
+      const control=structuredClone(w)
+      if(fit){
+        const prior=chart(w,a)
+        put(w,b,buildWell(fit));assert.deepEqual(chart(w,a),prior)
+        put(w,a,buildWell(fit));tick(w);tick(control)
+        assert.deepEqual([m.wellWorks.plan,m.wellWorks.built,m.wellWorks.fit],['shed',basic.built,fit])
+        assert.equal([a,b].reduce((n,s)=>n+control.kingdoms[s].stores-w.kingdoms[s].stores,0),2)
+        assert.throws(()=>put(w,a,buildWell(fit==='gallery'?'derrick':'gallery')),/Tamarisk/)
+      }
+      advance(w,start)
+      assert.equal(m.wellWorks.held,true)
+      put(w,a,load('rose','ridge'));if(buyers===2)put(w,b,load('rose','barge'))
+      const cold=JSON.parse(JSON.stringify(w));advance(cold,end);advance(w,end);assert.deepEqual(cold,w)
+      const release=fit===(buyers===2?'gallery':'derrick')
+      assert.equal(m.supply.rose,2-buyers+Number(release))
+      assert.equal(m.wellWorks.held,!release)
+      if(release){
+        const c=found(w,'New packer',undefined,'merchant')
+        put(w,c,load('rose','barge'));advance(w,end+8)
+        assert.equal(state(w,c).own.receipt.result,'sold')
+      }
+    }
+  }
+})

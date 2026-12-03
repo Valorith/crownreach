@@ -1,5 +1,30 @@
 # Crownreach release checklist
 
+## Tamarisk Well · a second-stage public loading bay
+
+On a newly founded four-region coast, choose **Regions → Ochre March → Visit Tamarisk Well**. Build a pack shed for two stores and one crew order. Once it stands, any free captain can propose one permanent fitting for the same bay, also for two stores and one order. Review the effect and confirm. A losing simultaneous proposal spends nothing. Only the settled fitting appears on the map. Existing worlds keep their original Tamarisk construction, including pending builds and the original cistern. Custom curing contracts keep their original exclusions.
+
+All three designs use the same one-lot reserve from actual Fennec overflow or a paid pitch lift. The shed continues to serve Rose Steps. Ridge and barge travel, prices, producer caps and competition for the public rack use their existing rules.
+
+| Equal-time public supply at Rose Steps | Basic shed | Storm gallery | Loading derrick |
+| --- | ---: | ---: | ---: |
+| Two booked loads emptied the rack before dust on T14 | 0 | **1** | 0 |
+| One booked load left one lot before clear weather on T19 | 1 | 1 | **2** |
+
+A gallery keeps the covered passage working through dust when the rack is empty. A derrick can move its reserve into the second space in clear weather. Each release consumes the reserve. The successful late merchant in each favorable rules fixture still booked transport and completed a sale at Galehaven.
+
+Three packaged Worker/D1 browser campaigns each used two independently signed synthetic accounts. One captain booked Frost-to-Fennec pitch. A later captain built the shed, compared the fitting terms on a 390 px touch screen, and confirmed the chosen proposal. Both browser profiles closed and the Worker restarted with the same disposable D1 before the upgrade settled. The sealed proposal remained private, both captains saw the settled stage, the pitch paid two credits, and the cart delivered salt to the reserve on T11. A desktop click selected the cart next to each model. The phone kept the same selection through a 2D/3D round trip. The live gallery trial measured 185 px of dray movement and wheel-anchor drift of 0.19 px on desktop and 0.26 px on emulated touch. Neither a physical phone nor an unaided human strategy comparison was part of this run.
+
+[Three fixed-camera tide-10 views](outputs/tamarisk-shed-bay/tamarisk-progression.png). The original mesh additions are in `world/coast-mesh.js`, batched with the existing shed and using its tile picking. The rules and stage names use the built-in regional construction catalog in `world/regional-catalog.js`. Both stages reuse existing item marks. These are authored site fittings.
+
+```powershell
+npm.cmd run build:unified
+node tests/tamarisk-shed.mjs --capture
+npm.cmd run world:test
+node world/preview/canonical-campaign.mjs --lift-reserve --dray-yard --fit-dray=gallery
+npm.cmd run test:unified-package -- --first-watch
+```
+
 ## Selecting moving freight at the edge of the map
 
 On Windows Chrome 158.0.8127.37 at 390 × 844, the visible blue cover of the arriving Rose lighter moved about 37 CSS pixels in one paint between sampling the target and delivering the touch. The page did not scroll, and the contact coordinates still matched the sampled coordinates. The older picker also waited until release, so even a good press could lose a moving cart or select a passing vessel instead of the underlying tile.

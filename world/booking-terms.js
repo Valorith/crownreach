@@ -1,4 +1,4 @@
-import {wellPlans,wellCost,nextLiftWindow} from './regional-catalog.js'
+import {wellBlueprint,wellCost,nextLiftWindow} from './regional-catalog.js'
 import {whiteReach,leePassage} from './winter-catalog.js'
 import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
 
@@ -12,10 +12,10 @@ export function bookingTerms(v,cmd){
     name:a.itemEdition?.items[id]?.label??name,route,stock,result,cost,available:Boolean(available)
   })
   if(cmd.type==='well-build'){
-    const m=a.regions.find(r=>r.id==='ochre'),plan=wellPlans[cmd.plan]
-    if(!plan||m?.wellWorks!==null)return null
+    const m=a.regions.find(r=>r.id==='ochre'),plan=wellBlueprint(m,cmd.plan)
+    if(!plan)return null
     return paper('works/tamarisk/'+cmd.plan,plan.mark,plan.name,'Tamarisk Well · public works',
-      (a.winter?.panLift?.wellCart?'One reserve for Fennec harvest or lifted salt':'Store one overflow Fennec harvest'),plan.effect+' Open to all captains.',
+      m.wellWorks?'One shed bay · shares the existing reserve':(a.winter?.panLift?.wellCart?'One reserve for Fennec harvest or lifted salt':'Store one overflow Fennec harvest'),plan.effect+' Open to all captains.',
       wellCost+' stores · permanent choice',k.stores>=wellCost&&!occupied)
   }
   if(cmd.type==='winter-transfer'){

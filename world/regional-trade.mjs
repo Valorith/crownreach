@@ -1,4 +1,4 @@
-import {regionalCatalog,wellPlans,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
+import {regionalCatalog,wellPlans,wellBlueprint,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {forecast} from './weather.mjs'
 import {greatSites} from '../public/great-chart.js'
@@ -18,7 +18,7 @@ export function openAtlas(w){
   const opened=openJungleRoads(w)
   const newFishery=openFishery(w)
   if(newMarch&&newFishery){
-    Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null,highWalk:true})
+    Object.assign(w.interregions.markets.ochre,{wellWorks:null,shedBay:true,shoreHarvest:null,highWalk:true})
     w.interregions.winter.panLift.wellCart=true
   }
   return newFishery||opened
@@ -109,9 +109,9 @@ export function openRegionalRoads(w){
 export function regionalOrder(w,k,cmd,limit){
   const cfg=regionalCatalog[cmd.region],m=w.interregions?.markets[cmd.region],trader=w.interregions?.traders[k.seat]
   if(cmd.type==='well-build'){
-    if(cmd.region!=='ochre'||m?.wellWorks!==null||commission(w)||!Object.hasOwn(wellPlans,cmd.plan)||
+    if(cmd.region!=='ochre'||!wellBlueprint(m,cmd.plan)||commission(w)||
       Object.keys(cmd).length!==3||k.stores<wellCost||k.cargo||trader?.cargo)
-      throw Error('Tamarisk needs its open plot, a free crew and two stores.')
+      throw Error('Tamarisk needs the available plot or shed bay, a free crew and two stores.')
     return {type:'well-build',region:'ochre',plan:cmd.plan}
   }
   if(cmd.type==='ward-build'){
@@ -160,7 +160,7 @@ export function regionalView(w,k,limit){
     const offers=contract?Object.fromEntries(producers(cfg).map(source=>{
       const good=panGood(contract,source);return [source,{good,price:saleBid(price,contract,good)}]
     })):null
-    return {...river,...(Object.hasOwn(m,'shoreHarvest')?{shoreBed:true}:{}),...(shore?{shore}:{}),...(!contract&&Object.hasOwn(m,'wellWorks')?{wellWorks:m.wellWorks&&{...m.wellWorks}}:{}),...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
+    return {...river,...(Object.hasOwn(m,'shoreHarvest')?{shoreBed:true}:{}),...(shore?{shore}:{}),...(!contract&&Object.hasOwn(m,'wellWorks')?{wellWorks:m.wellWorks&&{...m.wellWorks},...(m.shedBay?{shedBay:true}:{})}:{}),...(offers?{offers}:{}),id:key,stock:m.stock,supply:{...m.supply},price,till:m.till,cured:m.cured,loadCost:saltCost(w),
       courses:Object.fromEntries(Object.keys(cfg.courses).map(c=>[c,arrival(cfg,c,0,w.tide+2,m.towpath)])),
       nextDust:Array.from({length:cfg.weather.cycle},(_,i)=>w.tide+i+1).find(t=>dustAt(cfg,t))}
   }),drawRoom:k?Math.max(0,limit-k.stores):0,own:k?atlas.traders[k.seat]??{credit:0,cargo:null,receipt:null}:null}
@@ -191,7 +191,9 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     }
     if(works){
       const plan=wellPlans[works.plan]
-      if(works.held&&!m.supply[plan.target]&&dustAt(cfg,tide)===(plan.window==='dust')){
+      const room=m.supply[plan.target]<(works.fit==='derrick'?2:1)
+      const weather=works.fit==='gallery'||dustAt(cfg,tide)===(plan.window==='dust')
+      if(works.held&&room&&weather){
         m.supply[plan.target]++;works.held=false;works.released=tide
       }else if(overflow)works.held=true
     }
@@ -262,9 +264,10 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     for(const k of sorted){
       if(k.order?.type!=='well-build')continue
       const {plan}=k.order;k.order=null
-      if(m.wellWorks!==null||contract||k.stores<wellCost||k.cargo||atlas.traders[k.seat]?.cargo)continue
+      if(!wellBlueprint(m,plan)||contract||k.stores<wellCost||k.cargo||atlas.traders[k.seat]?.cargo)continue
       k.stores-=wellCost
-      m.wellWorks={plan,held:false,built:tide}
+      if(m.wellWorks){m.wellWorks.fit=plan;m.wellWorks.fitted=tide}
+      else m.wellWorks={plan,held:false,built:tide}
     }
   }
   settleWinter(w,crowns,tide)

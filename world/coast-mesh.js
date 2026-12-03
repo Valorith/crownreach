@@ -1920,6 +1920,36 @@ function tamariskWorks(b,works){
       beam(b,[x+dx,y+.13,z+.05],[x+dx,y+.065,z+.61],.039,wood)
     }
     for(const dz of [.11,.26,.41])beam(b,[x-.22,y+.14-(dz-.11)*.12,z+dz],[x+.22,y+.14-(dz-.11)*.12,z+dz],.026,'#cca574')
+    // A single bay alongside the skid, clear of the working cart's wheel ruts.
+    const bx=x+.53,bz=z+.10
+    if(works.fit==='gallery'){
+      // Three rounded windbreak ribs frame an open-sided, reed-lined salt gallery.
+      for(const end of [-.35,0,.35]){
+        for(const side of [-1,1])rings(b,bx+side*.17,y,bz+end,[[.077,0,.065],[.059,.32,.052]],6,clay)
+        for(let i=0;i<6;i++){
+          const rib=j=>[bx+.19*Math.cos(j*Math.PI/6),y+.32+.19*Math.sin(j*Math.PI/6),bz+end]
+          beam(b,rib(i),rib(i+1),.030,lime)
+        }
+      }
+      for(let i=0;i<8;i++){
+        const slat=(j,d)=>[bx+.185*Math.cos(j*Math.PI/8),y+.32+.185*Math.sin(j*Math.PI/8),bz+d]
+        b.quad(slat(i,-.37),slat(i,.37),slat(i+1,.37),slat(i+1,-.37),i%3?'#bd834e':'#dfab6a')
+      }
+      for(const h of [.12,.22])beam(b,[bx+.17,y+h,bz-.35],[bx+.17,y+h,bz+.35],.035,wood)
+    }else if(works.fit==='derrick'){
+      // Drum, splayed feet and a high braced jib over the transfer end of the skid.
+      for(const [dx,dz] of [[-.15,-.20],[.19,-.14],[.05,.19]]){
+        rings(b,bx+dx,y,bz+dz,[[.095,0,.078],[.075,.075,.065]],6,clay)
+        beam(b,[bx+dx,y+.06,bz+dz],[bx,y+.88,bz],.038,wood)
+      }
+      beam(b,[bx,y+.78,bz-.24],[bx,y+.98,bz+.48],.045,'#986442')
+      beam(b,[bx,y+.42,bz],[bx,y+.93,bz+.36],.028,lime)
+      rings(b,bx,y+.77,bz-.24,[[.12,0,.09],[.11,.14,.08]],6,glaze)
+      beam(b,[bx,y+.95,bz+.45],[bx,y+.32,bz+.45],.009,wood)
+      beam(b,[bx-.09,y+.29,bz+.45],[bx+.09,y+.29,bz+.45],.023,glaze)
+      beam(b,[bx-.09,y+.29,bz+.45],[bx,y+.34,bz+.45],.011,wood)
+      beam(b,[bx+.09,y+.29,bz+.45],[bx,y+.34,bz+.45],.011,wood)
+    }
   }
 }
 

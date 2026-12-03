@@ -47,8 +47,14 @@ export async function liftReserve({pages,read,reach,act,captures,coastal}){
   await confirm(1,yard.getByRole('button',{name:/Confirm build/}))
   await reach(9)
   const dray=process.argv.includes('--dray-yard')?await import('./dray-yard.mjs'):null
+  const fit=process.argv.find(arg=>/^--fit-dray=(gallery|derrick)$/.test(arg))?.split('=')[1]
+  if(fit){
+    assert.ok(dray);await visit(1,'rose');await act(1,yard.getByRole('button',{name:'Visit Tamarisk Well',exact:true}))
+    await act(1,yard.locator('[data-design="'+fit+'"]'));await confirm(1,yard.locator('.booking-confirm'))
+  }
   if(dray)await dray.prepareDray({pages,act,visit})
   if(dray)await dray.drayTide(pages[0],()=>reach(10));else await reach(10)
+  if(fit)assert.equal((await read(0)).interregions.regions[0].wellWorks.fit,fit)
   if(dray)await dray.inspectDray({pages,act,read,captures})
   const v=await read(1),m=v.interregions.regions[0],w=v.interregions.winter,paid=(await read(0)).interregions.own.winterReceipt
   assert.equal(paid.course,coastal?'cutter':'pans');assert.equal(m.wellWorks.plan,'shed')

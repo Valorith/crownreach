@@ -1,7 +1,7 @@
 import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {ochre,wellPlans,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {ochre,wellPlans,wellFittings,wellBlueprint,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -234,9 +234,11 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const worksPanel=document.createElement('section');worksPanel.className='tamarisk-works';el.append(worksPanel)
   const wellNote=document.createElement('p');wellNote.setAttribute('role','status');worksPanel.append(wellNote)
   const ticket=bookingSlip(worksPanel,{readChart,file,reload})
-  const plans=Object.entries(wellPlans).map(([key,plan])=>{
-    const b=add(worksPanel,plan.name,key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,cancelWorks))
-    b.lastChild.textContent=plan.name+' · '+ochre.nodes[plan.target].name
+  const designs={...wellPlans,...wellFittings}
+  const plans=Object.entries(designs).map(([key,plan])=>{
+    const b=add(worksPanel,plan.name,Object.hasOwn(wellFittings,key)?plan.mark:key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,cancelWorks))
+    b.lastChild.textContent=plan.name+' · '+(plan.cue??ochre.nodes[plan.target].name)
+    b.dataset.design=key
     b.title=plan.effect;b.setAttribute('aria-description',plan.effect)
     return b
   })
@@ -250,13 +252,13 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     el.classList.toggle('tamarisk-desk',active);worksPanel.hidden=!active;ticket.sync(v,id)
     nav.find(([key])=>key==='well')[1].hidden=!Object.hasOwn(m,'wellWorks')
     if(!active)return
-    const works=m.wellWorks,plan=wellPlans[works?.plan],pending=v.me?.order?.type==='well-build'
+    const works=m.wellWorks,plan=designs[works?.fit??works?.plan],pending=v.me?.order?.type==='well-build'
     const lift=v.interregions.winter?.panLift
-    const line=works?plan.name+' · '+(lift?.cartDue?'Fennec salt cart due T'+lift.cartDue:works.held&&lift?.received===v.tide?'1 lift lot received':works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
-      pending?wellPlans[v.me.order.plan].name+' filed for T'+(v.tide+1):
+    const line=pending?designs[v.me.order.plan].name+' filed for T'+(v.tide+1):works?plan.name+' · '+(lift?.cartDue?'Fennec salt cart due T'+lift.cartDue:works.held&&lift?.received===v.tide?'1 lift lot received':works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
+
       'One public plot · '+wellCost+' stores. '+(lift?.wellCart?'Holds one Fennec harvest or lift lot.':'Save one overflow harvest from Fennec.')
     if(wellNote.textContent!==line)wellNote.textContent=line
-    for(const b of plans){b.hidden=Boolean(works||pending);b.disabled=running||!v.me||v.settling||v.me.stores<wellCost||Boolean(v.me.cargo||v.interregions.own?.cargo)}
+    for(const b of plans){b.hidden=Boolean(pending||!wellBlueprint(m,b.dataset.design));b.disabled=running||!v.me||v.settling||v.me.stores<wellCost||Boolean(v.me.cargo||v.interregions.own?.cargo)}
     cancelWorks.hidden=!pending;visitPan.lastChild.textContent='Visit '+ochre.nodes[plan?.target??'fennec'].name
   }
   function quoteKey(v,id,way){

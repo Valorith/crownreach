@@ -56,6 +56,16 @@ export const wellPlans={
   cistern:{name:'Brine cistern',mark:'keg',target:'fennec',window:'dust',effect:'Refill empty Fennec Pans during dust.'},
   shed:{name:'Pack shed',mark:'trestles',target:'rose',window:'clear',effect:'Send a lot to empty Rose Steps in clear weather.'}
 }
+// Both fittings occupy the one loading bay beside the existing public shed.
+export const wellFittings={
+  gallery:{name:'Storm gallery',cue:'Empty rack in dust',mark:'canvasHall',target:'rose',effect:'Send the reserve to empty Rose Steps even during dust.'},
+  derrick:{name:'Loading derrick',cue:'Half rack in clear weather',mark:'trestles',target:'rose',effect:'In clear weather, top up Rose Steps with one lot still on its rack.'}
+}
+export function wellBlueprint(m,key){
+  if(m?.wellWorks===null&&Object.hasOwn(wellPlans,key))return wellPlans[key]
+  if(m?.shedBay===true&&m.wellWorks?.plan==='shed'&&!m.wellWorks.fit&&Object.hasOwn(wellFittings,key))return wellFittings[key]
+  return null
+}
 export const wellCost=2
 export const regionalCatalog={ochre}
 export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
