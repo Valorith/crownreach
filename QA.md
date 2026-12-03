@@ -2572,3 +2572,19 @@ Reused the existing local unified Worker, SHA-256 `e14c82754b7e4e378158a791d6f4c
 - `node tests/kit-save-reopen.mjs --candidate-read-only outputs/windows-playtest/editions/d085ef00ff62/Crownreach-Windows-x64.zip` — The older packaged Worker created a synthetic coast and a sealed Fennec barge order. Following a cold Worker switch, the candidate reopened both identities, preserved order privacy and left all world, charter and tide rows identical.
 
 Local gate passed. The same-origin public release still needs a supported isolated world database binding or supported equivalent, authorized backup/restore and rollback proof, and end-to-end Google-only sign-in and rejoin with independent real accounts. Always-on tides also need a verified authorized unattended writer. The tests establish visitor-driven settlement, synthetic identity and emulated touch only. Screenshot from this run: `outputs/checkpoint-d82474d/20261203-124620/heather-390.png`.
+
+### Reedbank to Rowan district growth
+
+Run `node scripts/build-sites.mjs --unified` followed by `node tests/rowan-yard.mjs`. The test takes three disposable local Worker/D1 worlds through the same two early barge sales and a paid loft floor. One builder stops there. In two branches the builder pays for the roof, which already connects the Rowan Roads weighhouse. An independent carrier makes the third sale in the stocked branch. All comparisons are at tide 15.
+
+| Settled orders | Public market capacity | Salt stock | What the district camera shows |
+| --- | --- | --- | --- |
+| Floor and third sale | 6 | 1 | Stock at Reedbank, untouched Rowan landing |
+| Roof, no third sale | 7 | 0 | Cart road, weighhouse and empty receiving skid |
+| Roof and third sale | 7 | 1 | Same road and buildings, two bound sacks representing one public lot on the skid |
+
+The synthetic captains filed orders through the packaged Worker API. After closing and reopening each Worker, the builder used keyboard input at 1120×760 and the carrier used emulated touch at 390×844 to visit the site from the chart. Both saw the same settled market and district. All six inspections used reduced motion, generated zero POST requests and left the captain view unchanged. `node tests/reedbank-inspection.mjs` also verified road selection and focus through a tide refresh. All 12 regional trade tests passed.
+
+At the same district camera the public lot moved from beneath the eaves onto the cart lane's receiving skid. Comparing empty and stocked screenshots in the center half of the viewport horizontally and the middle third-to-three-quarter vertically, the number of pixels differing by more than 32 in any RGB channel rose from 266 to 951 on desktop and 332 to 1,182 at phone width. This measures visibility in screenshots. Unaided player recognition and a physical phone remain untested. No new draw loop, asset download or settlement rule. Original procedural art: `world/coast-mesh.js` (`weighhouse` and market cargo geometry).
+
+Matched baseline captures are in `outputs/rowan-yard-fQVWM6/`. The new captures and the annotated three-stage contact sheet are in `outputs/rowan-yard-uvLf5V/`.

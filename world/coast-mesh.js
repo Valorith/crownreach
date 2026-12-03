@@ -1489,8 +1489,13 @@ function weighhouse(b,origin,surface,farm){
     const u=-.30+j*.085
     b.quad(pt(u,.04,-.19),pt(u+.081,.04,-.19),pt(u+.081,.04,.19),pt(u,.04,.19),j%2?'#b58e65':'#c8a47a')
   }
-  // Paired sled runners lead from the cart lane to the open end of the salt bench.
-  for(const v of [.035,.145])beam(b,pt(-.54,-.10,v),pt(-.25,.045,v),.025,'#bea075')
+  // The receiving skid projects beyond the eaves so the lane ends at visible cargo.
+  for(const u of [.015,.34])beam(b,pt(u,-.055,.15),pt(u,.045,.46),.033,'#645242')
+  for(let j=0;j<4;j++){
+    const v=.185+j*.071
+    b.quad(pt(-.08,.054,v),pt(.40,.054,v),pt(.40,.054,v+.067),pt(-.08,.054,v+.067),j%2?'#59665d':'#68776c')
+  }
+  for(const v of [.245,.395])beam(b,pt(-.51,-.10,v),pt(-.075,.055,v),.021,'#ad8b61')
   parts.frameEnd=b.positions.length
   for(const side of [-1,1]){
     b.quad(pt(-.34,.44,.23*side),pt(.34,.44,.23*side),pt(.34,.60,0),pt(-.34,.60,0),side>0?'#528783':'#75a29c')
@@ -2112,12 +2117,18 @@ export function marketLoads(m,factorSite,lift){
         const farm=geography[reedbankWard.estate],slot=i-(count-inlandCount)
         const annex=slot===0&&rowanBay(m)==='occupied',porch=annex?rowanPorch():null
         b.id=annex?reedbankWard.weighhouse:reedbankWard.estate
-        const height=annex?porch.y+.05:farm.y+.20,begin=b.positions.length
+        const height=annex?porch.y+.056:farm.y+.20,begin=b.positions.length
         for(let n=0;n<2;n++){
-          const x=(annex?porch.x-.11:farm.x-.14)+n*.14,z=annex?porch.z+.07:farm.z-.57
-          rings(b,x,height,z,[[.061,0,.046],[.074,.044,.050],[.056,.10,.038],[.020,.125,.016]],7,'#eee0b8',.35)
-          beam(b,[x-.019,height+.111,z],[x+.025,height+.111,z],.009,'#997d5e')
-          if(annex)b.quad([x-.033,height+.03,z+.044],[x+.031,height+.03,z+.043],[x+.029,height+.065,z+.042],[x-.031,height+.065,z+.044],'#a66b52')
+          if(annex){
+            const x=porch.x+.052+n*.21,z=porch.z+.33+n*.027
+            // The band is woven through the sack, visible even in the reduced-motion still.
+            rings(b,x,height,z,[[.087,0,.067],[.107,.047,.084],[.102,.081,.080,0,0,'#4c746e'],[.086,.12,.073],[.053,.16,.047],[.025,.18,.022]],8,'#f4e5c7',.2)
+            beam(b,[x-.024,height+.17,z],[x+.027,height+.17,z],.010,'#856750')
+          }else{
+            const x=farm.x-.14+n*.14,z=farm.z-.57
+            rings(b,x,height,z,[[.061,0,.046],[.074,.044,.050],[.056,.10,.038],[.020,.125,.016]],7,'#eee0b8',.35)
+            beam(b,[x-.019,height+.111,z],[x+.025,height+.111,z],.009,'#997d5e')
+          }
         }
         if(annex)saltRange=[begin,b.positions.length]
         continue
