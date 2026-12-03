@@ -25,27 +25,47 @@ const probe=`
     samples.push({delta:p.delta,before:p.span,after:span,time:performance.now()-p.time,slip:Math.hypot(xy[0]-p.at.x,xy[1]-p.at.y)})
     pendingWheel=null
   }).observe(canvas,{attributes:true,attributeFilter:['data-draws']})
-  window.cameraJourney={
+  function arrivalPixel(){
+    if(view?.tide!==8||!caravan?.visible||caravan.userData.regionNode!=='market')return null
+    const moving=Boolean(marchTravel?.incomingBoat)
+    if(!moving&&!(reduced.matches&&canvas.dataset.relay==='settled'))return null
+    const r=canvas.getBoundingClientRect()
+    for(const local of [[0,.26,0],[-.28,.48,0],[.25,.22,0]]){
+      const xy=screen(caravan.localToWorld(new T.Vector3(...local))).map(Math.round)
+      if(xy[0]<r.left+8||xy[0]>r.right-8||xy[1]<r.top+8||xy[1]>r.bottom-8)continue
+      if(document.elementFromPoint(...xy)!==canvas)continue
+      const hit=hitsAt(...xy)[0]
+      if(hit&&caravan.getObjectById(hit.object.id)&&faceTarget(hit)?.region==='market')return {xy,moving,frame:renderer.info.render.frame}
+    }
+    return null
+  }
+  function nearbyLand(){
+    const port=screen(nodePoint('market'))
+    for(let radius=18;radius<=170;radius+=18)for(let i=0;i<12;i++){
+      const xy=[port[0]+radius*Math.cos(i*Math.PI/6),port[1]+radius*Math.sin(i*Math.PI/6)].map(Math.round)
+      if(document.elementFromPoint(...xy)!==canvas)continue
+      const hit=hitsAt(...xy)[0],target=hit&&faceTarget(hit)
+      if(hit&&Number.isInteger(target?.id)&&!target.unit&&built.ground.getObjectById(hit.object.id))return {xy,id:target.id}
+    }
+  }
+  let armed=false
+  new MutationObserver(()=>{
+    if(!armed)return
+    const face=arrivalPixel()
+    if(face){window.cameraJourney.held=face;armed=false}
+  }).observe(canvas,{attributes:true,attributeFilter:['data-draws']})
+  window.cameraJourney={nearbyLand,selectedLand:()=>sel,
+    arm:()=>{armed=true},release:()=>{window.cameraJourney.held=null;wake()},
     samples,wharf:()=>screen(nodePoint('market')),pose:()=>({span,focus:focus.toArray(),fingers:pointer.size}),
     ground:(x,y)=>grab(x,y).point.toArray(),screen:xyz=>screen(new T.Vector3(...xyz)),
-    boat:()=>{
-      if(!marchTravel?.incomingBoat)return null
-      for(const local of [[-.28,.48,0],[0,.26,0],[.25,.22,0]]){
-        const xy=screen(caravan.localToWorld(new T.Vector3(...local)))
-        if(document.elementFromPoint(...xy)!==canvas)continue
-        const hit=hitsAt(...xy)[0]
-        if(hit&&caravan.getObjectById(hit.object.id))return xy
-      }
-      return null
-    }}
+  }
   canvas.addEventListener('pointerdown',e=>{
-    if(marchTravel?.incomingBoat){
-      const h=hitsAt(e.clientX,e.clientY)[0]
-      window.cameraJourney.boatPressed=!!(h&&caravan.getObjectById(h.object.id))
-    }
+    if(!caravan)return
+    const hit=hitsAt(e.clientX,e.clientY)[0]
+    window.cameraJourney.contact={trusted:e.isTrusted,boat:Boolean(hit&&caravan.getObjectById(hit.object.id)),frame:renderer.info.render.frame}
   },true)
 `
-async function journey(browser,phone){
+async function journey(browser,phone,width=390,reduceArrival=false,slow=false){
   const game=await openPackagedGame(),errors=[],writes=[]
   let ctx,stop
   try{
@@ -65,10 +85,17 @@ async function journey(browser,phone){
       if(!path.endsWith('/coast-camera.js'))return res
       const current=await res.text(),source=previousCamera?.replaceAll(" from '/"," from '/world-assets/")??current,marker='  function local(x,y)'
       assert.ok(source.includes(marker))
-      return new Response(source.replace(marker,probe+marker),{headers:{'content-type':'text/javascript'}})
+      const tick='raf=0;if(!seen||document.hidden||!active)return'
+      assert.ok(source.includes(tick))
+      const measured=source.replace(marker,probe+marker).replace(tick,tick+';if(window.cameraJourney.held)return')
+      return new Response(measured,{headers:{'content-type':'text/javascript'}})
     }}
-    ctx=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1120,height:760},hasTouch:phone,reducedMotion:'reduce'})
-    const p=await openMapInContext(ctx,()=>observed,cookie,errors)
+    ctx=await browser.newContext({viewport:phone?{width,height:844}:{width:1120,height:760},hasTouch:phone,reducedMotion:'reduce'})
+    const throttle=async page=>{
+      const session=await ctx.newCDPSession(page)
+      await session.send('Emulation.setCPUThrottlingRate',{rate:4})
+    }
+    const p=await openMapInContext(ctx,()=>observed,cookie,errors,undefined,slow?throttle:undefined)
     const toggle=p.locator('#deck-view'),c=p.locator('#coast-canvas')
     await toggle.press('Enter');await p.locator('#paper-chart select').selectOption('market');await toggle.press('Enter')
     await p.locator('#deck-close').press('Enter')
@@ -153,17 +180,41 @@ async function journey(browser,phone){
     assert.ok(slip<2)
     const end=await pose();await p.waitForTimeout(180);assert.deepEqual(await pose(),end)
     assert.ok(await p.locator('#deck-context').isHidden())
-    await p.emulateMedia({reducedMotion:'no-preference'})
-    await due();await p.locator('#deck-refresh').press('Enter')
-    const xy=await (await p.waitForFunction(()=>cameraJourney.boat(),null,{timeout:3500,polling:'raf'})).jsonValue()
-    if(phone)await p.touchscreen.tap(...xy);else await p.mouse.click(...xy)
-    assert.ok(await p.evaluate(()=>cameraJourney.boatPressed),'contact landed on moving hull')
+    // The post-pinch viewport can put the destination outside the screen. Frame the
+    // quay using the normal zoom control before measuring contact with the incoming hull.
+    if(phone)await p.locator('#deck-minus').press('Enter')
+    await p.emulateMedia({reducedMotion:reduceArrival?'reduce':'no-preference'})
+    await p.evaluate(()=>cameraJourney.arm())
+    await due()
+    const [reply]=await Promise.all([
+      p.waitForResponse(r=>new URL(r.url()).pathname==='/state'),
+      p.locator('#deck-refresh').press('Enter')
+    ])
+    assert.equal((await reply.json()).tide,8)
+    // The renderer runs at its normal pace until an actual arrival face is drawn.
+    // Hold just that submitted frame across driver input; its coordinates cannot go stale.
+    const arrival=await (await p.waitForFunction(()=>cameraJourney.held,null,{timeout:3500,polling:'raf'})).jsonValue()
+    assert.equal(arrival.moving,!reduceArrival)
+    if(phone)await p.touchscreen.tap(...arrival.xy);else await p.mouse.click(...arrival.xy)
+    const contact=await p.evaluate(()=>cameraJourney.contact)
+    assert.deepEqual(contact,{trusted:true,boat:true,frame:arrival.frame})
+    await p.evaluate(()=>cameraJourney.release())
     await p.locator('#deck-name').getByText('Galehaven Smokehouse',{exact:true}).waitFor()
     await toggle.press('Enter');assert.equal(await p.locator('#paper-chart select').inputValue(),'market')
     await toggle.press('Enter');assert.equal(await p.locator('#deck-name').innerText(),'Galehaven Smokehouse')
+    await p.locator('#deck-close').press('Enter')
+    const land=await p.evaluate(()=>cameraJourney.nearbyLand())
+    assert.ok(land,'Exposed terrain near the receiving port')
+    if(phone)await p.touchscreen.tap(...land.xy);else await p.mouse.click(...land.xy)
+    assert.equal(await p.evaluate(()=>cameraJourney.selectedLand()),land.id)
+    console.log('Arrival contact',{width:phone?width:1120,moving:arrival.moving,hull:arrival.xy,ground:land.id})
     const v=await api('/state');assert.equal(v.interregions.own.receipt.result,'sold')
     assert.deepEqual(writes,[]);assert.deepEqual(errors,[])
   }finally{try{if(stop)await stop()}finally{await ctx?.close();await game.close()}}
 }
 const browser=await chromium.launch({args:['--enable-gpu-benchmarking'],executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe'})
-try{for(const phone of [false,true])await journey(browser,phone)}finally{await browser.close()}
+try{
+  if(process.argv.includes('--cold-hulls')){
+    for(const width of [360,390])for(const reduced of [false,true])await journey(browser,true,width,reduced,true)
+  }else for(const phone of [false,true])await journey(browser,phone)
+}finally{await browser.close()}

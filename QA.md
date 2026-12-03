@@ -15,6 +15,14 @@ The desktop captain dragged the board 114 px across and 33 px down. On a 390 × 
 
 Run `npm.cmd run build:unified`, then `node tests/camera-journey.mjs --baseline --film` and `node tests/camera-journey.mjs --film`. The baseline uses the prior Git camera with the package's asset URLs. The local probe reads geometry and draw state. The film labels follow actual input events. The matched desktop clips are `outputs/camera-journey/before.webm` and `outputs/camera-journey/after.webm`. Omit `--film` for the regression alone. Related checks are `node tests/slip-company.mjs --navigation` and `node world/preview/board-space.mjs --check-only`.
 
+### Cold touch check at Galehaven
+
+Run `node tests/camera-journey.mjs --cold-hulls` against the unified Worker. Each case starts a fresh Chrome context and disposable freight fixture. CPU throttling begins before navigation. The captain drags, pinches, continues with one finger, then receives the Rose Steps barge at Galehaven on tide 8.
+
+On the original live locator, the loaded ship was more than 4,500 screen pixels from the receiving camera at tide 7. After the pinch the first exposed hull-face hits at 390 px occurred 1,365 and 1,389 ms into the 1,520 ms approach. Toolbar occlusion and the viewport edge further shortened the window. At 4× CPU, all three normal-motion arrivals exposed a pickable hull. One trusted tap landed on it. Two used coordinates it had already left. With reduced motion at 360 px the settled vessel's center projected at x = −46. Waiting for a moving hull there expired as expected. The earlier kit timeout did not retain a frame trace.
+
+The regression uses one normal zoom-out on phone. After the real tide-8 response it waits for a submitted frame with an exposed, frontmost market hull under a canvas pixel. It holds only that frame for trusted input, resumes rendering, checks the shared chart selection, then taps nearby land and checks its tile ID. Reduced motion exercises the docked vessel. Two consecutive four-case runs passed on Worker `7b9c1119d169` (360 and 390 px, 4× CPU, normal and reduced motion). All eight selected land tile 8 and sent zero browser POSTs. The desktop and phone navigation regression also passed. The fixture measures identification and picking; human reaction time, physical-device compositing and phone touch latency require a device playtest.
+
 ## Current-board packaged acceptance matrix
 
 From the Windows checkout, run `node tests/current-board-matrix.mjs`. It builds the unified Worker once, then runs six checks serially in disposable storage. The default compatibility input is the distributed `d085ef00ff62` Windows ZIP. If it lives elsewhere, pass its path as the single argument. The check extracts only its Worker and SQL to a temporary directory. It needs the existing project dependencies, Git history and installed Chrome.
