@@ -808,6 +808,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       return {x:(pt.x+1)*w/2,y:(1-pt.y)*h/2}
     })
   }
+  function iceRoadPins(){
+    if(!ice)return []
+    return ice.userData.road.plates.map(({piece})=>project(null,.10,piece.position))
+  }
   function marchPin(id,water=false,marker=false){
     const p=id==='well-cart'?(dray?.position.clone()??nodePoint('well')):water?relayPoint(id,true):!isWide()&&(id==='steps'||id==='skerry')?polarPoint(id):nodePoint(id)
     if(marker&&id==='loom'&&!isWide()){p.x+=.62;p.y+=.53;p.z-=.12}
@@ -1583,7 +1587,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   return {resume,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
     wardPin:()=>village?.userData.wardBuilding&&project(null,.16,village.userData.wardBuilding),
-    get revision(){return cameraRevision},shipmentPoints,chartLanes:show=>{
+    get revision(){return cameraRevision},iceRoadPins,shipmentPoints,chartLanes:show=>{
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },

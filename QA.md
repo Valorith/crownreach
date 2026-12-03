@@ -2746,3 +2746,11 @@ Compared desktop Chrome at 1120 × 760 with a 390 × 844 reduced-motion touch co
 - The existing read-only `node tests/overview-clearance.mjs` regression also passed both widths, including all seven overview targets and keyboard focus restoration. See `outputs/atlas-title-ice/before.png` and `outputs/atlas-title-ice/checkpoint.png`. This pass covers Chrome emulation and client projection changes. Physical phone handling and live synchronization were outside the rehearsal.
 
 A separate follow-up worth testing is spatial orientation on the return from a remote crossing to the regional overview. The fixtures established which entity stays selected, but did not measure whether someone can find that crossing again from the terrain alone.
+
+## Finding Blue Gate again from the overview
+
+At 1b83210 the crossing shortcut sat directly over the middle of the curved ice road when returning from Blue Gate. Testing the six projected plate centres against the actual topmost DOM element gave 1/6 unobstructed on desktop (1120 × 760) and 5/6 on portrait Chrome touch emulation (390 × 844). For a selected Blue Gate the overview now includes those six mesh positions when it places its existing shortcuts. The winding approach, runner tracks and snowbound shore stay in their authored positions.
+
+The same read-only projections and cameras gave 6/6 after the change on each viewport, including firm ice, last ice and broken ice. The closed/open upper lamp continued to agree with the booking forecast. The direct trip from close to overview, 2D and back to the close crossing preserved the selection using keyboard and touch. Both overview samples reported 51 draw calls, 113,457 triangles and zero additional frames over a 400 ms reduced-motion idle check. All asset reads were local, with zero gameplay requests. The photographs in `outputs/blue-gate-landscape/` and `final/` are captured at matched cameras. This establishes clearance, not unaided recognition.
+
+One separate desktop sequence remains open: after switching among all three static ice projections and then through the paper chart, Enter activated the selected shortcut but the overview sometimes stayed open. Touch returned to the crossing and the single-projection keyboard round trip passed. A physical phone and a live changing game were outside this review.

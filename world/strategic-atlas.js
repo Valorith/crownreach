@@ -192,6 +192,8 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     const cordPath=trace?camera.shipmentPoints(cord.ends[recipient].load):[]
     const obstacles=[points,cordPath,...surveyPaths].flatMap(path=>path.flatMap((p,i)=>i?[p,{x:(p.x+path[i-1].x)/2,y:(p.y+path[i-1].y)/2}]:[p]))
     const anchors=tracking?[points[0]??pin(trip.at),pin(trip.end)]:[]
+    // On returning from Blue Gate, keep the physical crossing visible between its two shores.
+    if(selected==='gate'&&!trace&&!planning&&!tracking)anchors.push(...camera.iceRoadPins())
     if(trace)anchors.push(pin(cord.source),...outlets.map(pin))
     if(district.style.display==='')anchors.push(pin(reedbankWard.weighhouse))
     const placed=[]
