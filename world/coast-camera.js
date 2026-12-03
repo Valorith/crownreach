@@ -1480,7 +1480,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     dirty=true;queueFrame()
   }
   const ro=new ResizeObserver(()=>{sizePending=true;wake()});ro.observe(canvas)
-  const io=new IntersectionObserver(entries=>{seen=entries[0].intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
+  // A quick chart round trip may deliver the hidden and visible records together.
+  const io=new IntersectionObserver(entries=>{seen=entries.at(-1).intersectionRatio>.002;wake()},{threshold:[0,.002]});io.observe(canvas)
   document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();active=false;pointer.clear();if(reserveLeg)finishReserve();if(carpenters)poseWard(1)
