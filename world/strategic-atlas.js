@@ -207,6 +207,10 @@ export function strategicAtlas(box,ledger,{visit,name,goLedger,redraw,inspectCou
     function placeLabel({b,p,side,bw,bh}){
       const dx=bw/2+12,dy=bh/2+10
       const offsets=side?[[side*dx,0],[0,-dy],[0,dy],[-side*dx,0],[-dx,dy],[dx,dy],[-dx,-dy],[dx,-dy]]:[[0,dy],[0,-dy],[-dx,0],[dx,0]]
+      // A compact passage seal can share its first four positions with a wide region name.
+      if(b.classList.contains('atlas-passage')){
+        offsets.push([0,bh],[0,-bh],[-bw,0],[bw,0])
+      }
       let best
       for(const [ox,oy] of offsets){
         const x=cap(Math.round(p.x+ox),bw/2+5,w-bw/2-5),y=cap(Math.round(p.y+oy),90+bh/2,h-72-bh/2)
