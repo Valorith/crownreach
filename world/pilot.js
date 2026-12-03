@@ -1,5 +1,6 @@
 import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
 import {call,connection} from '/session.js'
+import {cutOffFareNote} from '/foothold.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
 import {showDispatch,returnPins,ports} from '/return.js'
@@ -142,6 +143,7 @@ function quote() {
   const tile=route && tiles[route.to]
   const surge=surgeNext(tile)
   $('quote').textContent=route ? 'Fee '+route.fee+' + '+effort+' committed = '+cost+' stores. Strength '+(effort-Number(surge && $('policy').value!=='shelter'))+(surge?' in the forecast surge.':'.') : 'No voyage. Your standing policy still applies.'
+  if(route)$('quote').textContent+=cutOffFareNote(state)
   if(route && state.freshet && [35,52,58].includes(route.to) && state.tide<state.freshet.opens){
     const f=state.freshet
     $('quote').textContent+=' Alder Ferry closes on tide '+f.crest+' and takes orders across again on tide '+f.opens+'. Cairn Roads is the overland approach.'

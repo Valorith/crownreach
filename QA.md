@@ -1,5 +1,21 @@
 # Crownreach release checklist
 
+## Twelve tides after late landfall
+
+Run `node --test world/late-charter.test.mjs world/harbours.test.mjs world/league-estate.test.mjs`. The campaign clones a canonical T20 world after a salt factor has played sixteen tides. Both copies have the same four-store merchant at the same quay, two active NPCs, the same weather and the same twelve incumbent orders. The incumbent challenges Marsh Downs on T23 in both branches. Each player policy reads its own chart.
+
+| Settled tide | Trade around the salt factor | Hold the Marsh approach |
+| --- | --- | --- |
+| 21–24 | Frost pitch loaded, held at Frost for one tide, then paid 4 credits at the loft. | Three parcels linked on T23. The incumbent took Marsh Downs on T24. Two titles remained, both cut off. |
+| 25–29 | A second pitch run paid 2 at Fennec on T29. | A two-store landing at Heather Downs restored a foothold on T25. Saving to 6 stores funded a three-fare, three-crew challenge. Four parcels reconnected on T28. The purse closed empty twice and the outer parcel lapsed on T29. |
+| 32 | 6 stores, 4 credits and salt aboard at Slip. Two of the six credits earned paid for this load. Its sale is outside the window. | 3 stores, 3 linked titles and 1 upkeep per tide. These parcels earned zero producer seals. |
+
+A third replay holds the same opener and loss fixed but buys another cheap parcel immediately after Heather Downs. It finishes with four titles, only two linked, two upkeep per tide and one store. Through T32 that captain never recovers the junction. This fixture demonstrates the value of saving for the fare. It measures neither long-run territorial profitability nor typical human behavior.
+
+The landing inspector and accessible logbook previously quoted the full fare without identifying why it stays high after a supply cut. Both now show the captain's own number of cut-off titles and the upkeep already included in that fare. The total and the legal order are unchanged. No opponent's supply or watch strength is needed for the explanation.
+
+A packaged local Worker/Chrome spot check reopened that T27 position with two synthetic profiles. The 390 px reduced-motion newcomer saw “2 holdings cut off · fare includes 1 upkeep” on both the Marsh Downs map quote and the logbook land order. The desktop incumbent saw its own two-store fare without that note. Chart selection, view switching and keyboard inspection sent zero POST requests on either profile. The twelve-tide campaigns were scripted engine runs; the browser check covered inspection at T27.
+
 ## Inspecting the Reedbank works across views
 
 On c888249 a builder and a carrier both visited the upgraded Rowan weighhouse in 3D. Switching to the paper chart turned the selected object into the underlying “Rowan Roads · R5” index entry. The adjacent roofed loft had no entry. The paper chart now uses distinct marks and index options for the settled works and receiving porch. A floor uses a trestle silhouette; the roofed works uses a roof; the porch uses scales. Either underlying parcel is still separately selectable. The map uses the public settled stage and the existing pinned item edition. Surveyed or pending work does not open a receiving porch.

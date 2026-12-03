@@ -9,6 +9,14 @@ export function landingTerms(r,stores){
   const crew=Math.max(1,Math.min(3,stores-r.fee,r.holding==null?min:3))
   return {min,crew,cost:r.fee+crew,viable:crew>=min&&stores>=r.fee+crew}
 }
+export function cutOffFareNote(view){
+  const {me,owners}=view
+  const held=owners.filter(owner=>owner===me.seat).length
+  const cut=held-me.supplied.length
+  if(cut<=0)return ''
+  const parcels=cut===1?'1 holding cut off':cut+' holdings cut off'
+  return ' '+parcels+(me.burden?' · fare includes '+me.burden+' upkeep.':' · no upkeep due.')
+}
 export function leads(v,name=id=>'Tile '+id){
   const a=v.interregions,k=v.me,f=a?.fishery,t=a?.own
   if(!f||!k)return []

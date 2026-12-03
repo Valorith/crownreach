@@ -7,7 +7,7 @@ import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
 import {chartShipment} from '/shipment-chart.js'
 import {crestTicket} from '/crest-ticket.js'
-import {leads,landingTerms,berthIcon,berthSlip,returnBearing,returnBerths,stampWork} from '/foothold.js'
+import {leads,landingTerms,cutOffFareNote,berthIcon,berthSlip,returnBearing,returnBerths,stampWork} from '/foothold.js'
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
@@ -864,7 +864,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
           const report=effort<min?'Too few crew to take this ground.':route.holding==null?'Equal bids hold.':
             effort-route.approach.loss<3?'A supplied garrison holds.':'A posted watch can hold.'
           const stakes=route.fee+' fare + '+effort+' crew, paid even if '+(route.holding==null?'outbid.':'repelled.')
-          $('deck-detail').textContent=detail+' · '+(route.approach.loss?'Surge costs 1 strength. ':'')+report+' '+stakes
+          $('deck-detail').textContent=detail+' · '+(route.approach.loss?'Surge costs 1 strength. ':'')+report+' '+stakes+cutOffFareNote(v)
         }
         action((route.holding==null?'Land':'Challenge')+' · '+(route.fee+effort)+' stores','flag',()=>submit({to:choice,effort}))
         $('deck-action').disabled=busy||route.fee+effort>k.stores
