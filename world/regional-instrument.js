@@ -266,6 +266,9 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const nav=[...producers(ochre),'market','well'].map(id=>[id,add(stations,id==='market'?'Market':ochre.nodes[id].name,id==='market'?'fish':id==='well'?'well':'salt',()=>pick(id))])
   const worksPanel=document.createElement('section');worksPanel.className='tamarisk-works';el.append(worksPanel)
   const wellNote=document.createElement('p');wellNote.setAttribute('role','status');worksPanel.append(wellNote)
+  const filedPlan=document.createElement('div')
+  filedPlan.className='filed-works-plan';filedPlan.setAttribute('role','status');filedPlan.hidden=true
+  worksPanel.append(filedPlan)
   const ticket=bookingSlip(worksPanel,{readChart,file,reload,planArt:cmd=>Object.hasOwn(bayElevations,cmd.plan)?bayDrawing(cmd.plan):null})
   const designs={...wellPlans,...wellFittings}
   const plans=Object.entries(designs).map(([key,plan])=>{
@@ -293,10 +296,21 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     if(!active)return
     const works=m.wellWorks,plan=designs[works?.fit??works?.plan],pending=v.me?.order?.type==='well-build'
     const lift=v.interregions.winter?.panLift
-    const line=pending?designs[v.me.order.plan].name+' filed for T'+(v.tide+1):works?plan.name+' · '+(lift?.cartDue?'Fennec salt cart due T'+lift.cartDue:works.held&&lift?.received===v.tide?'1 lift lot received':works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
+    const line=works?plan.name+' · '+(lift?.cartDue?'Fennec salt cart due T'+lift.cartDue:works.held&&lift?.received===v.tide?'1 lift lot received':works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+(pending?'':'. '+plan.effect):pending?'Public plot · unbuilt':
 
       'One public plot · '+wellCost+' stores. '+(lift?.wellCart?'Holds one Fennec harvest or lift lot.':'Save one overflow harvest from Fennec.')
     if(wellNote.textContent!==line)wellNote.textContent=line
+    filedPlan.hidden=!pending
+    const key=pending?v.me.order.plan:null,signature=pending?key+'/'+v.tide:''
+    if((filedPlan.dataset.order??'')!==signature){
+      filedPlan.dataset.order=signature
+      filedPlan.replaceChildren()
+      if(pending){
+        filedPlan.innerHTML=Object.hasOwn(bayElevations,key)?bayDrawing(key):markSvg(designs[key].mark)
+        const title=document.createElement('b'),stamp=document.createElement('small')
+        title.textContent=designs[key].name;stamp.textContent='Your plan · filed for T'+(v.tide+1);filedPlan.append(title,stamp)
+      }
+    }
     for(const b of plans){b.hidden=Boolean(pending||!wellBlueprint(m,b.dataset.design));b.disabled=running||!v.me||v.settling||v.me.stores<wellCost||Boolean(v.me.cargo||v.interregions.own?.cargo)}
     cancelWorks.hidden=!pending;visitPan.lastChild.textContent='Visit '+ochre.nodes[plan?.target??'fennec'].name
   }
