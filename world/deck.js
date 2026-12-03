@@ -535,17 +535,21 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   }
   function fallback(){
     $('paper-fallback').hidden=false;viewButton.hidden=true
-    disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state),rowanBay(state.interregions?.regions[0]));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
+    disabled=true;el.hidden=!paper;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state),rowanBay(state.interregions?.regions[0]));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   function graphicsLost(){
     if(tap?.onMap)tap.invalid=true
-    const hadFocus=el.contains(document.activeElement)
-    paper=false;paperHost.hidden=true;canvas.hidden=false;el.classList.remove('paper-open')
-    viewButton.textContent='2D chart';viewButton.setAttribute('aria-pressed','false');viewButton.setAttribute('aria-label','Show 2D strategic chart')
+    const focused=document.activeElement,hadFocus=el.contains(focused)
+    const landmark=focused.closest('[data-inspect]')?.dataset.inspect
     fallback()
     const msg=$('bridge-status');msg.hidden=false
-    msg.textContent='3D coast paused. You can keep playing in the ledger.'
-    if(hadFocus)msg.focus()
+    msg.textContent='3D coast paused. The strategic chart and ledger are available.'
+    if(hadFocus&&!paper)msg.focus()
+    else if(hadFocus&&(!focused.isConnected||focused.hidden||document.activeElement!==focused)){
+      const replacement=landmark&&paperHost.querySelector('[data-inspect="'+CSS.escape(landmark)+'"]')
+      const control=replacement||paperHost.querySelector('select')
+      control.focus({preventScroll:true})
+    }
   }
   function graphicsRestored(){
     $('bridge-status').textContent='Graphics restored.'

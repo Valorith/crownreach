@@ -96,6 +96,57 @@ try{
         assert.equal(await toggle.evaluate(b=>b===document.activeElement),true)
         await approach()
       }
+      const canvas=page.locator('#coast-canvas'),places=page.locator('#paper-chart select')
+      const banner=page.locator('#bridge-status'),resume=page.locator('#back-bridge')
+      const beacon=page.locator('#paper-chart button[data-inspect="gate"]')
+      // Loss can interrupt the 3D inspector or a chart that already works without WebGL.
+      if(input!=='mouse'){
+        await use(toggle)
+        if(touch)await places.focus();else await beacon.focus()
+      }
+      await page.evaluate(()=>{
+        const c=document.querySelector('#coast-canvas')
+        window.graphics={extension:c.getContext('webgl2').getExtension('WEBGL_lose_context'),frames:0,restores:0}
+        const schedule=window.requestAnimationFrame.bind(window)
+        window.requestAnimationFrame=cb=>{graphics.frames++;return schedule(cb)}
+        c.addEventListener('webglcontextrestored',()=>graphics.restores++)
+        graphics.extension.loseContext()
+      })
+      await banner.waitFor()
+      if(input==='mouse'){
+        assert.ok(await banner.evaluate(b=>b===document.activeElement))
+        await use(page.locator('#paper-fallback'))
+      }else{
+        assert.ok(await places.isVisible(),'Graphics loss must leave the open chart available')
+        assert.ok(await (touch?places:beacon).evaluate(b=>b===document.activeElement))
+      }
+      assert.equal(await places.inputValue(),'gate')
+      assert.equal(await page.locator('#deck-name').textContent(),'Blue Gate')
+      await places.selectOption('frost');await places.focus()
+      assert.equal(await page.locator('#deck-name').textContent(),'Cairnwick Station')
+      const idle=async stage=>{
+        const frames=await page.evaluate(()=>graphics.frames),draws=await canvas.getAttribute('data-draws')
+        await page.waitForTimeout(350) // Measure idle work with no input.
+        assert.equal(await page.evaluate(()=>graphics.frames),frames,stage+' scheduled a frame')
+        assert.equal(await canvas.getAttribute('data-draws'),draws,stage+' drew another frame')
+      }
+      await idle('lost context')
+      await page.evaluate(()=>graphics.extension.restoreContext())
+      await resume.waitFor()
+      assert.ok(await places.evaluate(b=>b===document.activeElement))
+      assert.equal(await places.inputValue(),'frost')
+      await idle('chart after graphics restoration')
+      await page.evaluate(()=>{
+        window.redrawn=false
+        const monitor=new MutationObserver(()=>{window.redrawn=true;monitor.disconnect()})
+        monitor.observe(document.querySelector('#coast-canvas'),{attributes:true,attributeFilter:['data-draws']})
+      })
+      await use(resume);await page.waitForFunction(()=>window.redrawn)
+      assert.ok(await canvas.evaluate(c=>c===document.activeElement&&!c.getContext('webgl2').isContextLost()))
+      assert.equal(await page.locator('#deck-name').textContent(),'Cairnwick Station')
+      assert.equal(await page.evaluate(()=>graphics.restores),1)
+      if(input!=='mouse')await idle('resumed reduced-motion scene')
+      console.log(input+' recovered Cairnwick Station after one graphics restoration')
       assert.deepEqual(await page.evaluate(()=>writes),[]);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])
       console.log(input+' completed '+(input==='keyboard'?4:2)+' chart returns with a single activation and focus on Blue Gate')
     }finally{await context.close()}
