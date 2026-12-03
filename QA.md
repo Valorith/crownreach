@@ -2075,3 +2075,19 @@ At the fixed desktop camera, WebGL submitted 17,273 triangles before, 17,633 aft
 Run `node world/lost-harbour-browser.mjs --sightlines` and repeat with `--phone`. Add `--survey` to either to render the 917b1ea baseline against the same game. See `outputs/notch-crossing/regional-survey.png`, `outputs/notch-crossing/crossing-comparison.png` and the full-resolution `before` and `after` frames in that directory. Local regression commands are `npm run world:test` and `npm run test:unified-package`.
 
 This revision passed all 165 world tests. The packaged local Worker recovered the legacy room and prior solo save, accepted two concurrent orders, settled one ferry opening, rejected three incorrect storage bindings and reported zero browser errors. The packaged route exercise used White Reach; the Red Notch capture and paid bookings above used the normal local game server.
+
+## Harbour Register in the unified local world
+
+Previously the admin workshop wrote editions for a standalone SQLite game. A newly created D1 world from the normal local launcher did not pin those edits. The opt-in named register world now uses the same 3D homepage, server-verified fixture sessions, private orders and D1 settlement as the regular local game. It opens the shared register behind explicit terminal approval. Startup snapshots active definitions once for a new world. Opening a named world with existing state preserves its edition, receipts and orders.
+
+| Local browser operation | Observed result |
+| --- | --- |
+| Inspect the five shipped definitions | Salt, pitch, hawser, estate granary and Reedbank works all appeared. Salt's draft label, crystal mark and one-provision loading cost stayed private until activation. |
+| Author Sailmakers’ Hall | Selecting the same model for both stages disabled saving. Direct submission returned a specific duplicate-upgrade error with no stored change. The Amber Dye Gardens plan fit one tile and previewed actual trestles (578 triangles) and hall (1,050). A second plan for the same alternate slot could save a draft but could not activate. |
+| Build as the ordinary captain | Paid freight unlocked the floor on tide 9. The captain filed its roof before retirement. Cold reopening preserved the sealed order, and the roof settled on tide 14. Total public rack capacity was seven. A later restart preserved the building and credit balance. A newly named world omitted the retired plan. |
+| Retire a good in transit | Juniper cure resumed aboard the same captain at the slip after restart. Retirement left the in-flight barge eligible to sell on tide 8 for four credits. Delivery supplied one curing lot. The older salt-only coast preserved its five-credit receipt; a newly founded coast omitted Juniper cure. |
+| Use the exact packaged Worker | A disposable isolated world initialized with the actual published construction edition showed Quayside salt, the crystal mark and the one-store confirmation. The packaged register endpoint returned 404. Concurrent orders, legacy table and solo-save recovery, incorrect binding rejection and synthetic sign-in passed, with zero browser errors. |
+
+The UI runs used local Chrome with reduced motion, independent captain profiles and 390 px emulation. Editor reads and activation by an ordinary signed-in captain returned 403. Anonymous reads returned 401. The terminal grant is session-scoped. The local authoring service and its register database stay outside the Sites artifact. Live Google consent, hosted admin roles and physical-device input were outside this run.
+
+Run `npm.cmd run test:register-world` for the browser cases. Run `npm.cmd run world:catalog:test` for field and edition invariants. Local evidence is in `outputs/unified-register/register-to-world.png` (editor, settled floor, settled roof) and `outputs/unified-register/packaged-market.png` (the normal captain's quote). The marks and models reuse the existing original library.

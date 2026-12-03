@@ -1,5 +1,17 @@
 # The harbour register
 
+## Use the register in the unified 3D game
+
+Run `npm.cmd start -- --fixture-accounts --register=workshop`. Sign in at the printed loopback game URL with a local fixture captain. In that same browser open `/catalog/access`, press **Request access**, then approve that request number in the running terminal. **Open register after approval** opens the editor. A second signed-in profile can play and read the published edition under **Logbook → Goods and buildings**. Editing requires both a valid server-verified session and explicit terminal approval for that session.
+
+Activation applies to the next new world. To play an edit, stop with Ctrl+C and relaunch with an unused name, for example `npm.cmd start -- --fixture-accounts --register=shipyard`. The local register lives in `.crownreach/unified-register/register.sqlite`; each named world's D1 store and session cookie are independent. Relaunch a previously used name to resume its original edition. Retirement reserves the stable ID and removes the offering from future editions. Captains already carrying the cargo or renovating the building can finish on their agreed terms. Adding `--temporary` makes the register and world disposable for that launch.
+
+The ordinary local game and the packaged Worker have no register editor by default. The Worker can play a world created with a published edition. Only published, circulating definitions are pinned into the world. Drafts and operator approvals stay in the loopback authoring process. A hosted register would require a separately authorized admin role and publishing workflow.
+
+Run `npm.cmd run test:register-world` for the authenticated browser and packaged Worker rehearsal. The older `npm.cmd run world:catalog` opens the standalone workshop described below.
+
+## Standalone local workshop
+
 Run `npm.cmd run world:catalog -- first-coast` in the Windows checkout. Open the loopback address printed in that terminal to play. Open its `/catalog/access` page in the browser you intend to administer. Select **Request access**, read the request number from your own tab, and type `approve <number>` into the running terminal. Follow **Open register after approval**. A reload of the chart also adds **Edit harbour register** inside the ledger’s **Goods and buildings** section for the approved browser.
 
 Search by label, type or stable ID. Choose a maker’s mark, adjust the definition, and **Save draft**. **Activate draft** shows the scope and requires a second confirmation. A new ID starts unpublished. For structures, compare **Built** and **Upgrade** on a single tile at the same scale. Both previews are drawn from the actual board models. Goods show their cargo specimen or remain icon-only. The three shipped cargoes and two sites keep their authored models. Custom goods can use a library cargo model or an icon alone. A custom structure needs a real built model, a one-tile footprint and a different model for any upgrade. A red validation message leaves the stored definition untouched.

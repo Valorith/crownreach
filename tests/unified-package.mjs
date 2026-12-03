@@ -68,7 +68,7 @@ try{
   db=await mf.getD1Database('DB');world=await mf.getD1Database('WORLD_DB')
   await migrate(db,path.join(prior,'dist/.openai/drizzle'));await migrate(world,path.join(base,'world-migrations'))
   const start=createReliefCoast(Date.now());while(start.tide<15)tick(start)
-  start.due=Date.now()+PERIOD;await initialize(world,start)
+
   // Chromium follows native HTTPS redirects and enforces real Secure/HttpOnly cookies.
   // Both exact hostnames resolve only inside this browser process to the loopback fixture.
   const key=path.join(scratch,'tls.key'),cert=path.join(scratch,'tls.crt')
@@ -92,7 +92,12 @@ try{
   })
   await new Promise(resolve=>proxy.listen(0,'127.0.0.1',resolve))
   const port=proxy.address().port
-  browser=await chromium.launch({headless:true,executablePath,args:['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules=MAP crownreach.test 127.0.0.1:'+port+', MAP accounts.google.com 127.0.0.1:'+port+', MAP * ~NOTFOUND']})
+  browser=await chromium.launch({headless:true,executablePath,args:['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules=MAP crownreach.test 127.0.0.1:'+port+', MAP accounts.google.com 127.0.0.1:'+port+', MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+  if(process.argv.includes('--register')){
+    const {rehearseRegister}=await import('../world/catalog/unified-browser.mjs')
+    start.itemEdition=await rehearseRegister(browser,path.join(scratch,'register-rehearsal'))
+  }
+  start.due=Date.now()+PERIOD;await initialize(world,start)
   const a=await profile('North'),b=await profile('South',true)
   await a.goto(origin+'/soundings/');await a.locator('.bridge-ready').waitFor();await found(a,'Earlier solo');const solo=await save(a)
   await a.goto(origin+'/auth/google');await a.getByRole('link',{name:'Four-region solo practice'}).waitFor()
@@ -114,6 +119,20 @@ try{
   assert.equal((await api(b,'/state')).status,401)
   await signIn(b)
   await Promise.all([found(a,'Northern pilot'),found(b,'Southern pilot')])
+  if(start.itemEdition){
+    const state=(await api(b,'/state')).body
+    assert.deepEqual(state.interregions.itemEdition,start.itemEdition)
+    assert.equal((await api(b,'/catalog/items')).status,404)
+    const desk=b.locator('#march-slip')
+    if(!await b.locator('#deck-march').isVisible())await b.locator('#region-index').click()
+    await b.locator('#deck-march').click()
+    await desk.getByRole('button',{name:/Ridge road/}).tap()
+    await desk.getByRole('button',{name:/Confirm.*1 store if loaded/}).waitFor()
+    const quote=desk.getByRole('group',{name:'Quayside salt market quote'})
+    await quote.locator('[data-mark=salt]').waitFor();assert.match(await quote.innerText(),/Quayside salt/)
+    await b.screenshot({path:path.resolve('outputs/unified-register/packaged-market.png')})
+    assert.equal((await api(b,'/state')).body.me.order,null)
+  }
   const rev=()=>world.prepare('SELECT revision FROM preview_sea WHERE id=1').first('revision')
   const before=await rev()
   for(const p of [a,b]){

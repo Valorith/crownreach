@@ -14,6 +14,8 @@ The local Worker uses its existing isolated D1 world and server-verified account
 
 On the 3D map, wheel over a place to zoom toward it. Drag to pan, or use one finger to pan and two to pinch around their midpoint. With the map focused, use arrow keys to select, Shift and arrows to pan, and + or − to zoom.
 
+For the local item editor and published world editions, see [the Harbour Register](world/catalog/README.md).
+
 ## Four-region solo practice
 
 On the [Crownreach Site](https://crownreach.rgagnier06.chatgpt.site/soundings/), choose a crown or merchant charter and play the coast, desert, Arctic and jungle from one chart. Practice saves to this browser profile. A tide takes one minute, and the chart settles missed tides on return. The public homepage also offers Google multiplayer tables. To play solo from this checkout, run `npm.cmd run start:tables` and choose **Four-region solo practice**. For a two-person local shared world, use the [ten-minute playtest](world/LOCAL-PLAYTEST.md).

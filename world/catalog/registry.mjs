@@ -47,8 +47,13 @@ export function validate(item){
   }else if(type==='structure'){
     fields.push('stages','footprint')
     if(item.footprint!==1)throw Error('The available buildings occupy one playable tile.')
-    if(!Array.isArray(item.stages)||item.stages.length<1||item.stages.length>2||item.stages.some(k=>typeof k!=='string'||models[k]?.kind!=='structure')||new Set(item.stages).size!==item.stages.length)
-      throw Error('Each construction stage needs its own registered structure model.')
+    if(!Array.isArray(item.stages)||!item.stages.length)throw Error('Choose a built model for the first stage.')
+    if(item.stages.length>2)throw Error('Choose a built model and at most one upgrade model.')
+    for(const [index,key] of item.stages.entries()){
+      if(typeof key!=='string'||!Object.hasOwn(models,key)||models[key].kind!=='structure')
+        throw Error('Choose a registered structure model for the '+(index?'upgrade':'built')+' stage.')
+    }
+    if(item.stages[1]===item.stages[0])throw Error('Choose a different model for the upgrade, or select Single stage.')
     if(!builtin&&item.site!==undefined){
       fields.push('site')
       if(item.site!=='reedbank-public-rack')throw Error('Choose a registered building site.')

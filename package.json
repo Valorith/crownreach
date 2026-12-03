@@ -76,6 +76,7 @@
     "test:browser": "node tests/browser.mjs",
     "db:generate": "drizzle-kit generate --config drizzle.config.mjs",
     "build:unified": "node scripts/build-sites.mjs --unified",
+    "test:register-world": "npm run build:sites && npm run build:unified && node tests/unified-package.mjs --register",
     "test:unified-package": "npm run build:sites && npm run build:unified && node tests/unified-package.mjs",
     "build:sites": "node scripts/build-sites.mjs",
     "test:sites": "npm run build:sites && node --test tests/sites.integration.mjs"

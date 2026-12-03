@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
 
-export async function worksRehearsal({admin,player,normal,out,open,stop,url,timeAt,approve}){
+export async function worksRehearsal({admin,player,normal,out,open,stop,url,timeAt,approve,period=30000}){
   const name='Sailmakers’ Hall',id='sailmakers-hall'
   const read=async()=>(await(await normal.request.get(url()+'/state')).json())
   const works=player.locator('#estate-rack'),desk=player.locator('#march-slip')
@@ -31,7 +31,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   }
   async function reach(tide){
     const v=await read();assert.ok(tide>v.tide)
-    timeAt(v.due+30000*(tide-v.tide-1)+1);await player.locator('#deck-refresh').click()
+    timeAt(v.due+period*(tide-v.tide-1)+1);await player.locator('#deck-refresh').click()
     await player.locator('#deck-age').getByText('Tide '+tide,{exact:true}).waitFor()
     const result=await read();assert.equal(result.tide,tide);return result
   }
@@ -58,7 +58,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   const unchanged=await register()
   const invalid={id,type:'structure',label:name,icon:'awning',footprint:1,stages:['sail-rack','sail-rack']}
   const denied=await admin.request.post(url()+'/catalog/items',{headers:{Origin:url()},data:{action:'draft',id,revision:0,item:invalid}})
-  assert.ok(!denied.ok());assert.match((await denied.json()).error,/registered structure model/)
+  assert.ok(!denied.ok());assert.match((await denied.json()).error,/different model for the upgrade/)
   assert.deepEqual(await register(),unchanged)
   await admin.locator('#site').selectOption('reedbank-public-rack')
   await admin.locator('#models canvas[data-triangles][data-parcel="48"]').nth(1).waitFor()
@@ -125,5 +125,7 @@ export async function worksRehearsal({admin,player,normal,out,open,stop,url,time
   assert.equal(v.interregions.own.credit,credit);assert.equal(v.me.order,null)
   await reopen('third');const future=await read()
   assert.equal(future.interregions.itemEdition.items[id],undefined);assert.ok(future.interregions.itemEdition.items['reedbank-rack'])
+  const edition=v.interregions.itemEdition
   console.log(JSON.stringify({tile:48,structure:id,pinned:v.interregions.itemEdition.edition,triangles,capacity:7,credit,images:out}))
+  return edition
 }
