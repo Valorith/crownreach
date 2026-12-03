@@ -1,0 +1,152 @@
+import {greatSites as tiles, greatGraph as neighbours} from '/geography.js'
+import {ochre} from '/regional-catalog.js'
+import {whiteReach} from '/winter-catalog.js'
+import {rainward} from '/jungle-catalog.js'
+import {chartShipment} from '/shipment-chart.js'
+import {groundColors} from '/coastal-art.js'
+
+const ns='http://www.w3.org/2000/svg'
+const hex='0,-25 22,-13 22,13 0,25 -22,13 -22,-13'
+const inks=['#3f7770','#8c7197','#ab6258','#79623c','#506d90','#79573e']
+const regions=[
+  {land:ochre,fill:'#d8a276',label:[1130,25]},
+  {land:whiteReach,fill:'#c6dce0',label:[440,-259]},
+  {land:rainward,fill:'#91b59a',label:[-175,186]}
+]
+function point(col,row){return [46+(col+(Math.abs(row)%2)/2)*45,52+row*39]}
+function svg(parent,tag,attrs={}){
+  const node=document.createElementNS(ns,tag)
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value)
+  parent.append(node);return node
+}
+function caption(parent,xy,name,cls){
+  svg(parent,'text',{x:xy[0],y:xy[1],class:cls}).textContent=name
+}
+
+// This renderer only inspects the captain's chart and returns geographic selections.
+// All filing, booking, withdrawal and confirmation stay in the same object controls.
+export function paperChart(host,{pickTile,pickStop}){
+  const map=host.querySelector('svg'),places=host.querySelector('select')
+  let lastPlace=null,geometry='',highlight,targets=new Map(),landmarks=new Map()
+  const territory=new Map()
+  let manifest,manifestText=''
+  function activate(key){
+    const target=targets.get(key)
+    if(!target)return
+    if(target.tile!=null)pickTile(target.tile,target.unit)
+    else pickStop(key)
+  }
+  places.onchange=()=>activate(places.value)
+  map.addEventListener('click',event=>activate(event.target.closest('[data-place]')?.dataset.place))
+  function register(node,key,name,xy,tile,unit){
+    node.dataset.place=key;svg(node,'title').textContent=name
+    targets.set(key,{xy,tile,unit})
+  }
+  function construct(v,available){
+    map.replaceChildren();places.replaceChildren(new Option('Find a place…',''))
+    targets.clear();landmarks.clear();territory.clear();manifestText=''
+    map.setAttribute('preserveAspectRatio','xMidYMin meet')
+    const land=svg(map,'g'),lanes=svg(map,'g',{class:'paper-lanes'}),marks=svg(map,'g')
+    const defs=svg(map,'defs'),pattern=svg(defs,'pattern',{id:'paper-current',width:64,height:46,patternUnits:'userSpaceOnUse'})
+    svg(pattern,'path',{d:'M5 23q5-3 10 0t10 0m19 14q4-2 8 0',fill:'none',stroke:'#a9d1c3','stroke-opacity':'.21','stroke-width':'1.2'})
+    const sea=document.createElementNS(ns,'rect')
+    for(const [attr,val] of Object.entries({x:-1000,y:-1000,width:3600,height:3200,fill:'url(#paper-current)'}))sea.setAttribute(attr,val)
+    map.prepend(sea)
+    const group=name=>{const opt=document.createElement('optgroup');opt.label=name;places.append(opt);return opt}
+    const coast=group('Great Soundings')
+    for(const t of tiles){
+      if(t.id>=v.owners.length)continue
+      const [x,y]=t.xy,key='tile-'+t.id
+      const g=svg(land,'g',{transform:'translate('+x+' '+y+')'})
+      register(g,key,t.name,t.xy,t.id)
+      svg(g,'polygon',{points:hex,fill:groundColors[t.kind]})
+      const mark=t.port>=0?'M-7 5h14l-4 4h-7zM0 3v-12l7 10z':t.kind===1?'M-9 6l7-13 4 9 3-5 6 9z':t.kind===5?'M-7 5l5-12 4 12zm8 1 4-9 4 9z':''
+      if(mark)svg(g,'path',{d:mark,class:'paper-glyph'})
+      territory.set(t.id,svg(g,'path',{d:'M-14 -10v13m0-13 9 2-9 4z',class:'paper-flag'}))
+      if(t.port>=0)caption(marks,[x,y+21],t.name,'paper-name')
+      coast.append(new Option(t.name,key))
+      for(const other of neighbours[t.id]??[]){
+        if(other<=t.id||other>=v.owners.length)continue
+        const [a,b]=tiles[other].xy
+        if(Math.hypot(a-x,b-y)>60)svg(lanes,'path',{d:'M'+x+' '+y+'L'+a+' '+b})
+      }
+    }
+    if(v.ferry){
+      const [x,y]=tiles[58].xy,ferry=[x-18,y+13]
+      const g=svg(marks,'g',{transform:'translate('+ferry.join(' ')+')',class:'paper-station'})
+      register(g,'alder-ferry','Alder ferry',ferry,58,'Alder ferry')
+      svg(g,'circle',{r:12,fill:'#e5ce96'})
+      svg(g,'path',{d:'M-7 -2h14l-3 5H-4zM-5 6h10',class:'paper-glyph'})
+      coast.append(new Option('Alder ferry','alder-ferry'))
+    }
+    for(const {land:region,fill,label} of available){
+      const options=group(region.name)
+      for(const row of region.rows)Array.from(row.shape).forEach((c,i)=>{
+        if(c==='.')return
+        const [x,y]=point(row.col+i,row.row)
+        svg(land,'polygon',{points:hex,fill,transform:'translate('+x+' '+y+')'})
+      })
+      caption(marks,label,region.name.replace(/^The /,''),'paper-region')
+      for(const [id,n] of Object.entries(region.nodes)){
+        const xy=n.tile==null?point(n.col,n.row):tiles[n.tile].xy.map((x,i)=>x+(n.offset?.[i]??0)*20)
+        const g=svg(marks,'g',{transform:'translate('+xy.join(' ')+')',class:'paper-station'})
+        register(g,id,n.name,xy)
+        svg(g,'circle',{r:15,fill})
+        const source=['producer','loom'].includes(n.role)
+        svg(g,'path',{d:source?'M0 -8l7 8-7 8-7-8z':'M-6 5V-4l6-5 6 5v9z',class:'paper-glyph'})
+        landmarks.set(id,xy);options.append(new Option(n.name,id))
+      }
+    }
+    caption(marks,[490,354],'GREAT SOUNDINGS','paper-region')
+    manifest=svg(map,'g',{class:'paper-manifest'})
+    highlight=svg(map,'g',{class:'paper-locator'})
+    svg(highlight,'circle',{r:21});svg(highlight,'path',{d:'M0 -29v7M0 22v7M-29 0h7M22 0h7'})
+    const bounds=Array.from(targets.values(),v=>v.xy)
+    for(const {land:region,label} of available){
+      bounds.push(label)
+      for(const row of region.rows)bounds.push(point(row.col,row.row),point(row.col+row.shape.length-1,row.row))
+    }
+    const xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1])
+    const x=Math.min(...xs)-80,y=Math.min(...ys)-100
+    map.setAttribute('viewBox',[x,y,Math.max(...xs)-x+90,Math.max(...ys)-y+74].join(' '))
+  }
+  return function draw(v,key){
+    const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
+    const signature=[v.owners.length,Boolean(v.ferry),...available.map(r=>r.land.id)].join('/')
+    if(signature!==geometry){construct(v,available);geometry=signature}
+    for(const [id,flag] of territory){
+      const seat=v.owners[id]
+      flag.style.display=seat==null?'none':''
+      if(seat!=null)flag.setAttribute('fill',inks[seat%inks.length])
+    }
+    const selected=targets.get(key)
+    highlight.style.display=selected?'':'none'
+    if(selected)highlight.setAttribute('transform','translate('+selected.xy.join(' ')+')')
+    if(places.value!==key)places.value=selected?key:''
+    if(key!==lastPlace&&selected){
+      const pane=map.parentElement,screen=map.getScreenCTM()
+      if(screen){
+        const pt=new DOMPoint(...selected.xy).matrixTransform(screen),rect=pane.getBoundingClientRect()
+        pane.scrollBy({left:pt.x-rect.left-pane.clientWidth/2,top:pt.y-rect.top-pane.clientHeight*.43,behavior:'instant'})
+      }
+    }
+    lastPlace=key
+    // Mark only the reader's settled cargo. Route stops come from its booked course.
+    const trip=chartShipment(v)
+    const cargo=trip?.load
+    const region=cargo&&available.find(r=>r.land.id===cargo.region)?.land
+    const next=region?.courses[cargo.course]?.stops.slice(cargo.step)??[]
+    const at=typeof trip?.at==='number'?tiles[trip.at]?.xy:landmarks.get(trip?.at)
+    const signatureTrip=trip&&at?[trip.at,trip.end,...next,trip.timing].join('/'):''
+    if(signatureTrip!==manifestText){
+      manifestText=signatureTrip;manifest.replaceChildren()
+      if(trip&&at){
+        const route=[at,...next.map(id=>landmarks.get(id)).filter(Boolean)]
+        if(route.length>1)svg(manifest,'polyline',{points:route.map(pt=>pt.join(',')).join(' '),class:'paper-course'})
+        const g=svg(manifest,'g',{class:'paper-cargo',transform:'translate('+(at[0]+14)+' '+(at[1]-15)+')'})
+        svg(g,'path',{d:'M-7 -5h14v10H-7zM0 -5v10'})
+        svg(g,'title').textContent=trip.good+' · '+trip.timing
+      }
+    }
+  }
+}

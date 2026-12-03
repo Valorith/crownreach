@@ -1,7 +1,8 @@
 import http from 'node:http'
 import path from 'node:path'
+import os from 'node:os'
 import {fileURLToPath} from 'node:url'
-import {readFile,readdir} from 'node:fs/promises'
+import {readFile,readdir,mkdtemp,rm} from 'node:fs/promises'
 import {Miniflare} from 'miniflare'
 import {bundle} from './build.mjs'
 import {requireWorldStorage} from './storage-boundary.mjs'
@@ -78,7 +79,20 @@ export async function localPreview(dir,{port=0,now,fixtureAccounts=false,regions
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const fixtureAccounts=process.argv.includes('--fixture-accounts')
   const folder=fixtureAccounts?'private-world-fixture-accounts':'private-world-preview'
-  const app=await localPreview(path.resolve(here,'../../.crownreach',folder,'d1'),{port:4190,fixtureAccounts,regions:process.argv.includes('--play')?'play':process.argv.includes('--regions')})
+  const scratch=process.argv.includes('--temporary')?await mkdtemp(path.join(os.tmpdir(),'crownreach-local-world-')):null
+  const dir=scratch??path.resolve(here,'../../.crownreach',folder,'d1')
+  let app
+  try{
+    app=await localPreview(dir,{port:scratch?0:4190,fixtureAccounts,regions:process.argv.includes('--play')?'play':process.argv.includes('--regions')})
+  }catch(error){
+    if(scratch)await rm(scratch,{recursive:true,force:true})
+    throw error
+  }
   console.log('Private-world Worker on local D1: '+app.url+'.')
-  process.once('SIGINT',()=>app.close())
+  if(scratch)console.log('Disposable world directory: '+scratch)
+  if(!fixtureAccounts)console.log('For two offline test captains, start with npm.cmd start -- --fixture-accounts.')
+  process.once('SIGINT',async()=>{
+    await app.close()
+    if(scratch)await rm(scratch,{recursive:true,force:true,maxRetries:4,retryDelay:150})
+  })
 }

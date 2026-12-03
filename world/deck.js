@@ -2,6 +2,7 @@ import {estateDesk} from '/house-view.js'
 import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
+import {paperChart} from '/paper-chart.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
 import {chartShipment} from '/shipment-chart.js'
@@ -35,6 +36,22 @@ const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
+  let paper=false
+  const paperHost=$('paper-chart'),viewButton=$('deck-view')
+  const drawPaper=paperChart(paperHost,{pickTile:(id,kind)=>pick(id,kind,true),pickStop:pickMarch})
+  function setView(flat){
+    paper=flat;paperHost.hidden=!flat;canvas.hidden=flat
+    el.classList.toggle('paper-open',flat)
+    viewButton.textContent=flat?'3D world':'2D chart'
+    viewButton.setAttribute('aria-label',flat?'Show 3D world':'Show 2D strategic chart')
+    viewButton.setAttribute('aria-pressed',String(flat))
+    paint();viewButton.focus({preventScroll:true})
+  }
+  viewButton.onclick=()=>setView(!paper)
+  $('paper-fallback').onclick=()=>{
+    el.hidden=false;setView(true);el.scrollIntoView({behavior:'instant'})
+    paperHost.querySelector('select').focus({preventScroll:true})
+  }
   let bankReading=null,bearing=null
   let followingSalt=false
   function visitParcel(id){pick(id,null,true);$('deck-name').focus({preventScroll:true})}
@@ -407,6 +424,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function positions(isWide){
     wide=isWide;el.dataset.wide=String(wide);$('deck-wide').setAttribute('aria-pressed',String(wide))
     if(!coast||disabled)return
+    if(paper){
+      ctx.classList.remove('chart-tag','under-chart','over-parcel');$('deck-unfold').hidden=true
+      return
+    }
     if(bearing){
       const pt=coast.project(bearing.tile,.68),width=el.clientWidth,height=el.clientHeight
       standard.hidden=(wide&&bearing.alder)||pt.x<0||pt.x>width||pt.y<84||pt.y>height-50
@@ -466,7 +487,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     }
   }
   function anchorCard(){
-    if(!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
+    if(paper||!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
     const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
@@ -484,11 +505,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     ctx.dataset.side=phone?'top':left>pt.x?'left':'right';ctx.classList.add('over-parcel')
   }
   function fallback(){
+    $('paper-fallback').hidden=false;viewButton.hidden=true
     disabled=true;el.hidden=true;if(state){atlas.sync(chartShipment(state),Boolean(state.interregions?.fishery),true,reedbankMark(state.interregions?.regions[0],state.tide,state.interregions?.itemEdition),cordOutlets(state),rowanBay(state.interregions?.regions[0]));paint()};document.body.classList.remove('bridge-ready');$('back-bridge').hidden=true
   }
   function graphicsLost(){
     if(tap?.onMap)tap.invalid=true
     const hadFocus=el.contains(document.activeElement)
+    paper=false;paperHost.hidden=true;canvas.hidden=false;el.classList.remove('paper-open')
+    viewButton.textContent='2D chart';viewButton.setAttribute('aria-pressed','false');viewButton.setAttribute('aria-label','Show 2D strategic chart')
     fallback()
     const msg=$('bridge-status');msg.hidden=false
     msg.textContent='3D coast paused. You can keep playing in the ledger.'
@@ -502,6 +526,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(disabled||coast)return
     try{const {makeCoast}=await import('/coast-camera.js');coast=makeCoast(canvas,{select:(id,kind)=>kind?.startsWith('march/')?pickMarch(kind.slice(6)):pick(id,kind),onCamera:positions,onLost:graphicsLost,onRestored:graphicsRestored,onPan:()=>{if(followingSalt){stopSalt();paint()}}})
       document.body.classList.add('bridge-ready');$('back-bridge').hidden=false
+      viewButton.hidden=false;viewButton.setAttribute('aria-label','Show 2D strategic chart')
       if(state)coast.update(state)
       if(mode==='march')coast.marchFocus(station)
       else if(bearing)displayBearing(bearing,true)
@@ -526,6 +551,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
     if(!crewFree)survey=null
     const inspecting=mode==='march'&&survey?.site===station
@@ -821,6 +847,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   $('deck-ledger').onclick=logbook;$('back-bridge').onclick=()=>{
     if(disabled&&coast){
       disabled=false;el.hidden=false;$('bridge-status').hidden=true
+      $('paper-fallback').hidden=true;viewButton.hidden=false;setView(false)
       document.body.classList.add('bridge-ready');coast.resume()
       if(state){
         coast.update(state)

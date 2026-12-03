@@ -1,12 +1,20 @@
 # Crownreach
 
-Crownreach is a simultaneous-turn strategy game for two to six human and computer captains. The Great Soundings spans two continents and three island relays. Two smaller island charts offer quicker campaigns. Sail companies between provinces, keep your home supply line open, and choose which discoveries or markets deserve a season’s treasury.
+Crownreach’s local game is a persistent four-region world. Found a crown or a merchant charter, keep your holdings supplied, and move cargo between the coast, desert, Arctic and jungle. Switch between the isometric world and its strategic chart with the same captain and orders.
 
 [Play Crownreach on ChatGPT Sites](https://crownreach.rgagnier06.chatgpt.site). Play solo as a guest or sign in with Google to host, join or rejoin human tables. [Hosted setup and access](SITES.md).
 
+## Play the unified local world
+
+With Node 24 and the pinned dependencies installed, run `npm.cmd start -- --fixture-accounts` and open `http://127.0.0.1:4190/`. Pick a local test account. Use a separate browser profile for the other captain. The map opens in 3D. **2D chart** shows the same holdings, charter and tide. Select a harbour on the paper chart or use its keyboard-accessible index. **3D world** returns to the same selection. Both views use the same order slip. The logbook remains available for screen readers and graphics-free play.
+
+For a disposable rehearsal, append `--temporary` to the launch command and open the printed loopback address. Ctrl+C stops the Worker. On graceful shutdown it removes the temporary world. If Windows terminates the batch early, the printed temporary folder can be removed after the server stops.
+
+The local Worker uses its existing isolated D1 world and server-verified account sessions. The explicit fixture flag enables two synthetic accounts on loopback. Plain `npm.cmd start` keeps that fixture disabled. Stop with Ctrl+C and restart with the same command to resume. Local legacy match tables still open with `npm.cmd run start:tables`. Their room/seat database and browser-only solo saves stay in their original formats. Neither is imported into the shared world. Public v7 still runs the separate tables and practice release.
+
 ## Four-region solo practice
 
-On the [Crownreach Site](https://crownreach.rgagnier06.chatgpt.site/soundings/), choose a crown or merchant charter and play the coast, desert, Arctic and jungle from one chart. Practice saves to this browser profile. A tide takes one minute, and the chart settles missed tides on return. The public homepage also offers Google multiplayer tables. To play solo from this checkout, run `npm.cmd start` and choose **Four-region solo practice**. For a two-person local shared world, use the [ten-minute playtest](world/LOCAL-PLAYTEST.md).
+On the [Crownreach Site](https://crownreach.rgagnier06.chatgpt.site/soundings/), choose a crown or merchant charter and play the coast, desert, Arctic and jungle from one chart. Practice saves to this browser profile. A tide takes one minute, and the chart settles missed tides on return. The public homepage also offers Google multiplayer tables. To play solo from this checkout, run `npm.cmd run start:tables` and choose **Four-region solo practice**. For a two-person local shared world, use the [ten-minute playtest](world/LOCAL-PLAYTEST.md).
 
 ## Persistent world pilot
 
@@ -42,13 +50,13 @@ For a disposable long-campaign rehearsal, run `npm.cmd run world:frontier:campai
 
 This opt-in coast has 153 land hexes. It keeps its own `.crownreach/world-lab/merehaven-frontier-v1.sqlite` and charter cookie. Run `npm.cmd run world:frontier -- --tide-seconds=30` when creating a new world for a short local playtest. Restart with the same command to resume. Ctrl+C stops the server.
 
-## Run on Windows
+## Run legacy match tables on Windows
 
 Install Node.js 22.12 or newer. In PowerShell, from the project directory, run:
 
 ```powershell
 npm.cmd ci
-npm.cmd start
+npm.cmd run start:tables
 ```
 
 For a play-only installation, `npm.cmd ci --omit=dev` installs just the account library and its runtime dependencies. Use the full install above to run the development suites.

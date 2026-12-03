@@ -599,3 +599,40 @@
 
 #ferry-stamp:not([hidden]) {display:flex;align-items:center;gap:6px;margin:.3rem 0;color:#384d3f;font-size:12px}
 #ferry-stamp svg {width:24px;height:24px;display:block}
+
+/* The chart is a second lens on the deck. Keep the active instrument within reach. */
+#voyage #deck-view{position:absolute;z-index:4;right:clamp(12px,3vw,52px);bottom:calc(clamp(14px,3.2vh,36px) + 54px);height:44px;padding:0 14px;border:1px solid #b49860;border-radius:5px;color:#f5e8c9;background:#214942;font-weight:650}
+#paper-chart{position:absolute;inset:0;background:#28595b;color:#f4e8ce}
+.paper-scroll{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+#voyage .paper-scroll>svg{width:100%;height:100%;min-width:680px;min-height:360px;display:block}
+.paper-scroll:focus-visible{outline:3px solid #ffd98c;outline-offset:-4px}
+.paper-scroll polygon{stroke:#656e56;stroke-width:1.35;stroke-linejoin:round}
+.paper-scroll [data-place]{cursor:pointer}
+.paper-scroll [data-place]:hover polygon,.paper-station:hover circle{stroke:#fff4b9;stroke-width:4}
+.paper-flag{stroke:#374940;stroke-width:1.6}
+.paper-glyph{fill:#4e5a45;stroke:#e7d8ac;stroke-width:1.2}
+.paper-name,.paper-region{text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#28595b;stroke-width:3px;fill:#fff0c6}
+.paper-name{font:600 12px Georgia,serif}
+.paper-region{font:small-caps 600 22px Georgia,serif;letter-spacing:2px}
+.paper-lanes,.paper-locator,.paper-cargo{pointer-events:none}
+.paper-lanes path{fill:none;stroke:#dbd0a9;stroke-dasharray:4 5;stroke-width:1.5}
+.paper-station circle{stroke:#e8dbb6;stroke-width:2.5}
+.paper-locator{fill:none;stroke:#fff1a3;stroke-width:4;filter:drop-shadow(0 1px 2px #172f30)}
+.paper-cargo{stroke:#343e33;fill:#efc675;stroke-width:2}
+.paper-index{position:absolute;left:clamp(12px,3vw,52px);top:82px;display:flex;align-items:center;background:#183e3c;color:#f6e9c9;border:1px solid #ab945e;border-radius:5px;padding:0 9px;gap:8px}
+.paper-index select{height:44px;max-width:185px;background:#183e3c;color:inherit;border:0;font:inherit}
+#voyage.paper-open :is(.deck-lens,.sea-labels,.sea-shade,#march-pennants,#freight-pennants,#deck-unit,#deck-ferry,#strategic-atlas,#return-standard){display:none!important}
+#voyage.paper-open #deck-view{bottom:clamp(14px,3.2vh,36px)}
+#voyage.paper-open #deck-context:not([hidden]){display:block;visibility:visible}
+@media(max-width:620px){
+ #voyage #deck-view{right:8px;bottom:max(66px,calc(env(safe-area-inset-bottom) + 64px))}
+ #voyage.paper-open #deck-view{bottom:max(12px,env(safe-area-inset-bottom))}
+ .paper-index{top:77px;left:8px;max-width:63%;font-size:13px}
+ .paper-index select{min-width:0;max-width:145px}
+}
+
+#voyage.paper-open .deck-regions{display:none!important}
+#voyage .paper-scroll>svg{box-sizing:border-box;padding:65px 16px 60px}
+@media(max-width:620px){#voyage .paper-scroll>svg{min-width:1080px;padding:60px 14px}.paper-index{max-width:70%}}
+
+.paper-manifest{pointer-events:none}.paper-course{fill:none;stroke:#f4da8e;stroke-width:4;stroke-dasharray:8 5;stroke-linecap:round}

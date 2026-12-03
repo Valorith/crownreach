@@ -16,8 +16,9 @@ if(!executablePath)throw Error('Set CHROME_PATH to an installed Chromium browser
 const dir=await mkdtemp(path.join(os.tmpdir(),'soundings-private-browser-'))
 let time=Date.UTC(2026,11,1)+1,app,browser
 try{
+  const unified=process.argv.includes('--unified')
   const wallClock=process.argv.includes('--wall-clock')
-  app=await localPreview(path.join(dir,'d1'),{fixtureAccounts:true,...(wallClock?{}:{now:()=>time})})
+  app=await localPreview(path.join(dir,'d1'),{fixtureAccounts:true,...(unified?{regions:'play'}:{}),...(wallClock?{}:{now:()=>time})})
   browser=await chromium.launch({headless:true,executablePath})
   const errors=[]
   const signIn=async(page,i)=>{
@@ -64,7 +65,7 @@ try{
     assert.equal((await app.database().prepare('SELECT COUNT(*) AS n FROM preview_charters WHERE seat IS NOT NULL').first()).n,1)
     await returning.close()
     console.log('Real-clock release Worker: founded Clockwater, closed the profile, restarted workerd, reopened the same charter.')
-  }else if(process.argv.includes('--bridge')){
+  }else if(unified||process.argv.includes('--bridge')){
     const profiles=[],pages=[]
     const open=async i=>{
       profiles[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1160,height:720},hasTouch:Boolean(i),reducedMotion:'reduce'})
@@ -87,23 +88,112 @@ try{
         await p.locator('#deck-flood').click()
       }
       const before=await read(1)
+      const out=path.resolve('outputs','unified-world')
+      if(unified){
+        await mkdir(out,{recursive:true})
+        for(const [i,p] of pages.entries()){
+          assert.equal(new URL(p.url()).pathname,'/')
+          assert.equal(await p.locator('#coast-canvas').isVisible(),true)
+          assert.equal(await p.locator('#paper-chart').isVisible(),false)
+          await p.screenshot({path:path.join(out,i?'phone-3d.png':'desktop-3d.png')})
+          const toggle=p.getByRole('button',{name:'Show 2D strategic chart'})
+          if(i)await toggle.tap();else await toggle.press('Enter')
+          const index=p.getByLabel('Select a place on the strategic map')
+          assert.equal(await index.inputValue(),'alder-ferry')
+          assert.equal(await index.locator('optgroup').count(),4)
+          await index.selectOption('rose')
+          await p.locator('#deck-name').getByText('Rose Steps').waitFor()
+          await p.getByRole('button',{name:'Show 3D world'}).click()
+          await p.locator('#deck-name').getByText('Rose Steps').waitFor()
+          await p.getByRole('button',{name:'Show 2D strategic chart'}).click()
+          assert.equal(await index.inputValue(),'rose')
+          await index.selectOption('alder-ferry')
+          await p.locator('#deck-name').getByText('Alder ferry').waitFor()
+          assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+          await p.screenshot({path:path.join(out,i?'phone-chart.png':'desktop-chart.png')})
+        }
+      }
       await pages[0].locator('#deck-action').getByText(/Send timber/).click()
       await pages[0].locator('#deck-action').getByText('Withdraw timber').waitFor()
       assert.deepEqual(await read(1),before)
+      if(unified){
+        await pages[0].getByRole('button',{name:'Show 3D world'}).press('Enter')
+        await pages[0].locator('#deck-action').getByText('Withdraw timber').waitFor()
+        assert.equal(await pages[0].locator('#deck-name').innerText(),'Alder ferry')
+      }
       await pages[1].locator('#deck-action').getByText(/Send timber/).click()
       await pages[1].locator('#deck-action').getByText('Withdraw timber').waitFor()
       for(const c of profiles)await c.close()
-      profiles.length=0;time+=2*PERIOD;await app.restart()
+      profiles.length=0
+      if(unified){
+        const pending=await app.database().prepare('SELECT COUNT(*) AS n FROM preview_tides').first()
+        await app.restart()
+        for(const i of [0,1]){
+          await open(i);await pages[i].locator('#deck-flood').click()
+          await pages[i].locator('#deck-action').getByText('Withdraw timber').waitFor()
+          await profiles[i].close()
+        }
+        profiles.length=0
+        assert.deepEqual(await app.database().prepare('SELECT COUNT(*) AS n FROM preview_tides').first(),pending)
+      }
+      time+=2*PERIOD;await app.restart()
       for(const i of [0,1]){
         await open(i);await pages[i].locator('#deck-flood').click()
-        await pages[i].locator('#deck-detail').getByText(/Open to traffic.*2\/2 timber/).waitFor()
+        await pages[i].locator('#deck-detail').getByText(/Opened T17.*3 tides early.*public crossing/).waitFor()
         const v=await read(i);assert.ok(v.me.ferryReceipt.accepted && v.me.ferryReceipt.tide===16)
         assert.equal(v.freshet.opens,17)
       }
+      if(unified){await Promise.all([read(0),read(1)]);await Promise.all([read(1),read(0)])}
       const entries=await app.database().prepare('SELECT record FROM preview_tides WHERE tide IN (16,17) ORDER BY tide').all()
       const events=entries.results.flatMap(row=>JSON.parse(row.record).events)
       assert.equal(events.filter(e=>e.kind==='ferry-timber').length,2)
       assert.equal(events.filter(e=>e.kind==='ferry-open').length,1)
+      if(unified){
+        const [carrier,neighbour]=pages
+        await carrier.getByRole('button',{name:'Show 2D strategic chart'}).press('Enter')
+        await carrier.getByLabel('Select a place on the strategic map').selectOption('rose')
+        const slip=carrier.locator('#march-slip')
+        await slip.getByRole('button',{name:/^Well & barge/}).press('Enter')
+        await slip.locator('.march-file').press('Enter')
+        await slip.getByText('Withdraw order').waitFor()
+        const booked=(await read(0)).me.order
+        assert.equal(booked.course,'barge')
+        await carrier.getByRole('button',{name:'Show 3D world'}).click()
+        assert.deepEqual((await read(0)).me.order,booked)
+        time+=PERIOD
+        await carrier.locator('#deck-refresh').click()
+        await carrier.locator('#deck-age').getByText('Tide 18',{exact:true}).waitFor()
+        await carrier.getByRole('button',{name:'Show 2D strategic chart'}).click()
+        await carrier.locator('.paper-cargo').waitFor()
+        assert.ok(await carrier.locator('.paper-course').getAttribute('points'))
+        await neighbour.locator('#deck-refresh').click()
+        await neighbour.getByRole('button',{name:'Show 2D strategic chart'}).tap()
+        assert.equal(await neighbour.locator('.paper-cargo').count(),0)
+        await carrier.screenshot({path:path.join(out,'desktop-freight.png')})
+        time+=3*PERIOD
+        await carrier.locator('#deck-refresh').click()
+        await carrier.locator('#deck-age').getByText('Tide 21',{exact:true}).waitFor()
+        const paid=(await read(0)).interregions.own
+        assert.equal(paid.receipt.result,'sold');assert.ok(paid.receipt.amount>0)
+        await Promise.all([read(0),read(1)])
+        assert.deepEqual((await read(0)).interregions.own,paid)
+        assert.equal(await carrier.locator('.paper-cargo').count(),0)
+        const fallback=await browser.newContext()
+        try{
+          await fallback.addInitScript(()=>{
+            const get=HTMLCanvasElement.prototype.getContext
+            HTMLCanvasElement.prototype.getContext=function(type,...rest){
+              return type.startsWith('webgl')?null:get.call(this,type,...rest)
+            }
+          })
+          const p=await fallback.newPage();await signIn(p,0)
+          await p.getByRole('button',{name:'Open 2D strategic chart'}).press('Enter')
+          await p.getByLabel('Select a place on the strategic map').selectOption('rose')
+          await p.locator('#deck-name').getByText('Rose Steps').waitFor()
+          assert.equal((await(await p.request.get(app.url+'/state')).json()).me.name,'Cairn Wharf')
+        }finally{await fallback.close()}
+        console.log('Unified root: selected Rose Steps and the ferry in both views; one booked barge was visible to its captain and sold on tide 21; the same charter reopened without WebGL.')
+      }
       assert.deepEqual(errors,[])
       console.log('Two fresh 3D charters funded the same ferry on local D1. Pending books private, both profiles closed, cold restart, two loads at T16 and one reopening at T17.')
     }finally{for(const c of profiles)await c.close()}
