@@ -33,6 +33,10 @@ function landingDeck(b,x,y,z,postHeight=()=>.56){
   for(let i=0;i<8;i++){const u=x-.49+i*.124;b.quad([u,y,z-.37],[u+.12,y,z-.37],[u+.12,y,z+.39],[u,y,z+.39],i%2?'#b58d63':'#aa835b')}
 }
 
+// Private outer-ferry boats load beside the drying yard on its open eastern bank.
+export function sedgeFerryBerth(){
+  return {x:sedge.x+2.92,y:-.036,z:sedge.z+.22}
+}
 export function bendBerth(){
   const {x,z}=regionalPosition(rainward.nodes.bend)
   // Outside the flared toe of the western sandbank; a canoe lies lengthwise to shore.
@@ -435,6 +439,19 @@ export function buildRainward(){
         for(let j=0;j<3;j++)fern(b,x-.74+.12*j,floor(-.74+.12*j,.16-j*.08),z+.16-j*.08,.22+j*.02,seed+j)
       }else if(id==='plait'){
         sedgeHouse(b,x,z)
+        const berth=sedgeFerryBerth(),end=berth.x-.18
+        // Follow the terrace to its lip before stepping down over the drying bank.
+        const deck=[[x+.82,floor(.82,.22)+.065],[x+1.76,floor(1.63,.22)+.084],[end,.123]]
+        for(let span=1;span<deck.length;span++){
+          const [x0,y0]=deck[span-1],[x1,y1]=deck[span]
+          const plank=(t,side)=>[x0+(x1-x0)*t,y0+(y1-y0)*t,berth.z+side]
+          for(const side of [-.12,.12])beam(b,[x0,y0-.036,berth.z+side],[x1,y1-.036,berth.z+side],.028,'#795c49')
+          for(let i=0;i<6;i++){
+            const a=i/6,c=(i+.93)/6
+            b.quad(plank(a,.145),plank(c,.145),plank(c,-.145),plank(a,-.145),i%3?'#aa895f':'#927556')
+          }
+        }
+        beam(b,[end-.02,-.08,berth.z-.21],[end-.02,.32,berth.z-.21],.032,'#796249')
         for(let j=0;j<5;j++){
           const v=.09+j*.11,u=-.46-.18*Math.sin(1.9*v)+.035*Math.sin(j*4)
           rings(b,x+u,floor(u,v)-.012,z+v,[[.13,0,.066],[.121,.032,.06],[.099,.041,.052]],7,j%2?'#a39878':'#ae9e7d',.42+j*.28,.18,seed+j)

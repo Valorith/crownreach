@@ -1,6 +1,6 @@
 import {berthSignal} from '/foothold.js'
 import {shellStairDry,rainward} from '/jungle-catalog.js'
-import {buildRainward,bendBerth,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
+import {buildRainward,sedgeFerryBerth,bendBerth,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain,pitchParcel} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {alderStage} from '/supply-line.js'
@@ -486,13 +486,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(signature!==cordState){if(rigging){scene.remove(rigging);disposeObject(rigging)}
       rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }
-  function riverLanding(id){
+  function riverLanding(id,course){
+    if(id==='plait'&&rainward.courses[course]?.stops.includes('bend')){const {x,y,z}=sedgeFerryBerth();return new T.Vector3(x,y,z)}
     if(id==='loft')return polarPoint('loft')
     if(id==='bend'){const {x,y,z}=bendBerth();return new T.Vector3(x,y,z)}
     const p=nodePoint(id);p.y=.06
     if(id==='sill'){const [x,,z]=sillWalk().at(-1);return p.set(x+.26,waterPhase ? .25 : .065,z+.04)}
     if(id==='loom'){p.x+=1.07;p.z+=.27}
     else if(id==='plait'){p.x-=.57;p.z-=.97}
+    else if(id==='winch'&&course==='meander'){p.x-=.20;p.z+=.50;p.y=-.036}
     else if(id==='winch'){p.x-=.44;p.z+=.30}
     else{p.x-=.72;p.z+=.33}
     return p
@@ -502,12 +504,24 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const via=c.via[index].map(seaStep)
     if(course==='chute'&&waterPhase)via[0].y=.29
     const from=index?c.stops[index-1]:c.embark??source,to=c.stops[index]
-    const start=riverLanding(from),end=riverLanding(to)
-    if(to==='bend')via.push(end.clone().add(new T.Vector3(0,0,.85)))
+    const start=riverLanding(from,course),end=riverLanding(to,course)
+    if(to==='bend'){
+      if(from==='plait'){
+        // Round Sedge's two eastern shoals, then reach the west berth from open water.
+        via.splice(0,via.length,start.clone().add(new T.Vector3(0,0,-.57)),
+          ...[[-1,9],[0,8],[0,7],[0,6],[-1,6]].map(seaStep))
+      }else via.push(seaStep([-1,6]))
+      // The southern shoal leaves no turning circle. Back down the open northern face.
+      via.push(end.clone().add(new T.Vector3(0,0,-2.68)))
+    }
     if(from==='bend'){
       // Cast off parallel to the bank, then round its north side into the existing channel.
       const around=[start.clone().add(new T.Vector3(0,0,-1.85)),seaStep([-1,6])]
-      if(course==='meander')around.push(seaStep([0,6]))
+      if(course==='meander'){
+        around.push(seaStep([0,6]))
+        // The Rope Stage sits alongside the last crossing. Come alongside its south edge.
+        via.splice(-2,2,end.clone().add(new T.Vector3(-1.30,0,0)))
+      }
       via.unshift(...around)
     }
     return [start,...via,end]
@@ -571,7 +585,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(v.interregions.jungle)canvas.dataset.jungleTravel='settled'
     if(!load&&!landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}return}
     const course=cfg.courses[load?.course??r.course],at=load?.at??course.stops.at(-1),count=load?.coils??r?.coils??1
-    const position=river?riverLanding:polarPoint,points=river?reedPoints:winterPoints
+    const position=river?id=>riverLanding(id,load?.course??r.course):polarPoint,points=river?reedPoints:winterPoints
     const nextMode=river?'canoe':load?course.legs[load.step]:course.legs.at(-1)
     const p=!river&&(at==='frost'||at==='drift')?polarPoint(at):null
     if(p&&r?.result==='loaded'&&r.tide===v.tide&&prior?.tide+1===v.tide&&seen&&!document.hidden&&!reduced.matches&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span){
@@ -595,6 +609,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(river&&landed&&last?.course==='chute'&&!waterPhase)ps=ps.slice(2)
       const curve=new T.CurvePath()
       for(let i=1;i<ps.length;i++)if(ps[i].distanceTo(ps[i-1])>.001)curve.add(new T.LineCurve3(ps[i-1],ps[i]))
+      let backIn
+      if(river&&at==='bend'){
+        const lead=curve.curves.at(-2).getTangent(1),length=curve.getLength()
+        const yaw=-Math.atan2(lead.z,lead.x),angle=Math.PI/2-yaw
+        backIn={length,start:length-curve.curves.at(-1).getLength(),yaw,turn:Math.atan2(Math.sin(angle),Math.cos(angle))}
+      }
       const mode=portaged?'porter':river?'canoe':course.legs[last.step],tag=river?'jungleTravel':'winterTravel'
       showRegionalUnit(mode,at,count);raft.position.copy(ps[0])
       // The public lift reflects the settled receipt. Only a captain who watched
@@ -602,11 +622,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       const end=ps.at(-1),panHandoff=landed&&at==='fennec'&&last?.course==='pans'&&yardLoads?.userData.panKeg&&
         active&&!document.hidden&&!isWide()&&Math.hypot(focus.x-end.x,focus.y-end.z)<span
       if(panHandoff)yardLoads.userData.panKeg.visible=false
-      carrierLeg={bendDeparture:river&&last?.at==='bend',bendArrival:river&&at==='bend',panHandoff:Boolean(panHandoff),approach:panHandoff?Math.max(0,1-1.8/curve.getLength()):0,start:performance.now(),duration:river?2250:1350,curve,brakeAngle:raft.userData.brake?.rotation.z??0,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
+      carrierLeg={backIn,sedgeDeparture:river&&last?.at==='plait'&&at==='bend',bendDeparture:river&&last?.at==='bend',bendArrival:river&&at==='bend',panHandoff:Boolean(panHandoff),approach:panHandoff?Math.max(0,1-1.8/curve.getLength()):0,start:performance.now(),duration:river?2250:1350,curve,brakeAngle:raft.userData.brake?.rotation.z??0,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
     }else if(landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}}
     else{
       showRegionalUnit(nextMode,at,count);raft.position.copy(position(at))
-      if(river&&at==='bend')raft.rotation.y=Math.PI/2
+      if(river&&(at==='bend'||at==='plait'&&course.stops.includes('bend')))raft.rotation.y=Math.PI/2
       if(raft.userData.brake)raft.userData.brake.rotation.z=0
     }
   }
@@ -638,10 +658,17 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     if(raft.userData.brake)raft.userData.brake.rotation.z=carrierLeg.brakeAngle*Math.max(0,1-5*t)
     const split=carrierLeg.approach
-    const passage=carrierLeg.bendDeparture?t*t:carrierLeg.bendArrival?1-(1-t)*(1-t):t
+    const passage=carrierLeg.sedgeDeparture?t*t*(3-2*t):carrierLeg.bendDeparture?t*t:carrierLeg.bendArrival?1-(1-t)*(1-t):t
     const along=carrierLeg.panHandoff?(t<.64?t/.64*split:split+(t-.64)/.36*(1-split)):passage
     const d=curve.getTangent(Math.min(along,.998))
     raft.position.copy(curve.getPoint(along));raft.rotation.y=-Math.atan2(d.z,d.x)
+    if(carrierLeg.backIn){
+      const {start,length,yaw,turn}=carrierLeg.backIn,astern=along*length-start
+      if(astern>=0){
+        const u=clamp(astern/.70,0,1)
+        raft.rotation.y=yaw+turn*u*u*(3-2*u)
+      }
+    }
     for(const {rig,phase} of raft.userData.walk??[])rig.rotation.z=Math.sin(t*Math.PI*10+phase)*.28
     if(raft.userData.stride){
       const gait=Math.sin(t*Math.PI*8)
@@ -710,14 +737,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         p.copy(polarPoint(id))
         if(view?.interregions?.fishery?.companyRun?.at===id)p.add(leagueMooring(id))
       }
-      if(w<620&&id==='bend'&&view?.interregions?.own?.cargo?.at===id)p.lerp(riverLanding(id),.48)
+      const cargo=view?.interregions?.own?.cargo
+      const bankBerth=cargo?.at===id&&(id==='bend'||id==='plait'&&rainward.courses[cargo.course]?.stops.includes('bend'))
+      if(w<620&&bankBerth)p.lerp(riverLanding(id,cargo.course),.48)
       else if(view?.interregions?.jungle?.packet?.at===id)p.lerp(packetBerth(id),.46)
       const workingLoft=id==='loft'&&view?.interregions?.fishery
       if(workingLoft){p.x-=.24;p.z+=.08}
       goal.set(p.x,p.z);targetSpan=workingLoft?(w<620?4.7:4.15):id==='loft'||id==='winch'?3.85:rainward.nodes[id]?(w<620?4.9:5.1):quay?(w<620?5.1:4.45):(w<620?5.3:6.2)
+      if(w<620&&bankBerth)targetSpan=Math.max(targetSpan,3.75*h/w)
     }
-    // Leave horizontal room for the hull, boarding walk and relay shelter on narrow displays.
-    if(travel&&w<620&&id==='bend'&&view?.interregions?.own?.cargo?.at===id)targetSpan=Math.max(targetSpan,3.75*h/w)
     if(id==='well'&&travel&&view?.interregions?.regions[0]?.wellWorks&&!view.interregions.own?.cargo){
       // Keep the original spring on the left and bring the working bench into the same close shot.
       goal.x+=.16;targetSpan=w<620?5.15:3.9

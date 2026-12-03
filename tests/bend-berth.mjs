@@ -1,3 +1,4 @@
+import {observeRelay} from './fixtures/relay-observer.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
@@ -5,7 +6,8 @@ import {openMapInContext} from './fixtures/captain-map.mjs'
 import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 
 const before=process.argv.includes('--before'),out='outputs/bend-berth/'+(before?'before':'after')
-await mkdir(out,{recursive:true})
+const capture=!process.argv.includes('--check-only')
+if(capture)await mkdir(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe'})
 try{
  for(const phone of [false,true]){
@@ -29,60 +31,7 @@ try{
     for(const i of [1,0]){
       const ctx=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1120,height:760},hasTouch:phone,reducedMotion:'reduce'})
       contexts.push(ctx)
-      await ctx.addInitScript(()=>{
-        window.__THREE_DEVTOOLS__=new EventTarget()
-        window.__THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
-          if(!r.isWebGLRenderer)return
-          const draw=r.render
-          r.render=function(scene,camera){
-            const result=draw.call(this,scene,camera)
-            if(!camera.isOrthographicCamera)return result
-            window.drawSpan=camera.top-camera.bottom
-            window.inspectBoat=()=>{
-              const boat=scene.children.find(o=>o.userData.paddle&&o.userData.regionNode&&!o.scale.equals(o.scale.clone().setScalar(1.13)))
-              if(!boat)return null
-              const v=boat.position.clone().set(0,.17,0).applyMatrix4(boat.matrixWorld).project(camera),rect=r.domElement.getBoundingClientRect()
-              return {point:boat.position.toArray(),yaw:boat.rotation.y,x:rect.left+(v.x+1)*rect.width/2,y:rect.top+(1-v.y)*rect.height/2,node:boat.userData.regionNode}
-            }
-            if(window.collect){
-              const sample=window.inspectBoat()
-              if(sample){
-                window.track.push(sample)
-                if(!window.departureImage&&sample.node==='loft'&&window.track.length>1&&sample.point[2]<window.dockedZ-.25)
-                  window.departureImage=r.domElement.toDataURL()
-              }
-            }
-            window.inspectBank=samples=>{
-              const ground=scene.children.find(o=>o.userData.tiles?.includes('bend')&&o.userData.tiles.includes('loom'))
-              if(!ground)throw Error('Rainward land mesh missing')
-              const pos=ground.geometry.getAttribute('position')
-              const triangles=[]
-              for(let i=0;i<pos.count;i+=3){
-                if(ground.userData.tiles[i/3]!=='bend')continue
-                triangles.push([0,1,2].map(j=>[pos.getX(i+j),pos.getY(i+j),pos.getZ(i+j)]))
-              }
-              if(!triangles.length)throw Error('No Bend triangles')
-              const vertices=triangles.flat(),xs=vertices.map(v=>v[0]),zs=vertices.map(v=>v[2])
-              window.bendCenter=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2]
-              function aboveWater(px,pz){
-                return triangles.some(([a,b,c])=>{
-                  const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2],det=ux*vz-vx*uz
-                  if(Math.abs(det)<1e-9)return false
-                  const u=((px-a[0])*vz-(pz-a[2])*vx)/det,v=(ux*(pz-a[2])-uz*(px-a[0]))/det
-                  return u>=0&&v>=0&&u+v<=1&&a[1]+u*(b[1]-a[1])+v*(c[1]-a[1])>.006
-                })
-              }
-              let hits=0
-              for(const s of samples)for(const x of [-.52,0,.52])for(const z of [-.095,.095]){
-                const cos=Math.cos(s.yaw),sin=Math.sin(s.yaw)
-                if(aboveWater(s.point[0]+x*cos+z*sin,s.point[2]-x*sin+z*cos))hits++
-              }
-              return hits
-            }
-            return result
-          }
-        })
-      })
+      await ctx.addInitScript(observeRelay)
       const p=await openMapInContext(ctx,()=>game,cookies[i],errors)
       const writes=[];p.on('request',r=>{if(r.method()==='POST')writes.push(new URL(r.url()).pathname)})
       const act=b=>phone?b.tap():b.press('Enter')
@@ -130,7 +79,7 @@ try{
       assert.equal(dock.node,'bend')
       const bank=await p.evaluate(s=>window.inspectBank([s]),dock)
       if(!before)assert.equal(bank,0)
-      await p.screenshot({path:out+'/docked-'+(phone?'390':'desktop')+'.png'})
+      if(capture)await p.screenshot({path:out+'/docked-'+(phone?'390':'desktop')+'.png'})
       const hit=await p.evaluate(()=>{const b=window.inspectBoat();return {...b,under:document.elementFromPoint(b.x,b.y)?.id}})
       console.log('docked picker',phone,hit.x,hit.y,hit.under)
       assert.equal(hit.under,'coast-canvas')
@@ -166,7 +115,7 @@ try{
       const near=track.filter(s=>Math.hypot(s.point[0]-center[0],s.point[2]-center[1])<3.5)
       const clipped=await p.evaluate(s=>window.inspectBank(s),near)
       if(!before){assert.ok(gap<.20,JSON.stringify({gap}));assert.ok(near.length>2);assert.equal(clipped,0)}
-      if(!phone){
+      if(capture&&!phone){
         const png=await p.evaluate(()=>window.departureImage)
         assert.ok(png);await writeFile(out+'/departing.png',Buffer.from(png.split(',')[1],'base64'))
       }

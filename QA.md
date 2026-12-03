@@ -2636,3 +2636,20 @@ Build with `npm run build:unified`, then run `node tests/bend-berth.mjs`. Two di
 Six points around the docked hull intersected the above-water bank on `b9572f9`; all six cleared it after the change. The final run found zero bank intersections across 23 desktop and 11 portrait departure frames near the relay. The distance between the saved berth and the first rendered departure frame was under 0.002 world units on both. These are sampled renderer measurements for the seine run. The upstream arrival and the meander's onward trip were not separately played end to end. The existing Rainward and White Reach suites passed 39/39.
 
 The matched 1120 × 760 files are `outputs/bend-berth/{before,after}/docked-desktop.png` and `departing.png` in those folders. The portrait captures are `docked-390.png`; portrait framing intentionally widens when the captain's own canoe is present. Original procedural art and alignment live in `world/jungle-mesh.js` and `world/coast-camera.js`. The walk uses the existing terrain batch and materials.
+
+### Sedge House to Alder or Marsh through Kingfisher Bend
+
+Two matched, disposable packaged Workers started with a merchant already present. A second merchant joined on tide 5 and used the Sedge House controls to commission one hand-laid hawser. Each run previewed and cancelled both destinations before confirming one. The commission cost one store and one local bast bundle (the yard went from three bundles to two). Dispatch cost no additional stores. Stock and the tide were held equal across runs.
+
+| Booking at tide 6 | Tide 7 | Tide 8 | Tide 9 receipt | Independent captain’s public view |
+| --- | --- | --- | --- | --- |
+| Reed ferries to Alder | Loaded at Sedge | Kingfisher Bend | +2 credits | One hawser on the repair rack, Marsh frame open |
+| Net boat to Marsh | Loaded at Sedge | Kingfisher Bend | +1 credit | Alder rack empty, Marsh net drying |
+
+Water was high through tide 8 and low on delivery. Both booking slips showed the recipient, arrival, cargo, capacity, payout and filing cost. The route buttons showed the flood chute arriving on tide 8 and Reed ferries on tide 9. The Marsh button showed only its name until selected. Showing the same arrival field on that button is the clearest remaining comparison gap. None of these timings establishes a best route under different stock or proves what an uncoached player will notice.
+
+On baseline `08c7489`, six of six hull probes were on the bank while loaded at Sedge, and both inbound trips crossed visible Rainward geometry. Sedge now has an east-side boarding walk for the two outer-ferry bookings. Their private canoe skirts the drying shoals, turns in the open pocket north of Kingfisher and backs down the west berth. The Alder boat comes alongside the south edge of the actual receiving deck. The relevant 3D route preview uses the same path as the animated carrier. The two original art sources are `world/jungle-mesh.js` and `world/coast-camera.js`.
+
+Run `npm run build:unified`, `node tests/relay-choice.mjs`, `node tests/bend-berth.mjs --check-only` and `node --test world/jungle.test.mjs world/winter.test.mjs`. In the final paired run, all six hull probes cleared the above-water Rainward geometry and coastal terrain on every sampled moving frame (69 inbound and 67 outbound at 390 px for Alder, 136 and 135 at desktop for Marsh). Actual touch and mouse input selected the moving craft on both legs. Each browser issued exactly two order posts, commission and dispatch. Both private boats disappeared on delivery. The second captain saw public stock and kept their own wallet. Strategic zoom, reduced motion, cold page reopen and the original bend controls passed again. All 39 regional tests passed.
+
+The 390 px captures in `outputs/relay-choice/before/sedge-loaded-390.png` and `outputs/relay-choice/after/sedge-loaded-390.png` show the same tide-7 cargo and landing. The corrected portrait camera includes both the offshore hull and the shed. Coverage uses Chrome emulation and sampled frames on these two Sedge sailings; physical touch devices and other origin/route combinations remain unverified here.
