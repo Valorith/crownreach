@@ -1,5 +1,20 @@
 # Crownreach release checklist
 
+## Current-board packaged acceptance matrix
+
+From the Windows checkout, run `node tests/current-board-matrix.mjs`. It builds the unified Worker once, then runs six checks serially in disposable storage. The default compatibility input is the distributed `d085ef00ff62` Windows ZIP. If it lives elsewhere, pass its path as the single argument. The check extracts only its Worker and SQL to a temporary directory. It needs the existing project dependencies, Git history and installed Chrome.
+
+| Check | Observed result |
+| --- | --- |
+| Landfall and old browser state | A new touch captain filed, inspected and explicitly withdrew a landing at Alder Downs. Two concurrent orders opened the public ferry once. The legacy room and earlier solo IndexedDB save survived shared play and application rollback. Three invalid D1 binding configurations failed closed. |
+| Earlier shared save | Two synthetic captains started on the archived Windows Worker. With a Fennec barge order still sealed, the current Worker reopened the same disposable store twice. The captain retained the order, the other captain had none, and every sea, charter and tide row compared equal. These reads occurred before a deadline. |
+| Storm-delayed freight | At T22 Sirocco Slip showed a barred landing and unaided reopening at T26. A steward spent the raft on the repair. The barge sold for 5 at T23, and the late Rainward carrier kept a separate T14 delivery. Three overview–quay camera passes, wheel, pinch and drag preserved the inspecting captain's state at 390 px under 4× CPU emulation. |
+| Cut supply | At T73 the inspector traced Border Crown’s disconnected holding without showing another captain the private supply trace. At T82 a 390 px tap could inspect the five-store alternate landing. Inspection sent zero writes. A separate matched rules branch resupplied D5 on T83 when the landing succeeded. |
+| Review and withdrawal | Graphics-free chart at desktop and 390 px, actual 200% desktop Chrome zoom, and 390 px touch each preserved focus and selection. Preview and Escape filed nothing. Only explicit confirmation and withdrawal submitted orders. |
+| Late return across views | The losing pitch bidder opened their T5 missed receipt at T7, inspected Cairnwick and switched to Amber Strand on the 360 px graphics-free chart. The other player reopened the T9 paid receipt at T11. Return inspection sent zero POSTs and preserved the D1 world revision. |
+
+This run used local Worker SHA-256 `fad65a03450a6295b1ad225f00884529db320017e4ca4b1475a5a62b3844a55d`. Human comprehension, real-device touch, mobile Safari and assistive technology still need hands-on play. Hosted gates are separate: verify supported isolation and restoration of both Google session/table storage and world storage, and verify two independently consenting Google accounts can resume their own charters at the real origin. The local rehearsal advanced due tides on visits in disposable fixtures. It establishes no unattended hosted behavior.
+
 ## Returning to a disputed pitch bid
 
 Two synthetic captains booked the one funded Cairnwick–Fennec consignment through the normal map on tide 4, then closed their browser profiles. Before the change, the unsuccessful captain returned on tide 7 to an unmarked map. Visiting Cairnwick showed only “Yard refills T8.” The private receipt recorded a missed bid on tide 5.

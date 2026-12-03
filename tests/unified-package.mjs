@@ -55,6 +55,7 @@ const api=(p,url,body)=>p.evaluate(async({url,body})=>{
   const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
   return {status:r.status,body:await r.json()}
 },{url,body})
+const seatReference=p=>p.evaluate(()=>localStorage.getItem('cr.seat'))
 const save=p=>p.evaluate(()=>new Promise((ok,fail)=>{
   const q=indexedDB.open('crownreach-solo-soundings');q.onerror=()=>fail(q.error)
   q.onsuccess=()=>{const db=q.result,tx=db.transaction('voyages'),r=tx.objectStore('voyages').get('coast')
@@ -104,6 +105,8 @@ try{
   const created=await api(a,'/api/create',{name:'Legacy North',chart:'lantern'});assert.equal(created.status,201)
   const code=created.body.state.code
   await a.evaluate(code=>localStorage.setItem('cr.seat',JSON.stringify({code})),code)
+  const oldSeat=await seatReference(a)
+  assert.equal(JSON.parse(oldSeat).code,code)
   const roomsBefore=await dbRows(db,'rooms')
   await boot();db=await mf.getD1Database('DB');world=await mf.getD1Database('WORLD_DB')
   // Existing sign-in, first ever world read. Recover on the same page using only GET.
@@ -205,6 +208,7 @@ try{
   await a.goto(origin+'/tables/');await a.getByRole('link',{name:'Four-region solo practice'}).waitFor()
   assert.equal((await api(a,'/api/state?code='+code)).body.state?.code??(await api(a,'/api/state?code='+code)).body.code,code)
   await a.goto(origin+'/soundings/');await a.locator('.bridge-ready').waitFor()
+  assert.equal(await seatReference(a),oldSeat)
   assert.deepEqual(await save(a),solo);assert.deepEqual(await dbRows(db,'rooms'),roomsBefore)
   const cookie=(await a.context().cookies(origin)).find(c=>c.name==='__Host-cr_session')
   const profiles=await Promise.all([a,b].map(p=>p.context().storageState({indexedDB:true})))
@@ -287,6 +291,7 @@ try{
   const recovered=await api(back,'/api/state?code='+code)
   assert.equal(recovered.status,200);assert.equal(recovered.body.state?.code??recovered.body.code,code)
   await back.goto(origin+'/soundings/');await back.locator('.bridge-ready').waitFor()
+  assert.equal(await seatReference(back),oldSeat)
   assert.deepEqual(await save(back),solo)
   await browser.close();browser=null
   for(const mapping of [{DB:normal.DB},{DB:normal.DB,WORLD_DB:normal.DB},{DB:normal.WORLD_DB,WORLD_DB:normal.DB}]){
@@ -298,5 +303,5 @@ try{
   assert.deepEqual(await dbRows(db,'rooms'),roomsBefore);assert.deepEqual(await worldRows(),worldBefore)
   for(const path of ['/_local/accounts','/clock/wake','/world-assets/device-session.js'])assert.equal((await mf.dispatchFetch(origin+path)).status,404)
   assert.deepEqual(errors,[]);assert.ok(issuer.stats.pkce>=3&&issuer.stats.jwks>=3)
-  console.log(JSON.stringify({worker:createHash('sha256').update(await readFile(script)).digest('hex'),legacyCodeRecovered:true,soloSavePreserved:true,concurrentOrders:2,ferryOpenings:1,unchangedRevisionAcrossViews:before,rejectedBindings:3,rollbackSource:'e406852',winterOrder:filed.course,iceHold:winter.courses.runners.held,paid:receipt,syntheticCallbacks:issuer.stats.pkce,browserErrors:errors.length}))
+  console.log(JSON.stringify({worker:createHash('sha256').update(await readFile(script)).digest('hex'),legacyCodeRecovered:true,seatReferencePreserved:true,soloSavePreserved:true,concurrentOrders:2,ferryOpenings:1,unchangedRevisionAcrossViews:before,rejectedBindings:3,rollbackSource:'e406852',winterOrder:filed.course,iceHold:winter.courses.runners.held,paid:receipt,syntheticCallbacks:issuer.stats.pkce,browserErrors:errors.length}))
 }finally{await browser?.close();if(proxy){proxy.closeAllConnections();await new Promise(r=>proxy.close(r))}await mf?.dispose();await rm(scratch,{recursive:true,force:true,maxRetries:4,retryDelay:150})}

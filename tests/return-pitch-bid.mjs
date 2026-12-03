@@ -92,6 +92,26 @@ try{
       console.log('200% keyboard return',await page.evaluate(()=>[innerWidth,innerHeight]))
     }finally{await zoom.close()}
   }
+  if(!baseline){
+    const paperBrowser=await chromium.launch({executablePath:chrome,args:['--disable-webgl']})
+    try{
+      const device=await paperBrowser.newContext({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'})
+      const page=await openMapInContext(device,()=>observed,cookies[lost],errors,'#paper-fallback')
+      await page.locator('#paper-fallback').tap()
+      const slip=page.getByRole('button',{name:/Pitch bid missed on tide 5/})
+      await slip.tap()
+      const places=page.locator('#paper-chart select')
+      assert.equal(await places.inputValue(),'frost')
+      assert.match(await page.locator('#winter-slip .winter-status').innerText(),/T5.*no charge/i)
+      await page.locator('#winter-slip').getByRole('button',{name:'Visit Amber Strand'}).tap()
+      assert.equal(await places.inputValue(),'drift','the chart follows the yard selected from the failed bid')
+      assert.ok(await page.locator('#deck-view').isHidden())
+      await page.locator('#deck-close').tap()
+      assert.ok(await slip.isHidden())
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      console.log('360 px, WebGL off: inspected missed bid, switched yards, closed without filing')
+    }finally{await paperBrowser.close()}
+  }
   assert.equal(await revision(),missedRevision)
   await advance(7,11)
   const paid=await request(won),receipt=paid.interregions.own.winterReceipt
