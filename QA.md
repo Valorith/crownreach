@@ -1,5 +1,20 @@
 # Crownreach release checklist
 
+## Reinvesting freight earnings at Reedbank
+
+Follow a salt shipment to its paid landing at Galehaven. When credit room could limit a subsequent salt sale and Reedbank has a legal public rack project, the existing link to Amber Dye Gardens now shows the project, its cost, the order it takes, and the extra public rack. Visiting Amber only inspects the parcel. The build button there files the order. The trader can still compare hauls or leave.
+
+Both packaged Worker campaigns began on T4. The carrier earned its way to 7 of 8 credits. A second captain entered on T12 and wove Rainward freight alongside Heather League. On T18 the market return previously hid the public works link while following a paid shipment. The matched choice used the existing price and one order per tide.
+
+| T18 choice | Public racks on T19 | Next Red Notch sale | Account on T22 |
+| --- | ---: | --- | ---: |
+| Keep the money and book salt | 5 | T21, bid 4, paid 3 | 8 |
+| Spend 1 credit and 1 store on the drying floor, then book salt | 6 | T22, bid 1, paid 1 | 5 |
+
+Both captains' views reflected the additional rack after the floor settled. The builder could inspect the floor and its available roof upgrade on the map. Both branches finished with six stores after ordinary tide income. Prices, credit limits and construction rules are the existing ones. This one market sequence establishes the cost of missing a sailing window; other tides can clear at different prices.
+
+Reproduce with `npm.cmd run build:unified` and `node tests/four-region-circuit.mjs --reinvest --capture`. Desktop keyboard followed the cargo and inspected the project before filing. A separately signed local 390 px Chrome profile saw the public capacity and construction stage after both browsers and the Worker cold-reopened at T22. Filing left the other captain's view identical before settlement. The counterpart's later orders were scripted. Screenshots from actual play are `outputs/freight-reinvestment/offer.png` and `outputs/freight-reinvestment/floor.png`.
+
 ## A four-region freight campaign
 
 Two isolated Chrome captains played the local unified Worker from its fresh opening at tide 4 through tide 30. The first sent White Reach pitch to the Fennec lift, then hauled salt over Red Notch to Galehaven. The second worked the Crownleaf loom in Rainward, shipping nets to Marsh or cord around the bend to Alder when those outlets could take it. Heather League selected and settled its own freight. Both runs used the same policies. Only the weaver's arrival moved, from T4 to T12.

@@ -39,6 +39,7 @@ function shoreNote(shore){
   const line={exposed:'Surge delays uncovered salt',covered:'Roof shelters shore salt',dried:'Shore bed recovered 1 salt load',full:'Shore bed drained · racks full',saved:'Roof saved 1 salt load'}
   return line[shore.state]+' · T'+shore.tide
 }
+function creditRoomAfterLoading(balance,cost){return tradeCreditLimit-Math.max(0,balance-cost)}
 export function wardDesk(el,file,visit,visitRowan){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')
@@ -77,7 +78,15 @@ export function wardDesk(el,file,visit,visitRowan){
     button.disabled=!visit&&!filed&&(Boolean(pending)||!legal)
     const build=plan=>({type:'ward-build',region:'ochre',tile:reedbankWard.estate,level:next,...(plan==='reedbank-rack'?{}:{structure:plan})})
     order=filed?null:build(primary)
-    if(visit)button.textContent='Visit Amber Dye Gardens'
+    const showProject=Boolean(visit&&legal&&!pending&&creditRoomAfterLoading(v.interregions.own.credit,m.loadCost)<ochre.nodes.market.scarceBid)
+    el.dataset.investment=String(showProject)
+    if(visit){
+      button.textContent='Visit Amber Dye Gardens'+(showProject?' · +1 public rack':'')
+      if(showProject){
+        const project=item?.site?item.label:level?'Salt loft roof':'Drying floor'
+        description=project+cost+' · 1 order'
+      }
+    }
     else if(filed)button.textContent='Withdraw construction'
     else{
       button.textContent=(item?.site?(level?'Roof ':'Build ')+item.label:next===1?'Build drying floor':'Roof the salt loft')+cost
@@ -499,7 +508,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       }
       const credit=Math.min(own?.credit??0,m.loadCost),stores=m.loadCost-credit
       const cost=[stores?stores+(stores===1?' store':' stores'):'',credit?credit+(credit===1?' credit':' credits'):''].filter(Boolean).join(' + ')
-      const room=tradeCreditLimit-(own?.credit??0)+credit
+      const room=creditRoomAfterLoading(own?.credit??0,m.loadCost)
       const ceiling=Math.min(ochre.nodes.market.scarceBid,salt?.trade?.bidLimit??Infinity)
       const space=room<ceiling?' · room for '+room+(room===1?' credit':' credits'):''
       button.classList.add('salt-confirm')

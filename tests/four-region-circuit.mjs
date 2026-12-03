@@ -7,14 +7,15 @@ import path from 'node:path'
 import {chromium} from 'playwright-core'
 import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 import {openCaptainMap} from './fixtures/captain-map.mjs'
+import {compareInvestment} from './freight-investment.mjs'
 import {bookingTerms} from '../world/booking-terms.js'
 
 const tmp=await mkdtemp(path.join(os.tmpdir(),'crownreach-circuit-')),out='outputs/four-region-circuit'
 const baseline=process.argv.includes('--baseline'),capture=process.argv.includes('--capture')
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
 let browser
-async function campaign(join){
-  const storage=path.join(tmp,String(join)),accounts=[],pages=[],errors=[]
+async function campaign(join,choice){
+  const storage=path.join(tmp,choice??String(join)),accounts=[],pages=[],errors=[]
   let game=await openPackagedGame({storage})
   const request=async(i,url,body)=>{
     const res=await game.dispatch(url,{method:body?'POST':'GET',headers:{cookie:accounts[i],origin:playOrigin,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})
@@ -30,6 +31,14 @@ async function campaign(join){
   const file=(i,v,order)=>request(i,'/orders',{tide:v.tide,order,policy:v.me.policy})
   const sales=[],weaving=[],company=[],netWork=[],quotes=[]
   let proof=false,book=false
+  async function reopen(){
+    const sealed=await Promise.all(accounts.map((_,i)=>state(i)))
+    await stop();game=await openPackagedGame({storage,first:false})
+    for(const [i,c] of accounts.entries()){
+      pages[i]=await openCaptainMap(browser,()=>game,c,Boolean(i),errors)
+      assert.deepEqual(await state(i),sealed[i])
+    }
+  }
   async function commit(page,activate){
     const [response]=await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/orders'&&r.request().method()==='POST'),activate()])
     assert.ok(response.ok(),await response.text())
@@ -50,6 +59,19 @@ async function campaign(join){
       if(t===join)await enter(1)
       const v=await state(0),a=v.interregions,own=a.own,m=a.regions[0]
       assert.equal(v.tide,t)
+      if(choice&&t===17){
+        const p=pages[0]
+        await p.locator('#deck-refresh').press('Enter')
+        await p.locator('#deck-age').getByText('Tide 17',{exact:true}).waitFor()
+        if(!await p.locator('#deck-march').isVisible())await p.locator('#region-index').press('Enter')
+        await p.locator('#deck-march').press('Enter')
+        await p.locator('#march-slip').getByRole('button',{name:'Follow salt relay'}).press('Enter')
+      }
+      if(choice&&t===18){
+        const result=await compareInvestment(choice,{pages,state,file,station,commit,game,capture,reopen})
+        assert.deepEqual(errors,[])
+        return result
+      }
       if(t===4)await file(0,v,{type:'winter-run',region:'white',source:'frost',course:'pans'})
       else if(!own.cargo&&m.supply.fennec){
         const cmd={type:'regional-load',region:'ochre',source:'fennec',course:'ridge'}
@@ -87,14 +109,7 @@ async function campaign(join){
           }
         }
       }
-      if(t===13){
-        const sealed=await Promise.all([state(0),state(1)])
-        await stop();game=await openPackagedGame({storage,first:false})
-        for(const [i,c] of accounts.entries()){
-          pages[i]=await openCaptainMap(browser,()=>game,c,Boolean(i),errors)
-          assert.deepEqual(await state(i),sealed[i])
-        }
-      }
+      if(t===13)await reopen()
       // Only the deadline in this disposable D1 changes. The two ordinary reads settle it.
       await game.coast.prepare("UPDATE preview_sea SET state=json_set(state,'$.due',?) WHERE id=1").bind(Date.now()-100).run()
       const views=await Promise.all(accounts.map((_,i)=>state(i))),next=views[0],s=next.interregions
@@ -132,9 +147,17 @@ async function campaign(join){
 }
 try{
   browser=await chromium.launch({executablePath:chrome,headless:true})
-  const early=await campaign(4),late=await campaign(12)
-  assert.deepEqual(early.sales,[[12,5,5],[18,1,1],[21,5,5],[26,2,2],[29,3,3]])
-  assert.deepEqual(late.sales,[[12,5,5],[18,4,4],[21,4,3],[26,4,2],[29,4,2]])
-  assert.deepEqual(early.weaving[0],[8,'seine',1])
-  assert.deepEqual(late.weaving[0],[16,'seine',1])
+  if(process.argv.includes('--reinvest')){
+    const save=await campaign(12,'save'),build=await campaign(12,'build')
+    assert.deepEqual([save.sale.tide,save.sale.bid,save.sale.paid],[21,4,3])
+    assert.deepEqual([build.sale.tide,build.sale.bid,build.sale.paid],[22,1,1])
+    assert.deepEqual(save.closing,{credit:8,stores:6,racks:5})
+    assert.deepEqual(build.closing,{credit:5,stores:6,racks:6})
+  }else{
+    const early=await campaign(4),late=await campaign(12)
+    assert.deepEqual(early.sales,[[12,5,5],[18,1,1],[21,5,5],[26,2,2],[29,3,3]])
+    assert.deepEqual(late.sales,[[12,5,5],[18,4,4],[21,4,3],[26,4,2],[29,4,2]])
+    assert.deepEqual(early.weaving[0],[8,'seine',1])
+    assert.deepEqual(late.weaving[0],[16,'seine',1])
+  }
 }finally{await browser?.close();await rm(tmp,{recursive:true,force:true,maxRetries:4,retryDelay:120})}
