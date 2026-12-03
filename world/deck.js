@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,ferryMarks,alderStage} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {paperChart} from '/paper-chart.js'
@@ -25,6 +25,8 @@ const glyphs={
  chart:'<path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2zm7-2v15m6-12v15"/>',
  ship:'<path fill="#b98650" d="M2 16h20l-4 5H7z"/><path fill="#f5df9f" d="M11 14V2l8 11zm-3-9v8H3z"/>',
  chest:'<path fill="#b78148" d="m3 8 9-5 9 5v10l-9 4-9-4z"/><path fill="#d4a763" d="m3 8 9-5 9 5-9 5z"/><path d="M12 13v8m-5-11 9-5"/>',
+ stormCone:'<path d="M4 21V3h13v3"/><path fill="#edc078" d="m16 7 5 11H11z"/><path d="M12 15h8"/>',
+ closedCross:'<path fill="#e0c79b" d="m5 4 7 6 7-6 2 2-7 7 6 6-2 2-6-6-7 6-2-2 7-7-7-6z"/>',
  wave:'<path d="M2 12q4-5 8-1t8 0l3-1M2 18q4-5 8-1t8 0l3-1M5 7l3-4h8"/>',
  scope:'<path d="m3 11 14-6 3 7-15 5zm11 3 3 6M9 15l-3 6"/>',
  plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',home:'<path d="m3 12 9-8 9 8M6 11v9h12v-9M10 20v-6h4v6"/>',
@@ -881,7 +883,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     ctx.classList.toggle('ferry-slip',unit==='Alder ferry' && mode==='tile')
     ferryStamp.hidden=true
     if(unit==='Alder ferry' && mode==='tile'){
-      const f=v.freshet,closed=f && v.tide>=f.crest && v.tide<f.opens
+      const f=v.freshet,closed=alderStage(v.tide,f)==='closed'
       $('deck-caption').textContent='Pearl Roads';$('deck-name').textContent='Alder ferry';$('deck-effort').hidden=true
       const status=!f?'Open to traffic':closed?'Washed out':v.tide>=f.opens?'Open to traffic':'Flood on tide '+f.crest
       $('deck-detail').textContent=status+(f?' · '+f.loads+'/'+f.required+' timber':'')
@@ -909,6 +911,13 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const region=site==null?null:['market','loft','winch'].includes(site)?'market':rainward.nodes[site]?'loom':whiteReach.nodes[site]?'frost':'rose'
     const source=crewFree&&region==='rose'?(ochre.nodes[site]?.role==='producer'?site:survey?.site===site?survey.source:null):null
     atlas.select(site,region,source??null,desk.course,v.interregions?.regions[0]?.courses)
+    const stage=alderStage(v.tide,v.freshet)
+    const weatherLabel=stage==='warning'?'open now, crest at tide '+v.freshet.crest:stage==='closed'?'closed now, expected to reopen at tide '+v.freshet.opens:'open now'
+    const shape=stage==='warning'?'stormCone':stage==='closed'?'closedCross':'ship'
+    for(const [id,prefix] of [['deck-flood','Locate Alder flood works'],['deck-ferry','Inspect Alder ferry']]){
+      const label=prefix+' · '+weatherLabel
+      if($(id).title!==label)setLabel(id,label,shape)
+    }
     $('deck-flood').hidden=!v.freshet
     if(coast)positions(wide)
   }

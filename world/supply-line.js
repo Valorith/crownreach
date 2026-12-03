@@ -1,5 +1,11 @@
 import {landingTerms} from './foothold.js'
 
+// The service forecast's closed flag is for the next tide; the dock shows the present.
+export function alderStage(tide,freshet){
+  if(!freshet||tide>=freshet.opens)return 'open'
+  return tide<freshet.crest?'warning':'closed'
+}
+
 export function ferryMarks(v){
   const r=v.me?.ferryReceipt,o=v.ferryOpening
   const work=r?.accepted?(r.rig?'You rigged the lift':'You supplied timber')+' · T'+r.tide:''

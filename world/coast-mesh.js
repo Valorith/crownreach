@@ -741,7 +741,8 @@ export function companyMesh(ink){
 }
 
 // A timber cable ferry with a working winch, loading ramp and finite repair stock.
-export function ferryPiece(closed,loads){
+export function ferryPiece(stage,loads){
+  const closed=stage==='closed'
   const b=new Surface()
   const log=(x,z,xx,zz,y,r,col)=>beam(b,[x,y,z],[xx,y,zz],r,col)
   for(const side of [-1,1]){
@@ -756,6 +757,19 @@ export function ferryPiece(closed,loads){
   }
   log(-.32,-.26,.32,-.26,.69,.027,'#8c7051')
   b.quad([-.11,.67,-.26],[.12,.67,-.26],[.12,.52,-.242],[-.11,.52,-.242],closed?'#bf654b':'#f1cf7c')
+  // A lofted canvas storm cone leaves the landing visibly open. Once washed
+  // out, the quay crew hang crossed timber blades on the shore-side post.
+  if(stage==='warning'){
+    beam(b,[.30,.64,-.26],[.30,1.03,-.26],.021,'#705439')
+    beam(b,[.30,1.03,-.29],[.30,1.03,-.02],.022,'#d0af7b')
+    beam(b,[.30,1.02,-.04],[.30,.95,-.04],.009,'#534b40')
+    rings(b,.30,.69,-.04,[[.126,0],[.119,.055],[.087,.12,.087,0,0,'#f1d7a3'],[.012,.26]],8,'#bd623b')
+  }else if(closed){
+    beam(b,[.30,.63,-.26],[.30,.96,-.26],.023,'#705439')
+    for(const sign of [-1,1]){
+      beam(b,[.30,.70,-.26-sign*.14],[.30,1.01,-.26+sign*.14],.038,'#e3c591')
+    }
+  }
   // Instead of replacing the settlement, visibly break the boardwalk and strand the punt.
   const off=closed?.60:.06
   for(let j=0;j<4;j++){

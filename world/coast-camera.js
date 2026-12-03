@@ -3,6 +3,7 @@ import {shellStairDry,rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain,pitchParcel} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
+import {alderStage} from '/supply-line.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase,slipBoard} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
@@ -1179,14 +1180,14 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       }
     }
     updateGranaries(v);updateBoundary(v);updateDaymark(v);updateWatch(v);wharves.visible=Boolean(v.relief);updateMarch(v,prior);updateWinter(v,prior);drawLeague(v,prior);updateWeald(v,prior);updateRegionalUnit(v,prior)
-    const closed=Boolean(v.freshet && v.tide>=v.freshet.crest && v.tide<v.freshet.opens)
-    const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),closed,loads].join('/')
+    const ferryStage=alderStage(v.tide,v.freshet)
+    const loads=v.freshet?.loads??0,keyLanding=[Boolean(v.ferry),ferryStage,loads].join('/')
     if(keyLanding!==landingKey){
       if(anim?.model===landing?.userData.punt)anim=null
       landingKey=keyLanding
       if(landing){motion.remove(landing);disposeObject(landing);landing=null}
       if(v.ferry){
-        landing=ferryPiece(closed,loads);landing.position.copy(crossing);landing.rotation.y=Math.atan2(delta.x,delta.y)
+        landing=ferryPiece(ferryStage,loads);landing.position.copy(crossing);landing.rotation.y=Math.atan2(delta.x,delta.y)
         motion.add(landing)
         const reopened=prior?.tide+1===v.tide && v.journal.at(-1)?.events.some(e=>e.kind==='ferry-open')
         if(reopened && !reduced.matches && seen){

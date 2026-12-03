@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Alder ferry storm signals
+
+Before the crest, the old landing still showed its ordinary ship pin and the overview's flood button kept the same wave through warning, washout and reopening. The existing broken ramp and displaced punt communicated damage only after it happened. The dock now hoists a striped storm cone during a public crest notice while its ramp is serviceable. It displays crossed timber blades while the ramp is actually out and stows the signal when the ferry reopens. The existing map controls carry the matching silhouette and an accessible current status. The published crest and reopening tides drive the daymark. The separate forecast for a voyage starting next tide still drives the route preview.
+
+Run `npm run build:unified` and `node tests/alder-crossing.mjs`. In two isolated synthetic profiles on the local packaged Worker, both crews saw an open landing and a T15 crest forecast at T14, the closure at T15, and open service at T20 without funding early repairs. A separate serialized revision-2 coast at T15 showed open service without flood works. The comparison used a fixed close camera with the inspector dismissed and reduced motion at 1120 × 760 and 390 × 844. The closed overview locator returned both profiles to the landing. Browser previews made zero modifying requests. All three stages still comprise two meshes including the boat. Measured dock triangles without stored timber were 304 open, 384 warned, and 320 closed. The signal adds no frame callback. `node --test world/freshet.test.mjs`, `node tests/camera-journey.mjs`, and `node tests/unified-package.mjs` passed. Phone coverage is Chromium emulation; recognition by a first-time player remains to be tested.
+
+Matched captures are in `outputs/alder-crossing/{before,after}/`. The new original timber and canvas geometry is in `world/coast-mesh.js` and the new map symbols are in `world/deck.js`.
+
 ## Navigation on first landfall
 
 The unchartered landing at performance commit `8bd9a0cacea164594310fbcdcbdce6272105fce3` had a grab cursor on desktop and an accessible name on its home-harbour button. Neither opening showed how zoom was anchored. The icon's visible caption was empty on both layouts. The first-landing subtitle now shows drag and pointer zoom or drag and pinch, and switches to keyboard shortcuts when the canvas has keyboard focus. It yields to object inspection, a founded captain's name, and the paper chart. The existing Home control has a visible caption.
