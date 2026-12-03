@@ -770,6 +770,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       $('deck-caption').textContent='Harbour register';$('deck-name').textContent='Take a charter'
       $('deck-merchant').closest('label').hidden=!v.relief
       $('deck-crown').disabled=v.entrance?.capital==null && Boolean(v.entrance)
+      $('deck-crown-stake').textContent=$('deck-crown').disabled?'Capital berths filled':'Estate · 6 stores'
       if($('deck-crown').disabled)$('deck-merchant').checked=true
       const port=fish&&$('deck-merchant').checked&&startingPort()
       $('moor-found-open').hidden=!port

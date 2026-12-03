@@ -57,7 +57,10 @@
         <div id="ferry-stamp" hidden><span aria-hidden="true"></span><b></b></div>
         <div id="crest-offers" role="group" hidden></div><button type="button" id="deck-rig" hidden>Inspect rope stage</button><button type="button" id="deck-action" hidden></button>
         <form id="deck-founder" hidden><label for="deck-charter-name">Charter name</label><input id="deck-charter-name" maxlength="32" required autocomplete="off">
-        <div class="charter-types"><label><input id="deck-crown" name="sea-path" type="radio" checked> Founding crown</label><label><input id="deck-merchant" name="sea-path" type="radio"> Free merchant</label></div>
+        <div class="charter-types">
+          <label><input id="deck-crown" name="sea-path" type="radio" aria-labelledby="deck-crown-name" aria-describedby="deck-crown-stake" checked><svg viewBox="-18 -18 36 36" aria-hidden="true" data-emblem="crown"></svg><span><b id="deck-crown-name">Founding crown</b><small id="deck-crown-stake">Estate · 6 stores</small></span></label>
+          <label><input id="deck-merchant" name="sea-path" type="radio" aria-labelledby="deck-merchant-name" aria-describedby="deck-merchant-stake"><svg viewBox="-18 -18 36 36" aria-hidden="true" data-emblem="packet"></svg><span><b id="deck-merchant-name">Free merchant</b><small id="deck-merchant-stake">Shared quay · 4 stores</small></span></label>
+        </div>
         <button type="button" id="moor-found-open" class="moor-entry" hidden></button><button type="submit">Found charter</button></form>
       </div><output id="deck-notice" aria-live="polite"></output>
     </div>
