@@ -36,10 +36,11 @@ const title=id=>tiles[id].name.split(' · ')[0]
 export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
-  let paper=false
+  let paper=false,shelveBearings=false
   const paperHost=$('paper-chart'),viewButton=$('deck-view')
-  const drawPaper=paperChart(paperHost,{pickTile:(id,kind)=>pick(id,kind,true),pickStop:pickMarch})
+  const drawPaper=paperChart(paperHost,{pickTile:(id,kind)=>pick(id,kind,true),pickStop:pickMarch,canInspect:()=>Boolean(coast)&&!disabled,inspect:()=>{setView(false);focusAfterZoom=true;positions(wide)}})
   function setView(flat){
+    shelveBearings=flat && mode==='footing'
     paper=flat;paperHost.hidden=!flat;canvas.hidden=flat
     el.classList.toggle('paper-open',flat)
     viewButton.textContent=flat?'3D world':'2D chart'
@@ -189,6 +190,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   })
   $('deck-founder').addEventListener('change',()=>paint())
   function showFooting(){
+    shelveBearings=false
     stow()
     if(!state?.me)return
     folded=false;freight.reset();mode='footing';choice=state.me.home;unit=null;notice=''
@@ -452,7 +454,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     }
     anchorCard()
     if(focusAfterZoom&&!ctx.hidden){
-      focusAfterZoom=false;$('deck-name').focus({preventScroll:true})
+      const heading=$('deck-name');heading.focus({preventScroll:true})
+      focusAfterZoom=document.activeElement!==heading
     }
     const marker=$('deck-unit'),pin=coast.unitPin()
     marker.hidden=!pin || pin.x<0 || pin.x>el.clientWidth-8 || pin.y<108 || pin.y>el.clientHeight-110 || (!wide&&mode==='tile'&&unit===pin.unit&&choice===pin.id&&pin.unit!=='Packet landing')
@@ -566,6 +569,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
     if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
     offerMillFreight(v,crewFree)
@@ -834,7 +838,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     // Controls that disappear or move on activation need the native click to finish the focus handoff.
     tap=e.pointerType==='touch'&&e.isPrimary&&button&&!button.disabled?{
       button,id:e.pointerId,x:e.clientX,y:e.clientY,tide:state?.tide,name:controlName(button),
-      onMap:el.contains(button),manual:el.contains(button)&&!standard.contains(button)&&!button.matches('.salt-relay,.loom-manifest button,.booking-tools button')
+      onMap:el.contains(button),manual:el.contains(button)&&!standard.contains(button)&&!button.matches('.paper-landmark,.salt-relay,.loom-manifest button,.booking-tools button')
     }:null
   })
   document.addEventListener('pointercancel',()=>{tap=null},true)

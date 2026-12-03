@@ -1919,3 +1919,20 @@ In the loopback SQLite rehearsal both captains closed their pages and the host s
 Run `node world/catalog/browser.mjs --mill-yard`, `npm.cmd run world:test`, and `npm.cmd run test:unified-package` from the repository. All 162 world regressions passed. The packaged loopback Chrome/Worker test recovered the legacy table and solo save, resolved two concurrent orders once, rejected all three invalid storage bindings and recorded zero browser errors. The mill-specific orders ran through the SQLite game, while the Worker gate exercised the unified root with synthetic identities.
 
 The settled models measured 379 triangles for the stocked granary and 1,032 for the dispatching mill, one merged mesh each. The cart pose changes on settled state and adds no animation loop. These geometry counts are independent of frame rate. Physical-phone performance, human recognition and hosted play remain unmeasured. Original procedural art lives in `world/coast-mesh.js` and `world/paper-chart.js`. Local fixed-camera proof is in `outputs/mill-cartway/{before,t7-parish-granary,t7-packet-mill}.png`, with the late captain's map in `outputs/mill-cartway/phone-chart.png`.
+
+### Four regional landfalls from the shared chart
+
+Two fresh local fixture accounts founded merchant charters from the ordinary root on tide 4. At ae8f169 the White Reach lettering ignored a mouse click at 1120 × 760 and a tap at 390 × 844. Both captains had to find Cairnwick Station in the index and then use the separate 3D switch. Harbour bearings also covered the western coastline on first opening the chart.
+
+The four engraved region names now open specific landmarks. Great Soundings opens Alder ferry, Ochre March opens Rose Steps, White Reach opens Cairnwick Station and Rainward Weald opens Crownleaf Loomhouse. Their chart stamps match the drawings in the lettering. The ordinary station marks still select on paper. Opening the paper overview folds the initial bearings sheet, and its original button restores it. No change to terrain, simulation, private orders or saves.
+
+| Local Chrome task | Observed result |
+| --- | --- |
+| Activate each region, inspect its model, and switch back | 4/4 desktop and 4/4 portrait. The chart index retained the exact site on all eight returns. Desktop Tab and Enter reached the loomhouse. Focus landed on the destination heading. |
+| Drag across the northern label | A desktop drag and an emulated touch swipe left the current selection intact. A stationary click or tap opened Cairnwick. The northern control cleared the phone index and measured at least 44 CSS pixels high. |
+| Review and confirm a shipment | The phone captain selected the salt barge, switched views with the unfiled confirmation open and then filed once. Forced graphics loss exposed the ledger and paper fallback. The northern label selected Cairnwick there, and the barge order survived. |
+| Exercise the existing 3D camera | Desktop eased wheel zoom reached a peak 0.34 px anchor error in the sampled run. Direct pan and phone pinch midpoint errors were below 0.01 px away from bounds. Both layouts fit the four regions and passed all 325 terrain seam checks. |
+
+Run `node world/preview/canonical-campaign.mjs --landmarks --capture` for the browser sequence and `node world/preview/board-space.mjs --check-only` for the camera checks without overwriting previous captures. All 162 world tests and the packaged unified Worker gate passed, including legacy and solo save recovery, concurrent order resolution and storage-binding rejection. Test fixtures were disposable. This was automated Chrome input with reduced motion, plus the eased camera sample. Human discovery time, screen-reader speech and physical-phone handling remain unmeasured.
+
+The comparable desktop and phone chart frames and the resulting Cairnwick inspections are under `outputs/chart-landmarks/`. Original SVG cuts are in `world/paper-chart.js`, with lettering and layout in `world/deck.css`.

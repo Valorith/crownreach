@@ -8,10 +8,18 @@ import {groundColors} from '/coastal-art.js'
 const ns='http://www.w3.org/2000/svg'
 const hex='0,-25 22,-13 22,13 0,25 -22,13 -22,-13'
 const inks=['#3f7770','#8c7197','#ab6258','#79623c','#506d90','#79573e']
+// Region lettering doubles as a landing point. The four cuts depict the actual
+// ferry, salt terraces, pitch station and jungle workshop a captain will inspect.
+const vignettes={
+  'alder-ferry':['#78abb0','M2 30q10-3 18 0t18-1v4H2z','M4 22h24l-4 6H10zM15 21V5l11 14h-9zM4 18l8-10v10z'],
+  rose:['#d8976c','M1 28h7v-5h7v-5h6v-5h7v8h6v6h4v5H1z','M4 20v-7h12v7h-2v-5H6v5zM2 12l4-5h9l3 5z'],
+  frost:['#a4c8d1','M1 26 11 10l6 8 7-13 13 21-9-4-7 6-10-5z','M8 30v-9l8-6 8 6v9h-5v-6h-4v6zM24 21v-9h4v12z'],
+  loom:['#92ad82','M2 17 9 7l5 4 6-8 8 8 5-1 5 9-12-1-5 3-8-4z','M5 24l11-8 13 7v2H5zM8 25h3v7H8zm14 0h3v7h-3zM12 26h9v3h-9z']
+}
 const regions=[
-  {land:ochre,fill:'#d8a276',label:[1130,25]},
-  {land:whiteReach,fill:'#c6dce0',label:[440,-259]},
-  {land:rainward,fill:'#91b59a',label:[-175,186]}
+  {land:ochre,entry:'rose',fill:'#d8a276',label:[1130,-67]},
+  {land:whiteReach,entry:'frost',fill:'#c6dce0',label:[440,-287]},
+  {land:rainward,entry:'loom',fill:'#91b59a',label:[-153,138]}
 ]
 function point(col,row){return [46+(col+(Math.abs(row)%2)/2)*45,52+row*39]}
 function svg(parent,tag,attrs={}){
@@ -25,7 +33,7 @@ function caption(parent,xy,name,cls){
 
 // This renderer only inspects the captain's chart and returns geographic selections.
 // All filing, booking, withdrawal and confirmation stay in the same object controls.
-export function paperChart(host,{pickTile,pickStop}){
+export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   const map=host.querySelector('svg'),places=host.querySelector('select')
   let lastPlace=null,geometry='',highlight,targets=new Map(),landmarks=new Map()
   const territory=new Map()
@@ -37,10 +45,49 @@ export function paperChart(host,{pickTile,pickStop}){
     else pickStop(key)
   }
   places.onchange=()=>activate(places.value)
-  map.addEventListener('click',event=>activate(event.target.closest('[data-place]')?.dataset.place))
+  // A click synthesized after dragging a chart mark must not start a visit.
+  let press=null,dragged=false
+  map.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){dragged=true;return}
+    press={id:e.pointerId,x:e.clientX,y:e.clientY};dragged=false
+  })
+  map.addEventListener('pointermove',e=>{
+    if(press?.id===e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)dragged=true
+  })
+  map.addEventListener('pointercancel',()=>{press=null;dragged=true})
+  map.addEventListener('click',e=>{
+    if(e.detail && dragged)return
+    const visit=e.target.closest('[data-inspect]')?.dataset.inspect
+    if(visit){activate(visit);if(canInspect())inspect();return}
+    activate(e.target.closest('[data-place]')?.dataset.place)
+  })
+  function regionMark(parent,xy,label,key,able){
+    const place=targets.get(key)
+    if(!place){caption(parent,xy,label,'paper-region');return}
+    const [color,terrain,building]=vignettes[key]
+    // Match the heading's silhouette to the selected station's little chart stamp.
+    const old=place.node.querySelector('.paper-glyph')
+    if(old){
+      old.remove()
+      const seal=svg(place.node,'g',{transform:'translate(-12 -11) scale(.61)','pointer-events':'none'})
+      svg(seal,'path',{d:terrain,fill:color,stroke:'#344e47','stroke-width':1.5})
+      svg(seal,'path',{d:building,fill:'#f0d7a0',stroke:'#344e47','stroke-width':1.5})
+    }
+    const width=300,height=80
+    const plaque=svg(parent,'foreignObject',{x:xy[0]-width/2,y:xy[1]-height/2,width,height})
+    const b=document.createElement('button');b.type='button';b.className='paper-landmark'
+    b.dataset.inspect=key
+    b.setAttribute('aria-label','Inspect '+place.name+(able?' in 3D':' on chart')+', '+label)
+    const drawing=svg(b,'svg',{viewBox:'0 0 40 36','aria-hidden':'true'})
+    svg(drawing,'path',{d:terrain,fill:color})
+    svg(drawing,'path',{d:building,fill:'#f0d7a0'})
+    const legend=document.createElement('span'),region=document.createElement('b'),site=document.createElement('small')
+    region.textContent=label+(able?' ↗':'');site.textContent=place.name
+    legend.append(region,site);b.append(legend);plaque.append(b)
+  }
   function register(node,key,name,xy,tile,unit){
     node.dataset.place=key;svg(node,'title').textContent=name
-    targets.set(key,{xy,tile,unit})
+    targets.set(key,{xy,tile,unit,name,node})
   }
   function construct(v,available){
     map.replaceChildren();places.replaceChildren(new Option('Find a place…',''))
@@ -79,14 +126,13 @@ export function paperChart(host,{pickTile,pickStop}){
       svg(g,'path',{d:'M-7 -2h14l-3 5H-4zM-5 6h10',class:'paper-glyph'})
       coast.append(new Option('Alder ferry','alder-ferry'))
     }
-    for(const {land:region,fill,label} of available){
+    for(const {land:region,fill} of available){
       const options=group(region.name)
       for(const row of region.rows)Array.from(row.shape).forEach((c,i)=>{
         if(c==='.')return
         const [x,y]=point(row.col+i,row.row)
         svg(land,'polygon',{points:hex,fill,transform:'translate('+x+' '+y+')'})
       })
-      caption(marks,label,region.name.replace(/^The /,''),'paper-region')
       for(const [id,n] of Object.entries(region.nodes)){
         const xy=n.tile==null?point(n.col,n.row):tiles[n.tile].xy.map((x,i)=>x+(n.offset?.[i]??0)*20)
         const g=svg(marks,'g',{transform:'translate('+xy.join(' ')+')',class:'paper-station'})
@@ -97,7 +143,9 @@ export function paperChart(host,{pickTile,pickStop}){
         landmarks.set(id,xy);options.append(new Option(n.name,id))
       }
     }
-    caption(marks,[490,354],'GREAT SOUNDINGS','paper-region')
+    const able=canInspect()
+    regionMark(marks,[490,354],'Great Soundings','alder-ferry',able)
+    for(const {land,label,entry} of available)regionMark(marks,label,land.name.replace(/^The /,''),entry,able)
     workyardKey=''
     workyard=svg(map,'g',{'pointer-events':'none',class:'paper-mill-road'})
     manifest=svg(map,'g',{class:'paper-manifest'})
@@ -114,7 +162,7 @@ export function paperChart(host,{pickTile,pickStop}){
   }
   return function draw(v,key){
     const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
-    const signature=[v.owners.length,Boolean(v.ferry),...available.map(r=>r.land.id)].join('/')
+    const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
     for(const [id,flag] of territory){
       const seat=v.owners[id]

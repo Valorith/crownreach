@@ -9,10 +9,11 @@ import {chromium} from 'playwright-core'
 import {recordViewport} from '../viewport-recording.mjs'
 import {localPreview} from './local.mjs'
 const baseline=process.argv.includes('--before'),stage=baseline?'before':'after'
+const captures=!process.argv.includes('--check-only')
 const dir=await mkdtemp(path.join(os.tmpdir(),'crownreach-board-')),out=path.resolve('outputs/board-space')
 let app,browser
 try{
-  await mkdir(out,{recursive:true})
+  if(captures)await mkdir(out,{recursive:true})
   app=await localPreview(dir,{fixtureAccounts:true,regions:'play',now:()=>Date.UTC(2026,11,1)})
   const executablePath=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
   browser=await chromium.launch({executablePath,headless:true})
@@ -51,7 +52,7 @@ try{
     await page.getByLabel('Select a place on the strategic map').selectOption('tile-'+estate)
     await page.getByRole('button',{name:'Show 3D world'}).click();await page.locator('#deck-close').click()
     await page.waitForTimeout(360)
-    const close=await metrics();await page.screenshot({path:path.join(out,stage+(phone?'-phone':'-close')+'.png')})
+    const close=await metrics();if(captures)await page.screenshot({path:path.join(out,stage+(phone?'-phone':'-close')+'.png')})
     const [x,y]=await canvas.evaluate(el=>{
       const r=el.getBoundingClientRect()
       for(const dy of [.38,.50,.64,.28,.71])for(const dx of [.68,.32,.45,.55]){
@@ -61,7 +62,7 @@ try{
       throw Error('No uncovered map gesture area')
     })
     let stop=null
-    if(!baseline&&!phone&&process.argv.includes('--film'))stop=await recordViewport(ctx,page,path.join(out,'estate-navigation.webm'),{everyNthFrame:1,frameLimit:130})
+    if(captures&&!baseline&&!phone&&process.argv.includes('--film'))stop=await recordViewport(ctx,page,path.join(out,'estate-navigation.webm'),{everyNthFrame:1,frameLimit:130})
     const hit=await page.evaluate(([x,y])=>boardMeasure.hit(x,y),[x,y])
     if(!phone){await page.mouse.move(x,y);for(const delta of [-52,-79,30,-57]){await page.mouse.wheel(0,delta);await page.waitForTimeout(60)}}
     else {
@@ -119,7 +120,7 @@ try{
     await page.locator('#deck-wide').click();await page.waitForTimeout(250)
     const wide=await metrics()
     assert.ok(await page.evaluate(()=>boardMeasure.overviewFit()),'frame all four regions')
-    if(!phone)await page.screenshot({path:path.join(out,stage+'-chart.png')})
+    if(captures&&!phone)await page.screenshot({path:path.join(out,stage+'-chart.png')})
     let easedDrift=null
     if(!baseline&&!phone){
       // Test drift during the changing isometric angle, as well as at the final scale.

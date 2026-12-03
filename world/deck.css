@@ -665,3 +665,14 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 #voyage .dispatch-ticket button{display:flex;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:4px 6px;border:1px solid #b6a483;border-radius:4px;background:#eee2c9;color:#4c4b3e}
 .dispatch-ticket svg{width:20px;height:20px}
 #march-slip[data-dispatch]:not([data-dispatch=""]) .march-factor{display:none}
+
+/* Engraved landfalls sit in the map lettering and scroll with the chart. */
+#voyage .paper-landmark{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 5px;color:#fff0cb;background:radial-gradient(ellipse,#224f50 20%,transparent 73%);border:0;border-radius:12px;text-align:left}
+#voyage .paper-landmark svg{width:54px;height:51px;flex:none;filter:drop-shadow(0 2px 1px #193e3d)}
+.paper-landmark path{stroke:#284c45;stroke-width:1.2;stroke-linejoin:round}
+.paper-landmark span{display:grid;gap:0;text-shadow:0 1px 3px #193e3d}
+.paper-landmark b{font:small-caps 600 23px Georgia,serif;white-space:nowrap}
+.paper-landmark small{white-space:nowrap;font:600 20px Georgia,serif;color:#eadab5}
+#voyage .paper-landmark:is(:hover,:focus-visible){background:#234b4b;outline:2px solid #e2c084;outline-offset:-4px}
+#voyage.paper-open #deck-context.shelved-bearings{display:none}
+@media(max-width:620px) and (orientation:portrait){#voyage .paper-scroll>svg{padding-top:112px}}
