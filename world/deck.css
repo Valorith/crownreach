@@ -357,6 +357,7 @@
 #strategic-atlas .survey-barge {stroke:#dbf6e9;stroke-width:2.5;stroke-dasharray:10 4}
 #strategic-atlas polyline[data-chosen=false] {opacity:.77;stroke-width:2}
 #voyage #strategic-atlas .atlas-region[aria-pressed=true],#voyage #strategic-atlas .atlas-approach[aria-pressed=true] {outline:2px solid #f1d49a;outline-offset:-2px}
+#voyage #strategic-atlas :is(.atlas-region,.atlas-approach)[aria-pressed=true]:focus-visible{outline:3px solid #fff2c9;outline-offset:1px;box-shadow:0 0 0 5px #173c3e}
 #strategic-atlas .atlas-approach svg {width:17px;height:17px;vertical-align:-3px;margin-right:4px}
 #voyage #strategic-atlas .atlas-origin {background:#584934;color:#fff0ce}
 #voyage #deck-context.survey-stop {width:max-content;max-width:min(225px,calc(100% - 16px));padding:9px 10px}
