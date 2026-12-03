@@ -45,6 +45,18 @@ function verify(data,scope){
   requireValid(Number.isSafeInteger(w.due)&&w.due>0&&Number.isSafeInteger(w.tide)&&w.tide>=4,'deadline')
   requireValid(w.tideLength===undefined||(Number.isSafeInteger(w.tideLength)&&w.tideLength>=5000&&w.tideLength<=86400000),'tide length')
   requireValid(Array.isArray(w.kingdoms)&&w.owners?.length===greatSites.length&&w.respite?.length===w.owners.length,'geography')
+  const stair=a.jungle.shellStair
+  requireValid(!Object.hasOwn(a.jungle,'shellStair')||stair===true,'Shell Stair edition')
+  if(!stair){
+    const isStairHaul=load=>load?.source==='plait'&&load.course==='carry'
+    const needsStair=w.kingdoms.some(k=>{
+      if(!k)return false
+      const trader=a.traders?.[k.seat]
+      return isStairHaul(trader?.cargo)||isStairHaul(trader?.reedReceipt)||
+        (k.order?.type==='braid-ship'&&k.order.course==='carry'&&trader?.braid?.site==='plait')
+    })
+    requireValid(!needsStair,'Shell Stair shipment without its terrain edition')
+  }
   const known=seat=>Number.isInteger(seat)&&Boolean(w.kingdoms[seat])&&w.kingdoms[seat].seat===seat
   requireValid(w.owners.every(seat=>seat===null||known(seat)),'ownership')
   for(const [kind,count] of [['salt',a.markets.ochre.stock],['pitch',a.winter.pitch],['nets',a.winter.nets]]){

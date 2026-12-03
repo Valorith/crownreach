@@ -1,5 +1,26 @@
 # Crownreach release checklist
 
+## Rainward’s Shell Stair
+
+The coast already distinguishes productive estates from the links that supply them. Ochre’s pans have different reserves and shore access. White Reach’s pitch sites replenish on different schedules and can ship by sled or cutter. In Rainward, the two shoals below Sedge House had the same terrain and no effect on local freight. New full-atlas worlds now have a shell-limestone spine through the western shoal at column −2, row 8. It connects the yard to the existing Heron Sill.
+
+On the deepest two ebbs of an eight-tide cycle, a porter can cross with one finished hawser for one store. The reed ferries can carry two, run through every tide and charge no stores. The 3D stones show water now. The yard and sill show the next boarding and expected arrival. Alder’s existing space, price and credit limits apply to both journeys.
+
+| From the same Tide 9 save | Shell Stair | Reed ferries |
+| --- | --- | --- |
+| Boarding at T10 | Heron Sill | Sedge House |
+| Carrier fee | 1 store | 0 stores |
+| Actual delivery at Alder | 1 coil, 2 credits, T11 | 1 coil, 2 credits, T12 |
+| Stores after ordinary income, stocked quay | 6 | 6 |
+
+The packaged Worker rehearsal used Chrome with disposable D1 storage. A fixture captain fitted the drying loft, then commissioned a coil using the normal map entry and keyboard at 390 px with reduced motion. The T9 store was closed and copied for comparison. Desktop sessions reviewed and confirmed their quotes, then cold-reopened with their sealed choices. Both paid once. In the rules test, starting with one store left the porter’s captain one store behind the ferry captain after boarding. With zero stores the free ferries remained legal. The opportunity recurred one full cycle later.
+
+Historical worlds from `0f8e4ee` kept their former passages after re-opening and restoring. Coast IDs, adjacency and Rainward chart data match `e2660fa`. In the offline restore tool an active Shell Stair shipment requires its terrain edition. A stripped archive failed before writing to the destination, the intact archive restored, and a second restore could not overwrite it. Roll back the executable with a matching pre-change snapshot in fresh storage. Running old code on an in-progress new-world portage was not tested.
+
+From the checkout run `npm run build:unified`, `node tests/shell-stair.mjs --capture`, `node tests/playtest-editions.mjs` and `npm run world:test`. The world suite passed 171/171. The packaged entry-point regression also preserved solo and legacy saves, sealed two concurrent orders, rejected three incorrect bindings, and recorded zero browser errors. The synthetic desktop and phone sessions establish local behavior; physical-phone use and unaided route discovery remain untested.
+
+`outputs/shell-stair/awash-T9.png` and `outputs/shell-stair/exposed-T10.png` show the same riverbank. The T9 booking screenshots for both choices are alongside them. Original geometry and paint are in `world/jungle-mesh.js`, with the route trace and moving porter in `world/coast-camera.js`.
+
 ## Keeping the coastline in view
 
 In the tide-22 Sirocco campaign, a steward used the paper chart to visit the granary parcel and Reedbank market, then moved between the 3D overview and the working quay. At the wide camera scale the whole world already fit, but the close camera’s world-coordinate limits still allowed most of it to be pushed offscreen. The regional labels remained pinned to the screen edge, far from their terrain.

@@ -388,3 +388,25 @@ test('either captain can reserve two Alder bays in transit and either can use th
     assert.equal(at(w,holder).own.credit,4)
   }
 })
+
+test('the shell limestone stair serves Sedge only at deep ebb in a new atlas',()=>{
+  const w=createReliefCoast(0),a=found(w,'Shell pilot',0,'merchant');openAtlas(w)
+  const old=structuredClone(w);delete old.interregions.jungle.shellStair
+  const clean=structuredClone(old);openAtlas(old);assert.deepEqual(old,clean)
+  for(const [start,table] of [[8,w],[16,structuredClone(w)],[8,old]]){
+    until(table,start);file(table,a,loom('plait'));tick(table)
+    const active=Boolean(table.interregions.jungle.shellStair)
+    if(!active){assert.throws(()=>file(table,a,ship('carry')));file(table,a,ship('meander'));continue}
+    const dry=structuredClone(table),empty=structuredClone(table);empty.kingdoms[a].stores=0
+    assert.throws(()=>file(empty,a,ship('carry')));file(empty,a,ship('meander'))
+    const single=structuredClone(table),detour=structuredClone(table)
+    for(const [copy,course] of [[single,'carry'],[detour,'meander']]){
+      copy.kingdoms[a].stores=1;file(copy,a,ship(course));tick(copy)
+    }
+    assert.equal(single.kingdoms[a].stores+1,detour.kingdoms[a].stores)
+    file(dry,a,ship('carry'));until(dry,start+3)
+    assert.deepEqual([at(dry,a).own.credit,at(dry,a).own.reedReceipt.tide],[2,start+3])
+    until(table,start+3);assert.throws(()=>file(table,a,ship('carry')))
+    file(table,a,ship('meander'))
+  }
+})

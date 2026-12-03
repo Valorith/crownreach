@@ -1,6 +1,6 @@
 import {berthSignal} from '/foothold.js'
-import {rainward} from '/jungle-catalog.js'
-import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
+import {shellStairDry,rainward} from '/jungle-catalog.js'
+import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase,slipBoard} from '/regional-catalog.js'
@@ -426,6 +426,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(t===1){const angle=company.rotation.y;showLeague(mode,run);company.position.copy(curve.getPoint(1));company.rotation.y=angle;companyLeg=null}
   }
   let weald=null,sill=null,rigging=null,waterPhase,boardingPhase,riverRise=null,riverHeight=0,cordState=''
+  let stairMesh=null
   let wheelStart=null
   let loomWork=null,loomStart=null,loomPhase='empty',loomCount=0,loomKey=''
   function riverLevel(high,continuous){
@@ -438,6 +439,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function updateWeald(v,prior){
     const m=v.interregions?.jungle;if(!m)return
+    const stair=m.shellStair?(shellStairDry(v.tide)?'dry':'awash'):''
+    if((stairMesh?.userData.stage??'')!==stair){
+      if(stairMesh){scene.remove(stairMesh);disposeObject(stairMesh);stairMesh=null}
+      if(stair){stairMesh=shellStair(stair==='dry');stairMesh.userData.stage=stair;scene.add(stairMesh)}
+      canvas.dataset.shellStair=stair;renderer.shadowMap.needsUpdate=true
+    }
     if(!weald){weald=buildRainward();loomWork=crownleafGear()
       scene.add(weald.mesh,loomWork.shuttle,...loomWork.hanks);fitChart()
       waterMat.uniforms.shoals.value.dispose();waterMat.uniforms.shoals.value=depthChart([...geography,...inland.points,...north.points,...weald.points],80)
@@ -545,7 +552,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const portaged=river&&load?.course==='carry'&&r?.result==='loaded'&&r.tide===v.tide
     if(!reduced.matches&&seen&&prior?.tide+1===v.tide&&(portaged||last?.region===cfg.id&&last.at!==at)){
-      let ps=portaged?crownleafPortage().map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,river?last.course:load?.course??last.course,last.step)
+      let ps=portaged?(load.source==='plait'?shellStairWalk():crownleafPortage()).map(([x,y,z])=>new T.Vector3(x,y,z)):points(last.source,river?last.course:load?.course??last.course,last.step)
       // A boat that sailed with yesterday's flood is downstream of the drying bar.
       if(river&&landed&&last?.course==='chute'&&!waterPhase)ps=ps.slice(2)
       const curve=new T.CurvePath()
@@ -592,7 +599,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       let ps=(river??winter??ochre.courses[way]).stops.flatMap((_,i)=>river?reedPoints(source,way,i):winter?winterPoints(source,way,i):legPoints(source,way,i))
       if(both&&broken&&way==='runners')ps=winterPoints(source,way,0).slice(0,2)
       if(way==='carry'){
-        const path=sillWalk().map(([x,y,z])=>new T.Vector3(x,y,z))
+        if(source==='plait'&&!view.interregions.jungle.shellStair)continue
+        const path=(source==='plait'?shellStairWalk():sillWalk()).map(([x,y,z])=>new T.Vector3(x,y,z))
         ps=both?path:[...path,...ps]
       }else if(both&&way==='chute')ps=ps.slice(0,3)
       const color=river?(way==='carry'?'#e6b268':way==='chute'?'#d6f0e0':'#edba64'):winter?(way==='runners'?'#485c70':'#ffe49a'):way==='ridge'?'#ffdc9e':'#bfe8d7'
@@ -804,7 +812,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   // Grab the visible landscape at its actual height. Sea is the fallback between islands.
   function sceneHits(){
-    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(stairMesh?[stairMesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
   }
   function hitsAt(x,y){
     ray.setFromCamera(local(x,y),camera)

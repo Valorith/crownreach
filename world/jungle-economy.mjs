@@ -1,6 +1,6 @@
 import {freshetView} from './freshet.mjs'
 import {retainDelivery} from './freight-receipts.js'
-import {rainward as cfg,highWater,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,sillPassages} from './jungle-catalog.js'
+import {rainward as cfg,highWater,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,shellStairDry,sillPassages} from './jungle-catalog.js'
 export function extendRainward(w){
   if(!w.interregions?.winter||w.interregions.jungle)return false
   w.interregions.jungle={fiber:{loom:2,plait:2},sedgeFit:null,leagueService:1,rack:0,delivered:0,used:0,last:-1}
@@ -26,7 +26,7 @@ function canShip(a,k,t,cmd,cutoff){
   if(!j||j.ready>cutoff||j.expires<cutoff||k.cargo||t.cargo)return false
   if(cmd.course==='seine')return j.coils===1&&t.credit<8&&seineOffer(a)==='open'
   return space(a)>=j.coils&&t.credit+2*j.coils<=8&&(cmd.course!=='chute'||highWater(cutoff))&&
-    (cmd.course!=='carry'||!portageLimit(j,highWater(cutoff),k.stores))
+    (cmd.course!=='carry'||!portageLimit(j,highWater(cutoff),k.stores,a.jungle.shellStair?shellStairDry(cutoff):null))
 }
 export function jungleOrder(w,k,cmd){
   const a=w.interregions
@@ -77,7 +77,7 @@ export function jungleView(w){
   const passages=sillPassages(cutoff)
   const seine=seineOffer(a)
   const packet=leaguePassage(w)
-  return {...(packet?{packet}:{}),...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),...(Object.hasOwn(m,'sedgeFit')?{sedgeFit:m.sedgeFit}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
+  return {...(m.shellStair?{shellStair:true}:{}),...(packet?{packet}:{}),...(seine?{seine,worked:a.fishery.seineWorked??null}:{}),...(Object.hasOwn(m,'sedgeFit')?{sedgeFit:m.sedgeFit}:{}),passages,fiber:{...m.fiber},available:Object.fromEntries(Object.keys(m.fiber).map(site=>[site,!busy(a,site,cutoff)&&traders(a).filter(t=>t.braid?.site===site).length<2])),
     rack:m.rack,space:space(a),delivered:m.delivered,used:m.used,high:highWater(w.tide),chute:highWater(cutoff),
     nextFlood:passages.chute.boards}
 }

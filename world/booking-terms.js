@@ -1,6 +1,6 @@
 import {wellBlueprint,wellCost,nextLiftWindow} from './regional-catalog.js'
 import {whiteReach,leePassage} from './winter-catalog.js'
-import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
+import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit,shellStairDry} from './jungle-catalog.js'
 
 const quantity=(count,unit)=>count+' '+unit+(count===1?'':'s')
 export function bookingTerms(v,cmd){
@@ -80,9 +80,9 @@ export function bookingTerms(v,cmd){
   if(cmd.type!=='braid-ship'||!j||!c)return null
   const net=cmd.course==='seine',carry=cmd.course==='carry',n=j.coils
   const open=net?n===1&&m.seine==='open'&&own.credit<8:
-    m.space>=n&&own.credit+2*n<=8&&(cmd.course!=='chute'||m.chute)&&(!carry||!portageLimit(j,m.chute,k.stores))
+    m.space>=n&&own.credit+2*n<=8&&(cmd.course!=='chute'||m.chute)&&(!carry||!portageLimit(j,m.chute,k.stores,m.shellStair?shellStairDry(cut):null))
   const outlet=net?'Marsh':'Alder',pay=net?1:2*n
-  return paper('raincord','coil','Crownleaf hawser',c.name+' → '+outlet+' · T'+(cut+c.stops.length),
+  return paper('raincord','coil','Crownleaf hawser',(carry&&j.site==='plait'?'Shell Stair':c.name)+' → '+outlet+' · T'+(cut+c.stops.length),
     quantity(n,'coil')+' · '+(net?(m.seine==='open'?'frame open':'frame unavailable'):quantity(m.space,'rack space')),
     (net?'1 fishing net':quantity(n,'ferry hawser'))+' · +'+quantity(pay,'credit'),carry?'1 store for carrier':'No stores',
     open&&!occupied&&j.ready<=cut&&j.expires>=cut)

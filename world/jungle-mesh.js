@@ -149,6 +149,54 @@ function landingStair(b){
   }
   for(const [i,[x,y,z]] of pts.entries())beam(b,[x,y,z-.16],[x,y,z+.16],.058,i%2?'#bc945f':'#c8a36e')
 }
+// A band of shell limestone leaves Sedge's work terrace, crosses the western
+// shoal at (-2,8), and rejoins the existing landing at the Heron Sill.
+export function shellStairWalk(){
+  const yard=regionalPosition(rainward.nodes.plait),bar=regionalPosition({col:-2,row:8})
+  return [[yard.x+.10,.50,yard.z-.56],[yard.x+.02,.46,yard.z-.96],
+    [bar.x+.29,.38,bar.z+.67],[bar.x+.40,.31,bar.z+.15],[bar.x+.17,.27,bar.z-.44],...sillWalk().slice(-3)]
+}
+export function shellStair(dry){
+  const b=new Surface(),path=shellStairWalk()
+  b.id='plait'
+  for(let seg=0;seg<5;seg++){
+    const [x,y,z]=path[seg],[ex,ey,ez]=path[seg+1]
+    const dx=ex-x,dz=ez-z,length=Math.hypot(dx,dz),ux=dx/length,uz=dz/length
+    const count=Math.ceil(length/.50)
+    // A shallow runnel skirts the rock spine. At flood the stone tips disappear
+    // beneath a single surface. At ebb a narrow thread remains beside them.
+    let bank
+    for(let i=0;i<=count;i++){
+      const t=i/count,offset=.08*Math.sin((seg+t)*2.4)
+      const width=Math.sin(Math.PI*(seg+t)/5)*(.40+.10*Math.sin((seg+t)*5.7))
+      const waterY=y+(ey-y)*t+(dry?-.078:.033)
+      const edge=side=>[x+dx*t-uz*side,waterY,z+dz*t+ux*side]
+      const left=offset+(dry?.21:-width*.85),right=offset+width*(dry?.89:1.28)
+      const pair=[edge(left),edge(Math.max(left+.018,right))]
+      if(bank)b.quad(bank[0],pair[0],pair[1],bank[1],dry?'#73968b':'#659b96')
+      bank=pair
+    }
+    for(let i=0;i<count;i++){
+      const seed=seg*27+i,t=(i+.5)/count,offset=(noise(seed+9)-.5)*.15
+      const px=x+dx*t-uz*offset,pz=z+dz*t+ux*offset
+      const top=y+(ey-y)*t,half=.20+.10*noise(seed),reach=length/count*(.38+.10*noise(seed+2))
+      const ring=[[-.91,-.51],[-.45,-1],[.63,-.88],[1,-.24],[.80,.62],[-.26,1],[-1,.46]]
+      const points=(h,scale)=>ring.map(([a,c])=>[px+scale*(ux*a*reach-uz*c*half),h,pz+scale*(uz*a*reach+ux*c*half)])
+      const crown=points(top,.87),lip=points(top-.045,1),foot=points(top-.15,1.09)
+      for(let j=0;j<ring.length;j++){
+        const k=(j+1)%ring.length
+        b.tri([px,top+.014,pz],crown[k],crown[j],color(dry?'#d5c395':'#8da6a1',.94+.08*noise(seed)))
+        b.quad(crown[j],crown[k],lip[k],lip[j],'#b2a785')
+        b.quad(lip[j],lip[k],foot[k],foot[j],'#81795e')
+      }
+      if(seg>=2&&i%3===0){
+        const side=.38+.11*noise(seed+5)
+        rings(b,px+uz*side,top-.14,pz-ux*side,[[.15,0,.11],[.14,.09,.10],[.10,.14,.08]],6,'#a69c7c',seed,.23,seed)
+      }
+    }
+  }
+  const mesh=b.mesh();mesh.userData.regionNode='plait';return mesh
+}
 export function crownleafPortage(){return [...crownleafStair(),...sillWalk()]}
 function boundHank(b,x,y,z,r){
   // A tied skein stays recognizable on the loading rail and the carrier's back.

@@ -43,6 +43,7 @@ async function run(edition,old){
     const brace={type:'river-timber',region:'ochre',crest:21,use:'brace'}
     const genesis=await snapshot()
     assert.equal(genesis.tide,4)
+    assert.equal(Boolean(genesis.interregions.jungle.shellStair),!old)
     assert.equal(Boolean(genesis.coast.pilotTreaty),!old)
     assert.equal(Boolean(genesis.interregions.markets.ochre.highWalk),!old)
     await order(carrier,4,load('fennec'))
@@ -54,6 +55,7 @@ async function run(edition,old){
     const prior=(await chart()).me
     await restart()
     const restored=(await chart()).me
+    assert.equal(Boolean((await snapshot()).interregions.jungle.shellStair),!old)
     assert.equal(restored.seat,pilotSeat);assert.deepEqual(restored.order,prior.order)
     await tide(11)
     const offer=(await snapshot()).coast.pilotOffer

@@ -20,14 +20,18 @@ export const highWater=tide=>[6,7,0].includes(tide%8)
 export const braidOrders={quick:{name:'Hand lay',cost:1,coils:1,tides:1},double:{name:'Paired lay',cost:2,coils:2,tides:2}}
 
 // A booking is checked at pickup. Both direct passages then take one more tide to Alder.
-export function sillPassages(firstBoarding){
+export const shellStairDry=tide=>tide%8===2||tide%8===3
+export function sillPassages(firstBoarding,shellStair=false){
   let dry=firstBoarding,flood=firstBoarding
-  while(highWater(dry))dry++
+  while(shellStair ? !shellStairDry(dry) : highWater(dry))dry++
   while(!highWater(flood))flood++
   return {carry:{boards:dry,arrives:dry+1},chute:{boards:flood,arrives:flood+1}}
 }
-export function portageLimit(job,flood,stores){
-  if(job.site!=='loom')return 'Starts at Crownleaf'
+export function portageLimit(job,flood,stores,sedgeDry=null){
+  if(job.site!=='loom'){
+    if(job.site!=='plait'||sedgeDry==null)return 'Starts at Crownleaf'
+    if(!sedgeDry)return 'Shell Stair under water at boarding'
+  }
   if(job.coils!==1)return 'One coil per carrier'
   if(flood)return 'Footpath floods at boarding'
   if(stores<1)return 'Needs 1 store for the carrier'

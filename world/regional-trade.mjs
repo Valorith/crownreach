@@ -20,6 +20,7 @@ export function openAtlas(w){
   if(newMarch&&newFishery){
     Object.assign(w.interregions.markets.ochre,{wellWorks:null,shedBay:true,shoreHarvest:null,highWalk:true})
     w.interregions.winter.panLift.wellCart=true
+    w.interregions.jungle.shellStair=true
   }
   return newFishery||opened
 }

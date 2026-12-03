@@ -3,7 +3,7 @@ import {loomManifest,paintRepairRack} from '/loom-manifest.js'
 import {bookingSlip} from '/booking-slip.js'
 import {supplyRow,markSvg} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
-import {rainward as cfg,braidOrders,braidDates,sedgePlans,canFitSedge,portageLimit,sillPassages} from '/jungle-catalog.js'
+import {rainward as cfg,braidOrders,braidDates,sedgePlans,canFitSedge,portageLimit,shellStairDry,sillPassages} from '/jungle-catalog.js'
 const art={
  seine:'<path d="m2 8 5 9 10 2 5-11M2 8q10 4 20 0M5 10l5 8 6-7m-6 0 5 7 5-9"/><path fill="#e6b455" d="m4 6 2 1v3l-3-1zm7 2h2v3h-2zm8-2 2-1v3l-2 1z"/>',
  loom:'<path d="M4 21V5m15 16V4M3 7h18M6 16l11-7m-8 9 10-7"/><path fill="#d8a159" d="m7 5 9-3 2 2-10 3z"/>',
@@ -31,29 +31,32 @@ function sillTicket(box,{pick,file,plot,ticket}){
     latest=v;source=from
     const a=v.interregions,m=a.jungle,own=a.own,j=own?.braid,r=own?.reedReceipt,order=v.me?.order
     const cargo=own?.cargo?.region===cfg.id?own.cargo:null,booked=order?.type==='braid-ship'
-    const key=cargo?.course??(booked?order.course:chosen??(m.chute||from!=='loom'?'chute':'carry')),cutoff=v.tide+1
-    const quotes=j?.ready>cutoff?sillPassages(j.ready):m.passages
+    const stair=Boolean(m.shellStair&&from==='plait'),sedgeDry=stair?shellStairDry(v.tide+1):null
+    const key=cargo?.course??(booked?order.course:chosen??(m.chute||from!=='loom'&&!sedgeDry?'chute':'carry')),cutoff=v.tide+1
+    const quotes=sillPassages(Math.max(cutoff,j?.ready??cutoff),stair)
     const phase=m.high?'Flooded · gravel returns T'+m.passages.carry.boards:'Gravel bar · flood T'+m.passages.chute.boards
-    const [surface,next]=gauge.children,boarding='T'+cutoff+' boarding · '+(m.chute?'canoe':'footpath')
+    const [surface,next]=gauge.children,boarding='T'+cutoff+' boarding · '+(m.chute?'canoe':stair?(sedgeDry?'Shell Stair open':'Shell Stair awash'):'footpath')
     if(surface.textContent!==phase)surface.textContent=phase
     if(next.textContent!==boarding)next.textContent=boarding
     plot(from,key,key==='chute'||key==='carry')
     for(const [i,b] of Array.from(lanes.children).entries()){
       const [k,label]=options[i],q=quotes[k]
-      const unavailable=k==='carry'&&(from!=='loom'||j?.coils>1)?(from!=='loom'?'Crownleaf only':'one coil only'):j&&q.boards>j.expires?'collection expires':''
+      const unavailable=k==='carry'&&(from!=='loom'&&!stair||j?.coils>1)?(from!=='loom'&&!stair?'Crownleaf only':'one coil only'):j&&q.boards>j.expires?'collection expires':''
+      const routeLabel=k==='carry'&&stair?'Shell Stair':label
+      b.querySelector('span').textContent=routeLabel
       b.lastChild.textContent=unavailable?'—':'T'+q.arrives;b.disabled=Boolean(cargo||booked)
       b.setAttribute('aria-pressed',String(key===k))
-      b.setAttribute('aria-label',label+', '+(unavailable||'earliest arrival tide '+q.arrives))
+      b.setAttribute('aria-label',routeLabel+', '+(unavailable||'earliest arrival tide '+q.arrives))
     }
     lanes.hidden=Boolean(cargo)
     const carry=key==='carry',expiry=j&&cutoff>j.expires
-    const limit=carry?portageLimit(j??{site:from,coils:1},m.chute,v.me?.stores??0):!m.chute?'Canoe boards T'+m.nextFlood:''
+    const limit=carry?portageLimit(j??{site:from,coils:1},m.chute,v.me?.stores??0,sedgeDry):!m.chute?'Canoe boards T'+m.nextFlood:''
     const terms=key==='meander'?'Outer ferries via Kingfisher Bend':carry?'Carry T'+quotes.carry.boards+' · 1 store':'Board T'+quotes.chute.boards+' · no stores'
     let note=terms,reason=''
     if(cargo)note=cfg.nodes[cargo.at].name+(cargo.course==='seine'?' → Marsh T':' → Alder T')+(v.tide+cfg.courses[cargo.course].stops.length-cargo.step)
     else if(booked)note='Filed for T'+cutoff+' · '+cfg.courses[key].name
     else if(r?.result==='delivered'&&r.tide===v.tide&&chosenAt!==v.tide)note=r.course==='seine'?'Marsh strung one seine · +1 credit':'Alder received '+r.coils+' · +'+(r.coils*2)+' credits'
-    else if(limit)note=limit
+    else if(limit)note=carry&&stair&&!sedgeDry?'Shell Stair emerges T'+quotes.carry.boards+' · 1 store':limit
     else if(j?.ready>cutoff)note='On the loom until T'+j.ready
     if(!j)reason='Visit commissioning loom'
     else if(expiry)reason='Coils reclaimed'
@@ -146,15 +149,17 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
       for(const s of stops){const b=create(nav,{loom:'Loom',plait:'Sedge',sill:'Sill routes',bend:'Bend',winch:'Alder',loft:'Net loft'}[s],art[s]?s:'canoe',e=>{pick(s);if(s==='sill'&&!e.detail)box.querySelector('.sill-routes [aria-pressed=true]:not(:disabled),.sill-yard').focus({preventScroll:true})});b.dataset.site=s;b.setAttribute('aria-label','Visit '+(s==='loft'?'Marsh Net Loft':cfg.nodes[s].name))}}
     for(const b of nav.children){b.setAttribute('aria-pressed',String(b.dataset.site===id));b.setAttribute('aria-current',load?.at===b.dataset.site?'step':'false')}
     const mode=producer&&!filed&&!load?(atJob?'ship':j?'':'weave'):''
-    if(mode!==branch){branch=mode;choices.replaceChildren()
-      if(mode)for(const key of mode==='ship'?(m.seine?['chute','meander','seine']:['chute','meander']):Object.keys(braidOrders)){
-        const b=create(choices,'',mode==='ship'?key==='seine'?'seine':key==='chute'?'sill':'canoe':key,()=>{if(mode==='ship')course=key;else pattern=key;update(latest,place)});b.dataset.key=key
+    const hasStair=mode==='ship'&&id==='plait'&&m.shellStair
+    const branchKey=hasStair?'sedge-ship':mode
+    if(branchKey!==branch){branch=branchKey;choices.replaceChildren()
+      if(mode)for(const key of mode==='ship'?[...(hasStair?['carry']:[]),'chute','meander',...(m.seine?['seine']:[])]:Object.keys(braidOrders)){
+        const b=create(choices,'',mode==='ship'?key==='carry'?'carry':key==='seine'?'seine':key==='chute'?'sill':'canoe':key,()=>{if(mode==='ship')course=key;else pattern=key;update(latest,place)});b.dataset.key=key
       }}
     for(const b of choices.children){const key=b.dataset.key;b.setAttribute('aria-pressed',String(key===(mode==='ship'?course:pattern)))
-      b.lastChild.textContent=mode==='ship'?(key==='seine'?'Marsh seine':key==='chute'?(m.chute?'Flood chute · T'+(v.tide+2):'Chute opens T'+m.nextFlood):'Reed ferries · T'+(v.tide+3)):braidOrders[key].name
-      b.disabled=mode==='ship'&&key==='chute'&&!m.chute}
-    if(mode==='ship'&&course==='chute'&&!m.chute){course='meander';return update(v,id)}
-    choices.hidden=!mode;front.textContent=m.high?'High water at the sill':'Low water · flood T'+m.nextFlood
+      b.lastChild.textContent=mode==='ship'?(key==='carry'?'Shell Stair · T'+sillPassages(v.tide+1,true).carry.arrives:key==='seine'?'Marsh seine':key==='chute'?(m.chute?'Flood chute · T'+(v.tide+2):'Chute opens T'+m.nextFlood):'Reed ferries · T'+(v.tide+3)):braidOrders[key].name
+      b.disabled=mode==='ship'&&(key==='chute'&&!m.chute||key==='carry'&&Boolean(portageLimit(j,m.chute,me.stores,shellStairDry(v.tide+1))))}
+    if(mode==='ship'&&(course==='chute'&&!m.chute||course==='carry'&&(!hasStair||portageLimit(j,m.chute,me.stores,shellStairDry(v.tide+1))))){course='meander';return update(v,id)}
+    choices.hidden=!mode;front.textContent=id==='plait'&&m.shellStair?'Shell Stair '+(shellStairDry(v.tide)?'dry':'awash')+' · board T'+sillPassages(v.tide+1,true).carry.boards:m.high?'High water at the sill':'Low water · flood T'+m.nextFlood
     const route=load?.course??(me?.order?.type==='braid-ship'?me.order.course:atJob?course:null)
     plot(load?.source??j?.site,route)
     if(id!=='winch'){delete terms.dataset.rack;terms.removeAttribute('aria-label');terms.removeAttribute('role')}
@@ -183,6 +188,7 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
     if(atJob){cmd={type:'braid-ship',region:cfg.id,course};action.textContent=(me?.order?'Replace order · dispatch':'Dispatch')+' · '+j.coils+(j.coils===1?' hawser':' hawsers')
       action.disabled||=j.ready>v.tide+1||Boolean(me?.cargo||t?.cargo)||m.space<j.coils||t.credit+2*j.coils>8
       status.textContent=(v.tide<j.ready?'On loom until T'+j.ready:'Coiled on the landing')+' · collect by T'+j.expires
+      if(course==='carry')status.textContent='1 store for porter · Alder T'+(v.tide+2)+' · +2 credits'
       if(m.space<j.coils)status.textContent='Alder needs '+j.coils+' open rack spaces.'
       if(t.credit+2*j.coils>8)status.textContent='Draw credit at Galehaven before dispatch.'
       return
