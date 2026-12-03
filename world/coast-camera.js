@@ -1017,6 +1017,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(o.userData.regionNode)return {region:o.userData.regionNode}
     const works=o.userData.wardBuilding
     if(works&&hit.faceIndex>=works.firstFace&&hit.faceIndex<works.endFace)return {id,unit:'Reedbank works'}
+    const district=o.userData.district
+    // The lane before roadEnd crosses two parcels. Only the built porch and canopy inspect the weighhouse.
+    if(district&&hit.faceIndex*9>=district.roadEnd&&hit.faceIndex*9<district.end)return {id,unit:'Cart road'}
     if(o.userData.march){
       if(Number.isInteger(id)&&id>=0)return {id}
       return typeof id==='string'?{region:id}:null

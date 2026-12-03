@@ -62,6 +62,12 @@ try{
           assert.equal(await canvas.getAttribute('data-rowan-salt'),stage==='stocked'?'stored':'empty')
           await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))))
           await p.screenshot({path:path.join(out,stage+'-'+(i?'390':'1120')+'.png')})
+          if(stage==='stocked'){
+            // Same district camera as the saved shot. The trade sign selects the building.
+            if(i)await p.touchscreen.tap(170,428);else await p.mouse.click(540,385)
+            await use(view)
+            assert.equal(await p.locator('#paper-chart select').inputValue(),'Cart road')
+          }
           assert.deepEqual(writes,[]);assert.deepEqual(await read(i),before)
         }finally{await p.context().close()}
       }
