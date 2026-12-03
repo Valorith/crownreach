@@ -426,6 +426,12 @@ async function playCampaign(){
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  if(process.argv.includes('--quay-bids')){
+    const {quayBids}=await import('./quay-bids.mjs')
+    await quayBids({pages,act,read,reach,away,yard,privateOrder,captures,setTime:value=>{time=value}})
+    assert.deepEqual(errors,[])
+    return
+  }
   if(process.argv.includes('--salt-counter'))return saltCounterRace()
   if(process.argv.includes('--return-post'))return returnPost()
   if(process.argv.includes('--heron-landing')){

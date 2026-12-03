@@ -636,3 +636,16 @@
 @media(max-width:620px){#voyage .paper-scroll>svg{min-width:1080px;padding:60px 14px}.paper-index{max-width:70%}}
 
 .paper-manifest{pointer-events:none}.paper-course{fill:none;stroke:#f4da8e;stroke-width:4;stroke-dasharray:8 5;stroke-linecap:round}
+
+/* The quay's posted bid opens the same loading slip used at either pan. */
+.quay-bids{display:flex;gap:4px;align-items:stretch;margin-block:2px}
+#voyage .quay-bids button,#march-ledger .quay-bids button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1 1 0;min-width:0;min-height:44px;border:1px solid #a78e68;border-radius:3px 8px 3px 3px;background:#f3e6cc;color:#3f4940;padding:4px;font:650 12px/1.1 Georgia,serif}
+#voyage .quay-bids .quay-offer,#march-ledger .quay-offer{justify-content:flex-start;padding-inline:10px;background:#e4ddba;box-shadow:inset 0 -2px #948e63}
+.quay-bids button[aria-pressed=true]{box-shadow:inset 0 -3px #54715e}
+#voyage .quay-bids .quay-back,#march-ledger .quay-back{flex:0 0 44px}
+.quay-back span{display:none}
+.quay-bids svg{width:20px;height:20px;flex:none}
+[data-quay=posted] .march-tally>span:first-child,[data-quay=open] :is(.march-factor,.pan-lift,.pitch-landing){display:none}
+
+[data-quay=open] .salt-docket:has(.salt-change:not(:empty)){flex-wrap:wrap}
+[data-quay=open] .salt-docket .salt-change:not(:empty){position:static;clip-path:none;width:100%;height:auto;white-space:normal;font:600 11px system-ui;color:#794727}
