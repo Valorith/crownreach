@@ -1,5 +1,20 @@
 # Crownreach release checklist
 
+## Wheel reversal at Galehaven
+
+A captain followed a real Rose Steps salt barge into Galehaven Smokehouse. At an 1120 × 760 close view, the test aimed at the wharf 75 CSS pixels off centre and sent six wheel deltas, changing both anchor and direction after the third. On `e31874e`, two first frames continued in the wrong direction, then the scale changed another 3.42% after the final input. The wheel now applies each delta from the displayed scale. Button and landmark travel retain their easing. A wheel update can use the existing active desktop render cadence until its first draw.
+
+| Same trip | Previous camera | Current camera |
+| --- | ---: | ---: |
+| First rendered frame moved against the input | 2 of 6 | 0 of 6 |
+| Further scale change over the next 450 ms | 3.42% | 0% |
+| Maximum projected terrain-anchor slip | <0.01 CSS px | <0.01 CSS px |
+| Wheel handler to next observed renderer submission | 1–2 ms | 1–3 ms |
+
+The desktop captain dragged the board 114 px across and 33 px down. On a 390 × 844 reduced-motion viewport, a trusted Chrome input sequence dragged with one finger, added a second for a pinch, lifted that finger, and continued with the first. The remaining finger stayed anchored to within 0.01 CSS px. Both cameras held still after release. Both profiles then used normal motion to pick the moving hull during its real tide-8 arrival and retained Galehaven across the 2D/3D round trip. Gestures opened no selection and the browsers sent zero POSTs. A synthetic captain, orders and due tides were prepared through disposable local fixtures. Chrome emulation and renderer submissions do not measure physical touchpad acceleration, phone feel or display latency.
+
+Run `npm.cmd run build:unified`, then `node tests/camera-journey.mjs --baseline --film` and `node tests/camera-journey.mjs --film`. The baseline uses the prior Git camera with the package's asset URLs. The local probe reads geometry and draw state. The film labels follow actual input events. The matched desktop clips are `outputs/camera-journey/before.webm` and `outputs/camera-journey/after.webm`. Omit `--film` for the regression alone. Related checks are `node tests/slip-company.mjs --navigation` and `node world/preview/board-space.mjs --check-only`.
+
 ## Current-board packaged acceptance matrix
 
 From the Windows checkout, run `node tests/current-board-matrix.mjs`. It builds the unified Worker once, then runs six checks serially in disposable storage. The default compatibility input is the distributed `d085ef00ff62` Windows ZIP. If it lives elsewhere, pass its path as the single argument. The check extracts only its Worker and SQL to a temporary directory. It needs the existing project dependencies, Git history and installed Chrome.

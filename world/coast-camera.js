@@ -859,7 +859,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function wide(){return chart.span}
   const isWide=()=>span>wide()*.77
-  let cameraRevision=0,showLanes=true,zoomAnchor=null,dragAnchor=null
+  let cameraRevision=0,wheelRedraw=false,showLanes=true,zoomAnchor=null,dragAnchor=null
   function recamera(){
     cameraRevision++
     const t=clamp((span-6)/(wide()-6),0,1),el=.64+t*.60,az=.46+t*(chart.az-.46)
@@ -1282,7 +1282,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(sizePending){resize();sizePending=false}
     const fitBuffer=w!==bufferWidth||h!==bufferHeight
     const since=now-lastDraw,move=goal.distanceTo(focus)>.004||Math.abs(span-targetSpan)>.004
-    if((dirty||move||anim||marchTravel||carrierLeg||companyLeg||liftSalt||!reduced.matches)&&(fitBuffer||since>=1000/31||(!reduced.matches&&w>=620&&(move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt)))){
+    if((dirty||move||anim||marchTravel||carrierLeg||companyLeg||liftSalt||!reduced.matches)&&(fitBuffer||since>=1000/31||(!reduced.matches&&w>=620&&(move||wheelRedraw||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt)))){
       const k=reduced.matches?1:1-Math.exp(-Math.min(since,70)/90)
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
@@ -1389,6 +1389,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       renderer.render(scene,camera);lastDraw=now;dirty=false
       if(marchTravel?.incomingBoat)recordPose(freightPoses[0],caravan,now)
       if(drayStart!==null)recordPose(freightPoses[1],dray,now)
+      wheelRedraw=false
       canvas.dataset.draws=String(renderer.info.render.frame)
     }
     if(!reduced.matches||move||anim||lift||marchTravel||carrierLeg||companyLeg||liftSalt||dirty)queueFrame()
@@ -1426,7 +1427,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(pointer.size)gesture=true
     const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1)
     const anchor=zoomAnchor?.x===e.clientX&&zoomAnchor.y===e.clientY?zoomAnchor:grab(e.clientX,e.clientY)
-    onPan?.();goal.copy(focus);zoom(Math.exp(clamp(delta,-240,240)*.0028),anchor);wake()
+    if(!delta)return
+    // Wheel deltas already describe continuous movement, including trackpad momentum.
+    // Start at the displayed scale so a reversal also interrupts any landmark flight.
+    onPan?.();goal.copy(focus);targetSpan=span
+    zoom(Math.exp(clamp(delta,-240,240)*.0028),anchor)
+    span=targetSpan;wheelRedraw=true;recamera();wake()
   },{passive:false})
   const midpoint=(a,b)=>[(a.x+b.x)/2,(a.y+b.y)/2]
   canvas.addEventListener('pointerdown',e=>{
