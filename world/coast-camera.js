@@ -767,8 +767,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       targetSpan=Math.max(4.65,(w<620?4.8:4.45)*h/w)
     }
     if(id==='gate'&&travel){
-      const p=seaStep([10,-3]).lerp(seaStep([7,-2]),w<620?.39:.37)
-      goal.set(p.x,p.z);targetSpan=Math.max(5.9,(w<620?7.45:6.15)*h/w)
+      // Keep the forecast lantern, the runner tracks and the lee-side landing in one inspection.
+      const p=seaStep([10,-3]).lerp(seaStep([7,-2]),.30)
+      goal.set(p.x,p.z);targetSpan=Math.max(7.4,10*h/w)
     }
     dirty=true;wake()
   }

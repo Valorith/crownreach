@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Blue Gate with the camera at rest
+
+Inspecting Blue Gate at 390 × 844 used to put the forecast lantern at x=412, beyond the right edge. The dedicated inspection now includes the lantern at x=315, Warden Steps' mooring at x=29, and all six ice plate centers. The 1120 × 760 view includes all six as well. The firm road stays joined on both T15 and T16. On T16 the upper lamp is lowered because a new booking would wait five tides. On T18 the plates themselves have separated.
+
+The isolated Chrome renderer replayed those public observations from the Blue Gate supplies fixture and checked them against the existing forecast lookup. At each size and state the fixed lantern and a visible interior floe selected Blue Gate. With reduced motion, each 550 ms stationary sample added zero frames. The scene submitted 13 draw calls with the upper lamp visible and 12 with it lowered. The prior portrait samples used 12, 12 and 11. The check covers the crossing camera and scene picking. Player recognition and physical-device behavior remain untested. Matched local captures are under `outputs/paused-blue-gate/`.
+
 ## Reading supply from a 3D title pennant
 
 At Fox Fell, the same upright pennant used to survive the recorded Marsh Downs supply cut. An owner's disconnected holding now hangs two separate cloth ends from a crossbar. Reconnection restores the ordinary pennant. Other captains see the ordinary ownership marker. Neutral ground has no standard.
