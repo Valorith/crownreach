@@ -523,7 +523,11 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
     const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
-    const top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(ctx.classList.contains('granary-survey')&&!wide?115:mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    let top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(ctx.classList.contains('granary-survey')&&!wide?115:mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    // Keep the chart switch and the object's controls independently tappable.
+    if(phone && !viewButton.hidden && left+width>viewButton.offsetLeft-6){
+      top=Math.min(top,Math.max(78,viewButton.offsetTop-height-6))
+    }
     const tip=Math.max(17,Math.min(width-19,pt.x-left))
     ctx.style.setProperty('--object-x',left.toFixed(1)+'px');ctx.style.setProperty('--object-y',top.toFixed(1)+'px')
     ctx.style.setProperty('--tip-x',tip.toFixed(1)+'px')
