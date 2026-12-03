@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Inspecting the Marsh Downs supply cut
+
+At T27, selecting Fox Fell (L1) or Marsh Watch (K2) already traced the break to Marsh Downs (K3) and offered a six-store bid. The inspector omitted the other holding that would regain supply. Its existing caption now counts the contiguous group of the captain's own cut-off titles when a quoted landing connects that group to a supplied bank. An unavailable landing during capture respite does not get a restoration estimate.
+
+Two synthetic captains reopened the same T27 position in the packaged local Worker. The 390 px reduced-motion captain selected Fox Fell on the chart, returned to 3D and tapped **Inspect K3**. Inspection and view changes issued zero POSTs. Pressing Enter on the separate six-store challenge issued one order. The desktop incumbent could see neither the private supply cue nor a change to its chart from that filing. On T28 both profiles saw Marsh Downs change hands, both cut-off holdings regained supply, and the old cue cleared. This uses a scripted campaign and emulated touch.
+
+Run `node --test world/late-charter.test.mjs world/harbours.test.mjs world/frontier.test.mjs`. Matched local screenshots are in `outputs/marsh-junction/before.png` and `outputs/marsh-junction/after.png`.
+
 ## Twelve tides after late landfall
 
 Run `node --test world/late-charter.test.mjs world/harbours.test.mjs world/league-estate.test.mjs`. The campaign clones a canonical T20 world after a salt factor has played sixteen tides. Both copies have the same four-store merchant at the same quay, two active NPCs, the same weather and the same twelve incumbent orders. The incumbent challenges Marsh Downs on T23 in both branches. Each player policy reads its own chart.

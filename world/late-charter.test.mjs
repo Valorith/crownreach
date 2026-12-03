@@ -4,6 +4,8 @@ import {createReliefCoast,chart,found,setOrders,tick} from './engine.mjs'
 import {openAtlas} from './regional-trade.mjs'
 import {openings,plan} from './freight-study-policy.mjs'
 import {cutOffFareNote,landingTerms} from './foothold.js'
+import {bankSupply,supplyCaption} from './supply-line.js'
+import {greatGraph,greatSites} from '../public/great-chart.js'
 
 const marsh=28, heather=41
 const freight=(view,career)=>plan(view,career,openings(view))
@@ -36,7 +38,7 @@ function land(view,saveForReturn){
   return route?{to:route.to,effort:landingTerms(route,me.stores).crew}:null
 }
 
-function rehearse(start,choose){
+function rehearse(start,choose,observe){
   const {incumbent,late}=start
   const world=structuredClone(start.world),rows={}
   for(let tide=20;tide<32;tide++){
@@ -48,6 +50,7 @@ function rehearse(start,choose){
     assert.equal(chart(world,incumbent).kingdoms[late].order,undefined)
     tick(world)
     const after=chart(world,late)
+    observe?.(after,chart(world,incumbent))
     rows[after.tide]=structuredClone({me:after.me,held:after.owners.filter(owner=>owner===late).length,
       freight:after.interregions.own,arrears:after.journal.at(-1).events.filter(e=>e.kind==='lapsed'&&e.seat===late),
       note:cutOffFareNote(after),order,rival})
@@ -59,7 +62,27 @@ test('a T20 merchant can trade around the salt factor or pay to restore the Mars
   const start=establish()
   assert.equal(start.world.kingdoms.filter(k=>k?.npc).length,2)
   const trader=rehearse(start,v=>freight(v,'pitch'))
-  const holder=rehearse(start,v=>land(v,true))
+  const holder=rehearse(start,v=>land(v,true),(view,rival)=>{
+    if(![24,27,28].includes(view.tide))return
+    for(const parcel of [5,15]){
+      const trace=bankSupply(view,parcel,greatGraph)
+      assert.equal(bankSupply(rival,parcel,greatGraph),null)
+      if(view.tide===28){
+        assert.ok(view.me.supplied.includes(parcel))
+        assert.equal(trace,null)
+      }else{
+        assert.equal(trace.root,marsh)
+        if(view.tide===24){
+          assert.equal(trace.crossings[0].cost,null)
+          assert.doesNotMatch(supplyCaption(trace,parcel,greatSites),/would relink/)
+        }else{
+          assert.equal(trace.crossings.length,1)
+          assert.equal(trace.crossings[0].cost,6)
+          assert.match(supplyCaption(trace,parcel,greatSites),/Taking K3 would relink these 2 holdings/)
+        }
+      }
+    }
+  })
   for(let tide=21;tide<=32;tide++)assert.deepEqual(holder[tide].rival,trader[tide].rival)
 
   assert.equal(trader[22].freight.winterReceipt.result,'held')

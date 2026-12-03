@@ -71,7 +71,9 @@ function coastalBreak(v,id,graph){
   const losses=v.journal.slice().reverse().flatMap(e=>e.events.filter(a=>a.kind==='raid'&&a.defender===k.seat&&e.events.some(b=>b.kind==='claim'&&b.tile===a.tile)).map(a=>a.tile))
   const main=losses.map(tile=>gaps.get(tile)).find(Boolean)??options[0]
   const other=options.find(q=>q.tile!==main.tile&&q.cost!=null)
-  return {broken:true,root:main.tile,chain:main.chain,crossings:other?[main,other]:[main],stores:k.stores,burden:k.burden}
+  // Only count the captain's contiguous pocket on this side of a quoted land connection.
+  const pocket=main.bank!=null&&main.cost!=null?from.size:0
+  return {broken:true,root:main.tile,chain:main.chain,crossings:other?[main,other]:[main],stores:k.stores,burden:k.burden,pocket}
 }
 export function bankSupply(v,id,graph){
   const k=v?.me
@@ -228,7 +230,9 @@ export function supplyCaption(read,id,tiles){
     if(read.opens)return 'Alder ferry closed · reopens T'+read.opens
     const gap=read.crossings[0]
     const from=gap.bank!=null?tiles[gap.bank].address+' → ':''
-    return 'Reconnect via '+from+tiles[gap.tile].address+' · '+(gap.holder??'open ground')+'.'
+    const junction=tiles[gap.tile].address
+    if(read.pocket>1)return from+junction+' · '+(gap.holder??'open ground')+'. Taking '+junction+' would relink these '+read.pocket+' holdings.'
+    return 'Reconnect via '+from+junction+' · '+(gap.holder??'open ground')+'.'
   }
   if(read.broken)return tiles[read.chain.at(-1)].address+' cut off · gap at '+tiles[read.root].address
   const root=tiles[read.root].address
