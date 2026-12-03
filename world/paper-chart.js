@@ -7,6 +7,12 @@ import {groundColors} from '/coastal-art.js'
 
 const ns='http://www.w3.org/2000/svg'
 const hex='0,-25 22,-13 22,13 0,25 -22,13 -22,-13'
+// Readers see public titles everywhere and their own supply status on their holdings.
+const standards={
+  public:'M-14 -10v13m0-13 9 2-9 4z',
+  supplied:'M-14 5v-20h16l-5 5 5 5h-16M-18 5h8',
+  cut:'M-14 5v-4m0-4v-12l12 5-5 9-2-5-5 1'
+}
 const inks=['#3f7770','#8c7197','#ab6258','#79623c','#506d90','#79573e']
 // Region lettering doubles as a landing point. The four cuts depict the actual
 // ferry, salt terraces, pitch station and jungle workshop a captain will inspect.
@@ -147,9 +153,11 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
       svg(g,'polygon',{points:hex,fill:groundColors[t.kind]})
       const mark=t.port>=0?'M-7 5h14l-4 4h-7zM0 3v-12l7 10z':t.kind===1?'M-9 6l7-13 4 9 3-5 6 9z':t.kind===5?'M-7 5l5-12 4 12zm8 1 4-9 4 9z':''
       if(mark)svg(g,'path',{d:mark,class:'paper-glyph'})
-      territory.set(t.id,svg(g,'path',{d:'M-14 -10v13m0-13 9 2-9 4z',class:'paper-flag'}))
+      const flag=svg(g,'path',{class:'paper-flag'})
+      const option=new Option(t.name,key)
+      territory.set(t.id,{flag,option,title:g.querySelector('title'),g})
       if(t.port>=0)caption(marks,[x,y+21],t.name,'paper-name')
-      coast.append(new Option(t.name,key))
+      coast.append(option)
       for(const other of neighbours[t.id]??[]){
         if(other<=t.id||other>=v.owners.length)continue
         const [a,b]=tiles[other].xy
@@ -205,10 +213,20 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
     const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
-    for(const [id,flag] of territory){
-      const seat=v.owners[id]
-      flag.style.display=seat==null?'none':''
-      if(seat!=null)flag.setAttribute('fill',inks[seat%inks.length])
+    const supplied=new Set(v.me?.supplied)
+    for(const [id,mark] of territory){
+      const seat=v.owners[id],mine=seat!=null&&seat===v.me?.seat
+      const kind=mine?(supplied.has(id)?'supplied':'cut'):'public'
+      const owner=seat==null?'':v.kingdoms[seat]?.name??''
+      const details=mine?'your holding, '+(kind==='cut'?'cut off':'supplied'):owner?'held by '+owner:''
+      const label=tiles[id].name+(details?' · '+details:'')
+      if(mark.title.textContent===label&&mark.seat===seat)continue
+      mark.seat=seat;mark.title.textContent=mark.option.textContent=label
+      mark.g.dataset.standard=kind;mark.flag.style.display=seat==null?'none':''
+      if(seat!=null){
+        mark.flag.setAttribute('d',standards[kind])
+        mark.flag.setAttribute('fill',mine?'#fff0c0':inks[seat%inks.length])
+      }
     }
     readSignals(v)
     const selected=targets.get(key)

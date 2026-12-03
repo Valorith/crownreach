@@ -1,5 +1,15 @@
 # Crownreach release checklist
 
+## Reading a crowded coast at tide 73
+
+The four captains in the seeded 42-tide freight campaign reached tide 73 with 18 occupied tiles, two salt loads at Rose Steps and an open Fennec pitch berth. In the packaged game at `4f262cc`, the chart used the same flag silhouette for every holder. Border Crown's five flags looked alike even though the inspector reported that only Hearth Quay and Alder Downs were supplied. Three outer holdings were cut off.
+
+The chart now gives the reader's supplied land a pale forked standard and solid border. A hanging, broken-staff standard and dashed border distinguish their cut-off land. Other kingdoms retain their own colors and triangular standards. The native place index and hover titles name the public holder, or state the reader's own supply condition. Only the existing private `me.supplied` list determines that condition.
+
+In the exact local Worker, two independent synthetic accounts visited Rose Steps, Cairnwick and Crownleaf, then selected a holding. Border Crown reached cut-off Sable Downs by keyboard at 1120 × 760. Winter Company tapped its sole supplied holding, Alder Weald, at 390 × 844. Selection survived the trip into 3D and back. The test compares the actual flag paths and computed solid/dashed border styles. After Border Crown filed a Cairnwick-to-Fennec booking and posted a watch at Alder Downs, Winter Company's entire state response was identical to the one it received before the filing. Its chart named rival owners and exposed no rival supply statuses. Viewing and switching the chart preserved the filed orders.
+
+Reproduce with `npm.cmd run build:unified` and `node tests/crowded-standards.mjs`. Matched playable screenshots are in `outputs/crowded-colours/before.png` and `outputs/crowded-colours/after.png`. The fixture uses resolved simulator outcomes in disposable D1. Physical touch, screen-reader speech, and recognition by an unaided player remain open checks.
+
 ## Cairnwick pitch arriving at Fennec Pans
 
 The existing Cairnwick loading skid shows the pitch leaving the snowy cookhouse. On `f4d63f8`, the team disappeared at the Ochre lift as the delivery settled. In the revised scene it slows beside the receiving skids, the hooped keg slides off the saddle, and the team steps away empty. The keg stays at the lift while the pitch is available for use. The empty skids remain after the lift consumes it. The motion lasts 1.18 seconds after the existing trip animation. A cold visitor or a captain using reduced motion sees the settled model immediately.

@@ -614,7 +614,10 @@
 .paper-scroll polygon{stroke:#656e56;stroke-width:1.35;stroke-linejoin:round}
 .paper-scroll [data-place]{cursor:pointer}
 .paper-scroll [data-place]:hover polygon,.paper-station:hover circle{stroke:#fff4b9;stroke-width:4}
-.paper-flag{stroke:#374940;stroke-width:1.6}
+.paper-flag{stroke:#374940;stroke-width:1.6;stroke-linejoin:round}
+.paper-scroll [data-standard="supplied"]>polygon,.paper-scroll [data-standard="cut"]>polygon{stroke:#374c43;stroke-width:3}
+.paper-scroll [data-standard="cut"]>polygon{stroke-dasharray:6 4}
+.paper-scroll [data-standard="supplied"]>.paper-flag,.paper-scroll [data-standard="cut"]>.paper-flag{stroke-width:2.5;stroke-linecap:round}
 .paper-glyph{fill:#4e5a45;stroke:#e7d8ac;stroke-width:1.2}
 .paper-name,.paper-region{text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#28595b;stroke-width:3px;fill:#fff0c6}
 .paper-name{font:600 12px Georgia,serif}
