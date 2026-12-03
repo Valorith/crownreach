@@ -4,7 +4,7 @@ import {markSvg} from './item-marks.js'
 import {sign} from './regional-instrument.js'
 
 // One local review per desk. A seal carries the reviewed tide back to the authoritative order endpoint.
-export function bookingSlip(el,{readChart,file,reload}){
+export function bookingSlip(el,{readChart,file,reload,planArt}){
   const panel=document.createElement('section')
   panel.className='regional-booking';panel.hidden=true;panel.setAttribute('aria-label','Review booking')
   panel.innerHTML='<div class="booking-head"><i></i><div><b></b><small></small></div></div><strong></strong><p></p><p class="booking-change" role="status"></p><div class="booking-tools"><button type="button" class="booking-confirm"></button><button type="button" class="booking-back" aria-label="Back to route choices"></button></div>'
@@ -47,7 +47,8 @@ export function bookingSlip(el,{readChart,file,reload}){
     if(!quote?.available)return
     current={cmd,origin,fallback,signature:JSON.stringify(quote),quote}
     panel.hidden=false;el.dataset.reviewing='true'
-    head.firstChild.innerHTML=markSvg(quote.mark);head.querySelector('b').textContent=quote.name
+    const drawing=planArt?.(cmd)
+    head.firstChild.innerHTML=drawing??markSvg(quote.mark);head.querySelector('b').textContent=drawing?'Plan · '+quote.name:quote.name
     head.querySelector('small').textContent=quote.stock;route.textContent=quote.route;result.textContent=quote.result
     const confirmLabel=quote.prior?'Confirm replacement':cmd.type==='well-build'?'Confirm build':cmd.type==='winter-transfer'?'Confirm transfer':'Confirm booking'
     confirm.querySelector('b').textContent=confirmLabel

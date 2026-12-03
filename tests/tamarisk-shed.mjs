@@ -12,6 +12,8 @@ import {PERIOD} from '../world/engine.mjs'
 const output=path.resolve('outputs/tamarisk-shed-bay'),scratch=await mkdtemp(path.join(os.tmpdir(),'crownreach-shed-'))
 const rigging=process.argv.includes('--rigging')
 const comparison=path.resolve('outputs/tamarisk-rigging',process.argv.includes('--baseline')?'before':'after')
+const study=process.argv.includes('--plans')
+const planShots=study?await mkdtemp(path.resolve('outputs','tamarisk-plans-')):null
 const pictures=[]
 const capture=process.argv.includes('--capture')
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(p=>p&&existsSync(p))
@@ -67,6 +69,31 @@ async function campaign(fit){
     await pages[0].waitForFunction(async()=>(await (await fetch('/state')).json()).me.order?.course==='pans')
     await tide(6);await found(1);await visit(1,'rose');await build('shed')
     await tide(7);await visit(1,'rose')
+    if(study&&fit!=='basic'){
+      const page=pages[1],desk=page.locator('.tamarisk-works:visible'),start=await state(1),spectator=await state(0),writes=[]
+      const track=r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.method())}
+      page.on('request',track)
+      try{
+        const option=desk.locator('[data-design="'+fit+'"]')
+        const bounds=await option.boundingBox()
+        assert.ok(bounds&&bounds.height>=44&&bounds.x>=0&&bounds.x+bounds.width<=390)
+        await page.screenshot({path:path.join(planShots,fit+'-choices.png')})
+        if(fit==='gallery')await option.press('Enter');else await option.tap()
+        const review=desk.locator('.regional-booking:visible')
+        await review.getByRole('button',{name:/Confirm build/}).waitFor()
+        assert.match(await review.innerText(),fit==='gallery'?/empty Rose Steps even during dust/:/one lot still on its rack/)
+        assert.equal(await option.locator('svg').getAttribute('data-plan'),fit)
+        assert.equal(await review.locator('.booking-head svg').getAttribute('data-plan'),fit)
+        assert.match(await review.locator('.booking-head b').innerText(),/^Plan/)
+        const drawCount=()=>page.locator('#coast-canvas').evaluate(c=>Number(c.dataset.draws))
+        const initial=await drawCount();await page.waitForTimeout(300)
+        console.log(fit,'frames while reviewing at rest for 300 ms',await drawCount()-initial)
+        await page.screenshot({path:path.join(planShots,fit+'-review.png')})
+        if(fit==='gallery')await page.keyboard.press('Escape');else await review.locator('.booking-back').tap()
+        assert.ok(await option.evaluate(b=>b===document.activeElement))
+        assert.deepEqual(await state(1),start);assert.deepEqual(await state(0),spectator);assert.deepEqual(writes,[])
+      }finally{page.off('request',track)}
+    }
     if(fit!=='basic')await build(fit)
     await closeProfiles();await game.close();game=await openPackagedGame({storage,first:false})
     await open(0);await open(1)
@@ -82,6 +109,7 @@ async function campaign(fit){
     await pages[0].bringToFront();await visit(0,'rose');await pages[0].locator('#deck-name').getByText('Tamarisk Well',{exact:true}).waitFor()
     await pages[0].waitForTimeout(350);await act(0,pages[0].locator('#deck-close'))
     await pages[0].waitForTimeout(160)
+    if(study)await pages[0].screenshot({path:path.join(planShots,fit+'-settled.png')})
     if(capture)pictures.push(await pages[0].screenshot({clip:{x:315,y:78,width:635,height:463}}))
     if(rigging){
       const writes=[]
@@ -140,6 +168,7 @@ try{
   if(capture)await mkdir(output,{recursive:true})
   browser=await chromium.launch({executablePath:chrome,headless:true})
   for(const fit of (rigging?['basic','derrick']:['basic','gallery','derrick']))await campaign(fit)
+  if(study)console.log(planShots)
   if(capture){
     const page=await browser.newPage({viewport:{width:1536,height:466},deviceScaleFactor:1})
     const captions=[['Pack shed','One reserve. Dispatch to an empty rack in clear weather.'],

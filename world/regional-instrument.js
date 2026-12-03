@@ -21,6 +21,22 @@ const draw={
  break:'<path d="M2 18v-7l6-2 2 3m4-4 2-4 6-1v9M2 21l6-2m8-4 6-2"/><path stroke="#efbc86" d="m13 2-3 6 4 1-4 7"/>',
 }
 export const sign=key=>Object.hasOwn(marks,key)||!Object.hasOwn(draw,key)?markSvg(key):'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+draw[key]+'</svg>'
+// Builder's elevations drawn from Tamarisk's ribbed windbreak and braced loading jib.
+// These are private paper plans. Only settled fittings are drawn on the board.
+const bayElevations={
+  gallery:`<path fill="#c68c53" d="m6 16 15-7q7-3 10 4l-16 8z"/>
+    <path fill="#875638" d="M5 24v-8q2-9 9-5l3 5v9l-3 1v-9q-3-7-6-1v7z"/>
+    <path d="m9 11 14-6q6-1 9 7v8l-3 1v-8q-2-6-6-6M17 24l15-7m-15 4 15-7" fill="none"/>
+    <path d="m16 9 2 1q4 1 5 6m0-9q5 0 7 6" stroke="#f2dbac" fill="none"/>
+    <path d="M7 23v4m9-3v3m15-8v3" stroke-width="2.6"/>`,
+  derrick:`<path fill="#bb895c" d="m8 26 9-19 2 7 5 10-3 1-4-11-5 13z"/>
+    <path fill="#dfb374" d="m5 13 22-10 3 1-22 12z"/><path fill="#658b83" d="m4 13 5-2 2 5-5 2z"/>
+    <path d="m12 20 13-15M28 6v9m2-10v10m-2 0-3 4m4-4 4 4" fill="none"/>
+    <path fill="#c09261" d="m23 20 6-2 5 2-6 3z"/><circle cx="29" cy="4" r="2" fill="#dba762"/>`
+}
+function bayDrawing(plan){
+  return '<svg aria-hidden="true" data-plan="'+plan+'" viewBox="0 0 38 32" fill="none" stroke="#584937" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m3 26 11 3 21-8" stroke="#997f5c" stroke-dasharray="2 3"/>'+bayElevations[plan]+'</svg>'
+}
 export function registerPlate(el,edition,id,cargo){
   const item=edition?.items[id]
   if(!item)return
@@ -245,11 +261,17 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   const nav=[...producers(ochre),'market','well'].map(id=>[id,add(stations,id==='market'?'Market':ochre.nodes[id].name,id==='market'?'fish':id==='well'?'well':'salt',()=>pick(id))])
   const worksPanel=document.createElement('section');worksPanel.className='tamarisk-works';el.append(worksPanel)
   const wellNote=document.createElement('p');wellNote.setAttribute('role','status');worksPanel.append(wellNote)
-  const ticket=bookingSlip(worksPanel,{readChart,file,reload})
+  const ticket=bookingSlip(worksPanel,{readChart,file,reload,planArt:cmd=>Object.hasOwn(bayElevations,cmd.plan)?bayDrawing(cmd.plan):null})
   const designs={...wellPlans,...wellFittings}
   const plans=Object.entries(designs).map(([key,plan])=>{
     const b=add(worksPanel,plan.name,Object.hasOwn(wellFittings,key)?plan.mark:key==='cistern'?'well':'cart',()=>ticket.review(lastView,{type:'well-build',region:'ochre',plan:key},b,cancelWorks))
     b.lastChild.textContent=plan.name+' · '+(plan.cue??ochre.nodes[plan.target].name)
+    if(Object.hasOwn(bayElevations,key)){
+      b.firstElementChild.outerHTML=bayDrawing(key)
+      const line=b.lastElementChild,detail=document.createElement('small')
+      line.textContent=plan.name;detail.textContent=plan.cue;line.append(detail)
+      b.setAttribute('aria-label',plan.name+' · '+plan.cue)
+    }
     b.dataset.design=key
     b.title=plan.effect;b.setAttribute('aria-description',plan.effect)
     return b

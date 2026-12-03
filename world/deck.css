@@ -503,6 +503,9 @@
 .booking-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #b7a583;padding:0 0 5px}
 .booking-head i{display:flex}.booking-head b,.booking-head small,.booking-tools small{display:block}
 #voyage .booking-head svg,.booking-head svg{width:26px;height:26px}
+#voyage .tamarisk-works svg[data-plan],.tamarisk-works svg[data-plan]{width:40px;height:34px;flex:none}
+.tamarisk-works button:has(svg[data-plan])>span{text-align:left;line-height:1.2}
+.tamarisk-works button small{display:block;margin-top:2px;font:550 11px/1.2 system-ui}
 .booking-head b{font:650 14px Georgia,serif}.booking-head small,.booking-tools small{font:550 11px/1.2 system-ui}
 .regional-booking>strong,.regional-booking>p{display:block;margin:4px 0;font:600 12px/1.3 system-ui}
 .regional-booking .booking-change{color:#863f2e}.booking-change:empty{display:none}
