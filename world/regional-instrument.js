@@ -1,7 +1,7 @@
 import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {ochre,wellPlans,wellFittings,wellBlueprint,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {tradeCreditLimit,ochre,wellPlans,wellFittings,wellBlueprint,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -264,7 +264,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   function quoteKey(v,id,way){
     const m=v.interregions.regions.find(r=>r.id===ochre.id),lane=m.courses[way]
     return JSON.stringify([v.tide,id,way,m.supply[id],m.offers?.[id]??m.price,m.loadCost,lane.tide,lane.held,lane.towpath,
-      Math.min(m.loadCost,v.interregions.own?.credit??0),v.me?.order])
+      v.interregions.own?.credit??0,v.me?.order])
   }
   function review(way){
     route=way;stale=false;quoted=quoteKey(lastView,lastKey,way)
@@ -407,6 +407,10 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       report=eta.held?'Ridge arm down · '+eta.held+' dust '+(eta.held===1?'tide':'tides'):'Ridge arm up · clear at crossing'
     }
     if(paid&&r.good&&r.good!=='salt')report=(v.interregions.itemEdition?.items[r.good]?.label??r.good)+' sold for '+r.amount+' · account '+own.credit
+    if(paid&&r.price>r.amount){
+      const item=r.good&&r.good!=='salt'?(v.interregions.itemEdition?.items[r.good]?.label??r.good)+' · ':''
+      report=item+'Bid '+r.price+' · paid '+r.amount+' · account limit '+tradeCreditLimit
+    }
     if(id==='market'&&m.riverLots!=null){
       const stage=reedbankStages[m.riverLots].name
       terms.textContent=stage+' · '+m.stock+'/'+m.capacity+' racks'
@@ -495,15 +499,21 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       }
       const credit=Math.min(own?.credit??0,m.loadCost),stores=m.loadCost-credit
       const cost=[stores?stores+(stores===1?' store':' stores'):'',credit?credit+(credit===1?' credit':' credits'):''].filter(Boolean).join(' + ')
+      const room=tradeCreditLimit-(own?.credit??0)+credit
+      const ceiling=Math.min(ochre.nodes.market.scarceBid,salt?.trade?.bidLimit??Infinity)
+      const space=room<ceiling?' · room for '+room+(room===1?' credit':' credits'):''
       button.classList.add('salt-confirm')
       if(!button.contains(face))button.replaceChildren(seal,face)
       faceLabel.textContent=quoted?(pending?'Confirm replacement':'Confirm booking'):stale?'Quote changed':'Review load'
-      costLine.textContent=quoted?cost+' on loading':''
+      costLine.textContent=quoted?cost+' on loading'+space:''
       costLine.hidden=!quoted
       button.setAttribute('aria-label',quoted?(pending?'Confirm replacement':'Confirm')+' · '+cost+' if loaded':
         stale?'Quote changed. Review current terms':'Review '+(salt?.label??'salt')+' loading quote')
       button.title=quoted?ochre.courses[route].name+' to Galehaven, expected tide '+m.courses[route].tide+'. Charged only when loaded. The bid can change before sale.':'Review the current load and route before filing.'
-      if(quoted)button.setAttribute('aria-description',button.title)
+      if(quoted){
+        if(space)button.title+=' After loading, your account has room for '+room+(room===1?' credit.':' credits.')
+        button.setAttribute('aria-description',button.title)
+      }
       else button.removeAttribute('aria-description')
       if(dispatchSite){
         fee.textContent=cost+' to load'
@@ -514,7 +524,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
         buyer.lastChild.lastChild.textContent='Spot bid · '+price
         for(const [way,b] of lanes)b.setAttribute('aria-pressed',String(Boolean(quoted)&&route===way))
         if(!quoted){button.hidden=true;signature.hidden=true}
-        else costLine.textContent=cost+' to load · paid at sale'
+        else costLine.textContent=cost+' to load'+(space||' · paid at sale')
       }
     }else{
       button.title='';button.removeAttribute('aria-description')

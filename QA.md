@@ -1,5 +1,24 @@
 # Crownreach release checklist
 
+## A four-region freight campaign
+
+Two isolated Chrome captains played the local unified Worker from its fresh opening at tide 4 through tide 30. The first sent White Reach pitch to the Fennec lift, then hauled salt over Red Notch to Galehaven. The second worked the Crownleaf loom in Rainward, shipping nets to Marsh or cord around the bend to Alder when those outlets could take it. Heather League selected and settled its own freight. Both runs used the same policies. Only the weaver's arrival moved, from T4 to T12.
+
+| Observed through T30 | Both arrive T4 | Weaver arrives T12 |
+| --- | --- | --- |
+| Fennec pitch delivery | T9, 2 credits | T9, 2 credits |
+| Galehaven salt sales, total bids / actual credits before loading costs | 5 sales, 16 / 16 | 5 sales, 21 / 16 |
+| Weaver's first fee | T8, 1 credit | T16, 1 credit |
+| Weaver's deliveries to Marsh / Alder | 3 / 2 | 2 / 2 |
+| Heather League deliveries | T9, T16, T27 | T9, T13, T27 |
+| Extra catches recorded by the fishery | 4 | 3 |
+
+At T18 in the late-arrival run the salt carrier held 7 credits. Loading cost 2, so the 8-credit account could receive 3 more. Galehaven's displayed spot bid was 0 at booking, its settlement bid was 4 at arrival on T21, and its next spot bid was 1. Previously the button showed only the loading cost, and the receipt said “Sold for 3.” The review now shows the room after loading when it can constrain the sale. A limited receipt shows the settled bid, actual payment and account limit. The public spot bid can still change in transit. Across both runs the same ten sales settled for the same amounts before and after the display change.
+
+Run `npm.cmd run build:unified` followed by `node tests/four-region-circuit.mjs --capture`. Chrome used two independent synthetic sign-ins and reduced motion. Touch commissioned the first weave at 390 px, and a desktop keyboard reviewed and confirmed the near-limit salt shipment. Remaining orders were selected by scripted policies and filed through the packaged Worker. At T13 both browser contexts and the Worker closed; each captain recovered the exact prior view from the same disposable D1 on reopening. Concurrent player reads advanced due fixture tides, and replayed reads preserved settlement. This covers two entry timings on one chart. It does not measure human preference, real phone usability, hosted identity or unattended scheduling.
+
+Local screenshots from those actions are `outputs/four-region-circuit/review.png` (Fennec, T18) and `outputs/four-region-circuit/receipt.png` (Galehaven, T21).
+
 ## Tamarisk Well · a second-stage public loading bay
 
 On a newly founded four-region coast, choose **Regions → Ochre March → Visit Tamarisk Well**. Build a pack shed for two stores and one crew order. Once it stands, any free captain can propose one permanent fitting for the same bay, also for two stores and one order. Review the effect and confirm. A losing simultaneous proposal spends nothing. Only the settled fitting appears on the map. Existing worlds keep their original Tamarisk construction, including pending builds and the original cistern. Custom curing contracts keep their original exclusions.

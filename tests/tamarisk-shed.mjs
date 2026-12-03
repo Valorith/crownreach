@@ -5,7 +5,8 @@ import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
-import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
+import {openCaptainMap} from './fixtures/captain-map.mjs'
+import {openPackagedGame} from './fixtures/playtest-worker.mjs'
 import {PERIOD} from '../world/engine.mjs'
 
 const output=path.resolve('outputs/tamarisk-shed-bay'),scratch=await mkdtemp(path.join(os.tmpdir(),'crownreach-shed-'))
@@ -17,19 +18,7 @@ async function campaign(fit){
   const storage=path.join(scratch,fit)
   let game=await openPackagedGame({storage})
   const pages=[],errors=[],cookies=[]
-  async function open(i){
-    const ctx=await browser.newContext({viewport:i?{width:390,height:844}:{width:1120,height:760},hasTouch:Boolean(i),reducedMotion:'reduce'})
-    const [name,value]=cookies[i].split('=')
-    await ctx.addCookies([{name,value,url:playOrigin,secure:true,httpOnly:true}])
-    await ctx.route('**/*',async route=>{
-      const req=route.request(),url=new URL(req.url())
-      if(url.origin!==playOrigin)return route.abort()
-      const res=await game.dispatch(url.pathname+url.search,{method:req.method(),headers:await req.allHeaders(),body:req.postDataBuffer()??undefined})
-      await route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})
-    })
-    const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
-    await p.goto(playOrigin);await p.locator('.bridge-ready').waitFor()
-  }
+  async function open(i){pages[i]=await openCaptainMap(browser,()=>game,cookies[i],Boolean(i),errors)}
   const state=i=>pages[i].evaluate(async()=>await (await fetch('/state')).json())
   const act=(i,l)=>i?l.tap():l.press('Enter')
   async function tide(t){

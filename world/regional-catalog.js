@@ -1,6 +1,7 @@
 import {stageMarks} from './item-marks.js'
 
 // Map locations, supply sites and routes use stable keys independent of coast hex IDs.
+export const tradeCreditLimit=8
 export const ochre={
   id:'ochre',name:'The Ochre March',biome:'salt-desert',
   goods:{salt:{name:'Rose salt',use:'Cures the Galehaven fish catch'}},

@@ -1,4 +1,4 @@
-import {regionalCatalog,wellPlans,wellBlueprint,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
+import {tradeCreditLimit as capacity,regionalCatalog,wellPlans,wellBlueprint,wellCost,reedbankWard,wardPlans,wardPermit,producers,arrival,dustAt,passageClosed,towpathPhase,canCallForTow} from './regional-catalog.js'
 
 import {forecast} from './weather.mjs'
 import {greatSites} from '../public/great-chart.js'
@@ -33,7 +33,7 @@ export function regionalExtension(preset){
 function commission(w){return w.itemEdition&&Object.values(w.itemEdition.items).find(item=>item.trade?.pattern==='ochre-cure')}
 function panGood(contract,source){return contract&&contract.trade.supplier===source?contract.id:'salt'}
 function saleBid(price,contract,good){return contract&&good===contract.id?Math.min(price,contract.trade.bidLimit):price}
-const capacity=8
+
 const saltCost=w=>w.itemEdition?.items.salt?.loadCost??2
 const mandateLength=6
 // A settled salt consignment outfits the bend. Old ledgers have no attributed construction.
