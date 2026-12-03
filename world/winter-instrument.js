@@ -211,7 +211,7 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
       button.textContent=(pans?'Review packet':route==='cutter'?'Review cutter':'Review sled')+' · '+cost
       return
     }
-    if(!load)status.textContent=filed?'Run filed · tide '+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
+    if(!load)status.textContent=filed?cfg.courses[pending.course].name+' · filed for T'+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
       source?(m.catchShare?fare+' credits · includes '+m.catchShare+' from smoked catch':route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
     button.hidden=!filed&&(!source||Boolean(load));button.disabled=busy||!v.me
     if(id==='loft'&&v.interregions.jungle?.seine==='drying'&&!load&&!filed){

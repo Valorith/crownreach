@@ -958,5 +958,23 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
         if(landing!=null)pick(landing,null,true)
       }
     }
+    // On first read, locate the captain's own freight without restoring a draft or filing it.
+    if(!old&&mode==='idle'&&v.me&&v.interregions){
+      const order=v.me.order,cargo=v.interregions.own?.cargo
+      const booking=['regional-load','winter-run','braid-ship'].includes(order?.type)?order:null
+      const run=cargo??booking,site=cargo?.at??booking?.source??(booking?.type==='braid-ship'?v.interregions.own?.braid?.site:null)
+      if(run&&allStops[site]){
+        if(whiteReach.nodes[site])winterStation=site
+        if(rainward.nodes[site])jungleStation=site
+        if(run.region==='white'){
+          winter.chooseCourse(run.course);winterLedger.chooseCourse(run.course)
+        }else if(run.region==='ochre'){
+          desk.chooseCourse(run.course);ledgerDesk.chooseCourse(run.course)
+        }else if(run.region==='rainward'){
+          jungle.chooseCourse(run.course);jungleLedger.chooseCourse(run.course)
+        }
+        pickMarch(site)
+      }
+    }
   }
 }

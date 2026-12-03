@@ -1953,3 +1953,19 @@ Two independent local Chrome profiles played from the Worker root with keyboard 
 The fixture advanced due tides. Players booked through the normal confirmation controls. Reload preserved the shipment and stored lot. Each sealed booking left the opposing captain's returned chart unchanged. With a vacant Rose rack, a separate equal-tide comparison found one loadable Rose lot on tide 12 in the served world and zero in the old-world control. Restoring the in-transit state and resolving to the same cutoff reproduced the whole world. Tests cover dust, full and missing reserves, harvest collisions and priority for an empty Fennec rack.
 
 Run `npm.cmd run world:test`, `npm.cmd run test:unified-package`, and `node world/preview/canonical-campaign.mjs --lift-reserve --capture`. Add `--coastal` to the final command for the alternative. The booking, cargo route, cart and stored salt are captured in `outputs/tamarisk-pitch/`. Original cart geometry is in `world/coast-mesh.js`. Human preference, physical-phone handling and balance under sustained competition remain unmeasured.
+
+### Packaged 3D opening and cold freight return
+
+On the initial candidate from `f05f0f0`, both browser profiles and the Worker could close before loading. The same captain's pitch booking survived in D1, but the reopened map offered no way to review or withdraw it at the visible location. The same loss of context occurred aboard a cutter at Warden Steps after two quiet tides. The map now uses the captain's current freight position or sealed source when the first chart arrives. An actionable return report still takes precedence. The pitch desk names the actual filed course. Returning to the map issues no order.
+
+Run `npm.cmd run test:unified-package` from the checkout. It builds the ES module, puts both exact origins on loopback, and exercises native HTTPS redirects with an isolated synthetic issuer. The 1160 px desktop and 390 px touch profiles share disposable D1 storage. The test opens an existing tide-15 world, founds two charters, pans and selects by keyboard, follows the White Reach chart landmark into 3D, confirms a freight order and returns after both contexts and workerd close. The fixture advances time by making saved deadlines due. All settlement still goes through player reads in the packaged Worker.
+
+| Local check | Observed result |
+| --- | --- |
+| Ice forecast, booking, return | Four held tides for the sled. The booked lee cutter reappeared at Cairnwick after restart, at Warden Steps after a later reload, and delivered one credit at the loft on tide 21. The other account saw neither the sealed order nor the receipt. |
+| Concurrent settlement and map switching | Two simultaneous timber orders opened Alder ferry once. Further reads preserved the journal and freight account. Switching between 3D and 2D preserved selection and world revision. |
+| Historical rollback | Local predecessor source `e406852` created the table and solo save. After playing the unified candidate, that predecessor reopened both using only the table binding. Returning to the candidate preserved world, charter and journal rows. Missing, aliased and swapped bindings each failed closed. |
+
+Candidate Worker SHA-256 `9079dbb897533f6785233a4e63abd0c0eef8affa1e006836a36b3ad0173d9f97`. For the returned yard capture run `node tests/unified-package.mjs --capture` after building, then open `outputs/unified-package/resumed-pitch-booking.png`. All 164 world tests and the separate two-captain Tamarisk browser campaign also passed.
+
+**Hosted release gate.** The package needs an independently bound world D1 and separate migration targeting alongside the existing match/account database. The historical rollback here uses local source and fixtures. Hosted bindings, hosted backup/restore, live Google consent and a deployed rollback need separate validation. This rehearsal exercises on-visit catch-up only. Phone input is Chromium emulation.
