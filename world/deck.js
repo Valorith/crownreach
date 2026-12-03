@@ -72,7 +72,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     target.focus({preventScroll:true})
   }
   const granaryControl=$('estate-granary')
-  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot,surveyPlot)
+  const showEstate=estateDesk(granaryControl,cmd=>busyRun(()=>submit(cmd))(),visitPlot,surveyPlot,id=>{
+    pick(id,null,true);$('deck-name').focus({preventScroll:true})
+  })
   function visitPlot(id){
     pick(id,null,true);granaryControl.open=true;surveyPlot()
     const menu=granaryControl.querySelector('select')

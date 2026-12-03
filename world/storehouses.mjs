@@ -70,7 +70,7 @@ export function buildingOrder(w,k,cmd,home,link){
 }
 function close(h,tide,events,reason){
   events.push({kind:'house-closed',tile:h.tile,keeper:h.keeper,tide,reason})
-  h.keeper=null;h.stock=0
+  h.keeper=null;h.stock=0;delete h.lastHelp
 }
 export function closeLost(w,tide,events){
   for(const h of Object.values(w.storehouses??{}))if(h.keeper!=null && w.owners[h.tile]!==h.keeper)close(h,tide,events,'title lost')
@@ -123,7 +123,10 @@ export function distribute(w,economies,tide,events){
     h.stock--
     economies.get(pick.seat).working.push(pick.id)
     const foreign=pick.seat!==h.keeper
-    if(foreign)w.kingdoms[h.keeper].seals++
+    if(foreign){
+      w.kingdoms[h.keeper].seals++
+      h.lastHelp={tide,tile:pick.id,seat:pick.seat}
+    }
     events.push({kind:'grain-issued',keeper:h.keeper,seat:pick.seat,tile:pick.id,houseTile:h.tile,foreign})
   }
 }
@@ -143,6 +146,8 @@ export function houseView(w,k,home,link){
   if(!w.relief)return null
   const sites=Object.values(w.storehouses??{}).map(h=>{
     const site={tile:h.tile,kind:h.kind,keeper:h.keeper}
+    // Like the grain-issued receipt, the last assisted harvest belongs to its two participants.
+    if(k&&h.keeper!=null&&h.lastHelp&&(k.seat===h.keeper||k.seat===h.lastHelp.seat))site.lastHelp={...h.lastHelp}
     if(h.kind==='parish')site.reach=h.mill!=null?[h.mill]:crops(h.tile,w)
     if(h.mill!=null)Object.assign(site,{mill:h.mill,lastMilled:h.lastMilled??null})
     if(k && h.keeper===k.seat){

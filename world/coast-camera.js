@@ -940,7 +940,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     for(const site of sites){
       const dispatched=site.keeper!=null && site.lastMilled===v.tide
-      const signature=[site.kind,site.keeper,site.stock,site.mill,dispatched].join('/')
+      const signature=[site.kind,site.keeper,site.stock,site.mill,Boolean(site.lastHelp),dispatched].join('/')
       const old=granaries.get(site.tile)
       if(old?.userData.signature===signature)continue
       if(old){scene.remove(old);disposeObject(old)}

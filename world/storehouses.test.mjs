@@ -256,3 +256,20 @@ test('two packet mills share one empty rack; a closed book, full rack, cutoff or
     assert.equal(w.relief.stock[36],block==='full'?2:events.length)
   }
 })
+
+test('a parish remembers only actual neighbour service for the keeper and beneficiary',()=>{
+  const {w,s}=border()
+  build(w,s,35);to(w,7)
+  const before=JSON.parse(JSON.stringify(w))
+  // A commissioned house from an earlier edition has no recorded service.
+  const site=(world,seat)=>chart(world,seat).houses.sites.find(h=>h.tile===35)
+  assert.ok(!Object.hasOwn(site(before,s),'lastHelp'))
+  to(before,8)
+  const expected={tide:8,tile:36,seat:0}
+  for(const seat of [s,0])assert.deepEqual(site(before,seat).lastHelp,expected)
+  for(const seat of [1,-1])assert.ok(!Object.hasOwn(site(before,seat),'lastHelp'))
+  const restored=JSON.parse(JSON.stringify(before));to(before,13);to(restored,13)
+  assert.deepEqual(site(restored,s),site(before,s))
+  assert.deepEqual(site(restored,s).lastHelp,expected)
+  assert.ok(restored.journal.every(turn=>turn.tide>8))
+})

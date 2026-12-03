@@ -2302,6 +2302,16 @@ export function estateGranary(site,dispatched=false){
     const x=-.21+i*.14
     rings(b,x,.136,.30,[[.049,0],[.061,.039],[.061,.047,undefined,0,0,'#586054'],[.062,.079],[.060,.088,undefined,0,0,'#586054'],[.05,.125]],8,'#c29c64')
   }
+  // A tied harvest sheaf on the ridgepole remembers seed sent to a neighbouring estate.
+  if(active && site.lastHelp && site.mill==null){
+    const x=-.215,z=.015
+    for(const lean of [-.10,0,.10]){
+      const height=lean===0?.37:.30
+      beam(b,[x,.62,z],[x+lean,.62+height,z],.012,'#b48540')
+      rings(b,x+lean*.63,.62+height*.66,z,[[.012,0],[.039,.068,.025,lean*.18],[.020,.115,.017,lean*.34],[0,.15,0,lean*.47]],5,lean===0?'#f3d384':'#e4b765')
+    }
+    rings(b,x,.68,z,[[.042,0,.032],[.043,.032,.032]],7,'#a04c38')
+  }
   if(site.mill!=null){millHead(b,false);millCartway(b,site,dispatched)}
   const mesh=b.mesh()
   mesh.userData.tile=site.tile;mesh.userData.unit='Granary'

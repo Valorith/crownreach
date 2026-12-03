@@ -1,5 +1,24 @@
 # Crownreach release checklist
 
+## A parish keeper's harvest
+
+At tide 4 a landless merchant at the same mooring could book Rose salt or contest Alder Weald (tile 35). With the same Tern crown, weather and NPCs, the freight captain took the sheltered barge. The parish captain committed two crew to the holding, then spent five stores and the tide-6 order on a granary. In the previous build the granary reported the neighbour it helped for one tide. On returning to the building the refill count had already replaced that evidence.
+
+| Tide 8 | Freight captain | Parish keeper |
+| --- | ---: | ---: |
+| Supplied holdings | 0 | 1 |
+| Trade credits | 5 | 0 |
+| Stores / standing | 6 / 0 | 12 / 5 |
+| Public lots at Tern | 1 | 2 |
+
+One point of the keeper's standing came from grain issued to the neighbouring crown during the surge. The table reports total standing, including that earned from holding supplied land. The keeper and the beneficiary now see a tied sheaf on the granary and can follow **Visit harvest** to the field it supplied. The note records the actual tide. It still reads T8 on reopening at T13, after that event has fallen out of the four-tide journal. Another captain can see the public rack but receives neither the private service record nor the reserve count. Losing the title or moving the crew clears the mark on the old walls. Existing granaries can acquire one on their next qualifying service. Earlier grants are not reconstructed.
+
+In both branches a new merchant at T9 had four relief offers, then loaded an actual packet and finished at Mother-of-Pearl Light on T12 for three stores and two standing. Two territorial approaches were open to that merchant on the parish coast and three on the freight coast. This fixed opening compares distinct accomplishments. It does not measure the frequency of productive parishes on other starts or human strategy preferences.
+
+Reproduce with `npm.cmd run build:unified` and `node tests/parish-harvest.mjs --capture`. Founding, initial orders and the late packet were scripted through the packaged Worker. The granary was built using the map's keyboard controls. Desktop keeper and 390 px touch beneficiary followed the field from the cold-reopened local D1 coast with reduced motion. The field visit left both order slots empty. The test advances only disposable deadlines. The field mark adds static geometry to the existing building mesh and uses an optional record per building. Economics, construction prices and order limits are the existing rules.
+
+Fixed-camera local views: `outputs/parish-harvest/before-service.png` (T7), `outputs/parish-harvest/returned-steward.png` (T13) and `outputs/parish-harvest/recipient-phone.png`. Original sheaf geometry and its ink silhouette are in `world/coast-mesh.js` and `world/house-view.js`.
+
 ## Windows playtest · strategic passages edition
 
 The packaged game is revision `257f0d4`. The Windows x64 ZIP was written on 2026-12-03 at 14:47:47 UTC. Its 51,783,631 bytes have SHA-256 `5e85770708fe0b8dc06a946ef50fe830b5901cdead841abc40f048bf60c857c7`. The full Worker hash printed inside **Start here.txt** is `d085ef00ff62fbcfcd1b27474b9a39a916178a54ecc30c7b293360cd54d74b85`. The original and earlier visual editions retained their recorded SHA-256 hashes. Each edition keeps one ZIP and a starting screenshot.

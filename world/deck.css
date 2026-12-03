@@ -574,7 +574,8 @@
 .mill-plan summary svg {width:26px;height:26px}
 .mill-plan button {min-height:44px}
 
-#estate-granary:has(.mill-plan[open]:not([hidden]))>:is(.grain-use,.grain-state,.grain-sites,.item-plate) {display:none}
+#voyage #estate-granary .grain-field{background:transparent;color:#31564b;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#estate-granary:has(.mill-plan[open]:not([hidden]))>:is(.grain-use,.grain-state,.grain-sites,.item-plate,.grain-field) {display:none}
 #estate-granary .mill-plan[open] {margin:2px 0 0}
 
 .sedge-plot{border-top:1px solid #b6aa83;margin-top:4px}
