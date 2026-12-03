@@ -45,7 +45,11 @@ export async function liftReserve({pages,read,reach,act,captures,coastal}){
   await act(1,yard.getByRole('button',{name:'Visit Tamarisk Well',exact:true}))
   await act(1,yard.getByRole('button',{name:'Pack shed',exact:false}))
   await confirm(1,yard.getByRole('button',{name:/Confirm build/}))
-  await reach(9);await reach(10)
+  await reach(9)
+  const dray=process.argv.includes('--dray-yard')?await import('./dray-yard.mjs'):null
+  if(dray)await dray.prepareDray({pages,act,visit})
+  if(dray)await dray.drayTide(pages[0],()=>reach(10));else await reach(10)
+  if(dray)await dray.inspectDray({pages,act,read,captures})
   const v=await read(1),m=v.interregions.regions[0],w=v.interregions.winter,paid=(await read(0)).interregions.own.winterReceipt
   assert.equal(paid.course,coastal?'cutter':'pans');assert.equal(m.wellWorks.plan,'shed')
   console.log(branch,'T10',JSON.stringify({paid,supply:m.supply,reserve:m.wellWorks,lift:w.panLift,made:w.made,till:m.till}))
@@ -55,9 +59,17 @@ export async function liftReserve({pages,read,reach,act,captures,coastal}){
   assert.equal(m.supply.fennec,2);assert.equal(m.wellWorks.held,false)
   assert.equal(w.panLift.cartDue,coastal?undefined:11)
   assert.equal(paid.amount,coastal?1:2);assert.equal(paid.tide,coastal?8:9)
+  if(dray&&!process.argv.includes('--dray-before')){
+    await visit(1,'rose');await act(1,yard.getByRole('button',{name:'Visit Tamarisk Well',exact:true}))
+    await act(1,late.locator('#deck-action'));assert.equal(await late.locator('#deck-name').textContent(),'Fennec salt dray')
+  }
   const next=await reach(11),publicMarket=next[0].interregions.regions[0]
   assert.deepEqual(next[1].interregions.regions[0].wellWorks,publicMarket.wellWorks)
   assert.equal(publicMarket.wellWorks.held,!coastal)
+  if(dray&&!process.argv.includes('--dray-before')){
+    assert.equal(await late.locator('#deck-name').textContent(),'Tamarisk Well')
+    assert.equal(await late.evaluate(()=>window.wellSample().pos),null)
+  }
   await late.locator('#coast-canvas[data-well-reserve="'+(coastal?'empty':'stored')+'"]').waitFor()
   if(captures)await late.screenshot({path:dir+'/'+branch+'-received.png'})
   await late.reload();await late.locator('.bridge-ready').waitFor()

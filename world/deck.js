@@ -375,7 +375,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     returnReceipt={site:'loft',tide:stamp.tide,label:stampWork(stamp),stamp:true}
     pickMarch('loft')
   }
-  function pickMarch(id){
+  function pickMarch(place){
+    const cart=place==='well-cart'&&state?.interregions?.winter?.panLift?.cartDue
+    const id=cart?'well':place
     if(!allStops[id])return
     if(mode!=='march'||station!==id){desk.discard();winter.discard();jungle.discard()}
     stopSalt()
@@ -384,7 +386,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     regionsOpen=false
     if(returnReceipt?.site!==id)returnReceipt=null
     if(mode!=='march')freight.reset()
-    folded=false;mode='march';station=id;choice=null;unit=null;notice=''
+    folded=false;mode='march';station=id;choice=null;unit=cart?'well-cart':null;notice=''
     coast?.choose(null);coast?.marchFocus(id);paint()
   }
   const pins=$('freight-pennants'),portButtons=new Map()
@@ -494,7 +496,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function anchorCard(){
     if(paper||!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
-    const pt=(mode==='march'&&coast.marchPin(station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
+    const pt=(mode==='march'&&coast.marchPin(unit==='well-cart'?unit:station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
     const lowLandscape=cw>ch&&ch<=450
     const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march'||!granaryControl.hidden)&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
@@ -570,6 +572,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function paint(){
     if(!state)return
     const v=state,k=v.me
+    if(unit==='well-cart'&&!v.interregions?.winter?.panLift?.cartDue)unit=null
     ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
     if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
@@ -642,7 +645,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     $('deck-march').hidden=!v.interregions
     $('march-ledger').hidden=!(disabled&&v.interregions)
     if(!$('march-ledger').hidden){$('march-ledger').querySelector('h3').textContent=ochre.nodes[polar||verdant?'rose':station].name;ledgerDesk.update(v,polar||verdant?'rose':station)}
-    $('march-slip').hidden=mode!=='march'||polar||verdant
+    $('march-slip').hidden=mode!=='march'||polar||verdant||unit==='well-cart'
     $('winter-slip').hidden=mode!=='march'||!polar
     ctx.classList.toggle('march-desk',mode==='march')
     $('deck-age').textContent='Tide '+v.tide
@@ -701,7 +704,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       }
       const selectedDesk=verdant?jungle:polar?winter:desk
       selectedDesk.update(v,station)
-      if(inspecting){
+      if(station==='well'&&v.interregions.winter?.panLift?.cartDue){
+        if(unit==='well-cart'){
+          $('deck-name').textContent='Fennec salt dray'
+          $('deck-detail').textContent='1 public salt lot · Tamarisk reserve T'+v.interregions.winter.panLift.cartDue
+          $('deck-detail').hidden=false
+          action('Inspect receiving yard','scope',()=>pickMarch('well'))
+        }else action('Inspect salt dray','scope',()=>pickMarch('well-cart'))
+      }else if(inspecting){
         const eta=v.interregions.regions[0].courses[desk.course]
         $('deck-caption').textContent=ochre.courses[desk.course].name+' · arrival T'+eta.tide
         $('deck-detail').hidden=false

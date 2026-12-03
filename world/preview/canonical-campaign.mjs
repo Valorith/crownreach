@@ -29,6 +29,7 @@ async function start(measure,storage=dir){
   for(const [i,account] of ['Cairn','Lantern'].entries()){
     const ctx=contexts[i]=await browser.newContext({viewport:i?{width:390,height:844}:{width:1120,height:760},hasTouch:Boolean(i),reducedMotion:'reduce'})
     const p=pages[i]=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message))
+    if(process.argv.includes('--dray-yard'))await (await import('./dray-yard.mjs')).observeDray(p)
     if(process.argv.includes('--busy-ward'))await observeWard(p)
     assert.equal((await ctx.request.get(app.url+'/state')).status(),401)
     await p.goto(app.url);await p.getByRole('link',{name:'Use a local test account'}).click()

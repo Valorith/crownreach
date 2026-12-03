@@ -1630,6 +1630,11 @@ function brineLift(b,charged){
   for(const dz of [-.11,.11])beam(b,[x+.22,y+.12,z+dz],[x+.65,y+.09,z+dz],.035,'#c49b68')
   b.quad([x+.22,y+.11,z-.10],[x+.65,y+.08,z-.10],[x+.65,y+.08,z+.10],[x+.22,y+.11,z+.10],charged?'#81a9a4':'#a78863')
 }
+// Local wheel track from the eastern pan approach to the receiving side of the well.
+export function tamariskTrack(u){
+  const p=regionalPosition(ochre.nodes.well)
+  return {x:p.x+u,y:p.y+.014,z:p.z+1.44-.12*u}
+}
 // The plaster and rails sit on the same salt-crusted bench in either plan.
 function tamariskWorks(b,works){
   const p=regionalPosition(ochre.nodes.well),x=p.x+.51,y=p.y,z=p.z-.14
@@ -1637,6 +1642,18 @@ function tamariskWorks(b,works){
   b.id='well'
   for(const [dx,dz,size] of [[.16,.28,.40],[.35,.33,.22],[-.20,.29,.24],[.44,-.13,.19]]){
     rings(b,x+dx,y+.005,z+dz,[[size,0,size*.48],[size*.88,.019,size*.43]],6,'#e4bc87',dx+.2)
+  }
+  // Paired wheel ruts lead around the spring to the transfer side of either works.
+  // They belong to the yard even when the public cart is away.
+  for(const dz of [-.18,.18]){
+    for(const [a,c] of [[.28,.63],[.67,1.03],[1.05,1.39]]){
+      const rut=(u,v)=>{const t=tamariskTrack(u);return [t.x,t.y,t.z+dz+v]}
+      b.quad(rut(a,-.014),rut(c,-.021),rut(c,.013),rut(a,.023),'#c59a68')
+    }
+  }
+  // A chipped saltstone curb edges the descending skid without obstructing the team.
+  for(const [dx,dz,s] of [[.38,.57,.09],[.51,.64,.12],[.63,.71,.075]]){
+    rings(b,x+dx,y+.006,z+dz,[[s,0,s*.67],[s*.75,.042,s*.48]],5,'#d5b58a',dx)
   }
   if(works.plan==='cistern'){
     // A cut-lime tank with an exposed gauge beneath a pair of clay header towers.
@@ -1708,9 +1725,8 @@ function shoreBed(b,state){
   }
 }
 // A single public salt lot approaches the Tamarisk reserve on a two-wheeled dray.
-function wellSaltCart(b){
-  const p=regionalPosition(ochre.nodes.well),x=p.x+.72,z=p.z+.54,y=p.y
-  b.id='well'
+export function wellSaltCart(){
+  const b=new Surface(),x=0,y=0,z=0
   for(const side of [-1,1]){
     const axle=z+side*.16
     for(let i=0;i<8;i++){
@@ -1718,10 +1734,27 @@ function wellSaltCart(b){
       beam(b,rim(i),rim(i+1),.020,'#665642')
       if(i%2===0)beam(b,[x,y+.12,axle],rim(i),.011,'#c5a16f')
     }
-    beam(b,[x-.36,y+.10,z+side*.09],[x+.18,y+.19,z+side*.09],.025,'#97754d')
+    beam(b,[x-.42,y+.14,z+side*.09],[x+.18,y+.19,z+side*.09],.025,'#97754d')
   }
   b.quad([x-.15,y+.18,z-.13],[x+.17,y+.18,z-.13],[x+.17,y+.18,z+.13],[x-.15,y+.18,z+.13],'#b19166')
-  saltBales(b,x,y+.18,z,.95)
+  saltBales(b,x,y+.19,z,1.13)
+  // The dyer's half-cover, pinned back on two hoops, leaves the salt packs in sight.
+  for(const end of [-.19,.17]){
+    beam(b,[end,.23,-.17],[end,.45,-.10],.018,'#825837')
+    beam(b,[end,.45,-.10],[end,.49,.025],.018,'#825837')
+  }
+  for(const [a,c,col] of [[-.20,-.125,'#edd59a'],[-.125,.12,'#477778'],[.12,.18,'#edd59a']]){
+    b.quad([a,.27,-.184],[c,.27,-.184],[c,.46,-.115],[a,.46,-.115],col)
+    b.quad([a,.46,-.115],[c,.46,-.115],[c,.50,.035],[a,.50,.035],col)
+  }
+  // Carter leans into the drawbar. One public load, regardless of who built the yard.
+  for(const [dx,dz] of [[-.45,-.035],[-.52,.05]])beam(b,[dx,.018,dz],[dx+.03,.16,0],.027,'#684732')
+  rings(b,-.47,.12,0,[[.078,0,.071],[.071,.13,.064,-.014],[.044,.17,.051,-.03]],7,'#aa6148')
+  rings(b,-.50,.285,0,[[.048,0],[.055,.072],[.079,.076,.072,0,0,'#dfb865'],[.052,.108]],7,'#916d49')
+  beam(b,[-.50,.25,.046],[-.415,.15,.091],.021,'#a77954')
+  const mesh=b.mesh()
+  mesh.userData.regionNode='well-cart'
+  return mesh
 }
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
@@ -1729,7 +1762,6 @@ export function marketLoads(m,factorSite,lift){
   if(m.shoreBed&&m.uplandRack>=1)shoreBed(b,m.shore?.state??(m.uplandRack===2?'covered':'clear'))
   if(lift?.landings)brineLift(b,lift.primed)
   if(m.wellWorks)tamariskWorks(b,m.wellWorks)
-  if(lift?.cartDue)wellSaltCart(b)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){
