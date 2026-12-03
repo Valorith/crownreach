@@ -5,6 +5,7 @@ import {whiteReach} from '/winter-catalog.js'
 import {rainward} from '/jungle-catalog.js'
 import {chartShipment,passageSignal,passageCuts,fennecRack} from '/shipment-chart.js'
 import {groundColors} from '/coastal-art.js'
+import {npcTakeover} from '/supply-line.js'
 
 const ns='http://www.w3.org/2000/svg'
 const hex='0,-25 22,-13 22,13 0,25 -22,13 -22,-13'
@@ -274,7 +275,8 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
       const kind=mine?(supplied.has(id)?'supplied':'cut'):'public'
       const owner=seat==null?'':v.kingdoms[seat]?.name??''
       const details=mine?'your holding, '+(kind==='cut'?'cut off':'supplied'):owner?'held by '+owner:''
-      const label=tiles[id].name+(details?' · '+details:'')
+      const takeover=key==='tile-'+id?npcTakeover(v,id):''
+      const label=tiles[id].name+(details?' · '+details:'')+(takeover?' · '+takeover:'')
       if(mark.title.textContent===label&&mark.seat===seat)continue
       mark.seat=seat;mark.title.textContent=mark.option.textContent=label
       mark.g.dataset.standard=kind;mark.flag.style.display=seat==null?'none':''

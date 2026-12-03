@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {chart,setOrders,tick} from './engine.mjs'
 import {forecastBook} from './league-estate-trial.mjs'
+import {npcTakeover} from './supply-line.js'
 
 const heather=4,field=36,bank=35
 const issues=w=>w.journal.at(-1).events.filter(e=>e.kind==='grain-issued')
@@ -63,6 +64,22 @@ test('a sealed change of watch cannot change the League decision and still chang
   assert.equal(w.owners[bank],seat)
   assert.equal(unwatched.owners[bank],3)
   assert.deepEqual(issues(w),issues(unwatched))
+})
+
+test('a recent public transfer survives a return but a repelled landing produces no takeover report',()=>{
+  const {w,seat}=forecastBook(),guarded=structuredClone(w)
+  protects(guarded,seat,true)
+  tick(guarded)
+  assert.equal(npcTakeover(chart(guarded,seat),bank),'')
+  const read=viewer=>npcTakeover(chart(w,viewer),bank)
+  assert.equal(read(seat),'')
+  while(w.tide<26){
+    tick(w)
+    for(const viewer of [0,seat]){
+      assert.equal(read(viewer),w.tide<26?'Took control from Rook Wharf · T22':'')
+    }
+  }
+  assert.equal(w.owners[bank],3)
 })
 
 test('an unseen legal counterlanding can capture the worksite before the charter settles',()=>{

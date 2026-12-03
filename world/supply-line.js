@@ -13,6 +13,22 @@ export function ferryMarks(v){
   return {work,opening}
 }
 
+// The selected holding can report a settled transfer while its public tide record is visible.
+export function npcTakeover(v,tile){
+  const owner=v.kingdoms[v.owners[tile]]
+  if(!owner?.npc)return ''
+  for(let i=v.journal.length-1;i>=0;i--){
+    const {events,tide}=v.journal[i]
+    const claim=events.find(e=>e.kind==='claim'&&e.tile===tile)
+    if(!claim)continue
+    if(claim.seat!==owner.seat)return ''
+    const raid=events.find(e=>e.kind==='raid'&&e.tile===tile&&e.seat===claim.seat)
+    const previous=raid&&v.kingdoms[raid.defender]
+    return previous?'Took control from '+previous.name+' · T'+tide:''
+  }
+  return ''
+}
+
 export function pearlSignal(v,tile){
   if(tile===65&&v.coast?.pilotSale&&v.coast.pilotSale.tide===v.coast.lightSignal?.tide&&v.owners[65]===3)return 'Pearl bought the light · T'+v.coast.pilotSale.tide
   const mark=v.coast?.lightSignal

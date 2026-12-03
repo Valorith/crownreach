@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Returning to an NPC capture at Alder Weald
+
+On T21 Rook Wharf held Alder Weald (C4). Both browser profiles closed. Pearl Company took it on T22. A fresh visit on T23 previously showed only the new owner. Inspecting the holding now also names the former owner and the settled tide, using a matching public raid and claim while the capturing NPC still holds title. The selected strategic-chart mark and its keyboard option use the same report. The report expires with the four-tide journal at T26. A repelled landing generates no takeover report.
+
+Run `npm run build:unified`, then `node tests/pearl-at-alder.mjs`. The packaged local Worker check uses a keyboard on desktop and touch at 390 px with reduced motion. Both returning profiles saw the same transfer. Filing a separate order before settlement left the other captain's view identical. Inspection sent zero POSTs. The browser contexts and disposable local Worker closed after each run. Run `node --test world/league-estate.test.mjs world/late-charter.test.mjs world/pearl-pilots.test.mjs` for the matched defense, expiration and related rules checks. Matched T23 captures are in `outputs/pearl-at-alder/before.png` and `outputs/pearl-at-alder/after.png`.
+
 ## Inspecting the Marsh Downs supply cut
 
 At T27, selecting Fox Fell (L1) or Marsh Watch (K2) already traced the break to Marsh Downs (K3) and offered a six-store bid. The inspector omitted the other holding that would regain supply. Its existing caption now counts the contiguous group of the captain's own cut-off titles when a quoted landing connects that group to a supplied bank. An unavailable landing during capture respite does not get a restoration estimate.
