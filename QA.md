@@ -1,5 +1,20 @@
 # Crownreach release checklist
 
+## Cairnwick pitch arriving at Fennec Pans
+
+The existing Cairnwick loading skid shows the pitch leaving the snowy cookhouse. On `f4d63f8`, the team disappeared at the Ochre lift as the delivery settled. In the revised scene it slows beside the receiving skids, the hooped keg slides off the saddle, and the team steps away empty. The keg stays at the lift while the pitch is available for use. The empty skids remain after the lift consumes it. The motion lasts 1.18 seconds after the existing trip animation. A cold visitor or a captain using reduced motion sees the settled model immediately.
+
+| Packaged local check | Observed outcome |
+| --- | --- |
+| Two independent synthetic captains | A keyboard booking at Cairnwick loaded pitch on tide 5, passed Warden Steps, Bell Skerry and Sirocco Slip on tides 6–8, and reached Fennec on tide 9. The other captain booked salt from Fennec on tide 8. The hauler received 2 credits and had no cargo aboard. The second captain kept their salt cargo and saw the same publicly lined lift on a fresh 390 × 844 profile, without the hauler's receipt or unloading animation. |
+| Actual use | The next harvest had room and consumed the lining on tide 10. The public lot count advanced to 1, the empty skids remained, and the pitch hauler still had 2 credits. |
+| Camera and rendering | The transfer played at inspection and medium zoom. Headless local Windows Chrome, 1120 × 760, one 1.2-second stationary approach sample per view: before 38.9 / 38.7 draws/s, after 40.6 / 39.8. These are short local observations before settlement. The nine skid timbers add 72 triangles to the existing lift batch. The primed keg adds one 116-triangle mesh while present. Reduced motion drew zero frames in a 450 ms settled foreground interval. |
+| Regression | All 17 winter tests passed. The packaged booking-return check passed at Winch, Plait and Cairnwick with 390 px touch/WebGL and keyboard/no-WebGL. No page errors in the handoff runs. Physical phones and unaided player recognition remain untested. |
+
+Run `npm.cmd run build:unified`, then `node tests/fennec-handoff.mjs`. Use `--medium` for the wider approach, `--still` for the delivering captain's reduced-motion flow, and `--detail --film` for the close recording. The test books ordinary orders against disposable Worker/D1 storage and advances only fixture deadlines. Its browser and Worker close on exit.
+
+Real gameplay evidence is in `outputs/fennec-handoff/`: `pitch-to-the-pan.webm` (3.5 s), `cairnwick-loaded.png`, matched `before-close-t9.png` / `after-close-t9.png` and medium views, and `public-lined-390.png`. Original procedural art is in `world/coast-mesh.js` (Fennec skids) and `world/winter-mesh.js` (pitch parcel and pack team). The handoff timing and model placement are in `world/coast-camera.js`.
+
 ## Keyboard return from the chart to a port
 
 On `cda5174`, activating the Cairnwick landmark with WebGL disabled left keyboard focus on the mark while the inspector opened. Closing the inspector attempted to focus the hidden 3D canvas. The chart now focuses the selected port heading on inspection. Close returns to the actual landmark or the chart index, depending on how the player entered. At 390 px, suppressing scroll on return left the landmark center at x=484, outside the viewport. Normal focus scrolling brings it back on screen. The 3D path continues to return control to the playable canvas.

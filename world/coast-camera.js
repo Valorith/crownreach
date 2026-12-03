@@ -1,7 +1,7 @@
 import {berthSignal} from '/foothold.js'
 import {shellStairDry,rainward} from '/jungle-catalog.js'
 import {buildRainward,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
-import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain} from '/winter-mesh.js'
+import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain,pitchParcel} from '/winter-mesh.js'
 import {whiteReach,iceRoadState,dispatchModel} from '/winter-catalog.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase,slipBoard} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
@@ -312,6 +312,14 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(receivingSalt)poseReceiving(1)
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
     yardLoads=marketLoads(m,factor,lift);scene.add(yardLoads);loadSignature=signature
+    if(lift?.primed){
+      const p=nodePoint('fennec'),keg=pitchParcel()
+      keg.position.set(p.x+.48,p.y+.135,p.z+.81);keg.rotation.z=-.16
+      keg.userData.rest=keg.position.clone();keg.userData.regionNode='fennec'
+      keg.visible=!carrierLeg?.panHandoff||carrierLeg.unloading
+      yardLoads.add(keg);yardLoads.userData.panKeg=keg
+    }
+    canvas.dataset.panPitch=lift?.primed?'lined':lift?.landings?'spent':'empty'
     const bay=rowanBay(m),farm=geography[reedbankWard.weighhouse]
     canvas.dataset.rowanSalt=bay==='occupied'?'stored':'empty'
     if(bay==='occupied'&&prior?.tide+1===view.tide&&rowanBay(prior.interregions?.regions[0])==='open'&&
@@ -347,7 +355,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   let north=null,ice=null,rack=null,raft=null,carrierLeg=null,icePhase,loftSignature='',raftKey='',lastCarrierTide=-1
   function polarPoint(id){
     if(id==='slip')return relayPoint(id,true)
-    if(id==='fennec')return relayPoint(id)
+    if(id==='fennec')return nodePoint(id).add(new T.Vector3(-.51,-.045,1.07))
     const berth=winterBerth(id);if(berth)return new T.Vector3(berth.x,berth.y,berth.z)
     const p=nodePoint(id)
     if(id==='frost')p.add(new T.Vector3(.18,-.059,.96))
@@ -498,6 +506,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(raft&&raftKey!==modelKey){scene.remove(raft);disposeObject(raft);raft=null}
     if(!raft){raft=mode==='cart'?pitchTrain():mode==='porter'?coilCarrier():mode==='canoe'?reedCanoe(count):winterCarrier(mode==='cutter');scene.add(raft);raftKey=modelKey}
     raft.userData.regionNode=id
+    if(raft.userData.keg)raft.userData.keg.userData.regionNode=id
     if(raft.userData.brake)raft.userData.brake.userData.regionNode=id
   }
   let hoistStart=null,catchStart=null,iceShift=null,iceBookingWait=false
@@ -533,6 +542,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       renderer.shadowMap.needsUpdate=true
     }
   }
+  function finishPanHandoff(){
+    const keg=yardLoads?.userData.panKeg
+    if(keg){keg.position.copy(keg.userData.rest);keg.rotation.z=-.16;keg.visible=true}
+    if(raft){scene.remove(raft);disposeObject(raft);raft=null}
+    carrierLeg=null;canvas.dataset.winterTravel='settled';renderer.shadowMap.needsUpdate=true
+  }
   function updateRegionalUnit(v,prior){
     if(!v.interregions?.winter||lastCarrierTide===v.tide)return
     lastCarrierTide=v.tide
@@ -540,6 +555,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const river=freight?.region==='rainward'||(!freight&&reed?.result==='delivered'&&reed.tide===v.tide)
     const cfg=river?rainward:whiteReach,load=freight?.region===cfg.id?freight:null,r=river?reed:nord
     const landed=r?.result==='delivered'&&r.tide===v.tide,last=prior?.interregions?.own?.cargo
+    if(carrierLeg?.panHandoff)finishPanHandoff()
     carrierLeg=null;canvas.dataset.winterTravel='settled'
     if(v.interregions.jungle)canvas.dataset.jungleTravel='settled'
     if(!load&&!landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}return}
@@ -570,7 +586,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       for(let i=1;i<ps.length;i++)if(ps[i].distanceTo(ps[i-1])>.001)curve.add(new T.LineCurve3(ps[i-1],ps[i]))
       const mode=portaged?'porter':river?'canoe':course.legs[last.step],tag=river?'jungleTravel':'winterTravel'
       showRegionalUnit(mode,at,count);raft.position.copy(ps[0])
-      carrierLeg={start:performance.now(),duration:river?2250:1350,curve,brakeAngle:raft.userData.brake?.rotation.z??0,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
+      // The public lift reflects the settled receipt. Only a captain who watched
+      // this leg may see its cargo transfer, and only while the receiver is in view.
+      const end=ps.at(-1),panHandoff=landed&&at==='fennec'&&last?.course==='pans'&&yardLoads?.userData.panKeg&&
+        active&&!document.hidden&&!isWide()&&Math.hypot(focus.x-end.x,focus.y-end.z)<span
+      if(panHandoff)yardLoads.userData.panKeg.visible=false
+      carrierLeg={panHandoff:Boolean(panHandoff),approach:panHandoff?Math.max(0,1-1.8/curve.getLength()):0,start:performance.now(),duration:river?2250:1350,curve,brakeAngle:raft.userData.brake?.rotation.z??0,mode:nextMode,at,landed,count,position,tag};canvas.dataset[tag]=mode
     }else if(landed){if(raft){scene.remove(raft);disposeObject(raft);raft=null}}
     else{
       showRegionalUnit(nextMode,at,count);raft.position.copy(position(at))
@@ -582,6 +603,17 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const {curve,start,duration,mode,at,landed,count,position,tag}=carrierLeg
     // A tide can arrive after this frame's timestamp but before its callback.
     const t=reduced.matches?1:clamp((now-start)/duration,0,1)
+    if(carrierLeg.unloading){
+      const keg=yardLoads?.userData.panKeg
+      if(!keg||t===1){finishPanHandoff();return}
+      const u=Math.min(1,t/.65),slide=u*u*(3-2*u)
+      keg.position.lerpVectors(carrierLeg.from,keg.userData.rest,slide)
+      keg.position.y+=.12*Math.sin(Math.PI*u);keg.rotation.z=-.16*slide-.32*Math.sin(Math.PI*u)
+      const walk=Math.max(0,(t-.65)/.35)
+      raft.position.copy(carrierLeg.berth).addScaledVector(carrierLeg.heading,walk*.82)
+      for(const {rig,phase} of raft.userData.walk??[])rig.rotation.z=walk>0?Math.sin(walk*Math.PI*4+phase)*.24:0
+      return
+    }
     if(carrierLeg.braking){
       raft.userData.brake.rotation.z=1.19*t*t*(3-2*t)
       if(t===1){carrierLeg=null;canvas.dataset.winterTravel='held';renderer.shadowMap.needsUpdate=true}
@@ -593,8 +625,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       return
     }
     if(raft.userData.brake)raft.userData.brake.rotation.z=carrierLeg.brakeAngle*Math.max(0,1-5*t)
-    const d=curve.getTangent(Math.min(t,.998))
-    raft.position.copy(curve.getPoint(t));raft.rotation.y=-Math.atan2(d.z,d.x)
+    const split=carrierLeg.approach
+    const along=carrierLeg.panHandoff?(t<.64?t/.64*split:split+(t-.64)/.36*(1-split)):t
+    const d=curve.getTangent(Math.min(along,.998))
+    raft.position.copy(curve.getPoint(along));raft.rotation.y=-Math.atan2(d.z,d.x)
     for(const {rig,phase} of raft.userData.walk??[])rig.rotation.z=Math.sin(t*Math.PI*10+phase)*.28
     if(raft.userData.stride){
       const gait=Math.sin(t*Math.PI*8)
@@ -603,6 +637,13 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     if(raft.userData.paddle)raft.userData.paddle.rotation.z=Math.sin(t*Math.PI*6)*.40
     if(t===1){
+      const keg=yardLoads?.userData.panKeg
+      if(carrierLeg.panHandoff&&keg&&raft.userData.keg){
+        const from=keg.parent.worldToLocal(raft.userData.keg.getWorldPosition(new T.Vector3()))
+        raft.userData.keg.visible=false;keg.visible=true;keg.position.copy(from);keg.rotation.z=0
+        carrierLeg={panHandoff:true,unloading:true,from,berth:raft.position.clone(),heading:d,start:now,duration:1180}
+        canvas.dataset.winterTravel='unloading-pitch';return
+      }
       carrierLeg=null;canvas.dataset[tag]='settled'
       if(landed){scene.remove(raft);disposeObject(raft);raft=null}
       else{showRegionalUnit(mode,at,count);raft.position.copy(position(at))}
@@ -1356,6 +1397,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   // Both paths share the pending handle so the next refresh is booked only once.
   function queueFrame(){if(!raf&&seen&&!document.hidden&&active)raf=requestAnimationFrame(tick)}
   function wake(){
+    if(carrierLeg?.panHandoff&&(!seen||document.hidden||reduced.matches||!active))finishPanHandoff()
     if(drayStart!==null&&(!seen||document.hidden||reduced.matches||!active)){poseDray(1);drayStart=null}
     if(reserveLeg&&(!seen||document.hidden||reduced.matches||!active))finishReserve()
     if(wheelStart!==null&&(!seen||document.hidden||reduced.matches||!active)){
@@ -1371,6 +1413,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();active=false;pointer.clear();if(reserveLeg)finishReserve();if(carpenters)poseWard(1)
     if(receivingSalt)poseReceiving(1)
+    if(carrierLeg?.panHandoff)finishPanHandoff()
     cancelAnimationFrame(raf);raf=0;onLost()
   })
   canvas.addEventListener('webglcontextrestored',()=>onRestored?.())

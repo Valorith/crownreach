@@ -1880,6 +1880,16 @@ function brineLift(b,charged){
   b.id='fennec'
   for(const side of [-1,1])beam(b,[x-.07,y,z+side*.15],[x,y+.69,z+side*.035],.048,'#916346')
   beam(b,[x-.17,y+.015,z-.18],[x+.14,y+.015,z+.18],.045,'#b69166')
+  // Low pack skids lead to the side of the brine lift without blocking its bucket.
+  // Batch the wood with the original lift so an empty receiver costs no extra draw.
+  const rail=(a,c,r,ink)=>beam(b,[p.x+.04+a[0],p.y+a[1],p.z+.81+a[2]],[p.x+.04+c[0],p.y+c[1],p.z+.81+c[2]],r,ink)
+  for(const z of [-.12,.12]){
+    rail([-.23,.34,z+.10],[.52,.15,z],.047,'#ad774e')
+    rail([-.16,-.02,z+.09],[-.16,.32,z+.09],.049,'#785443')
+    rail([.40,-.02,z],[.40,.17,z],.047,'#785443')
+    rail([.52,.15,z],[.58,.25,z],.043,'#657779')
+  }
+  rail([.43,.135,-.18],[.43,.135,.18],.049,'#d09b63')
   const h=charged?.94:.58,low=charged?.53:.76
   beam(b,[x-.27,y+low,z],[x+.52,y+h,z],.044,'#bb8e55')
   rings(b,x-.27,y+low-.12,z,[[.085,0,.075],[.115,.10,.095],[.073,.16,.065]],6,'#70685a')

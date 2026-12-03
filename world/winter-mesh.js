@@ -22,9 +22,15 @@ function pitchKeg(b,x,y,z,s=1){
   rings(b,x+.032*s,y+.19*s,z-.012*s,[[.024*s,0],[.025*s,.008*s]],6,'#f1d29a')
   b.quad([x-.079*s,y+.192*s,z-.023*s],[x-.068*s,y+.192*s,z-.036*s],[x+.042*s,y+.192*s,z+.065*s],[x+.028*s,y+.192*s,z+.075*s],'#71523a')
 }
+export function pitchParcel(){
+  const surface=new Surface()
+  pitchKeg(surface,0,0,0,1.12)
+  return surface.mesh()
+}
 export function pitchTrain(){
-  const rig=saltTrain(false,false),b=new Surface()
-  pitchKeg(b,.30,.37,0,.92);rig.add(b.mesh());return rig
+  const rig=saltTrain(false,false),keg=pitchParcel()
+  keg.position.set(.30,.37,0);rig.add(keg);rig.userData.keg=keg
+  return rig
 }
 function cairnwickKiln(b,p){
   const {x,y,z}=p
