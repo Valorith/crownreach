@@ -707,6 +707,8 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 
 /* The captain's filed slip is tucked above the logbook while the board is clear. */
 #voyage #deck-filed:not([hidden]){position:absolute;bottom:calc(100% + 6px);left:-1px;display:flex;align-items:center;gap:7px;width:max-content;max-width:min(220px,50vw);min-height:44px;padding:4px 11px 4px 7px;color:#313d37;background:#f3e3bd;border:1px solid #a68c5e;border-radius:3px 7px 4px 3px;box-shadow:0 2px 5px #24291f42;text-align:left}
+#deck-filed .load-seal,#deck-filed[data-outcome=cargo] svg:not(.load-seal){display:none}
+#deck-filed[data-outcome=cargo] .load-seal{display:inline}
 #deck-filed svg{flex:none;width:26px!important;height:25px!important}
 #deck-filed .missed-seal,#deck-filed[data-outcome=missed] .filed-seal{display:none}
 #deck-filed[data-outcome=missed] .missed-seal{display:inline}

@@ -383,7 +383,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     returnReceipt={site:'loft',tide:stamp.tide,label:stampWork(stamp),stamp:true}
     pickMarch('loft')
   }
-  function pickMarch(place){
+  function pickMarch(place,locateLoad=false){
     const cart=place==='well-cart'&&state?.interregions?.winter?.panLift?.cartDue
     const id=cart?'well':place
     if(!allStops[id])return
@@ -395,7 +395,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(returnReceipt?.site!==id)returnReceipt=null
     if(mode!=='march')freight.reset()
     folded=false;mode='march';station=id;choice=null;unit=cart?'well-cart':null;notice=''
-    coast?.choose(null);coast?.marchFocus(id);paint()
+    coast?.choose(null)
+    if(locateLoad===true)coast?.locateLoad(id)
+    else coast?.marchFocus(id)
+    paint()
   }
   const pins=$('freight-pennants'),portButtons=new Map()
   function posts(v){
@@ -552,6 +555,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   // The captain's slip can lead to a filed order or a recent unsuccessful pitch bid.
   // Only navigation lives here. The selected site's existing controls own any mutation.
   const filedSlip=$('deck-filed')
+  filedSlip.insertAdjacentHTML('afterbegin',stamp('load'))
+  filedSlip.firstElementChild.classList.add('load-seal')
   function filedPlace(v){
     const o=v.me?.order
     if(!o)return null
@@ -568,22 +573,29 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   }
   let inspectedBid=null
   function slipPlace(v){
-    const filed=filedPlace(v)
+    if(bearing||regionsOpen)return null
+    const filed=mode==='idle'&&filedPlace(v)
     if(filed)return filed
+    const cargo=v.interregions?.own?.cargo
+    if(cargo&&(mode==='idle'||mode==='tile'||mode==='march'&&station!==cargo.at)){
+      const trip=chartShipment(v),origin=allStops[cargo.source]?.name,here=allStops[cargo.at]?.name
+      if(trip&&origin&&here)return {cargo:true,site:cargo.at,label:here,origin,end:trip.name,good:trip.good}
+    }
+    if(mode!=='idle')return null
     const missed=missedPitchOnReturn(v)
     if(!missed||missed.tide===inspectedBid)return null
     // The receipt has no yard. Cairnwick is the regional comparison desk for both yards.
     return {label:'Pitch bid missed',site:'frost',missed:missed.tide}
   }
   function updateFiledSlip(v){
-    const target=mode==='idle'&&!bearing&&!regionsOpen?slipPlace(v):null
+    const target=slipPlace(v)
     filedSlip.hidden=!target
     if(!target)return
-    const tide=v.tide+1,name=target.missed?'Pitch bid missed on tide '+target.missed+'. No charge. Compare pitch yards at Cairnwick.':'Review '+(target.goods?target.goods+' for ':'')+target.label+' · filed for tide '+tide
+    const tide=v.tide+1,name=target.cargo?'Locate your '+target.good+' cargo from '+target.origin+' to '+target.end+'. Currently at '+target.label+'.':target.missed?'Pitch bid missed on tide '+target.missed+'. No charge. Compare pitch yards at Cairnwick.':'Review '+(target.goods?target.goods+' for ':'')+target.label+' · filed for tide '+tide
     if(filedSlip.getAttribute('aria-label')===name)return
     filedSlip.setAttribute('aria-label',name);filedSlip.title=name
-    filedSlip.dataset.outcome=target.missed?'missed':'filed'
-    filedSlip.querySelector('small').textContent=target.missed?'T'+target.missed+' · No charge':(target.goods?target.goods+' filed':'Filed')+' · T'+tide
+    filedSlip.dataset.outcome=target.cargo?'cargo':target.missed?'missed':'filed'
+    filedSlip.querySelector('small').textContent=target.cargo?target.origin+' → '+target.end:target.missed?'T'+target.missed+' · No charge':(target.goods?target.goods+' filed':'Filed')+' · T'+tide
     filedSlip.querySelector('strong').textContent=target.label
   }
   filedSlip.onclick=()=>{
@@ -591,7 +603,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(!target)return
     if(target.missed)inspectedBid=target.missed
     if(target.site||target.tile!=null)focusAfterZoom=true
-    if(target.site)pickMarch(target.site)
+    if(target.site)pickMarch(target.site,Boolean(target.cargo))
     else if(target.tile!=null)pick(target.tile,target.unit,true)
     else{
       const note=$('filed');note.focus({preventScroll:true});note.scrollIntoView({block:'center'});return

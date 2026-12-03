@@ -728,6 +728,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     dirty=true;wake()
   }
+  // A deliberate locator pans once to the rendered load, keeping the captain's lens.
+  function locateLoad(id){
+    const load=view?.interregions?.own?.cargo
+    if(load?.at!==id)return
+    marchSelection=id;zoomAnchor=null
+    const vehicle=load.region==='ochre'?caravan:raft
+    const point=vehicle?.visible?vehicle.position:nodePoint(id)
+    goal.set(point.x,point.z);dirty=true;wake()
+  }
   let followingSalt=false
   function frameRelayStop(id){
     zoomAnchor=null
@@ -1524,7 +1533,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(showLanes===show)return
       showLanes=show;lanes.visible=isWide()&&show;trail.visible=!isWide()||show;wake()
     },
-    followSalt:value=>{followingSalt=value},followStop:frameRelayStop,
+    locateLoad,followSalt:value=>{followingSalt=value},followStop:frameRelayStop,
     showRowanSurvey,showSupply,surveyMooring,surveyGranary,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
     zoom:f=>{zoom(f);wake()},gatePin:()=>boundary&&project(boundary.userData.tile,0,boundary.userData.apron),project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

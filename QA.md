@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Locate an underway load after a cold return
+
+At tide 7 a salt barge from Rose Steps is at Sirocco Slip, bound for Galehaven. A different captain has built and fitted the public Tamarisk derrick. After closing the cargo inspector on `6fdbb72`, finding it again through Regions and Ochre March reset a chosen desktop camera span from 8.973 to 4.45, and a phone span from 10.284 to 5.1. The captain's slip now names the endpoints and current stop for their own loaded regional freight. Activating it pans once to the vehicle while keeping the lens. Inspecting the upgraded well also leaves the slip within reach. Filed orders retain their existing review flow.
+
+Run `npm run build:unified` and `node tests/return-load.mjs --film`. The test files legal orders in a disposable local Worker, restarts it against the same D1 fixture and enters at the normal game root. Both captains recovered the same public shed and derrick. Only the carrier received the shipment. Explicit location kept the chosen span in both viewports and centered the rendered boat within 0.02 world units. The paper chart and 3D board both retained Sirocco Slip. Desktop keyboard focus moved to the selected heading. Both inspection runs made zero modifying requests. Phone testing used reduced motion and 390 × 844 Chromium touch emulation. A read-only camera probe measured framing; the separate uninstrumented unified-package regression passed. The capture is `outputs/return-load/after/well-to-barge.webm`.
+
 ## Rose Steps crossing quotes
 
 Both stamp-sized route buttons now name the physical crossing. On T4 the Red Notch road forecasts three tides of dust delay (T10 arrival) while transshipment at Sirocco Slip gives a T8 barge arrival. On T8 dust is at the pass now, but a new ridge load reaches it after the dust clears. The ridge stamp reads “T11 · No delay” beside the T12 barge. The regional forecast, raised/lowered booking arm and selected 3D route trace already existed. The stamp uses the existing load-specific quote.
