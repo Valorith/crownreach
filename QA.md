@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Returning from a changed quote on a phone
+
+At 390 × 844, pressing Confirm on terms from the previous tide moved focus to the document body in all six cases on `931edbc`. This affected the Alder Rope Stage lift, Sedge House commission and Cairnwick pitch run in both the 3D touch view and the keyboard-operated chart with WebGL disabled. Cancelling a fresh quote already worked.
+
+The shared slip now gives an expired quote one visible **Review choices** button. It fills the action row (198 × 44 CSS pixels in 3D, 200 × 44 in the chart, previously a 44-pixel-wide arrow). All six changed quotes put focus on this action and returned to the originating control on activation. None filed an order. Deliberately confirming a fresh Cairnwick quote afterward filed a pitch run in each view. The separate Rainward manifest test reached Marsh and Alder and settled the net delivery on tide 8. All 39 Rainward and White Reach rules checks passed.
+
+Reproduce with `npm.cmd run build:unified`, `node tests/booking-return.mjs --capture`, `node tests/rainward-receiver.mjs` and `node --test world/jungle.test.mjs world/winter.test.mjs`. The integration test uses the packaged local Worker, disposable D1, reduced motion and an emulated Chrome phone. The fixed-view Sedge House captures are `outputs/booking-return/before-390.png` and `outputs/booking-return/after-390.png`. Physical touch and screen-reader speech remain unverified.
+
 ## Following a Rainward net boat
 
 The Tide 6 Sedge House manifest at `49b4b93` named Marsh Net Loft as the destination of a hawser, but its only inspection control took both a keyboard player and a touch player to Alder Rope Stage. Opening the same cargo now offers the net frame and its arrival tide first. The public Alder rack remains available for comparison. Its label now uses the full button width and takes one 44 px row on the 390 px view.

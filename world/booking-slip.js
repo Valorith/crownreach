@@ -12,7 +12,7 @@ export function bookingSlip(el,{readChart,file,reload}){
   receipt.className='regional-receipt';receipt.hidden=true
   receipt.innerHTML='<summary></summary><span></span>';el.append(panel,receipt)
   const [head,route,result,message,tools]=panel.children,[confirm,back]=tools.children
-  confirm.innerHTML=sign('seal')+'<span><b></b><small></small></span>';back.innerHTML=sign('back')
+  confirm.innerHTML=sign('seal')+'<span><b></b><small></small></span>';back.innerHTML=sign('back')+'<span>Review choices</span>'
   let current=null,site=null
   function close(focus=false){
     const origin=current?.origin,fallback=current?.fallback;current=null;panel.hidden=true;delete el.dataset.reviewing
@@ -20,9 +20,11 @@ export function bookingSlip(el,{readChart,file,reload}){
   }
   function changed(){
     if(!current)return
-    current.expired=true;confirm.disabled=true
-    message.textContent='Terms changed. Review the route again.'
+    current.expired=true
+    back.setAttribute('aria-label','Review choices')
     if(panel.contains(document.activeElement))back.focus({preventScroll:true})
+    panel.dataset.expired='true';confirm.disabled=true
+    message.textContent='Terms changed. Review the route again.'
   }
   function sync(v,id){
     if(site!==id)close()
@@ -51,14 +53,15 @@ export function bookingSlip(el,{readChart,file,reload}){
     confirm.querySelector('b').textContent=confirmLabel
     confirm.querySelector('small').textContent=quote.cost
     confirm.setAttribute('aria-label',confirmLabel+' · '+quote.cost)
-    message.textContent='';confirm.disabled=false;confirm.focus({preventScroll:true})
+    delete panel.dataset.expired;back.setAttribute('aria-label','Back to route choices')
+    message.textContent='';confirm.disabled=false;confirm.removeAttribute('aria-disabled');confirm.focus({preventScroll:true})
   }
   back.onclick=()=>close(true)
   panel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}}
   confirm.onclick=async()=>{
     const ticket=current
     if(!ticket||ticket.expired||ticket.busy)return
-    ticket.busy=true;confirm.disabled=true
+    ticket.busy=true;confirm.setAttribute('aria-disabled','true')
     try{
       const fresh=await readChart()
       if(current!==ticket||ticket.expired||!panel.getClientRects().length)return
@@ -70,7 +73,7 @@ export function bookingSlip(el,{readChart,file,reload}){
       if(current===ticket)close(true)
     }catch(error){
       if(current===ticket){changed();message.textContent=error.message;await reload()}
-    }finally{ticket.busy=false;if(current===ticket&&!ticket.expired)confirm.disabled=false}
+    }finally{ticket.busy=false;if(current===ticket&&!ticket.expired)confirm.removeAttribute('aria-disabled')}
   }
   return {review,sync,close}
 }

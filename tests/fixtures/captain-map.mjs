@@ -1,6 +1,6 @@
 import {playOrigin} from './playtest-worker.mjs'
 
-export async function openCaptainMap(browser,game,cookie,phone,errors){
+export async function openCaptainMap(browser,game,cookie,phone,errors,ready='.bridge-ready'){
   const ctx=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1120,height:760},hasTouch:phone,reducedMotion:'reduce'})
   const [name,value]=cookie.split('=')
   await ctx.addCookies([{name,value,url:playOrigin,secure:true,httpOnly:true}])
@@ -11,5 +11,5 @@ export async function openCaptainMap(browser,game,cookie,phone,errors){
     await route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})
   })
   const p=await ctx.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(playOrigin);await p.locator('.bridge-ready').waitFor();return p
+  await p.goto(playOrigin);await p.locator(ready).waitFor();return p
 }
