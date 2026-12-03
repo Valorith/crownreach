@@ -99,7 +99,15 @@ try{
   await a.evaluate(code=>localStorage.setItem('cr.seat',JSON.stringify({code})),code)
   const roomsBefore=await dbRows(db,'rooms')
   await boot();db=await mf.getD1Database('DB');world=await mf.getD1Database('WORLD_DB')
-  await a.goto(origin+'/');await a.locator('.bridge-ready').waitFor()
+  // Existing sign-in, first ever world read. Recover on the same page using only GET.
+  await a.route('**/state*',route=>route.fulfill({status:503,body:'Temporarily unavailable'}))
+  await a.goto(origin+'/')
+  await a.getByRole('button',{name:'Reconnect'}).waitFor()
+  assert.equal(await a.locator('#deck-found').isVisible(),false)
+  await a.unroute('**/state*')
+  await a.getByRole('button',{name:'Reconnect'}).press('Enter')
+  await a.locator('.bridge-ready').waitFor()
+  assert.equal(a.url(),origin+'/')
   await b.goto(origin+'/');await b.getByRole('heading',{name:'The Shared Soundings'}).waitFor()
   assert.equal((await api(b,'/state')).status,401)
   await signIn(b)
@@ -153,6 +161,8 @@ try{
   const worldBefore=await dbRows(world,'preview_sea')
   for(const mapping of [{DB:normal.DB},{DB:normal.DB,WORLD_DB:normal.DB},{DB:normal.WORLD_DB,WORLD_DB:normal.DB}]){
     await boot(mapping);assert.equal((await visit()).status,503)
+    const home=await mf.dispatchFetch(origin+'/',{headers:{Cookie:cookie.name+'='+cookie.value}})
+    assert.equal(home.status,503);assert.match(await home.text(),/<a href="\/">Retry shared world<\/a>/)
   }
   await boot();db=await mf.getD1Database('DB');world=await mf.getD1Database('WORLD_DB')
   assert.deepEqual(await dbRows(db,'rooms'),roomsBefore);assert.deepEqual(await dbRows(world,'preview_sea'),worldBefore)

@@ -426,6 +426,12 @@ async function playCampaign(){
     await p.locator(i?'#deck-merchant':'#deck-crown').check();await act(i,p.locator('#deck-founder button[type=submit]'))
     await p.locator('#footing-choices button').first().waitFor()
   }
+  if(process.argv.includes('--quay-reconnect')){
+    const {quayReconnect}=await import('./quay-reconnect.mjs')
+    await quayReconnect({pages,act,read,yard,close,start,captures})
+    assert.deepEqual(errors,[])
+    return
+  }
   if(process.argv.includes('--quay-bids')){
     const {quayBids}=await import('./quay-bids.mjs')
     await quayBids({pages,act,read,reach,away,yard,privateOrder,captures,setTime:value=>{time=value}})

@@ -649,3 +649,12 @@
 
 [data-quay=open] .salt-docket:has(.salt-change:not(:empty)){flex-wrap:wrap}
 [data-quay=open] .salt-docket .salt-change:not(:empty){position:static;clip-path:none;width:100%;height:auto;white-space:normal;font:600 11px system-ui;color:#794727}
+
+#world-contact:not([hidden]){position:fixed;z-index:120;top:max(5rem,env(safe-area-inset-top));left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 1rem);display:flex;align-items:center;gap:.75rem;padding:.4rem .5rem .4rem .75rem;border:1px solid #b09b73;border-radius:.4rem;background:#243e3c;color:#fff0cf;box-shadow:0 3px 9px #15262444}
+#world-contact strong,#world-contact span{display:block}
+#world-contact strong{font:650 1rem Georgia,serif}
+#world-contact span{max-width:27rem;font:.875rem/1.3 system-ui}
+#world-contact button{min-height:44px;padding:.5rem .75rem;border:1px solid #cfbc94;border-radius:.3rem;color:#253e39;background:#f1e4ca;cursor:pointer}
+
+body.world-unread #voyage,body.world-unread>main{display:none}
+body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!important}

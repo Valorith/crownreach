@@ -47,7 +47,7 @@ export default {
       return Response.json(result.body,{status:result.status,headers})
     }catch(e){
       if(e instanceof ChartError)return json(e.status,e.message)
-      if(path==='/')return new Response('<!doctype html><title>Crownreach</title><h1>The shared world is unavailable</h1>'+legacyLinks,{status:503,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
+      if(path==='/')return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared world unavailable · Crownreach</title><link rel="stylesheet" href="/world-assets/style.css"><main class="signing-desk"><article><h1>The shared world is unavailable</h1><p>Try again to open your charter.</p><p><a href="/">Retry shared world</a></p>'+legacyLinks+'</article></main></html>',{status:503,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
       return json(503,'The game storage is unavailable.')
     }
   }

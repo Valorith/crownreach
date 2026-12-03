@@ -41,6 +41,8 @@ function issue(save,path,input){
   }
 }
 // IndexedDB serializes these transactions across tabs. Publish the view only once the write commits.
+// Browser-local practice has no shared-world connection.
+export const connection=null
 export async function call(path,input){
   const db=await database()
   return new Promise((resolve,reject)=>{

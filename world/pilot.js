@@ -1,5 +1,5 @@
 import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
-import {call} from '/session.js'
+import {call,connection} from '/session.js'
 import {greatSites as tiles, greatGraph as graph} from '/geography.js'
 import {deck} from '/deck.js'
 import {showDispatch,returnPins,ports} from '/return.js'
@@ -157,6 +157,7 @@ function armBerthAlarm(){
 }
 function render(next,reset=true,visit=false) {
   const prior=state;state=next;rendered++
+  if(connection)connection.lastTide=next.tide
   if(prior?.due!==next.due||Boolean(prior?.me)!==Boolean(next.me))armBerthAlarm()
   if(prior && JSON.stringify(prior.me?.order)!==JSON.stringify(state.me?.order))forgetDraft()
   if(!prior?.me && state.relief && state.me){
@@ -302,15 +303,17 @@ $('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try
 async function refresh(visit=false) {
   if(refreshPending)return
   refreshPending=true
-  const generation=rendered
+  const generation=rendered,linkRevision=connection?.revision
   let catchingUp=false
   try{
     do {
       const next=await call(visit?'/state?visit=1':'/state')
-      if(generation!==rendered)return
+      if(generation!==rendered||linkRevision!==connection?.revision)return
       if(!next.settling){
-        if(JSON.stringify(next)!==JSON.stringify(state))render(next,false,visit)
-        if(catchingUp)$('message').textContent=''
+        const reconnecting=connection?.offline
+        if(reconnecting||JSON.stringify(next)!==JSON.stringify(state))render(next,false,visit&&(!reconnecting||!state))
+        connection?.ready(next)
+        if(catchingUp||reconnecting)$('message').textContent=''
         return
       }
       catchingUp=true
@@ -474,5 +477,6 @@ $('packet-form').onsubmit=async e=>{
 }
 $('refresh').onclick=()=>refresh(true)
 document.addEventListener('visibilitychange',()=>{armBerthAlarm();if(!document.hidden)refresh(true)})
+connection?.listen(()=>refresh(!state))
 setInterval(()=>{if(!document.hidden)refresh()},30000)
 refresh(true)
