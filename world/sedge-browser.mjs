@@ -128,7 +128,7 @@ async function voyage(plan){
       await late.locator('#deck-close').tap()
       if(!inventory&&!seine)await late.screenshot({path:path.join(out,'t15-league-launch-phone.png')})
       await yard(1);await phone.getByRole('button',{name:'Visit Crownleaf Loomhouse'}).tap()
-      await phone.getByRole('button',{name:seine?/^Marsh seine$/:/Flood chute/}).tap()
+      await phone.getByRole('button',{name:seine?/^Marsh seine/:/Flood chute/}).tap()
       await phone.locator('.reed-file').tap();await phone.locator('.booking-confirm').tap()
       await phone.getByRole('button',{name:'Withdraw order'}).waitFor()
       if(inventory){

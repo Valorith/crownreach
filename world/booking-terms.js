@@ -81,9 +81,10 @@ export function bookingTerms(v,cmd){
   const net=cmd.course==='seine',carry=cmd.course==='carry',n=j.coils
   const open=net?n===1&&m.seine==='open'&&own.credit<8:
     m.space>=n&&own.credit+2*n<=8&&(cmd.course!=='chute'||m.chute)&&(!carry||!portageLimit(j,m.chute,k.stores,m.shellStair?shellStairDry(cut):null))
-  const outlet=net?'Marsh':'Alder',pay=net?1:2*n
-  return paper('raincord','coil','Crownleaf hawser',(carry&&j.site==='plait'?'Shell Stair':c.name)+' → '+outlet+' · T'+(cut+c.stops.length),
+  const outlet=net?'Marsh':'Alder',pay=net?1:2*n,arrival=cut+c.stops.length
+  const quote=paper('raincord','coil','Crownleaf hawser',(carry&&j.site==='plait'?'Shell Stair':c.name)+' → '+outlet+' · T'+arrival,
     quantity(n,'coil')+' · '+(net?(m.seine==='open'?'frame open':'frame unavailable'):quantity(m.space,'rack space')),
     (net?'1 fishing net':quantity(n,'ferry hawser'))+' · +'+quantity(pay,'credit'),carry?'1 store for carrier':'No stores',
     open&&!occupied&&j.ready<=cut&&j.expires>=cut)
+  return {...quote,outlet,arrival}
 }

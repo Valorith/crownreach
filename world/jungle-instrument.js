@@ -1,5 +1,7 @@
 import {passageSignal} from '/shipment-chart.js'
 import {loomManifest,paintRepairRack} from '/loom-manifest.js'
+import {bookingTerms} from '/booking-terms.js'
+import {cordOutlets} from '/cord-outlets.js'
 import {bookingSlip} from '/booking-slip.js'
 import {supplyRow,markSvg} from '/item-marks.js'
 import {registerPlate} from '/regional-instrument.js'
@@ -155,7 +157,20 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
       if(mode)for(const key of mode==='ship'?[...(hasStair?['carry']:[]),'chute','meander',...(m.seine?['seine']:[])]:Object.keys(braidOrders)){
         const b=create(choices,'',mode==='ship'?key==='carry'?'carry':key==='seine'?'seine':key==='chute'?'sill':'canoe':key,()=>{if(mode==='ship')course=key;else pattern=key;update(latest,place)});b.dataset.key=key
       }}
+    const outlets=mode==='ship'&&m.seine?cordOutlets(v):null
     for(const b of choices.children){const key=b.dataset.key;b.setAttribute('aria-pressed',String(key===(mode==='ship'?course:pattern)))
+      if(mode==='ship'&&m.seine&&(key==='meander'||key==='seine')){
+        const net=key==='seine',routeName=net?'Marsh seine':'Reed ferries'
+        const quote=bookingTerms(v,{type:'braid-ship',region:cfg.id,course:key})
+        const reason=outlets?.ends[net?'loft':'winch']?.reason||'Unavailable'
+        const label=b.querySelector('span')
+        if(!label.children.length)label.innerHTML='<strong></strong><small></small>'
+        const [arrival,effect]=label.children
+        arrival.textContent=(quote?.outlet??(net?'Marsh':'Alder'))+(quote?.available?' · est. T'+quote.arrival:'')
+        effect.textContent=quote?.available?quote.result:reason
+        b.setAttribute('aria-label',routeName+' to '+(net?'Marsh Net Loft':'Alder Rope Stage')+', '+(quote?.available?'estimated arrival tide '+quote.arrival+', '+quote.result+' on delivery':reason))
+        continue
+      }
       b.lastChild.textContent=mode==='ship'?(key==='carry'?'Shell Stair · T'+sillPassages(v.tide+1,true).carry.arrives:key==='seine'?'Marsh seine':key==='chute'?(m.chute?'Flood chute · T'+(v.tide+2):'Chute opens T'+m.nextFlood):'Reed ferries · T'+(v.tide+3)):braidOrders[key].name
       b.disabled=mode==='ship'&&(key==='chute'&&!m.chute||key==='carry'&&Boolean(portageLimit(j,m.chute,me.stores,shellStairDry(v.tide+1))))}
     if(mode==='ship'&&(course==='chute'&&!m.chute||course==='carry'&&(!hasStair||portageLimit(j,m.chute,me.stores,shellStairDry(v.tide+1))))){course='meander';return update(v,id)}
@@ -180,9 +195,9 @@ export function jungleDesk(el,{file,pick,plot,readChart,reload}){
       cmd={type:'braid-ship',region:cfg.id,course}
       const reason=j.coils!==1?'One hand-laid coil per frame':m.seine!=='open'?({booked:'A net boat is underway',drying:'The frame still holds a seine',unfunded:'Smokehouse purse too low'}[m.seine]??'Frame unavailable'):
         j.ready>v.tide+1?'Still on the loom':t.credit>=8?'Draw credit before sailing':me.cargo||t.cargo?'Your hold is full':''
-      terms.textContent='1 coil → 1 fishing net · Marsh T'+(v.tide+cfg.courses.seine.stops.length+1)
-      status.textContent=reason||'Alder pays 2 for ferry rope. Marsh pays 1 and stamps the net when it fishes with salt.'
-      action.textContent=(me.order?'Replace order · ':'')+'Ship to Marsh · 1 credit';action.disabled||=Boolean(reason)
+      if(!reason)terms.textContent='1 coil → 1 fishing net · Marsh T'+(v.tide+cfg.courses.seine.stops.length+1)
+      status.textContent=reason||'The net goes on the drying frame. Fishing it with salt earns a stamp.'
+      action.textContent=(me.order?'Replace order · ':'')+'Ship to Marsh'+(reason?'':' · 1 credit');action.disabled||=Boolean(reason)
       return
     }
     if(atJob){cmd={type:'braid-ship',region:cfg.id,course};action.textContent=(me?.order?'Replace order · dispatch':'Dispatch')+' · '+j.coils+(j.coils===1?' hawser':' hawsers')

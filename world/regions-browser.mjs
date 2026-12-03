@@ -262,7 +262,7 @@ async function playWeald(){
   if(film){await b.waitForTimeout(1250);const finish=stopFilm;stopFilm=null;await finish()}
   assert.equal((await state(1)).interregions.own.credit,2)
   await refresh(a,9);await a.locator('#deck-jungle').tap()
-  assert.ok(await a.getByRole('button',{name:/Chute opens T/}).isDisabled());await btn(a,'Reed ferries · T12').tap()
+  assert.ok(await a.getByRole('button',{name:/Chute opens T/}).isDisabled());await btn(a,/^Reed ferries.*(?:T12|tide 12)/).tap()
   await btn(a,'Dispatch · 1 hawser').tap();await a.locator('.booking-confirm:visible').tap();await btn(a,'Withdraw order').waitFor()
   const other=await state(1);assert.equal(other.interregions.own.braid,undefined)
   await close();await app.close();time+=PERIOD;app=await start('rainward')

@@ -100,7 +100,7 @@ try{
   assert.deepEqual((await read()).interregions.own.braid,paid.interregions.own.braid)
   assert.equal((await (await fetch(host.url+'/state')).json()).interregions.own,null)
   if(marsh){
-    await loom();await act(button('Marsh seine'));await act(button('Ship to Marsh · 1 credit'));await act(p.locator('#jungle-slip .booking-confirm'))
+    await loom();await act(button(/^Marsh seine/));await act(button('Ship to Marsh · 1 credit'));await act(p.locator('#jungle-slip .booking-confirm'))
     await button('Withdraw order').waitFor()
     const boarded=await tide(7);assert.equal(boarded.interregions.own.cargo.course,'seine')
     const middle=await tide(8);assert.equal(middle.interregions.own.cargo.at,'bend')
