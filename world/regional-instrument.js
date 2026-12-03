@@ -2,7 +2,7 @@ import {passageSignal} from '/shipment-chart.js'
 import {bookingSlip} from '/booking-slip.js'
 import {lastDelivery} from './freight-receipts.js'
 import {marks,markSvg,stageMarks} from '/item-marks.js'
-import {tradeCreditLimit,ochre,wellPlans,wellFittings,wellBlueprint,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow} from '/regional-catalog.js'
+import {tradeCreditLimit,ochre,wellPlans,wellFittings,wellBlueprint,wellCost,reedbankWard,hasTimberYard,rowanBay,wardPlans,wardPermit,producers,reedbankStages,towpathPhase,canCallForTow,slipBoard} from '/regional-catalog.js'
 const draw={
  back:'<path d="m10 5-6 6 6 6m-6-6h10q6 0 6 7"/>',
  bid:'<path fill="#c99555" d="M3 16h10l6-3 2 2-8 6-9-1z"/><ellipse fill="#efce85" cx="12" cy="8" rx="6" ry="4"/><path d="m10 8 2-1 2 1-2 1z"/>',
@@ -171,7 +171,6 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     publishing=true;hoist.disabled=true
     try{
       await signalTow()
-      if(lastKey==='slip')pick('market')
       riverNote.focus({preventScroll:true})
     }catch(error){riverNote.textContent=error.message}
     finally{publishing=false;hoist.disabled=false}
@@ -397,7 +396,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const [bid,front]=tally.children
     bid.lastChild.textContent='Bid '+price;bid.title='Galehaven has '+m.stock+' salt and '+m.till+' in its till'
     const dust=ochre.weather.closed.includes(v.tide%ochre.weather.cycle)
-    front.lastChild.textContent=dust?'Pass closed':'Dust T'+m.nextDust
+    front.lastChild.textContent=dust?'Red Notch closed':'Dust T'+m.nextDust
     front.title=dust?'The dust wall is holding caravans at Red Notch':'Next dust closure at Red Notch, tide '+m.nextDust
     for(const [key,b] of nav){b.setAttribute('aria-pressed',String(key===id));b.setAttribute('aria-label','Visit '+ochre.nodes[key].name)}
     for(const [key,b] of lanes){b.setAttribute('aria-pressed',String(key===route));b.lastChild.textContent=ochre.courses[key].name+' · T'+m.courses[key].tide}
@@ -408,7 +407,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     const now=load?load.course:regional?pending.course:route
     plot(load?.source??(regional?pending.source:home&&(!dispatchSite||quoted)?id:null),now)
     const eta=m.courses[route]
-    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · '+m.loadCost+' to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?passageSignal(v.interregions,'pass').reason:selected.role==='landing'?'Hoist from saddle to lighter.':'Water for the next caravan stage.'
+    terms.textContent=home?m.supply[id]+(m.supply[id]===1?' load':' loads')+' · '+m.loadCost+' to load':selected.role==='buyer'?m.stock+'/'+(m.capacity??4)+' racks · '+m.cured+' fish lots cured':selected.role==='pass'?passageSignal(v.interregions,'pass').reason:selected.role==='landing'?(slipBoard(m.towpath,v.tide)?.text??'Hoist from saddle to lighter.'):'Water for the next caravan stage.'
     let report=load?(r?.result==='waiting'?({yard:'Waiting for rack space',purse:'Waiting for the buyer’s purse',account:'Draw your balance to unload'}[r.reason]):(r?.factor?'Factor loaded at ':r?.result==='held'?(r.reason==='towpath'?'Towpath out · ':'Dust hold · '):'Cargo at ')+ochre.nodes[load.at].name):
       regional?(pending.type==='regional-factor'?'Retainer filed · T':'Filed for tide ')+(v.tide+1):r?.result==='sold'?'Sold for '+r.amount+' · account '+own.credit:
       r?.result==='unfilled'?'Another caravan took the load · no charge':r?.result==='drawn'?'Drew '+r.amount+' stores':

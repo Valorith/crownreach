@@ -2,7 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createReliefCoast,found,setOrders,tick,chart} from './engine.mjs'
 import {openAtlas,openRegionalRoads} from './regional-trade.mjs'
-import {ochre,arrival} from './regional-catalog.js'
+import {ochre,arrival,slipBoard} from './regional-catalog.js'
+
+test('the upstream dayboard needs a public closure or settled work',()=>{
+  const works={crest:21,opens:26}
+  assert.equal(slipBoard(undefined,22),null)
+  assert.equal(slipBoard(works,20),null)
+  assert.equal(slipBoard(works,22).mark,'barred')
+  assert.equal(slipBoard({...works,towSignal:true},22).mark,'call')
+  assert.equal(slipBoard({...works,used:'sale'},23).mark,'sold')
+  assert.equal(slipBoard({...works,used:'repair',opens:23},23).mark,'pass')
+  assert.equal(slipBoard({...works,used:'brace',opens:21},23).mark,'pass')
+  assert.equal(slipBoard({...works,used:'sale'},26),null)
+})
 
 const now=Date.UTC(2026,11,1)
 function coast(){

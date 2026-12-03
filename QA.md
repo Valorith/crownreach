@@ -1,5 +1,23 @@
 # Crownreach release checklist
 
+## The timber choice at Sirocco Slip
+
+A merchant whose barge is held can hoist a public tow signal at the slip. Hoisting keeps the camera on the boat. The banded timber arms bar the landing and a hollow diamond rises when help is requested. If someone uses the only raft to repair Reedbank, the arms lift clear of the channel. If the raft goes to the cooper, a suspended cask marks the sale and the landing gives the unaided reopening tide. Red Notch’s dust closure is explicitly named so it can be distinguished from the barge closure at the same tide. The signal discloses only that a barge is waiting.
+
+Three runs began on the ordinary tide-4 coast. The crown built an estate granary and the merchant ran Rose salt by barge, selling for five credits on T8. A third captain arrived on T10 while the Heather League had its pitch cutter under way. The newcomer commissioned Rainward cord and sent it by meander, delivering one coil on T14. The merchant booked a second load on T18 and hoisted the signal from the blocked landing on T22.
+
+| The steward’s T22 order | Opening for all barges | Merchant’s second salt payment | Steward’s timber payment |
+| --- | --- | --- | --- |
+| Sell the raft | T26, natural recovery | 5 credits on T26 | 3 credits |
+| Lay timber | T23 | 5 credits on T23 | 0 |
+| Lay timber against a competing sale order | T23 | 5 credits on T23 | 0 |
+
+Both uses cost the successful crew one store and the tide’s order. In the contested run the late captain retained the same stores and credits as in the single-repair run. The second salt delivery expanded Reedbank’s rack in all three worlds. This comparison establishes an opportunity cost and a separate opening for the third captain under one weather sequence. How often strangers would help remains untested.
+
+Reproduce with `npm.cmd run build:unified`, then `node tests/slip-company.mjs --capture`. Founding, earlier voyages and the third claimant use authenticated requests to the locally packaged Worker. The merchant hoists by keyboard in desktop Chrome and the steward chooses the timber tender by touch in an independent 390 px profile. The steward closes before settlement. The only change in the other captain's response when hoisting was the public signal bit. Filing the sealed tender left the merchant’s entire response unchanged. On each branch, closing and reopening the Worker on the same disposable D1 storage reproduced the merchant’s T23 state. Repeated reads preserved the final receipt. The harness advances due times.
+
+Local evidence is in `outputs/slip-company/` under `signal-and-sale.webm`, `sale-T23.png` and `repair-T23.png`. Original timber, hoist and cooper’s cask geometry is in `world/coast-mesh.js` (`slipDayboard`). The mark uses one static mesh when relevant. Rules and save fields are unchanged. The edition regression checks both a new world and a restored `0f8e4ee` coast with 22 distinct settled tides each. Physical-phone input and human play remain untested.
+
 ## A parish keeper's harvest
 
 At tide 4 a landless merchant at the same mooring could book Rose salt or contest Alder Weald (tile 35). With the same Tern crown, weather and NPCs, the freight captain took the sheltered barge. The parish captain committed two crew to the holding, then spent five stores and the tide-6 order on a granary. In the previous build the granary reported the neighbour it helped for one tide. On returning to the building the refill count had already replaced that evidence.

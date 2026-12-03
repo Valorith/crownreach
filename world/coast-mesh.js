@@ -1063,6 +1063,30 @@ function roseArmPivot(){
   return new T.Vector3(p.x-.95,p.y+.56,p.z+.015)
 }
 // A booking semaphore: horizontal over the ridge track during a forecast hold, raised for a clear crossing.
+// Two timber arms stand across the channel when barred and swing up for passage.
+export function slipDayboard(mark){
+  const b=new Surface(),p=regionalPosition(ochre.nodes.slip)
+  for(const x of [-.25,.25]){
+    beam(b,[x,-.06,0],[x,1.04,0],.044,'#866644')
+    rings(b,x,.03,0,[[.09,0],[.08,.16]],6,'#9d9179')
+    const inward=x<0?1:-1,reach=(mark==='pass'?-.10:.28)*inward,rise=mark==='pass'?.48:-.02
+    beam(b,[x,.82,0],[x+reach,.82+rise,.015],.047,'#f0cd8a')
+    beam(b,[x+reach*.56,.82+rise*.56,.015],[x+reach*.8,.82+rise*.8,.015],.051,'#815645')
+  }
+  if(mark==='call'||mark==='sold'){
+    beam(b,[-.25,1.04,0],[-.25,1.45,0],.035,'#866644')
+    beam(b,[-.29,1.45,0],[.05,1.45,0],.03,'#866644')
+    beam(b,[.015,1.44,0],[.015,1.34,0],.014,'#6f634f')
+    if(mark==='call'){
+      const corners=[[.015,1.35,0],[.18,1.18,0],[.015,1.01,0],[-.15,1.18,0]]
+      corners.forEach((a,i)=>beam(b,a,corners[(i+1)%4],.036,'#ffde8f'))
+    }else{
+      rings(b,.015,1.00,0,[[.085,0],[.115,.045],[.125,.10],[.125,.135,undefined,0,0,'#57665d'],[.119,.185],[.125,.215,undefined,0,0,'#57665d'],[.086,.30]],8,'#c49357')
+    }
+  }
+  const mesh=b.mesh();mesh.position.set(p.x-.52,p.y,p.z-.58);mesh.userData.regionNode='slip'
+  return mesh
+}
 export function roseRoadArm(){
   const b=new Surface()
   for(const [a,c,ink] of [[-.16,.04,'#745140'],[.04,.19,'#bd533e'],[.19,.28,'#f5dab2'],[.28,.40,'#bd533e'],[.40,.50,'#f5dab2']]){

@@ -88,6 +88,18 @@ export function towpathPhase(works,tide){
   if(tide<works.opens)return 'broken'
   return works.used==='repair'?'patched':'clear'
 }
+// Relay the public Reedbank decision to the upstream loading slip.
+export function slipBoard(works,tide){
+  const phase=towpathPhase(works,tide)
+  if(phase==='broken'){
+    if(works.used==='sale')return {mark:'sold',text:'Raft sold to the cooper. Barges resume T'+works.opens+'.'}
+    if(works.towSignal)return {mark:'call',text:'Tow signal raised. Timber can still reopen the landing.'}
+    return {mark:'barred',text:'Towpath blocked. Unaided opening T'+works.opens+'.'}
+  }
+  if(phase==='patched')return {mark:'pass',text:'Timber laid at Reedbank. All barges can pass.'}
+  if(phase==='highwalk')return {mark:'pass',text:'Raised towpath. All barges can pass through high water.'}
+  return null
+}
 // Only a barge already held at the boom can ask the public for a timber haul.
 export function canCallForTow(works,trader,tide){
   const load=trader?.cargo,receipt=trader?.receipt
