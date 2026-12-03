@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Finding a public capture from the default 3D board
+
+Run `npm run build:unified` and `node tests/settled-world-return.mjs`. After a local Worker restart on the same disposable D1 storage, two independent captains opened the normal 3D entry at T22. Tern Survey had 12 stores and a pending C2 landing, Rook Wharf had 6 stores and a pending C3 landing. Each reviewed their own order. Both saw Heather League's granary at Tern without its private stock.
+
+Before the change, neither captain's Harbour bearings listed Pearl Company's capture. Selecting C4 by address was necessary to reach its takeover detail from the chart. The existing Bearings menu now offers one optional visit to the most recent public NPC takeover still held by its captor. It follows the captain's own opportunities. Both captains inspected Alder Weald from 3D and found the same title on the strategic chart. At Rose Steps, Red Notch showed a one-tide dust delay while the barge had none. Both still quoted T26 arrival. The chart reported the same forecast.
+
+Desktop keyboard focus stayed on Bearings until the captain chose a destination. The 390 px test used emulated touch and reduced motion. Inspection issued zero POST requests, both filed orders survived the inspections, and the C4 link disappeared from open Bearings on the T26 refresh. The screenshots in `outputs/settled-world-return/before.png` and `after.png` show the same quay and tide. This checks a scripted local visit.
+
 ## Returning to an NPC capture at Alder Weald
 
 On T21 Rook Wharf held Alder Weald (C4). Both browser profiles closed. Pearl Company took it on T22. A fresh visit on T23 previously showed only the new owner. Inspecting the holding now also names the former owner and the settled tide, using a matching public raid and claim while the capturing NPC still holds title. The selected strategic-chart mark and its keyboard option use the same report. The report expires with the four-tide journal at T26. A repelled landing generates no takeover report.

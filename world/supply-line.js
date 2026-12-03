@@ -13,20 +13,27 @@ export function ferryMarks(v){
   return {work,opening}
 }
 
-// The selected holding can report a settled transfer while its public tide record is visible.
-export function npcTakeover(v,tile){
-  const owner=v.kingdoms[v.owners[tile]]
-  if(!owner?.npc)return ''
-  for(let i=v.journal.length-1;i>=0;i--){
-    const {events,tide}=v.journal[i]
-    const claim=events.find(e=>e.kind==='claim'&&e.tile===tile)
-    if(!claim)continue
-    if(claim.seat!==owner.seat)return ''
-    const raid=events.find(e=>e.kind==='raid'&&e.tile===tile&&e.seat===claim.seat)
-    const previous=raid&&v.kingdoms[raid.defender]
-    return previous?'Took control from '+previous.name+' · T'+tide:''
+// Use only a settled change of title while its public tide record is visible.
+export function recentNpcTransfer(v,tile){
+  if(tile!=null&&!v.kingdoms[v.owners[tile]]?.npc)return null
+  const journal=v.journal??[],seen=new Set()
+  for(let i=journal.length-1;i>=0;i--){
+    const {events,tide}=journal[i]
+    for(const claim of events){
+      if(claim.kind!=='claim'||(tile!=null&&claim.tile!==tile)||seen.has(claim.tile))continue
+      seen.add(claim.tile)
+      const owner=v.kingdoms[v.owners[claim.tile]]
+      if(!owner?.npc||claim.seat!==owner.seat)continue
+      const raid=events.find(e=>e.kind==='raid'&&e.tile===claim.tile&&e.seat===claim.seat)
+      const previous=raid&&v.kingdoms[raid.defender]
+      if(previous)return {tile:claim.tile,owner:owner.name,previous:previous.name,tide}
+    }
   }
-  return ''
+  return null
+}
+export function npcTakeover(v,tile){
+  const transfer=recentNpcTransfer(v,tile)
+  return transfer?'Took control from '+transfer.previous+' · T'+transfer.tide:''
 }
 
 export function pearlSignal(v,tile){

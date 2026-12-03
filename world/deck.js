@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,npcTakeover,ferryMarks,alderStage} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,npcTakeover,recentNpcTransfer,ferryMarks,alderStage} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {paperChart} from '/paper-chart.js'
@@ -214,7 +214,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(q.kind==='trade'&&ochre.nodes[q.site]?.role==='producer')desk.openDispatch()
   }
   function paintLeads(v){
-    const options=leads(v,title),key=JSON.stringify(options)
+    const options=leads(v,title),transfer=recentNpcTransfer(v)
+    if(transfer)options.push({kind:'land',tile:transfer.tile,title:'Inspect '+title(transfer.tile),
+      hint:transfer.owner+' took '+tiles[transfer.tile].address+' · T'+transfer.tide})
+    const key=JSON.stringify(options)
     if(key===leadKey)return
     leadKey=key;const box=$('footing-choices');box.replaceChildren()
     let workRail
