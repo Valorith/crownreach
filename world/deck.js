@@ -103,7 +103,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   }
   for(const [id,label,g] of [['deck-ledger','Open logbook','chart'],['deck-close','Close selection','x'],['deck-wide','Strategic overview','scope'],['deck-plus','Zoom in','plus'],['deck-minus','Zoom out','minus'],['deck-home','Centre on home harbour','home'],['deck-refresh','Refresh tide','helm']])setLabel(id,label,g)
   $('deck-badge').innerHTML=icon('crown');$('deck-weather-icon').innerHTML=icon('wave');$('deck-balance-icon').innerHTML=icon('chest')
-  const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind)=>pick(id,kind,true)})
+  const freight=manifest({submit,paint,plot:q=>coast?.frameVoyage(q),selectPort:(id,kind,quote)=>pick(id,kind,true,quote)})
   let station='rose',winterStation='frost',jungleStation='loom'
   let regionsOpen=false,leadKey=''
   const berth=berthSlip($('berth-slip'),{file:submit,land:id=>pick(id,null,true)})
@@ -209,7 +209,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     let workRail
     for(const q of options){
       const btn=document.createElement('button');btn.type='button'
-      btn.innerHTML=(q.mark?markSvg(q.mark):q.kind==='land'?icon('flag'):q.kind==='watch'?icon('watch'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
+      btn.innerHTML=(q.kind==='packet'?stamp('load'):q.mark?markSvg(q.mark):q.kind==='land'?icon('flag'):q.kind==='watch'?icon('watch'):q.kind==='berth'?berthIcon:sign('cart'))+'<span><b></b><small></small></span>'
       btn.querySelector('b').textContent=q.short??q.title;btn.querySelector('small').textContent=q.hint
       if(q.review){
         if(!workRail){workRail=document.createElement('div');workRail.className='footing-work';box.append(workRail)}
@@ -217,7 +217,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
         btn.setAttribute('aria-label',label);btn.title=label
       }
       btn.onclick=e=>{
-        if(q.site)visitLead(q);else pick(q.tile,null,true)
+        if(q.kind==='packet')pick(q.tile,'Receiving quay',true,q.quote)
+        else if(q.site)visitLead(q);else pick(q.tile,null,true)
         if(e.detail===0)$('deck-name').focus({preventScroll:true})
       }
       const parent=q.review?workRail:box

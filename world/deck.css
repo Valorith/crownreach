@@ -75,7 +75,7 @@
 .freight-course #packet-watch{margin-left:auto;width:44px;min-height:44px;background:transparent;color:#594b34;padding:8px}.freight-course #packet-watch svg{width:23px;height:23px}.freight-course #packet-watch:not([hidden])+#packet-track{margin-left:0}
 #packet-freight-route{font:italic 13px Georgia,serif}
 #voyage #packet-track{min-width:44px;min-height:44px;padding:0}
-#packet-instrument.paid .freight-course,#packet-instrument.paid #packet-freight-terms{display:none}
+#packet-instrument.paid .freight-course{display:none}
 #deck-packet-receipt{display:flex;align-items:center;gap:12px;padding:6px 0 0;border-top:1px solid #b29d7355}
 #deck-packet-receipt span{display:inline-flex;align-items:center;gap:4px}
 #deck-packet-receipt b{font:600 12px system-ui,sans-serif}

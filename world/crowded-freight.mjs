@@ -108,5 +108,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   }
   assert.ok(rows.every(r=>r.active.first>0&&r.active.first<=24&&r.idle.first>0))
   assert.ok(rows.some(r=>r.active.closed>0));assert.ok(rows.every(r=>!r.active.hiddenPan))
+  const useful=rows.map(r=>Math.min(r.service?.first??r.active.first,r.service?.reliefFirst??Infinity))
+  console.log('First measured market or service receipt',JSON.stringify({byEight:useful.filter(t=>t<=8).length,latest:Math.max(...useful)}))
+  const worst=rows.filter(r=>r.entry===73&&r.style==='rope')
+  assert.equal(worst.length,3)
+  assert.ok(worst.every(r=>r.active.first===14&&r.service.first===14&&r.service.reliefFirst===5))
   assert.equal(rows.length,54)
 }

@@ -45,6 +45,7 @@ export function leads(v,name=id=>'Tile '+id){
   }
   const bank=v.millpool?.banks.find(id=>k.supplied.includes(id))
   if(bank!=null)choices.push({tile:bank,kind:'berth',title:'Millpool ferry',hint:v.millpool.built==null?'Survey a public cable crossing':v.millpool.open?'Passage open next tide':'Surge · cable closed next tide'})
+  let payingSalt=false
   const cargo=t?.cargo
   if(f.canFile||k.order?.type==='loft-berth'||f.berth?.seat===k.seat||f.stamp){
     const ours=f.berth?.seat===k.seat
@@ -72,7 +73,9 @@ export function leads(v,name=id=>'Tile '+id){
     }
     const m=a.regions.find(x=>x.id==='ochre'),source=m&&Object.keys(m.supply).sort((a,b)=>m.supply[b]-m.supply[a])[0]
     const funded=m&&k.stores+(t?.credit??0)>=m.loadCost
-    if(source&&m.supply[source]&&funded&&m.stock<(m.capacity??4)&&m.price>0&&(t?.credit??0)<8)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
+    const saltOpen=m&&funded&&m.stock<(m.capacity??4)&&(t?.credit??0)<8
+    payingSalt=saltOpen&&Object.entries(m.supply).some(([id,n])=>n>0&&(m.offers?.[id]?.price??m.price)>m.loadCost)
+    if(source&&m.supply[source]&&saltOpen&&m.price>0)choices.push({site:source,kind:'trade',title:'Carry '+(a.itemEdition?.items[m.offers?.[source]?.good??'salt']?.label??'rose salt'),hint:'Galehaven bids '+(m.offers?.[source]?.price??m.price)+' · '+m.loadCost+' to load · stamp when smoked'})
     if(!k.order){
       const winter=a.winter,jungle=a.jungle
       // Keep one northern opening. A full net loft can still leave a funded inland berth.
@@ -97,6 +100,19 @@ export function leads(v,name=id=>'Tile '+id){
           break
         }
       }
+    }
+  }
+  const packet=v.relief
+  if(packet){
+    const own=k.order?.type==='packet',at=packet.cargo?.at
+    if(at!=null||own){
+      const tile=at??k.order.from
+      choices.push({tile,kind:'packet',title:own?'Review filed sailing':'Follow relief packet',hint:own?'Berth settles T'+(v.tide+1):'Forecast arrival T'+packet.cargo.arrival})
+    }else if(!k.order&&!k.cargo&&!cargo&&!t?.braid&&!payingSalt&&!choices.some(q=>q.review)){
+      const quote=packet.quotes.filter(q=>!q.barred).sort((a,b)=>a.arrival-b.arrival)[0]
+      const next=packet.fronts?.slice().sort((a,b)=>a.tide-b.tide)[0]
+      if(quote||next)choices.push({tile:quote?.port??next.port,kind:'packet',quote,title:quote?'Carry coastal relief':'Inspect relief quays',
+        hint:quote?'1 store to load · ETA T'+quote.arrival+' · no credits':'No sailing available · check coastal forecast'})
     }
   }
   return choices

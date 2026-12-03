@@ -21,7 +21,7 @@ async function start(measure,storage=dir){
   app=await localPreview(storage,{port,fixtureAccounts:true,regions:'play',now:()=>time})
   if(process.argv.includes('--crowded-freight')){
     const {busyCoast}=await import('./crowded-freight.mjs')
-    const busy=busyCoast();busy.due=time+PERIOD
+    const busy=busyCoast(process.argv.includes('--relief-entry')?'rope':'pitch');busy.due=time+PERIOD
     await initialize(app.database(),busy)
   }
   port=Number(new URL(app.url).port)
@@ -427,8 +427,9 @@ async function playCampaign(){
   if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
   if(process.argv.includes('--crowded-freight')){
-    const {playLateEntry}=await import('./crowded-freight.mjs')
-    await playLateEntry({pages,read,reach,act,captures});assert.deepEqual(errors,[]);return
+    const {playLateEntry,playReliefEntry}=await import('./crowded-freight.mjs')
+    const run=process.argv.includes('--relief-entry')?playReliefEntry:playLateEntry
+    await run({pages,read,reach,act,captures});assert.deepEqual(errors,[]);return
   }
   if(process.argv.includes('--lift-reserve')){
     const {liftReserve}=await import('./lift-reserve.mjs')

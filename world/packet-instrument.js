@@ -34,6 +34,21 @@ export function manifest({submit,paint,plot,selectPort}){
     holder.hidden=true;chord=null
     if(!packetUnit(object)||!v.me||!v.relief||v.interregions?.own?.cargo)return false
     const {quotes,cargo,receipt}=v.relief,order=v.me.order
+    const lookout=object==='Receiving quay'&&!cargo&&!order&&receipt?.tide!==v.tide&&
+      !quotes.some(q=>q.port===id)&&v.relief.fronts?.some(f=>f.port===id)
+    if(lookout){
+      const front=v.relief.fronts.find(f=>f.port===id)
+      const offer=quotes.filter(q=>!q.barred).sort((a,b)=>a.arrival-b.arrival)[0]
+      holder.hidden=false;holder.classList.remove('paid');signature=''
+      for(const el of [rows,courses,$('packet-freight-origin'),$('packet-track'),$('packet-watch'),$('deck-packet-receipt'),$('deck-detail'),$('deck-effort')])el.hidden=true
+      $('deck-name').textContent=portName(id)
+      $('deck-caption').textContent='Coastal relief'
+      $('packet-freight-route').textContent='Storm forecast T'+front.tide+' · no sailing here'
+      $('packet-freight-terms').textContent=offer?'Open commission at '+portName(offer.port):'A shortfall can open a commission. Check Bearings after the tide.'
+      if(offer)action('Inspect '+portName(offer.port),'scope',()=>selectPort(offer.port,'Receiving quay',offer))
+      else action('',null,null)
+      return true
+    }
     if(!cargo && !quotes.length && order?.type!=='packet' && !(receipt?.tide===v.tide&&['delivered','unfilled','cargo landed'].includes(receipt.result)))return false
     holder.hidden=false
     const filed=order?.type==='packet'?order:null
@@ -54,7 +69,7 @@ export function manifest({submit,paint,plot,selectPort}){
     $('deck-packet-receipt').hidden=!paid;holder.classList.toggle('paid',Boolean(paid))
     if(paid){
       receiptTokens[0].lastChild.textContent='+'+receipt.credited+' stores'
-      receiptTokens[1].lastChild.textContent='+'+receipt.standing+' seals'
+      receiptTokens[1].lastChild.textContent='+'+receipt.standing+' standing'
     }
     $('deck-caption').textContent=paid?'Received · Tide '+receipt.tide:heading
     $('deck-name').textContent=waiting?portName(destination):'Relief sailings'
@@ -77,8 +92,8 @@ export function manifest({submit,paint,plot,selectPort}){
     const obstruction=receipt?.tide===v.tide?{swell:'Waiting for the swell',washout:'Ferry washed out','camp held':'Blockade at the landing'}[receipt.result]:null
     if(cargo)terms.textContent=(obstruction??(cargo.legs[0]?.wait?'Holding for '+cargo.legs[0].wait+' tide(s)':'Under way'))+' · Due T'+cargo.arrival
     else if(filed)terms.textContent='Berth settles on tide '+(v.tide+1)
-    else if(paid)terms.textContent=''
-    else terms.textContent=receipt?.tide===v.tide && receipt.result==='unfilled'?'Berth taken · stores retained':receipt?.tide===v.tide && receipt.result==='cargo landed'?'Blockade · cargo unloaded unpaid':q?(q.barred?'Blockaded landing · cargo at risk':'1 to load · 3 pledged on arrival'):'No open berth'
+    else if(paid)terms.textContent='0 trade credits'+(v.me.mooring!=null&&!v.owners.includes(v.me.seat)&&v.relief.standing===receipt.standing&&receipt.standing>0?' · bonded storage open':'')
+    else terms.textContent=receipt?.tide===v.tide && receipt.result==='unfilled'?'Berth taken · stores retained':receipt?.tide===v.tide && receipt.result==='cargo landed'?'Blockade · cargo unloaded unpaid':q?(q.barred?'Blockaded landing · cargo at risk':'1 store to load · ETA T'+q.arrival+' · up to 3 stores + '+q.standing+' standing · 0 credits'):'No open berth'
     const landing=$('packet-watch');landing.hidden=!cargo
     if(cargo){landing.onclick=()=>selectPort(cargo.port,'Receiving quay');landing.innerHTML=stamp(cargo.sponsor===3?'meridian':'slate')}
     const watch=$('packet-track');watch.hidden=!slip
