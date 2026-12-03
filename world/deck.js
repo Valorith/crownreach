@@ -496,7 +496,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   function anchorCard(){
     if(paper||!coast||(mode!=='march'&&(!['tile','footing','moor'].includes(mode)||choice==null))){ctx.classList.remove('over-parcel');return}
     const actual=packetUnit(unit)&&unit!=='Receiving quay'&&coast.unitPin()
-    const pt=(mode==='march'&&coast.marchPin(unit==='well-cart'?unit:station))||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
+    const gate=mode==='tile'&&!unit&&choice===state?.downs?.tile&&coast.gatePin?.()
+    const pt=(mode==='march'&&coast.marchPin(unit==='well-cart'?unit:station))||gate||actual||(unit==='Alder ferry'&&coast.ferryPin(.13))||coast.project(choice,.22),width=ctx.offsetWidth,height=ctx.offsetHeight,cw=el.clientWidth,ch=el.clientHeight
     if(!width||!height||pt.x<0||pt.x>cw||pt.y<30||pt.y>ch-38){ctx.classList.remove('over-parcel');return}
     const lowLandscape=cw>ch&&ch<=450
     const phone=cw<620&&!lowLandscape,gap=(actual||unit==='Alder ferry'||mode==='march'||!granaryControl.hidden)&&!wide?(station==='loft'&&mode==='march'&&!phone?Math.min(175,cw*.17):Math.min(115,cw*.082)):27
@@ -613,7 +614,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
-    showDowns($('downs-slip'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd))())
+    showDowns($('downs-slip'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd))(),visitParcel)
     showMillpool($('pool-slip'),v,mode==='tile'?choice:null,tiles,cmd=>busyRun(()=>submit(cmd))(),id=>{pick(id,null,true);$('deck-name').focus({preventScroll:true})})
     coast?.showSupply(bank)
     ctx.classList.toggle('supply-dependent',Boolean(bank&&!bank.broken&&choice!==bank.root))

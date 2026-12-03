@@ -3,14 +3,19 @@ import assert from 'node:assert/strict'
 import {createReliefCoast,found,chart,setOrders,tick} from './engine.mjs'
 import {checkpoint,homecoming} from './homecoming.mjs'
 import {openAtlas} from './regional-trade.mjs'
+import {landingTerms} from './foothold.js'
 
 const gate=24,handback={type:'open-common',tile:gate}
-function approaches(){
+function wardAtDowns(){
   const w=createReliefCoast(0);openAtlas(w)
   const ward=found(w,'Alder Ward',0,'merchant')
   for(const to of [24,35,52]){
     setOrders(w,ward,{tide:w.tide,policy:'harvest',order:{to,effort:1}});tick(w)
   }
+  return {w,ward}
+}
+function approaches(){
+  const {w,ward}=wardAtDowns()
   const late=found(w,'Second Standard',0,'merchant')
   return {w,ward,late}
 }
@@ -106,4 +111,29 @@ test('Alder bearings distinguish settled public events from quiet, missing and s
   assert.equal(homecoming({...observer,me:{...observer.me,stores:0}},before,w.journal).alder,undefined)
   setOrders(w,late,{tide:w.tide,policy:'harvest',order:{to:gate,effort:1}})
   assert.equal(homecoming(chart(w,late),before,w.journal).alder,undefined)
+})
+
+test('a watched Downs leaves a supplied landing reachable from each advertised starting quay',()=>{
+  const {w:baseline,ward}=wardAtDowns()
+  watch(baseline,ward,null)
+  const ports=chart(baseline,null).entrance.ports
+  assert.ok(ports.length>1)
+  for(const {home} of ports){
+    const w=structuredClone(baseline),seat=found(w,'Late contender',home,'merchant'),attempts=new Map()
+    let v=chart(w,seat)
+    while(!v.me.supplied.length&&v.tide<baseline.tide+16){
+      const bids=v.routes.filter(r=>r.to!==gate).map(r=>({r,terms:landingTerms(r,v.me.stores)}))
+        .filter(b=>b.terms.viable)
+        .sort((a,b)=>(attempts.get(a.r.to)??0)-(attempts.get(b.r.to)??0)||a.terms.cost-b.terms.cost||a.r.to-b.r.to)
+      if(bids.length){
+        const {r,terms}=bids[0]
+        setOrders(w,seat,{tide:v.tide,policy:'harvest',order:{to:r.to,effort:terms.crew}})
+        attempts.set(r.to,1+(attempts.get(r.to)??0))
+      }
+      tick(w);v=chart(w,seat)
+    }
+    assert.ok(v.me.supplied.length,'No alternate foothold from quay '+home)
+    assert.equal(w.owners[gate],ward)
+    console.log('quay',home,'first supplied holding',v.me.supplied[0],'tide',v.tide)
+  }
 })

@@ -956,8 +956,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     targetSpan=wide();goal.set(chart.x,chart.z)
     dirty=true
   }
-  function project(id,height=0){
-    const p=geography[id],v=new T.Vector3(p.x,p.y+height,p.z).project(camera)
+  function project(id,height=0,p=geography[id]){
+    const v=new T.Vector3(p.x,p.y+height,p.z).project(camera)
     return {x:(v.x+1)*w*.5,y:(1-v.y)*h*.5}
   }
   function berthPoint(id){
@@ -1365,5 +1365,5 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     },
     followSalt:value=>{followingSalt=value},followStop:frameRelayStop,
     showRowanSurvey,showSupply,surveyMooring,surveyGranary,markReturn,marchFocus,marchPin,markMarch,close:()=>{if(marchSelection)marchFocus(marchSelection);else go(sel??view?.me?.home??0);wake()},
-    zoom:f=>{zoom(f);wake()},project,unitPin,ferryPin,frameVoyage,plotVoyage}
+    zoom:f=>{zoom(f);wake()},gatePin:()=>boundary&&project(boundary.userData.tile,0,boundary.userData.apron),project,unitPin,ferryPin,frameVoyage,plotVoyage}
 }

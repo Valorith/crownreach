@@ -53,14 +53,15 @@ function readTile(id) {
     route?.viaPool?'Via Millpool ferry':'',route ? 'Voyage fee '+route.fee+' stores' : ''].filter(Boolean).join(' · ')
   showDowns($('downs-log'),state,id,async order=>{
     try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}));readTile(id)}catch(e){showError(e)}
-  })
+  },inspectLanding)
   showMillpool($('pool-log'),state,id,tiles,async order=>{
     try{render(await call('/orders',{tide:state.tide,policy:state.me.policy,order}));readTile(id)}catch(e){showError(e)}
-  },(next,crew)=>{
+  },inspectLanding)
+  function inspectLanding(next,crew){
     readTile(next)
     if(crew!=null){$('target').value=String(next);$('effort').value=String(crew);quote()}
     $('tile-name').tabIndex=-1;$('tile-name').focus()
-  })
+  }
   const bank=bankSupply(state,id,graph)
   showSupplyControl($('bank-log'),bank,id,tiles,{
     inspect:next=>{readTile(next);$('map').querySelector('[data-id="'+next+'"]').focus({preventScroll:true})},

@@ -81,7 +81,7 @@ export function highRoadQuote(v){
   return options[0]??null
 }
 // The map and the graphics-free log use the same private terms and public title.
-export function showDowns(box,v,id,file){
+export function showDowns(box,v,id,file,inspect){
   const downs=v.downs
   box.hidden=!downs||id!==downs.tile
   if(box.hidden){delete box.dataset.review;return}
@@ -99,6 +99,16 @@ export function showDowns(box,v,id,file){
   else if(downs.owner!=null)message='Boundary held by '+v.kingdoms[downs.owner].name+'.'
   else message=downs.fileFrom?'Common landing · rest until filing tide '+downs.fileFrom+'.':'Common landing · ordinary landing fees and crew bids apply.'
   if(note.textContent!==message)note.textContent=message
+  // Offer a bearing only when this captain can file a viable bid there.
+  // Both the fee and crew come from the same landing quote used on the destination.
+  const weald=downs.owner!=null&&downs.owner!==v.me?.seat&&v.me&&v.routes.find(r=>r.to===35&&r.approach)
+  const bid=weald&&landingTerms(weald,v.me.stores)
+  if(bid?.viable&&inspect){
+    action.hidden=false;action.disabled=false;confirm.hidden=true
+    action.textContent='Inspect Weald bid · '+bid.cost+' stores'
+    action.onclick=()=>inspect(weald.to,bid.crew)
+    return
+  }
   action.hidden=!terms;confirm.hidden=!review
   action.disabled=Boolean(v.settling||v.me?.order&&!filed)
   action.textContent=filed?'Withdraw order':review?'Keep holding':'Review handback'
@@ -106,7 +116,7 @@ export function showDowns(box,v,id,file){
     if(filed)return file(null)
     if(review)delete box.dataset.review
     else box.dataset.review=stamp
-    showDowns(box,v,id,file)
+    showDowns(box,v,id,file,inspect)
   }
   confirm.onclick=async event=>{
     if(!review)return

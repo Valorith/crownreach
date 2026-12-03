@@ -2135,23 +2135,34 @@ export function pearlDaymark(tile,relit){
   const mesh=b.mesh();mesh.userData.tile=tile;return mesh
 }
 
+// The public landing has two swing hurdles. Their position follows settled title alone.
 export function downsGate(tile,owner){
-  const b=new Surface(),p=geography[tile],open=owner==null,at=(x,h,z)=>[p.x+x,p.y+h,p.z+z]
+  const b=new Surface(),p=geography[tile],open=owner==null
+  const {edge,mid}=landProfile(p),grade=walkGround(p,edge,mid)
+  const at=(x,h,z)=>grade(.65+x,.82+z,h)
+  const paint=open?'#7faba2':seatInks[owner%seatInks.length]
   b.id=tile
-  const ink=open?'#d1bd85':seatInks[owner%seatInks.length]
+  // Follow the slope with a pale strip of cart ruts visible between open leaves.
+  const path=[[-.09,-.68],[-.04,-.40],[0,-.12],[0,.16],[-.04,.36],[-.12,.60]]
+  for(const [dx,width,h,color] of [[0,.37,.033,'#bda47b'],[-.21,.027,.044,'#977b58'],[.21,.027,.044,'#977b58']]){
+    gardenStrip(b,(x,z,dy)=>at(x,dy,z),path.map(([x,z])=>[x+dx,z]),width,h,color)
+  }
   for(const side of [-1,1]){
-    const x=.06+side*.32,z=.36
-    rings(b,p.x+x,p.y,p.z+z,[[.080,0],[.068,.33],[.083,.36,undefined,0,0,'#e9cc94']],6,'#88664a')
-    const end=open?at(x,.57,z-.28):at(.06+side*.018,.28,z)
-    beam(b,at(x,.23,z),end,.038,ink)
-    beam(b,at(x,.11,z),open?at(x,.44,z-.28):at(.06+side*.018,.15,z),.026,'#b39360')
+    const x=side*.42,base=at(x,-.016,0)
+    rings(b,...base,[[.12,0,.11],[.104,.11,.096],[.074,.145,.065]],6,'#9c927b')
+    beam(b,at(x,.07,0),at(x,.56,0),.055,'#806448')
+    rings(b,...at(x,.52,0),[[.078,0],[.078,.055],[.048,.082]],6,'#e1c185')
+    const hinge=at(x,0,0)
+    const leaf=(t,h)=>[hinge[0]+(open?0:-side*.40*t),hinge[1]+h,hinge[2]+(open?-.40*t:0)]
+    for(const h of [.19,.41])beam(b,leaf(0,h),leaf(1,h),.038,h>.3?paint:'#af8b62')
+    beam(b,leaf(.10,.18),leaf(.91,.41),.026,'#e1c389')
+    beam(b,leaf(.96,.16),leaf(.96,.44),.027,'#825e44')
     if(!open){
-      beam(b,at(x,.34,z),at(x,.53,z),.016,'#896d46')
-      b.tri(at(x,.50,z),at(x-side*.18,.46,z),at(x,.38,z),ink)
+      beam(b,at(x,.55,0),at(x,.72,0),.017,'#846346')
+      b.tri(at(x,.71,0),at(x-side*.19,.63,0),at(x,.58,0),paint)
     }
   }
-  for(const dx of [-.105,.105])beam(b,at(.06+dx,.019,.18),at(.06+dx,.018,.61),.015,'#c3a079')
-  const m=b.mesh();m.userData.tile=tile;return m
+  const mesh=b.mesh();mesh.userData.tile=tile;mesh.userData.apron=new T.Vector3(...at(0,0,.48));return mesh
 }
 
 export function coastalWatch(tile){

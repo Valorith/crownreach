@@ -3,7 +3,7 @@ import {mkdir} from 'node:fs/promises'
 import path from 'node:path'
 
 export async function downsTrial({open,close,view,reach,restart,salt}){
-  const hold=process.argv.includes('--hold'),out=path.join('outputs','downs-common')
+  const hold=process.argv.includes('--hold'),out=path.join('outputs','alder-gate-trial')
   await mkdir(out,{recursive:true})
   async function found(i,name,home='Hearth Quay'){
     const p=await open(i)
@@ -15,6 +15,12 @@ export async function downsTrial({open,close,view,reach,restart,salt}){
     await p.locator('#moor-use').press('Enter')
     await p.locator('#deck-founder button[type=submit]').press('Enter')
     await p.locator('#footing-choices button').first().waitFor();return p
+  }
+  async function ledgerOnly(page){
+    await page.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:original.call(this,type,...args)}
+    })
   }
   async function inspect(p,touch=false){
     const mark=p.getByRole('button',{name:/Inspect Alder Downs, /})
@@ -75,6 +81,13 @@ export async function downsTrial({open,close,view,reach,restart,salt}){
   assert.equal(a.me.stores,hold?9:10);assert.equal(a.me.burden,hold?1:0)
   await inspect(ward);await ward.locator('#deck-close').press('Enter');await ward.waitForTimeout(450)
   await ward.screenshot({path:path.join(out,hold?'held.png':'common.png')})
+  const settled=await view(1),observer=await view(0)
+  const board=ward.locator('#coast-canvas'),bounds=await board.boundingBox()
+  const x=bounds.x+bounds.width*.59,y=bounds.y+bounds.height*.55
+  await ward.mouse.move(x,y);await ward.mouse.wheel(0,-100)
+  await ward.mouse.down();await ward.mouse.move(x+43,y+21,{steps:5});await ward.mouse.up()
+  assert.ok(await ward.locator('#deck-context').isHidden())
+  assert.deepEqual(await view(1),settled);assert.deepEqual(await view(0),observer)
   if(!hold){
     await late.locator('#deck-wide').press('Enter')
     await late.getByRole('button',{name:'Inspect Alder Downs, common landing'}).waitFor()
@@ -88,7 +101,34 @@ export async function downsTrial({open,close,view,reach,restart,salt}){
   if(hold){
     for(const due of [12,15,17]){
       await reach(0,due-1)
-      await landing(late,35,3,true)
+      await inspect(late,true)
+      const before=await view(0),wardBefore=await view(1)
+      const weald=before.routes.find(r=>r.to===35),cost=weald.fee+3
+      const bearing=late.locator('#downs-slip').getByRole('button',{name:'Inspect Weald bid · '+cost+' stores'})
+      if(due===12){
+        await late.screenshot({path:path.join(out,'weald-bearing-phone.png')})
+        const log=await late.context().newPage()
+        try{
+          await ledgerOnly(log);await log.goto(late.url())
+          await log.locator('#map [data-id="24"]').first().press('Enter')
+          await log.locator('#downs-log').getByRole('button',{name:'Inspect Weald bid · '+cost+' stores'}).press('Enter')
+          await log.locator('#tile-name').getByText(/Alder Weald/).waitFor()
+          assert.equal(await log.locator('#target').inputValue(),'35')
+          assert.equal(await log.locator('#effort').inputValue(),'3')
+          assert.ok(await log.locator('#tile-name').evaluate(el=>el===document.activeElement))
+          assert.deepEqual(await view(0),before)
+        }finally{await log.close()}
+      }
+      const box=await bearing.boundingBox()
+      assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=390)
+      await bearing.tap()
+      await late.locator('#deck-name').getByText('Alder Weald',{exact:true}).waitFor()
+      assert.deepEqual(await view(0),before)
+      const action=late.locator('#deck-action')
+      assert.match(await action.innerText(),new RegExp(cost+' stores'))
+      await action.tap();await action.getByText('Withdraw order').waitFor()
+      assert.deepEqual(await view(1),wardBefore)
+      assert.equal((await view(0)).me.order.to,35)
       const contested=await reach(0,due)
       assert.equal(contested.owners[24],a.me.seat)
       assert.equal(contested.owners[35],due===17?result.me.seat:a.me.seat)
@@ -108,10 +148,7 @@ export async function downsTrial({open,close,view,reach,restart,salt}){
     }))
     await keep.tap();assert.equal((await view(0)).me.order,null)
     // Reload in a genuinely graphics-free profile and use the SVG map and ordered log controls.
-    await late.addInitScript(()=>{
-      const original=HTMLCanvasElement.prototype.getContext
-      HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:original.call(this,type,...args)}
-    })
+    await ledgerOnly(late)
     await late.reload();await late.locator('#map').waitFor()
     await late.locator('#map [data-id="24"]').first().press('Enter')
     const form=late.locator('#downs-log')
