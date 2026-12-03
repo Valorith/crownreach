@@ -64,3 +64,51 @@ test('a changed title removes the old signal and the next occupying captain face
   tick(w);assert.deepEqual(w.coast.lightSignal,{tide:20,holder:company})
   assert.ok(owns(w,weald))
 })
+
+test('a funded Pearl tender buys one title or releases its purse; the starter quay stays accessible',()=>{
+  const {w,early}=approach(),old=structuredClone(w)
+  delete old.coast.pilotTreaty
+  for(const g of [w,old]){sail(g,early,light,3);tick(g)}
+  assert.equal(old.coast.pilotOffer,undefined)
+  assert.deepEqual(w.coast.pilotOffer,{seller:early,due:12,stores:4})
+  assert.equal(old.kingdoms[company].stores-w.kingdoms[company].stores,4)
+  const late=found(w,'Finch at the landing',0,'merchant')
+  const order={type:'pilot-deed',due:12}
+  const file=(g,s,o)=>setOrders(g,s,{tide:g.tide,policy:'harvest',order:o})
+  assert.throws(()=>file(old,early,order))
+  assert.throws(()=>file(w,late,order))
+  assert.throws(()=>file(w,early,{...order,due:13}))
+  assert.throws(()=>file(w,early,{...order,stores:8}))
+  const full=structuredClone(w);full.kingdoms[early].stores=12
+  assert.throws(()=>file(full,early,order))
+  const control=chart(w,late)
+  const counts=[]
+  for(const response of ['sell','watch','harvest']){
+    const g=structuredClone(w)
+    if(response==='watch')setOrders(g,early,{tide:11,standing:true,policy:'watch',watchAt:light})
+    else file(g,early,response==='sell'?order:null)
+    assert.deepEqual(chart(g,late),control)
+    const restored=JSON.parse(JSON.stringify(g))
+    tick(g);tick(restored);assert.deepEqual(restored,g)
+    assert.equal(g.coast.pilotOffer,undefined)
+    assert.equal(g.owners[light],response==='sell'?company:early)
+    counts.push(g.kingdoms[early].stores)
+    assert.equal(g.journal.at(-1).events.filter(e=>e.kind==='pilot-sale').length,Number(response==='sell'))
+    assert.ok(!g.journal.at(-1).events.some(e=>e.kind==='raid'&&e.seat===company))
+    playTo(g,14)
+    const holds=response==='watch'
+    assert.equal(owns(g,weald),!holds)
+    assert.equal(g.owners[light],holds?early:company)
+    sail(g,late,35,1);tick(g);sail(g,late,24,1);tick(g)
+    setOrders(g,late,{tide:16,standing:true,policy:'watch',watchAt:35})
+    if(response==='sell'){
+      sail(g,early,light,3);tick(g)
+      assert.equal(g.owners[light],early)
+      assert.equal(g.coast.pilotOffer,undefined)
+      assert.throws(()=>file(g,early,order))
+    }
+    playTo(g,30)
+    assert.deepEqual(chart(g,late).me.supplied,[24,35])
+  }
+  assert.deepEqual(counts,[6,2,3])
+})

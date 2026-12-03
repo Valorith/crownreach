@@ -30,7 +30,48 @@ const ferry = [35,58]
 const poolCost=3
 const alderDowns=24
 const pearlCompany=3,pearlLight=65,ochreWeald=59
+const pilotPrice=4
 const hasPilotage=w=>w.coast?.pearlPilotage===1&&Boolean(w.interregions?.fishery)
+// One funded purchase per charter. An unanswered tender returns the four stores.
+function canSellLight(w,k){
+  const offer=w.coast?.pilotOffer
+  if(!offer||!k||k.seat!==offer.seller||capital(w,k.seat)===pearlLight)return false
+  const lastTitle=k.mooring!=null&&!k.reliefStanding&&!w.owners.some((seat,tile)=>seat===k.seat&&tile!==pearlLight)
+  const capacity=lastTitle?6:liquidLimit(w,k.seat)
+  return offer.due===w.tide+1&&w.owners[pearlLight]===k.seat&&
+    linked(w,k.seat).has(pearlLight)&&!k.cargo&&!w.interregions?.traders[k.seat]?.cargo&&
+    k.stores+pilotPrice<=capacity
+}
+function pilotDeed(w,k,order){
+  if(Object.keys(order).length!==2||order.due!==w.coast?.pilotOffer?.due||!canSellLight(w,k))
+    throw Error('This deed needs the current tender, a supplied title, a free crew and room for four stores.')
+  return {type:'pilot-deed',due:order.due}
+}
+function offerPilotage(w,tide,events){
+  const c=w.coast,company=w.kingdoms[pearlCompany]
+  if(!hasPilotage(w)||c.pilotTreaty!==1||c.pilotSale||!company?.npc||company.cargo||w.interregions?.traders[pearlCompany]?.cargo||company.stores<pilotPrice||
+    w.owners[ochreWeald]!==pearlCompany||linked(w,pearlCompany).has(ochreWeald))return
+  const holder=w.kingdoms[w.owners[pearlLight]]
+  if(!holder||holder.npc||!events.some(e=>e.kind==='claim'&&e.tile===pearlLight&&e.seat===holder.seat)||
+    !events.some(e=>e.kind==='raid'&&e.tile===pearlLight&&e.defender===pearlCompany))return
+  company.stores-=pilotPrice
+  c.pilotOffer={seller:holder.seat,due:tide+1,stores:pilotPrice}
+}
+function settlePilotage(w,tide,orders,events){
+  const c=w.coast,offer=c?.pilotOffer
+  if(!offer)return
+  const seller=w.kingdoms[offer.seller],company=w.kingdoms[pearlCompany]
+  if(orders.some(({k,cmd})=>k===seller&&cmd.type==='pilot-deed'&&cmd.due===tide)&&canSellLight(w,seller)&&
+    w.owners[ochreWeald]===pearlCompany&&!linked(w,pearlCompany).has(ochreWeald)){
+    seller.stores+=offer.stores
+    w.owners[pearlLight]=pearlCompany
+    w.respite[pearlLight]=tide+2
+    c.lightSignal={tide,holder:pearlCompany}
+    c.pilotSale={tide,seller:seller.seat}
+    events.push({kind:'pilot-sale',tile:pearlLight,seat:seller.seat,stores:offer.stores})
+  }else company.stores+=offer.stores
+  delete c.pilotOffer
+}
 function downsTerms(w,k){
   if(w.coast?.downsCharter!==1)return null
   const owner=w.owners[alderDowns]
@@ -208,7 +249,7 @@ export function setOrders(world, seat, change) {
   const order = change.order
   if(order?.type==='packet'&&world.interregions?.traders[seat]?.cargo)throw Error('Your carrying space is in use on the inland route.')
   const regional=['regional-load','trade-draw','regional-factor','river-timber','ward-build','well-build'].includes(order?.type)
-  const service=order?.type==='open-common'?commonOrder(world,k,order):order?.type==='pool-ferry'?poolOrder(world,k,order):order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship','sedge-fit'].includes(order?.type)?jungleOrder(world,k,order):['winter-run','winter-transfer'].includes(order?.type)?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
+  const service=order?.type==='pilot-deed'?pilotDeed(world,k,order):order?.type==='open-common'?commonOrder(world,k,order):order?.type==='pool-ferry'?poolOrder(world,k,order):order?.type==='loft-berth'?berthOrder(world,k,order):['braid','braid-ship','sedge-fit'].includes(order?.type)?jungleOrder(world,k,order):['winter-run','winter-transfer'].includes(order?.type)?winterOrder(world,k,order):regional?regionalOrder(world,k,order,regionalLimit(world,k)):order?.type==='timber'?worksOrder(world,k,order):order?.type==='articles'?articlesOrder(world,k,order):order?.type==='build'?buildingOrder(world,k,order,capital(world,seat),linked(world,seat)):order?.type==='pilot'?validatePilot(world,k,order):order?.type==='packet'?validatePacket(world,k,order):null
   if (order !== null && !service) {
     if (!order || Object.keys(order).some(key => !['to','effort'].includes(key))) throw Error('Choose an ordinary voyage.')
     const r = routes(world, seat).find(r => r.to === order?.to)
@@ -248,6 +289,7 @@ export function createReliefCoast(now){
   world.coast.estateStewardship=1
   world.coast.downsCharter=1
   world.coast.pearlPilotage=1
+  world.coast.pilotTreaty=1
   return world
 }
 export function createFrontierCoast(now){
@@ -320,6 +362,10 @@ export function tick(world) {
   const crowns = world.kingdoms.filter(Boolean)
   const supply = world.kingdoms.map((k,i) => k ? linked(world, i) : null)
   for(const k of crowns)if(k.npc){
+    if(k.seat===pearlCompany&&world.coast?.pilotOffer){
+      setOrders(world,k.seat,{tide:world.tide,policy:'harvest',order:null})
+      continue
+    }
     const book=rivalPacket(world,k,npcBook(world,k))
     const proposed=world.interregions?.fishery?fisheryBook(world,k,book,routes(world,k.seat)):book
     setOrders(world,k.seat,estateBook(world,k,proposed,supply[k.seat],front))
@@ -327,7 +373,7 @@ export function tick(world) {
   if(world.relief)movePackets(world,crowns,tide,events)
   moveRegionalCargo(world,crowns,tide,k=>regionalLimit(world,k))
   settleFerry(world,crowns,tide,events)
-  const workOrders=crowns.filter(k=>['build','articles','pool-ferry','open-common'].includes(k.order?.type)).map(k=>{
+  const workOrders=crowns.filter(k=>['build','articles','pool-ferry','open-common','pilot-deed'].includes(k.order?.type)).map(k=>{
     const cmd=k.order;k.order=null
     return {k,cmd}
   })
@@ -377,9 +423,10 @@ export function tick(world) {
       events.push({kind:'claim', tile:id, seat:first.seat})
     }
   }
+  settlePilotage(world,tide,workOrders,events)
   closeLost(world,tide,events)
   for(const {k,cmd} of workOrders){
-    if(cmd.type==='pool-ferry'||cmd.type==='open-common')continue
+    if(['pool-ferry','open-common','pilot-deed'].includes(cmd.type))continue
     if(cmd.type==='articles')ratify(world,k,cmd,tide,events)
     else build(world,k,cmd,capital(world,k.seat),linked(world,k.seat),tide,events)
   }
@@ -437,6 +484,7 @@ export function tick(world) {
     if(world.coast.lightSignal&&world.coast.lightSignal.holder!==holder)delete world.coast.lightSignal
     if(world.kingdoms[pearlCompany]?.npc&&bid&&(holder===pearlCompany||holder===bid.defender))world.coast.lightSignal={tide,holder}
   }
+  offerPilotage(world,tide,events)
   world.tide = tide
   world.due += (world.tideLength ?? PERIOD)
   world.journal.push({tide, front:front.region, events})
@@ -504,8 +552,14 @@ export function chart(world, seat) {
     open:poolOpen(world,world.tide+1),surge:forecast(world.tide+1).region===tiles[millpoolBanks[0]].isle,
     permits:me?millpoolBanks.filter(id=>canRigPool(world,me,id)):[]
   }:null
+  let pilotDeed
+  if(me&&world.coast?.pilotOffer?.seller===seat){
+    const remaining=linked(world,seat,pearlLight)
+    pilotDeed={canFile:canSellLight(world,me),cut:[...linked(world,seat)].filter(id=>id!==pearlLight&&!remaining.has(id)).length,
+      granary:world.storehouses?.[pearlLight]?.keeper===seat}
+  }
   const downs=downsTerms(world,me)
-  return { ...(downs?{downs}:{}),...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(opening?{ferryOpening:opening}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
+  return { ...(pilotDeed?{pilotDeed}:{}),...(downs?{downs}:{}),...(pool?{millpool:pool}:{}),...(world.interregions?{interregions:regionalView(world,me,me?regionalLimit(world,me):0)}:{}),...(freshet?{freshet}:{}),...(opening?{ferryOpening:opening}:{}),...(diplomacy?{diplomacy}:{}),entrance,houses:houseView(world,me,me&&capital(world,seat),me&&linked(world,seat)), relief:reliefView(world,me), tide:world.tide, due:world.due, owners:world.owners, kingdoms:world.kingdoms.map(publicKingdom),
     forecast:[forecast(world.tide+1),forecast(world.tide+2)], regions, capitals:capitals(world), coast:world.coast ?? null,
     journal:world.journal.slice(-4).map(entry=>({...entry,events:entry.events.filter(e=>visibleHouseEvent(e,seat))})), me:me ? {...own, home:capital(world,seat), estate:estate(world,seat) ?? null, burden:burden(world,seat), supplied:[...linked(world,seat)].filter(id=>world.owners[id]===seat)} : null,
     routes:me ? routes(world,seat).map(r=>world.interregions?.fishery?{...r,

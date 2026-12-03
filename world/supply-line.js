@@ -8,6 +8,7 @@ export function ferryMarks(v){
 }
 
 export function pearlSignal(v,tile){
+  if(tile===65&&v.coast?.pilotSale&&v.coast.pilotSale.tide===v.coast.lightSignal?.tide&&v.owners[65]===3)return 'Pearl bought the light · T'+v.coast.pilotSale.tide
   const mark=v.coast?.lightSignal
   if(tile!==65||!mark||v.owners[tile]!==mark.holder)return ''
   return (mark.holder===3?'Pearl pilots relit the station':'Pearl pilots turned back')+' · T'+mark.tide
@@ -81,6 +82,32 @@ export function highRoadQuote(v){
   return options[0]??null
 }
 // The map and the graphics-free log use the same private terms and public title.
+export function showPilotTender(box,v,id,file){
+  const offer=v.coast?.pilotOffer
+  box.hidden=id!==65||!offer
+  if(box.hidden){delete box.dataset.review;return}
+  const [note,action,confirm]=box.children
+  const filed=v.me?.order?.type==='pilot-deed',mine=v.me?.seat===offer.seller
+  const terms=v.pilotDeed
+  const review=mine&&terms?.canFile&&!filed&&box.dataset.review===String(offer.due)
+  const head='Pearl offers '+offer.stores+' stores for the light · T'+offer.due
+  const approach=v.contacts?.find(c=>c.tile===65)?.approaches.find(a=>a.seat===3)
+  const detail=filed?'Your deed is sealed.':review?'Give Pearl the title and its harvest.'+(terms.granary?' Your granary closes.':'')+(terms.cut?' Cuts supply to '+terms.cut+' more.':'')+' Uses this tide’s order.':
+    mine&&!terms?.canFile?'Needs supply, a free crew and room for four stores.':approach?'Keep title · Pearl can challenge from T'+approach.earliest+'.':'Keep the title to let the offer lapse.'
+  note.textContent=head+(mine?' · '+detail:'')
+  action.hidden=!mine||!terms?.canFile&&!filed
+  action.textContent=filed?'Withdraw deed':review?'Back':'Review sale'
+  confirm.hidden=!review
+  confirm.textContent=(v.me?.order?'Replace order and sell':'Sell light')+' · '+offer.stores+' stores'
+  action.onclick=()=>{
+    if(filed){file(null);return}
+    if(review)delete box.dataset.review
+    else box.dataset.review=String(offer.due)
+    showPilotTender(box,v,id,file)
+    ;(review?action:confirm).focus({preventScroll:true})
+  }
+  confirm.onclick=()=>{delete box.dataset.review;file({type:'pilot-deed',due:offer.due})}
+}
 export function showDowns(box,v,id,file,inspect){
   const downs=v.downs
   box.hidden=!downs||id!==downs.tile

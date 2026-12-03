@@ -886,11 +886,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   let daymark=null,daymarkHolder=null
   function updateDaymark(v){
-    const holder=v.coast?.lightSignal?.holder??null
+    const holder=v.coast?.pilotOffer?'tender':v.coast?.lightSignal?.holder??null
     if(holder===daymarkHolder)return
     daymarkHolder=holder
     if(daymark){scene.remove(daymark);disposeObject(daymark);daymark=null}
-    if(holder!=null){daymark=pearlDaymark(65,holder===3);scene.add(daymark)}
+    if(holder!=null){daymark=pearlDaymark(65,holder===3,holder==='tender');scene.add(daymark)}
     renderer.shadowMap.needsUpdate=true
   }
   let boundary=null,boundaryKey

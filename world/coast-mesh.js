@@ -2156,14 +2156,24 @@ export function estateGranary(site,dispatched=false){
 
 // A laid-down hurdle becomes two upright road leaves when the title returns to common use.
 // The pilot station hoists its brass lantern on recovery or lowers a barred dayboard after a repulse.
-export function pearlDaymark(tile,relit){
+export function pearlDaymark(tile,relit,tender=false){
   const b=new Surface(),p=geography[tile],x=p.x-.55,y=p.y,z=p.z-.16
   b.id=tile
   const at=(dx,h,dz)=>[x+dx,y+h,z+dz]
   rings(b,x,y-.02,z,[[.19,0,.15],[.155,.13,.13],[.11,.20,.105]],7,'#837361')
   beam(b,at(0,.12,0),at(0,.87,0),.045,'#71523b')
   beam(b,at(-.16,.83,0),at(.23,.83,0),.033,'#bf975a')
-  if(relit){
+  if(tender){
+    // A forked white merchant flag and a lashed chest distinguish an open tender.
+    beam(b,at(0,.82,0),at(0,1.32,0),.038,'#735439')
+    for(const face of [0,.014]){
+      b.tri(at(0,1.3,face),at(-.57,1.25,face),at(-.39,1.11,face),'#f5ead0')
+      b.tri(at(0,1.3,face),at(-.39,1.11,face),at(0,.96,face),'#f5ead0')
+      b.tri(at(0,.96,face),at(-.39,1.11,face),at(-.55,.96,face),'#edd5a4')
+    }
+    rings(b,x+.29,y,z,[[.19,0,.14],[.19,.22,.14],[.14,.27,.12]],4,'#aa7946')
+    beam(b,at(.12,.24,0),at(.45,.24,0),.032,'#ead9ac')
+  }else if(relit){
     beam(b,at(.16,.82,0),at(.16,.66,0),.014,'#655443')
     rings(b,x+.16,y+.40,z,[[.085,0],[.115,.05],[.092,.18,undefined,0,0,'#ffe2a0'],[.12,.20],[.035,.28]],6,'#bd924a')
     b.tri(at(-.035,.79,0),at(-.035,.58,0),at(-.36,.68,-.015),'#eee3b7')

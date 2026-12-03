@@ -1,5 +1,5 @@
 import {estateDesk} from '/house-view.js'
-import {bankSupply,showSupplyControl,showDowns,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
+import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg} from '/item-marks.js'
 import {paperChart} from '/paper-chart.js'
@@ -548,6 +548,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const o=v.me?.order
     if(!o)return null
     if(Number.isInteger(o.to))return {label:title(o.to),tile:o.to}
+    if(o.type==='pilot-deed')return {label:'Pearl pilot deed',tile:65}
     if(o.type==='timber')return {label:'Alder ferry',goods:'Timber',tile:58,unit:'Alder ferry'}
     if(o.type==='build')return {label:title(o.tile),tile:o.tile,unit:'Granary'}
     if(o.type==='ward-build'||o.type==='open-common')return {label:title(o.tile),tile:o.tile}
@@ -651,6 +652,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     surveyPlot()
     const atWatch=Boolean(mode==='tile'&&v.ferry&&fish&&k?.supplied.includes(choice)&&choice!==k.home)
     const bank=bankReading=mode==='tile'?bankSupply(v,choice,graph):null
+    showPilotTender($('pilot-tender'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd,v.tide))())
     showDowns($('downs-slip'),v,mode==='tile'?choice:null,cmd=>busyRun(()=>submit(cmd))(),visitParcel)
     showMillpool($('pool-slip'),v,mode==='tile'?choice:null,tiles,cmd=>busyRun(()=>submit(cmd))(),id=>{pick(id,null,true);$('deck-name').focus({preventScroll:true})})
     coast?.showSupply(bank)

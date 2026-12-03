@@ -1,5 +1,19 @@
 # Crownreach release checklist
 
+## The Pearl Company’s tender at Mother-of-Pearl Light
+
+On a new four-region coast, when a captain takes the Company’s light and cuts its link to its own Ochre Weald estate, Pearl can put four of its existing stores in escrow. Its split pennant and chest mark the offer on the tile. Pearl holds its landing crew for one tide. Only the supplied holder can file the deed, privately, with a spare crew and room for the loads. Settlement transfers the productive title and makes the purchase public. Pearl can complete one purchase per world. An unanswered tender refunds the purse and leaves the ordinary paid counterlanding available. Worlds without the charter flag retain their previous rules.
+
+| Same T11 capture | Captain stores T12 | Light at T14 | Ochre Weald at T14 |
+| --- | ---: | --- | --- |
+| Sign deed, harvest | 6 | Pearl | Supplied |
+| Hold title, post watch | 2 | Captain | Cut off |
+| Harvest without posting a watch | 3 | Pearl wins its paid landing | Supplied |
+
+The first two branches used two real browser profiles and disposable SQLite. Both profiles closed and returned after a server restart while the tender was outstanding. Desktop keyboard filed the deed or posted the watch. The second profile at 390 px could inspect the price, saw no deed controls or rival order, returned on T14 and used Hearth Quay to reach Alder Weald and Alder Downs by T16. Deterministic replay kept both late holdings supplied through T30 in all three branches. This measures one pressured charter and one independent entry route. Unrestricted human alliances, other starting positions and physical phones remain unmeasured.
+
+Reproduce with `node world/lost-harbour-browser.mjs --downs --pearl --tender`, then add `--hold` for the defended branch. `npm run world:test` checks the matched rules, old charter, purse limits, outsider and stale-deed rejection, and repeat-sale guard. `npm run test:unified-package -- --first-watch` checks the packaged Worker and local D1 separately. The scenario uses real controls and settlement on an accelerated local test clock; a camera instrument frames the same location. Captures in `outputs/pearl-pilots/` are `funded-tender.png`, `tender-sale.png` and `tender-watch.png`.
+
 ## Returning to a sealed order
 
 Run `npm run test:unified-package -- --first-watch` from this checkout. This builds the public and unified Worker artifacts and exercises the unified root using a disposable D1 and two synthetic sign-ins.
