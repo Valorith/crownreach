@@ -25,16 +25,16 @@ export async function specimen(canvas,model){
     g.dispose();part.material?.dispose()
   })
   if(!faces.length)throw Error('The model has no visible triangles.')
+  const edge=parcel?Array.from({length:6},(_,i)=>project(new T.Vector3(...module.perimeter(parcel,i)))):null
+  // A structure is compared against its ground parcel. Keep the same room for
+  // a roof in every stage, so a bare floor and finished loft share one scale.
+  const frame=edge??faces.flatMap(f=>f.points)
   let left=Infinity,top=Infinity,bottom=-Infinity,end=-Infinity
-  for(const f of faces)for(const [x,y] of f.points){left=Math.min(left,x);end=Math.max(end,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+  for(const [x,y] of frame){left=Math.min(left,x);end=Math.max(end,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+  if(edge)top-=(bottom-top)*.45
   const ctx=canvas.getContext('2d')
-  let scale=Math.min((canvas.width-16)/(end-left),(canvas.height-14)/(bottom-top))
-  let cx=(left+end)/2,cy=(top+bottom)/2
-  if(parcel){
-    const centre=project(new T.Vector3(parcel.x,parcel.y+.18,parcel.z))
-    cx=centre[0];cy=centre[1]
-    scale=Math.min(canvas.width/2.3,canvas.height/1.65)
-  }
+  const scale=Math.min((canvas.width-16)/(end-left),(canvas.height-14)/(bottom-top))
+  const cx=(left+end)/2,cy=(top+bottom)/2
   function path(points){
     ctx.beginPath()
     points.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](canvas.width/2+(x-cx)*scale,canvas.height/2+(y-cy)*scale))
@@ -43,7 +43,6 @@ export async function specimen(canvas,model){
   ctx.clearRect(0,0,canvas.width,canvas.height)
   if(parcel){
     const centre=project(new T.Vector3(parcel.x,parcel.y,parcel.z))
-    const edge=Array.from({length:6},(_,i)=>project(new T.Vector3(...module.perimeter(parcel,i))))
     for(let i=0;i<6;i++){
       path([centre,edge[i],edge[(i+1)%6]])
       ctx.fillStyle=ctx.strokeStyle=['#c7c594','#bdbb8c','#c4c498','#cecc9b','#d0cf9f','#c8c99a'][i]
