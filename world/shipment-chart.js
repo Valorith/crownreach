@@ -20,12 +20,18 @@ export function passageSignal(atlas,site){
     return reading&&{state:reading[0],label:reading[1],reason:reading[2]}
   }
   const ice=site==='gate'
-  const route=ice?atlas?.winter?.courses.runners:atlas?.regions.find(r=>r.id==='ochre')?.courses.ridge
+  const courses=ice?atlas?.winter?.courses:atlas?.regions?.find(r=>r.id==='ochre')?.courses
+  const route=ice?courses?.runners:courses?.ridge
   if(!route)return
   const name=ice?'sled':'ridge cart'
-  return route.held?{state:'held',label:(ice?'Ice':'Dust')+' +'+route.held,
-    reason:'Next '+name+' waits '+route.held+(route.held===1?' tide':' tides')+' for '+(ice?'firm ice.':'the dust to clear.')}:
-    {state:'open',label:ice?'Sled clear':'Pass clear',reason:'Next '+name+' crosses on schedule.'}
+  const condition=route.held?'Next '+name+' waits '+route.held+(route.held===1?' tide':' tides')+' for '+(ice?'firm ice.':'the dust to clear.'):'Next '+name+' crosses on schedule.'
+  const report={state:route.held?'held':'open',label:route.held?(ice?'Ice':'Dust')+' +'+route.held:ice?'Sled clear':'Pass clear',condition,reason:condition}
+  const alternate=ice?courses.cutter:courses.barge
+  if(Number.isInteger(route.tide)&&Number.isInteger(alternate?.tide)){
+    const destination=ice?whiteReach.nodes.loft.name:ochre.nodes.market.name
+    report.reason+=' '+destination+' ETA · '+(ice?'sled':'ridge')+' T'+route.tide+' / '+(ice?'cutter':'barge')+' T'+alternate.tide+'.'
+  }
+  return report
 }
 
 // Only settled personal freight has a position. An unsealed or rival order never draws a route.

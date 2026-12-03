@@ -45,7 +45,7 @@ function crossingCard(box,{file,pick,plot,chosen,choose,ticket}){
     const course=cfg.courses[key],fare=course.fee+(cargo?(cargo.catchShare??0):(m.catchShare??0)),eta=m.courses[key],yardName=cfg.nodes[from].name
     plot(from,key,key!=='pans')
     const ice={'last-ice':'Last ice · breakup T',firm:'Firm ice · breakup T',broken:'Broken lead · freezes T'}[iceRoadState(m)]
-    const iceReport=ice+m.changes+' · '+passageSignal(a,'gate').reason
+    const iceReport=ice+m.changes+' · '+passageSignal(a,'gate').condition
     if(forecast.textContent!==iceReport)forecast.textContent=iceReport
     const receipt=own?.winterReceipt,paid=receipt?.result==='delivered'&&receipt.tide===v.tide
     delivered.hidden=!paid

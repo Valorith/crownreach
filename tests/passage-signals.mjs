@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {mkdir,mkdtemp,rm} from 'node:fs/promises'
+import {mkdtemp,rm} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -8,7 +8,8 @@ import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 import {openCaptainMap} from './fixtures/captain-map.mjs'
 
 const storage=await mkdtemp(path.join(os.tmpdir(),'crownreach-route-marks-'))
-const out='outputs/passage-signals',capture=process.argv.includes('--capture')
+const capture=process.argv.includes('--capture')
+const out=capture?await mkdtemp(path.resolve('outputs','passage-signals-')):null
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(f=>f&&existsSync(f))
 let game,browser
 const pages=[],cookies=[],errors=[]
@@ -63,7 +64,7 @@ try{
     pages[i]=await openCaptainMap(browser,()=>game,cookies[i],Boolean(i),errors)
   }
   const lookout=pages[1],submissions=[0,0]
-  pages.forEach((p,i)=>p.on('request',r=>{if(r.method()==='POST'&&new URL(r.url()).pathname==='/orders')submissions[i]++}))
+  pages.forEach((p,i)=>p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))submissions[i]++}))
   await order({type:'braid',region:'rainward',pattern:'quick',site:'loom'})
   await advance(5)
   const chart=await chartAt(lookout,5),prior=await marks(chart),other=await state(1)
@@ -72,9 +73,12 @@ try{
   assert.deepEqual(await state(1),other)
   await chartAt(lookout,5);assert.deepEqual(await marks(chart),prior)
   await advance(6)
-  if(capture)await mkdir(out,{recursive:true})
+  if(capture)console.log(out)
   for(const [i,p] of pages.entries()){
     const c=await chartAt(p,6),signals=await marks(c)
+    const atlas=(await state(i)).interregions,desert=atlas.regions.find(r=>r.id==='ochre').courses,ice=atlas.winter.courses
+    assert.ok(signals.pass[1].includes('Galehaven Smokehouse ETA · ridge T'+desert.ridge.tide+' / barge T'+desert.barge.tide))
+    assert.ok(signals.gate[1].includes('Marsh Net Loft ETA · sled T'+ice.runners.tide+' / cutter T'+ice.cutter.tide))
     assert.equal(signals.pass[0],'held');assert.equal(signals.gate[0],'open');assert.equal(signals.bend[0],'closed')
     assert.match(signals.bend[1],/booked/);assert.equal(await c.locator('.paper-cargo').count(),i?0:1)
     if(capture&&!i)await p.screenshot({path:out+'/overview.png'})
@@ -92,7 +96,22 @@ try{
       else {await button.focus();await p.keyboard.press('Enter')}
       await c.waitFor({state:'hidden'})
       await p.locator('#deck-name').getByText(heading,{exact:true}).waitFor()
-      await p.locator('#deck-context').getByText(signals[site][1],{exact:false}).first().waitFor()
+      const context=p.locator('#deck-context')
+      if(site==='gate'){
+        await context.getByRole('button',{name:'Ice runners arrives tide '+ice.runners.tide}).waitFor()
+        await context.getByRole('button',{name:'Lee cutter arrives tide '+ice.cutter.tide}).waitFor()
+        const forecast=await context.locator('.gate-forecast').innerText()
+        assert.ok(forecast.includes('Next sled crosses on schedule.'))
+        assert.ok(!forecast.includes('ETA'),'times are already on the two controls')
+      }else await context.getByText(signals[site][1],{exact:false}).first().waitFor()
+      if(site==='gate'){
+        const canvas=p.locator('#coast-canvas')
+        await p.waitForTimeout(250)
+        const before=await canvas.getAttribute('data-draws')
+        await p.waitForTimeout(300)
+        assert.equal(await canvas.getAttribute('data-draws'),before,'stationary reduced-motion crossing inspection')
+        if(capture)await p.screenshot({path:path.join(out,i?'phone-blue-gate.png':'blue-gate.png')})
+      }
       if(site==='pass'){
         if(capture)await p.screenshot({path:out+(i?'/phone-red-notch.png':'/red-notch.png')})
         await moveCamera(p,i)
