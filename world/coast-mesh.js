@@ -685,11 +685,20 @@ export function buildLand(){
   }
   return {ground,shallows}
 }
-export function picket(id,ink){
+export function picket(id,ink,cutOff=false){
   const b=new Surface();b.id=id
   rings(b,0,0,0,[[.096,0],[.085,.05]],8,'#6a5f46')
   beam(b,[0,.035,0],[0,.69,0],.016,'#644d32')
-  b.quad([.013,.66,0],[.23,.63,.038],[.20,.49,.026],[.013,.54,0],ink)
+  if(cutOff){
+    // Two hanging ends on a bare crossbar interrupt the upright title pennant.
+    beam(b,[-.34,.56,0],[.36,.56,0],.025,'#ae8b5a')
+    for(const x of [-.30,.15]){
+      b.quad([x,.57,.018],[x+.16,.57,.018],[x+.16,.46,.10],[x,.46,.10],'#e5d7b2')
+      b.quad([x,.46,.10],[x+.16,.46,.10],[x+.12,.22,.26],[x-.035,.27,.24],ink)
+    }
+  }else{
+    b.quad([.013,.66,0],[.23,.63,.038],[.20,.49,.026],[.013,.54,0],ink)
+  }
   rings(b,0,.687,0,[[.026,0],[0,.045]],5,'#e4bd6c')
   return b.mesh()
 }

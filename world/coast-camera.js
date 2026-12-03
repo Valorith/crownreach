@@ -1251,12 +1251,13 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       else go(v.me?.home??v.entrance?.capital??0)
       focus.copy(goal);span=targetSpan;recamera();initialized=true
     }
-    const nextKey=v.owners.join(',')+'|'+v.kingdoms.map(k=>k?.home).join(',')
+    const nextKey=v.owners.join(',')+'|'+(v.me?.seat??'')+'|'+(v.me?.supplied?.join(',')??'?')
     if(markKey!==nextKey){
       markKey=nextKey;clearGroup(markers)
+      const linked=v.me?.supplied&&new Set(v.me.supplied)
       for(const s of sites){
         const seat=v.owners[s.id];if(seat==null)continue
-        const p=geography[s.id],m=picket(s.id,seatInks[seat%seatInks.length])
+        const p=geography[s.id],m=picket(s.id,seatInks[seat%seatInks.length],seat===v.me?.seat&&linked&&!linked.has(s.id))
         m.position.set(p.x+.37*hexRadius,p.y,p.z+.14*hexRadius);m.userData.tile=s.id;markers.add(m)
       }
       renderer.shadowMap.needsUpdate=true

@@ -1,5 +1,13 @@
 # Crownreach release checklist
 
+## Reading supply from a 3D title pennant
+
+At Fox Fell, the same upright pennant used to survive the recorded Marsh Downs supply cut. An owner's disconnected holding now hangs two separate cloth ends from a crossbar. Reconnection restores the ordinary pennant. Other captains see the ordinary ownership marker. Neutral ground has no standard.
+
+Read-only Chrome comparison at 390 × 844 and 1120 × 760 used the title-layer observations from the T27/T28 Marsh sequence in `world/late-charter.test.mjs` and the T13 neutral Pearl Roads case in `tests/landing-stakes.mjs`. The fixture mounted the production geometry, coastal camera, and picking code without running the world or its clock. Changing supply alone with the T19 fixed-ownership inputs from `world/world.test.mjs` refreshed the shape in both directions. Switching to a rival's perspective showed the ordinary shape. Ground and pennant selection, drag, wheel and keyboard dismissal worked. The fixture served checked-in assets through read-only browser interception.
+
+The cut standard uses 58 triangles versus 44 for an ordinary one, in the same single mesh. On the 390 px continent overview its Fox Fell difference occupied an 8 × 9 pixel box including shadow. The supplied close and overview frames were identical before and after. Captures are in `outputs/land-title-pennants/`. Recognition at full extent on a physical phone still needs a player.
+
 ## Finding a public capture from the default 3D board
 
 Run `npm run build:unified` and `node tests/settled-world-return.mjs`. After a local Worker restart on the same disposable D1 storage, two independent captains opened the normal 3D entry at T22. Tern Survey had 12 stores and a pending C2 landing, Rook Wharf had 6 stores and a pending C3 landing. Each reviewed their own order. Both saw Heather League's granary at Tern without its private stock.
