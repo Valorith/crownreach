@@ -73,7 +73,11 @@ export function bookingSlip(el,{readChart,file,reload,planArt}){
       await file(ticket.cmd,ticket.quote.tide,ticket.quote.policy)
       if(current===ticket)close(true)
     }catch(error){
-      if(current===ticket){changed();message.textContent=error.message;await reload()}
+      if(current===ticket){
+        changed()
+        message.textContent=ticket.filing?error.message:'Could not verify these terms. No order was sent.'
+        await reload()
+      }
     }finally{ticket.busy=false;if(current===ticket&&!ticket.expired)confirm.removeAttribute('aria-disabled')}
   }
   return {review,sync,close}

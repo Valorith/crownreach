@@ -19,7 +19,7 @@ const policyNotes = {
   shelter:'Surging estates keep producing and voyages keep their full strength in the storm.'
 }
 let marks
-let state, selected=0, refreshPending=false, rendered=0
+let state, selected=0, refreshPending=false, reconnectPending=false, rendered=0
 const updateDeck=deck({
   readChart:()=>call('/state'),
   submit:async(order,tide=state.tide,policy=state.me.policy)=>render(await call('/orders',{tide,policy,order})),
@@ -303,7 +303,10 @@ $('orders').onsubmit=async e=>{e.preventDefault();const id=$('target').value;try
   $('message').textContent='Orders saved for tide '+(state.tide+1)+'.'
 }catch(err){showError(err);await refresh()}}
 async function refresh(visit=false) {
-  if(refreshPending)return
+  if(refreshPending){
+    if(connection?.offline&&navigator.onLine&&!document.hidden)reconnectPending=true
+    return
+  }
   refreshPending=true
   const generation=rendered,linkRevision=connection?.revision
   let catchingUp=false
@@ -324,7 +327,13 @@ async function refresh(visit=false) {
       if(document.hidden)return
       await new Promise(resolve=>setTimeout(resolve,150))
     }while(!document.hidden)
-  }catch(err){showError(err)}finally{refreshPending=false}
+  }catch(err){showError(err)}finally{
+    refreshPending=false
+    if(reconnectPending){
+      reconnectPending=false
+      if(connection?.offline&&navigator.onLine&&!document.hidden)void refresh(!state)
+    }
+  }
 }
 function suggest(i) {
   const action=state.nextMoves?.[i]
