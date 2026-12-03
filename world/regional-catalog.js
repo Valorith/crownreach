@@ -60,6 +60,15 @@ export const wellCost=2
 export const regionalCatalog={ochre}
 export const producers=region=>Object.keys(region.nodes).filter(id=>region.nodes[id].role==='producer')
 export const dustAt=(region,tide)=>region.weather.closed.includes(tide%region.weather.cycle)
+export function liftWindow(tide){
+  const pan=ochre.nodes.fennec
+  return !dustAt(ochre,tide)&&tide%pan.restock!==pan.phase
+}
+export function nextLiftWindow(landed){
+  let tide=landed+1
+  while(!liftWindow(tide))tide++
+  return tide
+}
 export const passageClosed=(region,hazard,tide)=>hazard===region.weather.key&&dustAt(region,tide)
 export function towpathPhase(works,tide){
   if(!works)return 'clear'

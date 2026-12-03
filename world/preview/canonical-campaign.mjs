@@ -421,6 +421,12 @@ async function playCampaign(){
   const ward=process.argv.find(arg=>/^--ward=[012]$/.test(arg))
   if(process.argv.includes('--busy-ward')||process.argv.some(arg=>arg.startsWith('--skidway=')))return cityWard(2)
   if(ward)return cityWard(Number(ward.at(-1)))
+  if(process.argv.includes('--lift-reserve')){
+    const {liftReserve}=await import('./lift-reserve.mjs')
+    await liftReserve({pages,read,reach,act,captures,coastal:process.argv.includes('--coastal')})
+    assert.deepEqual(errors,[])
+    return
+  }
   if(process.argv.includes('--landmarks')){
     const {explore}=await import('./landmarks.mjs')
     await explore({pages,read,act,captures,before:process.argv.includes('--before')})

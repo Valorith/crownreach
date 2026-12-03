@@ -1936,3 +1936,20 @@ The four engraved region names now open specific landmarks. Great Soundings open
 Run `node world/preview/canonical-campaign.mjs --landmarks --capture` for the browser sequence and `node world/preview/board-space.mjs --check-only` for the camera checks without overwriting previous captures. All 162 world tests and the packaged unified Worker gate passed, including legacy and solo save recovery, concurrent order resolution and storage-binding rejection. Test fixtures were disposable. This was automated Chrome input with reduced motion, plus the eased camera sample. Human discovery time, screen-reader speech and physical-phone handling remain unmeasured.
 
 The comparable desktop and phone chart frames and the resulting Cairnwick inspections are under `outputs/chart-landmarks/`. Original SVG cuts are in `world/paper-chart.js`, with lettering and layout in `world/deck.css`.
+
+### White Reach pitch, Fennec lift and Tamarisk reserve
+
+On baseline `1ecdb21`, the inland pitch paid on tide 9. A second captain built a two-store pack shed that same tide. On tide 10 the salt rack held two lots while the new reserve stood empty. The lift made zero extra lots and blocked the next pitch job through tide 12.
+
+In newly opened four-region worlds, each lining produces one lot on a clear tide between Fennec harvests. The rack gets first use. A full rack sends a cart to an empty public Tamarisk reserve if one exists. The cart reserves that slot for one tide and can finish its covered haul in dust. With both outlets full, the lift waits. A cistern feeds an empty Fennec rack in dust, while a pack shed feeds empty Rose Steps in clear weather. The builder receives no private claim. Previously opened worlds retain their original lift behavior.
+
+Two independent local Chrome profiles played from the Worker root with keyboard at 1120 × 760 and touch at 390 × 844, both with reduced motion. The first captain booked one keg from the White Reach landmark on tide 4. The late captain founded on tide 8 and built the same shed through the Ochre landmark in both runs.
+
+| Destination | Payment | Shared result |
+| --- | --- | --- |
+| Marsh Net Loft by lee cutter | 1 credit on tide 8 | Pitch reached the net works. Tamarisk stayed empty on tide 11. |
+| Fennec Pans by inland packet | 2 credits on tide 9 | The salt cart appeared on tide 10. Both profiles saw the reserve filled on tide 11. The late builder filed the next funded pitch job on tide 12 and collected 2 credits on tide 17. |
+
+The fixture advanced due tides. Players booked through the normal confirmation controls. Reload preserved the shipment and stored lot. Each sealed booking left the opposing captain's returned chart unchanged. With a vacant Rose rack, a separate equal-tide comparison found one loadable Rose lot on tide 12 in the served world and zero in the old-world control. Restoring the in-transit state and resolving to the same cutoff reproduced the whole world. Tests cover dust, full and missing reserves, harvest collisions and priority for an empty Fennec rack.
+
+Run `npm.cmd run world:test`, `npm.cmd run test:unified-package`, and `node world/preview/canonical-campaign.mjs --lift-reserve --capture`. Add `--coastal` to the final command for the alternative. The booking, cargo route, cart and stored salt are captured in `outputs/tamarisk-pitch/`. Original cart geometry is in `world/coast-mesh.js`. Human preference, physical-phone handling and balance under sustained competition remain unmeasured.

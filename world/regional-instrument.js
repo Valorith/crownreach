@@ -243,9 +243,10 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     nav.find(([key])=>key==='well')[1].hidden=!Object.hasOwn(m,'wellWorks')
     if(!active)return
     const works=m.wellWorks,plan=wellPlans[works?.plan],pending=v.me?.order?.type==='well-build'
-    const line=works?plan.name+' · '+(works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
+    const lift=v.interregions.winter?.panLift
+    const line=works?plan.name+' · '+(lift?.cartDue?'Fennec salt cart due T'+lift.cartDue:works.held&&lift?.received===v.tide?'1 lift lot received':works.held?'1 lot in reserve':works.released===v.tide?'1 lot sent to '+ochre.nodes[plan.target].name:'reserve empty')+'. '+plan.effect:
       pending?wellPlans[v.me.order.plan].name+' filed for T'+(v.tide+1):
-      'One public plot · '+wellCost+' stores. Save one overflow harvest from Fennec.'
+      'One public plot · '+wellCost+' stores. '+(lift?.wellCart?'Holds one Fennec harvest or lift lot.':'Save one overflow harvest from Fennec.')
     if(wellNote.textContent!==line)wellNote.textContent=line
     for(const b of plans){b.hidden=Boolean(works||pending);b.disabled=running||!v.me||v.settling||v.me.stores<wellCost||Boolean(v.me.cargo||v.interregions.own?.cargo)}
     cancelWorks.hidden=!pending;visitPan.lastChild.textContent='Visit '+ochre.nodes[plan?.target??'fennec'].name
@@ -315,18 +316,18 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
       const mark=v.interregions.itemEdition?.items.pitch?.icon??'resin'
       if(lift.dataset.mark!==mark){lift.firstElementChild.outerHTML=markSvg(mark);lift.dataset.mark=mark}
       const pitch=v.interregions.itemEdition?.items.pitch?.label??'Rimepine pitch'
-      lift.lastChild.textContent=pan.primed?'Lift lined · next clear vacancy':pan.worked===v.tide?'Lift raised 1 salt lot':pan.offer==='booked'?'Pitch packet underway':pan.offer==='unfunded'?'Pitch order unfunded':pan.landings?'Reline lift · 1 pitch':'Outfit brine lift · 1 pitch'
+      lift.lastChild.textContent=pan.primed?'Lift lined · next clear vacancy':pan.cartDue?'Salt cart → Tamarisk T'+pan.cartDue:pan.worked===v.tide?'Lift raised 1 salt lot':pan.offer==='booked'?'Pitch packet underway':pan.offer==='unfunded'?'Pitch order unfunded':pan.landings?'Reline lift · 1 pitch':'Outfit brine lift · 1 pitch'
       if(pitchReceipt){
         if(summary.dataset.mark!==mark){summary.firstChild.innerHTML=markSvg(mark);summary.dataset.mark=mark}
         summary.lastChild.textContent=pitch+' × 1 · T'+pitchReceipt.tide
         landingLine.firstChild.textContent='+'+pitchReceipt.amount+' credits paid'
         const salt=m.supply.fennec
-        landingLine.lastChild.textContent=(pan.primed?'Lined · next clear vacancy':pan.worked?'Lift raised salt T'+pan.worked:'Lift standing')+' · '+salt+' on rack'
+        landingLine.lastChild.textContent=(pan.primed?'Lined · next clear vacancy':pan.outlet==='well'?(pan.cartDue?'Salt cart → Tamarisk T'+pan.cartDue:'Tamarisk received salt T'+pan.received):pan.worked?'Lift raised salt T'+pan.worked:'Lift standing')+' · '+salt+' on rack'
         const returning=Boolean(el.closest('.return-pitch'))
         if(returning&&landing.dataset.report!==String(pitchReceipt.tide))landing.open=true
         if(returning)landing.dataset.report=String(pitchReceipt.tide)
       }
-      lift.title='Visit the White Reach pitch yards. One sealed bucket fills one public salt rack on a clear tide between regular harvests.'
+      lift.title='Visit the White Reach pitch yards. '+(pan.wellCart?'Clear tides between harvests fill the rack first, then an empty Tamarisk reserve.':'One sealed bucket fills one public salt rack on a clear tide between regular harvests.')
     }
     skidway.hidden=!visitTimberYard||id!=='market'||!hasTimberYard(m.riverLots,m.uplandRack)
     const {own}=v.interregions,load=own?.cargo?.region===ochre.id?own.cargo:null,r=own?.receipt,selected=ochre.nodes[id],home=selected.role==='producer'

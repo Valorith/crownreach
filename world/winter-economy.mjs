@@ -1,7 +1,7 @@
 import {retainDelivery} from './freight-receipts.js'
 import {useLot} from './fishery.mjs'
 import {whiteReach,hardIce,catchShare,loftBerths,leePassage} from './winter-catalog.js'
-import {arrival,ochre,dustAt} from './regional-catalog.js'
+import {arrival,liftWindow} from './regional-catalog.js'
 const cfg=whiteReach
 const pressingIncome=2
 export function extendWinter(w){
@@ -52,11 +52,19 @@ export function settleWinter(w,crowns,tide){
   if(!m)return
   const fish=a.markets.ochre
   const share=catchShare(m,openBerths(a))
-  // One sealed lift fills one empty rack on a tide without a regular Fennec harvest.
-  const lift=m.panLift
-  const pan=ochre.nodes.fennec
-  if(lift?.primed&&fish.supply.fennec<2&&!dustAt(ochre,tide)&&tide%pan.restock!==pan.phase){
-    fish.supply.fennec++;lift.primed=false;lift.lots++;lift.worked=tide
+  const lift=m.panLift,well=fish.wellWorks
+  if(lift?.cartDue!=null && lift.cartDue<=tide && well && !well.held){
+    well.held=true;lift.received=tide;delete lift.cartDue
+  }
+  if(lift?.primed && liftWindow(tide)){
+    const room=fish.supply.fennec<2
+    const canCart=lift.wellCart&&well&&!well.held&&!lift.cartDue
+    if(room||canCart){
+      if(room)fish.supply.fennec++
+      else lift.cartDue=tide+1
+      if(lift.wellCart)lift.outlet=room?'fennec':'well'
+      lift.primed=false;lift.lots++;lift.worked=tide
+    }
   }
   // Each pair of tarred nets works one extra catch apiece. Smoking still needs salt.
   if(tide%3===1&&m.nets&&fish.stock){

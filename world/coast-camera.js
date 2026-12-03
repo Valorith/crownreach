@@ -266,7 +266,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const factor=view?.interregions?.own?.factor?.source
     const lift=view.interregions.winter?.panLift
-    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings),m.wellWorks?.plan,m.shore?.state])
+    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,lift?.cartDue,Boolean(lift?.landings),m.wellWorks?.plan,m.shore?.state])
     if(signature===loadSignature)return
     if(receivingSalt)poseReceiving(1)
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}

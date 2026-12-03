@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {chartShipment} from './shipment-chart.js'
 import test from 'node:test'
 import {createReliefCoast,chart,found,setOrders,tick} from './engine.mjs'
-import {openRegionalRoads,openWinterRoads} from './regional-trade.mjs'
+import {openRegionalRoads,openWinterRoads,openAtlas} from './regional-trade.mjs'
 import {whiteReach as cfg,hardIce,iceRoadState} from './winter-catalog.js'
 import {ochre} from './regional-catalog.js'
 import {greatSites} from '../public/great-chart.js'
@@ -258,4 +258,58 @@ test('firm ice keeps the fast sled and a new captain with zero stores can crew t
   assert.throws(()=>file(w,a,transfer),/loaded sled/)
   until(w,7);assert.equal(at(w,a).own.credit,2);assert.equal(at(w,b).own.credit,0)
   until(w,8);assert.equal(at(w,b).own.credit,1)
+})
+
+test('a paid inland lining can supply one public pack shed while the coastal packet makes nets',()=>{
+  const initial=createReliefCoast(0);openAtlas(initial)
+  const carrier=foundMerchant(initial,'Northern Carrier')
+  for(const course of ['pans','cutter']){
+    const w=structuredClone(initial)
+    file(w,carrier,winter(course));until(w,8)
+    const builder=foundMerchant(w,'Late Carter')
+    file(w,builder,{type:'well-build',region:'ochre',plan:'shed'});until(w,9)
+    const m=w.interregions.markets.ochre,lift=w.interregions.winter.panLift
+    assert.equal(m.wellWorks.held,false)
+    assert.equal(at(w,carrier).own.winterReceipt.amount,course==='pans'?2:1)
+    const old=structuredClone(w);delete old.interregions.winter.panLift.wellCart
+    openAtlas(old);assert.equal(old.interregions.winter.panLift.wellCart,undefined)
+    tick(w);tick(old)
+    assert.equal(m.supply.fennec,2)
+    assert.equal(lift.cartDue,course==='pans'?11:undefined)
+    assert.equal(old.interregions.winter.panLift.cartDue,undefined)
+    assert.equal(old.interregions.winter.panLift.primed,course==='pans')
+    // Two matched states start with a vacant Rose rack after the ordinary T10 harvest.
+    m.supply.rose=old.interregions.markets.ochre.supply.rose=0
+    const restore=JSON.parse(JSON.stringify(w))
+    until(w,12);until(restore,12);until(old,12)
+    assert.deepEqual(w,restore)
+    assert.equal(lift.lots,course==='pans'?1:0)
+    assert.equal(lift.cartDue,undefined)
+    assert.equal(m.supply.rose,course==='pans'?1:0)
+    assert.equal(old.interregions.markets.ochre.supply.rose,0)
+    if(course==='pans'){
+      assert.equal(lift.received,11);assert.equal(m.wellWorks.released,12)
+      file(w,builder,winter('pans'));until(w,17)
+      assert.equal(at(w,builder).own.winterReceipt.amount,2)
+    }
+  }
+})
+
+test('Fennec uses its rack first, reserves a single cart slot across harvest, and waits for clear weather and space',()=>{
+  const w=createReliefCoast(0);openAtlas(w)
+  const carrier=foundMerchant(w,'North')
+  file(w,carrier,winter('pans'));until(w,9)
+  for(const [tide,stock,held,expected] of [[10,1,true,'fennec'],[10,2,true,null],[10,2,null,null],[11,2,false,'well'],[12,2,false,null],[14,2,false,null]]){
+    const trial=structuredClone(w),m=trial.interregions.markets.ochre,lift=trial.interregions.winter.panLift
+    trial.tide=tide-1;m.supply.fennec=stock;m.supply.rose=2
+    m.wellWorks=held===null?null:{plan:'shed',held,built:8}
+    tick(trial);assert.equal(lift.outlet,expected??undefined);assert.equal(lift.lots,expected?1:0)
+    assert.equal(lift.primed,!expected)
+    if(expected==='well'){
+      assert.equal(lift.cartDue,12);assert.equal(m.wellWorks.held,false)
+      tick(trial);assert.equal(lift.received,12);assert.equal(lift.cartDue,undefined)
+      until(trial,16);assert.equal(lift.lots,1);assert.equal(m.wellWorks.held,true)
+      assert.equal(at(trial,carrier).own.credit,2)
+    }
+  }
 })

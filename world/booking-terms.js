@@ -1,4 +1,4 @@
-import {wellPlans,wellCost} from './regional-catalog.js'
+import {wellPlans,wellCost,nextLiftWindow} from './regional-catalog.js'
 import {whiteReach,leePassage} from './winter-catalog.js'
 import {rainward,braidOrders,braidDates,sedgePlans,sedgeCost,canFitSedge,portageLimit} from './jungle-catalog.js'
 
@@ -15,7 +15,7 @@ export function bookingTerms(v,cmd){
     const m=a.regions.find(r=>r.id==='ochre'),plan=wellPlans[cmd.plan]
     if(!plan||m?.wellWorks!==null)return null
     return paper('works/tamarisk/'+cmd.plan,plan.mark,plan.name,'Tamarisk Well · public works',
-      'Store one overflow Fennec harvest',plan.effect+' Open to all captains.',
+      (a.winter?.panLift?.wellCart?'One reserve for Fennec harvest or lifted salt':'Store one overflow Fennec harvest'),plan.effect+' Open to all captains.',
       wellCost+' stores · permanent choice',k.stores>=wellCost&&!occupied)
   }
   if(cmd.type==='winter-transfer'){
@@ -31,8 +31,16 @@ export function bookingTerms(v,cmd){
     if(cmd.course==='pans'){
       const lift=m.panLift,stock=m.stock[cmd.source]
       if(!lift)return null
+      const yard=a.regions?.find(r=>r.id==='ochre')
+      let room='one public lift'
+      if(lift.wellCart&&yard){
+        const well=yard.wellWorks
+        const reserve=!well?'well unbuilt':well.held||lift.cartDue?'reserve full':'reserve empty'
+        room='rack '+yard.supply.fennec+'/2 · '+reserve
+      }
+      const effect=lift.wellCart?'one extra salt lot · first clear lift T'+nextLiftWindow(m.courses.pans.tide)+'. Full rack → empty Tamarisk reserve.':'line the lift for one extra salt lot at a clear rack vacancy'
       return paper('pitch','resin','Rimepine pitch','Ochre packet → Fennec · T'+m.courses.pans.tide,
-        quantity(stock,'keg')+' · one public lift','+2 credits · line the lift for one extra salt lot at a clear rack vacancy',
+        quantity(stock,'keg')+' · '+room,'+2 credits · '+effect,
         'Crew berth · no stores',!occupied&&stock>0&&lift.offer==='open'&&(own?.credit??0)+c.fee<=8)
     }
     const eta=m.courses[cmd.course],fee=c.fee+(m.catchShare??0),stock=m.stock[cmd.source]

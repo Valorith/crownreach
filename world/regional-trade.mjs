@@ -17,7 +17,10 @@ export function openAtlas(w){
   const newMarch=!w.interregions
   const opened=openJungleRoads(w)
   const newFishery=openFishery(w)
-  if(newMarch&&newFishery)Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null})
+  if(newMarch&&newFishery){
+    Object.assign(w.interregions.markets.ochre,{wellWorks:null,shoreHarvest:null})
+    w.interregions.winter.panLift.wellCart=true
+  }
   return newFishery||opened
 }
 export function regionalExtension(preset){
@@ -178,7 +181,7 @@ export function moveRegionalCargo(w,crowns,tide,limit){
     harvestShore(m,atlas.fishery,tide,rackCapacity(buyer,m),buyer.substitute)
     const works=m.wellWorks
     const pan=cfg.nodes.fennec
-    const overflow=works&&!works.held&&m.supply.fennec===2&&tide%pan.restock===pan.phase
+    const overflow=works&&!works.held&&!atlas.winter?.panLift?.cartDue&&m.supply.fennec===2&&tide%pan.restock===pan.phase
     for(const id of producers(cfg)){
       const p=cfg.nodes[id]
       if(tide%p.restock===p.phase)m.supply[id]=Math.min(2,m.supply[id]+1)

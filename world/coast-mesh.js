@@ -1707,12 +1707,29 @@ function shoreBed(b,state){
     b.quad([left,y+.30,z-.17],[right,y+.30,z-.17],[right,y+.255,z+lip],[left,y+.255,z+lip],i%2?'#a15c43':'#e6c58c')
   }
 }
+// A single public salt lot approaches the Tamarisk reserve on a two-wheeled dray.
+function wellSaltCart(b){
+  const p=regionalPosition(ochre.nodes.well),x=p.x+.72,z=p.z+.54,y=p.y
+  b.id='well'
+  for(const side of [-1,1]){
+    const axle=z+side*.16
+    for(let i=0;i<8;i++){
+      const rim=j=>[x+.12*Math.cos(j*Math.PI/4),y+.12+.12*Math.sin(j*Math.PI/4),axle]
+      beam(b,rim(i),rim(i+1),.020,'#665642')
+      if(i%2===0)beam(b,[x,y+.12,axle],rim(i),.011,'#c5a16f')
+    }
+    beam(b,[x-.36,y+.10,z+side*.09],[x+.18,y+.19,z+side*.09],.025,'#97754d')
+  }
+  b.quad([x-.15,y+.18,z-.13],[x+.17,y+.18,z-.13],[x+.17,y+.18,z+.13],[x-.15,y+.18,z+.13],'#b19166')
+  saltBales(b,x,y+.18,z,.95)
+}
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
   let saltRange=null
   if(m.shoreBed&&m.uplandRack>=1)shoreBed(b,m.shore?.state??(m.uplandRack===2?'covered':'clear'))
   if(lift?.landings)brineLift(b,lift.primed)
   if(m.wellWorks)tamariskWorks(b,m.wellWorks)
+  if(lift?.cartDue)wellSaltCart(b)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
     for(let i=0;i<count;i++){
