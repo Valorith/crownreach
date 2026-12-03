@@ -11,7 +11,7 @@ import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 import {recordViewport} from '../world/viewport-recording.mjs'
 
 const tmp=await mkdtemp(path.join(os.tmpdir(),'crownreach-slip-')),out='outputs/slip-company'
-const film=process.argv.includes('--capture'),errors=[]
+const film=process.argv.includes('--capture'),navigation=process.argv.includes('--navigation'),errors=[]
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f=>f&&existsSync(f))
 const market=v=>v.interregions.regions[0]
 let browser
@@ -70,6 +70,11 @@ async function episode(use,competing=false){
       if(t===18)await file(1,salt)
     }
     await openPages()
+    if(navigation){
+      const initial=await state(0)
+      await (await import('./fixtures/harbour-tour.mjs')).tourHarbour(pages[0])
+      assert.deepEqual(await state(0),initial,'navigation must not change the captain’s orders or state')
+    }
     const ship=pages[1],slip=await station(1,'slip'),before=await state(0)
     assert.equal(market(before).towpath.towSignal,undefined)
     await slip.getByText('Towpath blocked. Unaided opening T26.').waitFor()
@@ -87,6 +92,7 @@ async function episode(use,competing=false){
     assert.deepEqual(await state(0),publicState)
     if(rec)await ship.waitForTimeout(600)
     await refresh(0,22)
+    if(navigation)assert.equal(await pages[0].locator('#deck-name').textContent(),'Sirocco Slip')
     const tender=await station(0,'market'),sealed=await state(1)
     await act(pages[0],()=>tender.getByRole('button',{name:use==='sale'?/^Sell .*3/:/^Reopen .*T23/}).tap())
     if(competing)await file(2,{type:'river-timber',region:'ochre',crest:21,use:'sale'})
@@ -123,8 +129,11 @@ async function episode(use,competing=false){
 try{
   if(film)await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:chrome})
-  await episode('sale')
-  const independent=await episode('repair'),contested=await episode('repair',true)
-  assert.deepEqual(contested,independent,'A rejected rival tender must not spend the late captain’s stores or credits.')
+  if(navigation)await episode('repair')
+  else{
+    await episode('sale')
+    const independent=await episode('repair'),contested=await episode('repair',true)
+    assert.deepEqual(contested,independent,'A rejected rival tender must not spend the late captain’s stores or credits.')
+  }
   assert.deepEqual(errors,[])
 }finally{try{await browser?.close()}finally{await rm(tmp,{recursive:true,force:true,maxRetries:4,retryDelay:120})}}

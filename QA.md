@@ -1,5 +1,23 @@
 # Crownreach release checklist
 
+## Keeping the coastline in view
+
+In the tide-22 Sirocco campaign, a steward used the paper chart to visit the granary parcel and Reedbank market, then moved between the 3D overview and the working quay. At the wide camera scale the whole world already fit, but the close camera’s world-coordinate limits still allowed most of it to be pushed offscreen. The regional labels remained pinned to the screen edge, far from their terrain.
+
+| Actual terrain anchors inside the usable phone chart | Previous camera | Revised camera |
+| --- | ---: | ---: |
+| Centered overview | 8 of 8 | 8 of 8 |
+| Right-hand pan limit | 1 of 8 | 8 of 8 |
+| Right-hand limit followed by upper limit | 5 of 8 | 8 of 8 |
+
+The count uses the geographic ends of the chart’s leader lines (390 CSS px across, y between 88 and 772). The limits are measured in the fitted chart’s own axes. At full overview a captain can move its center roughly 14 percent of the view in either direction. The extra restriction relaxes continuously below full scale and drops away below 70 percent. Gesture tracking, tile dimensions, artwork and the camera used for a close inspection are unchanged.
+
+**Matched timing.** Windows, Intel Core i9-14900KF, headless Chrome 158.0.8127.37, 390 × 844 touch viewport and CDP 4× CPU slowdown. Three overview-to-quay approaches per build used the same local Worker campaign, motions enabled. Actual canvas draw intervals were sampled by observing the renderer’s frame counter. All six median intervals were 33 ms. The 90th percentiles were 34/35/34 ms before and 34/34/34 ms after. The result is better orientation at similar timing on this machine. CPU throttling does not emulate a physical phone GPU or its thermal limits.
+
+**Intent and input.** Repeated keyboard pans stopped within one CSS pixel at the boundary. Wheel, pinch and one-finger drag at the quay kept the same selection and left the captain’s full response unchanged. Returning from the 2D chart selected Sirocco Slip. The other captain’s public signal and a refresh kept that selection. The steward then tapped the repair order and closed the window. The merchant sold for 5 credits on T23. The reopened local Worker returned the same settled state. The independent coordinate check measured 0.28 px maximum drift during eased desktop wheel zoom. Final wheel, touch drag and moving pinch-midpoint errors were below 0.01 px away from the bounds. Both sizes passed the 120-tile and 325 shared-corner checks. Human wayfinding and physical-device input remain untested.
+
+Run `npm.cmd run test:unified-package -- --first-watch`, `node tests/slip-company.mjs --navigation --candidate-proof`, and `node world/preview/board-space.mjs --check-only`. For a comparison, build the unified Worker from `8f5fd1a` in an isolated checkout and run the same itinerary harness against that artifact with `--baseline-proof`. The Worker regression recovered a legacy room, preserved the prior solo save, processed two concurrent orders and rejected three incorrect bindings. The before and after images use the same tide and input at the right-hand limit: `outputs/harbour-navigation/before-edge.png` and `after-edge.png`.
+
 ## The timber choice at Sirocco Slip
 
 A merchant whose barge is held can hoist a public tow signal at the slip. Hoisting keeps the camera on the boat. The banded timber arms bar the landing and a hollow diamond rises when help is requested. If someone uses the only raft to repair Reedbank, the arms lift clear of the channel. If the raft goes to the cooper, a suspended cask marks the sale and the landing gives the unaided reopening tide. Red Notch’s dust closure is explicitly named so it can be distinguished from the barge closure at the same tide. The signal discloses only that a barge is waiting.
