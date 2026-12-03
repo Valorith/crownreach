@@ -521,9 +521,23 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     const dock=mode==='march'&&!wide&&['slip','market'].includes(station)?coast.marchPin(station,true):null
     const partner=bankReading&&coast.project(choice===bankReading.root?bankReading.chain.at(-1):bankReading.root,.33)
     const useLeft=(dock&&dock.x>pt.x||partner&&partner.x>pt.x)&&pt.x>width+gap+12
-    const left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
+    let left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
     let top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(ctx.classList.contains('granary-survey')&&!wide?115:mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    // Keep the receiving berth and the connected salt loft in view on a small screen.
+    if(dock&&ctx.classList.contains('receiving-market')&&(phone||lowLandscape)){
+      const rack=coast.wardPin()
+      if(rack){
+        if(phone){
+          left=rack.x>=pt.x?9:cw-width-9
+          top=Math.max(top,Math.min(ch-height-73,dock.y+48))
+        }else{
+          const edge=Math.max(pt.x,dock.x,rack.x)
+          if(cw-edge>=width+32)left=Math.min(cw-width-8,edge+36)
+          top=Math.max(62,Math.min(top,viewButton.offsetTop-height-6))
+        }
+      }
+    }
     // Keep the chart switch and the object's controls independently tappable.
     if(phone && !viewButton.hidden && left+width>viewButton.offsetLeft-6){
       top=Math.min(top,Math.max(78,viewButton.offsetTop-height-6))
@@ -672,6 +686,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     $('fishery-ledger').hidden=!(fish&&disabled)
     if(!$('fishery-ledger').hidden)berthLedger.update(v)
     $('berth-slip').hidden=!(fish&&mode==='march'&&station==='loft')
+    ctx.classList.toggle('receiving-market',mode==='march'&&station==='market'&&!inspecting)
     ctx.classList.toggle('ice-desk',mode==='march'&&station==='gate')
     ctx.classList.toggle('sill-desk',mode==='march'&&station==='sill'&&v.interregions?.jungle?.passages)
     ctx.classList.toggle('survey-stop',inspecting)

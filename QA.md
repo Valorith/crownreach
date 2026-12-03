@@ -2778,3 +2778,13 @@ Local captures: `outputs/rowan-salt-mark/{before,after,stocked}-{1120,390}.png`.
 ### Picking the Rowan canopy
 
 In the stocked T15 read-only scene, three clicks on the desktop canopy and three emulated phone taps hit actual weighhouse triangles. All six originally selected the bare Rowan Roads chart entry. With the picker using the existing porch face range, all six selected **Rowan weighhouse** (chart key `Cart road`). Adjacent open ground and the lane each retained `tile-56`. Native keyboard selection of the building by name survived a 2D/3D round trip. At the same reduced-motion settings, the loaded T14 barge at Sirocco Slip retained its own hit on both layouts. This last check used a recorded freight pose. Transit animation was not replayed. Both contexts rejected gameplay writes and non-asset requests, with zero observed. The stocked branch of `tests/rowan-yard.mjs` now checks the chart entity after tapping or clicking the mark.
+
+## Inspect Galehaven with the quay in view
+
+Follow the joined Reedbank walk with the T14 Rose Steps barge at Sirocco Slip, then choose Watch Galehaven Smokehouse. The test mounted the read-only client projection from the previous city walk, with the public loft built and its rack empty. Browser requests were limited to local client assets.
+
+At 390 × 844 the card previously covered 26.2% of the viewport and now covers 19.1%. At the same camera, two manually chosen reference rectangles around the quay buildings (118,321 to 188,379) and loft/rack (220,432 to 311,518) went from 38% and 17% clear of the inspector to 100% each. The portrait title stays visible while lower controls scroll. At 844 × 390 the inspector fits to the right of the rack between the tide and chart controls. At 1120 × 760 the matched captures were byte-identical.
+
+All eight enabled inspector buttons received keyboard focus in order with a clear center hit at each size. The touch-emulated city walk reached Amber Dye Gardens, Rowan weighhouse, the cargo at Sirocco Slip and Galehaven again. The chart round trip kept the market selected. There were zero gameplay callbacks, unexpected requests, page errors or extra draws in the final 700 ms idle interval on each layout. Physical handset use remains untested.
+
+Matched local captures are in `outputs/galehaven-inspector/`, named by width. Player directions are in `outputs/city-freight-walk/two-minute-walk.md`.

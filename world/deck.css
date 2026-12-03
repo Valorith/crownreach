@@ -754,3 +754,22 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 }
 #voyage:has(#coast-canvas:focus-visible) #landfall-controls :is(.mouse-bearing,.touch-bearing){display:none}
 #voyage:has(#coast-canvas:focus-visible) #landfall-controls .key-bearing{display:inline}
+
+/* Keep the receiving yard beside its ticket. Scroll its controls under the fixed title. */
+@media (max-width:619px) and (orientation:portrait){
+  #voyage:not(.paper-open)[data-wide=false] #deck-context.receiving-market.over-parcel{
+    width:min(208px,calc(100% - 18px));padding:8px
+  }
+  #voyage:not(.paper-open)[data-wide=false] .receiving-market.over-parcel #march-slip{
+    max-height:min(27svh,216px);overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scroll-padding-block:4px
+  }
+  #voyage:not(.paper-open) .receiving-market #march-slip .march-chain button{padding-inline:0}
+  #voyage:not(.paper-open) .receiving-market #march-slip .march-chain button:last-child{min-width:57px}
+}
+
+@media (orientation:landscape) and (max-height:450px){
+  #voyage:not(.paper-open)[data-wide=false] #deck-context.receiving-market.over-parcel{
+    max-height:calc(100% - 182px)
+  }
+}
