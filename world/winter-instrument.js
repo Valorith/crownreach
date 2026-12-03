@@ -18,6 +18,14 @@ const drawings={
 }
 export const iceSign=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">'+drawings[k]+'</svg>'
 
+// A missed bid records the tide, but no source, rival or reason for rejection.
+export function missedPitchOnReturn(v){
+  const own=v.interregions?.own,receipt=own?.winterReceipt
+  if(!v.me||v.me.order||v.me.cargo||own?.cargo||receipt?.result!=='missed')return null
+  return receipt.tide===v.tide||receipt.tide>(v.homecoming?.since??v.tide)?receipt:null
+}
+function missedBidLine(receipt){return 'T'+receipt.tide+' · Bid missed, no charge. '}
+
 function crossingCard(box,{file,pick,plot,chosen,choose,ticket}){
   box.innerHTML='<div class="gate-forecast" role="status"></div><div class="gate-delivered" role="status" hidden></div><div class="gate-routes" role="group" aria-label="Compare pitch passages"></div><p class="gate-reading" aria-live="polite"></p><div class="gate-tools"><button class="gate-yard" type="button" title="Return to loading yard"></button><button class="gate-book" type="button"></button></div>'
   const [forecast,delivered,lanes,reading,tools]=box.children,[yardButton,book]=tools.children
@@ -207,13 +215,14 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
         else if((own?.credit??0)+fare>8)line='Draw credit at Galehaven'
         else line='Sled needs 1 store'
       }
-      if(r?.result==='missed'&&v.tide===r.tide)line='Last bid missed · '+line
+      const missed=missedPitchOnReturn(v)
+      if(missed)line=missedBidLine(missed)+line
       if(status.textContent!==line)status.textContent=line
       button.hidden=false;button.disabled=busy||!quote?.available
       button.textContent=(pans?'Review packet':route==='cutter'?'Review cutter':'Review sled')+' · '+cost
       return
     }
-    if(!load)status.textContent=filed?cfg.courses[pending.course].name+' · filed for T'+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):r?.result==='missed'&&v.tide===r.tide?'Berth or keg taken · no charge':
+    if(!load)status.textContent=filed?cfg.courses[pending.course].name+' · filed for T'+(v.tide+1):r?.result==='delivered'&&!source?'Delivered · +'+r.amount+(r.amount===1?' credit':' credits'):
       source?(m.catchShare?fare+' credits · includes '+m.catchShare+' from smoked catch':route==='runners'?'Outfit your sled · 2 credits on delivery':'Work the mail cutter · 1 credit on delivery'):id==='loft'?'One keg dresses two fishing nets.':''
     button.hidden=!filed&&(!source||Boolean(load));button.disabled=busy||!v.me
     if(id==='loft'&&v.interregions.jungle?.seine==='drying'&&!load&&!filed){
@@ -230,6 +239,8 @@ export function winterDesk(el,{file,pick,plot,readChart,reload}){
         button.textContent='Ship to Fennec · 2 credits'
         button.disabled||=!m.stock[id]||m.panLift.offer!=='open'||Boolean(own?.cargo||v.me?.cargo)||(own?.credit??0)+fare>8
       }else button.disabled||=!m.stock[id]||!m.berths||Boolean(own?.cargo||v.me?.cargo)||(v.me?.stores??0)<offer.provisions||m.purse<offer.fee||(own?.credit??0)+fare>8}
+    const missed=source&&missedPitchOnReturn(v)
+    if(missed)status.prepend(missedBidLine(missed))
     // Keep the cargo mark with the carrier even in a world without a custom item edition.
     if(load){
       const cargoMark=atlas.itemEdition?.items.pitch?.icon??'resin',cargoName=atlas.itemEdition?.items.pitch?.label??'Rimepine pitch'

@@ -11,7 +11,7 @@ import {leads,landingTerms,berthIcon,berthSlip,returnBearing,returnBerths,stampW
 import {rainward} from '/jungle-catalog.js'
 import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
-import {winterDesk,iceSign} from '/winter-instrument.js'
+import {winterDesk,iceSign,missedPitchOnReturn} from '/winter-instrument.js'
 import {ochre,reedbankWard,hasTimberYard,rowanBay,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
 import {wardDesk,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
@@ -549,7 +549,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       positions(wide)
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
-  // A private receipt for an order that is still waiting for the next tide.
+  // The captain's slip can lead to a filed order or a recent unsuccessful pitch bid.
   // Only navigation lives here. The selected site's existing controls own any mutation.
   const filedSlip=$('deck-filed')
   function filedPlace(v){
@@ -566,19 +566,30 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     if(site&&allStops[site])return {label:allStops[site].name,site}
     return {label:'Order in logbook'}
   }
+  let inspectedBid=null
+  function slipPlace(v){
+    const filed=filedPlace(v)
+    if(filed)return filed
+    const missed=missedPitchOnReturn(v)
+    if(!missed||missed.tide===inspectedBid)return null
+    // The receipt has no yard. Cairnwick is the regional comparison desk for both yards.
+    return {label:'Pitch bid missed',site:'frost',missed:missed.tide}
+  }
   function updateFiledSlip(v){
-    const target=mode==='idle'&&!bearing&&!regionsOpen?filedPlace(v):null
+    const target=mode==='idle'&&!bearing&&!regionsOpen?slipPlace(v):null
     filedSlip.hidden=!target
     if(!target)return
-    const tide=v.tide+1,name='Review '+(target.goods?target.goods+' for ':'')+target.label+' · filed for tide '+tide
+    const tide=v.tide+1,name=target.missed?'Pitch bid missed on tide '+target.missed+'. No charge. Compare pitch yards at Cairnwick.':'Review '+(target.goods?target.goods+' for ':'')+target.label+' · filed for tide '+tide
     if(filedSlip.getAttribute('aria-label')===name)return
     filedSlip.setAttribute('aria-label',name);filedSlip.title=name
-    filedSlip.querySelector('small').textContent=(target.goods?target.goods+' filed':'Filed')+' · T'+tide
+    filedSlip.dataset.outcome=target.missed?'missed':'filed'
+    filedSlip.querySelector('small').textContent=target.missed?'T'+target.missed+' · No charge':(target.goods?target.goods+' filed':'Filed')+' · T'+tide
     filedSlip.querySelector('strong').textContent=target.label
   }
   filedSlip.onclick=()=>{
-    const target=filedPlace(state)
+    const target=slipPlace(state)
     if(!target)return
+    if(target.missed)inspectedBid=target.missed
     if(target.site||target.tile!=null)focusAfterZoom=true
     if(target.site)pickMarch(target.site)
     else if(target.tile!=null)pick(target.tile,target.unit,true)

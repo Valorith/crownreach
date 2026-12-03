@@ -1,5 +1,17 @@
 # Crownreach release checklist
 
+## Returning to a disputed pitch bid
+
+Two synthetic captains booked the one funded Cairnwick–Fennec consignment through the normal map on tide 4, then closed their browser profiles. Before the change, the unsuccessful captain returned on tide 7 to an unmarked map. Visiting Cairnwick showed only “Yard refills T8.” The private receipt recorded a missed bid on tide 5.
+
+| Return | What the captain could establish |
+| --- | --- |
+| Pending, before tide 5 | The map reopened at Cairnwick with the selected passage, “filed for T5” and an explicit withdrawal button. Inspecting it kept the order filed. |
+| Missed on tide 5, back on tide 7 | An opened letter showed “Pitch bid missed” and “T5 · No charge.” One tap opened the yard comparison. It showed the missed bid alongside the live refill tide. Closing the inspector put the letter away for that visit. The receipt contains no rival, source or cause. Cairnwick is the inspection destination for both pitch yards. |
+| Paid on tide 9, back on tide 11 | The other captain reopened at Fennec Pans with a one-keg receipt and two credits paid. Reloading preserved the balance and the settled vessel state. |
+
+Run `npm.cmd run build:unified`, `node tests/return-pitch-bid.mjs`, `node tests/chart-booking-access.mjs`, and `node --test world/winter.test.mjs`. The first browser check used reduced motion, 390 × 844 touch emulation and Tab/Enter at actual 200% Chrome page zoom (632 × 377 CSS pixels). Return and inspection sent zero POST requests. The second check also exercised the graphics-free chart on desktop and at 390 px. Both used the packaged local Worker, synthetic identities and disposable D1 storage. Captures are in `outputs/return-pitch-bid/`: `before.png` and `after.png` show the same tide and yard, and `return-mark.png` shows the initial phone view. Unaided player comprehension and physical phones remain untested.
+
 ## From a broken standard to a supply decision
 
 Selecting a cut-off coastal holding traces one missing connection on the chart and with the existing 3D supply cord. The tile inspector names the gap, its public holder, and the reader's current upkeep. It offers inspection of a second crossing when the chart has one. A bid uses the current landing inspector's crew and fee. On an underfunded crossing it instead shows the minimum credible bid and the stores held. An exposed crossing includes the forecast strength loss when supplied by the server. Inspection only changes the selected tile.
