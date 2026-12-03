@@ -1,6 +1,6 @@
 import {greatSites as tiles, greatGraph as neighbours} from '/geography.js'
-import {ochre,reedbankWard,rowanBay} from '/regional-catalog.js'
-import {wardStageName} from '/regional-instrument.js'
+import {ochre,reedbankWard} from '/regional-catalog.js'
+import {wardBuildingName} from '/regional-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {rainward} from '/jungle-catalog.js'
 import {chartShipment,passageSignal,passageCuts,fennecRack} from '/shipment-chart.js'
@@ -263,10 +263,10 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
         panMark.loads.setAttribute('d',(rack.count?bale:'')+(rack.count>1?' M1 2v-5l2-3h4l2 3v5z':''))
       }
     }
-    const item=v.interregions?.itemEdition?.items[economy?.wardItem]
-    wardMark(reedbankWard.estate,'Reedbank works',level&&wardStageName(level,item),
+    const edition=v.interregions?.itemEdition
+    wardMark(reedbankWard.estate,'Reedbank works',wardBuildingName('Reedbank works',economy,edition),
       level===2?'M-8 -2l8-6 8 6v2H6v7H2V2h-4v5h-5V0h-1z':'M-8 -3H8v4H6v5H4V1h-8v5h-2V1h-2z')
-    wardMark(reedbankWard.weighhouse,'Cart road',rowanBay(economy)&&'Rowan weighhouse',
+    wardMark(reedbankWard.weighhouse,'Cart road',wardBuildingName('Cart road',economy,edition),
       'M-1 -8h2v3h6v2H1v7h5v2H-6V4h5v-7h-6v-2h6zM-9 1l2-4 2 4zM5 1l2-4 2 4z')
     if(wardMarks.has(unit)&&key==='tile-'+targets.get(unit).tile)key=unit
     const supplied=new Set(v.me?.supplied)

@@ -60,6 +60,11 @@ function creditRoomAfterLoading(balance,cost){return tradeCreditLimit-Math.max(0
 export function wardStageName(level,item){
   return level&&item?.site?(level===1?'Sail trestles':'Canvas hall'):reedbankWard.names[level]
 }
+export function wardBuildingName(unit,market,edition){
+  if(unit==='Cart road'&&rowanBay(market))return 'Rowan weighhouse'
+  if(unit==='Reedbank works'&&market?.uplandRack)return wardStageName(market.uplandRack,edition?.items[market.wardItem])
+  return null
+}
 export function wardDesk(el,file,visit,visitRowan){
   const summary=document.createElement('span'),button=document.createElement('button')
   const stageLine=document.createElement('div'),badge=document.createElement('i')

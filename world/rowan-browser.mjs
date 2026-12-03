@@ -157,14 +157,14 @@ try{
     await p.screenshot({path:path.join(out,name+'-t14.png')})
     const g=await amber(guest)
     await use(guest,g.getByRole('button',{name:roof?'Visit Rowan weighhouse':'Survey Rowan Roads'}))
-    await guest.locator('#deck-name').getByText(/Rowan Roads/).waitFor()
+    await guest.locator('#deck-name').getByText(roof?'Rowan weighhouse':'Rowan Roads',{exact:true}).waitFor()
     const button=guest.locator('#rowan-scale');await button.waitFor()
     const bounds=await button.boundingBox();assert.ok(bounds.height>=44&&bounds.x>=0&&bounds.x+bounds.width<=390)
     await guest.locator('#deck-detail').getByText(roof?/Public weighhouse/:/Surveyed verge/).waitFor()
     if(roof){
       // Tap the teal canopy itself at this fixed 390 x 844 camera after dismissing the slip.
-      await guest.locator('#deck-close').tap();await guest.touchscreen.tap(166,212)
-      await guest.locator('#deck-name').getByText(/Rowan Roads/).waitFor()
+      await guest.locator('#deck-close').tap();await guest.touchscreen.tap(170,428)
+      await guest.locator('#deck-name').getByText('Rowan weighhouse',{exact:true}).waitFor()
       await button.tap()
       const sale=guest.locator('#march-slip')
       await sale.getByRole('button',{name:/Well & barge/}).tap();await sale.locator('.march-file').tap()

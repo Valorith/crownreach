@@ -13,7 +13,7 @@ import {jungleDesk,reedSign} from '/jungle-instrument.js'
 import {whiteReach} from '/winter-catalog.js'
 import {winterDesk,iceSign,missedPitchOnReturn} from '/winter-instrument.js'
 import {ochre,reedbankWard,hasTimberYard,rowanBay,towpathPhase,dustAt,reedbankMark} from '/regional-catalog.js'
-import {wardDesk,wardStageName,regionalDesk,sign} from '/regional-instrument.js'
+import {wardDesk,wardBuildingName,regionalDesk,sign} from '/regional-instrument.js'
 import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
@@ -821,11 +821,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       const t=tiles[choice],owner=v.kingdoms[v.owners[choice]],route=v.routes.find(r=>r.to===choice)
       const gained=!unit&&v.homecoming?.gained?.includes(choice)&&k?.supplied.includes(choice)
       $('deck-caption').textContent=gained?'Newly supplied since T'+v.homecoming.since:t.address+' / '+(unit??names[t.kind])
-      $('deck-name').textContent=title(choice)
-      if(unit==='Reedbank works'&&ochreMarket?.uplandRack){
-        $('deck-caption').textContent=t.address+' / '+title(choice)
-        $('deck-name').textContent=wardStageName(ochreMarket.uplandRack,v.interregions.itemEdition?.items[ochreMarket.wardItem])
-      }
+      const building=wardBuildingName(unit,ochreMarket,v.interregions?.itemEdition)
+      $('deck-name').textContent=building??title(choice)
+      if(building)$('deck-caption').textContent=t.address+' / '+title(choice)
       const frontierTerrain={quay:'Public mooring',river:'Low river road',ridge:'Sheltered high road',mill:'Mill estate'}
       const publicWorks=choice===reedbankWard.estate&&v.interregions?.regions[0]?.uplandRack
       let detail=owner?.name??frontierTerrain[t.landmark]??(publicWorks?'Public drying works':'Open ground')
