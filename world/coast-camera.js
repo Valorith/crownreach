@@ -978,28 +978,33 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const point=hits.find(hit=>hit.object.visible)?.point??pointOnSea(x,y)
     return point?{point,x,y}:null
   }
-  function placeAnchor(anchor){
-    ray.setFromCamera(local(anchor.x,anchor.y),camera)
-    const plane=new T.Plane(new T.Vector3(0,1,0),-anchor.point.y)
-    const under=ray.ray.intersectPlane(plane,new T.Vector3())
-    if(!under)return
+  function constrainPan(point,scale){
     const west=(weald?-34:-22)*hexRadius,east=(inland?36:22)*hexRadius,northEdge=(north?-24:-12)*hexRadius
-    let x=clamp(focus.x+anchor.point.x-under.x,west,east)
-    let z=clamp(focus.y+anchor.point.z-under.z,northEdge,southPan)
+    let x=clamp(point.x,west,east)
+    let z=clamp(point.y,northEdge,southPan)
     // At chart scale the entire coastline already fits. Leave room to nudge its
     // framing, then open the pan limits continuously as the captain comes closer.
-    const overviewBlend=clamp((span/wide()-.70)/.30,0,1)
+    const overviewBlend=clamp((scale/wide()-.70)/.30,0,1)
     if(overviewBlend>0){
       const co=Math.cos(chart.az),si=Math.sin(chart.az),dx=x-chart.x,dz=z-chart.z
       const slack=(1-overviewBlend)*(east-west+southPan-northEdge)
-      const acrossLimit=span*w/h*.14+slack,alongLimit=span*.14/Math.sin(1.24)+slack
+      const acrossLimit=scale*w/h*.14+slack,alongLimit=scale*.14/Math.sin(1.24)+slack
       const across=clamp(dx*co-dz*si,-acrossLimit,acrossLimit)
       const along=clamp(dx*si+dz*co,-alongLimit,alongLimit)
       x=clamp(chart.x+across*co+along*si,west,east)
       z=clamp(chart.z-across*si+along*co,northEdge,southPan)
     }
-    camera.position.x+=x-focus.x;camera.position.z+=z-focus.y
-    focus.set(x,z);goal.copy(focus);camera.updateMatrixWorld()
+    point.set(x,z)
+  }
+  function placeAnchor(anchor){
+    ray.setFromCamera(local(anchor.x,anchor.y),camera)
+    const plane=new T.Plane(new T.Vector3(0,1,0),-anchor.point.y)
+    const under=ray.ray.intersectPlane(plane,new T.Vector3())
+    if(!under)return
+    goal.set(focus.x+anchor.point.x-under.x,focus.y+anchor.point.z-under.z)
+    constrainPan(goal,span)
+    camera.position.x+=goal.x-focus.x;camera.position.z+=goal.y-focus.y
+    focus.copy(goal);camera.updateMatrixWorld()
   }
   function faceTarget(hit){
     const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
@@ -1332,6 +1337,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const fullChart=Math.abs(targetSpan-wide())<.001,dx=goal.x-chart.x,dz=goal.y-chart.z
     fitChart()
     if(fullChart){targetSpan=wide();goal.set(chart.x+dx,chart.z+dz)}
+    // A partly zoomed portrait chart can already exceed the entire landscape view.
+    targetSpan=Math.min(targetSpan,wide());span=Math.min(span,wide())
+    constrainPan(goal,targetSpan);constrainPan(focus,span)
     recamera();dirty=true
   }
   function tick(now){
