@@ -43,6 +43,19 @@ try{
     const p=await openCaptainMap(browser,()=>game,cookie,Boolean(i),errors)
     const writes=[];p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(new URL(r.url()).pathname)})
     const use=button=>i?button.tap():button.press('Enter')
+    // A full browser reload must recover the public loft and this captain's cargo independently.
+    await p.reload();await p.locator('.bridge-ready').waitFor()
+    const locator=p.locator('#deck-filed')
+    if(i){
+      assert.match(await locator.getAttribute('aria-label'),/Rose Steps.*Galehaven Smokehouse.*Sirocco Slip/)
+      const slip=p.locator('#deck-name').getByText('Sirocco Slip',{exact:true})
+      await slip.waitFor()
+      await use(p.locator('#deck-close'))
+      await use(locator)
+      await slip.waitFor()
+    }else{
+      assert.equal(await p.getByRole('button',{name:/Locate your.*cargo/}).count(),0)
+    }
     const view=p.locator('#deck-view'),index=p.locator('#paper-chart select')
     await use(view);await index.selectOption('tile-48');await use(view)
     await use(p.getByRole('button',{name:'Visit Rowan weighhouse'}))

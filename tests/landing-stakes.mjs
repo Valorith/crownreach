@@ -6,7 +6,7 @@ import {openPackagedGame,playOrigin} from './fixtures/playtest-worker.mjs'
 import {openCaptainMap} from './fixtures/captain-map.mjs'
 
 const baseline=process.argv.includes('--baseline')
-const output='outputs/landing-stakes/'+(baseline?'before':'after')
+const output=process.env.CROWNREACH_QA_OUTPUT??'outputs/landing-stakes/'+(baseline?'before':'after')
 await mkdir(output,{recursive:true})
 const chrome=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium'].find(f=>f&&existsSync(f))
 const browser=await chromium.launch({executablePath:chrome})
@@ -47,12 +47,17 @@ try{
         if(id===70)assert.match(await detail.innerText(),/Heather League/)
         else assert.match(await detail.innerText(),/Open ground/)
       }
+      await inspect(toggle)
+      assert.ok(await p.locator('#coast-canvas').isVisible())
       const route=v.routes.find(r=>r.to===target),cost=crew+route.fee
       await inspect(p.locator('#deck-effort button[value="'+crew+'"]'))
       const signed=await detail.innerText()
       const status=new RegExp(route.fee+' fare.*'+crew+' crew, paid even if '+(target===58?'outbid':'repelled'),'i')
       assert.equal(status.test(signed),!baseline,signed)
       assert.match(await bid.innerText(),new RegExp(cost+' stores'))
+      await inspect(toggle)
+      assert.equal(await paper.locator('select').inputValue(),'tile-'+target)
+      assert.equal(await detail.innerText(),signed)
       await inspect(toggle)
       assert.equal(await detail.innerText(),signed)
       if(phone)await p.screenshot({path:output+'/heather-390.png'})
