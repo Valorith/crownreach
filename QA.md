@@ -1,5 +1,23 @@
 # Crownreach release checklist
 
+## Reedbank salt lighter and cart road
+
+Follow a Rose Steps barge to Galehaven beside a completed Reedbank salt loft. The previous clay-and-cream boat cover resembled the striped market awning, especially in the 390 px view. The trading lighter now has a sprung blue-green canvas hood, a dark lower hull, rope fenders and an open cargo well. The salt bags use the existing loading and settlement states. On land, three overlapping clay courses and the raised vent identify the loft. Wheel tracks, a reed bank and a low retaining wall lead from the river onto the same road. The salt meadow uses vertex pigments sampled across parcel boundaries. The scene uses the original lights and materials, with no extra texture download or idle animation.
+
+The visual references were the previously reviewed HomeGrown frames at 5:08 and 8:34 (one rounded working silhouette, tools clustered near the work), and Ado’s same-bend settlement sequence (a recognizable shoreline through development). All mesh and material changes are original procedural work in `world/coast-mesh.js`. [HomeGrown footage](https://www.youtube.com/watch?v=WTUB5HXJs94&t=308s) · [Ado’s town sequence](https://x.com/adocomplete/status/2127947855524753714)
+
+The local two-captain Worker/D1 campaign built the loft, booked Rose salt and paid the carrier on tide 18. Compare the same camera and tide at `outputs/quayside-light/{before,after}/paid-desktop.png` and `paid-phone.png`. The two `district-wide.png` files show the strategic view. The 2.3-second `after/rose-salt-arrival.webm` records the real approach, selection and unload. A cold reopen at tide 19 recovered both the sale and the builder’s accepted receipt.
+
+| Chrome 158 on this Windows PC | Prior | Visual edition |
+| --- | ---: | ---: |
+| 1120 px close, draw calls / submitted triangles | 12 / 67,392 | 12 / 69,206 |
+| 390 px close, draw calls / submitted triangles | 11 / 51,915 | 11 / 53,729 |
+| Strategic, draw calls / submitted triangles | 69 / 131,417 | 69 / 132,923 |
+
+Browser animation-frame intervals during the crossing had a 16.7 ms median and 90th percentile on both viewports (90–91 samples per crossing). These measure the local browser callback cadence. The campaign exercised moving hull and sack selection, the settled roof and jetty, click vs drag, chart-to-3D selection and keyboard recovery. The full late-stage rehearsal recorded 40/40 sampled hits plus two cold roof picks. Both settled views used reduced motion. One earlier moving-point tap five pixels from the phone viewport edge missed as the boat crossed; tapping the visible hood after it entered the viewport passed in both editions. Physical-phone edge gestures and unaided human recognition remain untested.
+
+Reproduce with `node world/preview/canonical-campaign.mjs --busy-ward --quayside=before`, then `--quayside=after` in place of `--quayside=before`. Add `--film-quay --handoff-only` to record the live delivery separately. The original Windows ZIP at `outputs/windows-playtest/Crownreach-Windows-x64.zip` retains SHA-256 `2BDFB7369B80AFAD3E4E4C421D27B612B7A63F1FC185175A18CABA85E8072669`. The extracted visual kit `outputs/windows-playtest/editions/c9f3e9e7fd84/Crownreach-Windows-x64.zip` passed two-captain startup, refresh and shutdown. Its exact Worker passed the first-watch regression with two concurrent orders, three rejected binding configurations, recovered table/solo saves and zero browser errors.
+
 ## Windows playtest kit and world editions
 
 `npm.cmd run playtest:windows` builds the unified Worker, extracts the Windows x64 ZIP outside the checkout, and runs its own double-click launcher in browser smoke mode. North and South found separate charters on the same coast. North refreshes and recovers its charter. Closing both maps shuts down the harness. A separate visible run of the extracted launcher opened the second captain with 2 and Enter; a blank Enter closed both windows and exited with status 0. The kit includes the Worker, its two SQL schemas and the required installed libraries. The synthetic issuer and identity selection live in the desktop harness. The browser opens at the ordinary game root; all game and issuer traffic runs locally. A new launch uses disposable D1 storage and 45-second tides. Node 24 and an installed Chrome or Edge are prerequisites.

@@ -1,6 +1,7 @@
 // Assemble only from installed, locked Windows dependencies and the locally built Worker.
 import path from 'node:path'
 import os from 'node:os'
+import {createHash} from 'node:crypto'
 import {existsSync} from 'node:fs'
 import {cp,mkdir,mkdtemp,readFile,readdir,rename,rm,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
@@ -55,7 +56,8 @@ try{
       cwd:path.join(unpacked,'Crownreach'),env:{...process.env,CROWNREACH_STARTING_VIEW:path.join(scratch,'first-landfall.png')},
       windowsVerbatimArguments:true,stdio:['ignore','inherit','inherit'],windowsHide:true,timeout:90000})
   }finally{await rm(unpacked,{recursive:true,force:true,maxRetries:4,retryDelay:150})}
-  const out=path.join(project,'outputs','windows-playtest')
+  const edition=createHash('sha256').update(await readFile(path.join(kit,release,'dist/server/index.js'))).digest('hex').slice(0,12)
+  const out=path.join(project,'outputs','windows-playtest','editions',edition)
   await mkdir(out,{recursive:true});await rename(zip,path.join(out,path.basename(zip)))
   await rename(path.join(scratch,'first-landfall.png'),path.join(out,'first-landfall.png'))
   console.log('Windows playtest: '+path.join(out,path.basename(zip)))

@@ -70,7 +70,7 @@ function common([a,b]){
   assert.deepEqual(a.interregions.fishery.companyRun,b.interregions.fishery.companyRun)
   const publicYard=v=>{
     const yard=structuredClone(market(v))
-    if(yard.towpath){delete yard.towpath.canRepair;delete yard.towpath.canSell}
+    if(yard.towpath){delete yard.towpath.canRepair;delete yard.towpath.canSell;delete yard.towpath.canBrace}
     return yard
   }
   assert.deepEqual(publicYard(a),publicYard(b))

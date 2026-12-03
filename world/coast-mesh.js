@@ -216,6 +216,30 @@ function groundWash(pos,base){
   wash.lerp(pigment('#d3bf92'),.85*(1-smooth(.16,.35,y+.022*brush)))
   return base.clone().lerp(wash,weight)
 }
+// Paint the salt district across the two holdings in world space. The bank,
+// wagon road and loft keep their surveyed heights and tile ownership.
+function reedbankGround(){
+  const farm=geography[reedbankWard.estate],quay=geography[reedbankWard.quay]
+  if(!farm||!quay||sites[reedbankWard.estate].name!=='Amber Dye Gardens')return null
+  const dx=farm.x-quay.x,dz=farm.z-quay.z,length=Math.hypot(dx,dz)
+  function distance(x,z){
+    const along=Math.max(0,Math.min(length,((x-quay.x)*dx+(z-quay.z)*dz)/length))
+    return Math.hypot(x-quay.x-along*dx/length,z-quay.z-along*dz/length)
+  }
+  const fields=new Set(sites.filter(s=>distance(geography[s.id].x,geography[s.id].z)<hexRadius*2.25).map(s=>s.id))
+  function wash([x,y,z],base){
+    const strength=1-smooth(hexRadius*.55,hexRadius*1.22,distance(x,z))
+    if(!strength)return base
+    const u=x-quay.x,v=z-quay.z
+    const drift=Math.sin(u*1.65+v*.72+Math.sin(v*1.8)*.8)+.52*Math.cos(2.45*v-u*.55)
+    const meadow=pigment('#819a72').clone().lerp(pigment('#bec18b'),smooth(-1.12,1.18,drift))
+    meadow.lerp(pigment('#d2bc8c'),.48*(1-smooth(.17,.44,y)))
+    return base.clone().lerp(meadow,strength*.85)
+  }
+  return {tiles:fields,wash}
+}
+const saltMeadow=reedbankGround()
+
 function paintedFace(b,a,c,d,tone,n=3,wash=groundWash){
   // Subdivide on the face plane and keep each triangle attached to its holding.
   const rows=[]
@@ -546,7 +570,11 @@ export function buildLand(){
       const [a,c]=[edge[j],edge[k]],joins=shores.get(cornerKey(...corner(p,j))).some(i=>i!==id&&shores.get(cornerKey(...corner(p,k))).includes(i))
       const stone=s.kind===1||s.kind===2
       const dune=!joins&&inHeadland.has(id)&&!stone&&Math.hypot((a[0]+c[0])/2-fold.x,(a[2]+c[2])/2-fold.z)<2.9*hexRadius
-      if(inHeadland.has(id)){
+      if(saltMeadow?.tiles.has(id)&&!inHeadland.has(id)){
+        paintedFace(b,[x,y,z],mid[j],mid[k],tone,3,saltMeadow.wash)
+        paintedFace(b,mid[j],a,c,tone,3,saltMeadow.wash)
+        paintedFace(b,mid[j],c,mid[k],tone,3,saltMeadow.wash)
+      }else if(inHeadland.has(id)){
         paintedFace(b,[x,y,z],mid[j],mid[k],tone)
         if(!dune){
           paintedFace(b,mid[j],a,c,tone)
@@ -1164,16 +1192,43 @@ function saltLighter(laden){
   for(let i=1;i<sections.length;i++){
     const [x,a,h]=sections[i-1],[u,c,t]=sections[i]
     for(const d of [-1,1]){
-      b.quad([x,.013,d*a*.62],[x,h,d*a],[u,t,d*c],[u,.013,d*c*.62],'#577c77')
-      b.quad([x,h-.028,d*a],[x,h+.014,d*a],[u,t+.014,d*c],[u,t-.028,d*c],'#d1a36b')
+      const plank=(lo,hi,w0,w1,tint)=>b.quad([x,h*lo,d*a*w0],[x,h*hi,d*a*w1],[u,t*hi,d*c*w1],[u,t*lo,d*c*w0],tint)
+      plank(.06,.40,.57,.82,'#344e51')
+      plank(.40,.86,.82,1,'#477b78')
+      plank(.86,1.04,1,1,'#deb57b')
     }
-    b.quad([x,h,-a],[x,h,a],[u,t,c],[u,t,-c],'#b18352')
+    if(i===3||i===4){
+      const along=(v,z,drop=0)=>[x+(u-x)*v,h+(t-h)*v-drop,z]
+      const deck=(v,side)=>along(v,side*(a+(c-a)*v))
+      const start=i===3?.28:0,end=i===3?1:.40,half=.116
+      for(const side of [-1,1]){
+        b.quad(deck(start,side),along(start,side*half),along(end,side*half),deck(end,side),'#bb9568')
+        b.quad(along(start,side*half),along(start,side*half,.063),along(end,side*half,.063),along(end,side*half),'#795c49')
+      }
+      b.quad(along(start,-half,.063),along(start,half,.063),along(end,half,.063),along(end,-half,.063),'#795f48')
+      const stop=i===3?start:end
+      b.quad(along(stop,-half),along(stop,half),along(stop,half,.063),along(stop,-half,.063),'#886849')
+      const d=i===3?0:end,e=i===3?start:1
+      b.quad(deck(d,-1),deck(d,1),deck(e,1),deck(e,-1),'#ae8b63')
+    }else b.quad([x,h,-a],[x,h,a],[u,t,c],[u,t,-c],'#ae8b63')
   }
-  for(const x of [-.43,-.13])for(const z of [-.145,.145])beam(b,[x,.16,z],[x,.43,z],.014,'#7f6042')
-  for(let i=0;i<4;i++){
-    const x=-.48+i*.105,c=i%2?'#bd7656':'#f0cd93'
-    b.quad([x,.43,-.18],[x+.105,.43,-.18],[x+.105,.49,0],[x,.49,0],c)
-    b.quad([x,.49,0],[x+.105,.49,0],[x+.105,.43,.18],[x,.43,.18],c)
+  // Low sprung canvas over hoops, with the forward well left open for the real load.
+  for(const x of [-.46,-.28,-.10])for(const side of [-1,1])
+    beam(b,[x,.13,side*.16],[x,.37,side*.16],.015,'#594c3d')
+  const hood=[[-.49,.89],[-.46,1],[-.28,1.04],[-.10,1],[-.075,.93]]
+  const arch=[[-.18,.35],[-.15,.435],[-.083,.486],[0,.498],[.083,.486],[.15,.435],[.18,.35]]
+  for(let i=1;i<hood.length;i++)for(let j=1;j<arch.length;j++){
+    const cloth=(k,l)=>[hood[k][0],.34+(arch[l][1]-.34)*hood[k][1],arch[l][0]*hood[k][1]]
+    const tint=i===1||i===4?'#e0c893':['#427b83','#578e99','#68a3a5','#74a7a4','#5b8d94','#3b6972'][j-1]
+    b.quad(cloth(i-1,j-1),cloth(i,j-1),cloth(i,j),cloth(i-1,j),tint)
+  }
+  for(const side of [-1,1]){
+    const z=side*.208
+    beam(b,[-.04,.17,z],[.20,.17,z],.014,'#c99356')
+    for(const u of [-.17,.23]){
+      beam(b,[u,.18,z],[u+.012,.095,z+side*.019],.010,'#dfbc82')
+      rings(b,u+.012,.044,z+side*.019,[[.026,0],[.037,.025],[.032,.074],[.018,.087]],6,'#815b43')
+    }
   }
   beam(b,[.37,.18,-.085],[.39,.73,-.085],.014,'#866747')
   relayPennon(b,.39,.78,-.085)
@@ -1268,12 +1323,19 @@ function wardLane(b,stops,surface,width=1){
     const a=stops[i-1],c=stops[i],length=Math.hypot(c[0]-a[0],c[1]-a[1]),steps=Math.ceil(length/.09)
     for(let j=i===1?0:1;j<=steps;j++){
       const t=j/steps,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t
-      const row=[-.080,-.052,.055,.080].map(d=>{
+      const verge=.128+.014*Math.sin(x*5+z*3)
+      const row=[-verge,-.077,-.049,.049,.077,verge].map(d=>{
         const u=x+width*d*(c[1]-a[1])/length,v=z-width*d*(c[0]-a[0])/length
         return [u,surface(u,v).y+.023,v]
       })
       b.id=surface(x,z).id
-      if(last)for(let h=0;h<3;h++)b.quad(last[h],row[h],row[h+1],last[h+1],h===1?'#cfac79':'#b29169')
+      // The pale wheel runs frame a worn, grass-tinted crown; the shoulders
+      // follow the same sampled ground as the road across parcel boundaries.
+      if(last){
+        const shoulder=color('#a7a378',.97+.055*Math.sin(x*2.1-z*1.6))
+        const paints=[shoulder,'#d0b386','#baa87b','#d0b386',shoulder]
+        for(let h=0;h<paints.length;h++)b.quad(last[h],row[h],row[h+1],last[h+1],paints[h])
+      }
       last=row
     }
   }
@@ -1550,7 +1612,21 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   const point=(dx,dy,dz)=>[x+dx,y+dy,z+dz]
   for(const side of [-1,1]){
     const start=b.positions.length
-    b.quad(point(-.40,.53,side*.26),point(.40,.53,side*.26),point(.40,.72,side*.065),point(-.40,.72,side*.065),side>0?'#ad6449':'#c47c54')
+    // Overlapping courses throw their own short eave shadows. Keep the open
+    // centre vent and the original timber footprint legible from chart height.
+    const clays=side>0?['#aa664e','#ae7056','#a66651']:['#bd815d','#c38964','#b87c5e']
+    for(let course=0;course<3;course++){
+      const low=course/3,high=(course+1)/3
+      const tile=(u,v,lift)=>point(u,.53+.19*v+lift,side*(.26-.195*v))
+      const offset=course%2*.066
+      for(let j=-1;j<6;j++){
+        const u=Math.max(-.40,-.40+j*.134+offset),v=Math.min(.40,-.40+(j+1)*.134+offset)
+        if(v<=u)continue
+        const crown=.008+(j+2)%3*.0018
+        b.quad(tile(u,low,.001),tile(v,low,.001),tile(v,low,crown),tile(u,low,crown),'#8a5545')
+        b.quad(tile(u,low,crown),tile(v,low,crown),tile(v,high,.002),tile(u,high,.002),clays[(j+course+3)%3])
+      }
+    }
     mark(start)
     const end=side===1?.055:.33
     b.quad(point(-.33,.23,side*.185),point(end,.23,side*.185),point(end,.49,side*.185),point(-.33,.49,side*.185),'#557d79')
@@ -1596,7 +1672,33 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
         flood.push([pt(-.008,height),pt(lip+(height-.035)*1.25,height)])
       }
     }
-    strip(bank,['#c9b993','#917b5e','#a7ae73','#899e6f','#c9bc92'])
+    strip(bank,['#a49f80','#83785d','#99a576','#85946b','#b6ad89'])
+    if(lots>=1&&side===1){
+      // Alder planks retain the worked bank, following its original bend. The
+      // dark wet line sits below a bleached rubbing wale, clear of the high walk.
+      for(let i=2;i<=4;i++){
+        const a=bank[i-1][1],c=bank[i][1]
+        const end=(t,h)=>[a[0]+t*(c[0]-a[0]),h,a[2]+t*(c[2]-a[2])]
+        for(let j=0;j<4;j++){
+          const u=j/4,v=(j+.95)/4
+          b.quad(end(u,-.018),end(v,-.018),end(v,.047),end(u,.047),'#526b60')
+          b.quad(end(u,.047),end(v,.047),end(v,.105),end(u,.105),j%2?'#997b59':'#a38965')
+        }
+        beam(b,end(0,.104),end(1,.104),.016,'#ccaf80')
+      }
+    }
+    if(side===-1){
+      // Three fans of saltmarsh grass grow in the quieter silt outside the landing.
+      for(const i of [1,3,5]){
+        const [x,y,z]=bank[i][2]
+        for(let j=0;j<7;j++){
+          const u=x+.038*(j%3),v=z+.034*Math.floor(j/3),lean=(j-3)*.018
+          const tip=[u+lean,y+.085+noise(i*9+j)*.075,v+.04]
+          b.tri([u-.016,y-.015,v],[u+.016,y-.015,v],tip,j%2?'#849660':'#a8a75d')
+          b.tri([u,y-.012,v-.014],[u,y-.012,v+.016],tip,'#70885e')
+        }
+      }
+    }
     if(phase==='broken'||phase==='highwalk')strip(flood,side===1?['#75aaa3']:['#6ca19c'])
     if(lots>=1&&side===1){
       const raised=phase==='shored'||phase==='highwalk'

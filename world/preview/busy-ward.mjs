@@ -5,9 +5,11 @@ import {execFileSync} from 'node:child_process'
 
 // Observe the ordinary camera and the result of genuine pointer events. No game-state or picking overrides.
 const oldYard=process.argv.includes('--yard-before')
-const study=oldYard||process.argv.includes('--yard-study')
-const studyDir=path.join('outputs','reedbank-workyard',oldYard?'before':'after')
+const scenic=process.argv.find(arg=>/^--quayside=(before|after)$/.test(arg))?.split('=')[1]
+const study=oldYard||process.argv.includes('--yard-study')||Boolean(scenic)
+const studyDir=scenic?path.join('outputs','quayside-light',scenic):path.join('outputs','reedbank-workyard',oldYard?'before':'after')
 export async function observeWard(page){
+  if(scenic==='before')await page.route('**/coast-mesh.js',r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','54a2b47:world/coast-mesh.js'],{encoding:'utf8'})}))
   if(oldYard)await page.route('**/coast-mesh.js',r=>r.fulfill({contentType:'text/javascript',body:execFileSync('git',['show','21ce0fd:world/coast-mesh.js'],{encoding:'utf8'})}))
   await page.route('**/coast-camera.js',async route=>{
     const response=await route.fetch()
@@ -39,7 +41,7 @@ export async function observeWard(page){
       const samples={canopy:loft(-.82,.51,-.37),neighbor:new T.Vector3(geography[47].x,geography[47].y+.02,geography[47].z),roof:loft(0,.65,.14),floor:loft(0,.15,0),west:loft(-.348,.15,.222),east:loft(.347,.15,.223),
         apron:loft(.335,.03,.23),approach:quay(-.47,.19,-.32),jetty:quay(-1.40,.192,-1.04),
         crossing:quay(-1.20,.46,-.30),bales:paidSalt?.visible&&paidSalt.position.clone().add(new T.Vector3(0,.11,0)),
-        bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
+        hood:caravan&&caravan.localToWorld(new T.Vector3(-.28,.48,0)),bow:caravan&&caravan.localToWorld(new T.Vector3(.43,.16,.12)),boat:caravan&&caravan.position.clone().add(new T.Vector3(0,.21,0)),sack:liftSalt?.sack.position.clone().add(new T.Vector3(0,.10,0))}
       const pt=samples[key];if(!pt)return null
       pt.project(camera);const r=canvas.getBoundingClientRect(),x=(pt.x+1)*r.width/2+r.left,y=(1-pt.y)*r.height/2+r.top
       return {x,y,over:document.elementFromPoint(x,y)?.closest('button')?.getAttribute('aria-label')??document.elementFromPoint(x,y)?.closest('button')?.textContent??document.elementFromPoint(x,y)?.id,wide:isWide(),phase:canvas.dataset.relay,progress:liftSalt?(performance.now()-liftSalt.start)/780:marchTravel?(performance.now()-marchTravel.start)/marchTravel.duration:null}
@@ -54,6 +56,7 @@ export async function observeWard(page){
 export async function busyWard({pages,act,read,region,salt,reach,away,captures,setTime}){
   const out=path.join('outputs','busy-ward',process.argv.includes('--dock-trial')?'staging-trial':process.argv.includes('--original-view')?'original':'current')
   if(captures)await mkdir(out,{recursive:true})
+  if(scenic)await mkdir(studyDir,{recursive:true})
   const rows=[],original=process.argv.includes('--original-view'),hulls=[]
   async function yard(i){
     const p=pages[i];await region(i,'march')
@@ -164,12 +167,30 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     await p.bringToFront()
     await p.emulateMedia({reducedMotion:'no-preference'})
     await p.evaluate(()=>{const c=document.querySelector('#coast-canvas');window.wardPhases=[c.dataset.relay];new MutationObserver(()=>window.wardPhases.push(c.dataset.relay)).observe(c,{attributes:true,attributeFilter:['data-relay']})})
-    await p.locator('#deck-refresh').press('Enter')
-    await p.waitForFunction(()=>{
-      const q=window.wardPoint('boat')
-      return q?.phase==='sailing'&&q.progress>.77&&q.over==='coast-canvas'
+    const film=scenic&&!i&&process.argv.includes('--film-quay')
+      ?await (await import('../viewport-recording.mjs')).recordViewport(p.context(),p,path.join(studyDir,'rose-salt-arrival.webm')):null
+    if(scenic)await p.evaluate(()=>{
+      const c=document.querySelector('#coast-canvas'),frames=[]
+      let previous=0
+      function sample(now){
+        if(c.dataset.relay!=='sailing'){previous=0;return}
+        if(previous)frames.push(now-previous)
+        previous=now;requestAnimationFrame(sample)
+      }
+      new MutationObserver(records=>{
+        if(c.dataset.relay==='sailing'&&records.some(r=>r.oldValue!=='sailing'))requestAnimationFrame(sample)
+      }).observe(c,{attributes:true,attributeFilter:['data-relay'],attributeOldValue:true})
+      window.sailingIntervals=frames
     })
-    const sailing=await attempt(i,'boat','market','sailing')
+    await p.locator('#deck-refresh').press('Enter')
+    // Aim at the visible deck cover once it has entered the viewport. A point
+    // above the empty foredeck at the screen edge can already be water on tap-up.
+    const movingTarget=scenic?'hood':'boat'
+    await p.waitForFunction(key=>{
+      const q=window.wardPoint(key)
+      return q?.phase==='sailing'&&q.progress>.77&&q.over==='coast-canvas'&&q.x>22&&q.x<innerWidth-22
+    },movingTarget)
+    const sailing=await attempt(i,movingTarget,'market','sailing')
     assert.ok(sailing.ok&&sailing.onBoat&&sailing.phase==='sailing',JSON.stringify(sailing))
     await p.locator('#coast-canvas').press('Escape')
     await p.waitForFunction(()=>window.wardPoint('sack')?.phase==='unloading'&&window.wardPoint('sack').progress>=.46).catch(async e=>{
@@ -178,8 +199,10 @@ export async function busyWard({pages,act,read,region,salt,reach,away,captures,s
     const row=await attempt(i,'sack','market','unloading')
     assert.ok(row.ok&&row.onSack&&row.phase==='unloading',JSON.stringify(row))
     await p.waitForFunction(()=>window.wardPoint('boat')?.phase==='settled')
+    if(film)await film()
     await p.emulateMedia({reducedMotion:'reduce'})
     await frame(i)
+    if(scenic)console.log('SAIL FRAME MS',i,await p.evaluate(()=>{const f=window.sailingIntervals.sort((a,b)=>a-b);return {samples:f.length,median:f[Math.floor(f.length*.5)],p90:f[Math.floor(f.length*.9)]}}))
     const hull=await p.evaluate(()=>window.wardFit());hulls.push(hull);console.log('HULL',i,JSON.stringify(hull))
     if(!original||i===0)assert.equal(hull.clip,0)
     for(const key of ['boat','bow','bales','crossing']){
