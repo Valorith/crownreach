@@ -38,7 +38,13 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let paper=false,shelveBearings=false
   const paperHost=$('paper-chart'),viewButton=$('deck-view')
-  const drawPaper=paperChart(paperHost,{pickTile:(id,kind)=>pick(id,kind,true),pickStop:pickMarch,canInspect:()=>Boolean(coast)&&!disabled,inspect:()=>{setView(false);focusAfterZoom=true;positions(wide)}})
+  const chart=paperChart(paperHost,{
+    pickTile:(id,kind)=>pick(id,kind,true),pickStop:pickMarch,canInspect:()=>Boolean(coast)&&!disabled,
+    inspect(){
+      if(!coast||disabled){$('deck-name').focus({preventScroll:true});return}
+      setView(false);focusAfterZoom=true;positions(wide)
+    }
+  })
   function setView(flat){
     shelveBearings=flat && mode==='footing'
     paper=flat;paperHost.hidden=!flat;canvas.hidden=flat
@@ -616,7 +622,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     updateFiledSlip(v)
     if(unit==='well-cart'&&!v.interregions?.winter?.panLift?.cartDue)unit=null
     ctx.classList.toggle('shelved-bearings',paper&&shelveBearings&&mode==='footing')
-    if(paper)drawPaper(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
+    if(paper)chart.draw(v,mode==='march'?station:unit==='Alder ferry'?'alder-ferry':choice==null?'':'tile-'+choice)
     const crewFree=k&&!k.order&&!k.cargo&&!v.interregions?.own?.cargo
     offerMillFreight(v,crewFree)
     if(!crewFree)survey=null
@@ -939,7 +945,9 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   $('deck-close').onclick=busyRun(async()=>{
     if(mode==='moor'){leaveSurvey();return}
     if(readingFerryReturn(state)||(mode==='march'&&returnReceipt?.site===station&&!returnReceipt.stamp&&state.homecoming?.delivery))await acknowledge()
-    pick(null);canvas.focus({preventScroll:true})
+    pick(null)
+    if(paper)chart.focusMap()
+    else canvas.focus({preventScroll:true})
   })
   $('deck-plus').onclick=()=>coast?.zoom(.72);$('deck-minus').onclick=()=>coast?.zoom(1.42)
   $('deck-home').onclick=()=>pick(state.me?.home??state.entrance?.capital??0,null,true)

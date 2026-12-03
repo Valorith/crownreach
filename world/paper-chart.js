@@ -38,9 +38,11 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   let lastPlace=null,geometry='',highlight,targets=new Map(),landmarks=new Map()
   const territory=new Map()
   let manifest,manifestText='',workyard,workyardKey=''
-  function activate(key){
+  let opener=places
+  function activate(key,control=places){
     const target=targets.get(key)
     if(!target)return
+    opener=control
     if(target.tile!=null)pickTile(target.tile,target.unit)
     else pickStop(key)
   }
@@ -57,8 +59,8 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
   map.addEventListener('pointercancel',()=>{press=null;dragged=true})
   map.addEventListener('click',e=>{
     if(e.detail && dragged)return
-    const visit=e.target.closest('[data-inspect]')?.dataset.inspect
-    if(visit){activate(visit);if(canInspect())inspect();return}
+    const button=e.target.closest('button[data-inspect]')
+    if(button){activate(button.dataset.inspect,button);inspect();return}
     activate(e.target.closest('[data-place]')?.dataset.place)
   })
   function regionMark(parent,xy,label,key,able){
@@ -199,7 +201,7 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
     const x=Math.min(...xs)-80,y=Math.min(...ys)-100
     map.setAttribute('viewBox',[x,y,Math.max(...xs)-x+90,Math.max(...ys)-y+74].join(' '))
   }
-  return function draw(v,key){
+  function draw(v,key){
     const available=regions.filter(({land})=>land===ochre?v.interregions:land===whiteReach?v.interregions?.winter:v.interregions?.jungle)
     const signature=[v.owners.length,Boolean(v.ferry),canInspect(),...available.map(r=>r.land.id)].join('/')
     if(signature!==geometry){construct(v,available);geometry=signature}
@@ -259,4 +261,9 @@ export function paperChart(host,{pickTile,pickStop,inspect,canInspect}){
       }
     }
   }
+  return {draw,focusMap(){
+    const target=opener.isConnected&&opener.getClientRects().length?opener:places
+    // The last Tab may have panned the scrollable chart away from the landing.
+    target.focus();opener=places
+  }}
 }

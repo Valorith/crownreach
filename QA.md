@@ -1,5 +1,11 @@
 # Crownreach release checklist
 
+## Keyboard return from the chart to a port
+
+On `cda5174`, activating the Cairnwick landmark with WebGL disabled left keyboard focus on the mark while the inspector opened. Closing the inspector attempted to focus the hidden 3D canvas. The chart now focuses the selected port heading on inspection. Close returns to the actual landmark or the chart index, depending on how the player entered. At 390 px, suppressing scroll on return left the landmark center at x=484, outside the viewport. Normal focus scrolling brings it back on screen. The 3D path continues to return control to the playable canvas.
+
+Run `npm.cmd run build:unified` followed by `node tests/chart-booking-access.mjs`. Two fixture captains on the packaged local Worker produced a booked Marsh net boat and a dust-delayed Red Notch crossing. Both marks exposed the concrete reason in their accessible names. In each of four Chrome runs the reader inspected Cairnwick, cancelled a quote with Escape, deliberately confirmed a pitch run and withdrew it. The two WebGL runs also kept the selected station and filed order through both view switches. Keyboard-only chart runs with WebGL disabled checked both landmark and index return at 1264 and 390 CSS pixels. Native Chrome page zoom in a disposable profile doubled the pixel ratio (1 to 2) and halved the viewport from 1264 to 632 CSS pixels. The confirmation remained reachable at 632 × 377 and on the emulated 390 × 844 touch screen. Tests check the accessibility tree and actual focus. Screen-reader speech and physical phones remain unverified.
+
 ## Cairnwick's ice runner
 
 At the original station camera on `a3b0ee2`, the loaded private sled overlapped the stock rack. A settled ice delay left the sled in its ready pose. The packing way now sits below the rack between wind-cut banks. The same closed pitch keg has an iron hoop, lid seam and bung in the rack, loading animation and sled. On the captain's first witnessed hold the sled plants its iron brake over 370 ms. On a cold visit or with reduced motion the brake is already down. It lifts during the next actual movement. The existing Blue Gate lights still show the crossing forecast for a new booking.
