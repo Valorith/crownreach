@@ -28,15 +28,42 @@ function fern(b,x,y,z,size,seed){
   for(let i=0;i<6;i++)leaf(b,x,y+.04,z,seed+i*1.05,size*(.6+.4*noise(i+seed)),size*.14,i%2?'#829c57':'#5d905f')
   if(seed%3===0)rings(b,x,y+.03,z,[[.029,0],[.04,.13],[.014,.20]],5,'#d28959',seed)
 }
-function hall(b,x,y,z,openRoof=false){
-  for(const dx of [-.40,.40])for(const dz of [-.30,.04])beam(b,[x+dx,y-.34,z+dz],[x+dx,y+.56,z+dz],.031,'#785c46')
+function landingDeck(b,x,y,z,postHeight=()=>.56){
+  for(const dx of [-.40,.40])for(const dz of [-.30,.04])beam(b,[x+dx,y-.34,z+dz],[x+dx,y+postHeight(dx,dz),z+dz],.031,'#785c46')
   for(let i=0;i<8;i++){const u=x-.49+i*.124;b.quad([u,y,z-.37],[u+.12,y,z-.37],[u+.12,y,z+.39],[u,y,z+.39],i%2?'#b58d63':'#aa835b')}
-  // The eaves rise away from the working side so the shuttle and warp stay visible.
-  for(let i=0;!openRoof&&i<7;i++){
-    const u=x-.52+i*.15,t=i%2?'#567b76':'#72958a'
-    b.quad([u,y+.53,z-.40],[u+.16,y+.53,z-.40],[u+.18,y+.77,z-.12],[u+.02,y+.77,z-.12],t)
-    b.quad([u+.02,y+.77,z-.12],[u+.18,y+.77,z-.12],[u+.14,y+.55,z+.07],[u,y+.55,z+.07],t)
+}
+
+// A split-cane hood shelters the relay crew. Leave the front of the deck clear for boats.
+function bendLanding(b,x,z){
+  const y=.42
+  landingDeck(b,x,y,z,(dx,dz)=>(dx<0 ? .65 : .83)-(dz>0 ? .15 : .115))
+  const ribs=[[-.52,.15,.71],[-.39,.24,.65],[-.15,.25,.62],[.12,.25,.64],[.34,.23,.76],[.53,.14,.96]]
+  const cover=([u,width,rise],side,edge)=>[
+    x+u,y+rise-(edge ? .16 : 0),z-.15+(edge ? side*width : 0)
+  ]
+  for(let i=1;i<ribs.length;i++){
+    const left=ribs[i-1],right=ribs[i]
+    for(const side of [-1,1]){
+      const a=cover(left,side,true),b1=cover(right,side,true)
+      const c=cover(right,side,false),d=cover(left,side,false)
+      b.quad(a,b1,c,d,side===1?(i%2?'#468879':'#508f7f'):'#6b9e81')
+      b.quad(a,[a[0],a[1]-.045,a[2]], [b1[0],b1[1]-.045,b1[2]],b1,'#c39861')
+    }
+    beam(b,cover(left,0,false),cover(right,0,false),.023,'#c49d63')
   }
+  // Two stored paddles on the back rail. These are fittings, independent of cargo or river level.
+  beam(b,[x-.40,y+.31,z-.075],[x+.40,y+.31,z-.075],.024,'#886044')
+  for(const [u,h] of [[-.20,.46],[.07,.51]]){
+    const blade=(side,lift)=>[x+u+side+.31*lift,y+.035+lift,z-.04-.045*lift]
+    beam(b,blade(0,.16),blade(0,h),.017,'#cdab77')
+    b.quad(blade(-.067,.09),blade(0,.0),blade(.067,.09),blade(.044,.22),'#cc9151')
+    b.tri(blade(-.067,.09),blade(.044,.22),blade(-.035,.23),'#e4ba77')
+  }
+  // The upturned river end rests on a fork above its original post.
+  beam(b,[x+.40,y+.46,z+.04],[x+.49,y+.81,z-.12],.029,'#916a45')
+}
+function loomPlatform(b,x,y,z){
+  landingDeck(b,x,y,z)
   // A dark wooden beater makes the pale warp readable from overhead.
   b.quad([x-.30,y+.05,z+.12],[x+.30,y+.05,z+.12],[x+.30,y+.34,z+.27],[x-.30,y+.34,z+.27],'#654a41')
   for(const dx of [-.33,.33])beam(b,[x+dx,y+.03,z+.25],[x+dx,y+.39,z+.28],.026,'#6d4c3f')
@@ -283,7 +310,7 @@ function sedgeSpinner(b,x,z){
   }
 }
 function sedgeHouse(b,x,z){
-  hall(b,x,.69,z,true)
+  loomPlatform(b,x,.69,z)
   // Overlapping palm mats follow a shallow camber and rise clear of the working side.
   for(let j=0;j<4;j++)for(let i=0;i<6;i++){
     const u=-.56+i*.186,v=-.53+j*.158
@@ -406,7 +433,7 @@ export function buildRainward(){
         sedgeReeds(b,x-.58,floor(-.58,.43),z+.43,seed,.25)
         fanPalm(b,x+.39,floor(.39,-.59),z-.59,.55,.6)
         for(let j=0;j<4;j++)beam(b,[x+.56+j*.04,y,z-.29],[x+.55+j*.045,y+.39,z-.27],.018,'#c9aa68')
-      }else if(id==='bend'){hall(b,x,.42,z);fern(b,x-.56,y,z+.16,.31,seed)}
+      }else if(id==='bend'){bendLanding(b,x,z);fern(b,x-.56,y,z+.16,.31,seed)}
     }else if(terraceBank){
       if(kind==='f'||kind==='H')riverFig(b,x-.39,floor(-.39,-.39),z-.39,.75+.46*noise(seed),seed)
       if(kind!=='s')fanPalm(b,x+.23,floor(.23,-.16),z-.16,.49+.22*noise(seed+1),seed)
