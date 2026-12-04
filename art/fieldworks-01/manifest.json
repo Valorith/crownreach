@@ -1,0 +1,191 @@
+{
+  "edition": 1,
+  "models": [
+    {
+      "id": "harbour-pilot",
+      "name": "Harbour pilot",
+      "region": "Coast",
+      "kind": "unit",
+      "file": "models/harbour-pilot.glb",
+      "triangles": 1680,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.15
+        ],
+        [
+          0.259,
+          0.992,
+          0.215
+        ]
+      ]
+    },
+    {
+      "id": "sail-cutters-loft",
+      "name": "Sail-cutter’s loft",
+      "region": "Coast",
+      "kind": "structure",
+      "file": "models/sail-cutters-loft.glb",
+      "triangles": 2464,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.747,
+          0,
+          -0.53
+        ],
+        [
+          0.817,
+          1.471,
+          0.53
+        ]
+      ]
+    },
+    {
+      "id": "salt-pack-mule",
+      "name": "Salt pack mule",
+      "region": "Ochre March",
+      "kind": "unit",
+      "file": "models/salt-pack-mule.glb",
+      "triangles": 2940,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.341,
+          -0.001,
+          -0.469
+        ],
+        [
+          0.341,
+          1.186,
+          0.657
+        ]
+      ]
+    },
+    {
+      "id": "draw-well",
+      "name": "Tamarisk draw well",
+      "region": "Ochre March",
+      "kind": "structure",
+      "file": "models/draw-well.glb",
+      "triangles": 2900,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.795,
+          0,
+          -0.63
+        ],
+        [
+          0.766,
+          1.26,
+          0.695
+        ]
+      ]
+    },
+    {
+      "id": "pitch-sledge",
+      "name": "Pitch sledge",
+      "region": "White Reach",
+      "kind": "unit",
+      "file": "models/pitch-sledge.glb",
+      "triangles": 2116,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.238,
+          0.002,
+          -0.613
+        ],
+        [
+          0.238,
+          0.575,
+          0.689
+        ]
+      ]
+    },
+    {
+      "id": "pitch-kiln",
+      "name": "Snowcap pitch kiln",
+      "region": "White Reach",
+      "kind": "structure",
+      "file": "models/pitch-kiln.glb",
+      "triangles": 2596,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.75,
+          0,
+          -0.61
+        ],
+        [
+          0.554,
+          1.13,
+          0.55
+        ]
+      ]
+    },
+    {
+      "id": "reed-poler",
+      "name": "Reed poler",
+      "region": "Rainward",
+      "kind": "unit",
+      "file": "models/reed-poler.glb",
+      "triangles": 2800,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.237,
+          -0.004,
+          -0.798
+        ],
+        [
+          0.419,
+          0.669,
+          0.798
+        ]
+      ]
+    },
+    {
+      "id": "cordwalk",
+      "name": "Stilt cordwalk",
+      "region": "Rainward",
+      "kind": "structure",
+      "file": "models/cordwalk.glb",
+      "triangles": 4664,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.692,
+          0,
+          -0.405
+        ],
+        [
+          0.691,
+          1.118,
+          0.405
+        ]
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "mark": "linen",
+      "file": "icons/linen.svg"
+    },
+    {
+      "mark": "salt",
+      "file": "icons/salt.svg"
+    },
+    {
+      "mark": "resin",
+      "file": "icons/resin.svg"
+    },
+    {
+      "mark": "coil",
+      "file": "icons/coil.svg"
+    }
+  ]
+}
