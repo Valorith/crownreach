@@ -21,6 +21,10 @@ function preview(recipe){
 export async function cabinet(data,dirty){
   const r=await fetch('/catalog/miniatures');if(!r.ok)throw Error('Cannot load workshop miniatures.')
   const stock=await r.json()
+  const pageSize=24,more=document.createElement('button')
+  let limit=pageSize
+  more.type='button';$('asset-grid').after(more)
+  more.onclick=()=>{limit+=pageSize;draw()}
   let file=null,generation=0
   function status(s){$('asset-status').textContent=s}
   function record(){return data.assets.find(a=>a.id===$('asset-key').value)}
@@ -32,13 +36,14 @@ export async function cabinet(data,dirty){
   }
   function draw(){
     const q=$('asset-search').value.toLowerCase().trim(),kind=$('asset-filter').value,grid=$('asset-grid');grid.replaceChildren()
-    const rows=[...stock,...data.assets.map(a=>({...a,name:a.versions.at(-1).name}))]
-    for(const a of rows){
-      if(kind&&a.kind!==kind||![a.name,a.id,a.region??'',a.kind].join(' ').toLowerCase().includes(q))continue
+    const rows=[...data.assets.map(a=>({...a,name:a.versions.at(-1).name})),...stock]
+    const matches=rows.filter(a=>(!kind||a.kind===kind)&&[a.name,a.id,a.region,a.category,a.kind,...(a.tags??[])].join(' ').toLowerCase().includes(q))
+    for(const a of matches.slice(0,limit)){
       const fig=document.createElement('figure'),caption=document.createElement('figcaption'),detail=document.createElement('small')
       if(a.thumb){
         const img=new Image();img.loading='lazy';img.src=a.thumb;img.alt='';fig.append(img);detail.textContent=a.region+' · '+a.kind
         const link=document.createElement('a');link.href=a.original;link.download=a.id+'.glb';link.textContent='Original GLB';link.setAttribute('aria-label','Download '+a.name+' GLB');detail.append(' · ',link)
+        const board=document.createElement('a');board.href='/?original='+encodeURIComponent(a.id);board.textContent='View on board';board.setAttribute('aria-label','Preview '+a.name+' on board');detail.append(' · ',board)
       }
       else{
         const sample=document.createElement('div');fig.append(sample)
@@ -58,9 +63,11 @@ export async function cabinet(data,dirty){
       caption.textContent=a.name;caption.append(detail);fig.append(caption);grid.append(fig)
     }
     if(!grid.childNodes.length)grid.textContent='No matching assets.'
+    more.hidden=matches.length<=limit
+    more.textContent='Show '+Math.min(pageSize,Math.max(0,matches.length-limit))+' more assets'
   }
   for(const [kind,recipe] of Object.entries(examples))$('sample-'+kind).href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(recipe,null,2))
-  $('asset-search').oninput=draw;$('asset-filter').onchange=draw;$('asset-key').oninput=ready
+  $('asset-search').oninput=$('asset-filter').onchange=()=>{limit=pageSize;draw()};$('asset-key').oninput=ready
   $('asset-file').onchange=async()=>{
     const token=++generation;file=null;ready();$('asset-proof').replaceChildren()
     try{

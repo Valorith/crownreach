@@ -63,15 +63,21 @@ export default {
           const row=await db.prepare('SELECT mesh FROM crownreach_harbour_mesh WHERE digest=?').bind(meshFile[1]).first()
           return row?new Response(new Uint8Array(row.mesh),{headers:{...headers,'Content-Type':'model/gltf-binary'}}):json(404,'Unknown model version.')
         }
-        const [type,body]=desk[path]
+        const [type,body,encoding]=desk[path]
+        if(encoding==='gzip'){
+          const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
+          return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
+        }
         const binary=type==='image/png'||type==='model/gltf-binary'
         return new Response(binary?Uint8Array.from(atob(body),c=>c.charCodeAt(0)):body,{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
       }
       if(path==='/'){
         const admin=operator(env,user.subject),mesh=url.searchParams.get('specimen')??''
         if(!admin)return html(assets['/'])
-        const preview=/^[a-f0-9]{64}$/.test(mesh)
-        const brand='<a class="workshop-brand" '+(preview?'id="catalog-proof" data-mesh="'+mesh+'" ':'')+'href="/catalog"><b>Crownreach</b><small>'+(preview?'Model preview · back to register':'Harbour register')+'</small></a>'
+        const original=url.searchParams.get('original')??''
+        const known=/^[a-z][a-z0-9-]{0,39}$/.test(original)&&Object.hasOwn(desk,'/catalog/originals/'+original+'.glb')
+        const preview=known||/^[a-f0-9]{64}$/.test(mesh)
+        const brand='<a class="workshop-brand" '+(preview?'id="catalog-proof" data-mesh="'+(known?'original:'+original:mesh)+'" ':'')+'href="/catalog"><b>Crownreach</b><small>'+(preview?'Model preview · back to register':'Harbour register')+'</small></a>'
         return html(assets['/'].replace('<b class="shared-brand">Crownreach</b>',brand).replace('</header>','<a href="/catalog">Harbour register</a></header>'))
       }
       if(post&&request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json(415,'Send a JSON order.')

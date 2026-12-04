@@ -738,7 +738,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     marketOpen.hidden=!stand
     if(stand){
       const label=(stand.house?'Visit house market':'Open market')+' · '+stand.stalls.length+(stand.stalls.length===1?' stall':' stalls')
-      if(marketOpen.dataset.label!==label){marketOpen.dataset.label=label;marketOpen.innerHTML=markSvg('awning')+'<span></span>';marketOpen.lastChild.textContent=label}
+      if(marketOpen.dataset.label!==label){marketOpen.dataset.label=label;marketOpen.innerHTML=markSvg('beam-scales')+'<span></span>';marketOpen.lastChild.textContent=label}
       marketOpen.onclick=()=>openMarket(stand.tile)
     }
     if(book){

@@ -1637,7 +1637,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   })
   async function previewMiniature(digest){
     if(document.getElementById('catalog-proof')?.dataset.mesh!==digest)return
-    const r=await fetch('/catalog/mesh/'+digest);if(!r.ok)throw Error('Model preview unavailable.')
+    const url=digest.startsWith('original:')?'/catalog/originals/'+digest.slice(9)+'.glb':'/catalog/mesh/'+digest
+    const r=await fetch(url);if(!r.ok)throw Error('Model preview unavailable.')
     const {readMiniature,modelGroup}=await import('/fieldworks-glb.js')
     const group=modelGroup(T,readMiniature(new Uint8Array(await r.arrayBuffer())))
     const parcel=35,p=geography[parcel],x=p.x+1.12,z=p.z+.65

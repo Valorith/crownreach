@@ -1,4 +1,5 @@
 import {readFile} from 'node:fs/promises'
+import {gzipSync} from 'node:zlib'
 import {assets as world} from '../world/assets.mjs'
 export async function registerAssets(at){
   const files=[],desk={}
@@ -15,13 +16,15 @@ export async function registerAssets(at){
     desk[url]=[type+'; charset=utf-8',body]
   }
   const collection=[]
-  for(const folder of ['fieldworks-01','fieldworks-02']){
+  for(const folder of ['fieldworks-01','fieldworks-02','fieldworks-03']){
     const manifest=JSON.parse(await source('art/'+folder+'/manifest.json','utf8'))
     for(const model of manifest.models){
-      const thumb='/catalog/miniatures/'+model.id+'.png'
-      desk[thumb]=['image/png',(await source('art/fieldworks-02/previews/'+model.id+'.png')).toString('base64')]
+      const thumb='/catalog/miniatures/'+model.id+(model.iconFile?'.svg':'.png')
+      desk[thumb]=model.iconFile
+        ? ['image/svg+xml',await source('art/'+folder+'/'+model.iconFile,'utf8')]
+        : ['image/png',(await source('art/fieldworks-02/previews/'+model.id+'.png')).toString('base64')]
       const original='/catalog/originals/'+model.id+'.glb'
-      desk[original]=['model/gltf-binary',(await source('art/'+folder+'/'+model.file)).toString('base64')]
+      desk[original]=['model/gltf-binary',gzipSync(await source('art/'+folder+'/'+model.file)).toString('base64'),'gzip']
       collection.push({...model,thumb,original,collection:folder})
     }
   }

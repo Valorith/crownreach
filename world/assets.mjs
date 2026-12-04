@@ -1,5 +1,6 @@
 export const assets = new Map([
   ['/workshop-marks.js',['world/workshop-marks.js','text/javascript']],
+  ['/waterfront-marks.js',['world/waterfront-marks.js','text/javascript']],
   ['/fieldworks-marks.js',['world/fieldworks-marks.js','text/javascript']],
   ['/asset-recipe.js',['world/asset-recipe.js','text/javascript']],
   ['/fieldworks-glb.js',['world/fieldworks-glb.js','text/javascript']],

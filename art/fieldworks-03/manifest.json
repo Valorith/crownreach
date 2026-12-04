@@ -1,0 +1,664 @@
+{
+  "collection": "fieldworks-03",
+  "source": "art/fieldworks-03/models.mjs",
+  "iconSource": "world/waterfront-marks.js",
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "watch-horn",
+      "name": "Watch horn caller",
+      "primaryPack": "land-military",
+      "category": "Military",
+      "region": "Coast",
+      "kind": "unit",
+      "icon": "watch-horn",
+      "file": "models/watch-horn.glb",
+      "iconFile": "icons/watch-horn.svg",
+      "version": 1,
+      "tags": [
+        "Military",
+        "Coast",
+        "unit",
+        "watch",
+        "signals",
+        "civic"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1208,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.18,
+          0,
+          -0.142
+        ],
+        [
+          0.405,
+          0.73,
+          0.31
+        ]
+      ],
+      "bytes": 40956,
+      "sha256": "2b407c18a15054e43b867a4eea4f503025076797a7deabeabe2f307863bea59c",
+      "iconSha256": "cc03368d8d70f2cb6751c35a03d089d8415db779d9ab8c84cfddabfb4d2a03a1"
+    },
+    {
+      "id": "ferry-steerer",
+      "name": "Ferry steerer",
+      "primaryPack": "naval-harbors",
+      "category": "Naval",
+      "region": "Rainward",
+      "kind": "unit",
+      "icon": "ferry-steerer",
+      "file": "models/ferry-steerer.glb",
+      "iconFile": "icons/ferry-steerer.svg",
+      "version": 1,
+      "tags": [
+        "Naval",
+        "Rainward",
+        "unit",
+        "river",
+        "crew",
+        "transport"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1388,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.395,
+          0,
+          -0.142
+        ],
+        [
+          0.306,
+          0.775,
+          0.178
+        ]
+      ],
+      "bytes": 49600,
+      "sha256": "e0db68ed77ef103b545d158242c70674b858bfbe8be81106ef402a4967fc25d8",
+      "iconSha256": "9d4796b5b2a2349645aa73728703a07a914a0e1a1a56ee9eda4b2fd89a974deb"
+    },
+    {
+      "id": "fruit-picker",
+      "name": "Fruit picker",
+      "primaryPack": "farming-husbandry",
+      "category": "Farming",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "fruit-picker",
+      "file": "models/fruit-picker.glb",
+      "iconFile": "icons/fruit-picker.svg",
+      "version": 1,
+      "tags": [
+        "Farming",
+        "Ochre March",
+        "unit",
+        "orchard",
+        "harvest",
+        "labor"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1572,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.311,
+          0,
+          -0.142
+        ],
+        [
+          0.291,
+          0.832,
+          0.219
+        ]
+      ],
+      "bytes": 47428,
+      "sha256": "443f5154428c6ea51f6f02649b3fe270dc4c8fce16b5a6b4f6b406cad6d2e89d",
+      "iconSha256": "d7813e0475e9b8b340abba1b549590d08a6e63078fb4038ff57aecba17306a4c"
+    },
+    {
+      "id": "jar-hawker",
+      "name": "Jar hawker",
+      "primaryPack": "commerce-markets",
+      "category": "Commerce",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "jar-hawker",
+      "file": "models/jar-hawker.glb",
+      "iconFile": "icons/jar-hawker.svg",
+      "version": 1,
+      "tags": [
+        "Commerce",
+        "Ochre March",
+        "unit",
+        "peddler",
+        "pottery",
+        "transport"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1412,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.389,
+          0,
+          -0.142
+        ],
+        [
+          0.389,
+          0.715,
+          0.17
+        ]
+      ],
+      "bytes": 44392,
+      "sha256": "ef5761267a5dbb4618b47feab7c91d3bc08112ff7fbdd3e5081f7d4f2a19a147",
+      "iconSha256": "4123495ec7f73861caa350273467405892aa66435a462f299f420f98773dfc24"
+    },
+    {
+      "id": "muster-drum",
+      "name": "Muster drum",
+      "primaryPack": "land-military",
+      "category": "Military",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "muster-drum",
+      "file": "models/muster-drum.glb",
+      "iconFile": "icons/muster-drum.svg",
+      "version": 1,
+      "tags": [
+        "Military",
+        "Coast",
+        "prop",
+        "assembly",
+        "signals",
+        "culture"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 816,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.278,
+          0,
+          -0.279
+        ],
+        [
+          0.279,
+          0.466,
+          0.279
+        ]
+      ],
+      "bytes": 35304,
+      "sha256": "f6ee51a7a5455f7f51e941d7a8565195ea7d8f8d2c93884cd354681769895f74",
+      "iconSha256": "a89d3f5f480b35d9d062ec81320f1f18327fbe54e234051c696232e5b47eaf3f"
+    },
+    {
+      "id": "hill-standard",
+      "name": "Hill standard",
+      "primaryPack": "land-military",
+      "category": "Military",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "hill-standard",
+      "file": "models/hill-standard.glb",
+      "iconFile": "icons/hill-standard.svg",
+      "version": 1,
+      "tags": [
+        "Military",
+        "Coast",
+        "prop",
+        "banner",
+        "border",
+        "frontier"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 376,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.19
+        ],
+        [
+          0.49,
+          1.192,
+          0.19
+        ]
+      ],
+      "bytes": 21292,
+      "sha256": "6b905907457a13afd777c9621dbe96c79e0c5efd269c687ecb7bb64e17879ebe",
+      "iconSha256": "9137a819f7dbf58ee7e54635db2cdff10a2cf7607c8795dedd7a8e85b3373284"
+    },
+    {
+      "id": "picket-shelter",
+      "name": "Picket shelter",
+      "primaryPack": "land-military",
+      "category": "Military",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "picket-shelter",
+      "file": "models/picket-shelter.glb",
+      "iconFile": "icons/picket-shelter.svg",
+      "version": 1,
+      "tags": [
+        "Military",
+        "White Reach",
+        "structure",
+        "outpost",
+        "camp",
+        "shelter"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 476,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.415,
+          0,
+          -0.47
+        ],
+        [
+          0.415,
+          0.712,
+          0.47
+        ]
+      ],
+      "bytes": 31608,
+      "sha256": "a3a975ce7b50f3dfee93d31e8bb74f1dfb70c45d09c20bf2fe34ff376a7e3e6d",
+      "iconSha256": "6041ab6fbaf8e8d87eeb2719a15d2336166b4fe48adbe480255949ce539e2c8f"
+    },
+    {
+      "id": "reed-coracle",
+      "name": "Reed coracle",
+      "primaryPack": "naval-harbors",
+      "category": "Naval",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "reed-coracle",
+      "file": "models/reed-coracle.glb",
+      "iconFile": "icons/reed-coracle.svg",
+      "version": 1,
+      "tags": [
+        "Naval",
+        "Rainward",
+        "vehicle",
+        "river",
+        "ferry",
+        "transport"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 336,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.507
+        ],
+        [
+          0.36,
+          0.257,
+          0.49
+        ]
+      ],
+      "bytes": 23936,
+      "sha256": "b589eab250fb188ee1d776c209bc121327b94da7caf6e11de950387b5503e8bf",
+      "iconSha256": "364c94bb34eebcafdd4cb87b8f68b8390c754aa47b6e895ca9ced15fcb870366"
+    },
+    {
+      "id": "spar-buoy",
+      "name": "Spar buoy",
+      "primaryPack": "naval-harbors",
+      "category": "Naval",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "spar-buoy",
+      "file": "models/spar-buoy.glb",
+      "iconFile": "icons/spar-buoy.svg",
+      "version": 1,
+      "tags": [
+        "Naval",
+        "Coast",
+        "prop",
+        "channel",
+        "navigation",
+        "weather"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 552,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.235,
+          0,
+          -0.235
+        ],
+        [
+          0.245,
+          0.817,
+          0.235
+        ]
+      ],
+      "bytes": 22680,
+      "sha256": "3a1db5f1360cd1374758c492b4ff875483658d76237a159485f588b39f1f4dec",
+      "iconSha256": "0cae39901f8534c2ebb062cc952ea2182c555e1e6f84bc55661ec4b52febf656"
+    },
+    {
+      "id": "quay-capstan",
+      "name": "Quay capstan",
+      "primaryPack": "naval-harbors",
+      "category": "Naval",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "quay-capstan",
+      "file": "models/quay-capstan.glb",
+      "iconFile": "icons/quay-capstan.svg",
+      "version": 1,
+      "tags": [
+        "Naval",
+        "Coast",
+        "structure",
+        "berth",
+        "mooring",
+        "engineering"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 908,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.374,
+          0,
+          -0.374
+        ],
+        [
+          0.374,
+          0.407,
+          0.374
+        ]
+      ],
+      "bytes": 24596,
+      "sha256": "3e301e0fb561468a4d027a3d20623f8bdecad41d0082aa670336e92eb773a36a",
+      "iconSha256": "5d5c1f62a75e7bc8e72964a0724eb32bf6439502e80d63ae5d0e4345c8d5c29f"
+    },
+    {
+      "id": "straw-skep",
+      "name": "Straw skep",
+      "primaryPack": "farming-husbandry",
+      "category": "Farming",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "straw-skep",
+      "file": "models/straw-skep.glb",
+      "iconFile": "icons/straw-skep.svg",
+      "version": 1,
+      "tags": [
+        "Farming",
+        "Coast",
+        "structure",
+        "apiary",
+        "pollination",
+        "ecology"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1396,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.314,
+          0,
+          -0.314
+        ],
+        [
+          0.314,
+          0.47,
+          0.314
+        ]
+      ],
+      "bytes": 34240,
+      "sha256": "0c59a716216397700f6ee782e2d891bc079340d5161fecace2adb811141c2918",
+      "iconSha256": "d6b7ea19c3add86ca75c1bfd15d3d51e11b628214464c5bd785801b508a8b9b3"
+    },
+    {
+      "id": "orchard-espalier",
+      "name": "Orchard espalier",
+      "primaryPack": "farming-husbandry",
+      "category": "Farming",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "orchard-espalier",
+      "file": "models/orchard-espalier.glb",
+      "iconFile": "icons/orchard-espalier.svg",
+      "version": 1,
+      "tags": [
+        "Farming",
+        "Ochre March",
+        "structure",
+        "orchard",
+        "trellis",
+        "cultivation"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.495,
+          0,
+          -0.035
+        ],
+        [
+          0.495,
+          0.862,
+          0.207
+        ]
+      ],
+      "bytes": 45220,
+      "sha256": "c7597dcf28d278b593146fa6f0028e8c59bdb1e6f5043028223e6b6d18a21805",
+      "iconSha256": "d38fd8e6d91e35d8ede107dc2d5b9fba7a70cdfb01953f55d48b7e050ca207e3"
+    },
+    {
+      "id": "grain-stook",
+      "name": "Grain stook",
+      "primaryPack": "farming-husbandry",
+      "category": "Farming",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "grain-stook",
+      "file": "models/grain-stook.glb",
+      "iconFile": "icons/grain-stook.svg",
+      "version": 1,
+      "tags": [
+        "Farming",
+        "Coast",
+        "prop",
+        "field",
+        "harvest",
+        "drying"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1504,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.257,
+          0,
+          -0.257
+        ],
+        [
+          0.257,
+          0.694,
+          0.257
+        ]
+      ],
+      "bytes": 54072,
+      "sha256": "58db2cb14a0c778e3864f8667b92e4b4c0528ca53f180582862e0f68522ab1a4",
+      "iconSha256": "96e7f932e804a0f0082d19ba0b901e47774f1f691016e69b55008138d92a5bec"
+    },
+    {
+      "id": "beam-scales",
+      "name": "Beam scales",
+      "primaryPack": "commerce-markets",
+      "category": "Commerce",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "beam-scales",
+      "file": "models/beam-scales.glb",
+      "iconFile": "icons/beam-scales.svg",
+      "version": 1,
+      "tags": [
+        "Commerce",
+        "Ochre March",
+        "prop",
+        "weighing",
+        "market",
+        "valuation"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Market inspection control (icon)",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 632,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.406,
+          0,
+          -0.126
+        ],
+        [
+          0.406,
+          0.675,
+          0.126
+        ]
+      ],
+      "bytes": 29184,
+      "sha256": "36d989f94ad0d7438057f87d5dc2c380ff5911dc9411859a57e5f5729cf514ea",
+      "iconSha256": "34771ba5870100e7bf7ee37c3ecb63ca7d2111e7874cd32bd2a1918360b3653d"
+    },
+    {
+      "id": "cloth-bolt-stall",
+      "name": "Cloth bolt stall",
+      "primaryPack": "commerce-markets",
+      "category": "Commerce",
+      "region": "Rainward",
+      "kind": "structure",
+      "icon": "cloth-bolt-stall",
+      "file": "models/cloth-bolt-stall.glb",
+      "iconFile": "icons/cloth-bolt-stall.svg",
+      "version": 1,
+      "tags": [
+        "Commerce",
+        "Rainward",
+        "structure",
+        "textiles",
+        "draper",
+        "craft"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 584,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.25
+        ],
+        [
+          0.41,
+          0.702,
+          0.31
+        ]
+      ],
+      "bytes": 39388,
+      "sha256": "222a9520cc99c165bc43188c44c5ce9febc5b4c10231264f5878a6fe1b7a3099",
+      "iconSha256": "611b1430319166de31194a8ea3687c6bed5b63f6071399059309728593103650"
+    },
+    {
+      "id": "toll-chest",
+      "name": "Toll chest",
+      "primaryPack": "commerce-markets",
+      "category": "Commerce",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "toll-chest",
+      "file": "models/toll-chest.glb",
+      "iconFile": "icons/toll-chest.svg",
+      "version": 1,
+      "tags": [
+        "Commerce",
+        "White Reach",
+        "prop",
+        "toll",
+        "crossing",
+        "civic"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Available for item icon selection",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 768,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.19
+        ],
+        [
+          0.29,
+          0.487,
+          0.227
+        ]
+      ],
+      "bytes": 64052,
+      "sha256": "9a5604128b55068491b271f947f6d467df11474a5f55e68099f473d36bcc4675",
+      "iconSha256": "8fcdeedfa3fd1b1f5708d1e7cc2a411c06106cea65e9d214ce586d448a61f773"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {fixture,captain,origin} from './fixtures/site-world.mjs'
-const out='outputs/harbour-register-02'
+const out='outputs/harbour-register-03'
 mkdirSync(out,{recursive:true})
 const f=fixture({legacy:false})
 let browser
@@ -14,7 +14,7 @@ try{
   async function profile(subject,width){
     const browserSession=captain(f),login=await browserSession.login(subject)
     const raw=login.headers.getSetCookie().find(c=>c.startsWith('__Host-crw_session=')).split(';')[0]
-    const ctx=await browser.newContext({viewport:{width,height:844},hasTouch:width<500,reducedMotion:'reduce',serviceWorkers:'block'})
+    const ctx=await browser.newContext({viewport:{width,height:844},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
     await ctx.addCookies([{name:'__Host-crw_session',value:raw.slice(raw.indexOf('=')+1),url:origin+'/',httpOnly:true,secure:true,sameSite:'Lax'}])
     await ctx.route('**/*',async route=>{
       const req=route.request();if(new URL(req.url()).origin!==origin)throw Error('External request')
@@ -26,7 +26,9 @@ try{
   }
   const admin=await profile('steward',1180),player=await profile('sailor',390)
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
-  assert.equal(await admin.locator('#asset-grid figure').count(),14)
+  assert.equal(await admin.locator('#asset-grid figure').count(),24)
+  await admin.getByRole('button',{name:'Show 6 more assets'}).click()
+  assert.equal(await admin.locator('#asset-grid figure').count(),30)
   const silhouettes=await admin.evaluate(async()=>{
     const {markIds,markSvg}=await import('/world-assets/item-marks.js'),counts=[]
     for(const size of [24,32]){
@@ -40,8 +42,8 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[76,76])
-  await admin.locator('#asset-filter').selectOption('unit');assert.equal(await admin.locator('#asset-grid figure').count(),6)
+  });assert.deepEqual(silhouettes,[92,92])
+  await admin.locator('#asset-filter').selectOption('unit');assert.equal(await admin.locator('#asset-grid figure').count(),10)
   await admin.locator('#asset-search').fill('ice');assert.equal(await admin.locator('#asset-grid figure').count(),1)
   await admin.locator('#asset-filter').selectOption('');await admin.locator('#asset-search').fill('')
   await admin.locator('#art-cabinet').scrollIntoViewIfNeeded();await admin.locator('#art-cabinet').screenshot({path:out+'/cabinet.png'})
@@ -101,6 +103,29 @@ try{
   })
   assert.equal(idle,0);console.log('Quay ward: 1376 triangles, one mesh, original scale 1; reduced-motion preview idle frames over 600 ms: '+idle)
   await admin.locator('#catalog-proof').click();await admin.locator('#art-cabinet').waitFor()
+  mkdirSync('outputs/fieldworks-03',{recursive:true})
+  for(const width of [1180,390]){
+    await admin.setViewportSize({width,height:844})
+    await admin.locator('#asset-search').fill('Commerce')
+    assert.equal(await admin.locator('#asset-grid figure').count(),4)
+    const show=admin.getByRole('link',{name:'Preview Beam scales on board'})
+    await show.focus()
+    if(width===390)await admin.locator('#art-cabinet').screenshot({path:'outputs/fieldworks-03/editor-390.png'})
+    const loads=[]
+    const track=req=>{if(req.url().includes('/catalog/originals/'))loads.push(new URL(req.url()).pathname)}
+    admin.on('request',track)
+    if(width===390)await show.tap();else await show.press('Enter')
+    await admin.locator('#catalog-proof[data-preview]').waitFor()
+    const model=JSON.parse(await admin.locator('#catalog-proof').getAttribute('data-preview'))
+    assert.equal(model.meshes,1);assert.equal(model.scale,1);assert.equal(model.parcel,35)
+    assert.deepEqual(loads,['/catalog/originals/beam-scales.glb'])
+    assert.equal(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+    if(width===1180)await admin.screenshot({path:'outputs/fieldworks-03/board-desktop.png'})
+    admin.off('request',track)
+    await admin.locator('#catalog-proof').click();await admin.locator('#art-cabinet').waitFor()
+  }
+  assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,before)
+  assert.equal(await player.evaluate(async()=>(await fetch('/catalog/originals/reed-coracle.glb')).status),403)
   assert.deepEqual(errors,[])
   console.log('PASS verified Google fixture sessions, desktop asset gallery, 390px keyboard icon search, import, draft and publish, player market renders pinned custom art, replace/retire/reload, zero browser errors.')
 }finally{await browser?.close();f.close()}
