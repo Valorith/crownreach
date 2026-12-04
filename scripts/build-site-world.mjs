@@ -27,7 +27,7 @@ const assets={'/mark.svg':await readFile(at('public/mark.svg'),'utf8')}
 await unifiedAssets(root,assets,{legacy:false})
 assert.ok(Object.keys(assets).every(p=>p==='/'||p==='/mark.svg'||p.startsWith('/world-assets/')))
 const {desk,files:deskFiles}=await registerAssets(at)
-const bundled=await build({absWorkingDir:root,entryPoints:['worker/site-world.js'],bundle:true,write:false,metafile:true,
+const bundled=await build({absWorkingDir:root,entryPoints:['worker/site-world.js'],bundle:true,write:false,metafile:true,preserveSymlinks:true,
   format:'esm',platform:'browser',target:'es2022',plugins:[{name:'site-world-assets',setup(ctx){
     ctx.onResolve({filter:/^crownreach:(assets|site-schema|desk)$/},args=>({path:args.path,namespace:'site-world'}))
     ctx.onLoad({filter:/.*/,namespace:'site-world'},args=>({contents:'export default '+JSON.stringify(args.path==='crownreach:desk'?desk:args.path.endsWith(':assets')?assets:schema)}))
