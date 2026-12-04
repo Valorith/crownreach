@@ -1,12 +1,22 @@
 # The harbour register
 
-## Use the register in the unified 3D game
+## Developer register in the single-binding Worker
+
+The default game exposes no editor. In a disposable copy of the v9 database, apply the optional schema in `world/catalog/optional-register.sql`, set `CROWNREACH_HARBOUR_REGISTER=enabled`, and set `CROWNREACH_DEVELOPER_SUBJECTS` to the explicitly authorized Google subjects. Both settings are server-only. A verified Google session whose subject matches may open **Harbour register** on the game masthead. Removing the flag or subject denies subsequent reads and writes. The old local pairing workflow below remains separate. Production configuration and migration require a separate release decision.
+
+The cabinet searches 14 original miniatures by name, region and role. The mark picker searches 76 icons. Imported JSON marks accept 1–8 bounded polygon layers. Small JSON models accept up to 96 vertices and 128 triangles. Binary GLB import accepts one embedded buffer, a matte material, vertex pigments, and indexed static triangles. A file may use up to 16 parts, 8,000 triangles and 384 KiB. External references, scripts, skins, textures and animation are outside the profile. GLB files are stored by content digest with a 48-file limit. A version can be reviewed at authored scale through **Preview on board**. Only the operator sees that private specimen. Leaving the preview removes it. Gameplay build slots and freight effect bindings keep their existing model rules.
+
+An imported version is immutable. Replacement produces a new version, and retirement removes it from new choices. Publication applies at first creation of a new world. Its copied edition holds the published items and just the artwork they reference. Active saves, cargo and orders keep their original edition. Drafts, retired unused art and operator grants are excluded. If the feature is enabled with absent register storage, reads that need the storage fail closed.
+
+For the isolated packaged test run `node scripts/build-site-world.mjs`, `node tests/harbour-release.mjs`, `node tests/harbour-mesh.mjs` and `node tests/harbour-browser.mjs`. The browser harness uses synthetic signed Google claims, the Worker entry point and disposable SQLite. Its HTTP requests are intercepted in-process.
+
+## Local paired register
 
 Run `npm.cmd start -- --fixture-accounts --register=workshop`. Sign in at the printed loopback game URL with a local fixture captain. In that same browser open `/catalog/access`, press **Request access**, then approve that request number in the running terminal. **Open register after approval** opens the editor. A second signed-in profile can play and read the published edition under **Logbook → Goods and buildings**. Editing requires both a valid server-verified session and explicit terminal approval for that session.
 
 Activation applies to the next new world. To play an edit, stop with Ctrl+C and relaunch with an unused name, for example `npm.cmd start -- --fixture-accounts --register=shipyard`. The local register lives in `.crownreach/unified-register/register.sqlite`; each named world's D1 store and session cookie are independent. Relaunch a previously used name to resume its original edition. Retirement reserves the stable ID and removes the offering from future editions. Captains already carrying the cargo or renovating the building can finish on their agreed terms. Adding `--temporary` makes the register and world disposable for that launch.
 
-The ordinary local game and the packaged Worker have no register editor by default. The Worker can play a world created with a published edition. Only published, circulating definitions are pinned into the world. Drafts and operator approvals stay in the loopback authoring process. A hosted register would require a separately authorized admin role and publishing workflow.
+The ordinary local game and the packaged Worker have no register editor by default. The local paired register keeps its drafts and approvals in the loopback authoring process. Published definitions travel with the world edition.
 
 Run `npm.cmd run test:register-world` for the authenticated browser and packaged Worker rehearsal. The older `npm.cmd run world:catalog` opens the standalone workshop described below.
 

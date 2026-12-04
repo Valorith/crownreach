@@ -1,0 +1,71 @@
+// Hand-drawn Crownreach dies. Each row has its own outline and engraved detail.
+const groups = {
+  'Pantry & cargo': ['#d7aa72', [
+    ['barley','Barley ear','M5 20 10 7l3-5 1 7 5-5-2 8-4 3-1 5z','M6 21 16 8m-6 6-2-4m5 1-1-5'],
+    ['honey','Honey comb','m3 9 4-6 7 1 2 4 5 2-1 7-6 4-6-2-5-4z','m4 9 5 1 4-5m-4 5 2 6 6 1m-6-1-3 3m8-10-4 3'],
+    ['loaf','Split loaf','M2 16Q3 6 13 5q8-1 9 7-1 6-11 8-7 1-9-4z','m9 8 2 4m3-6 2 4m-12 6q5 3 14-1'],
+    ['oil','Lamp oil','M9 3h6v3l-1 1v3q7 3 5 9-7 5-14 0-1-6 5-9V7L9 6z','M8 14q3-3 8-1m-7 5 2 1'],
+    ['wool','Carded wool','M4 17q-4-6 2-8-1-6 5-5 4-4 7 1 6 0 3 6 4 6-3 7-3 6-8 2-5 2-6-3z','M7 11q5-3 7 0m-4 4q4-2 6-1'],
+    ['bricks','Fired bricks','m2 14 7-4V7l9-3 4 4v6l-9 6-11-2z','m2 14 10 2 10-5M9 7l6 3 7-2m-7 2v4m-9 0 5-3m1 5v4'],
+    ['charcoal','Kiln charcoal','m2 14 4-7 7-3 5 2 4 8-5 6-8 1z','m6 7 5 3 2-6m-2 6-3 7 9 3m-3-7 4-7'],
+    ['copper','Copper ingot','m2 14 5-7 11-3 4 10-13 6z','m2 14 7 1 13-5m-13 5v5m-2-13 10 1'],
+    ['wax','Beeswax tapers','m3 18 2-12 4-1 2 5 2-7 4-1 1 6 3-1-1 13-9 2z','m6 7 2-5m6 2 1-3m3 7 1-4m-9 6-1 9'],
+    ['indigo','Indigo cake','m3 13 5-8 9-2 4 7-2 8-9 3-7-3z','m4 13 7 3 9-5m-9 5-1 5m1-12 4-2'],
+  ]],
+  'Workshop tools': ['#92ab9a', [
+    ['adze','Shipwright’s adze','M3 19 13 8l-2-3 8-3 3 5-7 3L6 22z','m12 4 3 5m1-4 4-1'],
+    ['mallet','Cooper’s mallet','m3 18 8-8-4-4 5-4 9 8-4 5-4-3-7 10z','m9 5 9 8m-7 3 2 1'],
+    ['awl','Sailmaker’s awl','m3 21 7-11q-1-2 1-4l4-3q3-2 6 2t-2 6l-5 2z','m9 11 4 3m2-7 3-2'],
+    ['shears','Cloth shears','M3 3 12 9l8-6-5 9 5 3q4 6-2 7-4 0-6-7-3 7-7 6-5-3 1-7l4-2z','m6 17-1 2 3-1m8-1 2 2 1-1'],
+    ['gauge','Carpenter’s square','M3 3h5v13h13v5H3z','m4 7 3 0m-3 4h2m6 6v3m4-3v2'],
+    ['needle','Netting shuttle','M4 21 7 9l10-7 4 1-4 10-9 8z','m8 16 7-10-4 9 6-4'],
+    ['spade','Peat spade','m4 20 1-7 5-2 6-7 4-2 2 3-4 4-2-1-5 6-1 6-4 2z','m6 18 3-4m9-9 2-1'],
+    ['tongs','Forge tongs','M4 3 9 6l4 4 6-7 2 3-6 7 4 8-3 1-4-8-7 7-2-2 7-8-5-3z','m11 11 2 2'],
+    ['brush','Pitch brush','m3 15 5-6 4 1 6-8 3 2-6 8 2 3-6 7z','m6 14 7 5m-5-5-3 4m6-2-3 4'],
+    ['auger','Hand auger','M3 5 6 2l7 4 4-3 4 2-7 7-2-1-5 11-2-1 4-12z','m6 4 5 3m-3 7 3 1m-5 2 3 1'],
+    ['pulley','Rigging block','M10 3q3-3 5 1l1 3q6 3 3 9l-5 5q-5 3-8-2-4-6 3-12z','M8 15a4 4 0 1 0 8 0 4 4 0 0 0-8 0m4-11 1 2'],
+    ['bellows','Forge bellows','M3 3 9 6q7-3 11 3 5 8-2 11-6 2-10-5L2 9l2-1 4 2z','m8 9 8 7m1-6 2 3'],
+  ]],
+  'Navigation & commands': ['#8eb0ad', [
+    ['anchor','Weigh anchor','M10 5a2 2 0 1 1 4 0l-1 2v9q3 0 5-4l-2-1 6-2-1 7-2-1q-2 5-7 7-6-2-8-7l-2 1-1-7 6 2-2 1q2 4 5 4V7z','M7 9h10'],
+    ['compass','Take a bearing','m12 2 3 5 5 2 2 5-4 5-6 3-7-4-3-6 4-6z','m7 17 3-7 7-4-3 8z'],
+    ['homePort','Home port','m2 12 10-9 10 9-3 1v6q-7 5-14 0v-6z','M9 17v-5h6v5m-10 1q7 4 14 0'],
+    ['survey','Survey site','m3 21 3-16 2-2 1 2-1 4 8-5 5 2-4 3-10 3-1 9z','m9 8 3 2m4-5 2 2'],
+    ['lookout','Lookout glass','m2 16 4-4 2 1 6-6 2 1 3-5 3 3-2 6-3-1-6 6-2-1-4 4z','m7 13 3 3m5-8 3 3'],
+    ['moor','Make fast','M2 9h7l2 2h3l2-3h6l-1 4-5 2 1 4h3v3H5v-3h2l1-4-5-1z','m7 17 10-3m-9 5 9-3'],
+    ['detour','Divert route','M3 20v-6l5-6h7V4l7 5-7 6v-4H9l-3 4v5z','M13 19h2m3-1h2'],
+    ['sound','Sound depth','M9 2h6l-1 3-1 9 4 5-5 3-5-3 4-5V5z','m4 7 3 1m10 0 3-1m-9 10 2 2'],
+    ['watch','Post a watch','m3 6 9-4 9 4-2 11-7 5-7-5z','m6 12q6-8 12 0-6 7-12 0zm6-2v4'],
+    ['oar','Row passage','M3 20 5 13l5-3 8-8 2 2-8 9-2 6-6 3z','m6 17 4-4'],
+    ['flag','Raise pennant','M4 22V3l3-1v2q5-4 9 0l6 1-6 6q-5-3-9 1v10z','m8 6 4-1'],
+    ['returnSlip','Return to berth','m2 9 7-7v5h7q7 1 6 8t-11 6v-4q7 2 7-3t-5-3H9v5z','M4 20h4'],
+  ]],
+  'Market & office': ['#d5b568', [
+    ['weighbeam','Weigh cargo','M10 6V3h4v3l7 2-2 2-1-1 4 7q-4 4-8 0l3-7-4-1v11l4 2v1H6l4-3V8l-4 1 3 7q-4 4-8 0l4-7-2 1-1-2z','M2 16h6m7 0h6'],
+    ['coinPurse','Coin purse','M7 3h10l-3 5q8 5 7 11-3 4-10 3-9 0-9-5l7-9z','M8 8h7m-6 7q5-5 7 0t-7 0'],
+    ['ledgerBook','Harbour book','m3 5 13-3 5 3-1 15-13 2-4-3z','m7 7 12-3M7 7v15m3-11 6-2m-6 6 5-1'],
+    ['charterSeal','Charter seal','M8 13q-4-1-3-6l4-4 6-1 5 4-1 6-3 2 2 8-5-3-2 3-2-6-5 4z','m8 8 3 3 5-5'],
+    ['ticket','Freight ticket','m2 11 14-8 6 9-3 1q-3-1-3 2l1 2-10 5z','m6 12 6-3m-4 6 4-2m3-6 1 1m1 2 1 1'],
+    ['keyRing','Store key','M3 9a6 6 0 1 1 10 4l8 6-2 3-3-2-1 1-3-2 1-2-4-3q-4 1-6-5z','M6 8a2 2 0 1 0 4 0 2 2 0 0 0-4 0'],
+    ['basket','Market basket','M2 10h3q3-10 7-8 5 0 7 8h3l-3 10q-7 3-14 0z','M8 10q3-8 5-6l3 6M7 14h10m-9 4h8'],
+    ['sandglass','Delivery time','M5 2h14v3q0 4-5 7 5 2 5 7v3H5v-3q0-5 5-7-5-3-5-7z','M7 5h10m-9 2 4 4 4-4m-8 12 4-4 4 4z'],
+    ['receipt','Paid receipt','m4 2 4 2 4-2 4 2 4-2v20l-4-2-4 2-4-2-4 2z','m7 8 9-1m-9 7 3 3 6-6'],
+    ['quill','Enter record','M2 22 7 12q-1-8 14-10 2 7-6 12l-4 1-2 3-3-1z','m6 17 11-11m-5 6 4-1'],
+  ]],
+  'Landscape & works': ['#bc9e83', [
+    ['beacon','Harbour beacon','M4 21h16l-3-5-1-8 2-1-6-5-6 5 2 1-1 8z','M9 8h6m-5 2v3h4v-3m-6 7h8'],
+    ['sluice','Sluice gate','M2 3h3v3h14V3h3v16h-3v-4H5v4H2z','M6 9h12m-12 3h12M3 21q3-3 6 0t6 0 6 0'],
+    ['kiln','Pitch kiln','m2 20 2-9 5-6h4V2h4v5l4 6 1 7z','M8 19v-4q4-6 8 0v4zm-2-7 3-3'],
+    ['cairn','Pass cairn','m2 21 1-5 4-2-1-3 3-3-1-2 4-4 4 3-1 3 4 2-1 4 3 3 1 4z','m7 14 11 1M9 8l6 1m-11 9 6-1'],
+    ['reedbed','Reed bed','M3 21 2 10l6 6-3-13 4 2 3 12 2-15 3 1-1 13 5-8-2 13z','m8 20 1-4m4 4 2-7'],
+    ['iceLead','Open ice lead','m1 4 11-2-3 7 4 3-8 10-3-4zm14-1 7 1-1 15-11 3 7-11-4-2z','m4 7 3-1m10 10 3-2'],
+    ['waystone','Waystone','m5 21 1-13 4-6 6 1 3 17-7 2z','m9 10 5-2-2-2m-2 9 5-2'],
+    ['derrick','Lifting derrick','m3 21 6-13-3-2 13-4 2 3-8 4 4 12h-4l-2-8-4 8z','m18 7 1 7m-2 1q3 4 4-1'],
+    ['tent','Survey tent','m1 19 9-15 3-2 10 16-8 4z','m11 5 4 16m-3-11-4 9 6 1'],
+    ['ferry','Cable ferry','m2 15 5-3V8l6-4 5 5v3l4 1-5 7-10 1z','m3 14 12 3 6-3m-11-4h5M2 5l19-3'],
+  ]]
+};
+export const workshopMarks = Object.fromEntries(Object.entries(groups).flatMap(([group,[paint,rows]]) =>
+  rows.map(([id,name,outline,engraving]) => [id,{name,group,art:
+    '<path fill="'+paint+'" d="'+outline+'"/><path stroke-width="1.2" d="'+engraving+'"/>'}])
+));

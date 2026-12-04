@@ -1,0 +1,137 @@
+{
+  "edition": 2,
+  "models": [
+    {
+      "id": "quay-ward",
+      "name": "Quay ward",
+      "region": "Coast",
+      "kind": "unit",
+      "icon": "watch",
+      "file": "models/quay-ward.glb",
+      "triangles": 1376,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.157
+        ],
+        [
+          0.262,
+          0.921,
+          0.197
+        ]
+      ]
+    },
+    {
+      "id": "ice-surveyor",
+      "name": "Ice surveyor",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "sound",
+      "file": "models/ice-surveyor.glb",
+      "triangles": 1584,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.25,
+          0,
+          -0.179
+        ],
+        [
+          0.249,
+          0.718,
+          0.249
+        ]
+      ]
+    },
+    {
+      "id": "ferry-belfry",
+      "name": "Ferry belfry",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "beacon",
+      "file": "models/ferry-belfry.glb",
+      "triangles": 1228,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.435,
+          0,
+          -0.385
+        ],
+        [
+          0.435,
+          1.433,
+          0.385
+        ]
+      ]
+    },
+    {
+      "id": "clay-bottle-kiln",
+      "name": "Bottle kiln",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "kiln",
+      "file": "models/clay-bottle-kiln.glb",
+      "triangles": 1176,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.64,
+          0,
+          -0.47
+        ],
+        [
+          0.5,
+          0.81,
+          0.53
+        ]
+      ]
+    },
+    {
+      "id": "sill-tide-staff",
+      "name": "Sill tide staff",
+      "region": "Rainward",
+      "kind": "scenery",
+      "icon": "gauge",
+      "file": "models/sill-tide-staff.glb",
+      "triangles": 804,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.21,
+          -0.007,
+          -0.162
+        ],
+        [
+          0.21,
+          1.092,
+          0.162
+        ]
+      ]
+    },
+    {
+      "id": "spring-terraces",
+      "name": "Spring terraces",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "waystone",
+      "file": "models/spring-terraces.glb",
+      "triangles": 582,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.545,
+          0,
+          -0.371
+        ],
+        [
+          0.465,
+          0.24,
+          0.45
+        ]
+      ]
+    }
+  ]
+}

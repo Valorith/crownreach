@@ -1,3 +1,6 @@
+import {workshopMarks} from './workshop-marks.js'
+import {prints} from './fieldworks-marks.js'
+import {importedMark} from './asset-recipe.js'
 // Original Crownreach inventory and worksite marks share a 24-unit engraved outline.
 export const marks = {
   stock: {name:"Salt crate", group:"Freight", art:'<path fill="#c58a58" d="m3 10 9-3 9 3-1 10-8 2-8-3z"/><path fill="#ebc7ac" d="m4 10 4-6 3 3 4-5 5 8-8 3z"/><path d="m4 14 8 3 8-3m-8-1v9"/>'},
@@ -19,7 +22,11 @@ export const marks = {
   canvasHall: {name:"Canvas hall", group:"Buildings & stages", art:'<path d="M5 11v10m14-11v9M6 19l12-2"/><path fill="#e5cfa4" d="M2 13 8 4l9-2 5 10-11 4z"/><path fill="#628b80" d="m8 4 3-.6 4 10-3 1z"/><path d="m3 13 2 2 2-1 3 2 2-1m3-1 2 1 2-3"/>'},
   awning: {name:"Market stall", group:"Buildings & stages", art:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>'},
 }
+Object.assign(marks,workshopMarks,prints)
 export const markIds=Object.keys(marks)
+export function readEditionMarks(art){
+  for(const [id,recipe] of Object.entries(art??{}))if(recipe.kind==='icon'&&!Object.hasOwn(marks,id))marks[id]=importedMark(id,recipe)
+}
 const fallback='<path fill="#dbceaa" d="m3 10 8-7h8l2 3-1 8-8 8z"/><circle cx="16" cy="7" r="1.5"/><path d="m8 14 5-3"/>'
 export function markSvg(id){
   const known=typeof id==='string'&&Object.hasOwn(marks,id)

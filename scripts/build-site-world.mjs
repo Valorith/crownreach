@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { assets as clientFiles } from '../world/assets.mjs'
 import { unifiedAssets } from './unified-assets.mjs'
+import { registerAssets } from './register-assets.mjs'
 import { target,schemaQuery,signature } from '../worker/site-target.js'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
@@ -25,10 +26,11 @@ try{
 const assets={'/mark.svg':await readFile(at('public/mark.svg'),'utf8')}
 await unifiedAssets(root,assets,{legacy:false})
 assert.ok(Object.keys(assets).every(p=>p==='/'||p==='/mark.svg'||p.startsWith('/world-assets/')))
+const {desk,files:deskFiles}=await registerAssets(at)
 const bundled=await build({absWorkingDir:root,entryPoints:['worker/site-world.js'],bundle:true,write:false,metafile:true,
   format:'esm',platform:'browser',target:'es2022',plugins:[{name:'site-world-assets',setup(ctx){
-    ctx.onResolve({filter:/^crownreach:(assets|site-schema)$/},args=>({path:args.path,namespace:'site-world'}))
-    ctx.onLoad({filter:/.*/,namespace:'site-world'},args=>({contents:'export default '+JSON.stringify(args.path.endsWith(':assets')?assets:schema)}))
+    ctx.onResolve({filter:/^crownreach:(assets|site-schema|desk)$/},args=>({path:args.path,namespace:'site-world'}))
+    ctx.onLoad({filter:/.*/,namespace:'site-world'},args=>({contents:'export default '+JSON.stringify(args.path==='crownreach:desk'?desk:args.path.endsWith(':assets')?assets:schema)}))
   }}]})
 // A contaminated output directory could add files to a native upload. Require an empty or exact prior tree.
 const expected=new Set(['.openai/hosting.json','server/index.js'])
@@ -51,6 +53,7 @@ const names=new Set(['.openai/hosting.json','package.json','package-lock.json','
   'scripts/build-site-world.mjs','scripts/unified-assets.mjs','world/assets.mjs','public/mark.svg','world/preview/accounts.css',
   'tests/fixtures/site-world.mjs','tests/fixtures/issuer.mjs','tests/site-world-release.mjs','tests/site-world-d1.mjs','tests/site-world-browser.mjs',
   'SITE-WORLD-RELEASE.md'])
+for(const file of [...deskFiles,'scripts/register-assets.mjs','world/catalog/optional-register.sql'])names.add(file)
 for(const [source] of clientFiles.values())if(!source.startsWith('node_modules/'))names.add(source)
 for(const name of Object.keys(bundled.metafile.inputs)){
   const source=name.replaceAll('\\','/')

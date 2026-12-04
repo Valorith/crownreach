@@ -19,19 +19,19 @@ export const seeds=[
   {id:'granary',label:'Estate granary',icon:'granary',type:'structure',footprint:1,stages:['estate-granary','estate-packet-mill']},
   {id:'reedbank-rack',label:'Reedbank salt works',icon:'saltLoft',type:'structure',footprint:1,stages:['reedbank-floor','reedbank-loft']}
 ]
-export function validate(item){
+export function validate(item,library={icons,models}){
   if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Choose an item definition.')
   const {id,type,label,icon}=item
   if(typeof id!=='string'||!/^([a-z][a-z0-9]*)(-[a-z0-9]+)*$/.test(id)||id.length>40||id in Object.prototype)throw Error('Use a permanent lowercase ID up to 40 characters.')
   if(typeof label!=='string'||label!==label.trim()||label.length<2||label.length>42||/[\x00-\x1f<>]/.test(label))throw Error('Use a label of 2–42 printable characters.')
-  if(!icons.includes(icon))throw Error('Choose a library icon.')
+  if(!library.icons.includes(icon))throw Error('Choose a library icon.')
   const builtin=seeds.find(s=>s.id===id)
   if(builtin&&type!==builtin.type)throw Error('This ID is bound to a different item type.')
   const fields=['id','label','icon','type']
   if(type==='goods'){
     fields.push('unit','model')
     if(!['load','keg','coil','crate'].includes(item.unit))throw Error('Choose a supported cargo unit.')
-    if(item.model!==null&&(typeof item.model!=='string'||models[item.model]?.kind!=='goods'))throw Error('Choose a cargo model or icon only.')
+    if(item.model!==null&&(typeof item.model!=='string'||library.models[item.model]?.kind!=='goods'))throw Error('Choose a cargo model or icon only.')
     if(builtin&&item.model!==builtin.model)throw Error('This cargo uses its authored transport model.')
     if(!builtin&&item.trade!==undefined){
       fields.push('trade')

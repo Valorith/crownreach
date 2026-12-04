@@ -1,4 +1,4 @@
-import {marks,markSvg as sign,stageMarks} from '/item-marks.js'
+import {marks,markSvg as sign,stageMarks,readEditionMarks} from '/item-marks.js'
 const $=id=>document.getElementById(id)
 const form=$('definition'),shelf=$('shelf')
 let data,record,mark='stock',intent=null,dirty=false
@@ -33,7 +33,9 @@ function modelsPreview(ids){
     label.textContent=(m.kind==='structure'?(stage?'Upgrade · ':'Built · '):'')+m.name
     if(stageMarks[id])label.insertAdjacentHTML('afterbegin',sign(stageMarks[id]))
     figure.append(canvas,label);strip.append(figure)
-    import('/catalog/specimen.js').then(module=>module.specimen(canvas,m)).catch(()=>{canvas.hidden=true;label.append(' · preview unavailable')})
+    const draw=m.recipe?.mesh?import('/catalog/mesh-print.js').then(module=>module.loadPrint(canvas,m.recipe.mesh)):
+      m.recipe?import('/asset-recipe.js').then(module=>module.miniature(canvas,m.recipe)):import('/catalog/specimen.js').then(module=>module.specimen(canvas,m))
+    draw.catch(()=>{canvas.hidden=true;label.append(' · preview unavailable')})
   }
 }
 // Early feedback on editable fields. The register still validates every write.
@@ -101,6 +103,8 @@ function select(r){
   $('mark-picker').open=false
   record=r;const i=r?.draft??r?.active??{id:'',type:'goods',label:'',icon:'stock',unit:'load',model:null}
   $('key').value=i.id;$('kind').value=i.type;$('label').value=i.label;mark=i.icon;$('unit').value=i.unit??'load'
+  const current=new Set((data.assets??[]).filter(a=>!a.retired).map(a=>'custom-'+a.id+'-v'+a.versions.length))
+  for(const opt of $('model').options)if(opt.value.startsWith('custom-'))opt.hidden=opt.disabled=opt.value!==i.model&&!current.has(opt.value)
   $('model').value=i.model??'';$('built').value=i.stages?.[0]??'';$('upgrade').value=i.stages?.[1]??'';$('cost').value=i.loadCost??2
   $('site').value=i.site??''
   $('pattern').value=i.trade?.pattern??'';$('supplier').value=i.trade?.supplier??'';$('outlet').value=i.trade?.outlet??'';$('bid-limit').value=i.trade?.bidLimit??4
@@ -123,7 +127,7 @@ async function save(action){
   }catch(e){notice(e.message,true)}
 }
 function change(){dirty=true;notice('');resetDecision();display()}
-form.oninput=change;form.onsubmit=e=>{e.preventDefault();if(!$('save').disabled)void save('draft')}
+form.oninput=e=>{if(e.target!==$('mark-filter'))change()};form.onsubmit=e=>{e.preventDefault();if(!$('save').disabled)void save('draft')}
 $('mark-picker').onkeydown=e=>{
   if(e.key==='Escape'&&$('mark-picker').open){
     $('mark-picker').open=false;$('mark-picker').querySelector('summary').focus()
@@ -143,6 +147,10 @@ async function open(){
     for(const [key,m] of Object.entries(data.models))if(m.kind===(id==='model'?'goods':'structure'))$(id).append(option(key,m.name))
   }
   for(const unit of ['load','keg','coil','crate'])$('unit').append(option(unit,unit))
+  if(data.assets){
+    readEditionMarks(Object.fromEntries(data.assets.flatMap(a=>a.versions.map((r,i)=>['custom-'+a.id+'-v'+(i+1),r]))))
+    const {cabinet}=await import('/catalog/art-shelf.js');await cabinet(data,()=>dirty)
+  }
   const groups=new Map()
   for(const key of data.icons){
     if(!Object.hasOwn(marks,key))continue
@@ -155,6 +163,13 @@ async function open(){
     b.setAttribute('aria-label','Use '+name+' mark');b.innerHTML=sign(key)
     const label=document.createElement('span');label.textContent=name;b.append(label)
     b.onclick=()=>{mark=key;change();$('mark-picker').open=false;$('mark-picker').querySelector('summary').focus()};groups.get(group).append(b)
+  }
+  $('mark-filter').oninput=()=>{
+    const text=$('mark-filter').value.trim().toLowerCase()
+    for(const section of $('icons').children){
+      for(const b of section.querySelectorAll('button')){const m=marks[b.dataset.mark];b.hidden=![m.name,m.group,b.dataset.mark].join(' ').toLowerCase().includes(text)}
+      section.hidden=!section.querySelector('button:not([hidden])')
+    }
   }
   select(data.items.find(r=>r.id==='salt'))
   document.querySelector('.desk').hidden=false;$('loading').hidden=true

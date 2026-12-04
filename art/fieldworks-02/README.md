@@ -1,0 +1,11 @@
+# Crownreach Fieldworks 02
+
+Open the extracted archive’s index.html to browse both regional plates and the icon sheet offline. The root manifest gives stable IDs, biome, purpose, editable master, derivative, version, bounds, triangle and primitive counts, and SHA-256. The four Fieldworks prints have distinct IDs alongside the four original goods marks. The game’s procedural placements and their stage mappings occupy a separate namespace from the portable miniatures.
+
+The quay ward carries a watch staff and painted round shield. The ice surveyor carries snowshoes and sounding poles. The ferry belfry, bottle kiln, sill tide staff and spring terraces provide four different silhouettes for shore, dry ground, wetland and desert springs. Each of the six new models uses a single indexed primitive with matte vertex colors. These are static posed models. The editor’s board inspection places a private specimen on an existing parcel at its authored scale.
+
+All shapes, pigment patterns, geometry and marks are original Crownreach work. The dependency for mesh generation is Three.js 0.180.0 and its RoundedBoxGeometry. Playwright Core and Chrome generate the proof images. No third-party reference media are distributed. Earlier in-game art assembled by procedural builders is retained with the named source dependencies. The source inventory is an art backup, not a standalone build of the game.
+
+In a development checkout run node art/fieldworks-02/models.mjs, then node art/fieldworks-02/proof.mjs. Pass --previous to the latter to rebuild earlier single-model thumbnails. Run node art/fieldworks-02/variant-marks.mjs to rebuild the four alternative marks from their editable first-edition SVGs. Run node art/fieldworks-02/pack.mjs for a checksummed, path-portable ZIP. It requires local Python 3 for ZIP generation. The printed checksum identifies the actual artifact; browser versions can change preview pixels.
+
+The model tables are library assets. Registered building stages retain their legal footprints and rules. Imported models can be inspected by an authorized developer on the real board, or linked as a goods specimen. They do not become armies, resource sources or legal building slots by virtue of being imported.

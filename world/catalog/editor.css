@@ -69,3 +69,15 @@ nav,form{padding:14px}
 #models figure{flex:0 1 220px;min-width:0;border:1px solid #cdc6ac;border-radius:5px;margin:0;padding:4px 9px;background:#eae6d3;text-align:center}
 #models canvas{display:block;width:100%;height:auto;margin:auto}
 #models figcaption{font:12px system-ui;color:#43594a}
+#art-cabinet{margin:28px 0;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:clamp(12px,3vw,28px)}
+#art-cabinet h2{font:normal 28px Georgia;margin:0 0 12px}
+#asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:10px;margin:16px 0}
+#asset-grid figure{margin:0;min-width:0;background:#eee9dc;border:1px solid #c9c2ab;border-radius:5px;overflow:hidden}
+#asset-grid img,#asset-grid canvas{width:100%;height:96px;object-fit:contain;display:block}
+#asset-grid figcaption{padding:6px 9px 9px}#asset-grid small{display:block;font-size:12px;color:#41594e}
+#asset-grid svg,#asset-proof svg{height:64px;width:64px;margin:10px}
+#import-tools{border-top:1px solid var(--line);padding-top:12px}
+#import-tools summary{cursor:pointer;padding:9px 0}
+#import-tools a{color:#235847}#asset-status:empty{display:none}
+#icons button[hidden],#icons fieldset[hidden]{display:none}
+#asset-grid figure a{color:#235847}#asset-grid figure select{max-width:100%}

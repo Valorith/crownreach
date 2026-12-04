@@ -12,8 +12,8 @@ export const migration=name=>readFileSync(new URL('../../dist/.openai/drizzle/'+
 export const oldNames=['rooms','account_links','link_requests','login_requests','sessions']
 export const oldMigrations=['0000_sour_wiccan.sql','0001_google_link_request.sql','0002_independent_google_sessions.sql']
 export const checksum=x=>createHash('sha256').update(x).digest('hex')
-export function fixture({legacy=true}={}){
-  const sql=new DatabaseSync(':memory:')
+export function fixture({legacy=true,filename=':memory:'}={}){
+  const sql=new DatabaseSync(filename)
   if(legacy){
     for(const f of oldMigrations)sql.exec(migration(f))
     sql.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(checksum('old-fixture-token'),'one','Legacy Fixture',Number.MAX_SAFE_INTEGER)
@@ -21,7 +21,7 @@ export function fixture({legacy=true}={}){
   const db={prepare(query){
     const statement=sql.prepare(query)
     function bound(args){
-      return {bind:(...v)=>bound(v),first:async()=>statement.get(...args)??null,
+      return {bind:(...v)=>bound(v.map(x=>x instanceof ArrayBuffer?new Uint8Array(x):x)),first:async()=>statement.get(...args)??null,
         all:async()=>({results:statement.all(...args)}),run:()=>({meta:{changes:statement.run(...args).changes}})}
     }
     return bound([])

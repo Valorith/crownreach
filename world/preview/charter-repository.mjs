@@ -61,11 +61,15 @@ export function charterRepository(tables,validate){
   // Read the account's charter and world in one snapshot. All mark, founding and order writes
   // compete with tide writers on the same revision. A lost comparison retries the
   // engine command against the new snapshot; side effects are guarded in the batch.
-  async function visit(db,owner,digest,route,input,now,regions=false){
+  async function visit(db,owner,digest,route,input,now,regions=false,newEdition=null){
     for(let attempt=0;attempt<retryLimit;attempt++){
       const row=await db.prepare(`SELECT s.state,s.revision,c.seat,c.checkpoint,c.digest FROM ${tables.sea} s LEFT JOIN ${tables.charters} c ON c.owner=? AND c.digest=? WHERE s.id=1`)
         .bind(owner,digest).first()
-      if(!row){await initialize(db,createReliefCoast(now()));continue}
+      if(!row){
+        const world=createReliefCoast(now())
+        if(newEdition)world.itemEdition=await newEdition(db)
+        await initialize(db,world);continue
+      }
       const world=JSON.parse(row.state)
       if(world.version!==1)throw new ChartError(503,'This world requires another rules version.')
       const time=now()

@@ -1587,8 +1587,19 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     else return
     e.preventDefault();wake()
   })
+  async function previewMiniature(digest){
+    if(document.getElementById('catalog-proof')?.dataset.mesh!==digest)return
+    const r=await fetch('/catalog/mesh/'+digest);if(!r.ok)throw Error('Model preview unavailable.')
+    const {readMiniature,modelGroup}=await import('/fieldworks-glb.js')
+    const group=modelGroup(T,readMiniature(new Uint8Array(await r.arrayBuffer())))
+    const parcel=35,p=geography[parcel],x=p.x+1.12,z=p.z+.65
+    const ray=new T.Raycaster(new T.Vector3(x,6,z),new T.Vector3(0,-1,0));built.ground.updateMatrixWorld(true)
+    const height=ray.intersectObject(built.ground,true)[0]?.point.y??p.y
+    group.position.set(x,height,z);scene.add(group);go(parcel);renderer.shadowMap.needsUpdate=true;wake()
+    return {parcel,scale:group.scale.x,position:group.position.toArray(),meshes:group.children.length}
+  }
   resize();wake()
-  return {resume,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
+  return {resume,previewMiniature,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
     overview:()=>{overview();wake()},home:()=>{go(view?.me?.home??view?.entrance?.capital??0);wake()},
     wardPin:()=>village?.userData.wardBuilding&&project(null,.16,village.userData.wardBuilding),
     get revision(){return cameraRevision},iceRoadPins,shipmentPoints,chartLanes:show=>{

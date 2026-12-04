@@ -1,0 +1,30 @@
+import {readFile} from 'node:fs/promises'
+import {assets as world} from '../world/assets.mjs'
+export async function registerAssets(at){
+  const files=[],desk={}
+  async function source(f,encoding){files.push(f);return readFile(at(f),encoding)}
+  for(const [url,file,type] of [
+    ['/catalog','editor.html','text/html'],['/catalog/editor.css','editor.css','text/css'],
+    ['/catalog/editor.js','editor.js','text/javascript'],['/catalog/specimen.js','specimen.js','text/javascript'],
+    ['/catalog/art-shelf.js','art-shelf.js','text/javascript'],['/catalog/mesh-print.js','mesh-print.js','text/javascript']]){
+    let body=await source('world/catalog/'+file,'utf8')
+    if(type==='text/javascript'){
+      body=body.replace(/(['"])(\/[\w.-]+)\1/g,(match,q,id)=>world.has(id)?q+'/world-assets'+id+q:match)
+      if(file==='specimen.js')body=body.replace("import('/'+file)","import('/world-assets/'+file)")
+    }
+    desk[url]=[type+'; charset=utf-8',body]
+  }
+  const collection=[]
+  for(const folder of ['fieldworks-01','fieldworks-02']){
+    const manifest=JSON.parse(await source('art/'+folder+'/manifest.json','utf8'))
+    for(const model of manifest.models){
+      const thumb='/catalog/miniatures/'+model.id+'.png'
+      desk[thumb]=['image/png',(await source('art/fieldworks-02/previews/'+model.id+'.png')).toString('base64')]
+      const original='/catalog/originals/'+model.id+'.glb'
+      desk[original]=['model/gltf-binary',(await source('art/'+folder+'/'+model.file)).toString('base64')]
+      collection.push({...model,thumb,original,collection:folder})
+    }
+  }
+  desk['/catalog/miniatures']=['application/json',JSON.stringify(collection)]
+  return {desk,files}
+}

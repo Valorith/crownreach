@@ -1,4 +1,6 @@
 import assets from 'crownreach:assets'
+import desk from 'crownreach:desk'
+import {operator,enabled,publishedEdition,registerData} from './harbour-register.js'
 import expectedSchema from 'crownreach:site-schema'
 import {target, schemaQuery, signature} from './site-target.js'
 import {googleSessions, googleEnabled, googleConfig, digest, getCookie} from './google-protocol.js'
@@ -28,8 +30,10 @@ export default {
       return json(403,'Open the Crownreach Site directly.')
     const file=path!=='/' && Object.hasOwn(assets,path)
     const login=path==='/auth/google'||path==='/auth/google/callback'
-    const post=actions.has(path)||path==='/auth/logout'
-    if(!file&&!login&&!post&&path!=='/'&&path!=='/state')return json(404,'Unknown game route.')
+    const meshFile=/^\/catalog\/mesh\/([a-f0-9]{64})$/.exec(path)
+    const catalog=enabled(env)&&(path==='/catalog/items'||path==='/catalog/mesh'||meshFile||Object.hasOwn(desk,path))
+    const post=actions.has(path)||path==='/auth/logout'||(catalog&&(path==='/catalog/mesh'||(path==='/catalog/items'&&request.method==='POST')))
+    if(!catalog&&!file&&!login&&!post&&path!=='/'&&path!=='/state')return json(404,'Unknown game route.')
     if(request.method!==(post?'POST':'GET'))return json(405,'Wrong method.')
     if(post&&request.headers.get('Origin')!==target.origin)return json(403,'File orders from this chart.')
     if(file)return new Response(assets[path],{headers:{...headers,'Content-Type':types[path.split('.').at(-1)]+'; charset=utf-8'}})
@@ -52,10 +56,27 @@ export default {
         return landing(error+'<p>Found a charter or return to your kingdom.</p>'+
           (googleEnabled(env,url.origin)?'<a href="/auth/google" target="_top">Sign in with Google</a>':'<p>Google sign-in is unavailable.</p>'))
       }
-      if(path==='/')return html(assets['/'])
+      if(catalog){
+        if(!operator(env,user.subject))return json(403,'Developer access required.')
+        if(path==='/catalog/items'||path==='/catalog/mesh')return Response.json(await registerData(request,db),{headers})
+        if(meshFile){
+          const row=await db.prepare('SELECT mesh FROM crownreach_harbour_mesh WHERE digest=?').bind(meshFile[1]).first()
+          return row?new Response(new Uint8Array(row.mesh),{headers:{...headers,'Content-Type':'model/gltf-binary'}}):json(404,'Unknown model version.')
+        }
+        const [type,body]=desk[path]
+        const binary=type==='image/png'||type==='model/gltf-binary'
+        return new Response(binary?Uint8Array.from(atob(body),c=>c.charCodeAt(0)):body,{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
+      }
+      if(path==='/'){
+        const admin=operator(env,user.subject),mesh=url.searchParams.get('specimen')??''
+        if(!admin)return html(assets['/'])
+        const preview=/^[a-f0-9]{64}$/.test(mesh)
+        const brand='<a class="workshop-brand" '+(preview?'id="catalog-proof" data-mesh="'+mesh+'" ':'')+'href="/catalog"><b>Crownreach</b><small>'+(preview?'Model preview · back to register':'Harbour register')+'</small></a>'
+        return html(assets['/'].replace('<b class="shared-brand">Crownreach</b>',brand).replace('</header>','<a href="/catalog">Harbour register</a></header>'))
+      }
       if(post&&request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json(415,'Send a JSON order.')
       const input=post?await orderBody(request):{visit:url.searchParams.get('visit')==='1'}
-      const result=await visit(db,'shared-soundings','account:'+await digest('google:'+user.subject),path.slice(1),input,Date.now,'play')
+      const result=await visit(db,'shared-soundings','account:'+await digest('google:'+user.subject),path.slice(1),input,Date.now,'play',enabled(env)?publishedEdition:null)
       return Response.json(result.body,{status:result.status,headers})
     } catch(error){
       if(error instanceof ChartError)return json(error.status,error.message)

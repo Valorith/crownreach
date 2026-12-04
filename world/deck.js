@@ -1,7 +1,7 @@
 import {estateDesk} from '/house-view.js'
 import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,npcTakeover,recentNpcTransfer,ferryMarks,alderStage} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
-import {markSvg} from '/item-marks.js'
+import {markSvg,readEditionMarks} from '/item-marks.js'
 import {paperChart} from '/paper-chart.js'
 import {strategicAtlas} from '/strategic-atlas.js'
 import {cordOutlets} from '/cord-outlets.js'
@@ -584,6 +584,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       if(mode==='march')coast.marchFocus(station)
       else if(bearing)displayBearing(bearing,true)
       positions(wide)
+      const proof=document.getElementById('catalog-proof')
+      if(proof)coast.previewMiniature(proof.dataset.mesh).then(info=>{proof.dataset.preview=JSON.stringify(info)}).catch(()=>{proof.textContent='Model preview unavailable · return to register'})
     }catch(err){console.info('Using the engraved chart:',err.message);fallback()}
   }
   // The captain's slip can lead to a filed order or a recent unsuccessful pitch bid.
@@ -1038,6 +1040,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
   open()
   return (v,visit=false)=>{
     const old=state;state=v
+    readEditionMarks(v.interregions?.itemEdition?.art)
     if(!old&&!v.me&&v.coast?.chart==='merehaven-v1')$('deck-merchant').checked=true
     if(v.me?.order||!v.homecoming)returnReceipt=null
     if(old?.me?.order?.to!=null && v.tide>old.tide){
