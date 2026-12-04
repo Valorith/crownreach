@@ -118,7 +118,7 @@ try{
   await a.getByRole('button',{name:'Reconnect'}).press('Enter')
   await a.locator('.bridge-ready').waitFor()
   assert.equal(a.url(),origin+'/')
-  await b.goto(origin+'/');await b.getByRole('heading',{name:'The Shared Soundings'}).waitFor()
+  await b.goto(origin+'/');await b.getByRole('heading',{name:'Kingdoms of the Tide'}).waitFor()
   assert.equal((await api(b,'/state')).status,401)
   await signIn(b)
   await Promise.all([found(a,'Northern pilot'),found(b,'Southern pilot')])

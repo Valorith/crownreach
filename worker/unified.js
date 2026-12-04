@@ -12,7 +12,7 @@ const html=body=>new Response(body,{headers:{...headers,'Content-Type':'text/htm
 const legacyLinks='<nav aria-label="Earlier games"><a href="/tables/">Match tables</a> · <a href="/soundings/">Saved solo practice</a></nav>'
 
 function welcome(available,failed){
-  return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crownreach · The Shared Soundings</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/world-assets/style.css"><header><b>Crownreach</b></header><main class="signing-desk"><article><h1>The Shared Soundings</h1><p>Sign in to found a charter or return to your kingdom.</p>'+
+  return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crownreach · Kingdoms of the Tide</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/world-assets/style.css"><header><b>Crownreach</b></header><main class="signing-desk"><article><h1>Kingdoms of the Tide</h1><p>Sign in to found a charter or return to your kingdom.</p>'+
     (failed?'<p role="alert">Sign-in was unsuccessful. You can try again.</p>':'')+
     (available?'<a href="/auth/google" target="_top">Sign in with Google</a>':'<p>Google sign-in is unavailable.</p>')+
     legacyLinks+'</article></main></html>')

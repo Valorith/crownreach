@@ -7,7 +7,7 @@ import {alderStage} from '/supply-line.js'
 import {ochre,reedbankWard,rowanBay,dustAt,towpathPhase,slipBoard} from '/regional-catalog.js'
 import * as T from '/three.module.min.js'
 import {greatSites as sites,ferryEdges,openEdges} from '/geography.js'
-import {reedbank,wardCorners,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,notchDrifts,roseRoadArm,slipDayboard,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
+import {marketStall,reedbank,wardCorners,rowanSurvey,wardRig,returnStandard,supplyCord,coastalWatch,pearlDaymark,downsGate,estateGranary,granaryStakes,harbourRing,geography,hexRadius,buildLand,rillwaterWorks,millpoolFerry,shoreSide,shipMesh,picket,companyMesh,seatInks,ferryPiece,freightMiniature,freightWharves,hasFreightQuay,dischargePoint,receiptCrate,buildMarch,notchDrifts,roseRoadArm,slipDayboard,regionalPosition,saltTrain,hoistedSalt,marketLoads,tamariskReserve,wellSaltCart,tamariskTrack} from '/coast-mesh.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const white='#ffe5a5',mint='#a5e9d2'
@@ -39,9 +39,9 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(57.2,119.1)))*4375.17);}
 float noise(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);vec2 i=floor(p);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 void main(){
  vec2 p=wp.xz;float current=noise(p*.26)+.4*noise(p*.75);
- vec3 sea=mix(vec3(.084,.296,.325),vec3(.216,.526,.525),smoothstep(.10,1.37,current+.16*sin(p.y*.23)));
+ vec3 sea=mix(vec3(.098,.380,.455),vec3(.235,.610,.650),smoothstep(.10,1.37,current+.16*sin(p.y*.23)));
  float shallow=texture2D(shoals,p/vec2(chartWidth,chartDepth)+.5).r;
- sea=mix(sea,vec3(.37,.68,.60),smoothstep(.08,.91,shallow)*.88);
+ sea=mix(sea,vec3(.45,.80,.73),smoothstep(.08,.91,shallow)*.88);
  float wash=sin(shallow*24.-clock*1.2+noise(p*2.8)*3.);
  sea+=vec3(.075,.095,.075)*smoothstep(.78,.99,wash)*smoothstep(.12,.82,shallow);
  float squall=(1.-smoothstep(1.7,6.5,length((p-front)*vec2(.79,1.))))*strength;
@@ -85,10 +85,10 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'})
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.35:1.55))
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
-  const scene=new T.Scene();scene.background=new T.Color('#67a2a2')
-  scene.add(new T.HemisphereLight('#fff3d2','#97b8af',1.65))
-  const sun=new T.DirectionalLight('#ffeece',2.05);sun.position.set(-17*hexRadius,25*hexRadius,10*hexRadius);scene.add(sun)
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+  const scene=new T.Scene();scene.background=new T.Color('#6fb3b8')
+  scene.add(new T.HemisphereLight('#f3f7fa','#a9c6d4',1.62))
+  const sun=new T.DirectionalLight('#ffe9c0',2.2);sun.position.set(-17*hexRadius,25*hexRadius,10*hexRadius);scene.add(sun)
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-25*hexRadius,right:25*hexRadius,top:23*hexRadius,bottom:-23*hexRadius,near:.1,far:76*hexRadius})
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.013;scene.add(sun.target)
@@ -107,6 +107,30 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   const ferry=sailingLane(35,58,false);lanes.add(ferry);lanes.visible=false
   const rain=weatherStrokes()
   scene.add(borders,markers,motion,selection,lanes,rain)
+  // Ambient life: one small flock wheeling over the home water. A single
+  // unlit mesh whose nine triangles are re-posed each frame, so it costs one
+  // draw call and is never a pick target.
+  const gullCount=3,gullSpots=new Float32Array(gullCount*27)
+  const gullShape=new T.BufferGeometry();gullShape.setAttribute('position',new T.BufferAttribute(gullSpots,3))
+  const gulls=new T.Mesh(gullShape,new T.MeshBasicMaterial({color:'#fffdf4',side:T.DoubleSide}))
+  gulls.frustumCulled=false;gulls.visible=false;scene.add(gulls)
+  const gullHome=new T.Vector3()
+  function poseGulls(){
+    for(let g=0;g<gullCount;g++){
+      const turn=time*(.34+g*.07)+g*2.1,reach=(1.5+g*.55)*hexRadius,lift=5.2+g*.5+Math.sin(time*.8+g)*.22
+      const x=gullHome.x+Math.cos(turn)*reach,z=gullHome.z+Math.sin(turn)*reach*.72
+      const fx=-Math.sin(turn),fz=Math.cos(turn)*.72,n=Math.hypot(fx,fz)||1,ax=fx/n,az=fz/n,sx=-az,sz=ax
+      const beat=Math.sin(time*(5.6+g*.5)+g*1.7),tip=.1+beat*.13,o=g*27
+      const put=(i,along,side,up)=>{gullSpots[o+i*3]=x+ax*along+sx*side;gullSpots[o+i*3+1]=lift+up;gullSpots[o+i*3+2]=z+az*along+sz*side}
+      put(0,.06,0,0);put(1,-.045,0,0);put(2,-.1,.34,tip)
+      put(3,.06,0,0);put(4,-.045,0,0);put(5,-.1,-.34,tip)
+      put(6,.17,0,-.012);put(7,-.13,.03,-.02);put(8,-.13,-.03,-.02)
+    }
+    gullShape.attributes.position.needsUpdate=true
+  }
+  let selectPop=0,selectHub=null
+  // Market stalls stand beside the title picket of the tile that holds them.
+  const stalls=new T.Group();let stallKey='';scene.add(stalls)
   const sailing=new T.Group(),cargoScene=new T.Group(),wharves=freightWharves()
   wharves.visible=false;scene.add(sailing,cargoScene,wharves)
   let planKey='',packetKey='',handover=null,lift=null
@@ -1057,6 +1081,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }else if(kind==='Reedbank works'&&village?.userData.wardBuilding){
       selection.add(wardCorners(village.userData.wardBuilding))
     }else if(sel!=null)selection.add(ring(sel,.58,white),ring(sel,.60,white))
+    selectHub=kind==='Alder ferry'?crossing:selection.children.length&&sel!=null&&!(kind==='Reedbank works'&&village?.userData.wardBuilding)?geography[sel]:null
+    selectPop=performance.now();selection.scale.setScalar(1);selection.position.set(0,0,0)
     dirty=true
   }
   let surveyMark=null,surveyKey=''
@@ -1214,6 +1240,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function update(v){
     const prior=view;view=v
+    const roost=v.me?.home!=null?geography[v.me.home]:null
+    gulls.visible=Boolean(roost)&&!reduced.matches
+    if(roost)gullHome.set(roost.x,0,roost.z)
     setWardSurvey(v.me?.order?.type==='ward-build')
     const pool=v.millpool
     if(pool?.built!=null&&(!poolModel||pool.open!==prior?.millpool?.open)){
@@ -1267,6 +1296,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         const seat=v.owners[s.id];if(seat==null)continue
         const p=geography[s.id],m=picket(s.id,seatInks[seat%seatInks.length],seat===v.me?.seat&&linked&&!linked.has(s.id))
         m.position.set(p.x+.37*hexRadius,p.y,p.z+.14*hexRadius);m.userData.tile=s.id;markers.add(m)
+      }
+      renderer.shadowMap.needsUpdate=true
+    }
+    const fairs=(v.ledger?.markets??[]).map(m=>m.tile)
+    if(stallKey!==fairs.join(',')){
+      stallKey=fairs.join(',');clearGroup(stalls)
+      for(const id of fairs){
+        const p=geography[id],m=marketStall(id)
+        m.position.set(p.x+.44*hexRadius,p.y,p.z-.2*hexRadius);m.rotation.y=-.5;m.scale.setScalar(1.25);m.userData.tile=id;stalls.add(m)
       }
       renderer.shadowMap.needsUpdate=true
     }
@@ -1361,6 +1399,16 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(move){focus.lerp(goal,k);span+=(targetSpan-span)*k;recamera()}
       time+=Math.min(since,80)/1000
       if(!reduced.matches){waterMat.uniforms.clock.value=time;rain.position.z=(rain.userData.base??0)+Math.sin(time*.27)*.24;rain.position.y=-((time*.47)%1)*.22;if(packet?.visible&&!packetKey.includes('cart')){packet.rotation.x=Math.sin(time*1.8)*.038;packet.rotation.z=Math.sin(time*1.3)*.016}}
+      if(!reduced.matches){
+        // The chosen tile's ring springs open, then breathes while it is held.
+        if(selectHub){
+          const u=clamp((now-selectPop)/380,0,1),b=u-1,grow=u<1?.7+.3*(1+2.9*b*b*b+1.9*b*b):1+Math.sin(time*3.1)*.016
+          selection.scale.set(grow,1,grow);selection.position.set(selectHub.x*(1-grow),0,selectHub.z*(1-grow))
+        }
+        for(const m of markers.children)m.rotation.z=Math.sin(time*1.7+m.userData.tile*1.9)*.045
+        if(crew&&anim?.model!==crew)crew.scale.set(.72,.72*(1+Math.sin(time*2.5)*.035),.72)
+        if(gulls.visible)poseGulls()
+      }
       if(carpenters)poseWard(reduced.matches||isWide()?1:clamp((now-carpenters.start)/(carpenters.district?1520:1080),0,1))
       if(receivingSalt)poseReceiving(reduced.matches||isWide()?1:clamp((now-receivingSalt.start)/820,0,1))
       if(drayStart!==null){
