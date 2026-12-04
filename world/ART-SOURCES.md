@@ -19,6 +19,24 @@ The local Git revision identifies the art. The terrain, animation, models and sy
 
 The model and UI work above was authored for Crownreach. ThinMatrix's HomeGrown is an art-direction reference. Its game models, images, audio and textures are absent from these files. The checkout currently has no top-level project license. A private backup does not grant a redistribution license.
 
+### Daylight grade and cream chrome
+
+One grade and one chrome layer now set the look of the whole board. Keep these four sources together.
+
+| Source | What it holds |
+|---|---|
+| `world/coast-mesh.js`, `daylight()` inside `pigment()` | The colour grade. Every authored tint in the Pearl coast, Ochre March, White Reach and Rainward Weald passes through it once: fuller mid-tones, olive meadows turned to fresh green, light tints (snow, plaster, sailcloth) left as authored. Change the look of the terrain and models here; the individual hex literals stay the original authored palette. |
+| `world/coast-camera.js`, light and sea setup in `makeCoast` and `waterFragment` | Cool skylight, warmer sun, soft shadow edges and the brighter turquoise sea. |
+| `world/style.css`, `:root` | The shared tokens: `--cr-display` (rounded display stack), cream plate, lip, ink, sun accent, teal action. `world/deck.css` and `world/preview/accounts.css` read them. |
+| `world/deck.css`, section “Daylight chrome” at the end | Cream rounded plates for the mast, tide, toolbars, region tabs, chart labels, the hanging card and its coloured cap (`--cap` per kind of place). The per-instrument rules above it keep their own widths and positions. |
+| `world/deck.css`, sections “Lively chrome” and “Purse and tile storage” | All interface motion: press squash, icon perk on hover, plate arrival, card pop, notice slide, counter and coin flourishes, idle bob on small icons. It runs only without a reduced-motion preference, uses the standalone `scale`/`translate`/`rotate` properties so positioning transforms are untouched, and never loops on a control's own box. `cheer()` in `world/deck.js` replays a flourish when a shown value changes. |
+| `world/coast-camera.js`, `poseGulls` and the ambient block in the frame loop | Board motion drawn in code: the selection ring springs open and breathes, ownership pickets sway, the shore company breathes, and a three-gull flock (one unlit nine-triangle mesh, never a pick target) wheels over the home water. All of it stops under reduced motion. |
+| `world/deck.js`, `silver` and `gold` glyphs | The two purse denominations, a crown on gold and an anchor on silver, drawn in the same 24-unit outline as the other deck glyphs. Goods reuse the existing “Materials & stores” maker's marks in `world/item-marks.js`. |
+
+The display face is a system stack (`ui-rounded` first), so no font file is served. Apple devices show a rounded face; Windows and Android fall back to their bold system sans.
+
+The reference was storyboard frames from [ThinMatrix’s HomeGrown devlog “Programming the Research System”](https://www.youtube.com/watch?v=NWOUna4fSEI&t=82s), about 0:10–1:40: bright saturated daylight, cream rounded panels with a soft lower lip, pill-shaped HUD counters, rounded slot buttons and a coloured awning over the shop panel. Only low-resolution frames were available; the audio and captions were not. No reference media is included, and the awning stripe, slot art and typeface were not copied.
+
 ### Heron Sill and the Crownleaf portage
 
 Original modeled art lives in `world/jungle-mesh.js`. It builds the shingle bank and its walking stones, the pale carved heron on a graduated sounding pole, its floating collar, the timber mooring, a carrier with an articulated stride and rope coil, and the canoe's paddle. `world/coast-camera.js` frames the landing, animates a confirmed crossing, and lifts the water using the same water material as the surrounding river. `world/jungle-instrument.js`, `world/deck.js`, and `world/deck.css` draw and place the route ticket and its pictograms. Keep these five changed art sources together. The landing path and budget also depend on `world/jungle-catalog.js`, `world/jungle-economy.mjs`, the existing `world/coast-mesh.js` primitives, and the Three.js version in `package-lock.json`. The assets are generated in code.
@@ -156,3 +174,9 @@ The Ochre March wind gap at Red Notch uses original procedural sandstone, wagon 
 Mother-of-Pearl Light’s open tender adds an original forked sailcloth pennant and lashed chest to the procedural timber daymark in `world/coast-mesh.js`. `world/coast-camera.js` places the static, pickable prop from the public escrow or settlement. It has no external artwork or texture dependencies.
 
 Reedbank flood preparations use the original procedural `reedbank` mesh in `world/coast-mesh.js`. The pegged gallery links the same two path ends around the market awning. Decking, timber bents, handrope and high-water strips follow the local river geometry. `world/regional-catalog.js` derives the model phase from settled works and tide; `world/coast-camera.js` reuses the existing village mesh cache.
+
+Markets use the original procedural `marketStall` mesh in `world/coast-mesh.js` (posts, counter, striped awning, keg and crate), placed by `world/coast-camera.js` on every tile that holds a market. The market hall's scalloped awning, pager and carrier buttons are CSS in `world/deck.css` ("Market hall"); the cart and boat marks reuse the deck's existing icons. No outside art is used.
+
+## Landing vista
+
+The sign-in pages show a sunrise coast and a jewelled gold crown. Both were made for this project: the coast is a procedural render (sky, sea and terrain computed by a one-off shader, saved as a 1920×1080 JPEG) and the crown is a hand-written SVG. Neither uses a photograph or third-party artwork. They are embedded in `world/preview/accounts.css` so the served file list is unchanged.

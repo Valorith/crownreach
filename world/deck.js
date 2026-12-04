@@ -18,6 +18,8 @@ import {manifest,packetUnit,portName,stamp} from '/packet-instrument.js'
 const $=id=>document.getElementById(id)
 const names=['Harbour','Highlands','Beacon','Pass','Meadow','Woodland','Estate']
 const glyphs={
+ gold:'<circle cx="12" cy="12" r="9" fill="#f0c257" stroke="#9a6a1f"/><circle cx="12" cy="12" r="6.2" stroke="#b98329"/><path fill="#fff3c4" stroke="#b98329" stroke-width="1" d="m8.6 14.4-.5-4 2.2 1.6L12 9l1.7 3 2.2-1.6-.5 4z"/>',
+ silver:'<circle cx="12" cy="12" r="9" fill="#dfe6ea" stroke="#66747e"/><circle cx="12" cy="12" r="6.2" stroke="#93a1ab"/><path fill="#f7fafb" stroke="#7d8b95" stroke-width="1" d="M12 8.2v7.2m-2.6-5h5.2M8.6 13.4q.6 2.4 3.4 2.6 2.8-.2 3.4-2.6"/>',
  watch:'<path fill="#c3a063" d="M5 7 12 3l7 4v7q-2 4-7 7-5-3-7-7z"/><path d="M12 7v10M8 11h8"/>',
  mooring:'<circle cx="12" cy="5" r="2.5" fill="#dbb775"/><path d="M12 8v12m-4-9h8M3 13q1 6 9 8 8-2 9-8m-18 0 3 2m15-2-3 2"/>',
  helm:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l5 5m4 4 5 5M19 5l-5 5m-4 4-5 5"/>',
@@ -35,7 +37,7 @@ const glyphs={
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>'}
 function setLabel(id,title,glyph){const b=$(id);b.innerHTML=icon(glyph);b.setAttribute('aria-label',title);b.title=title}
 const title=id=>tiles[id].name.split(' · ')[0]
-export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge}){
+export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,reload,acknowledge,ledger}){
   const el=$('voyage'),canvas=$('coast-canvas'),ctx=$('deck-context')
   let state,coast,choice=null,unit=null,mode='idle',wide=false,folded=false,nextRoute=0,busy=false,notice='',disabled=false,effort=1
   let paper=false,shelveBearings=false
@@ -673,6 +675,467 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       $('packet-track').focus({preventScroll:true})
     }
   }
+  // The purse is one global balance counted in silver and shown as gold and
+  // silver. Goods are listed only on the card of the tile whose shed holds them.
+  const purseButton=document.createElement('button')
+  purseButton.type='button';purseButton.id='deck-purse';purseButton.hidden=true
+  purseButton.innerHTML='<span>'+icon('gold')+'<b id="deck-gold"></b></span><span>'+icon('silver')+'<b id="deck-silver"></b></span>'
+  document.querySelector('.deck-port').after(purseButton)
+  purseButton.onclick=()=>{if(state?.me&&!disabled){store.open=true;showFooting()}}
+  // Folded by default so a tile's card stays short; the coin and the shed links open it.
+  const store=document.createElement('details')
+  store.id='tile-store';store.hidden=true;store.setAttribute('aria-label','Tile storage')
+  $('return-post').before(store)
+  // Opening or folding the shed changes the card's height, so place the card again.
+  store.addEventListener('toggle',()=>{if(coast&&state)positions(wide)})
+  // Any amount of silver, split at the purse's rate: "1 gold 25 silver" in words, or as coins.
+  const money=(coin,per)=>{
+    const gold=Math.floor(coin/per),silver=coin%per,parts=[gold&&[gold,'gold'],(silver||!gold)&&[silver,'silver']].filter(Boolean)
+    return {text:parts.map(p=>p.join(' ')).join(' '),html:parts.map(([n,metal])=>'<span>'+n+'</span>'+icon(metal)).join('')}
+  }
+  // ── Pages ───────────────────────────────────────────────────────────────
+  // Any list whose length the game does not fix is shown a page at a time, so
+  // a panel keeps its shape whether it holds three things or three hundred.
+  // A list with a chosen item opens on the page that holds it.
+  const pageAt=new Map()
+  // After a redraw, focus goes back to the same control. If that control has just
+  // reached its limit and switched off, its opposite number takes the focus.
+  const twins=[['-on','-back'],['-more','-less'],['-5more','-5less'],['-max','-less']]
+  function refocus(box,k){
+    if(!k)return false
+    const find=id=>[...box.querySelectorAll('[data-k]')].find(n=>n.dataset.k===id&&!n.disabled)
+    const pair=twins.flatMap(([a,b])=>[[a,b],[b,a]]).filter(([a])=>k.endsWith(a)).map(([a,b])=>k.slice(0,-a.length)+b)
+    const next=find(k)??pair.map(find).find(Boolean)
+    if(next)next.focus({preventScroll:true})
+    return next??false
+  }
+  const narrow=()=>matchMedia('(max-width:620px)').matches
+  const turnTo=prefix=>{for(const key of [...pageAt.keys()])if(key.startsWith(prefix))pageAt.delete(key)}
+  function paged(key,items,size,what,chosen=-1){
+    const count=Math.max(1,Math.ceil(items.length/size))
+    if(!pageAt.has(key)&&chosen>=0)pageAt.set(key,Math.floor(chosen/size))
+    const at=Math.max(0,Math.min(pageAt.get(key)??0,count-1)),from=at*size,shown=items.slice(from,from+size)
+    if(count<2)return {shown,pager:null}
+    const nav=document.createElement('nav');nav.className='pager';nav.setAttribute('aria-label',what+': page '+(at+1)+' of '+count)
+    const go=(to,k,label,text)=>{
+      const b=document.createElement('button');b.type='button';b.dataset.k=key+k;b.textContent=text;b.setAttribute('aria-label',label)
+      b.disabled=to<0||to>=count||to===at&&!k.startsWith('-dot');b.onclick=()=>{pageAt.set(key,to);paint()};return b
+    }
+    const mid=document.createElement('span');mid.className='pager-at'
+    if(count<=6)for(let i=0;i<count;i++){const dot=go(i,'-dot'+i,'Page '+(i+1),'');dot.className='pager-dot';if(i===at)dot.setAttribute('aria-current','page');mid.append(dot)}
+    else mid.textContent=(at+1)+' / '+count
+    const range=document.createElement('small');range.textContent=(from+1)+(shown.length>1?'–'+(from+shown.length):'')+' of '+items.length
+    nav.append(go(at-1,'-back','Previous page','‹'),mid,go(at+1,'-on','Next page','›'),range)
+    return {shown,pager:nav}
+  }
+  function paintStore(v,k){
+    const book=k&&v.ledger,tile=mode==='footing'?k?.home:mode==='tile'&&!unit?choice:null
+    const hold=book&&tile!=null?book.holds.find(h=>h.tile===tile):null
+    purseButton.hidden=!book
+    const stand=book&&tile!=null?book.markets.find(m=>m.tile===tile):null
+    marketOpen.hidden=!stand
+    if(stand){
+      const label=(stand.house?'Visit house market':'Open market')+' · '+stand.stalls.length+(stand.stalls.length===1?' stall':' stalls')
+      if(marketOpen.dataset.label!==label){marketOpen.dataset.label=label;marketOpen.innerHTML=markSvg('awning')+'<span></span>';marketOpen.lastChild.textContent=label}
+      marketOpen.onclick=()=>openMarket(stand.tile)
+    }
+    if(book){
+      $('deck-gold').textContent=book.gold;$('deck-silver').textContent=book.silver
+      const label=book.gold+' gold and '+book.silver+' silver in the purse. Open the harbour market.'
+      if(purseButton.title!==label){purseButton.title=label;purseButton.setAttribute('aria-label',label)}
+    }
+    cheer('deck-silver',book?book.silver:'');cheer('deck-gold',book?book.gold:'')
+    store.hidden=!hold
+    if(!hold)return
+    const harbour=book.holds[0],kinds=new Map(book.goods.map(g=>[g.id,g])),per=book.silverPerGold,fare=money(book.cartage,per).text
+    const used=Object.values(hold.items).reduce((a,b)=>a+b,0),free=harbour.room-Object.values(harbour.items).reduce((a,b)=>a+b,0)
+    const elsewhere=hold.harbour?book.holds.slice(1).map(h=>[h.tile,Object.values(h.items).reduce((a,b)=>a+b,0)]).filter(([,n])=>n):[]
+    const fairs=hold.harbour?book.markets.map(m=>[m.tile,m.stalls.length,m.house]):[]
+    const key=JSON.stringify([hold,book.coin,free,elsewhere,fairs,busy,[...pageAt].filter(([id])=>id.startsWith('store-'))])
+    if(store.dataset.key===key)return
+    store.dataset.key=key
+    const kept=store.contains(document.activeElement)?document.activeElement.dataset.k:null
+    const leaf=(id,items,size,what)=>{const {shown,pager}=paged('store-'+id+'-'+tile,items,size,what);if(pager)pager.classList.add('mini');return {shown,pager}}
+    const row=document.createElement('summary');row.className='store-head'
+    row.innerHTML='<b></b><span></span><i><i></i></i>'
+    row.firstChild.textContent=hold.harbour?'Harbour shed':'Tile shed'
+    row.children[1].textContent=used+' / '+hold.room
+    row.lastChild.firstChild.style.width=Math.round(100*used/hold.room)+'%'
+    row.setAttribute('aria-label',(hold.harbour?'Harbour shed':'Tile shed')+', '+used+' of '+hold.room+' filled')
+    const parts=[row],rows=document.createElement('div');rows.className='store-goods'
+    const stock=leaf('goods',Object.entries(hold.items),5,'Goods in this shed')
+    for(const [id,count] of stock.shown){
+      const good=kinds.get(id)??{name:id,mark:id,price:0},line=document.createElement('div'),act=document.createElement('button')
+      // Name over a small line of coins: what the sale pays, or what the carter asks.
+      line.className='store-good';line.innerHTML=markSvg(good.mark)+'<span><span></span><small></small></span><b></b>'
+      const terms=line.children[1].lastChild
+      line.children[1].firstChild.textContent=good.name;line.children[2].textContent='×'+count
+      act.type='button'
+      if(hold.harbour){
+        const pay=money(good.price*count,per)
+        act.textContent='Sell';terms.innerHTML='<span>+</span>'+pay.html
+        act.title='Sell '+count+' for '+pay.text;act.disabled=busy
+        act.onclick=busyRun(async()=>{await ledger({type:'sell',tile,good:id,count});notice='Sold '+count+' × '+good.name.toLowerCase()+' for '+pay.text+'.'})
+      }else{
+        const load=Math.min(count,free)
+        act.textContent='Haul';terms.innerHTML='<span>−</span>'+money(book.cartage,per).html
+        act.disabled=busy||!hold.linked||load<1||book.coin<book.cartage
+        act.title=!hold.linked?'Cut off from your supply line':load<1?'The harbour shed is full':book.coin<book.cartage?'Cartage costs '+fare:'Cart '+load+' to '+title(harbour.tile)+' for '+fare
+        act.onclick=busyRun(async()=>{await ledger({type:'haul',from:tile,to:harbour.tile,good:id,count:load});notice='Carted '+load+' × '+good.name.toLowerCase()+' to '+title(harbour.tile)+'.'})
+      }
+      act.setAttribute('aria-label',act.title);line.append(act);rows.append(line)
+    }
+    if(rows.children.length)parts.push(rows)
+    if(stock.pager)parts.push(stock.pager)
+    const note=document.createElement('p'),crop=kinds.get(hold.yield)
+    note.textContent=(used?'':'Empty. ')+(crop?'Gathers 1 '+crop.name.toLowerCase()+' each tide'+(hold.harbour?'. The harbour factor buys at set prices.':' · the factor buys at '+title(harbour.tile)+'.'):'Bare ground yields nothing, but the shed holds what is carted in.')
+    parts.push(note)
+    const sheds=document.createElement('div');sheds.className='store-fairs'
+    const shedPages=leaf('sheds',elsewhere,3,'Sheds with goods waiting')
+    for(const [id,n] of shedPages.shown){
+      const jump=document.createElement('button')
+      jump.type='button';jump.className='store-jump';jump.textContent=title(id)+' · '+n+' waiting'
+      jump.onclick=()=>{store.open=true;pick(id)}
+      sheds.append(jump)
+    }
+    if(elsewhere.length)parts.push(sheds)
+    if(shedPages.pager)parts.push(shedPages.pager)
+    if(hold.shelfPrice!=null){
+      const shelve=document.createElement('button')
+      shelve.type='button';shelve.className='store-shelve'
+      const cost=money(hold.shelfPrice,per).text
+      shelve.textContent='Add shelves · '+cost
+      shelve.disabled=busy||!hold.linked||book.coin<hold.shelfPrice
+      shelve.title=book.coin<hold.shelfPrice?'Needs '+cost:'Room for 6 more'
+      shelve.onclick=busyRun(async()=>{await ledger({type:'shelve',tile});notice='New shelves raised at '+title(tile)+'.'})
+      parts.push(shelve)
+    }
+    const fairList=document.createElement('div');fairList.className='store-fairs'
+    const fairPages=leaf('fairs',fairs,3,'Markets')
+    for(const [id,stalls,house] of fairPages.shown){
+      const jump=document.createElement('button')
+      jump.type='button';jump.className='store-jump store-fair';jump.innerHTML=markSvg('awning')+'<span></span>'
+      jump.lastChild.textContent=(house?'House market':'Market')+' · '+title(id)+' · '+stalls+(stalls===1?' stall':' stalls')
+      jump.onclick=()=>openMarket(id)
+      fairList.append(jump)
+    }
+    if(fairs.length)parts.push(fairList)
+    if(fairPages.pager)parts.push(fairPages.pager)
+    if(hold.canRaiseMarket){
+      const raise=document.createElement('button'),cost=money(book.marketPrice,per).text
+      raise.type='button';raise.className='store-shelve'
+      raise.textContent='Raise a market · '+cost
+      raise.disabled=busy||book.coin<book.marketPrice
+      raise.title=book.coin<book.marketPrice?'Needs '+cost:'Any charter may trade here. You keep '+book.marketTax+'% of their sales.'
+      raise.onclick=busyRun(async()=>{await ledger({type:'market',tile});notice='A market stands at '+title(tile)+'.'})
+      parts.push(raise)
+    }
+    store.replaceChildren(...parts)
+    refocus(store,kept)
+  }
+  // ── Market hall ─────────────────────────────────────────────────────────
+  // One screen for a market tile: buy from the stalls, sell your own goods,
+  // and cart home what you bought. It is rebuilt only when what it shows changes.
+  const marketOpen=document.createElement('button')
+  marketOpen.type='button';marketOpen.id='market-open';marketOpen.hidden=true
+  store.before(marketOpen)
+  const hall=document.createElement('div')
+  hall.id='market-hall';hall.hidden=true
+  hall.innerHTML='<div class="hall-shade"></div><section class="hall" role="dialog" aria-modal="true" aria-labelledby="hall-name" tabindex="-1"><div class="hall-awning" aria-hidden="true"></div><header><span class="hall-sign">'+markSvg('awning')+'</span><div><small></small><h2 id="hall-name"></h2><p id="hall-terms"></p><em class="hall-water" hidden>'+icon('wave')+'<span>On the water · boats land here</span></em></div><span class="hall-purse"></span><button type="button" class="hall-close" aria-label="Close market">'+icon('x')+'</button></header><nav class="hall-tabs" aria-label="Market counters"></nav><div class="hall-body"></div><p class="hall-said" role="status"></p></section>'
+  el.append(hall)
+  const trade={tile:null,tab:'buy',want:new Map(),show:'all',find:'',by:null,from:null,good:null,count:1,price:null,to:null,said:'',bad:false}
+  const sum=items=>Object.values(items).reduce((a,b)=>a+b,0)
+  const within=(n,low,high)=>Math.max(low,Math.min(high,n))
+  let opener=null
+  function openMarket(tile,tab='buy'){
+    if(hall.hidden)opener=document.activeElement
+    Object.assign(trade,{tile,tab,show:'all',find:'',by:null,from:null,good:null,count:1,price:null,to:null,said:'',bad:false});trade.want.clear();turnTo('hall-')
+    for(let n=hall.parentElement;n;n=n.parentElement)n.scrollTop=0
+    hall.hidden=false;delete hall.dataset.key;delete hall.querySelector('.hall-body').dataset.tab;paint()
+    hall.querySelector('.hall').focus({preventScroll:true})
+  }
+  function closeMarket(){
+    if(hall.hidden)return
+    hall.hidden=true;trade.tile=null
+    // Focus returns to whatever opened the hall, or to its redrawn twin, or to the board.
+    const twin=opener?.isConnected?opener:opener?.classList?.contains('store-fair')?[...store.querySelectorAll('.store-fair')].find(b=>b.textContent===opener.textContent):null
+    ;(twin??(marketOpen.hidden?canvas:marketOpen)).focus({preventScroll:true});opener=null
+  }
+  hall.querySelector('.hall-close').onclick=closeMarket
+  hall.querySelector('.hall-shade').onclick=closeMarket
+  // A redraw can drop focus onto the page; Escape still closes the hall from there.
+  document.addEventListener('keydown',e=>{
+    if(hall.hidden||hall.contains(e.target))return
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMarket()}
+    else if(e.key==='Tab'){e.preventDefault();hall.querySelector('.hall').focus({preventScroll:true})}
+  },true)
+  hall.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMarket();return}
+    e.stopPropagation()
+    if(e.key!=='Tab')return
+    const stops=[...hall.querySelectorAll('button:not(:disabled),input,select')].filter(n=>n.getClientRects().length)
+    if(!stops.length)return
+    const first=stops[0],last=stops.at(-1)
+    if(e.shiftKey&&(document.activeElement===first||!hall.querySelector('.hall').contains(document.activeElement)||document.activeElement===hall.querySelector('.hall'))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  })
+  // Runs one piece of market work and reports the outcome inside the hall.
+  const deal=(work,done)=>busyRun(async()=>{
+    try{await ledger(work);trade.said=done;trade.bad=false}
+    catch(e){trade.said=e.message;trade.bad=true;await reload()}
+  })
+  function paintHall(v,k){
+    if(hall.hidden)return
+    const book=k&&v.ledger,market=book?.markets.find(m=>m.tile===trade.tile)
+    if(!market){hall.hidden=true;trade.tile=null;return}
+    const per=book.silverPerGold,kinds=new Map(book.goods.map(g=>[g.id,g])),mine=market.holder===k.seat
+    const kind=id=>kinds.get(id)??{name:id,mark:id,price:1}
+    const coins=n=>money(n,per)
+    const name=seat=>seat===k.seat?'You':v.kingdoms[seat]?.name??'A departed company'
+    // How goods travel between a shed and this market: free on the holder's own
+    // tile, by carter along the supply line, or by boat between two waterside tiles.
+    const ways=h=>h.tile===market.tile&&mine?[]:[h.linked&&'cart',market.waterside&&h.waterside&&'boat'].filter(Boolean)
+    const tolls={cart:book.cartage,boat:book.boatage}
+    const sheds=book.holds.filter(h=>h.tile===market.tile&&mine||ways(h).length)
+    const route=tile=>{
+      const open=ways(sheds.find(h=>h.tile===tile)??{}),by=open.includes(trade.by)?trade.by:[...open].sort((a,b)=>tolls[a]-tolls[b])[0]??null
+      return {open,by,fare:by?tolls[by]:0,send:by?{by}:{}}
+    }
+    const fare=tile=>route(tile).fare
+    // Settle the selling choices against what the sheds hold now.
+    const stocked=sheds.filter(h=>sum(h.items))
+    if(!stocked.some(h=>h.tile===trade.from))trade.from=(stocked.find(h=>h.tile===market.tile)??stocked[0])?.tile??null
+    const source=stocked.find(h=>h.tile===trade.from)
+    if(source&&!Object.hasOwn(source.items,trade.good??'')){trade.good=Object.keys(source.items)[0];trade.count=source.items[trade.good];trade.price=null}
+    if(!source)trade.good=null
+    const have=source?.items[trade.good]??0
+    trade.count=within(trade.count,1,Math.max(1,have))
+    if(trade.good&&trade.price==null)trade.price=kind(trade.good).price
+    const roomy=sheds.map(h=>({...h,free:h.room-sum(h.items)}))
+    if(!roomy.some(h=>h.tile===trade.to))trade.to=(roomy.find(h=>h.tile===market.tile&&h.free)??roomy.find(h=>h.harbour&&h.free)??roomy.find(h=>h.free)??roomy.find(h=>h.harbour)??roomy[0])?.tile??null
+    const waiting=sum(market.pile),others=market.stalls.filter(s=>s.seat!==k.seat)
+    const present=[...new Set(market.stalls.map(s=>s.good))].sort((a,b)=>kind(a).name.localeCompare(kind(b).name))
+    if(!present.includes(trade.show))trade.show='all'
+    if(market.stalls.length<=8)trade.find=''
+    const key=JSON.stringify([market,book.coin,book.holds,trade.tab,[...trade.want],trade.show,trade.find,trade.by,[...pageAt].filter(([id])=>id.startsWith('hall-')),trade.from,trade.good,trade.count,trade.price,trade.to,trade.said,trade.bad,busy])
+    if(hall.dataset.key===key)return
+    hall.dataset.key=key
+    const held=hall.contains(document.activeElement)?document.activeElement.dataset.k:null
+    const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+    const press=(k,cls,label,fn,off=false)=>{const b=make('button',cls);b.type='button';b.dataset.k=k;b.innerHTML=label;b.disabled=off;b.onclick=fn;return b}
+    const art=id=>{const a=make('span','hall-art');a.dataset.good=id;a.innerHTML=markSvg(kind(id).mark);return a}
+    const stepper=(k,value,low,high,set,label)=>{
+      const box=make('span','hall-stepper');box.setAttribute('role','group');box.setAttribute('aria-label',label)
+      const out=make('output',null,value)
+      box.append(press(k+'-less','','−',()=>{set(value-1);paint()},busy||value<=low),out,press(k+'-more','','+',()=>{set(value+1);paint()},busy||value>=high))
+      box.firstChild.setAttribute('aria-label','Fewer');box.lastChild.setAttribute('aria-label','More')
+      // Large lots get a jump to the most that is possible, so nobody taps + fifty times.
+      if(high-low>=8){const all=press(k+'-max','hall-max','Max',()=>{set(high);paint()},busy||value>=high);all.setAttribute('aria-label','As many as possible: '+high);box.append(all)}
+      return box
+    }
+    // A row of choices, a page at a time when there are more than fit one row.
+    const rail=(id,legend,buttons,size)=>{
+      const {shown,pager}=paged('hall-'+id,buttons,size,legend,buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true'))
+      const set=make('div','hall-pick'),head=make('div','hall-pick-head'),row=make('div','hall-rail')
+      set.setAttribute('role','group');set.setAttribute('aria-label',legend)
+      head.append(make('span',null,legend));if(pager){pager.classList.add('mini');head.append(pager)}
+      row.append(...shown);set.append(head,row);return set
+    }
+    const few=narrow(),crowded=present.length>1||market.stalls.length>8,lot=few?3:innerHeight>=(crowded?900:740)?6:4
+    // Carter or boat: offered at a waterside market for any shed that is not on the market's own tile.
+    const carrier=tile=>{
+      const r=route(tile),h=sheds.find(x=>x.tile===tile)
+      if(!market.waterside||!h||tile===market.tile&&mine)return null
+      const box=make('div','hall-pick hall-by'),head=make('div','hall-pick-head'),row=make('div','hall-rail')
+      box.setAttribute('role','group');box.setAttribute('aria-label','Send by');head.append(make('span',null,'Send by'))
+      for(const [id,label,art] of [['cart','Carter',sign('cart')],['boat','Boat',icon('ship')]]){
+        const b=press('by-'+id,'',art+'<b></b><small></small>',()=>{trade.by=id;paint()},busy||!r.open.includes(id))
+        b.children[1].textContent=label
+        b.lastChild.textContent=r.open.includes(id)?coins(tolls[id]).text:id==='boat'?'No landing at '+title(tile):'Off your supply line'
+        b.setAttribute('aria-pressed',String(r.by===id));row.append(b)
+      }
+      box.append(head,row);return box
+    }
+    const empty=(mark,head,text)=>{const e=make('div','hall-empty');e.innerHTML=markSvg(mark);e.append(make('b',null,head),make('p',null,text));return e}
+    // Header
+    hall.querySelector('header small').textContent=market.house?'House market':'Market'
+    $('hall-name').textContent=title(market.tile)
+    $('hall-terms').textContent=market.house?'Run by '+name(market.holder)+' · buys and sells at its own prices, new each trading day'
+      :mine?'Your market · you keep '+book.marketTax+'% of every sale other charters make here'
+      :market.holder==null?'No holder · sellers keep the whole price':'Held by '+name(market.holder)+' · the holder keeps '+book.marketTax+'% of each sale'
+    hall.querySelector('.hall-water').hidden=!market.waterside
+    hall.querySelector('.hall-purse').innerHTML=coins(book.coin).html
+    hall.querySelector('.hall-purse').setAttribute('aria-label','Your purse: '+coins(book.coin).text)
+    // Tabs
+    const tabs=[['buy','Buy',market.stalls.length],['sell','Sell',0],['pile','Your pile',waiting]].map(([id,label,count])=>{
+      const b=press('tab-'+id,'','<span></span>'+(count?'<i>'+(count>99?'99+':count)+'</i>':''),()=>{trade.tab=id;trade.said='';turnTo('hall-');paint()})
+      b.firstChild.textContent=label;b.setAttribute('aria-pressed',String(trade.tab===id))
+      return b
+    })
+    hall.querySelector('.hall-tabs').replaceChildren(...tabs)
+    const body=[]
+    if(trade.tab==='buy'){
+      if(!market.stalls.length)body.push(empty('awning','The stalls are bare','Nobody has set goods out here yet. Open Sell to be the first.'))
+      const offers=[...others.sort((a,b)=>kind(a.good).name.localeCompare(kind(b.good).name)||a.price-b.price),...market.stalls.filter(s=>s.seat===k.seat)]
+      // Many stalls: narrow them by good, or by typing a good or a seller.
+      if(present.length>1||market.stalls.length>8){
+        const tools=make('div','hall-tools')
+        if(present.length>1){
+          const chips=make('div','hall-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Show which goods')
+          const chip=(id,label,n,mark)=>{const b=press('show-'+id,'',(mark?markSvg(mark):'')+'<span></span><i>'+n+'</i>',()=>{trade.show=id;paint()});b.children[mark?1:0].textContent=label;b.setAttribute('aria-pressed',String(trade.show===id));return b}
+          const each=paged('hall-show',present,few?2:3,'Goods on sale',present.indexOf(trade.show))
+          chips.append(chip('all','All',market.stalls.length),...each.shown.map(id=>chip(id,kind(id).name,market.stalls.filter(s=>s.good===id).length,kind(id).mark)))
+          if(each.pager){each.pager.classList.add('mini');chips.append(each.pager)}
+          tools.append(chips)
+        }
+        if(market.stalls.length>8){
+          const find=make('input','hall-find');find.type='search';find.placeholder='Find a good or a seller';find.value=trade.find;find.dataset.k='find';find.maxLength=40
+          find.setAttribute('aria-label','Find a good or a seller');find.oninput=()=>{trade.find=find.value;paint()}
+          tools.append(find)
+        }
+        body.push(tools)
+      }
+      const needle=trade.find.trim().toLowerCase()
+      const seen=offers.filter(st=>(trade.show==='all'||st.good===trade.show)&&(!needle||kind(st.good).name.toLowerCase().includes(needle)||name(st.seat).toLowerCase().includes(needle)))
+      const best=new Map()
+      for(const st of others)if(!best.has(st.good)||st.price<best.get(st.good).price)best.set(st.good,st)
+      const rivals=id=>others.filter(st=>st.good===id).length>1
+      const shelf=make('div','hall-offers')
+      const stallPages=paged('hall-buy:'+trade.show+':'+needle,seen,lot,'Stalls')
+      for(const stall of stallPages.shown){
+        const good=kind(stall.good),own=stall.seat===k.seat,card=make('article','hall-offer'+(own?' own':''))
+        const what=make('div','hall-what');what.append(make('b',null,good.name),make('small',null,stall.count+' left · '+(own?'your stall':name(stall.seat))))
+        if(!own&&best.get(stall.good)===stall&&rivals(stall.good))what.append(make('em','hall-best','Best price'))
+        const each=make('div','hall-price');each.innerHTML=coins(stall.price).html+'<small>each</small>'
+        card.append(art(stall.good),what,each)
+        if(own)card.append(press('clear-'+stall.id,'hall-quiet','Clear stall',deal({type:'unlist',market:market.tile,stall:stall.id},'Stall cleared. The goods are in your pile.'),busy))
+        else{
+          const afford=Math.floor(book.coin/stall.price),most=Math.max(1,Math.min(stall.count,afford))
+          const n=within(trade.want.get(stall.id)??1,1,most),cost=coins(stall.price*n)
+          const buy=press('buy-'+stall.id,'hall-go','<span>Buy</span>'+cost.html,deal({type:'buy',market:market.tile,stall:stall.id,count:n},'Bought '+n+' × '+good.name.toLowerCase()+' for '+cost.text+'. It waits in your pile.'),busy||afford<1)
+          buy.title=afford<1?'Needs '+coins(stall.price).text:'Buy '+n+' for '+cost.text;buy.setAttribute('aria-label',buy.title)
+          const row=make('div','hall-buy');row.append(stepper('want-'+stall.id,n,1,most,x=>trade.want.set(stall.id,x),'How many '+good.name.toLowerCase()),buy)
+          card.append(row)
+          if(afford<1)card.append(make('small','hall-why','Your purse is '+coins(stall.price-book.coin).text+' short of one.'))
+        }
+        shelf.append(card)
+      }
+      if(market.stalls.length&&!seen.length){
+        const none=empty('awning','No stall matches','Try another good, or clear what you typed.')
+        none.append(press('show-reset','hall-quiet','Show every stall',()=>{trade.show='all';trade.find='';paint()}));body.push(none)
+      }
+      if(seen.length)body.push(shelf)
+      if(stallPages.pager){stallPages.pager.classList.add('main');body.push(stallPages.pager)}
+      if(waiting)body.push(press('to-pile','hall-nudge','<span></span>',()=>{trade.tab='pile';trade.said='';paint()}))
+      if(waiting)body.at(-1).firstChild.textContent=waiting+(waiting===1?' item waits':' items wait')+' in your pile. Cart '+(waiting===1?'it':'them')+' home →'
+    }else if(trade.tab==='sell'){
+      if(!source)body.push(empty('keg','Nothing to sell yet','Goods gather in your tile sheds each tide. Come back with a load.'))
+      else{
+        const good=kind(trade.good),fromList=[],whatList=[]
+        for(const h of stocked){
+          const b=press('from-'+h.tile,'','<b></b><small></small>',()=>{trade.from=h.tile;trade.good=null;paint()},busy)
+          b.firstChild.textContent=title(h.tile);b.lastChild.textContent=fare(h.tile)?(route(h.tile).by==='boat'?'Boat ':'Cartage ')+coins(fare(h.tile)).text:'On this tile · no cartage'
+          b.setAttribute('aria-pressed',String(h.tile===trade.from));fromList.push(b)
+        }
+        for(const [id,count] of Object.entries(source.items)){
+          const b=press('good-'+id,'',markSvg(kind(id).mark)+'<b></b><small></small>',()=>{trade.good=id;trade.count=count;trade.price=null;paint()},busy)
+          b.children[1].textContent=kind(id).name;b.lastChild.textContent='×'+count
+          b.setAttribute('aria-pressed',String(id===trade.good));whatList.push(b)
+        }
+        const from=rail('from','From which shed',fromList,2),what=rail('good:'+trade.from,'What to sell',whatList,2)
+        const terms=make('div','hall-terms'),many=make('label',null,'How many'),price=make('label',null,'Price each')
+        many.append(stepper('count',trade.count,1,have,x=>{trade.count=x},'How many to sell'))
+        const box=make('span','hall-stepper hall-priced');box.setAttribute('role','group');box.setAttribute('aria-label','Price for each')
+        const field=make('input');field.type='number';field.min=1;field.max=book.priceLimit;field.inputMode='numeric';field.value=trade.price;field.dataset.k='price';field.disabled=busy
+        field.setAttribute('aria-label','Silver for each');field.onchange=()=>{trade.price=within(Math.round(Number(field.value))||1,1,book.priceLimit);paint()}
+        const nudge=(k,by,label)=>{const b=press(k,'',label,()=>{trade.price=within(trade.price+by,1,book.priceLimit);paint()},busy||trade.price+by<1||trade.price+by>book.priceLimit);b.setAttribute('aria-label',(by<0?'Lower':'Raise')+' the price by '+Math.abs(by));return b}
+        box.append(nudge('price-5less',-5,'−5'),nudge('price-less',-1,'−'),field,nudge('price-more',1,'+'),nudge('price-5more',5,'+5'))
+        price.append(box)
+        const hint=make('small','hall-hint');hint.innerHTML='<span>Your harbour factor pays</span>'+coins(good.price).html+'<span>each.</span>'
+        terms.append(many,price,hint)
+        const total=trade.price*trade.count,tax=mine||market.holder==null?0:Math.round(total*book.marketTax/100),trip=route(trade.from),cart=trip.fare,boat=trip.by==='boat'
+        const bill=make('dl','hall-receipt'),line=(label,html,cls)=>{const r=make('div',cls),d=make('dd');d.innerHTML=html;r.append(make('dt',null,label),d);bill.append(r)}
+        line('Buyers pay',coins(total).html)
+        line(mine?'Your own market':'Market holder keeps '+book.marketTax+'%',tax?'<span>−</span>'+coins(tax).html:'<span>no fee</span>')
+        line((boat?'Boat freight':'Cartage')+' to the stall, paid now',cart?'<span>−</span>'+coins(cart).html:'<span>free</span>')
+        line('You receive when it sells',coins(Math.max(0,total-tax-cart)).html,'sum')
+        // A stall with this good at this price takes more; otherwise a free stall is needed.
+        const own=market.stalls.filter(st=>st.seat===k.seat),joins=own.some(st=>st.good===trade.good&&st.price===trade.price)
+        const full=joins?'':own.length>=book.stallsEach?'You already keep '+book.stallsEach+' stalls here. Clear one on the Buy tab, or match the price of a stall you have.':market.stalls.length>=book.stallLimit?'Every stall in this market is taken.':''
+        const go=press('list','hall-go wide','<span>Set '+trade.count+' on a stall</span>',deal({type:'list',market:market.tile,from:trade.from,good:trade.good,count:trade.count,price:trade.price,...trip.send},'Set out '+trade.count+' × '+good.name.toLowerCase()+' at '+coins(trade.price).text+' each.'),busy||book.coin<cart||Boolean(full))
+        if(book.coin<cart)go.title=(boat?'Boat freight':'Cartage')+' costs '+coins(cart).text
+        // Choices on the left, the reckoning and the button beside them (below, on a phone).
+        const desk=make('div','hall-sell'),left=make('div','hall-choose'),right=make('div','hall-tally')
+        left.append(from,what,...[carrier(trade.from)].filter(Boolean),terms);right.append(bill,go);desk.append(left,right);body.push(desk)
+        if(full)right.append(make('small','hall-why',full))
+        if(book.coin<cart)right.append(make('small','hall-why',(boat?'Shipping':'Carting')+' it to the stall costs '+coins(cart).text+', and your purse is short.'))
+        const bid=market.bids.find(b=>b.good===trade.good)
+        if(bid){
+          const now=Math.min(trade.count,bid.wants),gain=coins(bid.price*now),quick=make('div','hall-bid')
+          const say=make('p');say.innerHTML='<b>Or sell now.</b><span>The house pays</span>'+coins(bid.price).html+'<span>each and wants '+bid.wants+' more today.</span>'
+          const sell=press('supply','hall-go','<span>Sell '+now+' now</span>'+gain.html,deal({type:'supply',market:market.tile,from:trade.from,good:trade.good,count:now,...trip.send},'Sold '+now+' × '+good.name.toLowerCase()+' to the house for '+gain.text+'.'),busy||now<1||book.coin<cart)
+          quick.append(say,sell);right.append(quick)
+        }
+      }
+    }else{
+      if(!waiting)body.push(empty('stock','Your pile is empty','What you buy here waits in this pile until a carter takes it to your land.'))
+      else{
+        const dest=roomy.find(h=>h.tile===trade.to),intro=make('p','hall-lede',market.waterside?'Bought goods stay at the market until a carter or a boat takes them to one of your sheds.':'Bought goods stay at the market until a carter takes them to one of your sheds.')
+        const toList=[]
+        for(const h of roomy){
+          const b=press('to-'+h.tile,'','<b></b><small></small>',()=>{trade.to=h.tile;paint()},busy)
+          b.firstChild.textContent=title(h.tile);b.lastChild.textContent=h.free+' free · '+(fare(h.tile)?(route(h.tile).by==='boat'?'boat ':'')+coins(fare(h.tile)).text:'no cartage')
+          b.setAttribute('aria-pressed',String(h.tile===trade.to));toList.push(b)
+        }
+        const pickTo=rail('to',market.waterside?'Send to':'Cart to',toList,few?2:4)
+        const home=dest?route(dest.tile):{send:{}},ship=home.by==='boat',verb=ship?'Ship':'Cart'
+        body.push(intro,roomy.length?pickTo:make('p','hall-lede',market.waterside?'None of your sheds is on your supply line or on the water. Reconnect one to collect.':'None of your sheds is on your supply line. Reconnect one to collect.'),...[dest&&carrier(dest.tile)].filter(Boolean))
+        // Several kinds waiting: one press loads every cart the shed and purse allow.
+        const lots=Object.entries(market.pile).sort((a,b)=>kind(a[0]).name.localeCompare(kind(b[0]).name))
+        if(lots.length>1&&dest){
+          const plan=[];let free=dest.free,coin=book.coin
+          for(const [id,count] of lots){const n=Math.min(count,free),c=fare(dest.tile);if(n<1||coin<c)continue;plan.push([id,n]);free-=n;coin-=c}
+          const moved=plan.reduce((a,[,n])=>a+n,0),bill=book.coin-coin
+          const all=press('collect-all','hall-go wide','<span>'+verb+' everything to '+title(dest.tile)+' · '+moved+' of '+waiting+'</span>'+(bill?coins(bill).html:''),busyRun(async()=>{
+            try{for(const [id,n] of plan)await ledger({type:'collect',market:market.tile,to:dest.tile,good:id,count:n,...home.send});trade.said=(ship?'Shipped ':'Carted ')+moved+' goods to '+title(dest.tile)+'.';trade.bad=false}
+            catch(e){trade.said=e.message;trade.bad=true;await reload()}
+          }),busy||!plan.length)
+          body.push(all)
+        }
+        const shelf=make('div','hall-offers'),lotPages=paged('hall-pile',lots,few?3:innerHeight>=880?4:2,'Goods in your pile')
+        for(const [id,count] of lotPages.shown){
+          const good=kind(id),card=make('article','hall-offer'),load=dest?Math.min(count,dest.free):0,cart=dest?fare(dest.tile):0
+          const what=make('div','hall-what');what.append(make('b',null,good.name),make('small',null,count+' waiting'))
+          const go=press('collect-'+id,'hall-go','<span>'+verb+' '+(load||count)+' home</span>'+(cart?coins(cart).html:''),dest?deal({type:'collect',market:market.tile,to:dest.tile,good:id,count:load,...home.send},(ship?'Shipped ':'Carted ')+load+' × '+good.name.toLowerCase()+' to '+title(dest.tile)+'.'):null,busy||load<1||book.coin<cart)
+          go.title=!dest?'Choose a shed':load<1?title(dest.tile)+' is full':book.coin<cart?(ship?'Boat freight':'Cartage')+' costs '+coins(cart).text:verb+' '+load+' to '+title(dest.tile)
+          const row=make('div','hall-buy');row.append(go);card.append(art(id),what,row)
+          const why=!dest?'':load<1?title(dest.tile)+' has no room. Sell or haul something out of it, or pick another shed.':book.coin<cart?'The '+(ship?'boatman':'carter')+' wants '+coins(cart).text+', and your purse is short.':load<count?'Only '+load+' will fit in '+title(dest.tile)+'.':''
+          if(why)card.append(make('small','hall-why',why))
+          shelf.append(card)
+        }
+        body.push(shelf)
+        if(lotPages.pager){lotPages.pager.classList.add('main');body.push(lotPages.pager)}
+      }
+    }
+    const counter=hall.querySelector('.hall-body')
+    // Only a newly opened counter plays its entrance; steppers and sales redraw in place.
+    const same=counter.dataset.tab===trade.tab,at=counter.scrollTop
+    counter.classList.toggle('fresh',!same)
+    counter.replaceChildren(...body);counter.dataset.tab=trade.tab
+    counter.scrollTop=same?at:0
+    const said=hall.querySelector('.hall-said');said.textContent=trade.said;said.classList.toggle('bad',trade.bad);said.hidden=!trade.said
+    const back=refocus(hall,held)
+    if(back&&held==='find')back.setSelectionRange(back.value.length,back.value.length)
+    else if(held&&!back)hall.querySelector('.hall').focus({preventScroll:true})
+  }
+  // Replays a short CSS flourish (deck.css, "Lively chrome") when a shown
+  // value really changes; the first reading of a value never animates.
+  const shown=new Map()
+  function cheer(id,value){
+    const had=shown.get(id);shown.set(id,value)
+    if(had===undefined||had===value||value===''||value==null)return
+    const el=$(id);el.classList.remove('cheer');void el.offsetWidth;el.classList.add('cheer')
+  }
   function paint(){
     if(!state)return
     const v=state,k=v.me
@@ -760,7 +1223,7 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     $('march-slip').hidden=mode!=='march'||polar||verdant||unit==='well-cart'
     $('winter-slip').hidden=mode!=='march'||!polar
     ctx.classList.toggle('march-desk',mode==='march')
-    $('deck-age').textContent='Tide '+v.tide
+    $('deck-age').textContent='Tide '+v.tide;cheer('deck-age',v.tide)
     $('deck-forecast').textContent=v.regions[v.forecast[0].region]+' surge'
     const marchWeather=mode==='march'&&station!=='market'&&v.interregions
     if(marchWeather)$('deck-forecast').textContent=dustAt(ochre,v.tide)?'Dust at Red Notch':'Red Notch dust · T'+v.interregions.regions[0].nextDust
@@ -771,14 +1234,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       $('deck-forecast').textContent=v.tide<f.crest?'Alder crest · T'+f.crest:v.tide<f.opens?'Alder opens T'+f.opens:'Alder ferry open'
     }
     $('deck-weather').title=marchWeather?$('deck-forecast').textContent:'Tide '+v.forecast[0].tide+' · '+$('deck-forecast').textContent
-    $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k
+    $('deck-stores').textContent=k?k.stores:'';$('deck-balance').hidden=!k;cheer('deck-stores',k?k.stores:'')
     const showGestures=!k&&!paper&&mode==='idle'
     $('landfall-controls').hidden=!showGestures;$('deck-place').hidden=showGestures
     $('deck-place').textContent=k?k.name:'The Shared Soundings'
     $('deck-nav').hidden=!k;$('deck-found').hidden=Boolean(k)
     const charterLabel=fish?'Choose a charter':'Found a kingdom'
     if(!k&&$('deck-found').lastElementChild.textContent!==charterLabel)$('deck-found').lastElementChild.textContent=charterLabel
-    $('deck-notice').textContent=notice
+    $('deck-notice').textContent=notice;cheer('deck-notice',notice)
     ctx.hidden=mode==='idle';$('deck-founder').hidden=mode!=='found'
     $('deck-detail').hidden=mode==='found';$('deck-effort').hidden=true
     if(mode==='footing'){
@@ -954,6 +1417,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       if($(id).title!==label)setLabel(id,label,shape)
     }
     $('deck-flood').hidden=!v.freshet
+    paintStore(v,k);paintHall(v,k)
+    cheer('deck-name',ctx.hidden?'':$('deck-name').textContent)
     if(coast)positions(wide)
   }
   function begin(){coast?.markMarch(null,null);mode='found';notice='';paint();$('deck-charter-name').focus({preventScroll:true})}

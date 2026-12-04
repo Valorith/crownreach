@@ -95,6 +95,30 @@ In the 3D view, choose a stop on a loaded caravan’s route strip to watch the n
 
 The March adds 54 sculpted terrain cells and five inland/transfer stations serving an existing coastal buyer. Territorial holdings and conquest still use the 120 coast hexes. The region catalogue supplies site identities, routes, goods, production periods, market parameters and weather windows. New biomes need authored geography, art and tested economics. Arctic and jungle regions have yet to be built.
 
+## Tile sheds and the charter purse
+
+Goods have no global pool. Every unit lies in the shed of one tile, and the chart shows it only on that tile's card. Each tide, every tile on your supply line lays one unit of its own produce into its own shed: fish at a Reach or Roads, nets at a Watch, bast on the Downs, timber in the Weald and a keg on the Terraces. A bare Fell yields nothing, a tile exposed to the surge gathers nothing unless you shelter, and a full shed takes no more. A shed holds 6 units, your home harbour 12.
+
+Coin is the one global balance. It is counted in silver and 100 silver make 1 gold, so the purse on the deck reads as gold and silver and rolls over by itself. A new charter opens with 20 silver. Select a held tile, open its shed and **Haul** to cart one kind of goods to your home harbour for 5 silver, whatever the load. At the harbour, **Sell** pays for each unit: 5 silver for fish and bast, 10 for nets and timber, 25 for an estate keg. **Add shelves** widens one shed by 6 for 1, 2 and then 3 gold. Carters and joiners only reach tiles on your supply line. The coins on the deck open the harbour market and list the sheds with goods waiting.
+
+Ledger work settles at once and never touches the sealed order, your stores or upkeep. Storage belongs to the tile: a holding that lapses or is taken keeps its goods for whoever holds it next. A merchant on a shared quay keeps a private berth locker that moves with its mooring. Another captain never sees your sheds or your purse.
+
+The rules live in `world/inventory.mjs`; `npm.cmd test` runs `tests/inventory.test.mjs`. The additions are plain fields on the saved world (`storage` and each charter's `coin`, in silver), so an existing world picks them up at its next tide without a migration.
+
+## Markets
+
+Select a tile you hold on your supply line and choose **Raise a market** in its shed panel (1 gold 50 silver). The market belongs to the tile, shows as a striped stall on the board, and is open to every charter. Open it from the tile's card, or from the market list in your harbour shed panel.
+
+- **Sell**: pick a shed, a good, a quantity and a price for each. The goods leave the shed for a stall; the receipt shows what buyers pay, the holder's cut, the carriage and what you receive. A market holds up to 24 stalls and one charter keeps at most 6 of them; more of a good at a price you already ask joins that stall.
+- **Buy**: stalls can be narrowed by good or searched by good or seller. The buyer pays the asking price. The seller is paid at once, less 10% that goes to whoever holds the market tile at that moment (rounded to the nearest silver; nothing is taken when the holder sells in their own market or the tile has no holder).
+- **Your pile**: what you buy, or a stall you clear, waits in a private pile at the market. It is not yours to use until it is carried to one of your own sheds with room.
+
+Carriage between a shed and a market is by carter (5 silver a load, to or from any shed on your supply line) or, when the market stands on a waterside tile, by boat (3 silver a load, between the market and any of your waterside sheds, supply line or not). Waterside tiles are harbours, fishing grounds and estates. The holder moves goods between the market and that tile's own shed for nothing.
+
+Computer-run charters open **house markets** at random on their own producing land (at most one each; each tide a charter without one has roughly a one-in-three chance). A house market stocks stalls from its charter's sheds and posts a bid for every good, up to 6 units of each per trading day (4 tides). Its asking and bid prices are redrawn each trading day around the harbour factor's price, so a house may pay more or less than your factor.
+
+Every list whose length the game does not fix (stalls, piles, shed and goods pickers, the shed panel's goods, sheds and markets) is paged. Market state is one more plain field on the saved world (`markets`), with rules in `world/inventory.mjs` and tests in `tests/inventory.test.mjs`.
+
 ## Sailing the 3D coast
 
 Run `npm.cmd run world:relief` and open `http://127.0.0.1:4188`. Choose **Found a kingdom** and select a crown or free merchant. The full-bleed view reads the same private chart used by the logbook. Select an outlined landing, choose one to three crew and file. A completed claim brings the shore company onto the confirmed holding. Find relief sailings at receiving ports. Detailed manifests, route comparisons, standing policies and exchange warrants are available through the book button.

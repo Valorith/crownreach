@@ -12,6 +12,7 @@ import {berthOrder,hasLoft,loftTile,fisheryBook,settleBerth} from './fishery.mjs
 import {jungleOrder} from './jungle-economy.mjs'
 import {winterOrder} from './winter-economy.mjs'
 import {raiseTowSignal,regionalOrder,regionalView,moveRegionalCargo} from './regional-trade.mjs'
+import {gather,ledgerWork,ledgerView,houseMarkets} from './inventory.mjs'
 export {forecast}
 export const PERIOD = 6 * 60 * 60 * 1000
 export const policies = ['watch', 'harvest', 'shelter']
@@ -228,6 +229,12 @@ export function setOrders(world, seat, change) {
   if(Object.hasOwn(change,'towSignal')){
     if(change.towSignal!==true||Object.keys(change).length!==2)throw Error('Raise the tow signal separately from a sealed order.')
     raiseTowSignal(world,seat)
+    return
+  }
+  // Hauling, selling and shelving settle at once and leave the sealed order alone.
+  if(Object.hasOwn(change,'ledger')){
+    if(Object.keys(change).length!==2)throw Error('Enter ledger work separately from a sealed order.')
+    ledgerWork(world,seat,change.ledger,{capital:capital(world,seat),link:linked(world,seat)})
     return
   }
   const standing=world.interregions?.fishery&&change.standing===true
@@ -448,6 +455,8 @@ export function tick(world) {
   distribute(world,economies,tide,events)
   for(const k of crowns){
     const {link,territory,productive,working,natural}=economies.get(k.seat)
+    // Each supplied tile lays one unit of its own produce into its own shed. A storm stops exposed tiles.
+    gather(world,k.seat,[...link].filter(id=>k.policy==='shelter'||!exposed(id,front,world)),capital(world,k.seat))
     restock(world,k,tide,link,natural,events)
     const replacement=world.relief?provision(world,k,productive,working,tide,events):0
     const income = tideIncome(working.length,replacement,k.policy)
@@ -475,6 +484,8 @@ export function tick(world) {
     // Seals record service; they can never be spent to amplify military strength.
     if (working.length) k.seals++
   }
+  // Computer-run charters open and stock their own markets once the tide's goods are in.
+  houseMarkets(world,tide,crowns.filter(k=>k.npc).map(k=>({seat:k.seat,capital:capital(world,k.seat),link:[...economies.get(k.seat).link]})))
   closeLost(world,tide,events)
   // The outgoing crew supplies the interval it worked. The incoming term starts at this cutoff.
   settleBerth(world,crowns,tide,events)
@@ -571,5 +582,6 @@ export function chart(world, seat) {
     queue:me?.ticket!=null ? 1+world.kingdoms.filter(k=>k?.mooring===me.mooring && k.ticket<me.ticket && k.ticket!=null).length : null,
     ferry:narrows(world) ? ferry : null,
     watchPost:me && narrows(world) ? watchPost(world,seat) : null,
+    ...(me?{ledger:ledgerView(world,seat,{capital:capital(world,seat),link:linked(world,seat)})}:{}),
     contacts:me && narrows(world) ? coastalIntelligence(world,seat) : [] }
 }

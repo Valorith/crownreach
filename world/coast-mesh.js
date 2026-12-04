@@ -14,7 +14,20 @@ export function gridCell(x,z){
   return {row,col:Math.round(x/columnPitch+10.5-Math.abs(row%2)/2)}
 }
 const colors=new Map()
-function pigment(value){if(!colors.has(value))colors.set(value,new T.Color(value));return colors.get(value)}
+// Daylight grade. Every authored tint in every region passes through here
+// once, so the whole board shares one clear-noon palette: fuller mid-tones and
+// fresh meadow greens in place of olive. Light tints (snow, plaster, sailcloth)
+// keep their authored colour, and greys have almost no saturation to scale.
+const band=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
+function daylight(c){
+  const k=c.getHSL({},T.SRGBColorSpace),deg=k.h*360
+  const leaf=band(50,68,deg)*(1-band(140,172,deg))
+  const hue=deg+11*band(52,66,deg)*(1-band(78,96,deg))
+  const s=Math.min(.9,k.s*(1+(.2+.34*leaf)*(1-band(.76,.9,k.l))))
+  const l=Math.min(.97,k.l+(.022+.02*leaf)*(1-k.l)*Math.min(1,k.s*5))
+  return c.setHSL(hue/360,s,l,T.SRGBColorSpace)
+}
+function pigment(value){if(!colors.has(value))colors.set(value,daylight(new T.Color(value)));return colors.get(value)}
 const color=(s,f)=>pigment(s).clone().multiplyScalar(f)
 export const geography=sites.map((s,i)=>({...gridPoint(s.col,s.row),y:[.32,.73,.52,.36,.44,.49,.35][s.kind]+noise(i+2)*.12}))
 const shores=new Map()
@@ -684,6 +697,26 @@ export function buildLand(){
     ground.add(patch)
   }
   return {ground,shallows}
+}
+// A market stall: four posts, a counter with a keg and a crate, and a striped
+// awning that slopes to a short valance. Cloth is drawn on both faces.
+export function marketStall(id){
+  const b=new Surface();b.id=id
+  const cloth=(p,q,r,s,tint)=>{b.quad(p,q,r,s,tint);b.quad(s,r,q,p,tint)}
+  const w=.3,d=.2,span=2*w+.1
+  for(const [x,z,h] of [[-w,-d,.46],[w,-d,.46],[-w,d,.35],[w,d,.35]])beam(b,[x,0,z],[x,h,z],.018,'#7a5a3a')
+  beam(b,[-w,.15,d],[w,.15,d],.03,'#b98d5c')
+  beam(b,[-w,.15,-d*.3],[w,.15,-d*.3],.03,'#a67c50')
+  cloth([-w,.18,-d*.3],[w,.18,-d*.3],[w,.18,d],[-w,.18,d],'#dab57e')
+  for(let i=0;i<6;i++){
+    const x=-w-.05+i*span/6,y=x+span/6,tint=i%2?'#fff1d2':'#e0694a'
+    cloth([x,.49,-d-.04],[y,.49,-d-.04],[y,.36,d+.08],[x,.36,d+.08],tint)
+    cloth([x,.36,d+.08],[y,.36,d+.08],[y,.31,d+.08],[x,.31,d+.08],tint)
+  }
+  rings(b,-.13,.18,.05,[[.045,0],[.058,.045],[.045,.1],[0,.1]],7,'#a97a48')
+  beam(b,[.12,.18,.05],[.12,.26,.05],.06,'#c9a05f')
+  cloth([.06,.26,-.01],[.18,.26,-.01],[.18,.26,.11],[.06,.26,.11],'#e2bf7d')
+  return b.mesh()
 }
 export function picket(id,ink,cutOff=false){
   const b=new Surface();b.id=id

@@ -25,6 +25,7 @@ const updateDeck=deck({
   readChart:()=>call('/state'),
   submit:async(order,tide=state.tide,policy=state.me.policy)=>render(await call('/orders',{tide,policy,order})),
   signalTow:async()=>render(await call('/orders',{tide:state.tide,towSignal:true})),
+  ledger:async work=>render(await call('/orders',{tide:state.tide,ledger:work})),
   moveMooring:async home=>render(await call('/moor',{tide:state.tide,home})),
   standWatch:async(policy,watchAt)=>render(await call('/orders',{tide:state.tide,policy,...(watchAt==null?{}:{watchAt}),standing:true})),
   found:async input=>render(await call('/found',input)),
@@ -205,6 +206,11 @@ function render(next,reset=true,visit=false) {
       else if(k.portNotice?.result==='replot' && !k.order)$('filed').textContent='The previous sailing lost its route. No stores spent. Choose another landing.'
     }
     $('ledger').textContent=k.stores+'/'+(k.mooring!=null && !k.supplied.length && !k.reliefStanding?6:12)+' stores · '+k.supplied.length+' linked · '+k.burden+' upkeep per tide'+(k.arrears===null?'':' · '+tiles[k.arrears].name+' will lapse if the treasury closes empty again.')
+    if(state.ledger){
+      // The purse is global to the charter; goods are counted where they lie.
+      const book=state.ledger,stored=book.holds.reduce((n,h)=>n+Object.values(h.items).reduce((a,b)=>a+b,0),0)
+      $('ledger').textContent+=' · '+book.gold+' gold and '+book.silver+' silver in the purse · '+stored+(stored===1?' good':' goods')+' across '+book.holds.length+(book.holds.length===1?' tile shed':' tile sheds')
+    }
     if (reset || prior?.tide!==state.tide || !prior?.me) {
       if(state.ferry){
         const choices=k.supplied.filter(i=>i!==k.home)
