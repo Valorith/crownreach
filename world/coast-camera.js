@@ -1350,9 +1350,18 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       if(paid){
         handover=receiptCrate();handover.userData={tile:r.tile,unit:'Packet landing',tide:v.tide}
         const end=dischargePoint(r.tile)
+        if(hasFreightQuay(r.tile)&&shoreSide(r.tile)){
+          const barrow=freightMiniature(seatInks[v.me.seat%6],true,false)
+          const edge=shoreSide(r.tile)
+          barrow.rotation.y=Math.PI/2-Math.atan2(edge[1],edge[0]);barrow.position.copy(end)
+          barrow.userData={tile:r.tile,unit:'Packet landing'};cargoScene.add(barrow)
+          end.add(new T.Vector3(-.05,.207,0).applyQuaternion(barrow.quaternion))
+          handover.rotation.y=barrow.rotation.y
+        }
         cargoScene.add(handover);handover.position.copy(end)
         if(prior?.tide+1===v.tide&&!reduced.matches&&seen){
-          lift={from:berthPoint(r.tile).add(new T.Vector3(0,.19,0)),end,start:performance.now()+(anim?.model===packet?1250:0)}
+          lift={from:new T.Vector3(),socket:new T.Vector3(...(cart?[-.05,.207,0]:[.118,.121,0])),
+            end,landingAngle:handover.rotation.y,start:performance.now()+(anim?.model===packet?1250:0)}
           handover.visible=false
         }
       }
@@ -1491,18 +1500,20 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
         if(anim.model===crew)anim.model.position.y+=Math.sin(t*Math.PI*8)**2*.035*(1-t)
         if(t===1)anim=null
       }
-      if(lift && now<lift.start && packet){
-        handover.visible=true;handover.position.copy(packet.position);handover.position.y+=.20
-      }
-      if(lift && now>=lift.start){
-        const t=reduced.matches?1:clamp((now-lift.start)/480,0,1)
-        handover.visible=true;handover.position.lerpVectors(lift.from,lift.end,t)
-        handover.position.y+=Math.sin(t*Math.PI)*.39
-        if(t===1)lift=null
-      }
       if(packet){
         const displayScale=packetKey==='cutter'?1.18:Math.max(1.18,Math.min(3.0,span/8))
         packet.scale.setScalar(displayScale)
+      }
+      if(lift&&packet){
+        const t=reduced.matches?1:clamp((now-lift.start)/480,0,1)
+        packet.updateMatrixWorld()
+        lift.from.copy(lift.socket).applyMatrix4(packet.matrixWorld)
+        handover.visible=true;handover.position.lerpVectors(lift.from,lift.end,t)
+        handover.position.y+=Math.sin(t*Math.PI)*.39
+        const turn=lift.landingAngle-packet.rotation.y
+        handover.rotation.y=packet.rotation.y+Math.atan2(Math.sin(turn),Math.cos(turn))*t
+        handover.scale.setScalar(T.MathUtils.lerp(packet.scale.x,1,t))
+        if(t===1)lift=null
       }
       if(movingPin)onCamera?.(isWide())
       // setSize clears the canvas. Keep the previous map until its replacement

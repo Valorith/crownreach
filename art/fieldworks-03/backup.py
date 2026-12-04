@@ -1,4 +1,4 @@
-"""Build the two portable Fieldworks 03 archives from their explicit source lists."""
+"""Build the two portable art archives from their explicit source lists."""
 import hashlib
 import json
 import subprocess
@@ -8,9 +8,11 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT / "art/fieldworks-03"
+LANDING = "--landing" in sys.argv[1:]
+PACK = "fieldworks-04" if LANDING else "fieldworks-03"
+ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
-PROOFS = ROOT / "outputs/fieldworks-03"
+PROOFS = ROOT / "outputs" / PACK
 MODELS = json.loads(MANIFEST.read_bytes())["models"]
 
 
@@ -34,13 +36,13 @@ def gallery():
     for item in MODELS:
         name, pack, region = (escape(item[k]) for k in ("name", "category", "region"))
         icon = escape(item["iconFile"])
-        rows.append(f'<article><h2>{name}</h2><p>{pack} · {region}</p>'
+        rows.append(f'<article><h2>{name}</h2><p>{pack} Â· {region}</p>'
                     f'<img src="{icon}" width="72" alt="{name}"><div>'
                     f'<img src="{icon}" width="24" alt=""><img src="{icon}" width="32" alt="">'
-                    f'</div><a href="{escape(item["file"])}">Open GLB</a> · '
+                    f'</div><a href="{escape(item["file"])}">Open GLB</a> Â· '
                     f'<a href="{icon}">Open icon</a></article>')
     return ("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Working Waterfront · Crownreach</title><style>
+<title>Working Waterfront Â· Crownreach</title><style>
 body{margin:2em auto;padding:0 1em;max-width:65em;background:#faf6ea;color:#38382e;font:1em system-ui}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:1em}
 article{border-top:2px solid #8d806a;padding:.4em}h2{font-size:1.1em}input{margin:0 0 1em;padding:.5em}a{color:#255c57}
@@ -52,9 +54,12 @@ for(const item of document.querySelectorAll('article'))item.hidden=!item.textCon
 def main(dest):
     sources = ["art/fieldworks-01/workshop.mjs", "art/fieldworks-03/models.mjs",
                "world/waterfront-marks.js", "art/fieldworks-03/README.md", "art/COVERAGE.md"]
+    if LANDING:
+        sources = ["art/fieldworks-01/workshop.mjs", "art/fieldworks-04/models.mjs",
+                   "world/landing-pieces.js", "world/landing-marks.js", "art/fieldworks-04/README.md", "art/COVERAGE.md"]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    exports = {"index.html": gallery(), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
+    exports = {"index.html": (gallery().replace(b"Working Waterfront", b"Freight Landing") if LANDING else gallery()), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
             name = item[path]
@@ -62,8 +67,9 @@ def main(dest):
             if digest(data) != item[sha]:
                 raise ValueError(name + " differs from the manifest")
             exports[name] = data
-    evidence = {name: (PROOFS / name).read_bytes() for name in
-                ["working-waterfront.png", "board-desktop.png", "editor-390.png"]}
+    names = (["freight-landing.png", "loaded-1120.png", "delivered-1120.png", "delivered-390.png", "editor-390.png"]
+             if LANDING else ["working-waterfront.png", "board-desktop.png", "editor-390.png"])
+    evidence = {name: (PROOFS / name).read_bytes() for name in names}
     dest.mkdir(parents=True, exist_ok=False)
     archive(dest / "editable-source.zip", source)
     archive(dest / "game-ready.zip", exports)
@@ -77,4 +83,4 @@ def main(dest):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[-1]).resolve())

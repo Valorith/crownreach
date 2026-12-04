@@ -27,8 +27,9 @@ try{
   const admin=await profile('steward',1180),player=await profile('sailor',390)
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
   assert.equal(await admin.locator('#asset-grid figure').count(),24)
-  await admin.getByRole('button',{name:'Show 6 more assets'}).click()
-  assert.equal(await admin.locator('#asset-grid figure').count(),30)
+  await admin.getByRole('button',{name:'Show 24 more assets'}).click()
+  await admin.getByRole('button',{name:'Show 2 more assets'}).click()
+  assert.equal(await admin.locator('#asset-grid figure').count(),50)
   const silhouettes=await admin.evaluate(async()=>{
     const {markIds,markSvg}=await import('/world-assets/item-marks.js'),counts=[]
     for(const size of [24,32]){
@@ -42,7 +43,7 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[92,92])
+  });assert.deepEqual(silhouettes,[112,112])
   await admin.locator('#asset-filter').selectOption('unit');assert.equal(await admin.locator('#asset-grid figure').count(),10)
   await admin.locator('#asset-search').fill('ice');assert.equal(await admin.locator('#asset-grid figure').count(),1)
   await admin.locator('#asset-filter').selectOption('');await admin.locator('#asset-search').fill('')
@@ -124,6 +125,14 @@ try{
     admin.off('request',track)
     await admin.locator('#catalog-proof').click();await admin.locator('#art-cabinet').waitFor()
   }
+  assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,before)
+  mkdirSync('outputs/fieldworks-04',{recursive:true})
+  await admin.locator('#asset-search').fill('Overland Logistics')
+  assert.equal(await admin.locator('#asset-grid figure').count(),4)
+  await admin.locator('#art-cabinet').screenshot({path:'outputs/fieldworks-04/editor-390.png'})
+  await admin.getByRole('link',{name:'Preview Two-wheel quay barrow on board'}).tap()
+  await admin.locator('#catalog-proof[data-preview]').waitFor()
+  assert.equal(JSON.parse(await admin.locator('#catalog-proof').getAttribute('data-preview')).meshes,1)
   assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,before)
   assert.equal(await player.evaluate(async()=>(await fetch('/catalog/originals/reed-coracle.glb')).status),403)
   assert.deepEqual(errors,[])

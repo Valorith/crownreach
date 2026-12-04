@@ -1,0 +1,779 @@
+{
+  "collection": "fieldworks-04",
+  "source": "art/fieldworks-04/models.mjs",
+  "boardSource": "world/landing-pieces.js",
+  "iconSource": "world/landing-marks.js",
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shoal-scow",
+      "name": "Shoal freight scow",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "shoal-scow",
+      "file": "models/shoal-scow.glb",
+      "iconFile": "icons/shoal-scow.svg",
+      "version": 1,
+      "tags": [
+        "shallow",
+        "water",
+        "cargo",
+        "packet"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Relief packet transport, loaded and discharged",
+      "footprint": 1,
+      "variants": [
+        "loaded",
+        "discharged"
+      ],
+      "triangles": 348,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.599,
+          0,
+          -0.227
+        ],
+        [
+          0.55,
+          0.583,
+          0.227
+        ]
+      ],
+      "bytes": 32492,
+      "sha256": "d03609f27815ebdce0c7bc5f89de126c217377dec88a13018ebaf8b4021e500e",
+      "iconSha256": "7bfbde11894b03cf146a7b694abd31dbd4ba6079156c6490f663732e88e732fb"
+    },
+    {
+      "id": "outrigger-ferry",
+      "name": "Outrigger ferry",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "outrigger-ferry",
+      "file": "models/outrigger-ferry.glb",
+      "iconFile": "icons/outrigger-ferry.svg",
+      "version": 1,
+      "tags": [
+        "river",
+        "twin",
+        "float",
+        "sailing"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 184,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.59,
+          0,
+          -0.25
+        ],
+        [
+          0.58,
+          0.65,
+          0.349
+        ]
+      ],
+      "bytes": 14524,
+      "sha256": "30bae74f4236fdc5c0c199d890a0d5de6596ab83549b18e821f57295bfa658f0",
+      "iconSha256": "9d07a062330491c2d606eff9bb91b5033134c5bd6ec4a0c39fa49fe50255a5da"
+    },
+    {
+      "id": "shell-dredge",
+      "name": "Shell dredge basket",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "shell-dredge",
+      "file": "models/shell-dredge.glb",
+      "iconFile": "icons/shell-dredge.svg",
+      "version": 1,
+      "tags": [
+        "fishery",
+        "seabed",
+        "sorting",
+        "basket"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 868,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.324,
+          0,
+          -0.204
+        ],
+        [
+          0.284,
+          0.365,
+          0.205
+        ]
+      ],
+      "bytes": 46312,
+      "sha256": "aa20d9b2a14e2e7720520a82fd6e99142b32ee62708acee60dc6208e633bf80e",
+      "iconSha256": "6b618fa4e17848287ffcc44f8731bbc2b03cf62b43957ffca540824ee2ae9cc0"
+    },
+    {
+      "id": "creel-pot",
+      "name": "Lobster creel",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "creel-pot",
+      "file": "models/creel-pot.glb",
+      "iconFile": "icons/creel-pot.svg",
+      "version": 1,
+      "tags": [
+        "fishery",
+        "catch",
+        "woven"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1896,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.206
+        ],
+        [
+          0.288,
+          0.281,
+          0.206
+        ]
+      ],
+      "bytes": 98368,
+      "sha256": "34a760036fa1b4bfecbf2b407355262a18c7d1bb99b5c40d9178e991f61129e8",
+      "iconSha256": "ff28f54d84e00674d3b55cac36687c62575fbd3ce191420d6b9d1ae9a42dedd7"
+    },
+    {
+      "id": "sounding-reel",
+      "name": "Sounding reel",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "sounding-reel",
+      "file": "models/sounding-reel.glb",
+      "iconFile": "icons/sounding-reel.svg",
+      "version": 1,
+      "tags": [
+        "navigation",
+        "depth",
+        "lead"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 572,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.233,
+          0,
+          -0.19
+        ],
+        [
+          0.328,
+          0.45,
+          0.19
+        ]
+      ],
+      "bytes": 37032,
+      "sha256": "f58ef825d8b930591f8647f66ec8a5e88d1b1568559be364ab343ddbea938db7",
+      "iconSha256": "7dfe08c229ffeb7433c45fc5da7fb8fa759f5b0f88e4cf31c91c002b771d512e"
+    },
+    {
+      "id": "fog-bell",
+      "name": "Harbour fog bell",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "fog-bell",
+      "file": "models/fog-bell.glb",
+      "iconFile": "icons/fog-bell.svg",
+      "version": 1,
+      "tags": [
+        "navigation",
+        "warning",
+        "fog"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 388,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.333,
+          0,
+          -0.17
+        ],
+        [
+          0.333,
+          0.659,
+          0.173
+        ]
+      ],
+      "bytes": 15560,
+      "sha256": "fb51f9d6dff5c4c75bda00caf8e540234121fc84079f30eeec0b97a16deab056",
+      "iconSha256": "2874c77fb728063480867a709434c4813d96c67139674efdb38e677ba85db0e5"
+    },
+    {
+      "id": "slipway-cradle",
+      "name": "Slipway cradle",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "slipway-cradle",
+      "file": "models/slipway-cradle.glb",
+      "iconFile": "icons/slipway-cradle.svg",
+      "version": 1,
+      "tags": [
+        "maintenance",
+        "shore",
+        "haul"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.498,
+          0,
+          -0.305
+        ],
+        [
+          0.498,
+          0.363,
+          0.308
+        ]
+      ],
+      "bytes": 17764,
+      "sha256": "435d910b7cf20fc88fb9f67fdd00657d4c6eaa6a76dd1616cdcb4e85eb7af5c9",
+      "iconSha256": "0ef348caa2d168274b39eacab3d891f3e983cc6dcda67c91a45643daac0d7e70"
+    },
+    {
+      "id": "tide-staff",
+      "name": "Graduated tide staff",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Rainward",
+      "kind": "prop",
+      "icon": "tide-staff",
+      "file": "models/tide-staff.glb",
+      "iconFile": "icons/tide-staff.svg",
+      "version": 1,
+      "tags": [
+        "waterworks",
+        "flood",
+        "gauge"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1152,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.17,
+          0,
+          -0.17
+        ],
+        [
+          0.17,
+          1.05,
+          0.17
+        ]
+      ],
+      "bytes": 100264,
+      "sha256": "de3350e88271788b91d54f8f10deeeaa62b2daa5fbc1d491e8d37a0fe2572ba4",
+      "iconSha256": "a55c82a00b61f97eaf004ebaaf8831d1901541f40aa18c516f3025984e2218d4"
+    },
+    {
+      "id": "sail-loft-frame",
+      "name": "Sail drying frame",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "sail-loft-frame",
+      "file": "models/sail-loft-frame.glb",
+      "iconFile": "icons/sail-loft-frame.svg",
+      "version": 1,
+      "tags": [
+        "canvas",
+        "rigging",
+        "sailmaker"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 188,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.483,
+          0,
+          -0.18
+        ],
+        [
+          0.483,
+          0.773,
+          0.223
+        ]
+      ],
+      "bytes": 12772,
+      "sha256": "850e892cf585dc277aa8b5c9751f4572819596e0dfa9b20a60eb62095605d7c0",
+      "iconSha256": "2d0d26fbaabcea6e15e4e88e4bafc3348c98f315b7dbc7aa19e598e8c4e627c6"
+    },
+    {
+      "id": "stern-lantern",
+      "name": "Stern lantern",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "stern-lantern",
+      "file": "models/stern-lantern.glb",
+      "iconFile": "icons/stern-lantern.svg",
+      "version": 1,
+      "tags": [
+        "navigation",
+        "night",
+        "light"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 480,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.197,
+          0,
+          -0.19
+        ],
+        [
+          0.197,
+          0.579,
+          0.19
+        ]
+      ],
+      "bytes": 17660,
+      "sha256": "077be897b079bd3949783bb22549b47c10c6383e59412ab14d90a3b81098df3f",
+      "iconSha256": "617950ee968ce1d46eee3af6620def0ec2008abc2e7b8c4f05f46a75f4d965cd"
+    },
+    {
+      "id": "sweep-rack",
+      "name": "Sweep oar rack",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Rainward",
+      "kind": "prop",
+      "icon": "sweep-rack",
+      "file": "models/sweep-rack.glb",
+      "iconFile": "icons/sweep-rack.svg",
+      "version": 1,
+      "tags": [
+        "rowing",
+        "oars",
+        "crew"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 812,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.33,
+          0,
+          -0.175
+        ],
+        [
+          0.367,
+          0.731,
+          0.175
+        ]
+      ],
+      "bytes": 41832,
+      "sha256": "fe8a187614377aedd190b6015eea499ca6564f229c586f693780fc76d6ea5a22",
+      "iconSha256": "b237c6f4a49fcf400338b4a12d2235fd723815ee990931752f20cb72027be777"
+    },
+    {
+      "id": "float-stage",
+      "name": "Pontoon landing stage",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Rainward",
+      "kind": "structure",
+      "icon": "float-stage",
+      "file": "models/float-stage.glb",
+      "iconFile": "icons/float-stage.svg",
+      "version": 1,
+      "tags": [
+        "cargo",
+        "floating",
+        "transfer"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.443,
+          0,
+          -0.31
+        ],
+        [
+          0.433,
+          0.52,
+          0.31
+        ]
+      ],
+      "bytes": 94880,
+      "sha256": "b3fee7f0a05e9c4d2059975b95de2d263549ec863fe08e42f3c4b50f33765392",
+      "iconSha256": "6f09890344679514da5fe17e0bc03fbfaed011344e9e4e152eed273135e3e0e5"
+    },
+    {
+      "id": "mooring-dolphin",
+      "name": "Tripod mooring dolphin",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "mooring-dolphin",
+      "file": "models/mooring-dolphin.glb",
+      "iconFile": "icons/mooring-dolphin.svg",
+      "version": 1,
+      "tags": [
+        "berthing",
+        "rope",
+        "tidal"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 660,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.182,
+          0,
+          -0.264
+        ],
+        [
+          0.3,
+          0.744,
+          0.27
+        ]
+      ],
+      "bytes": 18992,
+      "sha256": "c6d71ab824e9c6d570bbf1fbf7a26767acbbf310427f8ccf854c47ba94b0f943",
+      "iconSha256": "3ec810594c23caf11233b5093ab563c782869659da25518e8ac7c449543dfd9a"
+    },
+    {
+      "id": "sheer-legs",
+      "name": "Quayside sheer legs",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "sheer-legs",
+      "file": "models/sheer-legs.glb",
+      "iconFile": "icons/sheer-legs.svg",
+      "version": 1,
+      "tags": [
+        "harbour",
+        "lift",
+        "tackle"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1148,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.381,
+          0,
+          -0.352
+        ],
+        [
+          0.381,
+          0.877,
+          0.174
+        ]
+      ],
+      "bytes": 32168,
+      "sha256": "440ae5ccf4d2a163f8f0c641084a47aa52a39ae5f205fcab89272e8fc5f4ee3f",
+      "iconSha256": "a72c3dc280cafa8d167d298989acac0af3287dc4b8e0be7671ca70e97ce3eaa0"
+    },
+    {
+      "id": "quay-barrow",
+      "name": "Two-wheel quay barrow",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "quay-barrow",
+      "file": "models/quay-barrow.glb",
+      "iconFile": "icons/quay-barrow.svg",
+      "version": 1,
+      "tags": [
+        "shore",
+        "handcart",
+        "packet",
+        "transfer"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Relief packet transport, loaded and discharged",
+      "footprint": 1,
+      "variants": [
+        "loaded",
+        "discharged"
+      ],
+      "triangles": 416,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.315,
+          0,
+          -0.185
+        ],
+        [
+          0.393,
+          0.41,
+          0.185
+        ]
+      ],
+      "bytes": 38612,
+      "sha256": "97e1b15e49a7cf2c0b6f4aa70862f11da86465f27ed461ef5a67e3e42a6911fd",
+      "iconSha256": "1c4ab3a4539f2aaceb9b769dccd589ab2eb71de18056f326dc7a628054f63013"
+    },
+    {
+      "id": "hamper-yoke",
+      "name": "Twin-hamper yoke",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward",
+      "kind": "prop",
+      "icon": "hamper-yoke",
+      "file": "models/hamper-yoke.glb",
+      "iconFile": "icons/hamper-yoke.svg",
+      "version": 1,
+      "tags": [
+        "panniers",
+        "carrying",
+        "woven"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1176,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.422,
+          0,
+          -0.162
+        ],
+        [
+          0.422,
+          0.577,
+          0.162
+        ]
+      ],
+      "bytes": 33648,
+      "sha256": "11d8a6c7f5809d337bf96950f00ebf7337e963135e818949d9363147e9c9871a",
+      "iconSha256": "a7120a82097a0b305c290c1cedacf304eabaced2599a954a0be1176617c80ab3"
+    },
+    {
+      "id": "runner-sledge",
+      "name": "Freight runner sledge",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "runner-sledge",
+      "file": "models/runner-sledge.glb",
+      "iconFile": "icons/runner-sledge.svg",
+      "version": 1,
+      "tags": [
+        "snow",
+        "haul",
+        "baggage"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 980,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.39,
+          0,
+          -0.205
+        ],
+        [
+          0.449,
+          0.404,
+          0.205
+        ]
+      ],
+      "bytes": 80868,
+      "sha256": "ee08cba2698f2c086b576548836c41ed8367c36c720cd63e61aa0442bae97a5e",
+      "iconSha256": "972b43597792ed051549d154bf916e01df53067554d6bdf05ec2838ffa034146"
+    },
+    {
+      "id": "parcel-sling",
+      "name": "Parcel sling frame",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "parcel-sling",
+      "file": "models/parcel-sling.glb",
+      "iconFile": "icons/parcel-sling.svg",
+      "version": 1,
+      "tags": [
+        "quay",
+        "lifting",
+        "staging"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 496,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.38,
+          0,
+          -0.328
+        ],
+        [
+          0.38,
+          0.753,
+          0.233
+        ]
+      ],
+      "bytes": 25568,
+      "sha256": "017229ed97372663cc0321a27ebabdf0fc999a747598684a6e4d26daab445a62",
+      "iconSha256": "14a1499d650fac9260d410db9fe12ef08665a7c0eab21b8d3b91a50e550d7cd9"
+    },
+    {
+      "id": "brick-culvert",
+      "name": "Brick arch culvert",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "brick-culvert",
+      "file": "models/brick-culvert.glb",
+      "iconFile": "icons/brick-culvert.svg",
+      "version": 1,
+      "tags": [
+        "drainage",
+        "arch",
+        "road"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1312,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.415,
+          0,
+          -0.32
+        ],
+        [
+          0.415,
+          0.514,
+          0.32
+        ]
+      ],
+      "bytes": 119260,
+      "sha256": "da3036b739ddd7208596f00c270152f1d4778e59f8d214bb927191338eda7d86",
+      "iconSha256": "ed160f33339f0f88c24e2bdd43de652fe0f4423e184a74be95cfd96521210050"
+    },
+    {
+      "id": "chain-lift",
+      "name": "Bucket chain lift",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward",
+      "kind": "structure",
+      "icon": "chain-lift",
+      "file": "models/chain-lift.glb",
+      "iconFile": "icons/chain-lift.svg",
+      "version": 1,
+      "tags": [
+        "irrigation",
+        "buckets",
+        "water"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 624,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.372,
+          0,
+          -0.15
+        ],
+        [
+          0.337,
+          0.759,
+          0.177
+        ]
+      ],
+      "bytes": 20340,
+      "sha256": "7bd82ab9c6c06e0d59027d9b47ef46d0fe4ae73f3f50f739d071b0bb7a96dfbb",
+      "iconSha256": "ae3f14ba47dc7e92ac7688c20123c4933a761bf01d612d290fab9447e1d3a242"
+    }
+  ]
+}
