@@ -18,7 +18,7 @@ const headers={'Cache-Control':'no-store','Referrer-Policy':'same-origin','X-Con
 const json=(status,error)=>Response.json({error},{status,headers})
 const html=(body,status=200)=>new Response(body,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
 function landing(content,status=200){
-  return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crownreach · The Shared Soundings</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/world-assets/style.css"><header><b>Crownreach</b></header><main class="signing-desk"><article><h1>The Shared Soundings</h1>'+content+'</article></main></html>',status)
+  return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crownreach · Kingdoms of the Tide</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/world-assets/style.css"><header><b>Crownreach</b></header><main class="signing-desk"><article><h1>Kingdoms of the Tide</h1>'+content+'</article></main></html>',status)
 }
 const types={css:'text/css',js:'text/javascript',svg:'image/svg+xml',txt:'text/plain'}
 export default {
