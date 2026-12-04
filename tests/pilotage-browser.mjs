@@ -1,0 +1,181 @@
+// The exact packaged Worker runs behind a browser route with synthetic identities and disposable D1.
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readFileSync,mkdirSync} from 'node:fs'
+import {chromium} from 'playwright-core'
+import {fixture,captain,origin} from './fixtures/site-world.mjs'
+import {readMiniature} from '../world/fieldworks-glb.js'
+
+const pack='fieldworks-05',out='outputs/'+pack
+const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
+const hero=models.find(model=>model.id==='sector-light')
+assert.equal(models.length,22)
+assert.ok(hero)
+mkdirSync(out,{recursive:true})
+
+const f=fixture({legacy:false})
+let browser
+try{
+  f.migrate()
+  f.sql.exec(readFileSync('dist/.openai/drizzle/0004_harbour_register.sql','utf8'))
+  Object.assign(f.env,{CROWNREACH_HARBOUR_REGISTER:'enabled',CROWNREACH_DEVELOPER_SUBJECTS:'pilot-maker'})
+  const maker=captain(f),viewer=captain(f)
+  await maker.login('pilot-maker')
+  await viewer.login('pilot-viewer')
+  assert.equal((await viewer.request('/found',{name:'Channel pilot',path:'merchant',mooring:0})).status,201)
+  const list=await (await maker.request('/catalog/miniatures')).json()
+  const actual=list.filter(model=>model.collection===pack)
+  assert.deepEqual(actual.map(m=>m.id).sort(),models.map(m=>m.id).sort())
+  for(const m of models){
+    assert.equal(m.primaryPack,'naval-harbors')
+    const record=actual.find(row=>row.id===m.id)
+    for(const [url,type,digest] of [[record.original,'model/gltf-binary',m.sha256],[record.thumb,'image/svg+xml',m.iconSha256]]){
+      const res=await maker.request(url)
+      assert.equal(res.status,200)
+      assert.equal(res.headers.get('Content-Type').split(';')[0],type)
+      const bytes=new Uint8Array(await res.arrayBuffer())
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),digest)
+      assert.equal((await viewer.request(url)).status,403)
+      if(url===record.original){
+        const mesh=readMiniature(bytes)
+        assert.equal(mesh.triangles,m.triangles)
+        assert.equal(mesh.parts.length,1)
+        assert.ok(Math.abs(mesh.bounds[0][1])<.0001)
+      }
+    }
+  }
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    args:['--disable-background-networking','--disable-sync','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+  async function session(user,width){
+    const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',hasTouch:width===390,reducedMotion:'reduce'})
+    const requests=[],errors=[]
+    await ctx.route('**/*',async route=>{
+      const url=new URL(route.request().url())
+      assert.equal(url.origin,origin)
+      assert.equal(route.request().method(),'GET')
+      requests.push(url.pathname)
+      const res=await user.request(url.pathname+url.search)
+      await route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})
+    })
+    const page=await ctx.newPage()
+    page.on('pageerror',e=>errors.push(e.message))
+    return {ctx,page,requests,errors}
+  }
+  const player=await session(viewer,390)
+  await player.page.goto(origin+'/')
+  await player.page.waitForFunction(()=>Number(document.querySelector('#coast-canvas')?.dataset.draws)>0)
+  assert.deepEqual(player.requests.filter(path=>path.startsWith('/catalog')||path.endsWith('.glb')),[])
+  assert.ok(player.requests.includes('/world-assets/landing-pieces.js'))
+  assert.equal((await viewer.request('/catalog')).status,403)
+  await player.page.setViewportSize({width:1120,height:740})
+  await player.page.locator('#deck-view').press('Enter')
+  const map=player.page.getByLabel('Select a place on the strategic map')
+  await map.selectOption('tile-8')
+  assert.match(await map.locator('option:checked').textContent(),/Galehaven/)
+  await player.page.locator('#deck-view').press('Enter')
+  await player.page.locator('#deck-close').press('Enter')
+  await player.page.waitForFunction(()=>Number(document.querySelector('#coast-canvas')?.dataset.draws)>0)
+  await player.page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+  assert.ok(player.requests.includes('/world-assets/pilotage-light.js'))
+  assert.ok(!player.requests.some(path=>path.startsWith('/catalog/')))
+  await player.page.screenshot({path:out+'/gameplay-1120.png'})
+  assert.deepEqual(player.errors,[])
+  await player.ctx.close()
+  const snapshot=()=>f.sql.prepare('SELECT state FROM crw_sea').all()
+  const before=snapshot()
+  for(const width of [1180,390]){
+    const {ctx,page,requests,errors}=await session(maker,width)
+    await page.goto(origin+'/catalog')
+    await page.locator('#art-cabinet').waitFor()
+    const search=page.locator('#asset-search')
+    const fleetFilter=page.locator('#asset-filter')
+    const fleetIds=new Set()
+    for(const [fleet,count] of Object.entries({combat:3,fishing:3,transport:6,utility:2,harbor:26})){
+      await fleetFilter.selectOption('fleet-'+fleet)
+      if(count>24)await page.getByRole('button',{name:'Show 2 more assets',exact:true}).click()
+      const routes=await page.getByRole('link',{name:/^Preview .* on board$/}).evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
+      assert.equal(routes.length,count)
+      for(const id of routes){assert.ok(id&&!fleetIds.has(id),fleet+' / '+id);fleetIds.add(id)}
+    }
+    await fleetFilter.selectOption('')
+    await search.fill(hero.name)
+    assert.equal(await page.locator('#asset-grid figure').count(),1)
+    await page.locator('#art-cabinet').evaluate(c=>c.scrollIntoView({block:'start'}))
+    await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
+    if(width===390){
+      await search.fill('')
+      await fleetFilter.selectOption('fleet-transport')
+      assert.equal(await page.locator('#asset-grid figure').count(),6)
+      await page.locator('#art-cabinet').evaluate(c=>c.scrollIntoView({block:'start'}))
+      await page.waitForFunction(()=>[...document.querySelectorAll('#asset-grid img')].slice(0,4).every(img=>img.naturalWidth>0))
+      await page.screenshot({path:out+'/editor-390.png'})
+      const sizes=await page.evaluate(async ids=>{
+        const {markSvg,markIds}=await import('/world-assets/item-marks.js')
+        const output=[]
+        for(const size of [24,32]){
+          const fingerprints=new Set()
+          for(const id of ids){
+            if(!markIds.includes(id))throw Error('Unregistered mark '+id)
+            const svg=markSvg(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+            const img=new Image()
+            img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+            await img.decode()
+            const c=document.createElement('canvas')
+            c.width=c.height=size
+            const graphics=c.getContext('2d')
+            graphics.drawImage(img,0,0,size,size)
+            const rgba=graphics.getImageData(0,0,size,size).data
+            const ink=rgba.filter((component,index)=>index%4===3&&component>128).length
+            if(ink<size*size*.08)throw Error('Sparse mark '+id)
+            fingerprints.add(c.toDataURL())
+          }
+          output.push(fingerprints.size)
+        }
+        return output
+      },models.map(m=>m.icon))
+      assert.deepEqual(sizes,[models.length,models.length])
+    }
+    await fleetFilter.selectOption('')
+    await search.fill(hero.name)
+    const show=page.getByRole('link',{name:'Preview '+hero.name+' on board',exact:true})
+    if(width===390)await show.tap()
+    else await show.press('Enter')
+    const annotation=page.locator('#catalog-proof[data-preview]')
+    await annotation.waitFor()
+    const mesh=JSON.parse(await annotation.getAttribute('data-preview'))
+    assert.equal(mesh.meshes,1)
+    assert.equal(mesh.scale,1)
+    assert.equal(mesh.parcel,35)
+    assert.equal(mesh.afloat,false)
+    assert.ok(page.url().endsWith('?original='+hero.id))
+    assert.deepEqual(requests.filter(path=>path.startsWith('/catalog/originals/')),['/catalog/originals/'+hero.id+'.glb'])
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
+    await annotation.click()
+    await page.locator('#art-cabinet').waitFor()
+    const samples=width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    for(const id of samples){
+      const model=models.find(m=>m.id===id)
+      await fleetFilter.selectOption('fleet-'+model.subfleet)
+      const preview=page.getByRole('link',{name:'Preview '+model.name+' on board',exact:true})
+      if(width===390)await preview.tap()
+      else await preview.press('Enter')
+      await annotation.waitFor()
+      const specimen=JSON.parse(await annotation.getAttribute('data-preview'))
+      assert.equal(specimen.meshes,1)
+      const afloat=model.kind==='vehicle'
+      assert.equal(specimen.afloat,afloat)
+      assert.equal(specimen.parcel,afloat?8:35)
+      if(afloat)assert.ok(Math.abs(specimen.position[1])<.03)
+      assert.ok(page.url().endsWith('?original='+id))
+      if(width===1180&&id==='awning-ferry')await page.screenshot({path:out+'/ship-preview.png'})
+      await annotation.click()
+      await page.locator('#art-cabinet').waitFor()
+    }
+    assert.deepEqual(requests.filter(path=>path.startsWith('/catalog/originals/')),[hero.id,...samples].map(id=>'/catalog/originals/'+id+'.glb'))
+    assert.deepEqual(errors,[])
+    await ctx.close()
+  }
+  assert.deepEqual(snapshot(),before)
+  console.log('PASS '+models.length+' protected GLBs and SVGs matched digests. All models passed the board loader. All icons rasterized distinctly at 24 and 32 px. All five fleet filters led to 3D specimens on desktop. The ferry floated offshore at Galehaven and the sector light stood on the original preview parcel; both passed 390px touch. Ordinary 3D loaded public freight geometry and zero catalog GLBs. No inspection writes.')
+}finally{await browser?.close();f.close()}

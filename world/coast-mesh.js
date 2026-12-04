@@ -1,3 +1,4 @@
+import {drawSectorLight} from '/pilotage-light.js'
 import {drawShoalScow,drawQuayBarrow,packetBox} from '/landing-pieces.js'
 import * as T from '/three.module.min.js'
 import {ochre,reedbankWard,hasTimberYard,rowanBay} from '/regional-catalog.js'
@@ -195,7 +196,8 @@ function harbour(b,s,p){
     saltHouse(b,x,y,z)
     for(let j=0;j<5;j++)beam(b,[x+.21,y+.04+.025*(j%2),z+.20+j*.045],[x+.48,y+.04+.025*(j%2),z+.20+j*.045],.032,'#a88662')
   }else{
-    beacon(b,x-.13,y,z-.10,port===11?.80:1.04)
+    if(port===2)drawSectorLight(b,x-.13,y,z-.10,1)
+    else beacon(b,x-.13,y,z-.10,port===11?.80:1.04)
     home(b,x+.13,y,z-.07,.28,-.6,'#5b7972')
   }
 }

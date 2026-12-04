@@ -6,8 +6,9 @@ import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const earlier=process.argv.includes('--previous')
 const landing=process.argv.includes('--landing')
-const waterfront=landing||process.argv.includes('--waterfront')
-const source=landing?new URL('../fieldworks-04/',base):waterfront?new URL('../fieldworks-03/',base):earlier?new URL('../fieldworks-01/',base):base
+const pilotage=process.argv.includes('--pilotage')
+const waterfront=pilotage||landing||process.argv.includes('--waterfront')
+const source=pilotage?new URL('../fieldworks-05/',base):landing?new URL('../fieldworks-04/',base):waterfront?new URL('../fieldworks-03/',base):earlier?new URL('../fieldworks-01/',base):base
 const manifest=JSON.parse(await readFile(new URL('manifest.json',source)))
 const body=manifest.models.map(m=>'<figure><canvas data-id="'+m.id+'"></canvas><figcaption>'+m.name+'<small>'+m.region+' · '+m.kind+'</small></figcaption></figure>').join('')
 const html='<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;background:#f0ebdd;color:#24443f;padding:24px 32px;font:18px Georgia}header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #55736a}h1{font-weight:normal;margin:0 0 8px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 24px}figure{margin:0;text-align:center}canvas{width:100%;height:193px;display:block}small,header span{display:block;font:12px system-ui;color:#5c695f;letter-spacing:.06em}figcaption{padding:4px 0 12px;border-bottom:1px solid #cbc4ab}small{margin-top:3px}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><header><h1>Crownreach Fieldworks</h1><span>QUAY &amp; HINTERLAND · PLATE 02</span></header><main>'+body+'</main>'
@@ -21,7 +22,7 @@ try{
       const plate=waterfront?html.replace('QUAY &amp; HINTERLAND · PLATE 02','WORKING WATERFRONT · PLATE 03')
         .replace('</style>','main{grid-template-columns:repeat(4,1fr)}canvas{height:153px}figcaption img{width:24px;height:24px;vertical-align:middle;margin-right:6px}</style>')
         .replace(/<canvas data-id="([^"]+)"><\/canvas><figcaption>/g,'<canvas data-id="$1"></canvas><figcaption><img src="/icons/$1.svg" alt="">'):html
-      return r.fulfill({contentType:'text/html',body:landing?plate.replace('WORKING WATERFRONT','FREIGHT LANDING').replace('PLATE 03','PLATE 04'):plate})
+      return r.fulfill({contentType:'text/html',body:pilotage?plate.replace('WORKING WATERFRONT','PILOTAGE &amp; BOATYARD').replace('PLATE 03','PLATE 05'):landing?plate.replace('WORKING WATERFRONT','FREIGHT LANDING').replace('PLATE 03','PLATE 04'):plate})
     }
     const dir=p.startsWith('three/')?root:source
     const data=await readFile(new URL(dir===root?p.slice(6):p,dir))
@@ -68,9 +69,9 @@ try{
     return proof
   },manifest.models)
   if(waterfront){
-    const output=new URL(landing?'../../outputs/fieldworks-04/':'../../outputs/fieldworks-03/',base)
+    const output=new URL(pilotage?'../../outputs/fieldworks-05/':landing?'../../outputs/fieldworks-04/':'../../outputs/fieldworks-03/',base)
     await mkdir(output,{recursive:true})
-    await page.locator('body').screenshot({path:fileURLToPath(new URL(landing?'freight-landing.png':'working-waterfront.png',output))})
+    await page.locator('body').screenshot({path:fileURLToPath(new URL(pilotage?'harbour-pilotage.png':landing?'freight-landing.png':'working-waterfront.png',output))})
   }else{
     for(const m of manifest.models) await page.locator('[data-id='+m.id+']').screenshot({path:fileURLToPath(new URL('previews/'+m.id+'.png',base))})
     if(!earlier) await page.locator('body').screenshot({path:fileURLToPath(new URL('fieldworks-02.png',base))})

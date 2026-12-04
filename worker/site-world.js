@@ -1,3 +1,4 @@
+import {catalogFile} from './catalog-file.js'
 import assets from 'crownreach:assets'
 import desk from 'crownreach:desk'
 import {operator,enabled,publishedEdition,registerData} from './harbour-register.js'
@@ -7,6 +8,13 @@ import {googleSessions, googleEnabled, googleConfig, digest, getCookie} from './
 import {charterRepository, ChartError} from '../world/preview/charter-repository.mjs'
 import {orderBody} from '../world/preview/order-body.mjs'
 
+// Shelf metadata and display location are curated. Uploaded specimens keep the standard parcel.
+let waterSpecimens
+function usesPreviewBerth(original){
+  waterSpecimens??=new Set(JSON.parse(desk['/catalog/miniatures'][1])
+    .filter(row=>row.kind==='vehicle'&&row.subfleet&&row.subfleet!=='harbor').map(row=>row.id))
+  return waterSpecimens.has(original)
+}
 const sessionCookie='__Host-crw_session'
 const {googleLogin,logout}=googleSessions({transactions:'crw_login_requests',sessions:'crw_sessions'},
   '__Host-crw_login',sessionCookie)
@@ -63,13 +71,7 @@ export default {
           const row=await db.prepare('SELECT mesh FROM crownreach_harbour_mesh WHERE digest=?').bind(meshFile[1]).first()
           return row?new Response(new Uint8Array(row.mesh),{headers:{...headers,'Content-Type':'model/gltf-binary'}}):json(404,'Unknown model version.')
         }
-        const [type,body,encoding]=desk[path]
-        if(encoding==='gzip'){
-          const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
-          return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
-        }
-        const binary=type==='image/png'||type==='model/gltf-binary'
-        return new Response(binary?Uint8Array.from(atob(body),c=>c.charCodeAt(0)):body,{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
+        return await catalogFile(desk[path],headers,env,path)
       }
       if(path==='/'){
         const admin=operator(env,user.subject),mesh=url.searchParams.get('specimen')??''
@@ -77,7 +79,8 @@ export default {
         const original=url.searchParams.get('original')??''
         const known=/^[a-z][a-z0-9-]{0,39}$/.test(original)&&Object.hasOwn(desk,'/catalog/originals/'+original+'.glb')
         const preview=known||/^[a-f0-9]{64}$/.test(mesh)
-        const brand='<a class="workshop-brand" '+(preview?'id="catalog-proof" data-mesh="'+(known?'original:'+original:mesh)+'" ':'')+'href="/catalog"><b>Crownreach</b><small>'+(preview?'Model preview · back to register':'Harbour register')+'</small></a>'
+        const berth=known&&usesPreviewBerth(original)?'data-display="afloat" ':''
+        const brand='<a class="workshop-brand" '+(preview?'id="catalog-proof" '+berth+'data-mesh="'+(known?'original:'+original:mesh)+'" ':'')+'href="/catalog"><b>Crownreach</b><small>'+(preview?'Model preview · back to register':'Harbour register')+'</small></a>'
         return html(assets['/'].replace('<b class="shared-brand">Crownreach</b>',brand).replace('</header>','<a href="/catalog">Harbour register</a></header>'))
       }
       if(post&&request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return json(415,'Send a JSON order.')

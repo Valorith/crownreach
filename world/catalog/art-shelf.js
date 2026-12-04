@@ -45,7 +45,9 @@ export async function cabinet(data,dirty){
     const q=$('asset-search').value.toLowerCase().trim(),kind=$('asset-filter').value,grid=$('asset-grid')
     if(!append){visibility.disconnect();grid.replaceChildren()}
     const rows=[...data.assets.map(a=>({...a,name:a.versions.at(-1).name})),...stock]
-    const matches=rows.filter(a=>(!kind||a.kind===kind)&&[a.name,a.id,a.region,a.category,a.kind,...(a.tags??[])].join(' ').toLowerCase().includes(q))
+    const fleet=kind.startsWith('fleet-')?kind.slice(6):null
+    const matches=rows.filter(a=>(fleet?a.subfleet===fleet:!kind||a.kind===kind)&&
+      [a.name,a.id,a.region,a.category,a.kind,a.subfleet,a.fleetLabel,...(a.tags??[])].join(' ').toLowerCase().includes(q))
     for(const a of matches.slice(append?grid.children.length:0,limit)){
       const fig=document.createElement('figure'),caption=document.createElement('figcaption'),detail=document.createElement('small')
       if(a.thumb){

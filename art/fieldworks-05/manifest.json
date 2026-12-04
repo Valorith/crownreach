@@ -1,0 +1,962 @@
+{
+  "collection": "fieldworks-05",
+  "source": "art/fieldworks-05/models.mjs",
+  "boardSource": "world/pilotage-light.js",
+  "iconSource": "world/pilotage-marks.js",
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "sector-light",
+      "name": "Shuttered sector light",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "sector-light",
+      "file": "models/sector-light.glb",
+      "iconFile": "icons/sector-light.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "navigation",
+        "approach",
+        "lighthouse",
+        "shutters",
+        "headland"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Galehaven approach beacon on tile 8",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 292,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.295,
+          0,
+          -0.31
+        ],
+        [
+          0.295,
+          1.042,
+          0.31
+        ]
+      ],
+      "bytes": 27452,
+      "sha256": "7a5af9fe07b559cb69c6005dec1f789c946cbf0876afcae2747d814f85d50262",
+      "iconSha256": "8658c7309561caf8d6f139cf3567ac1dd61feccdf15949ce5d204a9d7b3057e6"
+    },
+    {
+      "id": "pilot-gig",
+      "name": "Harbour pilot gig",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "pilot-gig",
+      "file": "models/pilot-gig.glb",
+      "iconFile": "icons/pilot-gig.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "utility",
+        "crew",
+        "water",
+        "rowing",
+        "pilot",
+        "shoal"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1088,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.577,
+          0,
+          -0.162
+        ],
+        [
+          0.566,
+          0.285,
+          0.162
+        ]
+      ],
+      "bytes": 70588,
+      "sha256": "f382ba44225f429a6838e238184f2651767bd24d2c74391dd3385f34204078a9",
+      "iconSha256": "8d97335b525740d1b2bc29c6e1c708e32a774cf6cb9f1667d2934b50c3498994"
+    },
+    {
+      "id": "compass-binnacle",
+      "name": "Wheelhouse compass binnacle",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "compass-binnacle",
+      "file": "models/compass-binnacle.glb",
+      "iconFile": "icons/compass-binnacle.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "compass",
+        "ice",
+        "navigation",
+        "instruments"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 524,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.208,
+          0,
+          -0.208
+        ],
+        [
+          0.208,
+          0.573,
+          0.208
+        ]
+      ],
+      "bytes": 33164,
+      "sha256": "10d90d3869b5cf97e4175c6df976693390a5c65b5d09a88327fc26b25fec881a",
+      "iconSha256": "790cc6b3d6ff3a442bbcf4d0c0f7bb4e7949c0e54bc8b5c525bcfa70352d7cba"
+    },
+    {
+      "id": "chart-house",
+      "name": "Pilot chart house",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "chart-house",
+      "file": "models/chart-house.glb",
+      "iconFile": "icons/chart-house.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "navigation",
+        "chart",
+        "plotting",
+        "pilot",
+        "station"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1272,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.434,
+          0,
+          -0.292
+        ],
+        [
+          0.425,
+          0.835,
+          0.341
+        ]
+      ],
+      "bytes": 92612,
+      "sha256": "f42469ef707f79d90ef6be75d52473d96a8222e57fbdc73f9a2617d8637c7bb2",
+      "iconSha256": "166f93b8a3eece127ee02329d0a7c7c7729283a0a2925a306c91bba09cfc0f33"
+    },
+    {
+      "id": "channel-buoy",
+      "name": "Caged fairway buoy",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Rainward",
+      "kind": "prop",
+      "icon": "channel-buoy",
+      "file": "models/channel-buoy.glb",
+      "iconFile": "icons/channel-buoy.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "channel",
+        "fairway",
+        "pilot",
+        "river",
+        "cage",
+        "float"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 708,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.252
+        ],
+        [
+          0.24,
+          0.618,
+          0.252
+        ]
+      ],
+      "bytes": 26504,
+      "sha256": "811fd847c7b4a9fc0cadc6d05657a06c000bd41ad4f380569072cca9ceddfa56",
+      "iconSha256": "5012ac4c8be1994c897dfeec1a68d77b3202aad76f96ef969c7088f1d0b1a3f6"
+    },
+    {
+      "id": "yard-capstan",
+      "name": "Shipyard walking capstan",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Coast",
+      "kind": "prop",
+      "icon": "yard-capstan",
+      "file": "models/yard-capstan.glb",
+      "iconFile": "icons/yard-capstan.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "capstan",
+        "rope",
+        "winding",
+        "mooring",
+        "hauling"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 544,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.388,
+          0,
+          -0.388
+        ],
+        [
+          0.388,
+          0.398,
+          0.388
+        ]
+      ],
+      "bytes": 22408,
+      "sha256": "e1561da9fa1892d8a99f737d75e050bfd0f3ff9ec6bd1d21cc9739623b7007b5",
+      "iconSha256": "2ae35c6741a3340a200aa9051883e4c3bc19d4de05486b1efa25134b486f95da"
+    },
+    {
+      "id": "caulk-kettle",
+      "name": "Caulker’s pitch kettle",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "caulk-kettle",
+      "file": "models/caulk-kettle.glb",
+      "iconFile": "icons/caulk-kettle.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "pitch",
+        "seam",
+        "caulking",
+        "boat",
+        "repair"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 820,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.277,
+          0,
+          -0.255
+        ],
+        [
+          0.277,
+          0.615,
+          0.316
+        ]
+      ],
+      "bytes": 29836,
+      "sha256": "655ddb302dae0fb588d10460e69588eecae198cc8f5adc5dc678c221810a037c",
+      "iconSha256": "9a693a4cb1c4d0a9c4b7420bfba9c398f7e0199a8e4f9cfff6aa3d639bc16a19"
+    },
+    {
+      "id": "steam-chest",
+      "name": "Plank bender’s steam chest",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Rainward",
+      "kind": "structure",
+      "icon": "steam-chest",
+      "file": "models/steam-chest.glb",
+      "iconFile": "icons/steam-chest.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "boatbuilding",
+        "timber",
+        "planking",
+        "steaming"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1092,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.502,
+          0,
+          -0.19
+        ],
+        [
+          0.46,
+          0.568,
+          0.218
+        ]
+      ],
+      "bytes": 82768,
+      "sha256": "f26f3e372edfacbe5bdb6e7fb64597eb5b8e116541d99793ac2702af88e928a7",
+      "iconSha256": "5556d7026cdf44ddf2e035c01729284ebb55330a4a4466ba4e9814be47efc4e1"
+    },
+    {
+      "id": "frame-loft",
+      "name": "Shipwright’s rib mould",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Coast",
+      "kind": "structure",
+      "icon": "frame-loft",
+      "file": "models/frame-loft.glb",
+      "iconFile": "icons/frame-loft.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "boatbuilding",
+        "timber",
+        "skeleton",
+        "rib",
+        "mould"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 748,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.405,
+          0,
+          -0.15
+        ],
+        [
+          0.405,
+          0.597,
+          0.15
+        ]
+      ],
+      "bytes": 43856,
+      "sha256": "150c40eb5e82a4775e4582b51af014f90437d1b88929971fe5cf1907f1bf471d",
+      "iconSha256": "35c8d558b9b830ae74a314476086725d8dd20a0730dfdd8c9f932cb56f138940"
+    },
+    {
+      "id": "bow-fender",
+      "name": "Woven bow fender",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Rainward",
+      "kind": "prop",
+      "icon": "bow-fender",
+      "file": "models/bow-fender.glb",
+      "iconFile": "icons/bow-fender.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "rope",
+        "berthing",
+        "mooring",
+        "woven",
+        "protection"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 808,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.374,
+          0,
+          -0.082
+        ],
+        [
+          0.374,
+          0.415,
+          0.082
+        ]
+      ],
+      "bytes": 45836,
+      "sha256": "00bc95af2acceeead4768db88a08d9f81429b78010cc2464d83015fb1987ecde",
+      "iconSha256": "0105364a0f5c19b052e24a9bfd8737b289cf1d1017352e7c0e0e843adbf811b3"
+    },
+    {
+      "id": "rescue-station",
+      "name": "Landing rescue station",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "rescue-station",
+      "file": "models/rescue-station.glb",
+      "iconFile": "icons/rescue-station.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "port",
+        "rescue",
+        "safety",
+        "ring",
+        "station"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1224,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.206
+        ],
+        [
+          0.206,
+          0.731,
+          0.206
+        ]
+      ],
+      "bytes": 41396,
+      "sha256": "9e55972d2723163eae008a4522237c8d25544ac4239e40f802f4bcf925f94e32",
+      "iconSha256": "d666558911f6f0dab2737f07073770e42f9b665a247e4824379ce451931f43dd"
+    },
+    {
+      "id": "boatswain-chair",
+      "name": "Suspended rigging chair",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "harbor",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "boatswain-chair",
+      "file": "models/boatswain-chair.glb",
+      "iconFile": "icons/boatswain-chair.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "harbor",
+        "rigging",
+        "maintenance",
+        "canvas",
+        "seat"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.19,
+          0,
+          -0.108
+        ],
+        [
+          0.19,
+          0.584,
+          0.108
+        ]
+      ],
+      "bytes": 28564,
+      "sha256": "cb29916f911001f55f3cefc248ffb2fa76c54805b9a6cbe2e33b2d7818a9ddd5",
+      "iconSha256": "9b2047f911603b04f4810eb3d1eb1c5b59d80479b2530e8a29a293e383313be7"
+    },
+    {
+      "id": "tideward-escort",
+      "name": "Tideward shield escort",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "tideward-escort",
+      "file": "models/tideward-escort.glb",
+      "iconFile": "icons/tideward-escort.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "combat",
+        "fleet",
+        "watch",
+        "escort",
+        "shield",
+        "roundel",
+        "canopy"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1268,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.597,
+          0,
+          -0.228
+        ],
+        [
+          0.597,
+          0.564,
+          0.228
+        ]
+      ],
+      "bytes": 76936,
+      "sha256": "06c3842b7beca89d34a7dc307c23f966f83cd449d6a446d8fbf04a040d82930a",
+      "iconSha256": "0d28560804915864a4b9b6a225e1b429148da3919998b7d7359c40207b465caa"
+    },
+    {
+      "id": "tern-scout",
+      "name": "Tern pennant scout",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "tern-scout",
+      "file": "models/tern-scout.glb",
+      "iconFile": "icons/tern-scout.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "combat",
+        "fleet",
+        "watch",
+        "reconnaissance",
+        "outriggers",
+        "scout",
+        "pennant"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 954,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.564,
+          0,
+          -0.326
+        ],
+        [
+          0.654,
+          0.664,
+          0.326
+        ]
+      ],
+      "bytes": 60432,
+      "sha256": "a5cc1d0dab90ea02f4372cae5964f5efafa316a93ecd4bd62a654893e3bbce4f",
+      "iconSha256": "a59741ea491067e772ce59e52be35e78309132a01e4b479f65429bbf4ba779f4"
+    },
+    {
+      "id": "council-flagship",
+      "name": "Council fleet flagship",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "council-flagship",
+      "file": "models/council-flagship.glb",
+      "iconFile": "icons/council-flagship.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "combat",
+        "fleet",
+        "command",
+        "council",
+        "gallery",
+        "banners",
+        "flagship"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.67,
+          0,
+          -0.253
+        ],
+        [
+          0.647,
+          0.833,
+          0.254
+        ]
+      ],
+      "bytes": 111580,
+      "sha256": "adc00f11fe0b4732300ca2e2989d5928c74cad4199d80e8519ca7af8ac51224f",
+      "iconSha256": "dee264ca2d894a26cebea60907e8e5f5cd6a278410c6fe09921249e00e628958"
+    },
+    {
+      "id": "lift-net-catamaran",
+      "name": "Lift-net catamaran",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "lift-net-catamaran",
+      "file": "models/lift-net-catamaran.glb",
+      "iconFile": "icons/lift-net-catamaran.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "fishing",
+        "fishery",
+        "river",
+        "twinhull",
+        "net",
+        "fishing"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2444,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.524,
+          0,
+          -0.314
+        ],
+        [
+          0.515,
+          0.544,
+          0.315
+        ]
+      ],
+      "bytes": 150920,
+      "sha256": "30a0186097a91a3b9f5d285fcd4beb6bf5d2d468585bf9d3bebe8bd3907e5189",
+      "iconSha256": "b6037c5338441f2136f1f08cdbb60feaad34298541376040804f87018fbdb5cb"
+    },
+    {
+      "id": "pot-hauler",
+      "name": "Coldwater pot hauler",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "pot-hauler",
+      "file": "models/pot-hauler.glb",
+      "iconFile": "icons/pot-hauler.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "fishing",
+        "fishery",
+        "shellfish",
+        "hauling",
+        "pots",
+        "fishing",
+        "cabin"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1562,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.524,
+          0,
+          -0.28
+        ],
+        [
+          0.556,
+          0.482,
+          0.211
+        ]
+      ],
+      "bytes": 82928,
+      "sha256": "5b35b2bf9892f39ea0d62eabd0186dd52d572919053e969d6b8a1ce8ef554e80",
+      "iconSha256": "a8a381393754aaea273c25e88ecab1473dd9aecdd7e7c37be5bca717a78f3b22"
+    },
+    {
+      "id": "awning-ferry",
+      "name": "Awning passenger ferry",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "awning-ferry",
+      "file": "models/awning-ferry.glb",
+      "iconFile": "icons/awning-ferry.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "transport",
+        "passengers",
+        "boarding",
+        "stair",
+        "striped",
+        "canvas",
+        "canopy"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 632,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.76,
+          0,
+          -0.216
+        ],
+        [
+          0.68,
+          0.478,
+          0.216
+        ]
+      ],
+      "bytes": 46464,
+      "sha256": "74568ca0079bc6cd6efd0dcdfc6b261839d737241d9e7c084baf5a609b05d077",
+      "iconSha256": "e95af4d90f2290a652edef3acbc26f9b9d06224ae80aa7cfefc365d74c38d829"
+    },
+    {
+      "id": "grain-coaster",
+      "name": "Hatchback grain coaster",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "grain-coaster",
+      "file": "models/grain-coaster.glb",
+      "iconFile": "icons/grain-coaster.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "transport",
+        "grain",
+        "bulk",
+        "hold",
+        "covered",
+        "hatch",
+        "cargo",
+        "coast"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 848,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.67,
+          0,
+          -0.315
+        ],
+        [
+          0.68,
+          0.715,
+          0.315
+        ]
+      ],
+      "bytes": 46664,
+      "sha256": "854cb191eee85944102149b15ed719dd08dd8e1cbfbd2136fc86b8f4de6abc68",
+      "iconSha256": "0e6b5122e3760ec2dee7ae99bd305ecc3ed9ebbdd3fef8cad1d8c0187984d6a4"
+    },
+    {
+      "id": "dispatch-canoe",
+      "name": "Lateen dispatch canoe",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "dispatch-canoe",
+      "file": "models/dispatch-canoe.glb",
+      "iconFile": "icons/dispatch-canoe.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "transport",
+        "packet",
+        "letter",
+        "fast",
+        "lateen",
+        "dispatch",
+        "sail"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.69,
+          0,
+          -0.131
+        ],
+        [
+          0.69,
+          0.822,
+          0.272
+        ]
+      ],
+      "bytes": 26696,
+      "sha256": "9ec1c14a4aae59e80dde0781e15a1c77edbc0e4fdd372202b59bf09099d64509",
+      "iconSha256": "1b3f0e81fd96e42388fdb285c2cab1e004918f184a57fcc36b2e10578e6c6254"
+    },
+    {
+      "id": "line-fisher",
+      "name": "Spread-boom line fisher",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "line-fisher",
+      "file": "models/line-fisher.glb",
+      "iconFile": "icons/line-fisher.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "fishing",
+        "offshore",
+        "fishing",
+        "spread",
+        "booms",
+        "trolling",
+        "floats"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 616,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.58,
+          0,
+          -0.432
+        ],
+        [
+          0.59,
+          0.488,
+          0.432
+        ]
+      ],
+      "bytes": 34044,
+      "sha256": "bdbfc1bd94049cdf5f56d20e63a6a6fd7c45ac478e277b20236f9e944674697c",
+      "iconSha256": "c82b370961ef89837746822c1f60b4f90d672959818e1ffe79bb39851b029515"
+    },
+    {
+      "id": "paddle-tug",
+      "name": "Sidewheel tow tug",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "paddle-tug",
+      "file": "models/paddle-tug.glb",
+      "iconFile": "icons/paddle-tug.svg",
+      "version": 1,
+      "tags": [
+        "pilotage",
+        "utility",
+        "towing",
+        "sidewheel",
+        "paddle",
+        "haul",
+        "harbour"
+      ],
+      "placement": "Developer board specimen",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1248,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.54,
+          0,
+          -0.316
+        ],
+        [
+          0.555,
+          0.361,
+          0.316
+        ]
+      ],
+      "bytes": 70960,
+      "sha256": "73b4d2a6076279bac2a95d58a5afe68e5568ab240779c1019e5b77becdf8d8cf",
+      "iconSha256": "8008e4919e55e08dd17ada01ea28ab0cd4cddf95542c28087624630c972663f3"
+    }
+  ]
+}

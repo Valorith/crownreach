@@ -28,8 +28,8 @@ try{
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
   assert.equal(await admin.locator('#asset-grid figure').count(),24)
   await admin.getByRole('button',{name:'Show 24 more assets'}).click()
-  await admin.getByRole('button',{name:'Show 2 more assets'}).click()
-  assert.equal(await admin.locator('#asset-grid figure').count(),50)
+  await admin.getByRole('button',{name:'Show 24 more assets'}).click()
+  assert.equal(await admin.locator('#asset-grid figure').count(),72)
   const silhouettes=await admin.evaluate(async()=>{
     const {markIds,markSvg}=await import('/world-assets/item-marks.js'),counts=[]
     for(const size of [24,32]){
@@ -43,7 +43,7 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[112,112])
+  });assert.deepEqual(silhouettes,[134,134])
   await admin.locator('#asset-filter').selectOption('unit');assert.equal(await admin.locator('#asset-grid figure').count(),10)
   await admin.locator('#asset-search').fill('ice');assert.equal(await admin.locator('#asset-grid figure').count(),1)
   await admin.locator('#asset-filter').selectOption('');await admin.locator('#asset-search').fill('')

@@ -1,11 +1,11 @@
 # Crownreach model and icon coverage
 
-Each accepted pair has one original world silhouette, one matching icon usable at 24 and 32 pixels, and one primary pack. Search tags describe other uses and biomes without counting a pair twice. The first target is 50 pairs per pack (750 total). Move toward 100 only where distinct characters, facilities or terrain offer meaningful coverage. The families below are proposals, not promises of new game rules.
+Each accepted pair has one original world silhouette, one matching icon usable at 24 and 32 pixels, and one primary pack. Search tags describe other uses and biomes without counting a pair twice. The first planning target is 796 credited pairs: 96 for Naval and Harbors and 50 for each of the other 14 categories. Naval has an interim checkpoint of 50. Additional historical shore equipment remains available in the library. The families below are proposals, not promises of new game rules.
 
-| Primary pack | Families to explore | First target | Produced | Verified¹ | Drive verified² |
+| Primary pack | Families to explore | Target | Produced | Verified¹ | Drive verified² |
 |---|---|---:|---:|---:|---:|
 | Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 4 | 4 | 4 |
-| Naval and Harbors | River passengers, cargo hulls, port crews, channel marks, moorings | 50 | 18 | 18 | 4 |
+| Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 40 | 40 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 4 | 4 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 4 | 4 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 0 | 0 | 0 |
@@ -20,10 +20,25 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Weather, Disasters and Recovery | Flood preparedness, snow breaks, dust shelters, storm aftermath, repair crews | 50 | 0 | 0 | 0 |
 | Culture, Faith and Festivals | Shrines, musicians, feast settings, processions, local monuments | 50 | 0 | 0 | 0 |
 
-¹ Verified here means both deliverables were rendered, the curated editor record and bytes were checked, and the model passed the game's actual board loader. Beam scales additionally passed interactive board placement at both tested widths. The freight scow and quay barrow also render in the relief packet service. Fieldworks 03 is backed up in private Drive. Fieldworks 04 adds 20 pairs staged for backup. Collect human recognition results separately. The 14 earlier models remain on the shelf and the 76 earlier icons remain selectable. They have not been reclassified into this ledger.
+¹ Verified here means both deliverables were rendered, the curated editor record and bytes were checked, and the model passed the game's actual board loader. Beam scales additionally passed interactive board placement at both tested widths. The freight scow and quay barrow also render in the relief packet service. Fieldworks 03 is backed up in private Drive. Fieldworks 04 has 20 pairs staged for backup. Fieldworks 05 adds 22 Naval pairs, including ten new ship designs in response to the expanded fleet brief, the public Galehaven sector light, and its pilotage/boatyard companions. The separate size fixture does not contribute any assets. Collect human recognition results separately. The 14 earlier models remain on the shelf and the 76 earlier icons remain selectable. They have not been reclassified into this ledger.
 
 ² Count a backup after the private Drive parent and contents have been verified. A staged archive alone does not qualify.
 
+## Naval fleet mix
+
+The editor’s **Show → Naval fleets** options match the five rows below. Searching also matches the fleet name and each vessel’s role tags. Counts cover verified Fieldworks 03–05 pairs. Each record has one primary fleet. A shore prop or crew member cannot fill a vessel slot. Original archives keep their earlier metadata; the catalog index classifies historical records without altering them.
+
+| Subfleet | Target | Verified library pairs | Counted toward 96 | Remaining | Ordinary board and next phase |
+|---|---:|---:|---:|---:|---|
+| Fictional combat ships | 26 | 3 | 3 | 23 | Escort, scout and council flagship are unarmed art specimens. First ordinary use needs a public fleet action with a known vessel position. |
+| Fishing and harvesting boats | 20 | 3 | 3 | 17 | Lift-net catamaran, pot-hauler and offshore line fisher are board specimens. A witnessed Marsh catch is a useful future moment to connect a landing boat to a real result. |
+| Cargo and passenger transports | 26 | 6 | 6 | 20 | The relief scow carries an actual packet. Candidate passenger, courier and bulk-trade hulls preserve separate silhouettes. |
+| Utility and support vessels | 12 | 2 | 2 | 10 | The rowing pilot gig and shallow towing tug are board specimens. A funded pilot window has a crossing but no recorded pilot vessel position. |
+| Harbor and navigation | 12 | 26 | 12 | 0 | Galehaven’s sector light is visible in ordinary play. The original register also contains historical crews and shore equipment. |
+| **Total** | **96** | **40** | **26** | **70** | **14 verified hulls and 12 credited harbor assets.** |
+
+The 14 additional harbor records remain searchable. They carry no target credit. The twelve credited functions are a spar buoy, quay capstan, fog bell, slipway cradle, tide staff, sail drying frame, pontoon stage, mooring dolphin, sheer legs, sector light, chart house and rescue station. The editor can place specimens on the actual 3D board independently of player inventory. A gallery preview does not grant a vessel or introduce combat, fishing or towing mechanics.
+
 ## Next production sequence
 
-Follow the relief packet to the next crossing. Prioritize distinct navigational and boatyard assets that have a real use on the board, plus a small family of Terrain and Landmarks pieces for the mouth of the channel. Keep Charter colors available on the working craft. Count equipment, terrain and crews in their own primary packs only once.
+Prioritize missing fishing, transport and fictional combat hulls for the 50-pair intermediate milestone. Include river, lake, open-coast and ice-adapted silhouettes. Verify one actual fishing handoff or funded escort passage before claiming a new operating fleet role. Keep harbor props at twelve credited functions while crews and installations remain available to the editor.

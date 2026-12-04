@@ -1,6 +1,10 @@
 export const assets = new Map([
   ['/workshop-marks.js',['world/workshop-marks.js','text/javascript']],
   ['/landing-pieces.js',['world/landing-pieces.js','text/javascript']],
+  ['/fleet-watch-marks.js',['world/fleet-watch-marks.js','text/javascript']],
+  ['/fleet-trade-marks.js',['world/fleet-trade-marks.js','text/javascript']],
+  ['/pilotage-marks.js',['world/pilotage-marks.js','text/javascript']],
+  ['/pilotage-light.js',['world/pilotage-light.js','text/javascript']],
   ['/landing-marks.js',['world/landing-marks.js','text/javascript']],
   ['/waterfront-marks.js',['world/waterfront-marks.js','text/javascript']],
   ['/fieldworks-marks.js',['world/fieldworks-marks.js','text/javascript']],

@@ -1647,16 +1647,30 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     e.preventDefault();wake()
   })
   async function previewMiniature(digest){
-    if(document.getElementById('catalog-proof')?.dataset.mesh!==digest)return
+    const proof=document.getElementById('catalog-proof')
+    if(proof?.dataset.mesh!==digest)return
     const url=digest.startsWith('original:')?'/catalog/originals/'+digest.slice(9)+'.glb':'/catalog/mesh/'+digest
     const r=await fetch(url);if(!r.ok)throw Error('Model preview unavailable.')
     const {readMiniature,modelGroup}=await import('/fieldworks-glb.js')
     const group=modelGroup(T,readMiniature(new Uint8Array(await r.arrayBuffer())))
-    const parcel=35,p=geography[parcel],x=p.x+1.12,z=p.z+.65
-    const ray=new T.Raycaster(new T.Vector3(x,6,z),new T.Vector3(0,-1,0));built.ground.updateMatrixWorld(true)
-    const height=ray.intersectObject(built.ground,true)[0]?.point.y??p.y
-    group.position.set(x,height,z);scene.add(group);go(parcel);renderer.shadowMap.needsUpdate=true;wake()
-    return {parcel,scale:group.scale.x,position:group.position.toArray(),meshes:group.children.length}
+    const afloat=proof.dataset.display==='afloat',parcel=afloat?8:35,p=geography[parcel]
+    go(parcel)
+    if(afloat){
+      // Offset the display mooring seaward of Galehaven's actual working berth.
+      const [dx,dz]=shoreSide(parcel),length=Math.hypot(dx,dz),nx=dx/length,nz=dz/length
+      group.position.copy(berthPoint(parcel))
+      group.position.x+=nx*.63-nz*1.07
+      group.position.z+=nz*.63+nx*1.07
+      group.position.y=-.022
+      group.rotation.y=.16 // Present the vessel broadside across the model-preview camera.
+      goal.set(group.position.x,group.position.z)
+    }else{
+      const x=p.x+1.12,z=p.z+.65
+      const ray=new T.Raycaster(new T.Vector3(x,6,z),new T.Vector3(0,-1,0));built.ground.updateMatrixWorld(true)
+      group.position.set(x,ray.intersectObject(built.ground,true)[0]?.point.y??p.y,z)
+    }
+    scene.add(group);renderer.shadowMap.needsUpdate=true;wake()
+    return {parcel,afloat,scale:group.scale.x,position:group.position.toArray(),meshes:group.children.length}
   }
   resize();wake()
   return {resume,previewMiniature,update:v=>{update(v);wake()},choose:(id,travel=false,kind)=>{indicate(id,kind);if(travel&&id!=null)go(id);wake()},
