@@ -1,0 +1,1083 @@
+{
+  "collection": "fieldworks-06",
+  "source": "art/fieldworks-06/models.mjs",
+  "boardSource": "world/openwater-freight.js",
+  "iconSources": [
+    "world/openwater-combat-marks.js",
+    "world/openwater-fish-marks.js",
+    "world/openwater-transport-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "astrolabe-command-barge",
+      "name": "Astrolabe command barge",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "astrolabe-command-barge",
+      "file": "models/astrolabe-command-barge.glb",
+      "iconFile": "icons/astrolabe-command-barge.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "command",
+        "chart",
+        "dome",
+        "observation",
+        "admiralty"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1556,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.608,
+          0,
+          -0.262
+        ],
+        [
+          0.606,
+          0.603,
+          0.262
+        ]
+      ],
+      "bytes": 75480,
+      "sha256": "22ae55ac22aa205eef87fb94139ed65be05bde18a564d49fd53101430457a9ea",
+      "iconSha256": "2e203bc1520a75b65d752cc2a74a68e675e252216d003d4d022a3fe41ca0c103"
+    },
+    {
+      "id": "skerry-patrol-smack",
+      "name": "Skerry patrol smack",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "skerry-patrol-smack",
+      "file": "models/skerry-patrol-smack.glb",
+      "iconFile": "icons/skerry-patrol-smack.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "patrol",
+        "coastal",
+        "gaff",
+        "sail",
+        "shelter"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 628,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.545,
+          0,
+          -0.209
+        ],
+        [
+          0.585,
+          0.752,
+          0.21
+        ]
+      ],
+      "bytes": 43868,
+      "sha256": "f8827ad9234b46c1436079bdb481af9e2be0fc076b28d94b3ec6cd8e2e91bb9e",
+      "iconSha256": "502c4533eb9be4533266c9237ab09520d5d0f6b8a4f4fc4d835f4dae8f9cf4cc"
+    },
+    {
+      "id": "rimeguard-deckboat",
+      "name": "Rimeguard deckboat",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "rimeguard-deckboat",
+      "file": "models/rimeguard-deckboat.glb",
+      "iconFile": "icons/rimeguard-deckboat.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "polar",
+        "watch",
+        "covered",
+        "deck",
+        "lookout",
+        "ice"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1110,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.545,
+          0,
+          -0.235
+        ],
+        [
+          0.547,
+          0.495,
+          0.236
+        ]
+      ],
+      "bytes": 64204,
+      "sha256": "616dc0fa770038f971e9241c4f2f61ac4c421b4f6c596e4627631ed84bfbf381",
+      "iconSha256": "38ec60eb2ecce2aaf629750ec14df52dc04b3f5487527eeadb33f29ba2eb804d"
+    },
+    {
+      "id": "twinlight-picket",
+      "name": "Twinlight picket",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "twinlight-picket",
+      "file": "models/twinlight-picket.glb",
+      "iconFile": "icons/twinlight-picket.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "night",
+        "watch",
+        "catamaran",
+        "lanterns",
+        "picket"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1504,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.483,
+          0,
+          -0.341
+        ],
+        [
+          0.499,
+          0.43,
+          0.341
+        ]
+      ],
+      "bytes": 99356,
+      "sha256": "590015282bae9fc25bfe5c23ff0f6b23f39effbb3d4c80085baa40f21c8b0049",
+      "iconSha256": "0d5f6c7d6551eeff5eeb1ea48d80a39486d007ff7716ec24109bc9d4fea8356c"
+    },
+    {
+      "id": "muster-drum-galley",
+      "name": "Muster drum galley",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "muster-drum-galley",
+      "file": "models/muster-drum-galley.glb",
+      "iconFile": "icons/muster-drum-galley.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "muster",
+        "signals",
+        "drums",
+        "oars"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1604,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.675,
+          0,
+          -0.348
+        ],
+        [
+          0.675,
+          0.378,
+          0.348
+        ]
+      ],
+      "bytes": 73412,
+      "sha256": "19e5d66aa7c7412bbc1f98f7c6849ca831f0164bd4b718bc84b07cd74d2359da",
+      "iconSha256": "4b323e04a069488635b429138038a24761c60487fe86787bf5c6c36d704c4e2d"
+    },
+    {
+      "id": "fanwing-coastguard",
+      "name": "Fanwing coastguard",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "fanwing-coastguard",
+      "file": "models/fanwing-coastguard.glb",
+      "iconFile": "icons/fanwing-coastguard.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "coastguard",
+        "fan",
+        "sail",
+        "reeds",
+        "patrol"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 764,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.535,
+          0,
+          -0.196
+        ],
+        [
+          0.577,
+          0.778,
+          0.196
+        ]
+      ],
+      "bytes": 51852,
+      "sha256": "7611c0132e66b1ad6c41d4927c815b760fe4d3d89295309676dcffd53d11ac07",
+      "iconSha256": "0fe39bf56384786e408ce3dc2e7b49276093186cb19e6802d414b6bda2c2b225"
+    },
+    {
+      "id": "swiftwater-courier",
+      "name": "Swiftwater fleet courier",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "swiftwater-courier",
+      "file": "models/swiftwater-courier.glb",
+      "iconFile": "icons/swiftwater-courier.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "courier",
+        "schooner",
+        "paired",
+        "sails",
+        "dispatch"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 664,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.623,
+          0,
+          -0.157
+        ],
+        [
+          0.629,
+          0.621,
+          0.158
+        ]
+      ],
+      "bytes": 46044,
+      "sha256": "a445a09b493152a93e2abefaa56c78bbf9f2afd0f1ab7a86ab57c45b46d39b17",
+      "iconSha256": "8679c81c88eb1eb8e9aed38c35123c27737f212472cbb2885ff9ea1b0c398c73"
+    },
+    {
+      "id": "gatehouse-watchfloat",
+      "name": "Gatehouse watchfloat",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "gatehouse-watchfloat",
+      "file": "models/gatehouse-watchfloat.glb",
+      "iconFile": "icons/gatehouse-watchfloat.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "combat",
+        "fleet",
+        "watch",
+        "floating",
+        "gate",
+        "harbour",
+        "pontoon",
+        "guard"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1812,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.451,
+          0,
+          -0.318
+        ],
+        [
+          0.446,
+          0.676,
+          0.318
+        ]
+      ],
+      "bytes": 148308,
+      "sha256": "f57c07140fa819253bb1c1fb77820b596ebfcbf5de7a6baa84bea7abb6893fd1",
+      "iconSha256": "83a32fb6764dd97144e23b75d160da33b9579a081470f4b2f8069837987d2466"
+    },
+    {
+      "id": "reed-fishwheel",
+      "name": "Reed scoop-wheel boat",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "reed-fishwheel",
+      "file": "models/reed-fishwheel.glb",
+      "iconFile": "icons/reed-fishwheel.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "river",
+        "scoop",
+        "wheel",
+        "reed",
+        "current"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1360,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.572,
+          0,
+          -0.305
+        ],
+        [
+          0.555,
+          0.712,
+          0.305
+        ]
+      ],
+      "bytes": 82248,
+      "sha256": "fa5ae122131d6a0dca795811f5ae6dc56722bbc92a4825ccb3db2ed2266cba14",
+      "iconSha256": "a85bf211185e8b251619fca660c653b8f9298429f159f8a3598e72a6e90ad23b"
+    },
+    {
+      "id": "kelp-lighter",
+      "name": "Kelp drying lighter",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "kelp-lighter",
+      "file": "models/kelp-lighter.glb",
+      "iconFile": "icons/kelp-lighter.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "seaweed",
+        "harvest",
+        "kelp",
+        "drying",
+        "rack"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 868,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.635,
+          0,
+          -0.252
+        ],
+        [
+          0.613,
+          0.404,
+          0.252
+        ]
+      ],
+      "bytes": 57788,
+      "sha256": "374c8ab93153641fd6ac0742d1b9a7b444e5954ecd69ae821364cc546104c44a",
+      "iconSha256": "cbd06eb98ec0a99127a57e1f51f89cfa01bf5b23165b51a247d01c307abd4dcd"
+    },
+    {
+      "id": "squid-lamper",
+      "name": "Squid lantern boat",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "squid-lamper",
+      "file": "models/squid-lamper.glb",
+      "iconFile": "icons/squid-lamper.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "night",
+        "squid",
+        "hanging",
+        "lamps",
+        "jiggers"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1932,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.596,
+          0,
+          -0.271
+        ],
+        [
+          0.568,
+          0.454,
+          0.271
+        ]
+      ],
+      "bytes": 77280,
+      "sha256": "2664753e6952efb72f62320d2dca86d5178e95b3957e3bedb36480aa67336020",
+      "iconSha256": "091876947ddfecf0325d70a8f205738ec9c66052b9143479f2e10b7039c3b38d"
+    },
+    {
+      "id": "pearl-dive-float",
+      "name": "Pearl diver’s bell float",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "pearl-dive-float",
+      "file": "models/pearl-dive-float.glb",
+      "iconFile": "icons/pearl-dive-float.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "pearl",
+        "diver",
+        "bell",
+        "open",
+        "water",
+        "well",
+        "raft"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1356,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.48,
+          0,
+          -0.341
+        ],
+        [
+          0.48,
+          0.69,
+          0.341
+        ]
+      ],
+      "bytes": 40620,
+      "sha256": "87f935a2607f26bf3f2bf5e5e05b97a97fa47715b5aa61b2ea2894292259b0d0",
+      "iconSha256": "d63a1d1b36b5ed086b933b1677fb813d8bc8fa8d8bcbe22263d10f3f3c6a634a"
+    },
+    {
+      "id": "shrimp-push-skiff",
+      "name": "Estuary shrimp push-skiff",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "shrimp-push-skiff",
+      "file": "models/shrimp-push-skiff.glb",
+      "iconFile": "icons/shrimp-push-skiff.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "shrimp",
+        "estuary",
+        "bow",
+        "triangular",
+        "push",
+        "net"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 818,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.464,
+          0,
+          -0.35
+        ],
+        [
+          0.671,
+          0.229,
+          0.35
+        ]
+      ],
+      "bytes": 45288,
+      "sha256": "b08e39fc69d45ee5a3fd87248bfb1c842f3c56e148a7808b3a6094d587420b55",
+      "iconSha256": "8b7829c7819a2cb42d86afd1625f297c0edb01d29e492b9c5d49458e59613d6e"
+    },
+    {
+      "id": "eel-well-smack",
+      "name": "Live-well eel smack",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "eel-well-smack",
+      "file": "models/eel-well-smack.glb",
+      "iconFile": "icons/eel-well-smack.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "live",
+        "eel",
+        "well",
+        "slats",
+        "lug",
+        "sail",
+        "estuary"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 658,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.595,
+          0,
+          -0.186
+        ],
+        [
+          0.596,
+          0.74,
+          0.186
+        ]
+      ],
+      "bytes": 39620,
+      "sha256": "ce602725566370b8d8bdadb3e5fb431713f291bb9cddff913403663c0c88b2b1",
+      "iconSha256": "8fb37a3515c9e63f452d7eb51fb356bd6eee8ae685841e627f746a9925756a2e"
+    },
+    {
+      "id": "oyster-tong-dory",
+      "name": "Oyster tong dory",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "oyster-tong-dory",
+      "file": "models/oyster-tong-dory.glb",
+      "iconFile": "icons/oyster-tong-dory.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "oyster",
+        "tongs",
+        "shellfish",
+        "gathering",
+        "dory"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1064,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.582,
+          0,
+          -0.198
+        ],
+        [
+          0.553,
+          0.637,
+          0.198
+        ]
+      ],
+      "bytes": 51268,
+      "sha256": "75cf6a97e81beabdc039a556c5c763aa0bfe2289f1b4182ede0880917aa53e31",
+      "iconSha256": "0386ff847b765687e3977ccc4e2b5e68f3c1a589b4d534644c724854ffe97625"
+    },
+    {
+      "id": "herring-drifter",
+      "name": "Herring net-drum drifter",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "herring-drifter",
+      "file": "models/herring-drifter.glb",
+      "iconFile": "icons/herring-drifter.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "fishing",
+        "fishing",
+        "herring",
+        "drift",
+        "net",
+        "reel",
+        "wheelhouse"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1576,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.604,
+          0,
+          -0.238
+        ],
+        [
+          0.602,
+          0.554,
+          0.238
+        ]
+      ],
+      "bytes": 61568,
+      "sha256": "0b4e22cee123cf57368a8f82797a977b27c7b61bbcb87b5f79e79791fc260e82",
+      "iconSha256": "22f692317c068169ea8819426c4a16067aac44eaa7b6f89172e49a4ade6edfc2"
+    },
+    {
+      "id": "salt-sling-lighter",
+      "name": "Salt-sling lighter",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "salt-sling-lighter",
+      "file": "models/salt-sling-lighter.glb",
+      "iconFile": "icons/salt-sling-lighter.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "sling",
+        "rig",
+        "salt",
+        "sacks",
+        "slip",
+        "shallow",
+        "barge",
+        "lighter"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Rose Steps salt barge on its existing voyage",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 380,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.652,
+          0,
+          -0.213
+        ],
+        [
+          0.604,
+          0.72,
+          0.213
+        ]
+      ],
+      "bytes": 35380,
+      "sha256": "67a504e4db9724040d0924925668a19326922de80c7447bfed8028795c46fd4a",
+      "iconSha256": "673623b82b38dbdb47d926d1134bf962b4538577c2db20d3d54fdae575a986e0"
+    },
+    {
+      "id": "horse-flat",
+      "name": "Horse-deck landing flat",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "horse-flat",
+      "file": "models/horse-flat.glb",
+      "iconFile": "icons/horse-flat.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "horse",
+        "stock",
+        "livestock",
+        "ramp",
+        "rails",
+        "ferry"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 972,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.61,
+          0,
+          -0.234
+        ],
+        [
+          0.721,
+          0.477,
+          0.234
+        ]
+      ],
+      "bytes": 52308,
+      "sha256": "74c3914304ef6147bc81520d6ef4a05faf4d3143f36d669b2bb8a5d55c8b0002",
+      "iconSha256": "17abc9bc84d4ebdb4bd61155ea6ed5a202f84425c4c6e8fe5695ead6b524c066"
+    },
+    {
+      "id": "jar-runner",
+      "name": "Clay-jar runner",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "jar-runner",
+      "file": "models/jar-runner.glb",
+      "iconFile": "icons/jar-runner.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "lidded",
+        "jars",
+        "pottery",
+        "oil",
+        "warehouse",
+        "runner"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1644,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.699,
+          0,
+          -0.229
+        ],
+        [
+          0.677,
+          0.492,
+          0.273
+        ]
+      ],
+      "bytes": 55752,
+      "sha256": "e99dfbc4fbe924f926ed22cb00c37e2b97ef1b0153033ea75539e76c4055dc1e",
+      "iconSha256": "1a3bc2eb5b451f76ba7e8fc92d4af83a1117976ff6601bba240d08acb221774e"
+    },
+    {
+      "id": "timber-crib",
+      "name": "Sweep-steered timber crib",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "timber-crib",
+      "file": "models/timber-crib.glb",
+      "iconFile": "icons/timber-crib.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "log",
+        "raft",
+        "forestry",
+        "timber",
+        "sweep",
+        "pole",
+        "river"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1884,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.645,
+          0,
+          -0.399
+        ],
+        [
+          0.697,
+          0.363,
+          0.251
+        ]
+      ],
+      "bytes": 64420,
+      "sha256": "b8bef4d60ad4548ab6ab1db4c26a94d1f7364e096b39ad96a2e06826cebafd99",
+      "iconSha256": "e3dca61dbf4fe6746bcf3ee38cab1720180707efe804f1130c27c6fc70f09225"
+    },
+    {
+      "id": "ice-schooner",
+      "name": "Twin-gaff ice schooner",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "ice-schooner",
+      "file": "models/ice-schooner.glb",
+      "iconFile": "icons/ice-schooner.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "schooner",
+        "ice",
+        "bow",
+        "arctic",
+        "two",
+        "mast",
+        "sail"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.64,
+          0,
+          -0.207
+        ],
+        [
+          0.697,
+          0.743,
+          0.207
+        ]
+      ],
+      "bytes": 29748,
+      "sha256": "6277a3da05aac7187a74fb8d27c82fba33dfe63edd04478f4a7741a15d9ed150",
+      "iconSha256": "3fd834401d5f258dd5fd4fa000bfe788cf674d4f3f653b07b43e9d04e786c091"
+    },
+    {
+      "id": "wool-bawley",
+      "name": "Corded-wool bawley",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "wool-bawley",
+      "file": "models/wool-bawley.glb",
+      "iconFile": "icons/wool-bawley.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "corded",
+        "wool",
+        "bales",
+        "sprit",
+        "sail",
+        "cloth",
+        "textile"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1124,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.61,
+          0,
+          -0.207
+        ],
+        [
+          0.61,
+          0.62,
+          0.207
+        ]
+      ],
+      "bytes": 90128,
+      "sha256": "6caf2db17d01a1e35f8135071e52f23c85a115fc4d32a85530267790af528375",
+      "iconSha256": "e689048965aaa86f5cea01d981a7c929ded52733cc0f4b4d2e46fbf4ea9c5a83"
+    },
+    {
+      "id": "lamp-oil-tanker",
+      "name": "Copper lamp-oil tanker",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "lamp-oil-tanker",
+      "file": "models/lamp-oil-tanker.glb",
+      "iconFile": "icons/lamp-oil-tanker.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "copper",
+        "tank",
+        "lamp",
+        "oil",
+        "filling",
+        "necks",
+        "fuel",
+        "tanker"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 752,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.63,
+          0,
+          -0.226
+        ],
+        [
+          0.64,
+          0.434,
+          0.226
+        ]
+      ],
+      "bytes": 39376,
+      "sha256": "15c1838b6a9d0532a5b8427972a5a22661586de5390518c2c44fd2b432d550ea",
+      "iconSha256": "f6af46d445879037728e52734430ee414109c46bc1080c56f9c53e2d1499a642"
+    },
+    {
+      "id": "flower-bier",
+      "name": "Crowned flower bier",
+      "category": "Naval",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "flower-bier",
+      "file": "models/flower-bier.glb",
+      "iconFile": "icons/flower-bier.svg",
+      "version": 1,
+      "tags": [
+        "openwater",
+        "transport",
+        "ceremonial",
+        "river",
+        "funeral",
+        "flower",
+        "bier",
+        "roof",
+        "canopy"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1522,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.697,
+          0,
+          -0.238
+        ],
+        [
+          0.682,
+          0.609,
+          0.238
+        ]
+      ],
+      "bytes": 61320,
+      "sha256": "b6d2f3e88d5ade3417d6f031d964021ff6433b54ebe7fc1eae90a6a1664c881a",
+      "iconSha256": "8be8ce9809accff3f721b135e3aa6ffd08a951eec883d7f11c48af174494c014"
+    }
+  ]
+}

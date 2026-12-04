@@ -10,7 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-PACK = "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+OPENWATER = "--openwater" in sys.argv[1:]
+PACK = "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -33,14 +34,20 @@ def archive(path, entries):
 
 
 def gallery():
+    previews = json.loads((PROOFS / "gallery-previews.json").read_bytes()) if OPENWATER else {}
     rows = []
     for item in MODELS:
         name, pack, region = (escape(item[k]) for k in ("name", "category", "region"))
-        if PILOTAGE:
+        if PILOTAGE or OPENWATER:
             pack += " / " + escape(item["subfleet"].title())
         icon = escape(item["iconFile"])
+        portrait = f'<img src="{icon}" width="72" alt="{name}">'
+        if OPENWATER:
+            image = previews[item["id"]]
+            assert image.startswith("data:image/webp;base64,")
+            portrait = f'<img src="{image}" width="200" style="max-width:100%" alt="{name} model">'
         rows.append(f'<article><h2>{name}</h2><p>{pack} Â· {region}</p>'
-                    f'<img src="{icon}" width="72" alt="{name}"><div>'
+                    f'{portrait}<div>'
                     f'<img src="{icon}" width="24" alt=""><img src="{icon}" width="32" alt="">'
                     f'</div><a href="{escape(item["file"])}">Open GLB</a> Â· '
                     f'<a href="{icon}">Open icon</a></article>')
@@ -64,10 +71,15 @@ def main(dest):
         sources = ["art/fieldworks-01/workshop.mjs", "art/fieldworks-05/models.mjs",
                    "art/fieldworks-05/fleet-watch.mjs", "art/fieldworks-05/fleet-trade.mjs",
                    "world/fleet-watch-marks.js", "world/fleet-trade-marks.js", "world/pilotage-marks.js", "world/pilotage-light.js", "art/fieldworks-05/README.md", "art/COVERAGE.md"]
+    if OPENWATER:
+        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/openwater-freight.js",
+                   "art/fieldworks-06/README.md", "art/fieldworks-06/models.mjs", "art/fieldworks-06/combat.mjs",
+                   "art/fieldworks-06/fisheries.mjs", "art/fieldworks-06/transport.mjs",
+                   "world/openwater-combat-marks.js", "world/openwater-fish-marks.js", "world/openwater-transport-marks.js"]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    title = b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
-    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if PILOTAGE else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
+    title = b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if PILOTAGE or OPENWATER else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
             name = item[path]
@@ -79,6 +91,8 @@ def main(dest):
              if LANDING else ["working-waterfront.png", "board-desktop.png", "editor-390.png"])
     if PILOTAGE:
         names = ["harbour-pilotage.png", "gameplay-1120.png", "board-desktop.png", "ship-preview.png", "editor-390.png"]
+    if OPENWATER:
+        names = ["open-water.png", "salt-sling-voyage.png", "board-desktop.png", "editor-390.png"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     dest.mkdir(parents=True, exist_ok=False)
     archive(dest / "editable-source.zip", source)

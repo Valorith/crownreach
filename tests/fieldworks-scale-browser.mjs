@@ -30,7 +30,7 @@ try{
       if(sizing&&url.pathname==='/catalog/miniatures'){
         assert.equal(response.status,200)
         const real=await response.json()
-        assert.equal(real.length,72)
+        assert.equal(real.length,96)
         const samples=Array.from({length:fixtureRows},(_,index)=>{
           const id='sample-'+String(index).padStart(3,'0')
           return {...real[0],id,name:'Fleet sizing '+id,category:'Sizing fixture',thumb:'/catalog/size-fixture/'+id+'.svg'}
@@ -87,5 +87,5 @@ try{
   assert.ok(player.requests.some(path=>path.endsWith('/landing-pieces.js')))
   assert.deepEqual(player.requests.filter(path=>path.startsWith('/catalog')||path.endsWith('.glb')||path.endsWith('.png')),[])
   assert.deepEqual([...admin.errors,...player.errors],[])
-  console.log(JSON.stringify({syntheticCategory:fixtureRows,realCatalogPairs:72,viewport:'390x844',firstPageCards:24,firstScreenThumbnails:firstScreen,pagedTotals:[24,48,72,80],thumbnailsAcrossJumps:seen.length,offscreenSourceAssignments:0,playerRootRequests:player.requests.length,playerCatalogOrBinaryMediaRequests:0,playerSvg:player.requests.filter(path=>path.endsWith('.svg'))},null,2))
+  console.log(JSON.stringify({syntheticCategory:fixtureRows,realCatalogPairs:96,viewport:'390x844',firstPageCards:24,firstScreenThumbnails:firstScreen,pagedTotals:[24,48,72,80],thumbnailsAcrossJumps:seen.length,offscreenSourceAssignments:0,playerRootRequests:player.requests.length,playerCatalogOrBinaryMediaRequests:0,playerSvg:player.requests.filter(path=>path.endsWith('.svg'))},null,2))
 }finally{await browser?.close();f.close()}

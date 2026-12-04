@@ -1,3 +1,4 @@
+import {drawSaltSling} from '/openwater-freight.js'
 import {drawSectorLight} from '/pilotage-light.js'
 import {drawShoalScow,drawQuayBarrow,packetBox} from '/landing-pieces.js'
 import * as T from '/three.module.min.js'
@@ -1220,51 +1221,8 @@ function relayPennon(b,x,y,z){
   }
 }
 function saltLighter(laden){
-  const b=new Surface(),sections=[[-.61,.025,.20],[-.44,.19,.16],[-.18,.21,.13],[.20,.21,.13],[.43,.14,.17],[.59,.035,.25]]
-  for(let i=1;i<sections.length;i++){
-    const [x,a,h]=sections[i-1],[u,c,t]=sections[i]
-    for(const d of [-1,1]){
-      const plank=(lo,hi,w0,w1,tint)=>b.quad([x,h*lo,d*a*w0],[x,h*hi,d*a*w1],[u,t*hi,d*c*w1],[u,t*lo,d*c*w0],tint)
-      plank(.06,.40,.57,.82,'#344e51')
-      plank(.40,.86,.82,1,'#477b78')
-      plank(.86,1.04,1,1,'#deb57b')
-    }
-    if(i===3||i===4){
-      const along=(v,z,drop=0)=>[x+(u-x)*v,h+(t-h)*v-drop,z]
-      const deck=(v,side)=>along(v,side*(a+(c-a)*v))
-      const start=i===3?.28:0,end=i===3?1:.40,half=.116
-      for(const side of [-1,1]){
-        b.quad(deck(start,side),along(start,side*half),along(end,side*half),deck(end,side),'#bb9568')
-        b.quad(along(start,side*half),along(start,side*half,.063),along(end,side*half,.063),along(end,side*half),'#795c49')
-      }
-      b.quad(along(start,-half,.063),along(start,half,.063),along(end,half,.063),along(end,-half,.063),'#795f48')
-      const stop=i===3?start:end
-      b.quad(along(stop,-half),along(stop,half),along(stop,half,.063),along(stop,-half,.063),'#886849')
-      const d=i===3?0:end,e=i===3?start:1
-      b.quad(deck(d,-1),deck(d,1),deck(e,1),deck(e,-1),'#ae8b63')
-    }else b.quad([x,h,-a],[x,h,a],[u,t,c],[u,t,-c],'#ae8b63')
-  }
-  // Low sprung canvas over hoops, with the forward well left open for the real load.
-  for(const x of [-.46,-.28,-.10])for(const side of [-1,1])
-    beam(b,[x,.13,side*.16],[x,.37,side*.16],.015,'#594c3d')
-  const hood=[[-.49,.89],[-.46,1],[-.28,1.04],[-.10,1],[-.075,.93]]
-  const arch=[[-.18,.35],[-.15,.435],[-.083,.486],[0,.498],[.083,.486],[.15,.435],[.18,.35]]
-  for(let i=1;i<hood.length;i++)for(let j=1;j<arch.length;j++){
-    const cloth=(k,l)=>[hood[k][0],.34+(arch[l][1]-.34)*hood[k][1],arch[l][0]*hood[k][1]]
-    const tint=i===1||i===4?'#e0c893':['#427b83','#578e99','#68a3a5','#74a7a4','#5b8d94','#3b6972'][j-1]
-    b.quad(cloth(i-1,j-1),cloth(i,j-1),cloth(i,j),cloth(i-1,j),tint)
-  }
-  for(const side of [-1,1]){
-    const z=side*.208
-    beam(b,[-.04,.17,z],[.20,.17,z],.014,'#c99356')
-    for(const u of [-.17,.23]){
-      beam(b,[u,.18,z],[u+.012,.095,z+side*.019],.010,'#dfbc82')
-      rings(b,u+.012,.044,z+side*.019,[[.026,0],[.037,.025],[.032,.074],[.018,.087]],6,'#815b43')
-    }
-  }
-  beam(b,[.37,.18,-.085],[.39,.73,-.085],.014,'#866747')
-  relayPennon(b,.39,.78,-.085)
-  if(laden)saltBales(b,.12,.148,.025,1.18)
+  const b=new Surface()
+  drawSaltSling(b,laden)
   return b.mesh()
 }
 export function saltTrain(boat,laden=true){

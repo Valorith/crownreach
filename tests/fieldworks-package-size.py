@@ -75,10 +75,14 @@ def main():
         prior = Path(name)
         with tarfile.open(fileobj=io.BytesIO(archive)) as source:
             source.extractall(prior, filter="data")
-        for rel in ["LICENSE","build/three.module.min.js","build/three.core.min.js"]:
-            dest = prior / "node_modules/three" / rel
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(ROOT / "node_modules/three" / rel, dest)
+        # Reproduce the package paths emitted in esbuild's module comments as well as the runtime bytes.
+        dependency_files = ["three/LICENSE", "three/build/three.module.min.js", "three/build/three.core.min.js",
+                            "oauth4webapi/package.json", "oauth4webapi/build/index.js",
+                            "openid-client/package.json", "openid-client/build/index.js"]
+        for rel in dependency_files:
+            dest = prior / "node_modules" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / "node_modules" / rel, dest)
         subprocess.run(["node","scripts/build-site-world.mjs"],cwd=prior,check=True)
         old = measure(prior)
     new = measure(ROOT)
