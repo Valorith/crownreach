@@ -19,8 +19,8 @@ function recipes(data){
 export async function publishedEdition(db){
   const {data}=await read(db),all=recipes(data)
   const items=Object.fromEntries(data.items.filter(r=>!r.retired&&r.active).map(r=>[r.id,r.active]))
-  const used=new Set(Object.values(items).flatMap(i=>[i.icon,i.model,...(i.stages??[])]))
-  return {edition:data.edition,items,art:Object.fromEntries(Object.entries(all).filter(([id])=>used.has(id)))}
+  const usedIcons=new Set(Object.values(items).map(item=>item.icon))
+  return {edition:data.edition,items,art:Object.fromEntries(Object.entries(all).filter(([id,recipe])=>recipe.kind==='icon'&&usedIcons.has(id)))}
 }
 function response(data){
   const all=recipes(data)

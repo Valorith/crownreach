@@ -8,7 +8,7 @@ const f=fixture({legacy:false})
 let browser
 const errors=[]
 try{
-  f.migrate();f.sql.exec(readFileSync('world/catalog/optional-register.sql','utf8'))
+  f.migrate();f.sql.exec(readFileSync('dist/.openai/drizzle/0004_harbour_register.sql','utf8'))
   Object.assign(f.env,{CROWNREACH_HARBOUR_REGISTER:'enabled',CROWNREACH_DEVELOPER_SUBJECTS:'steward'})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   async function profile(subject,width){

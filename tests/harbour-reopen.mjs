@@ -9,7 +9,7 @@ const open=()=>{const f=fixture({legacy:false,filename});Object.assign(f.env,{CR
 const mesh=readFileSync('art/fieldworks-02/models/quay-ward.glb'),digest=createHash('sha256').update(mesh).digest('hex')
 let f=open()
 try{
-  f.migrate();f.sql.exec(readFileSync('world/catalog/optional-register.sql','utf8'))
+  f.migrate();f.sql.exec(readFileSync('dist/.openai/drizzle/0004_harbour_register.sql','utf8'))
   const admin=captain(f),other=captain(f)
   const cookie=async client=>(await client).headers.getSetCookie().find(c=>c.startsWith('__Host-crw_session=')).split(';')[0]
   const a=await cookie(admin.login('steward')),b=await cookie(other.login('captain'))
@@ -24,7 +24,13 @@ try{
   const change={action:'draft',revision:salt.rev,id:'salt',item:{...salt.active,icon:'fieldworks-salt'}}
   assert.equal((await admin.request('/catalog/items',change)).status,200)
   assert.equal((await admin.request('/catalog/items',{id:'salt',revision:2,action:'activate'})).status,200)
-  assert.equal((await other.request('/state')).status,200)
+  const good={id:'wharf-marker',label:'Wharf marker',type:'goods',unit:'load',icon:'fieldworks-salt',model:'custom-quay-proof-v2'}
+  assert.equal((await admin.request('/catalog/items',{action:'draft',id:good.id,revision:0,item:good})).status,200)
+  assert.equal((await admin.request('/catalog/items',{action:'activate',id:good.id,revision:1})).status,200)
+  const projected=await(await other.request('/state')).json()
+  assert.equal(projected.interregions.itemEdition.items.salt.icon,'fieldworks-salt')
+  assert.equal(projected.interregions.itemEdition.art['custom-quay-proof-v2'],undefined)
+  assert.ok(!JSON.stringify(projected).includes(digest))
   const original=f.sql.prepare('SELECT state FROM crw_sea').get().state
   assert.equal((await admin.request('/catalog/items',{id:'quay-proof',revision:2,action:'retire-asset'})).status,200)
   f.close();f=open()

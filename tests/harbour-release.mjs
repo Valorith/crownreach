@@ -4,7 +4,7 @@ import {fixture,captain,origin} from './fixtures/site-world.mjs'
 import {marks,markIds} from '../world/item-marks.js'
 import {publishedEdition} from '../worker/harbour-register.js'
 
-export const migration=readFileSync(new URL('../world/catalog/optional-register.sql',import.meta.url),'utf8')
+export const migration=readFileSync(new URL('../dist/.openai/drizzle/0004_harbour_register.sql',import.meta.url),'utf8')
 export const stamp={kind:'icon',name:'Brine stamp',layers:[{ink:2,points:[[3,17],[9,4],[17,8],[20,19]]}]}
 export function setup(f){
   f.migrate();f.sql.exec(migration);f.env.CROWNREACH_HARBOUR_REGISTER='enabled';f.env.CROWNREACH_DEVELOPER_SUBJECTS='steward'

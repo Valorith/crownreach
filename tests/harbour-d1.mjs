@@ -18,7 +18,7 @@ try{
   const a=captain({dispatch,provider}),b=captain({dispatch,provider})
   const login=await a.login('steward');await b.login('other')
   assert.equal((await a.request('/catalog/items')).status,503)
-  await db.batch(readFileSync('world/catalog/optional-register.sql','utf8').split(';').filter(s=>s.trim()).map(s=>db.prepare(s.trim())))
+  await db.batch(readFileSync('dist/.openai/drizzle/0004_harbour_register.sql','utf8').split('--> statement-breakpoint').map(s=>db.prepare(s.trim())))
   assert.equal((await a.request('/catalog/items')).status,200)
   assert.equal((await b.request('/catalog/items')).status,403)
   const cookie=login.headers.getSetCookie().find(c=>c.startsWith('__Host-crw_session=')).split(';')[0]

@@ -53,7 +53,7 @@ const names=new Set(['.openai/hosting.json','package.json','package-lock.json','
   'scripts/build-site-world.mjs','scripts/unified-assets.mjs','world/assets.mjs','public/mark.svg','world/preview/accounts.css',
   'tests/fixtures/site-world.mjs','tests/fixtures/issuer.mjs','tests/site-world-release.mjs','tests/site-world-d1.mjs','tests/site-world-browser.mjs',
   'SITE-WORLD-RELEASE.md'])
-for(const file of [...deskFiles,'scripts/register-assets.mjs','world/catalog/optional-register.sql'])names.add(file)
+for(const file of [...deskFiles,'scripts/register-assets.mjs'])names.add(file)
 for(const [source] of clientFiles.values())if(!source.startsWith('node_modules/'))names.add(source)
 for(const name of Object.keys(bundled.metafile.inputs)){
   const source=name.replaceAll('\\','/')
