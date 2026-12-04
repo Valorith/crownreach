@@ -18,6 +18,37 @@ function vertices(laden){
   drawSaltSling({tri(){result+=3}},laden)
   return result
 }
+async function checkShortcuts(page,width){
+  const measure=()=>page.evaluate(()=>{
+    const rect=id=>{
+      const r=document.getElementById(id).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,x,y,hit:document.elementFromPoint(x,y)?.closest('button')?.id}
+    }
+    const cargo=rect('deck-filed'),purse=rect('deck-purse')
+    const overlap=Math.max(0,Math.min(cargo.right,purse.right)-Math.max(cargo.left,purse.left))*Math.max(0,Math.min(cargo.bottom,purse.bottom)-Math.max(cargo.top,purse.top))
+    return {cargo,purse,overlap}
+  })
+  const layout=await measure()
+  console.log('Shortcut hitboxes',JSON.stringify({width,...layout}))
+  assert.equal(layout.overlap,0)
+  assert.equal(layout.cargo.hit,'deck-filed');assert.equal(layout.purse.hit,'deck-purse')
+  for(const [id,key,title] of [['deck-filed','cargo','Sirocco Slip'],['deck-purse','purse','Harbour bearings']]){
+    const modes=width>600?['mouse','keyboard']:['touch']
+    for(const mode of modes){
+      const rect=(await measure())[key]
+      assert.equal(rect.hit,id)
+      if(mode==='mouse')await page.mouse.click(rect.x,rect.y)
+      else if(mode==='touch')await page.touchscreen.tap(rect.x,rect.y)
+      else await page.locator('#'+id).press('Enter')
+      await page.getByRole('heading',{name:title,exact:true}).waitFor()
+      if(key==='purse')assert.ok(await page.locator('#tile-store').evaluate(el=>el.open))
+      const close=page.locator('#deck-close')
+      if(mode==='touch')await close.tap()
+      else if(mode==='mouse')await close.click()
+      else await close.press('Enter')
+    }
+  }
+}
 const loadedVerts=vertices(true),emptyVerts=vertices(false)
 assert.ok(loadedVerts>emptyVerts)
 try{
@@ -33,8 +64,8 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args:['--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   let sealed,loaded,sold,peer
-  for(const width of [1120,390]){
-    const ctx=await browser.newContext({viewport:{width,height:width===390?844:740},hasTouch:width===390,reducedMotion:'reduce',serviceWorkers:'block'})
+  for(const width of [1120,390,360]){
+    const ctx=await browser.newContext({viewport:{width,height:width<=390?844:740},hasTouch:width<=390,reducedMotion:'reduce',serviceWorkers:'block'})
     try{
       const page=await ctx.newPage(),writes=[]
       page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message))
@@ -69,7 +100,7 @@ try{
         const res=await reader.request(url.pathname+url.search,req.method()==='POST'?req.postDataJSON():undefined)
         return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())})
       })
-      const use=b=>width===390?b.tap():b.press('Enter')
+      const use=b=>width<=390?b.tap():b.press('Enter')
       const open=async()=>{await page.goto(origin);await page.locator('body.bridge-ready #coast-canvas:visible').waitFor()}
       if(width===1120){
         await open()
@@ -121,7 +152,14 @@ try{
           assert.equal(await page.evaluate(n=>window.meshSizes.has(n),loadedVerts),false)
           assert.equal(await page.locator('#deck-filed').isVisible(),false)
         }
-        if(width===1120&&view===loaded){
+        if(view===loaded){
+          await checkShortcuts(page,width)
+          await use(page.locator('#deck-view'))
+          await page.getByLabel('Select a place on the strategic map').selectOption(where)
+          await use(page.locator('#deck-view'))
+          await use(page.locator('#deck-close'))
+        }
+        if(!process.argv.includes('--no-capture')&&width===1120&&view===loaded){
           await use(page.locator('#deck-plus'))
           await page.mouse.move(670,420);await page.mouse.down()
           await page.mouse.move(500,525,{steps:8});await page.mouse.up()
@@ -149,5 +187,5 @@ try{
   assert.deepEqual(errors,[])
   assert.equal(saved(),sealed)
   console.log(JSON.stringify({booked:initial.tide,slip:loaded.tide,paid:sold.tide,credits:sold.interregions.own.credit,
-    loadedTriangles:loadedVerts/3,emptyTriangles:emptyVerts/3,drawsPerCraft:1,widths:[1120,390],writes:1,storedReplayWrites:0}))
+    loadedTriangles:loadedVerts/3,emptyTriangles:emptyVerts/3,drawsPerCraft:1,widths:[1120,390,360],writes:1,storedReplayWrites:0}))
 }finally{await browser?.close();f.close()}

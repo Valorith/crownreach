@@ -979,6 +979,11 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
 #voyage #deck-purse[hidden],#voyage #tile-store[hidden]{display:none}
 /* A docked card (the founding form, a regional desk) takes this corner; the purse returns with the board. */
 #voyage:has(#deck-context:not([hidden],.over-parcel)) #deck-purse{display:none}
+/* A visible purse occupies the first row above the port controls. Leave the
+   filed slip in its usual row when a docked inspector has hidden the purse. */
+#voyage:has(#deck-purse:not([hidden])):not(:has(#deck-context:not([hidden],.over-parcel))) #deck-filed:not([hidden]){
+  bottom:calc(100% + 6px + 56px)
+}
 #voyage #deck-purse span{display:flex;align-items:center;gap:5px}
 #voyage #deck-purse span:last-child{color:#55636d}
 #voyage #deck-purse svg{width:26px;height:26px}
