@@ -125,7 +125,10 @@ try{
     assert.equal((await user.request('/found',{name,mooring:i?4:0,path:'merchant'})).status,201)
     const person={user,cookie},v=await state(person);person.seat=v.me.seat;people.push(person)
   }
-  if(process.argv.includes('--scene-berth')){
+  if(process.argv.includes('--road-train')){
+    const {checkRoadTrain}=await import('./road-train.mjs')
+    await checkRoadTrain({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,replay})
+  }else if(process.argv.includes('--scene-berth')){
     const {checkBerth}=await import('./scene-berth.mjs')
     await checkBerth({people,withChart,locate,state,snapshot,getDB:()=>db})
   }else if(process.argv.includes('--scene-placement')){

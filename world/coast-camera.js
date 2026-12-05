@@ -279,9 +279,11 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   let dray=null,drayStart=null
   function poseDray(progress){
-    const p=tamariskTrack(1.38-.98*progress)
+    const u=1.38-.98*progress,p=tamariskTrack(u)
+    const pitch=Math.atan2(tamariskTrack(u+.04).y-tamariskTrack(u-.50).y,.54)
+    const roll=Math.atan2(tamariskTrack(u,-.18).y-tamariskTrack(u,.18).y,.36)
     dray.position.set(p.x,p.y,p.z)
-    dray.rotation.y=.12
+    dray.rotation.set(roll,Math.atan(.12),pitch,'YXZ')
   }
   function setDray(due,prior){
     if(!due){

@@ -1,0 +1,866 @@
+{
+  "collection": "fieldworks-21",
+  "source": "art/fieldworks-21/models.mjs",
+  "modelSources": [
+    "art/fieldworks-21/carriers.mjs",
+    "art/fieldworks-20/terrain-tools.mjs"
+  ],
+  "boardSource": "world/salt-litter-cart.js",
+  "iconSources": [
+    "world/road-train-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "salt-litter-cart",
+      "name": "Fennec sling cart",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "salt-litter-cart",
+      "file": "models/salt-litter-cart.glb",
+      "iconFile": "icons/salt-litter-cart.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "Fennec",
+        "Tamarisk",
+        "slung",
+        "pack",
+        "cart"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "One public salt cart during the Fennec to Tamarisk transfer",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.618,
+          0,
+          -0.202
+        ],
+        [
+          0.22,
+          0.437,
+          0.202
+        ]
+      ],
+      "bytes": 58748,
+      "sha256": "0d7ad0e3b86c6117fe024ffe6b2637b9d2d393667ee80787b02236202211e6cc",
+      "iconSha256": "edf185855ab6af8519fa5b3e17dd9d5a1edf3715a3e7f924994315f176d367f0"
+    },
+    {
+      "id": "jar-train-camel",
+      "name": "Jar train camel",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "jar-train-camel",
+      "file": "models/jar-train-camel.glb",
+      "iconFile": "icons/jar-train-camel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "caravan",
+        "dromedary",
+        "amphora",
+        "panniers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1344,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.375,
+          0,
+          -0.223
+        ],
+        [
+          0.252,
+          0.757,
+          0.223
+        ]
+      ],
+      "bytes": 44004,
+      "sha256": "7fce6dcd3376952d9e09ffa13dddd5d31fa8fc560148169f847e12bcda29e906",
+      "iconSha256": "91b716ddeb11645efe73bf910a5ee0b268afa5a664c6fab3991dd055caf62856"
+    },
+    {
+      "id": "caravan-water-bowser",
+      "name": "Caravan water bowser",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "caravan-water-bowser",
+      "file": "models/caravan-water-bowser.glb",
+      "iconFile": "icons/caravan-water-bowser.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "water",
+        "tank",
+        "spigot",
+        "wagon"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1496,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.525,
+          0,
+          -0.204
+        ],
+        [
+          0.366,
+          0.543,
+          0.204
+        ]
+      ],
+      "bytes": 79088,
+      "sha256": "a380ba59e116829671f5ae300f19dc864057e0097ba2df11ccda54553227207b",
+      "iconSha256": "246fff5919b5573aebaee7609da701cfb8293082f7c169f77b57cd6cfd7b9c1b"
+    },
+    {
+      "id": "saddle-rest",
+      "name": "Caravan saddle rest",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "saddle-rest",
+      "file": "models/saddle-rest.glb",
+      "iconFile": "icons/saddle-rest.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "pack",
+        "tack",
+        "unloading",
+        "trestle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.175
+        ],
+        [
+          0.29,
+          0.438,
+          0.175
+        ]
+      ],
+      "bytes": 17072,
+      "sha256": "dbb13800edfea86989b62c94b0baf2685d83fb78041b17c365cde6d663ffec36",
+      "iconSha256": "7dd3cb8a1d8d6e60185841d6128c69cdc9016ae670ea4eedf4aa71b741f5b44b"
+    },
+    {
+      "id": "windcatcher-relay",
+      "name": "Windcatcher relay",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "windcatcher-relay",
+      "file": "models/windcatcher-relay.glb",
+      "iconFile": "icons/windcatcher-relay.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "desert",
+        "waystation",
+        "water",
+        "shade",
+        "chimney"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 120,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.305,
+          0,
+          -0.2
+        ],
+        [
+          0.341,
+          0.613,
+          0.2
+        ]
+      ],
+      "bytes": 8460,
+      "sha256": "ba86bbb62a81b7850b96aea9207b5d0d84433c55e783864ed69a601050a86e49",
+      "iconSha256": "24f570865c97c9e4726e8708ec89ca19b74e3b0c2ef837607cbf64ae0dff1b9d"
+    },
+    {
+      "id": "post-chaise",
+      "name": "Hearth post chaise",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "post-chaise",
+      "file": "models/post-chaise.glb",
+      "iconFile": "icons/post-chaise.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "letter",
+        "post",
+        "passenger",
+        "gig",
+        "folding",
+        "hood"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 740,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.433,
+          0,
+          -0.192
+        ],
+        [
+          0.248,
+          0.568,
+          0.192
+        ]
+      ],
+      "bytes": 41644,
+      "sha256": "3dc9606171d70e52f7922465d18f4619772ec54785d88138d1f59e028f81cef8",
+      "iconSha256": "88df8ac811083d14a3b1c183cf7d24c81dd9b54e2359265b2c01a353da37bffd"
+    },
+    {
+      "id": "cask-roll-cradle",
+      "name": "Cask roll cradle",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "cask-roll-cradle",
+      "file": "models/cask-roll-cradle.glb",
+      "iconFile": "icons/cask-roll-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "barrel",
+        "downhill",
+        "roll",
+        "ramp",
+        "stop"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 288,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.356,
+          0,
+          -0.191
+        ],
+        [
+          0.247,
+          0.38,
+          0.191
+        ]
+      ],
+      "bytes": 16304,
+      "sha256": "17a8afdb4346411f1c11ddb37e8fe3177513355a28e2c867bde86730bd61e4a2",
+      "iconSha256": "bbaef373582a71ec2cb10d1b956e7acdb556338d29d4a9970a587d7fbe35b6f9"
+    },
+    {
+      "id": "milepost-messenger",
+      "name": "Milepost messenger",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "milepost-messenger",
+      "file": "models/milepost-messenger.glb",
+      "iconFile": "icons/milepost-messenger.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "postal",
+        "runner",
+        "satchel",
+        "letter",
+        "dispatch"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 236,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.203,
+          0,
+          -0.075
+        ],
+        [
+          0.294,
+          0.555,
+          0.177
+        ]
+      ],
+      "bytes": 11508,
+      "sha256": "33fa1eaac2db12746dd14e532a4246c441a4355772ce37b289b9327045204ed1",
+      "iconSha256": "baf63ec9e9343a16c397fda71f99abdcd97af996247eac5896a8e070ad1740b9"
+    },
+    {
+      "id": "roll-on-pontoon-ramp",
+      "name": "Roll-on quay ramp",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "roll-on-pontoon-ramp",
+      "file": "models/roll-on-pontoon-ramp.glb",
+      "iconFile": "icons/roll-on-pontoon-ramp.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "transfer",
+        "hinged",
+        "deck",
+        "shore",
+        "loading",
+        "apron"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 300,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.416,
+          0,
+          -0.208
+        ],
+        [
+          0.336,
+          0.366,
+          0.208
+        ]
+      ],
+      "bytes": 17948,
+      "sha256": "a0f49e320b8d1b2d3fdf10734ed052f5d2a3653cbbfa56b823b9632c363c3343",
+      "iconSha256": "86cfc78b2a6fbde15538d199ac8c66ab0dc94bbeeef7d8093da6b928e37728ba"
+    },
+    {
+      "id": "parcel-locker-arcade",
+      "name": "Parcel locker arcade",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "parcel-locker-arcade",
+      "file": "models/parcel-locker-arcade.glb",
+      "iconFile": "icons/parcel-locker-arcade.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "street",
+        "exchange",
+        "parcel",
+        "lockers",
+        "pigeonholes"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 212,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.34,
+          0,
+          -0.216
+        ],
+        [
+          0.34,
+          0.773,
+          0.22
+        ]
+      ],
+      "bytes": 14840,
+      "sha256": "7c638e9f9bf05c3e6f4af95afdded14068fcb9750e2ee219b6c355e56adc79f5",
+      "iconSha256": "df84906d7f30cd6dd21d53fe1d903cc2dd97b843b6860eb7cbb2a7a2bc0247c5"
+    },
+    {
+      "id": "hammock-litter",
+      "name": "Forest hammock litter",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "hammock-litter",
+      "file": "models/hammock-litter.glb",
+      "iconFile": "icons/hammock-litter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "paired",
+        "bearers",
+        "woven",
+        "folding",
+        "litter"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 184,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.47,
+          0,
+          -0.139
+        ],
+        [
+          0.47,
+          0.333,
+          0.139
+        ]
+      ],
+      "bytes": 11984,
+      "sha256": "b866436472359479a1888ccd986c19aa229834c6d38b74068c485810a3ae71ee",
+      "iconSha256": "e3b3a7e1518810829b57bce0cf84e5f2929d290a090b6e402890a66f25cf5d03"
+    },
+    {
+      "id": "tumpline-letter-porter",
+      "name": "Tumpline letter porter",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "tumpline-letter-porter",
+      "file": "models/tumpline-letter-porter.glb",
+      "iconFile": "icons/tumpline-letter-porter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "forest",
+        "trail",
+        "porter",
+        "leaf",
+        "cape",
+        "tall",
+        "sealed",
+        "post",
+        "case"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 276,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.234,
+          0,
+          -0.169
+        ],
+        [
+          0.174,
+          0.563,
+          0.151
+        ]
+      ],
+      "bytes": 12756,
+      "sha256": "804207c6a00bb5a1cd105bcb69cdcb1a0f8126884b8de45b0a8796cf52a2082d",
+      "iconSha256": "ddda1c97f9e1c3f87448c0a280fad6291cce4f790e6848424ccc51bda8b25221"
+    },
+    {
+      "id": "gorge-transfer-chair",
+      "name": "Gorge transfer chair",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "gorge-transfer-chair",
+      "file": "models/gorge-transfer-chair.glb",
+      "iconFile": "icons/gorge-transfer-chair.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "ravine",
+        "cable",
+        "basket",
+        "overhead",
+        "transfer",
+        "chair"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 432,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.381,
+          0,
+          -0.16
+        ],
+        [
+          0.381,
+          0.609,
+          0.16
+        ]
+      ],
+      "bytes": 16300,
+      "sha256": "3448c249d94acbe34743cc5249b8dd822a5fc5d94f8b0cb5024749dae656b1b7",
+      "iconSha256": "4cb93aea0526ff25f5ad7d8813846723bf29e3ceb94606023b52bab4036d47c6"
+    },
+    {
+      "id": "forest-pack-ass",
+      "name": "Forest pack ass",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "forest-pack-ass",
+      "file": "models/forest-pack-ass.glb",
+      "iconFile": "icons/forest-pack-ass.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "rain",
+        "trail",
+        "donkey",
+        "paired",
+        "covered",
+        "packs"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1124,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.375,
+          0,
+          -0.182
+        ],
+        [
+          0.252,
+          0.572,
+          0.182
+        ]
+      ],
+      "bytes": 41032,
+      "sha256": "6fe8a9437d927f8ed6eec079c9b620cc02b9d4a02cbb6d467a648026bff6cb9a",
+      "iconSha256": "1e4eb7085a0dc0753909d29bb019f076ab19e7033cd578869f7f759d5068df9e"
+    },
+    {
+      "id": "dry-foot-staging-halt",
+      "name": "Dry-foot staging halt",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "dry-foot-staging-halt",
+      "file": "models/dry-foot-staging-halt.glb",
+      "iconFile": "icons/dry-foot-staging-halt.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "monsoon",
+        "dry",
+        "rest",
+        "elevated",
+        "transfer",
+        "platforms"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 224,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.37,
+          0,
+          -0.27
+        ],
+        [
+          0.37,
+          0.869,
+          0.393
+        ]
+      ],
+      "bytes": 14468,
+      "sha256": "83b25b84ca13523b0ffcb7cbae44ef371e1e0fc30676bceb50c7216e7922075c",
+      "iconSha256": "5612c86865f2c505aef0049319b72deaa5a71e6603bb6d33fb049efbcef41988"
+    },
+    {
+      "id": "snow-post-skier",
+      "name": "Snow post skier",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "snow-post-skier",
+      "file": "models/snow-post-skier.glb",
+      "iconFile": "icons/snow-post-skier.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "winter",
+        "messenger",
+        "crossed",
+        "poles",
+        "ski",
+        "courier"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 284,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.33,
+          0,
+          -0.196
+        ],
+        [
+          0.33,
+          0.508,
+          0.196
+        ]
+      ],
+      "bytes": 14148,
+      "sha256": "718fcca87906fe808163f2b8b8a1d0d5be48cc38ccb1064f1fd01575ff0517f2",
+      "iconSha256": "7dfdf312e58b7408ec400fa81961df947512760b4cfce5eadafdc0dc68872a26"
+    },
+    {
+      "id": "dog-team-mail-sled",
+      "name": "Dog-team mail sled",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "dog-team-mail-sled",
+      "file": "models/dog-team-mail-sled.glb",
+      "iconFile": "icons/dog-team-mail-sled.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "winter",
+        "dog",
+        "team",
+        "braided",
+        "traces",
+        "mail",
+        "bag"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1308,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.487,
+          0,
+          -0.112
+        ],
+        [
+          0.435,
+          0.378,
+          0.112
+        ]
+      ],
+      "bytes": 50660,
+      "sha256": "90c28d22790d9999e945ea97f1b29dfe04306c870a0d54a3d0495f7b479118f3",
+      "iconSha256": "301dc6b3bc067d943c52cd51d531b4508a1f8bf716714ac4e9c6d6029e536850"
+    },
+    {
+      "id": "winter-road-roller",
+      "name": "Winter road roller",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "winter-road-roller",
+      "file": "models/winter-road-roller.glb",
+      "iconFile": "icons/winter-road-roller.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "trail",
+        "groomer",
+        "packed",
+        "snow",
+        "fluted",
+        "drum"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 312,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.381,
+          0,
+          -0.249
+        ],
+        [
+          0.253,
+          0.352,
+          0.249
+        ]
+      ],
+      "bytes": 17460,
+      "sha256": "c092e9b653c34100115ddea3cc2f08c5313892ed0209f310419b91b996ac7ac2",
+      "iconSha256": "1c85782b6f3542d97cb4c92f35c586ce8b318e5c6bbbd50373fb5be12ac7477a"
+    },
+    {
+      "id": "stove-cabin-sleigh",
+      "name": "Stove cabin sleigh",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "stove-cabin-sleigh",
+      "file": "models/stove-cabin-sleigh.glb",
+      "iconFile": "icons/stove-cabin-sleigh.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "passenger",
+        "shelter",
+        "cabin",
+        "runners",
+        "chimney"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.18
+        ],
+        [
+          0.42,
+          0.606,
+          0.182
+        ]
+      ],
+      "bytes": 15316,
+      "sha256": "1f150b1c67ab36c27a8bba0acdf47150e9a75b51ea38626028c4b068d4dabb23",
+      "iconSha256": "3690113a4b0f4f740214dd8d053ece0b9c80b9cf7deaf893ae93ba7b88678730"
+    },
+    {
+      "id": "bear-cache-tower",
+      "name": "Trail cache tower",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "bear-cache-tower",
+      "file": "models/bear-cache-tower.glb",
+      "iconFile": "icons/bear-cache-tower.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-21",
+        "logistics",
+        "raised",
+        "trail",
+        "resupply",
+        "cache",
+        "removable",
+        "ladder"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 336,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.234,
+          0,
+          -0.194
+        ],
+        [
+          0.362,
+          0.785,
+          0.194
+        ]
+      ],
+      "bytes": 18720,
+      "sha256": "629270ff52115eaca4b1e427a7d7bb4c56fac79b4d1f11d5fefbbb93fb62dbdb",
+      "iconSha256": "ef0aff1930fb673f0cfff303271a07024ef2448e17b09fd31fc59e33e2748a76"
+    }
+  ]
+}

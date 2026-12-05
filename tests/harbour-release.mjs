@@ -22,7 +22,7 @@ try{
   const write=async(op,status=200)=>{const r=await admin.request('/catalog/items',op);const v=await r.json();assert.equal(r.status,status,JSON.stringify(v.error));return v}
   const list=async()=>(await admin.request('/catalog/items')).json()
   const old=await publishedEdition(f.env.DB)
-  assert.equal(markIds.length,496);assert.equal(new Set(Object.values(marks).map(x=>x.art)).size,496)
+  assert.equal(markIds.length,516);assert.equal(new Set(Object.values(marks).map(x=>x.art)).size,516)
   const salt=old.items.salt
   await write({action:'import',id:'proof',revision:0,recipe:{...stamp,url:'https://elsewhere.invalid/'}},400)
   await write({action:'import',id:'proof',revision:0,recipe:stamp})
@@ -52,5 +52,5 @@ try{
   assert.equal((await write({action:'import',id:'flood',revision:0,recipe:{...stamp,name:'x'.repeat(17000)}},413)).error,'Asset exceeds 16 KiB.')
   f.env.CROWNREACH_HARBOUR_REGISTER='';assert.equal((await admin.request('/catalog/items')).status,404)
   assert.equal((await f.dispatch(new Request(origin+'/catalog/items',{method:'POST',headers:{Origin:'https://elsewhere.invalid'}}),{CROWNREACH_HARBOUR_REGISTER:'enabled'})).status,403)
-  console.log('PASS exact Worker, 496 unique marks, Google verified roles, private access, bounded imports, conflict/replace/retire, item validation and activation, pinned fresh and active world, no legacy reads.')
+  console.log('PASS exact Worker, 516 unique marks, Google verified roles, private access, bounded imports, conflict/replace/retire, item validation and activation, pinned fresh and active world, no legacy reads.')
 }finally{f.close()}

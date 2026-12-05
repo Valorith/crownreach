@@ -1,3 +1,4 @@
+import {drawSaltLitterCart} from './salt-litter-cart.js'
 import {drawSaltHods,fennecSaltLots} from './fennec-salt-hods.js'
 import {drawTowpathBell} from './towpath-bell.js'
 import {articlesTile,drawArticlesPennant} from './articles-pennant.js'
@@ -1949,9 +1950,10 @@ function brineLift(b,charged){
   b.quad([x+.22,y+.11,z-.10],[x+.65,y+.08,z-.10],[x+.65,y+.08,z+.10],[x+.22,y+.11,z+.10],charged?'#81a9a4':'#a78863')
 }
 // Local wheel track from the eastern pan approach to the receiving side of the well.
-export function tamariskTrack(u){
+export function tamariskTrack(u,lateral=0){
   const p=regionalPosition(ochre.nodes.well)
-  return {x:p.x+u,y:p.y+.014,z:p.z+1.44-.12*u}
+  const x=p.x+u,z=p.z+1.44-.12*u+lateral
+  return {x,y:marchGround(x,z)+.004,z}
 }
 // The plaster and rails sit on the same salt-crusted bench in either plan.
 function tamariskWorks(b,works){
@@ -1965,7 +1967,7 @@ function tamariskWorks(b,works){
   // They belong to the yard even when the public cart is away.
   for(const dz of [-.18,.18]){
     for(const [a,c] of [[.28,.63],[.67,1.03],[1.05,1.39]]){
-      const rut=(u,v)=>{const t=tamariskTrack(u);return [t.x,t.y,t.z+dz+v]}
+      const rut=(u,v)=>{const t=tamariskTrack(u,dz+v);return [t.x,t.y,t.z]}
       b.quad(rut(a,-.014),rut(c,-.021),rut(c,.013),rut(a,.023),'#c59a68')
     }
   }
@@ -2084,32 +2086,8 @@ function shoreBed(b,state){
 }
 // A single public salt lot approaches the Tamarisk reserve on a two-wheeled dray.
 export function wellSaltCart(){
-  const b=new Surface(),x=0,y=0,z=0
-  for(const side of [-1,1]){
-    const axle=z+side*.16
-    for(let i=0;i<8;i++){
-      const rim=j=>[x+.12*Math.cos(j*Math.PI/4),y+.12+.12*Math.sin(j*Math.PI/4),axle]
-      beam(b,rim(i),rim(i+1),.020,'#665642')
-      if(i%2===0)beam(b,[x,y+.12,axle],rim(i),.011,'#c5a16f')
-    }
-    beam(b,[x-.42,y+.14,z+side*.09],[x+.18,y+.19,z+side*.09],.025,'#97754d')
-  }
-  b.quad([x-.15,y+.18,z-.13],[x+.17,y+.18,z-.13],[x+.17,y+.18,z+.13],[x-.15,y+.18,z+.13],'#b19166')
-  saltBales(b,x,y+.19,z,1.13)
-  // The dyer's half-cover, pinned back on two hoops, leaves the salt packs in sight.
-  for(const end of [-.19,.17]){
-    beam(b,[end,.23,-.17],[end,.45,-.10],.018,'#825837')
-    beam(b,[end,.45,-.10],[end,.49,.025],.018,'#825837')
-  }
-  for(const [a,c,col] of [[-.20,-.125,'#edd59a'],[-.125,.12,'#477778'],[.12,.18,'#edd59a']]){
-    b.quad([a,.27,-.184],[c,.27,-.184],[c,.46,-.115],[a,.46,-.115],col)
-    b.quad([a,.46,-.115],[c,.46,-.115],[c,.50,.035],[a,.50,.035],col)
-  }
-  // Carter leans into the drawbar. One public load, regardless of who built the yard.
-  for(const [dx,dz] of [[-.45,-.035],[-.52,.05]])beam(b,[dx,.018,dz],[dx+.03,.16,0],.027,'#684732')
-  rings(b,-.47,.12,0,[[.078,0,.071],[.071,.13,.064,-.014],[.044,.17,.051,-.03]],7,'#aa6148')
-  rings(b,-.50,.285,0,[[.048,0],[.055,.072],[.079,.076,.072,0,0,'#dfb865'],[.052,.108]],7,'#916d49')
-  beam(b,[-.50,.25,.046],[-.415,.15,.091],.021,'#a77954')
+  const b=new Surface()
+  drawSaltLitterCart((a,c,d,ink)=>b.tri(a,c,d,ink))
   const mesh=b.mesh()
   mesh.userData.regionNode='well-cart'
   return mesh

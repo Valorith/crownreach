@@ -12,7 +12,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 50 | 50 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 50 | 50 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 50 | 50 | 0 |
-| Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 4 | 4 | 0 |
+| Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 24 | 24 | 0 |
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 2 | 2 | 0 |
 | Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 0 | 0 | 0 |
 | Terrain and Landmarks | Coastal headlands, desert escarpments, ice leads, river bends, forest passes | 50 | 0 | 0 | 0 |
@@ -79,3 +79,7 @@ The first 22 Crafting and Industry pairs cover tools, working makers and buildin
 ## Fieldworks 18 | Guild Workshops
 
 A further 28 pairs complete the 50-piece Crafting and Industry collection. Each region gains seven distinct crafts. Alder's flaking horse shows public repair stock in play. The other 49 are available as developer parcel specimens with matching item marks. [Complete shelf, verification and package measurements](fieldworks-18/README.md)
+
+## Fieldworks 21
+
+Road and Relay adds five overland pairs per biome. The Fennec sling cart appears during an actual public salt transfer to Tamarisk. The other 19 are editor specimens with selectable marks. With the four Fieldworks 04 pairs the category has 24. The next 26 slots should emphasize missing roles such as heavy haulage, long-distance pack trains, road maintenance crews and cargo interchange.
