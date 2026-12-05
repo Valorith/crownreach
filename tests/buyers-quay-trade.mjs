@@ -13,7 +13,7 @@ import {moveRegionalCargo} from '../world/regional-trade.mjs'
 
 const baseline=process.argv.includes('--baseline'),out='outputs/fieldworks-12'
 const civic=process.argv.includes('--civic')
-const quarters=process.argv.includes('--quarters'),reedbank=civic||quarters||process.argv.includes('--reedbank')
+const quarters=process.argv.includes('--quarters'),reedbank=civic||quarters||process.argv.includes('--reedbank')||process.argv.includes('--scene-upgrade')
 const dir=await mkdtemp(join(tmpdir(),'crw-quay-replay-')),provider=issuerFixture('https://accounts.google.com')
 const options={host:'127.0.0.1',port:0,cf:false,modules:true,compatibilityDate:'2026-06-01',scriptPath:resolve('dist/server/index.js'),
   d1Databases:{DB:'buyer-rehearsal'},d1Persist:dir,bindings:{CROWNREACH_ORIGIN:origin,GOOGLE_CLIENT_ID:'crownreach-test',
@@ -38,12 +38,12 @@ function replay(sealed,arrivals){
   assert.equal(copy.due,due)
   return {world:copy,trail}
 }
-async function withChart(person,width,action){
+async function withChart(person,width,action,observe=observeBoard){
   const touch=width===390
   const ctx=await browser.newContext({viewport:{width,height:touch?844:740},hasTouch:touch,reducedMotion:'reduce',serviceWorkers:'block'})
   try{
     await ctx.addCookies([{name:'__Host-crw_session',value:person.cookie,url:origin,httpOnly:true,secure:true}])
-    await ctx.addInitScript(observeBoard)
+    await ctx.addInitScript(observe)
     const requests=[],errors=[]
     await ctx.route('**/*',async route=>{
       const req=route.request(),url=new URL(req.url())
@@ -125,7 +125,13 @@ try{
     assert.equal((await user.request('/found',{name,mooring:i?4:0,path:'merchant'})).status,201)
     const person={user,cookie},v=await state(person);person.seat=v.me.seat;people.push(person)
   }
-  if(process.argv.includes('--headwaters')){
+  if(process.argv.includes('--scene-berth')){
+    const {checkBerth}=await import('./scene-berth.mjs')
+    await checkBerth({people,withChart,locate,state,snapshot,getDB:()=>db})
+  }else if(process.argv.includes('--scene-placement')){
+    const {checkPlacement}=await import('./scene-placement.mjs')
+    await checkPlacement({person:people[2],withChart,snapshot})
+  }else if(process.argv.includes('--headwaters')){
     const {checkBastComb}=await import('./plait-bast-comb.mjs')
     await checkBastComb({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db})
   }else if(process.argv.includes('--extraction')){
@@ -188,8 +194,11 @@ try{
     await checkCivicBell({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,replay})
   }else if(reedbank){
     const {checkReedbank}=await import('./reedbank-porch.mjs')
+    const sceneQA=process.argv.includes('--scene-upgrade'),oldScene=process.argv.includes('--placement-before')
+    const geometry=sceneQA?(await import('./fixtures/porch-clearance.mjs')).inspectPorchClearance:null
     await checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline,
-      output:quarters?'outputs/fieldworks-14':'outputs/fieldworks-13'})
+      inspectGeometry:geometry&&((page)=>geometry(page,oldScene)),
+      output:sceneQA?'outputs/scene-placement/'+(oldScene?'before':'after')+'/upgrade':quarters?'outputs/fieldworks-14':'outputs/fieldworks-13'})
   }else{
   let publicBid
   for(let restart=0;restart<2;restart++){

@@ -120,13 +120,13 @@ function orchard(b,x,y,z,h,seed){
     rings(b,u,base,v,[[h*.09,0],[h*r,h*.14],[h*r*.92,h*.32],[h*.12,h*.46],[0,h*.48]],7,paint,t,.09,seed+i)
   }
 }
-function field(b,x,y,z,i){
+function field(b,x,y,z,i,cottageBase=y){
   for(let n=-2;n<=2;n++){
     const u=x+n*.105,col=n%2?'#daba67':'#b9ac65'
     b.quad([u-.033,y+.025,z-.26],[u-.033,y+.031,z+.23],[u+.033,y+.031,z+.23],[u+.033,y+.025,z-.26],col)
     for(let m=0;m<3;m++)beam(b,[u,y+.03,z-.16+m*.14],[u+.018,y+.094,z-.16+m*.14],.011,'#cfb269')
   }
-  home(b,x+.33,y,z-.1,.22,i,'#aa6347')
+  home(b,x+.33,cottageBase,z-.1,.22,i,'#aa6347')
 }
 function beacon(b,x,y,z,h){
   const r=.17*h
@@ -583,6 +583,14 @@ function landProfile(p){
   const mid=edge.map(([x,h,z])=>[p.x+(x-p.x)*.60,p.y+(h-p.y)*.12,p.z+(z-p.z)*.60])
   return {edge,mid}
 }
+// The settled gate swings on this apron in both title states. Keep ambient
+// tree crowns out of the ruts and both hinges when building the static coast.
+const downsApron={x:.65,z:.82,path:[[-.09,-.68],[-.04,-.40],[0,-.12],[0,.16],[-.04,.36],[-.12,.60]]}
+const downsSite=sites.find(s=>s.address==='C3'&&s.name.startsWith('Alder Downs'))
+function onGateApproach(u,v,r){
+  const x=u-downsApron.x,z=v-downsApron.z
+  return Math.abs(x)<.54+r&&z>downsApron.path[0][1]-r&&z<downsApron.path.at(-1)[1]+r
+}
 export function buildLand(){
   const blocks=new Map(),reef=new Surface()
   for(const s of sites){
@@ -686,17 +694,35 @@ export function buildLand(){
         beam(b,[x+dx,y+.31,z+.3],[x+dx,y+.4,z+.3],.044,'#e9d7a7')
       }
     }else if(s.estate){
-      if(id===gardens?.id)estateBeds(b,p,edge,mid);else field(b,x,y,z,id)
-      for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)
+      if(id===reedbankWard.estate&&s.name==='Amber Dye Gardens'){
+        // The public stair occupies the north headrig, and Rowan's cart lane
+        // uses the east verge. Keep the working farm together on the southwest.
+        const ground=walkGround(p,edge,mid),u=-.60,v=.56
+        field(b,...ground(u,v,0),id,ground(u+.33,v-.10,-.008)[1])
+        for(let i=0;i<3;i++)orchard(b,...ground(u-.34,v-.20+i*.22,-.012),.35,id+i)
+      }else{
+        if(id===gardens?.id)estateBeds(b,p,edge,mid);else field(b,x,y,z,id)
+        for(let i=0;i<3;i++)orchard(b,x-.34,y,z-.20+i*.22,.35,id+i)
+      }
     }
     else if(s.kind===3){
       home(b,x-.18,y,z,.23,id,'#97684e');home(b,x+.12,y,z-.16,.18,id+.9,'#9f7556')
-      for(let i=0;i<3;i++)pine(b,x+.22+i*.07,y,z+.2-.1*i,.37+i*.048,id+i)
+      // Cairn's lane enters from the northeast. Plant the same three pines
+      // behind the cottages, on the opposite verge from both front doors.
+      const cairn=s.address==='D5'&&inHeadland.has(id)
+      const ground=cairn&&walkGround(p,edge,mid)
+      for(let i=0;i<3;i++){
+        const root=cairn?ground(-.63+.13*i,-.44-.12*i,-.012):[x+.22+i*.07,y,z+.2-.1*i]
+        pine(b,...root,.37+i*.048,id+i)
+      }
     }else{
       const count=s.kind===5?11:5
       for(let i=0;i<count;i++){const a=noise(id*41+i)*tau,d=Math.sqrt(noise(id*23+i+18))*.53*hexRadius
-        const u=x+Math.cos(a)*d,v=z+Math.sin(a)*d,h=.27+noise(id*37+i)*.39
-        if(s.kind===5 || (i+id)%4===0)pine(b,u,y-.015,v,h,id+i);else orchard(b,u,y-.015,v,h,id+i)
+        const u=Math.cos(a)*d,v=Math.sin(a)*d,h=.27+noise(id*37+i)*.39
+        const move=id===downsSite?.id&&onGateApproach(u,v,.48*h)
+        // Use the southwest shoulder; the northern clearing is a legal mill plot.
+        const root=move?walkGround(p,edge,mid)(-u-.12,v+.48,-.015):[x+u,y-.015,z+v]
+        if(s.kind===5 || (i+id)%4===0)pine(b,...root,h,id+i);else orchard(b,...root,h,id+i)
       }
     }
   }
@@ -2442,11 +2468,11 @@ export function pearlDaymark(tile,relit,tender=false){
 export function downsGate(tile,owner){
   const b=new Surface(),p=geography[tile],open=owner==null
   const {edge,mid}=landProfile(p),grade=walkGround(p,edge,mid)
-  const at=(x,h,z)=>grade(.65+x,.82+z,h)
+  const at=(x,h,z)=>grade(downsApron.x+x,downsApron.z+z,h)
   const paint=open?'#7faba2':seatInks[owner%seatInks.length]
   b.id=tile
   // Follow the slope with a pale strip of cart ruts visible between open leaves.
-  const path=[[-.09,-.68],[-.04,-.40],[0,-.12],[0,.16],[-.04,.36],[-.12,.60]]
+  const path=downsApron.path
   for(const [dx,width,h,color] of [[0,.37,.033,'#bda47b'],[-.21,.027,.044,'#977b58'],[.21,.027,.044,'#977b58']]){
     gardenStrip(b,(x,z,dy)=>at(x,dy,z),path.map(([x,z])=>[x+dx,z]),width,h,color)
   }

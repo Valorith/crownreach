@@ -140,7 +140,7 @@ export async function checkCooper({people,withChart,state,locate,snapshot,openWo
     }
   }
 }
-export async function checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB,baseline,output='outputs/fieldworks-13'}){
+export async function checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB,baseline,inspectGeometry,output='outputs/fieldworks-13'}){
   const [floorBuilder,roofer,reader]=people,views=()=>Promise.all(people.map(state))
   const market=view=>view.interregions.regions.find(r=>r.id==='ochre')
   const original=await snapshot(),due=JSON.parse(original.state).due
@@ -264,6 +264,7 @@ export async function checkReedbank({people,withChart,state,locate,snapshot,open
         }
         const {x,y}=shape.target
         assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,{x,y}),'coast-canvas')
+        if(inspectGeometry)await inspectGeometry(page)
         const label=level===1?'floor':'loft'
         await page.screenshot({path:output+'/reedbank-'+label+'-'+width+'.png'})
         if(width===390)await page.touchscreen.tap(x,y)
