@@ -8,13 +8,14 @@ import {observeBoard,boardPortrait} from './fixtures/fleet-portraits.mjs'
 import {drawBoardingCutter} from '../world/boarding-cutter.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 
+const farmstead=process.argv.includes('--farmstead')
 const soundings=process.argv.includes('--soundings')
 const roadstead=process.argv.includes('--roadstead')
-const openwater=soundings||roadstead||process.argv.includes('--openwater')
-const pack=soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
+const openwater=farmstead||soundings||roadstead||process.argv.includes('--openwater')
+const pack=farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,soundings?26:roadstead?20:openwater?24:22)
+const hero=models.find(model=>model.id===(farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -33,7 +34,7 @@ try{
   assert.deepEqual(actual.map(m=>m.id).sort(),models.map(m=>m.id).sort())
   const geometry=new Set()
   for(const m of models){
-    assert.equal(m.primaryPack,'naval-harbors')
+    assert.equal(m.primaryPack,farmstead?'farming-husbandry':'naval-harbors')
     const record=actual.find(row=>row.id===m.id)
     for(const [url,type,digest] of [[record.original,'model/gltf-binary',m.sha256],[record.thumb,'image/svg+xml',m.iconSha256]]){
       const res=await maker.request(url)
@@ -169,11 +170,19 @@ try{
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
     if(width===390){
       await search.fill('')
-      await fleetFilter.selectOption(roadstead?'fleet-utility':'fleet-transport')
-      assert.equal(await page.locator('#asset-grid figure').count(),roadstead?12:24)
-      if(soundings){
-        await search.fill('Soundings')
-        assert.equal(await page.locator('#asset-grid figure').count(),10)
+      if(farmstead){
+        await fleetFilter.selectOption('animal')
+        assert.equal(await page.locator('#asset-grid figure').count(),3)
+        await fleetFilter.selectOption('')
+        await search.fill('farmstead')
+        assert.equal(await page.locator('#asset-grid figure').count(),models.length)
+      }else{
+        await fleetFilter.selectOption(roadstead?'fleet-utility':'fleet-transport')
+        assert.equal(await page.locator('#asset-grid figure').count(),roadstead?12:24)
+        if(soundings){
+          await search.fill('Soundings')
+          assert.equal(await page.locator('#asset-grid figure').count(),10)
+        }
       }
       await page.locator('#art-cabinet').evaluate(c=>c.scrollIntoView({block:'start'}))
       await page.waitForFunction(()=>[...document.querySelectorAll('#asset-grid img')].slice(0,4).every(img=>img.naturalWidth>0))
@@ -223,8 +232,8 @@ try{
     const mesh=JSON.parse(await annotation.getAttribute('data-preview'))
     assert.equal(mesh.meshes,1)
     assert.equal(mesh.scale,1)
-    assert.equal(mesh.parcel,openwater?8:35)
-    assert.equal(mesh.afloat,openwater)
+    assert.equal(mesh.parcel,openwater&&!farmstead?8:35)
+    assert.equal(mesh.afloat,openwater&&!farmstead)
     assert.ok(page.url().endsWith('?original='+hero.id))
     assert.deepEqual(requests.filter(path=>path.startsWith('/catalog/originals/')),['/catalog/originals/'+hero.id+'.glb'])
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -232,10 +241,10 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=models.find(m=>m.id===id)
-      await fleetFilter.selectOption('fleet-'+model.subfleet)
+      if(!farmstead)await fleetFilter.selectOption('fleet-'+model.subfleet)
       const hullClass=soundings&&({'wren-sloop':'sloop','needle-bow-frigate':'frigate'})[id]
       await search.fill(hullClass||model.name)
       const preview=page.getByRole('link',{name:'Preview '+model.name+' on board',exact:true})
@@ -244,7 +253,7 @@ try{
       await annotation.waitFor()
       const specimen=JSON.parse(await annotation.getAttribute('data-preview'))
       assert.equal(specimen.meshes,1)
-      const afloat=model.kind==='vehicle'
+      const afloat=model.kind==='vehicle'&&model.primaryPack==='naval-harbors'
       assert.equal(specimen.afloat,afloat)
       assert.equal(specimen.parcel,afloat?8:35)
       if(soundings&&width===1180&&['needle-bow-frigate','wren-sloop'].includes(id))portraits.push(await boardPortrait(page,model,out))

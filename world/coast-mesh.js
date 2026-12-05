@@ -1,3 +1,4 @@
+import {drawHarvestDray} from './harvest-dray.js'
 import {drawBoardingCutter} from '/boarding-cutter.js'
 import {drawSaltSling} from '/openwater-freight.js'
 import {drawSectorLight} from '/pilotage-light.js'
@@ -2311,20 +2312,9 @@ function millCartway(b,site,dispatched){
   b.quad(pt(stop-.08,.29,-.21),pt(stop+.09,.29,-.21),pt(stop+.09,.42,-.21),pt(stop-.08,.42,-.21),'#527872')
   b.tri(pt(stop+.09,.29,-.21),pt(stop+.17,.355,-.21),pt(stop+.09,.42,-.21),'#e5c487')
   const cart=dispatched?outbound-.22:-inbound+.32
-  strip(cart-.14,cart+.14,-.092,.092,.19,'#947148')
-  for(const w of [-.123,.123]){
-    const hub=pt(cart,.145,w)
-    for(let i=0;i<8;i++){
-      const rim=n=>pt(cart+.09*Math.cos(n*Math.PI/4),.145+.09*Math.sin(n*Math.PI/4),w)
-      beam(b,rim(i),rim(i+1),.016,'#5d5748')
-      if(i%2===0)beam(b,hub,rim(i),.010,'#d0a76a')
-    }
-    beam(b,pt(cart-.15,.21,w*.74),pt(cart+.26,.16,w*.74),.021,'#ab8050')
-  }
-  if(dispatched)for(const w of [-.04,.045]){
-    const [x,y,z]=pt(cart-.025,.19,w)
-    rings(b,x,y,z,[[.062,0],[.082,.045],[.069,.12],[.034,.145],[.045,.159]],7,'#dbb371')
-  }
+  // The wheels follow the existing road grade. Both profiles see the public transfer.
+  const onRoad=([x,y,z])=>pt(cart+x*.49,.045+y*.49,z*.49)
+  drawHarvestDray((a,c,d,ink)=>b.tri(onRoad(a),onRoad(c),onRoad(d),ink),dispatched)
 }
 export function estateGranary(site,dispatched=false){
   const b=new Surface(),active=site.keeper!=null

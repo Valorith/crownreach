@@ -1,0 +1,754 @@
+{
+  "collection": "fieldworks-09",
+  "source": "art/fieldworks-09/models.mjs",
+  "boardSource": "world/harvest-dray.js",
+  "iconSources": [
+    "world/farmstead-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "threshing-ring",
+      "name": "Stone threshing ring",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "threshing-ring",
+      "file": "models/threshing-ring.glb",
+      "iconFile": "icons/threshing-ring.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "processing",
+        "floor",
+        "sheaf",
+        "flail"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1712,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.54,
+          0,
+          -0.54
+        ],
+        [
+          0.54,
+          0.151,
+          0.54
+        ]
+      ],
+      "bytes": 56024,
+      "sha256": "1e3aa3a8d7cc2c5e4516a27f5755908fcd89756ee0cb40dcf13db412b748ac59",
+      "iconSha256": "55e4e133efc067ab6b99bf832810529d858fa8be618af03a68b150bc3f4b748a"
+    },
+    {
+      "id": "winnowing-team",
+      "name": "Winnowing crew",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "winnowing-team",
+      "file": "models/winnowing-team.glb",
+      "iconFile": "icons/winnowing-team.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "field",
+        "labor",
+        "tray",
+        "crew"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1644,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.406,
+          0,
+          -0.17
+        ],
+        [
+          0.406,
+          0.65,
+          0.27
+        ]
+      ],
+      "bytes": 55308,
+      "sha256": "edc553bd3a9ec0d82552816efe803883a77afffb54bca4d430567013d7d2f7a0",
+      "iconSha256": "02f621cebbb8055f69a817df93a53250e0afc1ffbaf2357c2db62f78e3e6b9c6"
+    },
+    {
+      "id": "grain-sidecart",
+      "name": "Mill grain dray",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "grain-sidecart",
+      "file": "models/grain-sidecart.glb",
+      "iconFile": "icons/grain-sidecart.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "freight",
+        "mill",
+        "cart",
+        "transfer"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Public settled packet-mill transfer",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 496,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.358,
+          0,
+          -0.255
+        ],
+        [
+          0.595,
+          0.589,
+          0.255
+        ]
+      ],
+      "bytes": 45816,
+      "sha256": "8658b582306ebdde66f0dcb9264c9042f6247efb1e0df1f8f6b86665b6701304",
+      "iconSha256": "4392fccac9660514b90a91d82dec0c4479a0a473d98c40480c116e6e744169cc"
+    },
+    {
+      "id": "bean-tripod",
+      "name": "Climbing bean tripod",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "bean-tripod",
+      "file": "models/bean-tripod.glb",
+      "iconFile": "icons/bean-tripod.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "crop",
+        "raised",
+        "beans"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2088,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.343,
+          0,
+          -0.214
+        ],
+        [
+          0.371,
+          0.879,
+          0.334
+        ]
+      ],
+      "bytes": 60212,
+      "sha256": "4c603f4ca373eb92d1e73474774e132d2011ce0cacbc415b9fb3909e32c30f21",
+      "iconSha256": "96dca9cf42ff837f190dac09223cd36ffba3cccd0062715cfe3ba9bb0287c6a1"
+    },
+    {
+      "id": "step-paddy",
+      "name": "Stepped rice beds",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "step-paddy",
+      "file": "models/step-paddy.glb",
+      "iconFile": "icons/step-paddy.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "crop",
+        "rice",
+        "terraces"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 552,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.455,
+          0,
+          -0.387
+        ],
+        [
+          0.455,
+          0.306,
+          0.407
+        ]
+      ],
+      "bytes": 31364,
+      "sha256": "5a4476212e412b534974ff15478195b85a5a76d20a15e11c737245380edf8f28",
+      "iconSha256": "5d8814d26096a3aaa800ee2ba4c707fc85c0683b859d571b6eb4e648d18e09b5"
+    },
+    {
+      "id": "thaw-frame",
+      "name": "Snowmelt cold frame",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "thaw-frame",
+      "file": "models/thaw-frame.glb",
+      "iconFile": "icons/thaw-frame.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "crop",
+        "protected",
+        "seedlings"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 520,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.385,
+          0,
+          -0.285
+        ],
+        [
+          0.385,
+          0.514,
+          0.285
+        ]
+      ],
+      "bytes": 21732,
+      "sha256": "fe860be0d7440b9da013c5af299433ff7a0a5e54dd30adf37769b5ad4041722c",
+      "iconSha256": "499f3b5c270510b422e5c4310528d6d1cfedce84c8408659a596a99f3cf6f286"
+    },
+    {
+      "id": "croft-pear",
+      "name": "Croft pear tree",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "croft-pear",
+      "file": "models/croft-pear.glb",
+      "iconFile": "icons/croft-pear.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "crop",
+        "orchard",
+        "fruit",
+        "basket"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 848,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.26
+        ],
+        [
+          0.404,
+          0.996,
+          0.279
+        ]
+      ],
+      "bytes": 27168,
+      "sha256": "d8c4a19f5a881d40489facfdd10a51b75058133d99a53dc9ffac3b31c09c9037",
+      "iconSha256": "4752516c9e15ad41c418055137f95269ab917719b89335e70418274895903fba"
+    },
+    {
+      "id": "sickle-reaper",
+      "name": "Terrace reaper",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "sickle-reaper",
+      "file": "models/sickle-reaper.glb",
+      "iconFile": "icons/sickle-reaper.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "field",
+        "labor",
+        "cut",
+        "sheaves"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 912,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.287,
+          0,
+          -0.135
+        ],
+        [
+          0.376,
+          0.65,
+          0.241
+        ]
+      ],
+      "bytes": 34536,
+      "sha256": "11e5b1d2458be5272ba1384ff5b7851263dffbd3f5f864614bc960cd325f9156",
+      "iconSha256": "a8d736ddecaf9bbe4f1c885c221340faacd61306a0dfcdf7321279d31fc69d26"
+    },
+    {
+      "id": "crook-herder",
+      "name": "High croft herder",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "crook-herder",
+      "file": "models/crook-herder.glb",
+      "iconFile": "icons/crook-herder.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "field",
+        "labor",
+        "herds"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1050,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.165
+        ],
+        [
+          0.28,
+          0.871,
+          0.188
+        ]
+      ],
+      "bytes": 38248,
+      "sha256": "0c07f6726b62b3ffb164f5182bd263aaeb575fa6a080246addd042ffa1435681",
+      "iconSha256": "53e9d5cb018dc7f50504d6ae6a1a51e5ed041eeaf8f8f91c70a1984f670eff69"
+    },
+    {
+      "id": "yoked-ox",
+      "name": "Ochre yoke ox",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "yoked-ox",
+      "file": "models/yoked-ox.glb",
+      "iconFile": "icons/yoked-ox.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "livestock",
+        "draft",
+        "ox"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1036,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.387,
+          0,
+          -0.218
+        ],
+        [
+          0.487,
+          0.569,
+          0.218
+        ]
+      ],
+      "bytes": 37824,
+      "sha256": "f3379135d833aa8e0c982d7cf3ede6d818eb5bf8eef998712d286112cd203666",
+      "iconSha256": "4a171578be0fa7ba2afdf083e3d3bad81b195489dfda6f95d027b8f0ca77c27b"
+    },
+    {
+      "id": "crag-goat",
+      "name": "Crag milk goat",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "crag-goat",
+      "file": "models/crag-goat.glb",
+      "iconFile": "icons/crag-goat.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "livestock",
+        "upland",
+        "goat"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 936,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.14
+        ],
+        [
+          0.354,
+          0.635,
+          0.14
+        ]
+      ],
+      "bytes": 35068,
+      "sha256": "877542b782276336a84bdd08efb6ca3f49be42ea4411c71b53b752dbfdbdecc7",
+      "iconSha256": "3491debdef6206f439862b250d3f665e7100cf52feabeaa6361ef1715456c724"
+    },
+    {
+      "id": "paddy-geese",
+      "name": "Paddy goose and gosling",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "paddy-geese",
+      "file": "models/paddy-geese.glb",
+      "iconFile": "icons/paddy-geese.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "livestock",
+        "waterfowl"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1328,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.351,
+          0,
+          -0.093
+        ],
+        [
+          0.364,
+          0.437,
+          0.191
+        ]
+      ],
+      "bytes": 40840,
+      "sha256": "35bbaaec7bc1aa321f5efc0fdbe77be78e60f1245140a17256bd514b2908a44b",
+      "iconSha256": "4a3819896825bd2e6d6344b0eda31930ff6c58d6a460bd0e9aa69471c9c11f1d"
+    },
+    {
+      "id": "staddle-bin",
+      "name": "Raised grain bin",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "staddle-bin",
+      "file": "models/staddle-bin.glb",
+      "iconFile": "icons/staddle-bin.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "storage",
+        "grain",
+        "raised"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 668,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.342,
+          0,
+          -0.36
+        ],
+        [
+          0.342,
+          0.9,
+          0.36
+        ]
+      ],
+      "bytes": 20744,
+      "sha256": "c41b306c8ef5152403b95e5af924ebd1e5085509fb8e6ac7b9693e316f6d885a",
+      "iconSha256": "889f4b5c23a9eba9aa3da1ced224f0e8fd8f94af6b65c941b2be9b3705a9d47f"
+    },
+    {
+      "id": "dasher-churn",
+      "name": "Butter dasher",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "dasher-churn",
+      "file": "models/dasher-churn.glb",
+      "iconFile": "icons/dasher-churn.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "processing",
+        "dairy"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.187,
+          0,
+          -0.187
+        ],
+        [
+          0.326,
+          0.757,
+          0.22
+        ]
+      ],
+      "bytes": 18144,
+      "sha256": "7f687ad8280c6cf6ae7aec33522c582ef38047a8cba16040011782d61e8c96a0",
+      "iconSha256": "4a1c37828673c0c74c0160ebdeb630d62a758bc3d05fc089583dacba576d01f8"
+    },
+    {
+      "id": "screw-fruitpress",
+      "name": "Orchard screw press",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "screw-fruitpress",
+      "file": "models/screw-fruitpress.glb",
+      "iconFile": "icons/screw-fruitpress.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "processing",
+        "orchard",
+        "press"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 992,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.3,
+          0,
+          -0.24
+        ],
+        [
+          0.3,
+          0.818,
+          0.432
+        ]
+      ],
+      "bytes": 29724,
+      "sha256": "538acb7e4a088309c5b71a1a17267468b270d9510d8d4989ffe897b5666a8f9a",
+      "iconSha256": "a5ec76c026aa8b51edde0e1258ebc3a20da9706f68f99d5e3e4024dd7a409da2"
+    },
+    {
+      "id": "crossbuck-manger",
+      "name": "Crossbuck fodder rack",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "crossbuck-manger",
+      "file": "models/crossbuck-manger.glb",
+      "iconFile": "icons/crossbuck-manger.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "infrastructure",
+        "fodder",
+        "rack"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 692,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.38,
+          0,
+          -0.253
+        ],
+        [
+          0.38,
+          0.529,
+          0.253
+        ]
+      ],
+      "bytes": 24840,
+      "sha256": "e968b455864a95e176faefb7d51fea78d9997791452c1cea6996f9e15170ca9e",
+      "iconSha256": "9356ba6f5a03e5307137bf7a66cdef79118c7a36a412d26f6b1b6ede1b2de800"
+    },
+    {
+      "id": "wattle-foldgate",
+      "name": "Wattle fold gate",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "wattle-foldgate",
+      "file": "models/wattle-foldgate.glb",
+      "iconFile": "icons/wattle-foldgate.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "infrastructure",
+        "herd",
+        "enclosure"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 684,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.454,
+          0,
+          -0.041
+        ],
+        [
+          0.454,
+          0.66,
+          0.064
+        ]
+      ],
+      "bytes": 31852,
+      "sha256": "7c198723f81d044823ba196087813ab77e92fb9a2688469b9c707e3fd2302968",
+      "iconSha256": "5702c3fa84c4fc9676ffde609e14a2fb5efe9e4041be0c1afb60deb8392a5036"
+    },
+    {
+      "id": "field-coat",
+      "name": "Crowkeeper coat",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "field-coat",
+      "file": "models/field-coat.glb",
+      "iconFile": "icons/field-coat.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "infrastructure",
+        "scarecrow"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 292,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.362,
+          0,
+          -0.144
+        ],
+        [
+          0.362,
+          0.925,
+          0.144
+        ]
+      ],
+      "bytes": 12664,
+      "sha256": "d86d8a371177810ccaf025d78e525512bdbcadad9000f565a7181df970e38336",
+      "iconSha256": "269358e694882ded7fcd27d8fb736a33a077bdc663120ac245c43661770d7efe"
+    },
+    {
+      "id": "stilt-duckhouse",
+      "name": "Floodplain duck house",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "stilt-duckhouse",
+      "file": "models/stilt-duckhouse.glb",
+      "iconFile": "icons/stilt-duckhouse.svg",
+      "version": 1,
+      "tags": [
+        "farmstead",
+        "infrastructure",
+        "flood",
+        "poultry"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 172,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.326,
+          0,
+          -0.24
+        ],
+        [
+          0.326,
+          0.653,
+          0.48
+        ]
+      ],
+      "bytes": 10712,
+      "sha256": "ca326bb61020c9f6ab558057ab13abbd9f254cbb64564435ab16b4b23d061c4d",
+      "iconSha256": "3b72f35a5530df6e6434565d3b6ef4e254a51dca838ed92b89828c39b53fe505"
+    }
+  ]
+}

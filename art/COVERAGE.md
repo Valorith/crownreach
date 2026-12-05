@@ -6,7 +6,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 |---|---|---:|---:|---:|---:|
 | Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 4 | 4 | 4 |
 | Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
-| Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 4 | 4 | 4 |
+| Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 23 | 23 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 4 | 4 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 0 | 0 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 0 | 0 | 0 |
@@ -42,3 +42,5 @@ The 14 additional harbor records remain searchable. They carry no target credit.
 ## Next production sequence
 
 Fieldworks 08 completes the planned Naval roster. The library retains the 14 additional historical harbor entries for searching. The next proposed pack is Farming and Husbandry, starting from the existing four pairs. Prioritize sheaves at a working threshing floor, a winnowing crew, grain storage, a field-edge cart and grazing animals. Tie the first ordinary-board specimen to an observed harvest or granary state. An unplaced editor model confers no yield. Backup credit is recorded on a separate verified Drive receipt.
+
+Fieldworks 09 adds 19 Farming and Husbandry pairs to the original four, bringing this shelf to 23 of 50. The public packet-mill cart shows a settled issue to its depot. The remaining new models are authorized board specimens. Next explore soil preparation, seasonal fruit harvest and sheltered winter fodder, with a keeper or farmhand performing an existing visible task.
