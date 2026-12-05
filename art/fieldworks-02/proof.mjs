@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--assembly',16,'CIVIC SERVICES AND GOVERNANCE','civic-assembly'],
   ['--commons',15,'THE CIVIC COMMONS','civic-commons'],
   ['--quarters',14,'COURTS AND QUARTERS','courts-and-quarters'],
   ['--hearths',13,'HEARTHS AND LANES','hearths-and-lanes'],
@@ -25,7 +26,22 @@ const plateNo=String(number).padStart(2,'0'),folder='fieldworks-'+plateNo
 const waterfront=number>=3,openwater=number>=6,soundings=number===8
 const source=new URL('../'+folder+'/',base)
 const manifest=JSON.parse(await readFile(new URL('manifest.json',source)))
-const body=manifest.models.map(m=>'<figure><canvas data-id="'+m.id+'"></canvas><figcaption>'+m.name+'<small>'+m.region+' · '+m.kind+'</small></figcaption></figure>').join('')
+// The completion plate includes the earlier civic originals at the same camera convention.
+let models=manifest.models
+const earlierMedia=new Map()
+if(number===16){
+  assert.equal(models.length,30)
+  const previous=new URL('../fieldworks-15/',base)
+  const commons=JSON.parse(await readFile(new URL('manifest.json',previous))).models
+  assert.equal(commons.length,20)
+  for(const item of commons){
+    for(const path of [item.file,item.iconFile])earlierMedia.set(path,previous)
+  }
+  models=[...commons,...models]
+  assert.equal(new Set(models.map(m=>m.id)).size,50)
+  assert.ok(models.every(m=>m.primaryPack==='civic-services-governance'))
+}
+const body=models.map(m=>'<figure><canvas data-id="'+m.id+'"></canvas><figcaption>'+m.name+'<small>'+m.region+' · '+m.kind+'</small></figcaption></figure>').join('')
 const html='<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;background:#f0ebdd;color:#24443f;padding:24px 32px;font:18px Georgia}header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #55736a}h1{font-weight:normal;margin:0 0 8px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 24px}figure{margin:0;text-align:center}canvas{width:100%;height:193px;display:block}small,header span{display:block;font:12px system-ui;color:#5c695f;letter-spacing:.06em}figcaption{padding:4px 0 12px;border-bottom:1px solid #cbc4ab}small{margin-top:3px}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><header><h1>Crownreach Fieldworks</h1><span>QUAY &amp; HINTERLAND · PLATE 02</span></header><main>'+body+'</main>'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe'})
 try{
@@ -37,9 +53,9 @@ try{
       const plate=waterfront?html.replace('QUAY &amp; HINTERLAND · PLATE 02','WORKING WATERFRONT · PLATE 03')
         .replace('</style>','main{grid-template-columns:repeat(4,1fr)}canvas{height:153px}figcaption img{width:24px;height:24px;vertical-align:middle;margin-right:6px}</style>')
         .replace(/<canvas data-id="([^"]+)"><\/canvas><figcaption>/g,'<canvas data-id="$1"></canvas><figcaption><img src="/icons/$1.svg" alt="">'):html
-      return r.fulfill({contentType:'text/html',body:waterfront?plate.replace('WORKING WATERFRONT',title).replace('PLATE 03','PLATE '+plateNo):plate})
+      return r.fulfill({contentType:'text/html',body:waterfront?plate.replace('WORKING WATERFRONT',title).replace('PLATE 03',number===16?'PLATES 15 + 16':'PLATE '+plateNo):plate})
     }
-    const dir=p.startsWith('three/')?root:source
+    const dir=p.startsWith('three/')?root:(earlierMedia.get(p)??source)
     const data=await readFile(new URL(dir===root?p.slice(6):p,dir))
     return r.fulfill({contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.svg')?'image/svg+xml':'model/gltf-binary',body:data})
   })
@@ -82,7 +98,7 @@ try{
     renderer.dispose()
     await Promise.all([...document.images].map(i=>i.decode()))
     return proof
-  },manifest.models)
+  },models)
   if(waterfront){
     const output=new URL('../../outputs/'+folder+'/',base)
     await mkdir(output,{recursive:true})

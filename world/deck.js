@@ -1,4 +1,5 @@
 import {estateDesk} from '/house-view.js'
+import {articlesTile,publicArticles} from '/articles-pennant.js'
 import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,npcTakeover,recentNpcTransfer,ferryMarks,alderStage} from '/supply-line.js'
 import {greatSites as tiles,greatGraph as graph} from '/geography.js'
 import {markSvg,readEditionMarks} from '/item-marks.js'
@@ -1325,6 +1326,8 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
       const last=v.journal.at(-1)
       const recent=pearlSignal(v,choice)||npcTakeover(v,choice)
       if(recent)detail+=' · '+recent
+      const articles=choice===articlesTile&&publicArticles(v)
+      if(articles)detail+=' · '+({unsigned:'No current harbour articles',open:'Pilotage for charter holders',suspended:'Charter pilotage suspended'})[articles]
       if(last?.events.some(e=>e.tile===choice&&e.kind==='held'))detail+=' · Held T'+v.tide
       else if(!recent&&last?.events.some(e=>e.tile===choice&&e.kind==='claim'))detail+=' · Taken T'+v.tide
       $('deck-detail').textContent=detail
@@ -1374,6 +1377,14 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
         else if(unit==='Relief packet' && v.relief?.cargo)$('deck-detail').textContent='Bound for '+title(v.relief.cargo.port)+' · Due '+v.relief.cargo.arrival
         else if(t.landmark==='quay' && k?.mooring===choice)action('Compare approaches','scope',showFooting)
         else if(k && $('watch-tools').hidden && (k.home===choice||k.supplied.includes(choice)) && v.routes.length)action('Plot a landing','scope',plot)
+      }
+      const offer=v.diplomacy?.offer
+      if(articles&&offer?.tile===choice&&!route&&k){
+        const filed=k.order?.type==='articles'
+        $('deck-detail').textContent=detail+' · '+v.diplomacy.term+' tides of pilotage if ratified.'
+        action(filed?'Articles filed':(k.order?'Replace order · file articles':'File articles')+' · '+offer.fee+' stores','chart',
+          ()=>submit({type:'articles',sponsor:offer.sponsor,service:offer.service},v.tide))
+        $('deck-action').disabled=busy||filed||k.stores<offer.fee
       }
     }
     const reading=mode==='tile' && freight.update(v,unit,choice,action)

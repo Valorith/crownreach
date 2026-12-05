@@ -1,4 +1,5 @@
 import {drawTowpathBell} from './towpath-bell.js'
+import {articlesTile,drawArticlesPennant} from './articles-pennant.js'
 import {drawCooperLodging} from './cooper-lodging.js'
 import {drawWardPorch} from './reedbank-porch.js'
 import {drawQuayBidFan} from './quay-bid-fan.js'
@@ -2457,6 +2458,16 @@ export function downsGate(tile,owner){
     }
   }
   const mesh=b.mesh();mesh.userData.tile=tile;mesh.userData.apron=new T.Vector3(...at(0,0,.48));return mesh
+}
+
+export function articlesArch(state){
+  const b=new Surface(),p=geography[articlesTile],{edge,mid}=landProfile(p)
+  const [x,y,z]=walkGround(p,edge,mid)(-.10,.68,0)
+  drawArticlesPennant((a,c,d,ink)=>b.tri(a,c,d,ink),state==='open',state==='suspended')
+  const mesh=b.mesh()
+  mesh.position.set(x,y,z);mesh.scale.setScalar(.69)
+  mesh.userData.tile=articlesTile;mesh.userData.articlesState=state
+  return mesh
 }
 
 export function coastalWatch(tile){

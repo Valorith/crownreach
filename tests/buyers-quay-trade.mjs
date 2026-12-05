@@ -125,6 +125,10 @@ try{
     assert.equal((await user.request('/found',{name,mooring:i?4:0,path:'merchant'})).status,201)
     const person={user,cookie},v=await state(person);person.seat=v.me.seat;people.push(person)
   }
+  if(process.argv.includes('--articles')){
+    const {checkArticles}=await import('./articles-pennant.mjs')
+    await checkArticles({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db})
+  }else{
   const arrivals=[]
   const preOrders=quarters?await snapshot():null
   const opening=(await state(people[2])).interregions.regions.find(m=>m.id==='ochre').price
@@ -231,6 +235,7 @@ try{
     assert.deepEqual(await snapshot(),restored)
   }
   console.log(JSON.stringify({expectedArrival:arrivals,finalTide:settled.world.tide,publicBid,sales:people.slice(0,2).map(p=>accounts[p.seat].receipt),coldWorkerRestarts:2}))
+  }
   }
 }finally{
   try{await browser?.close()}finally{try{await worker?.dispose()}finally{await rm(dir,{recursive:true,force:true,maxRetries:4})}}

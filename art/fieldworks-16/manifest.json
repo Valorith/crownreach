@@ -1,0 +1,1331 @@
+{
+  "collection": "fieldworks-16",
+  "source": "art/fieldworks-16/models.mjs",
+  "modelSources": [
+    "art/fieldworks-16/upland.mjs",
+    "art/fieldworks-16/waterside.mjs",
+    "art/fieldworks-16/pennant.mjs",
+    "art/fieldworks-16/service.mjs"
+  ],
+  "boardSource": "world/articles-pennant.js",
+  "iconSources": [
+    "world/upland-assembly-marks.js",
+    "world/waterside-assembly-marks.js",
+    "world/service-assembly-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "articles-pennant",
+      "name": "Articles pennant",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "articles-pennant",
+      "file": "models/articles-pennant.glb",
+      "iconFile": "icons/articles-pennant.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "roadstead",
+        "articles",
+        "warrant",
+        "passage",
+        "public",
+        "relief"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Roadstead signal for an open station with ratified passage",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 378,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.51,
+          0,
+          -0.18
+        ],
+        [
+          0.85,
+          1.37,
+          0.47
+        ]
+      ],
+      "bytes": 35200,
+      "sha256": "72489e7c87d11a8e198a9c2223aa3fb028e12073c27cbe72cf51bab0a76f2b72",
+      "iconSha256": "547d74e32460988beb6441846773f01d52022f683721f7cb1e5574fa7326f303"
+    },
+    {
+      "id": "brigade-pump-wagon",
+      "name": "Brigade pump wagon",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "brigade-pump-wagon",
+      "file": "models/brigade-pump-wagon.glb",
+      "iconFile": "icons/brigade-pump-wagon.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "fire",
+        "brigade",
+        "wheeled",
+        "hand",
+        "pump",
+        "wagon",
+        "hose"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 824,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.283,
+          0,
+          -0.208
+        ],
+        [
+          0.377,
+          0.589,
+          0.208
+        ]
+      ],
+      "bytes": 31940,
+      "sha256": "951e19bea53c92b6da485890646fe50466bf1389d597049ba5cb3fe73ca29609",
+      "iconSha256": "8aded4eafda2c912f6165129ec46b17d8aa790bfc48ca69add1fc8cbce1cb3f1"
+    },
+    {
+      "id": "salvage-claim-cage",
+      "name": "Salvage claim cage",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "salvage-claim-cage",
+      "file": "models/salvage-claim-cage.glb",
+      "iconFile": "icons/salvage-claim-cage.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "lost",
+        "property",
+        "recovered",
+        "goods",
+        "claim",
+        "cage",
+        "custody"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 516,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.278,
+          0,
+          -0.19
+        ],
+        [
+          0.278,
+          0.488,
+          0.183
+        ]
+      ],
+      "bytes": 27096,
+      "sha256": "2df0700d311f964ee927bad19c175377159c80355e733ebcbbd278bc07b63e5b",
+      "iconSha256": "6cda305b04ee4b7f8fa535d203fd0dd3f4b27206e8db95f0870620548cfeb42a"
+    },
+    {
+      "id": "tidebath-lowering-chair",
+      "name": "Tidebath lowering chair",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "tidebath-lowering-chair",
+      "file": "models/tidebath-lowering-chair.glb",
+      "iconFile": "icons/tidebath-lowering-chair.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "bathing",
+        "access",
+        "suspended",
+        "seat",
+        "hoist",
+        "steps"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 380,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.293,
+          0,
+          -0.255
+        ],
+        [
+          0.305,
+          0.701,
+          0.244
+        ]
+      ],
+      "bytes": 22612,
+      "sha256": "748c12da2a83d1dd193ae18755c72c0f7652c56ebc642732d8744eb9e1d84aba",
+      "iconSha256": "b551d10ef6ad6ea89c343c59ae886f61cd8297caa55f90735517d7f35604ffaf"
+    },
+    {
+      "id": "tern-reunion-post",
+      "name": "Tern reunion post",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "tern-reunion-post",
+      "file": "models/tern-reunion-post.glb",
+      "iconFile": "icons/tern-reunion-post.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "lost",
+        "child",
+        "family",
+        "reunion",
+        "meeting",
+        "point",
+        "carved",
+        "tern",
+        "bench"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 314,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.359,
+          0,
+          -0.23
+        ],
+        [
+          0.269,
+          0.768,
+          0.202
+        ]
+      ],
+      "bytes": 17004,
+      "sha256": "3381f2a8999611bff1907a4d1734ce2e21346f7bb1c0a03a7f77f0134ab70c45",
+      "iconSha256": "e93f54dc6eb8d32fc3c1e4edf54821260accd2b9351c515510daad01552d0090"
+    },
+    {
+      "id": "play-yard-rocking-dory",
+      "name": "Play-yard rocking dory",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "play-yard-rocking-dory",
+      "file": "models/play-yard-rocking-dory.glb",
+      "iconFile": "icons/play-yard-rocking-dory.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "playground",
+        "child",
+        "rocking",
+        "dory",
+        "timber",
+        "toy",
+        "runners"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 220,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.32,
+          0,
+          -0.12
+        ],
+        [
+          0.32,
+          0.37,
+          0.12
+        ]
+      ],
+      "bytes": 17508,
+      "sha256": "e2e504b676f739018adb6e46b43139a95a8baad87ca40c2f7172562c15bea61d",
+      "iconSha256": "16c6dfb59603d4313ed0db16a33513f352d55b7ae81cafea835e455e824de418"
+    },
+    {
+      "id": "flood-refuge-platform",
+      "name": "Flood refuge platform",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "flood-refuge-platform",
+      "file": "models/flood-refuge-platform.glb",
+      "iconFile": "icons/flood-refuge-platform.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "emergency",
+        "flood",
+        "refuge",
+        "deck",
+        "shelter",
+        "assembly",
+        "steps"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 552,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.301,
+          0,
+          -0.211
+        ],
+        [
+          0.301,
+          0.604,
+          0.512
+        ]
+      ],
+      "bytes": 31372,
+      "sha256": "122e5d84b4a1861be0bd938d5c960fe3db695029f361f3c126c4fcb7906fa280",
+      "iconSha256": "a9ced7933779a367940afa257201f8fdee297127ce3c384bb7b41f8eb1867395"
+    },
+    {
+      "id": "street-grit-grille",
+      "name": "Street grit grille",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "street-grit-grille",
+      "file": "models/street-grit-grille.glb",
+      "iconFile": "icons/street-grit-grille.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "street",
+        "sanitation",
+        "drainage",
+        "culvert",
+        "grit",
+        "removable",
+        "grille"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 498,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.285,
+          0,
+          -0.28
+        ],
+        [
+          0.285,
+          0.315,
+          0.28
+        ]
+      ],
+      "bytes": 23680,
+      "sha256": "5d26fb841a649c593c729fe2dbf7242fc4275f8438ad95dfa3f30bb068bc3f65",
+      "iconSha256": "8749bc54869bb4e91468c269b5b4c7e4df535607df61de6fa25b79819b3f365a"
+    },
+    {
+      "id": "palm-leaf-register-desk",
+      "name": "Palm-leaf register desk",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "palm-leaf-register-desk",
+      "file": "models/palm-leaf-register-desk.glb",
+      "iconFile": "icons/palm-leaf-register-desk.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "registry",
+        "clerk",
+        "bound",
+        "palm",
+        "leaf",
+        "registers",
+        "stylus"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.259,
+          0,
+          -0.154
+        ],
+        [
+          0.274,
+          0.501,
+          0.144
+        ]
+      ],
+      "bytes": 20872,
+      "sha256": "102f99dd9c1c7a6cf9cf129ee82e4280826a5dd6551479943de0fd6e15bcdbfe",
+      "iconSha256": "fddfd2cd62ef0b132a84638e569c15b57487e03f451ee6fd26fa013143b27e92"
+    },
+    {
+      "id": "relief-quilt-frame",
+      "name": "Relief quilt frame",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "relief-quilt-frame",
+      "file": "models/relief-quilt-frame.glb",
+      "iconFile": "icons/relief-quilt-frame.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "relief",
+        "quilting",
+        "mending",
+        "blankets",
+        "stitching",
+        "frame"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 356,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.306,
+          0,
+          -0.151
+        ],
+        [
+          0.306,
+          0.429,
+          0.211
+        ]
+      ],
+      "bytes": 25932,
+      "sha256": "86ea8fe663dd9ccb0f60b5a339ab9d529d8f81ae045adb15eb6122ecb8c71d65",
+      "iconSha256": "9a189527c6d6b3fc0f0ff1c34ef651c09423ea6ba580904c596c895cc198df15"
+    },
+    {
+      "id": "foot-treadle-washstand",
+      "name": "Foot-treadle washstand",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "foot-treadle-washstand",
+      "file": "models/foot-treadle-washstand.glb",
+      "iconFile": "icons/foot-treadle-washstand.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "hygiene",
+        "handwashing",
+        "treadle",
+        "basin",
+        "tipping",
+        "jar",
+        "soap"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 548,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.227,
+          0,
+          -0.1
+        ],
+        [
+          0.228,
+          0.507,
+          0.277
+        ]
+      ],
+      "bytes": 21688,
+      "sha256": "5ba9b9c486a432db3b11d85da716e578615ca5f43b2ae9f2432ba9bfe5a72266",
+      "iconSha256": "460f134d5486bd15fe240fbddb3bd7bbd527049d7a062515988eb06c8c7606b2"
+    },
+    {
+      "id": "borough-poll-booth",
+      "name": "Borough poll booth",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "borough-poll-booth",
+      "file": "models/borough-poll-booth.glb",
+      "iconFile": "icons/borough-poll-booth.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "government",
+        "election",
+        "ballot",
+        "curtain",
+        "poll",
+        "booth"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 224,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.216,
+          0,
+          -0.186
+        ],
+        [
+          0.249,
+          0.521,
+          0.21
+        ]
+      ],
+      "bytes": 16964,
+      "sha256": "1efe8f06c8e4018e9a1df8ba3c5998b5979f5817b6134923c0a20f999dec521a",
+      "iconSha256": "37fd38afa6d8840fef9f4fd51d2095bf2e197762faf910e0e2c41f510ca7e126"
+    },
+    {
+      "id": "pass-cairn-ranger",
+      "name": "Pass cairn ranger",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "pass-cairn-ranger",
+      "file": "models/pass-cairn-ranger.glb",
+      "iconFile": "icons/pass-cairn-ranger.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "pass",
+        "ranger",
+        "cairn",
+        "staff"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1038,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.174,
+          0,
+          -0.197
+        ],
+        [
+          0.276,
+          0.577,
+          0.124
+        ]
+      ],
+      "bytes": 56800,
+      "sha256": "7981858689dfa99435416dc5def23b1d75c1d21f3e685462646c9fd12b780973",
+      "iconSha256": "7fd470b86e327d5f46b91585f48f0f0c11f00d92e6e66dad8feaad1057016238"
+    },
+    {
+      "id": "charter-moot-house",
+      "name": "Charter moot house",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "charter-moot-house",
+      "file": "models/charter-moot-house.glb",
+      "iconFile": "icons/charter-moot-house.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "governance",
+        "borough",
+        "chamber",
+        "charter",
+        "assembly"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 436,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.331,
+          0,
+          -0.363
+        ],
+        [
+          0.331,
+          0.507,
+          0.333
+        ]
+      ],
+      "bytes": 17400,
+      "sha256": "391ec97ebf72382a28124ca8e01b5980d4ab1f28457430c74ea9bf9403fd2934",
+      "iconSha256": "cae0c1c41239bb052a66acf36b7ad752f2220537267f77342d032eb5482afae2"
+    },
+    {
+      "id": "roof-fire-sledge",
+      "name": "Roof fire sledge",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "roof-fire-sledge",
+      "file": "models/roof-fire-sledge.glb",
+      "iconFile": "icons/roof-fire-sledge.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "fire",
+        "tender",
+        "sledge",
+        "ladder",
+        "water"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 712,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.188,
+          0,
+          -0.28
+        ],
+        [
+          0.167,
+          0.509,
+          0.318
+        ]
+      ],
+      "bytes": 31852,
+      "sha256": "47f13da6a88787f9eb715897a93c371aa76366d01bdd68c25663a30a788d34b3",
+      "iconSha256": "6c35d026fbd44ae781b6f282bfce6fe203db65380b306cfa8c14853b3fd50fea"
+    },
+    {
+      "id": "district-midwife",
+      "name": "District midwife",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "district-midwife",
+      "file": "models/district-midwife.glb",
+      "iconFile": "icons/district-midwife.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "care",
+        "district",
+        "midwife",
+        "child"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1092,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.138,
+          0,
+          -0.115
+        ],
+        [
+          0.227,
+          0.54,
+          0.153
+        ]
+      ],
+      "bytes": 73308,
+      "sha256": "03be51dedb9b34210cc63a6ee2a3c1e75e78d164ceed21a4d88486f84b865ba4",
+      "iconSha256": "ee85054a5281bb7d7f902bc97c301f8c56b189cb12637dc1919447551ccd0909"
+    },
+    {
+      "id": "shade-council-divan",
+      "name": "Shade council divan",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shade-council-divan",
+      "file": "models/shade-council-divan.glb",
+      "iconFile": "icons/shade-council-divan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "government",
+        "council",
+        "divan",
+        "assembly"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 360,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.296,
+          0,
+          -0.19
+        ],
+        [
+          0.296,
+          0.458,
+          0.218
+        ]
+      ],
+      "bytes": 28092,
+      "sha256": "c4069210fe7c517a910c01e442ddb4fdbf28c62c3c2e00b8f666b38f5dfd5d86",
+      "iconSha256": "b62acc861cbde188b52886b96af262f7f5c4d71fadcda6d1b47aa78ac5a639b0"
+    },
+    {
+      "id": "proclamation-balcony",
+      "name": "Proclamation balcony",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "proclamation-balcony",
+      "file": "models/proclamation-balcony.glb",
+      "iconFile": "icons/proclamation-balcony.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "government",
+        "notice",
+        "proclamation",
+        "balcony"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.225,
+          0,
+          -0.077
+        ],
+        [
+          0.225,
+          0.518,
+          0.199
+        ]
+      ],
+      "bytes": 19068,
+      "sha256": "b11d2b2ee15976754d2bd49d566a30b09c6dcbc3b3b5f9d3dd4b0c8b85487791",
+      "iconSha256": "f65cbeedfdad1fea1e3cc15dc47263ff0883dd3c5ad8e1ff39f239b2dacf4bb4"
+    },
+    {
+      "id": "canal-allotment-keeper",
+      "name": "Canal allotment keeper",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "canal-allotment-keeper",
+      "file": "models/canal-allotment-keeper.glb",
+      "iconFile": "icons/canal-allotment-keeper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "keeper",
+        "allotment",
+        "stopboard",
+        "water"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 882,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.211,
+          0,
+          -0.115
+        ],
+        [
+          0.211,
+          0.529,
+          0.115
+        ]
+      ],
+      "bytes": 54192,
+      "sha256": "66ad9ca04a9b97bc6d1191f00928d3a1d3a0e184eb6b3adcffcfc924ba692c6c",
+      "iconSha256": "1d6f55ce03f4dd08bdb1d6ff7acbc90fc6519dd7d993ceb4b1377f8c23938243"
+    },
+    {
+      "id": "district-relief-kitchen",
+      "name": "District relief kitchen",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "district-relief-kitchen",
+      "file": "models/district-relief-kitchen.glb",
+      "iconFile": "icons/district-relief-kitchen.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "relief",
+        "community",
+        "kitchen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 780,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.246,
+          0,
+          -0.179
+        ],
+        [
+          0.231,
+          0.498,
+          0.188
+        ]
+      ],
+      "bytes": 33696,
+      "sha256": "f0063d587ea70de3cac52aebe6b78d9a493dea5511ce1814ec840fe00af9d8d9",
+      "iconSha256": "ec13ed17bad148e159d761217bf6f99f12c8ea48416f31bf2bf5704bf8646285"
+    },
+    {
+      "id": "lane-sweeper",
+      "name": "Lane sweeper",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "lane-sweeper",
+      "file": "models/lane-sweeper.glb",
+      "iconFile": "icons/lane-sweeper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "civic",
+        "responder",
+        "sanitation",
+        "street",
+        "broom",
+        "lane",
+        "sweeper"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1026,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.28,
+          0,
+          -0.115
+        ],
+        [
+          0.256,
+          0.532,
+          0.186
+        ]
+      ],
+      "bytes": 58292,
+      "sha256": "d9eebfc03203863e9f696c757f93893e473c385b77de7a5d6fb25c4f05878117",
+      "iconSha256": "59bbf51209bf56784747f02e466ced8b7fd802d198d7dc9444e49806d56e5a4d"
+    },
+    {
+      "id": "charter-handpress",
+      "name": "Charter handpress",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "charter-handpress",
+      "file": "models/charter-handpress.glb",
+      "iconFile": "icons/charter-handpress.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "records",
+        "enrollment",
+        "handpress",
+        "stamped",
+        "charter",
+        "die"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 260,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.209,
+          0,
+          -0.155
+        ],
+        [
+          0.215,
+          0.517,
+          0.176
+        ]
+      ],
+      "bytes": 13372,
+      "sha256": "14eeaf4dd816f39be04d234a554c40b781ba350476a50f2850ac36eaa737a493",
+      "iconSha256": "f2e8474a31a61887d450292093c2a397ee0c1316e7b84cf813c2de0e84396c4b"
+    },
+    {
+      "id": "civic-rolling-chair",
+      "name": "Civic rolling chair",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "civic-rolling-chair",
+      "file": "models/civic-rolling-chair.glb",
+      "iconFile": "icons/civic-rolling-chair.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "mobility",
+        "rolling",
+        "chair",
+        "handrim",
+        "footrest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 800,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.196,
+          0,
+          -0.206
+        ],
+        [
+          0.196,
+          0.401,
+          0.249
+        ]
+      ],
+      "bytes": 52968,
+      "sha256": "4d05ebba5124d9d7a56549c50148f07b099473fe4b7c7603154c151bc121ea9d",
+      "iconSha256": "53034d6e58b719623510550cf972fe8392dc1c9e845bca1c1638c606e94a4086"
+    },
+    {
+      "id": "ward-water-sampler",
+      "name": "Ward water sampler",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "ward-water-sampler",
+      "file": "models/ward-water-sampler.glb",
+      "iconFile": "icons/ward-water-sampler.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "water",
+        "inspection",
+        "sampling",
+        "staff",
+        "worker",
+        "ladle",
+        "flasks"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 764,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.129,
+          0,
+          -0.123
+        ],
+        [
+          0.306,
+          0.464,
+          0.216
+        ]
+      ],
+      "bytes": 26424,
+      "sha256": "7c2ac1da513561e3a9125d08270e643de6979b50fd828b0d753f30f396b32193",
+      "iconSha256": "b82c7d1fe60b18f5b4ab5d38eab986a97fad3e018329e1bf32ed9ac6432f5fab"
+    },
+    {
+      "id": "courier-satchel-bench",
+      "name": "Courier satchel bench",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "courier-satchel-bench",
+      "file": "models/courier-satchel-bench.glb",
+      "iconFile": "icons/courier-satchel-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "messaging",
+        "mail",
+        "satchels",
+        "exchange",
+        "bench"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 348,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.233,
+          0,
+          -0.122
+        ],
+        [
+          0.233,
+          0.386,
+          0.101
+        ]
+      ],
+      "bytes": 22364,
+      "sha256": "d03717836b144932beebc30feba5fe6870c0792ef283dd3d319aee81ab2d80b7",
+      "iconSha256": "e332f5f27f34d82cdfeccf46f72ee29c6c4aff32f097dbc57652fe6d2c97985f"
+    },
+    {
+      "id": "fire-bucket-ladder",
+      "name": "Fire bucket ladder",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "fire-bucket-ladder",
+      "file": "models/fire-bucket-ladder.glb",
+      "iconFile": "icons/fire-bucket-ladder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "fire",
+        "response",
+        "ladder",
+        "buckets"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 648,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.179
+        ],
+        [
+          0.233,
+          0.508,
+          0.118
+        ]
+      ],
+      "bytes": 27296,
+      "sha256": "804cff4ab7cb80db38c93a249e911bc1f3b47235201dd5015b9400dcc8ba8a08",
+      "iconSha256": "987999b366641ae5ef6ca381d7da85eac930179809f52bf20e8f9748b29e1de4"
+    },
+    {
+      "id": "watch-brazier",
+      "name": "Night watch brazier",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "watch-brazier",
+      "file": "models/watch-brazier.glb",
+      "iconFile": "icons/watch-brazier.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "watch",
+        "warmth",
+        "brazier",
+        "embers",
+        "patrol"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.147,
+          0,
+          -0.188
+        ],
+        [
+          0.186,
+          0.338,
+          0.138
+        ]
+      ],
+      "bytes": 27808,
+      "sha256": "8663f36327c2dc1dee9334408550612a0aa50fffae245a4167a99720794e509e",
+      "iconSha256": "64a2803e5ea4d1674abfcbc9d57acb535d094796d08911bacfbb11f8b64b34c6"
+    },
+    {
+      "id": "petition-slope-desk",
+      "name": "Petition writing desk",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "petition-slope-desk",
+      "file": "models/petition-slope-desk.glb",
+      "iconFile": "icons/petition-slope-desk.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "petitions",
+        "writing",
+        "desk",
+        "seal",
+        "ink"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 232,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.211,
+          0,
+          -0.144
+        ],
+        [
+          0.211,
+          0.413,
+          0.127
+        ]
+      ],
+      "bytes": 13152,
+      "sha256": "43bee67be197f826cf8656da6f6baca00efbbfebf8672f17d4e53c6aab71b859",
+      "iconSha256": "60ee3de8b314fd034a089bb5fa5a97a4b909b291163ad24e86993c64ccaca2d0"
+    },
+    {
+      "id": "folding-triage-screen",
+      "name": "Folding triage screen",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "folding-triage-screen",
+      "file": "models/folding-triage-screen.glb",
+      "iconFile": "icons/folding-triage-screen.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "clinic",
+        "shelter",
+        "privacy",
+        "folding",
+        "screen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 460,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.287,
+          0,
+          -0.103
+        ],
+        [
+          0.275,
+          0.375,
+          0.111
+        ]
+      ],
+      "bytes": 26732,
+      "sha256": "4a9c1587d56fa1e3db3fed031ba0ecc51d62afec61a1182450c2587dacb0e95a",
+      "iconSha256": "cc241d4111de62f50d22e867933b605f9f19661035cc63fae61e0f2d0f502ad3"
+    },
+    {
+      "id": "sight-test-ringboard",
+      "name": "Sight-testing ring board",
+      "category": "Civic services",
+      "primaryPack": "civic-services-governance",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "sight-test-ringboard",
+      "file": "models/sight-test-ringboard.glb",
+      "iconFile": "icons/sight-test-ringboard.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-16",
+        "public-assembly",
+        "public",
+        "clinic",
+        "eyesight",
+        "screening",
+        "chart",
+        "rings"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 364,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.166,
+          0,
+          -0.112
+        ],
+        [
+          0.166,
+          0.481,
+          0.112
+        ]
+      ],
+      "bytes": 30804,
+      "sha256": "d6adedce14133fbbcc97d6c84a99ecb95e229907c74b3f500246e7d836e1a5cf",
+      "iconSha256": "718c6dd5df9b91f031c5d9666612b964a303121c5646be504844594a3bae7380"
+    }
+  ]
+}

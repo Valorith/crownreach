@@ -1,4 +1,6 @@
 import {berthSignal} from '/foothold.js'
+import {publicArticles} from '/articles-pennant.js'
+import {articlesArch} from '/coast-mesh.js'
 import {shellStairDry,rainward} from '/jungle-catalog.js'
 import {buildRainward,sedgeFerryBerth,bendBerth,floodSill,setSillHeight,setSillBoarding,sillWalk,crownleafPortage,shellStairWalk,shellStair,crownleafGear,coilCarrier,reedWorks,reedCanoe} from '/jungle-mesh.js'
 import {buildWhiteReach,blueGate,setIcePosition,winterBerth,winterWork,winterCarrier,loadingSledge,pitchTrain,pitchParcel} from '/winter-mesh.js'
@@ -955,7 +957,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   // Grab the visible landscape at its actual height. Sea is the fallback between islands.
   function sceneHits(){
-    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads?[yardLoads]:[]),...(stairMesh?[stairMesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(articlesModel?[articlesModel]:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads?[yardLoads]:[]),...(stairMesh?[stairMesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
   }
   function hitsAt(x,y){
     ray.setFromCamera(local(x,y),camera)
@@ -1148,6 +1150,15 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     renderer.shadowMap.needsUpdate=true
   }
   let boundary=null,boundaryKey
+  let articlesModel=null
+  function updateArticles(v){
+    const state=publicArticles(v)
+    if((articlesModel?.userData.articlesState??null)===state)return
+    if(articlesModel){scene.remove(articlesModel);disposeObject(articlesModel)}
+    articlesModel=state?articlesArch(state):null
+    if(articlesModel)scene.add(articlesModel)
+    renderer.shadowMap.needsUpdate=true
+  }
   function updateBoundary(v){
     const key=v.downs?(v.downs.owner??'open'):undefined
     if(key===boundaryKey)return
@@ -1244,6 +1255,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     return {x:(pt.x+1)*w*.5,y:(1-pt.y)*h*.5,id:obj.userData.tile,unit:lift&&obj===packet?'Relief packet':obj.userData.unit}
   }
   function update(v){
+    updateArticles(v)
     const prior=view;view=v
     const roost=v.me?.home!=null?geography[v.me.home]:null
     gulls.visible=Boolean(roost)&&!reduced.matches

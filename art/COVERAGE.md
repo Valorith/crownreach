@@ -9,7 +9,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 50 | 50 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 50 | 50 | 0 |
-| Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 20 | 20 | 0 |
+| Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 50 | 50 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 0 | 0 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 0 | 0 | 0 |
 | Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 4 | 4 | 0 |
@@ -67,3 +67,7 @@ Twenty-six new receiving-side pairs complete the first 50 Commerce and Markets m
 Fieldworks 13 adds the first 22 verified housing pairs. Reedbank's public drying-floor stoop and covered loft entrance follow its settled building level. The other 20 are selectable art from four regions. Older buildings retain their historical IDs and category counts. Fieldworks 14 fills the remaining 28 slots across all four regions. The cooper's living quarters replace the earlier generic cottage at the existing first stage of Reedbank trade growth. The remaining models supply covered lanes, craft households and garden steps, winter passages, courtyards and shared domestic workspaces in the Register. Drive verification is recorded separately after upload.
 
 Fieldworks 15 adds the first 20 Civic Services and Governance pairs, five per region. At the damaged Reedbank landing a public tow call raises the pennant on a physical bell; 19 further specimens can be examined through the developer Register. Thirty places remain in the civic target. Prioritize public recordkeeping, everyday care and neighbourhood meeting spaces with different footprints and uses. [Civic Commons evidence](fieldworks-15/README.md)
+
+## Fieldworks 16 | Public Assembly
+
+Thirty new pairs complete the 50-pair Civic Services and Governance shelf. The articles pennant at the roadstead signals ratified passage only while that station is open. The earlier Reedbank call bell still marks a public request for a tow. The other 48 civic specimens are available in the developer Register. [Public Assembly models, gameplay and reproduction](fieldworks-16/README.md)
