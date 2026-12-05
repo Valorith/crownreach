@@ -527,6 +527,10 @@ export function deck({submit,readChart,signalTow,standWatch,moveMooring,found,re
     let left=phone?Math.max(9,Math.min(cw-width-9,pt.x-width*.51)):
       !useLeft&&pt.x+width+gap+8<cw?pt.x+gap:Math.max(12,pt.x-width-gap)
     let top=lowLandscape?Math.max(40,Math.min(ch-height-58,pt.y-height*.43)):phone&&partner?Math.max(78,Math.min(ch-height-73,Math.max(pt.y,partner.y)+38)):phone?Math.max(78,Math.min(ch-height-73,pt.y+(ctx.classList.contains('granary-survey')&&!wide?115:mode==='march'&&['loft','winch','loom','plait','sill'].includes(station)&&!wide?120:(actual||unit==='Alder ferry'||mode==='march')&&!wide?57:34))):Math.max(96,Math.min(ch-height-77,pt.y-height*.43))
+    // Let a finger reach the near mouth of the saddle while its tile card is open.
+    if(phone && !wide && mode==='tile' && !unit && tiles[choice]?.name==='Kingshollow Pass'){
+      top=Math.max(top,Math.min(ch-height-73,coast.project(choice,-.34).y+12))
+    }
     // Keep the receiving berth and the connected salt loft in view on a small screen.
     if(dock&&ctx.classList.contains('receiving-market')&&(phone||lowLandscape)){
       const rack=coast.wardPin()

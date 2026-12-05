@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
 EXPEDITIONS = "--expeditions" in sys.argv[1:]
-LANDFORMS = "--landforms" in sys.argv[1:]
+RELIEFS = "--reliefs" in sys.argv[1:]
+LANDFORMS = RELIEFS or "--landforms" in sys.argv[1:]
 FRONTIERS = EXPEDITIONS or "--frontiers" in sys.argv[1:]
 HEADWORKS = "--headworks" in sys.argv[1:]
 WATERWORKS = HEADWORKS or "--waterworks" in sys.argv[1:]
@@ -35,7 +36,7 @@ FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
 OPENWATER = LANDFORMS or FRONTIERS or WATERWORKS or TRANSPORT or EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-27" if LANDFORMS else "fieldworks-26" if EXPEDITIONS else "fieldworks-25" if FRONTIERS else "fieldworks-24" if HEADWORKS else "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+PACK = "fieldworks-28" if RELIEFS else "fieldworks-27" if LANDFORMS else "fieldworks-26" if EXPEDITIONS else "fieldworks-25" if FRONTIERS else "fieldworks-24" if HEADWORKS else "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -315,6 +316,10 @@ def main(dest):
         names = ["landforms.png", "landform-marks.png", "editor-390.png", "editor-desktop.png", "pass-comparison.png",
                  "before-terrain.json", "after-terrain.json"]
         names += [f"after-{scale}-{width}.png" for scale in ("close","district","overview") for width in (1120,390)]
+    if RELIEFS:
+        names = ["terrain-shelf.png","landform-marks.png","editor-390.png","editor-desktop.png","inspector-comparison.png",
+                 "after-terrain.json","inspector-before-terrain.json"]
+        names += [f"after-{scale}-{width}.png" for scale in ("close","district","overview") for width in (1120,390)]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     if GUILDS or EXTRACTION:
         # The private art backup needs artifact identity, not the machine's local output path.
@@ -325,7 +330,7 @@ def main(dest):
                    "members": artifact["members"]}
         evidence["package-results.json"] = (json.dumps({"candidate": payload}, indent=2) + "\n").encode()
     if LANDFORMS:
-        evidence["landforms-gallery.html"] = shelf_gallery((PACK,), "Terrain and Landmarks", len(MODELS))
+        evidence["landforms-gallery.html"] = shelf_gallery(("fieldworks-27",PACK) if RELIEFS else (PACK,), "Terrain and Landmarks", 50 if RELIEFS else len(MODELS), json.loads((PROOFS / "gallery-previews.json").read_bytes()) if RELIEFS else None)
     if FRONTIERS:
         evidence["frontiers-gallery.html"] = shelf_gallery(("fieldworks-25",PACK) if EXPEDITIONS else (PACK,), "Exploration, Diplomacy and Frontiers", 50 if EXPEDITIONS else len(MODELS), json.loads((PROOFS / "gallery-previews.json").read_bytes()) if EXPEDITIONS else None)
     if LANDFORMS or FRONTIERS:

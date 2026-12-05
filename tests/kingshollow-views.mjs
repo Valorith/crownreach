@@ -6,7 +6,9 @@ import {fixture,captain,origin} from './fixtures/site-world.mjs'
 import {observeBoard} from './fixtures/fleet-portraits.mjs'
 
 const baseline=process.argv.includes('--before'),stage=baseline?'before':'after'
-const out='outputs/fieldworks-27'
+const inspector=process.argv.includes('--inspector'),audit=inspector&&process.argv.includes('--audit')
+const caption=audit?'inspector-before':stage
+const out=inspector?'outputs/fieldworks-28':'outputs/fieldworks-27'
 mkdirSync(out,{recursive:true})
 const f=fixture({legacy:false})
 let browser
@@ -94,6 +96,15 @@ try{
               }
             }
           }
+          const throat=[-.30,0,.30].map(offset=>{
+            ray.set(new Vector3(p.x,4,p.z+offset),new Vector3(0,-1,0))
+            const ground=ray.intersectObject(parcel)[0].point,pt=screen(ground)
+            const element=document.elementFromPoint(pt.x,pt.y)
+            ray.setFromCamera({x:2*(pt.x-rect.left)/rect.width-1,y:1-2*(pt.y-rect.top)/rect.height},camera)
+            const front=ray.intersectObject(group,true)[0]
+            return {x:Math.round(pt.x),y:Math.round(pt.y),exposed:element===canvas,
+              tile:front?.object.userData.tiles[front.faceIndex],surfaceGap:+ground.distanceTo(front.point).toFixed(3)}
+          })
           let contact=null
           if(!baseline && scale==='close'){
             const {passShoulders}=await import('/world-assets/pass-shoulders.js')
@@ -113,7 +124,7 @@ try{
             }
             contact={bases:base.size,seatError:Math.max(...errors),radius:Math.max(...radii)}
           }
-          return {neighbor,contact,triangles:triangles.length,span:+(camera.top*2).toFixed(2),box:[Math.floor(Math.min(...xs)),Math.floor(Math.min(...ys)),Math.ceil(Math.max(...xs)),Math.ceil(Math.max(...ys))],hits}
+          return {neighbor,contact,throat,triangles:triangles.length,span:+(camera.top*2).toFixed(2),box:[Math.floor(Math.min(...xs)),Math.floor(Math.min(...ys)),Math.ceil(Math.max(...xs)),Math.ceil(Math.max(...ys))],hits}
         },{scale,baseline})
         assert.ok(result.hits.every(h=>h.tile===40))
         if(!baseline){
@@ -124,8 +135,17 @@ try{
           assert.equal(result.contact.bases,14)
           assert.ok(result.contact.seatError<.00001 && result.contact.radius<1.10)
         }
+        if(inspector && scale!=='overview'){
+          assert.ok(await page.locator('#deck-close').isVisible())
+          if(!audit)assert.ok(result.throat.every(pt=>pt.exposed && pt.tile===40),'Inspector covers the passage: '+JSON.stringify(result.throat))
+          for(const pt of result.throat.filter(hit=>hit.exposed)){
+            assert.ok(pt.surfaceGap<.01,'A shoulder visually covers the sampled ground')
+            if(width===390)await page.touchscreen.tap(pt.x,pt.y);else await page.mouse.click(pt.x,pt.y)
+            assert.equal(await page.locator('#deck-name').innerText(),'Kingshollow Pass')
+          }
+        }
         rows.push({width,scale,...result})
-        await page.screenshot({path:out+'/'+stage+'-'+scale+'-'+width+'.png'})
+        await page.screenshot({path:out+'/'+caption+'-'+scale+'-'+width+'.png'})
         if(scale==='district' && !baseline){
           const n=result.neighbor;assert.ok(n,'No exposed adjacent ground at district distance')
           if(width===390)await page.touchscreen.tap(n.x,n.y);else await page.mouse.click(n.x,n.y)
@@ -147,6 +167,6 @@ try{
     }finally{await ctx.close()}
   }
   assert.deepEqual(saved(),prior)
-  writeFileSync(out+'/'+stage+'-terrain.json',JSON.stringify(rows,null,2)+'\n')
+  writeFileSync(out+'/'+caption+'-terrain.json',JSON.stringify(rows,null,2)+'\n')
   console.log(JSON.stringify(rows))
 }finally{await browser?.close();f.close()}
