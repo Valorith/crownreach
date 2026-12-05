@@ -1,0 +1,1221 @@
+{
+  "collection": "fieldworks-34",
+  "source": "art/fieldworks-34/models.mjs",
+  "modelSources": [
+    "art/fieldworks-34/traditions.mjs"
+  ],
+  "iconSources": [
+    "world/tradition-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shoal-roundabout",
+      "name": "Shoal roundabout",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "shoal-roundabout",
+      "file": "models/shoal-roundabout.glb",
+      "iconFile": "icons/shoal-roundabout.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "community",
+        "game",
+        "carousel",
+        "fish"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1020,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.26,
+          0,
+          -0.26
+        ],
+        [
+          0.29,
+          0.46,
+          0.26
+        ]
+      ],
+      "bytes": 34364,
+      "sha256": "7d24772d2536d601bfc92117b05c046f5be0101b9d35bbd48d3e88049e0efb24",
+      "iconSha256": "c9c02b1858f0cf3983ab37e3b22cb91d9e0efd043314acc9f4dcac41224b46f7"
+    },
+    {
+      "id": "quayside-concertina",
+      "name": "Quayside concertina",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "quayside-concertina",
+      "file": "models/quayside-concertina.glb",
+      "iconFile": "icons/quayside-concertina.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "bellows",
+        "shanty"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1680,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.21,
+          0,
+          -0.105
+        ],
+        [
+          0.21,
+          0.3,
+          0.119
+        ]
+      ],
+      "bytes": 114888,
+      "sha256": "6dec4adcb749a49ca15f843d472828c328e8abd704ef48222631d15fe7f0548b",
+      "iconSha256": "c8411b33b0f8fa9384edf1bce45da5ed5e7fa76a719c63da58277c651dd06fb1"
+    },
+    {
+      "id": "gull-kite-reel",
+      "name": "Gull kite and reel",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "gull-kite-reel",
+      "file": "models/gull-kite-reel.glb",
+      "iconFile": "icons/gull-kite-reel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "game",
+        "kite",
+        "flight"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 600,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.223,
+          0,
+          -0.13
+        ],
+        [
+          0.303,
+          0.424,
+          0.1
+        ]
+      ],
+      "bytes": 29012,
+      "sha256": "7d474994ba213b63baa78a435684e1758a7ed1fd2bf74dfa0576acec82288afa",
+      "iconSha256": "8c8bbdd9b9ca2d4de487e570c6098603205e12a913b727db234a784b50f74e90"
+    },
+    {
+      "id": "ninepin-lane",
+      "name": "Ninepin lane",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "ninepin-lane",
+      "file": "models/ninepin-lane.glb",
+      "iconFile": "icons/ninepin-lane.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "community",
+        "game",
+        "skittles"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1072,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.15,
+          0,
+          -0.29
+        ],
+        [
+          0.15,
+          0.16,
+          0.29
+        ]
+      ],
+      "bytes": 34672,
+      "sha256": "cac7aef9b01dcc3d9ad5032f11bc3c9892869fb9977599889362ed10e3108d8b",
+      "iconSha256": "aea5963efd1c18ec4e50113253517eb4995d07af73629aba963743b6265dc9c8"
+    },
+    {
+      "id": "shell-spiral-pavement",
+      "name": "Shell spiral pavement",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "shell-spiral-pavement",
+      "file": "models/shell-spiral-pavement.glb",
+      "iconFile": "icons/shell-spiral-pavement.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "commemoration",
+        "mosaic",
+        "shells"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2528,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.29
+        ],
+        [
+          0.29,
+          0.067,
+          0.29
+        ]
+      ],
+      "bytes": 70444,
+      "sha256": "481873a80ff0d39e8b9e5743447cd32e493586d475ac13158ef70ad30c429bbe",
+      "iconSha256": "03dad6ed1a13431ed0acea567759fc53e4d6468cb75ec6ff1068a8f8572c2aac"
+    },
+    {
+      "id": "absent-pair-bench",
+      "name": "Bench of the absent pair",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "absent-pair-bench",
+      "file": "models/absent-pair-bench.glb",
+      "iconFile": "icons/absent-pair-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "remembrance",
+        "bench",
+        "shoes"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 956,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.115
+        ],
+        [
+          0.255,
+          0.365,
+          0.115
+        ]
+      ],
+      "bytes": 74696,
+      "sha256": "ed4716a9273bdbf3b2f725be426ca399b00fd72202fae4ad6c70a2f90692206a",
+      "iconSha256": "f16543df232ceba9b3278ebff384686eae281046ae30770c359661b1edfe4fa4"
+    },
+    {
+      "id": "spoke-ribbon-wheel",
+      "name": "Spoke ribbon wheel",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "spoke-ribbon-wheel",
+      "file": "models/spoke-ribbon-wheel.glb",
+      "iconFile": "icons/spoke-ribbon-wheel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "procession",
+        "wheel",
+        "ribbons"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1020,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.183,
+          0,
+          -0.115
+        ],
+        [
+          0.183,
+          0.483,
+          0.115
+        ]
+      ],
+      "bytes": 69064,
+      "sha256": "68d074fa0b3338aced64687c66dc00d6c705697c37f75d338f6765c76ee8795e",
+      "iconSha256": "7b12688cbfe9ee456be66c019e5a20a31e042f71c49117789ab1e8bc43ea49a5"
+    },
+    {
+      "id": "mariners-partbook",
+      "name": "Mariners’ partbook",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "mariners-partbook",
+      "file": "models/mariners-partbook.glb",
+      "iconFile": "icons/mariners-partbook.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "singing",
+        "book",
+        "lectern"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1112,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.185,
+          0,
+          -0.116
+        ],
+        [
+          0.185,
+          0.354,
+          0.116
+        ]
+      ],
+      "bytes": 99996,
+      "sha256": "09660f7f9b42e5162ee7b2350f061490efa62923bb4d6fe47525ceb9739269ac",
+      "iconSha256": "9564e9a81f71a11f092530f6ccd174f2a37903dbe06b5f57ae10302aba3792ec"
+    },
+    {
+      "id": "shadow-disc-theatre",
+      "name": "Shadow-disc theatre",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shadow-disc-theatre",
+      "file": "models/shadow-disc-theatre.glb",
+      "iconFile": "icons/shadow-disc-theatre.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "theatre",
+        "shadow",
+        "screen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 684,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.285,
+          0,
+          -0.095
+        ],
+        [
+          0.285,
+          0.432,
+          0.095
+        ]
+      ],
+      "bytes": 44056,
+      "sha256": "bba312bb994ae68e70398a550a936b2b1d895cc6bd65c0068f55edcab7f37d02",
+      "iconSha256": "cbc38ab573de5055e342a33f975f49f4c3a971179560f920c06fbde1c8c04333"
+    },
+    {
+      "id": "date-palm-rattle",
+      "name": "Date-palm rattles",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "date-palm-rattle",
+      "file": "models/date-palm-rattle.glb",
+      "iconFile": "icons/date-palm-rattle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "percussion",
+        "seeds"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 756,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.221,
+          0,
+          -0.095
+        ],
+        [
+          0.211,
+          0.449,
+          0.095
+        ]
+      ],
+      "bytes": 28632,
+      "sha256": "d65fd8f1d52e273afc0ac9f1af572b1e55ae88841558682f18f53a593c0e2d98",
+      "iconSha256": "0edafa200e784f51e602d86a603e43d4210a0f0c3c64c7a2112fca98a6577c19"
+    },
+    {
+      "id": "mirage-top-arena",
+      "name": "Mirage top arena",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "mirage-top-arena",
+      "file": "models/mirage-top-arena.glb",
+      "iconFile": "icons/mirage-top-arena.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "game",
+        "spinning",
+        "tops"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 432,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.27
+        ],
+        [
+          0.27,
+          0.17,
+          0.27
+        ]
+      ],
+      "bytes": 11424,
+      "sha256": "7e4d79d9b6d785d0fbcd19668e498b06f626df5a412aec046c5cbb21496ef012",
+      "iconSha256": "298757a63b09c8e0e64c079c36660b04f1e81f77a51e31ce0f4ffbeb16461c3d"
+    },
+    {
+      "id": "crescent-bread-table",
+      "name": "Crescent bread table",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "crescent-bread-table",
+      "file": "models/crescent-bread-table.glb",
+      "iconFile": "icons/crescent-bread-table.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "feast",
+        "bread",
+        "crescent"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 804,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.245,
+          0,
+          -0.13
+        ],
+        [
+          0.245,
+          0.251,
+          0.13
+        ]
+      ],
+      "bytes": 52484,
+      "sha256": "75c773ddd74c8f24c81137add8452d128a7cb249073975bf2be32be04e193d6c",
+      "iconSha256": "6994b5ba53cdb01d56d3b6ecbf760bc03a4b51db869b5a28b2ba4331ca5435a8"
+    },
+    {
+      "id": "seven-name-stele",
+      "name": "Seven-name stele",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "seven-name-stele",
+      "file": "models/seven-name-stele.glb",
+      "iconFile": "icons/seven-name-stele.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "commemoration",
+        "pebble",
+        "names",
+        "stone"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1316,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.165,
+          0,
+          -0.11
+        ],
+        [
+          0.19,
+          0.46,
+          0.11
+        ]
+      ],
+      "bytes": 50904,
+      "sha256": "5eec0af1f26a9c1e7b943b2450db19c050ce5f2aa80a20ae73c78bb212204655",
+      "iconSha256": "a2668faf7f08726f1d25e750a8d8efe25018db86ead44690538c8d9527fabea9"
+    },
+    {
+      "id": "feast-water-ewer",
+      "name": "Feast water ewer",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "feast-water-ewer",
+      "file": "models/feast-water-ewer.glb",
+      "iconFile": "icons/feast-water-ewer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "hospitality",
+        "ewer",
+        "ceramics"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 536,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.239,
+          0,
+          -0.16
+        ],
+        [
+          0.195,
+          0.35,
+          0.16
+        ]
+      ],
+      "bytes": 17144,
+      "sha256": "b72064dae174295075bd929faf50bb6408176cff825bc97058c1d47c6c0b6cd1",
+      "iconSha256": "b652f61142510bb675fc60808b17f0f392abf9de3c265288addb8409ae12c0ea"
+    },
+    {
+      "id": "dune-string-duet",
+      "name": "Dune string duet",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "dune-string-duet",
+      "file": "models/dune-string-duet.glb",
+      "iconFile": "icons/dune-string-duet.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "dulcimer",
+        "hammered",
+        "strings"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 580,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.13
+        ],
+        [
+          0.24,
+          0.218,
+          0.13
+        ]
+      ],
+      "bytes": 43488,
+      "sha256": "79015fd26c17dce560413f10a6a349309977f6a2110f01ca3b984e89041a1619",
+      "iconSha256": "ef7bb519e714635acd5787e1025a2aac22994e93759e62737599d7d64029eb4e"
+    },
+    {
+      "id": "rainfrog-scraper",
+      "name": "Rainfrog scraper",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "rainfrog-scraper",
+      "file": "models/rainfrog-scraper.glb",
+      "iconFile": "icons/rainfrog-scraper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "frog",
+        "rasp"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 792,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.19,
+          0,
+          -0.138
+        ],
+        [
+          0.2,
+          0.221,
+          0.165
+        ]
+      ],
+      "bytes": 27564,
+      "sha256": "860ad2aac011535759d793408ea31b9b87a1cd1e2d07fe11fa05c1c8a0ee4100",
+      "iconSha256": "50277ecfeaf823611f0d1a9b9e4d807dff773473d079344535f9757f923b8112"
+    },
+    {
+      "id": "stilt-dancer",
+      "name": "Stilt dancer",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "stilt-dancer",
+      "file": "models/stilt-dancer.glb",
+      "iconFile": "icons/stilt-dancer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "procession",
+        "dancer",
+        "stilts"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 856,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.164,
+          0,
+          -0.11
+        ],
+        [
+          0.164,
+          0.494,
+          0.11
+        ]
+      ],
+      "bytes": 54516,
+      "sha256": "9c00c0377ce06df909a4d2a8f134fbb97b100000fce8cd5c3022c014b0e1d2a1",
+      "iconSha256": "46691a56b6e3a31d6c2815ea1dbf1198ae9dbb301d97abcd26fc13c3e3655647"
+    },
+    {
+      "id": "woven-fish-procession",
+      "name": "Woven fish procession effigy",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "woven-fish-procession",
+      "file": "models/woven-fish-procession.glb",
+      "iconFile": "icons/woven-fish-procession.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "procession",
+        "woven",
+        "effigy",
+        "fish"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 668,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.25,
+          0,
+          -0.09
+        ],
+        [
+          0.215,
+          0.359,
+          0.09
+        ]
+      ],
+      "bytes": 30116,
+      "sha256": "da45a4116ba9c454656ebfa2a111653f1d0317843d713defe94a68aa69cdbe4f",
+      "iconSha256": "c2ec55a9c5f5331c899df216740db11afee7a657967ea172ea3ec0c40ba353f1"
+    },
+    {
+      "id": "palm-leaf-crown-braid",
+      "name": "Palm-leaf crown braid",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "palm-leaf-crown-braid",
+      "file": "models/palm-leaf-crown-braid.glb",
+      "iconFile": "icons/palm-leaf-crown-braid.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "textile",
+        "ceremonial",
+        "headdress"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 600,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.136,
+          0,
+          -0.143
+        ],
+        [
+          0.145,
+          0.361,
+          0.143
+        ]
+      ],
+      "bytes": 23360,
+      "sha256": "f4dc45b0a1e363c34cbf148657f4f12e06571a067655b14993337bab7934aea2",
+      "iconSha256": "66a3bd126e7f04431cec7174acfde9b2ec5afcd732281f0a4cd5daa0ba88d4ce"
+    },
+    {
+      "id": "rain-chain-xylophone",
+      "name": "Rain-chain xylophone",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "rain-chain-xylophone",
+      "file": "models/rain-chain-xylophone.glb",
+      "iconFile": "icons/rain-chain-xylophone.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "suspended",
+        "bars",
+        "mallet"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1080,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.23,
+          0,
+          -0.14
+        ],
+        [
+          0.23,
+          0.23,
+          0.14
+        ]
+      ],
+      "bytes": 83480,
+      "sha256": "e76976d8f06f57d5233c45aba930745f2794fcedcc5cd27467a17569b2692207",
+      "iconSha256": "7471250940f6e04802edf3057731bd88c9292070cda13d5bd9a18425b1929f9f"
+    },
+    {
+      "id": "reed-race-start",
+      "name": "Reed-race starting trough",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "reed-race-start",
+      "file": "models/reed-race-start.glb",
+      "iconFile": "icons/reed-race-start.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "community",
+        "game",
+        "reed",
+        "boats"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 744,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.25,
+          0,
+          -0.145
+        ],
+        [
+          0.25,
+          0.21,
+          0.145
+        ]
+      ],
+      "bytes": 38184,
+      "sha256": "5064a28a213083c586b8070d8152341e85c1b4858bb44b85c373360b0c596a78",
+      "iconSha256": "51a5064722576b7d6d0355b616fbb7dc4099c2df6dbdaabd97dfda312c948f94"
+    },
+    {
+      "id": "reed-dance-fan",
+      "name": "Reed dance fan",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "reed-dance-fan",
+      "file": "models/reed-dance-fan.glb",
+      "iconFile": "icons/reed-dance-fan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "dance",
+        "folding",
+        "fan"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1296,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.235,
+          0,
+          -0.08
+        ],
+        [
+          0.235,
+          0.34,
+          0.08
+        ]
+      ],
+      "bytes": 50496,
+      "sha256": "94567878b313bcd4b14126e5f9c8250383be3c8cf1f6d9bba23d07b43156cd5a",
+      "iconSha256": "3d1a9929e3a81b10a0b3bfb8c6d790c2514f2e6fb2d28e33b2cc210bb9f7921c"
+    },
+    {
+      "id": "driftwood-story-circle",
+      "name": "Driftwood story circle",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "driftwood-story-circle",
+      "file": "models/driftwood-story-circle.glb",
+      "iconFile": "icons/driftwood-story-circle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "storytelling",
+        "gathering",
+        "seats"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 356,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.244,
+          0,
+          -0.242
+        ],
+        [
+          0.209,
+          0.249,
+          0.244
+        ]
+      ],
+      "bytes": 17080,
+      "sha256": "6a2336e575e3a7d11c0659aaf2b6ec52e6b86fe872d1b196d6f6bd0528cb2537",
+      "iconSha256": "7f45cb1026ab0fd56600748d10ab9082f426beefd79ad89abeba6dac570082c7"
+    },
+    {
+      "id": "aurora-ribbon-cairn",
+      "name": "Aurora ribbon cairn",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "aurora-ribbon-cairn",
+      "file": "models/aurora-ribbon-cairn.glb",
+      "iconFile": "icons/aurora-ribbon-cairn.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "remembrance",
+        "cairn",
+        "ribbons"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 528,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.18,
+          0,
+          -0.123
+        ],
+        [
+          0.184,
+          0.446,
+          0.123
+        ]
+      ],
+      "bytes": 18752,
+      "sha256": "06396db076160302541c029437fc343d5978292818bfaac9a4651baf6b972054",
+      "iconSha256": "18ad9ea778f7e5ddcd1234dfc13881eb529f81e17bcd0583775c4ce3cc2e67fa"
+    },
+    {
+      "id": "snow-horn-cradle",
+      "name": "Snow horn cradle",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "snow-horn-cradle",
+      "file": "models/snow-horn-cradle.glb",
+      "iconFile": "icons/snow-horn-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "music",
+        "horn",
+        "signal",
+        "instrument"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 444,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.194,
+          0,
+          -0.073
+        ],
+        [
+          0.245,
+          0.336,
+          0.073
+        ]
+      ],
+      "bytes": 29928,
+      "sha256": "7f62345b46c589341dc876770fdf06db83766d2a4e60c1d53552b6b08b0997f8",
+      "iconSha256": "cffe115f5a6e7ccb4d2b2ddd07c980593b1d50b2a04692466ceaed95ddca6818"
+    },
+    {
+      "id": "ice-dice-tower",
+      "name": "Ice dice tower",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-dice-tower",
+      "file": "models/ice-dice-tower.glb",
+      "iconFile": "icons/ice-dice-tower.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "game",
+        "dice",
+        "tower"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1172,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.135,
+          0,
+          -0.145
+        ],
+        [
+          0.135,
+          0.335,
+          0.225
+        ]
+      ],
+      "bytes": 94132,
+      "sha256": "8e1498868a1b577641dd1fbf7e613b8d28d1d7cabff51bf96a593c7a2188b8e3",
+      "iconSha256": "564a050bf5df46618ddcbb484ba6bb4ddda554ed82ec8e87aea37ed27bb5cfcc"
+    },
+    {
+      "id": "polar-star-quilt",
+      "name": "Polar star quilt",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "polar-star-quilt",
+      "file": "models/polar-star-quilt.glb",
+      "iconFile": "icons/polar-star-quilt.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "textile",
+        "quilt",
+        "star"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 960,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.245,
+          0,
+          -0.095
+        ],
+        [
+          0.245,
+          0.438,
+          0.095
+        ]
+      ],
+      "bytes": 83852,
+      "sha256": "10a30ca62ed4c8712be3212eb85d6f8d012fb3efc91ac9ad6d36f0269ec0a5be",
+      "iconSha256": "3df09a1fa309c62733bdee044f9be3dddc1257177d5e64b1b2f6a54adf4eb96b"
+    },
+    {
+      "id": "sled-bell-collar",
+      "name": "Sled bell collar",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "sled-bell-collar",
+      "file": "models/sled-bell-collar.glb",
+      "iconFile": "icons/sled-bell-collar.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "procession",
+        "bells",
+        "harness"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 832,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.145,
+          0,
+          -0.085
+        ],
+        [
+          0.145,
+          0.351,
+          0.085
+        ]
+      ],
+      "bytes": 30772,
+      "sha256": "921634fc24acdb2bba3dbbc356391b2e8f2c9d760c886cdc2ec2bb034be66da6",
+      "iconSha256": "10a3d6f735233c29e0e74f7d1f94bd5f35a5c17f7a593213bd3daf40de9690e8"
+    },
+    {
+      "id": "midnight-lantern-house",
+      "name": "Midnight lantern house",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "midnight-lantern-house",
+      "file": "models/midnight-lantern-house.glb",
+      "iconFile": "icons/midnight-lantern-house.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "tradition",
+        "lantern",
+        "shelter"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 660,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.19,
+          0,
+          -0.155
+        ],
+        [
+          0.19,
+          0.362,
+          0.155
+        ]
+      ],
+      "bytes": 49380,
+      "sha256": "a58fcd116e7a4f9f7408ae82515dcf2f978ab055e97f9b64a26b7d2845d3910e",
+      "iconSha256": "f7ddb28152710af7234f6e5797e133470bedee1c63c3ea076120fa37a2afe818"
+    },
+    {
+      "id": "snowshoe-step-maze",
+      "name": "Snowshoe step maze",
+      "category": "Culture, faith and festivals",
+      "primaryPack": "culture-faith-festivals",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "snowshoe-step-maze",
+      "file": "models/snowshoe-step-maze.glb",
+      "iconFile": "icons/snowshoe-step-maze.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-34",
+        "culture",
+        "community",
+        "dance",
+        "step",
+        "game"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 908,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.21,
+          0,
+          -0.22
+        ],
+        [
+          0.21,
+          0.061,
+          0.22
+        ]
+      ],
+      "bytes": 32912,
+      "sha256": "59e03b84caa6d31c1e30e9db8c9af202edc37d85f5a1f5fc9315028c3d7a2c59",
+      "iconSha256": "7a27dd9b01648b2de7a601833f087147c3cde940358c71813a777d66b89a8283"
+    }
+  ]
+}
