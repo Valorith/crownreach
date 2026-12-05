@@ -1,0 +1,818 @@
+{
+  "collection": "fieldworks-27",
+  "source": "art/fieldworks-27/models.mjs",
+  "modelSources": [
+    "art/fieldworks-27/landforms.mjs"
+  ],
+  "boardSource": "world/pass-shoulders.js",
+  "iconSources": [
+    "world/landform-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "kingshollow-saddle",
+      "name": "Kingshollow saddle",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "kingshollow-saddle",
+      "file": "models/kingshollow-saddle.glb",
+      "iconFile": "icons/kingshollow-saddle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "folded",
+        "saddle",
+        "summit"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Ordinary board at Kingshollow Pass and developer parcel",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 122,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.45,
+          0,
+          -0.392
+        ],
+        [
+          0.45,
+          0.574,
+          0.314
+        ]
+      ],
+      "bytes": 12116,
+      "sha256": "67e2306634293a6552f4177b2d807ceb24264e619c7deced1f72a69cf3dde408",
+      "iconSha256": "d251d1875de7e01a9cc624cb8373816cf355f67274bad75d0b8b4831aa6ed797"
+    },
+    {
+      "id": "chalk-eye",
+      "name": "Chalk eye",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "chalk-eye",
+      "file": "models/chalk-eye.glb",
+      "iconFile": "icons/chalk-eye.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "sea",
+        "cliff",
+        "arch"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 132,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.413,
+          0,
+          -0.132
+        ],
+        [
+          0.4,
+          0.53,
+          0.178
+        ]
+      ],
+      "bytes": 13008,
+      "sha256": "7900e0bf840851f8e1d1c19517862775f43dece90ef11bea1f6cb036e2f57a2c",
+      "iconSha256": "82dbb8711afaf52467f28c45c01399295000234878999c45d7befdb7ce43d960"
+    },
+    {
+      "id": "organ-headland",
+      "name": "Organ headland",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "organ-headland",
+      "file": "models/organ-headland.glb",
+      "iconFile": "icons/organ-headland.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "basalt",
+        "columns",
+        "headland"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 280,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.394,
+          0,
+          -0.244
+        ],
+        [
+          0.394,
+          0.49,
+          0.135
+        ]
+      ],
+      "bytes": 26340,
+      "sha256": "8914f697be4d7ebfe09c8d300e09ac131870cc287bff12b003ce24f643b0f32b",
+      "iconSha256": "6d001b36e9e94991d38cd51a648185ebb6389d082e37197e4f48c1f8f2fd6375"
+    },
+    {
+      "id": "shingle-crook",
+      "name": "Shingle crook",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "shingle-crook",
+      "file": "models/shingle-crook.glb",
+      "iconFile": "icons/shingle-crook.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "hook",
+        "spit",
+        "beach"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 366,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.366,
+          0,
+          -0.359
+        ],
+        [
+          0.407,
+          0.095,
+          0.312
+        ]
+      ],
+      "bytes": 34080,
+      "sha256": "508504a888a1607f6fea23e19b307cf9b610b0c2616dbeceaca8c65246b8cac8",
+      "iconSha256": "5d0bc7d5b50e49b85c315d16f5e8b74b726f4756ea032a7716bbaa521ead9a28"
+    },
+    {
+      "id": "intertidal-bench",
+      "name": "Intertidal bench",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "intertidal-bench",
+      "file": "models/intertidal-bench.glb",
+      "iconFile": "icons/intertidal-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "terrace",
+        "rock",
+        "pools"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 324,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.415,
+          0,
+          -0.229
+        ],
+        [
+          0.39,
+          0.2,
+          0.227
+        ]
+      ],
+      "bytes": 24052,
+      "sha256": "9f9c7119bddd27cdba0e6e155bfaf18c21b35a6920d004795ccec98f86c11b9f",
+      "iconSha256": "e158bd99f103a9fa4608e8b867edd48dd39107d57ede6fe217c81ab56d2c371a"
+    },
+    {
+      "id": "wind-table",
+      "name": "Wind table",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "wind-table",
+      "file": "models/wind-table.glb",
+      "iconFile": "icons/wind-table.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "undercut",
+        "capstone",
+        "pedestal"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 120,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.389,
+          0,
+          -0.203
+        ],
+        [
+          0.377,
+          0.48,
+          0.198
+        ]
+      ],
+      "bytes": 11924,
+      "sha256": "f40982b56317628a61dfa73ccb258b9c28117844c81c4702c0760dc4d6858289",
+      "iconSha256": "fe38933857eb656b5fc13ccfce2c5db1d3df3cb9a7ca7653e6486555c960b8b9"
+    },
+    {
+      "id": "crescent-slipface",
+      "name": "Crescent slipface",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "crescent-slipface",
+      "file": "models/crescent-slipface.glb",
+      "iconFile": "icons/crescent-slipface.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "barchan",
+        "dune",
+        "horns"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 126,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.297
+        ],
+        [
+          0.41,
+          0.276,
+          0.157
+        ]
+      ],
+      "bytes": 12472,
+      "sha256": "b26e814d8db93499840f61db91daf374eb65b4531c5c395c447baabb668317cc",
+      "iconSha256": "7f76398c162a19159c7c1450105c993842c8e87b187e04fb6f787512b2fa3898"
+    },
+    {
+      "id": "amber-slot",
+      "name": "Amber slot",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "amber-slot",
+      "file": "models/amber-slot.glb",
+      "iconFile": "icons/amber-slot.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "slot",
+        "canyon",
+        "crooked",
+        "ravine"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 132,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.314,
+          0,
+          -0.416
+        ],
+        [
+          0.315,
+          0.396,
+          0.414
+        ]
+      ],
+      "bytes": 13008,
+      "sha256": "5e05d4d0e02c97ff6a02ac3357f313b5876319c7808e3b10828d1bc9a163bd60",
+      "iconSha256": "c68e4baea154fb224d2aad99189126d129e99c2da8342a3e71886d8dbcdcfe9d"
+    },
+    {
+      "id": "fluted-badlands",
+      "name": "Fluted badlands",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "fluted-badlands",
+      "file": "models/fluted-badlands.glb",
+      "iconFile": "icons/fluted-badlands.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "weathered",
+        "fins",
+        "badlands"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 180,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.364,
+          0,
+          -0.212
+        ],
+        [
+          0.397,
+          0.37,
+          0.344
+        ]
+      ],
+      "bytes": 17336,
+      "sha256": "29c2635bc12c82a643afedb6bb1254d6c387e6df88aaa29a4dc75190a90c20c7",
+      "iconSha256": "743af830b51fc15af01a309d6a7428a20ff4d694401921235208125bac86083c"
+    },
+    {
+      "id": "desert-rose",
+      "name": "Desert rose",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "desert-rose",
+      "file": "models/desert-rose.glb",
+      "iconFile": "icons/desert-rose.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "gypsum",
+        "crystal",
+        "rosette"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 948,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.304,
+          0,
+          -0.349
+        ],
+        [
+          0.338,
+          0.384,
+          0.259
+        ]
+      ],
+      "bytes": 30264,
+      "sha256": "5969f775a918a83e8fa9c21aa78562d174086d6d8c3e17b2fb4d405b35042d7d",
+      "iconSha256": "a29aad1aba4612b883eea76e10a1b04b739fc7489233c4cf8cd9010a1958d162"
+    },
+    {
+      "id": "buttress-islet",
+      "name": "Buttress islet",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "buttress-islet",
+      "file": "models/buttress-islet.glb",
+      "iconFile": "icons/buttress-islet.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "root",
+        "flares",
+        "alluvial",
+        "islet"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 288,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.39,
+          0,
+          -0.288
+        ],
+        [
+          0.39,
+          0.42,
+          0.281
+        ]
+      ],
+      "bytes": 27056,
+      "sha256": "a488c23fbc061045c6e5b8e821baa35fa8b2a442c752a70a996e188927071937",
+      "iconSha256": "bf3af4189554f677dcd6ffac719d0ab772bfd1d532217b3552c6ed9ab3338768"
+    },
+    {
+      "id": "oxbow-mudscroll",
+      "name": "Oxbow mudscroll",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "oxbow-mudscroll",
+      "file": "models/oxbow-mudscroll.glb",
+      "iconFile": "icons/oxbow-mudscroll.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "oxbow",
+        "riverbank",
+        "scroll"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 286,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.354,
+          0,
+          -0.32
+        ],
+        [
+          0.354,
+          0.135,
+          0.38
+        ]
+      ],
+      "bytes": 26876,
+      "sha256": "343b030ef0caafdc94e1488a03a68ed915c33527fac67a850fc7a191681bc8cb",
+      "iconSha256": "a73090394e6f6f572df6e18cfe94ce5e2561436640c2b893fe9de4690c410f4b"
+    },
+    {
+      "id": "karst-needles",
+      "name": "Karst needles",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "karst-needles",
+      "file": "models/karst-needles.glb",
+      "iconFile": "icons/karst-needles.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "limestone",
+        "towers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 216,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.345,
+          0,
+          -0.21
+        ],
+        [
+          0.331,
+          0.52,
+          0.221
+        ]
+      ],
+      "bytes": 20576,
+      "sha256": "6f51d3634809c8f0d3e039320f851bf811a597d16cb04399ebfb128deee17cb9",
+      "iconSha256": "7d6bc2afc84dcae403b704cf50db06a2910c2940e5a621767eb4ea057e07b1af"
+    },
+    {
+      "id": "banded-cutbank",
+      "name": "Banded cutbank",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "banded-cutbank",
+      "file": "models/banded-cutbank.glb",
+      "iconFile": "icons/banded-cutbank.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "root",
+        "mat",
+        "exposed",
+        "strata"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.374,
+          0,
+          -0.176
+        ],
+        [
+          0.378,
+          0.27,
+          0.189
+        ]
+      ],
+      "bytes": 17804,
+      "sha256": "617dd6892eb4b1f6ac3863d7e699851abbe661fdce54807c7523bd24c6fa4953",
+      "iconSha256": "cbe01ff525cae8d0732bd4fb81c3a1cc8ff6718501751bd95af9d717f012c40c"
+    },
+    {
+      "id": "braided-gravel-bars",
+      "name": "Braided gravel bars",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "braided-gravel-bars",
+      "file": "models/braided-gravel-bars.glb",
+      "iconFile": "icons/braided-gravel-bars.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "braided",
+        "river",
+        "gravel",
+        "shoals"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 198,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.317,
+          0,
+          -0.351
+        ],
+        [
+          0.327,
+          0.09,
+          0.33
+        ]
+      ],
+      "bytes": 18960,
+      "sha256": "838ba6e767d14584732b8d4963b7d3bed99171903f4486494180c71c7bd45f73",
+      "iconSha256": "1602c194442759dfaf4f536ad0e4451152a9e570caf6409c3a2611ca49016b31"
+    },
+    {
+      "id": "windlip-cornice",
+      "name": "Windlip cornice",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "windlip-cornice",
+      "file": "models/windlip-cornice.glb",
+      "iconFile": "icons/windlip-cornice.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "wind",
+        "lip",
+        "overhang"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 112,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.305,
+          0,
+          -0.22
+        ],
+        [
+          0.36,
+          0.4,
+          0.248
+        ]
+      ],
+      "bytes": 11212,
+      "sha256": "0f5b412ba94f1b3d77a620df716cd1ea91aab20cb0422e4255154f9a7ed7127e",
+      "iconSha256": "74213c54439cc5f54ed82dd34d645c800333a85b98913f4f2a2b613eacdf1d01"
+    },
+    {
+      "id": "blue-serac",
+      "name": "Blue serac",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "blue-serac",
+      "file": "models/blue-serac.glb",
+      "iconFile": "icons/blue-serac.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "fractured",
+        "pressure",
+        "ridge",
+        "crevasse"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 128,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.396,
+          0,
+          -0.228
+        ],
+        [
+          0.405,
+          0.42,
+          0.213
+        ]
+      ],
+      "bytes": 12652,
+      "sha256": "9413341884d7c2166ca25965f7d22ddec3562789cdfe3a49013d0da3c679f16e",
+      "iconSha256": "e4602e69f17f263ca3257182b4e6e5432cbb32c7718001b884673dbb9161fccb"
+    },
+    {
+      "id": "cirque-amphitheatre",
+      "name": "Cirque amphitheatre",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "cirque-amphitheatre",
+      "file": "models/cirque-amphitheatre.glb",
+      "iconFile": "icons/cirque-amphitheatre.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "cirque",
+        "glacial",
+        "bowl"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 222,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.422,
+          0,
+          -0.115
+        ],
+        [
+          0.422,
+          0.323,
+          0.352
+        ]
+      ],
+      "bytes": 21112,
+      "sha256": "59dd477340cb353805a4d7e2bdfe6c80e8d9a678bf9b1707b4d3c31ed11beaf6",
+      "iconSha256": "cf523032455f6280202513c74b4305d1e5f73c957bc5d9e19d5b6fa641d6b150"
+    },
+    {
+      "id": "perched-erratic",
+      "name": "Perched erratic",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "perched-erratic",
+      "file": "models/perched-erratic.glb",
+      "iconFile": "icons/perched-erratic.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "erratic",
+        "glacial",
+        "boulder"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 120,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.395,
+          0,
+          -0.222
+        ],
+        [
+          0.334,
+          0.38,
+          0.216
+        ]
+      ],
+      "bytes": 11936,
+      "sha256": "abd2d1a166961f37913893a72380160321b0a8b2727a3a2aac56dcff9d1e9fc9",
+      "iconSha256": "1cfce54dfff0e1868a77588eff013bbfb2a332b1d79c773c46654bca41459e86"
+    },
+    {
+      "id": "ribbon-glacier",
+      "name": "Ribbon glacier",
+      "category": "Terrain and landmarks",
+      "primaryPack": "terrain-landmarks",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "ribbon-glacier",
+      "file": "models/ribbon-glacier.glb",
+      "iconFile": "icons/ribbon-glacier.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-27",
+        "landforms",
+        "glacier",
+        "tongue",
+        "moraine"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 268,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.285,
+          0,
+          -0.46
+        ],
+        [
+          0.284,
+          0.21,
+          0.426
+        ]
+      ],
+      "bytes": 25256,
+      "sha256": "00179c333a076db1da98d1267cb66b3ce6fa2021ebc618a6dc42a48d73628789",
+      "iconSha256": "eaad8540d0313ba90ceab209a5fc0f6617fdd95a5cf0cf85530e95d306217aa1"
+    }
+  ]
+}

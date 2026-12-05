@@ -18,6 +18,8 @@ import * as T from '/three.module.min.js'
 import {ochre,reedbankWard,hasTimberYard,rowanBay} from '/regional-catalog.js'
 import {greatSites as sites} from '/geography.js'
 
+import {passShoulders} from './pass-shoulders.js'
+
 export const seatInks=['#bf5343','#4c87a1','#deae50','#699d80','#9373a3','#627eba']
 const tau=Math.PI*2
 function noise(n){const x=Math.sin(n*123.73+5.81)*45728.31;return x-Math.floor(x)}
@@ -669,6 +671,10 @@ export function buildLand(){
         for(const side of [-1,1])rings(b,x+side*.41,y-.035,z+.04,[[.24,0,.29],[.19,.41,.22],[.09,.64,.13],[.04,.74,.06]],6,'#a59e89',.2)
       }else for(let j=0;j<(s.kind===5?5:2);j++)pine(b,x-.37+.08*j,y-.02,z-.32-.07*(j%2),.38+.05*j,id+j)
       for(const u of [-.24,.24])rings(b,x+u,y,z+.29,[[.07,0],[.055,.14],[.06,.16],[.042,.20]],5,'#d6c7a2')
+    }else if(s.kind===1 && s.col===7 && s.row===3 && s.name==='Kingshollow Pass'){
+      const ground=walkGround(p,edge,mid)
+      const seat=([u,h,v])=>ground(u*2.05,v*2.05,h*2.05-.004)
+      passShoulders((a,c,d,ink)=>b.tri(seat(a),seat(c),seat(d),ink))
     }else if(s.kind===1){
       for(let n=0;n<3;n++){
         const u=x+(n-1)*.29,v=z+(noise(id+n)-.5)*.3,h=(n===1?.92:.57)+noise(id*3+n)*.32

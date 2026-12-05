@@ -7,6 +7,8 @@ export const assets = new Map([
   ['/articles-pennant.js',['world/articles-pennant.js','text/javascript']],
   ['/brine-float.js',['world/brine-float.js','text/javascript']],
   ['/mooring-sight.js',['world/mooring-sight.js','text/javascript']],
+  ['/landform-marks.js',['world/landform-marks.js','text/javascript']],
+  ['/pass-shoulders.js',['world/pass-shoulders.js','text/javascript']],
   ['/expedition-marks.js',['world/expedition-marks.js','text/javascript']],
   ['/frontier-marks.js',['world/frontier-marks.js','text/javascript']],
   ['/headworks-marks.js',['world/headworks-marks.js','text/javascript']],
