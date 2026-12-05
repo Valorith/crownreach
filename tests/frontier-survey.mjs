@@ -7,7 +7,8 @@ import {fixture,captain,origin} from './fixtures/site-world.mjs'
 import {observeBoard} from './fixtures/fleet-portraits.mjs'
 import {drawMooringSight} from '../world/mooring-sight.js'
 
-const out='outputs/fieldworks-25'
+const threeScales=process.argv.includes('--expeditions')
+const out=threeScales?'outputs/fieldworks-26':'outputs/fieldworks-25'
 mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 const results=[]
@@ -55,7 +56,12 @@ try{
           assert.equal(await page.locator('#deck-name').innerText(),'Hearth Quay')
           await page.locator('#coast-canvas[data-mooring="0"]').waitFor({timeout:4000})
           assert.match(await page.locator('#deck-detail').innerText(),new RegExp(facts.open+' open landing'))
-          for(const scale of ['close','wide']){
+          for(const scale of (threeScales?['close','middle','wide']:['close','wide'])){
+            if(scale==='middle'){
+              const closeSpan=await page.evaluate(()=>window.proofScene.camera.top)
+              await use(page.locator('#deck-minus'))
+              await page.waitForFunction(close=>window.proofScene.camera.top>=close*1.41,closeSpan,{timeout:8000})
+            }
             if(scale==='wide')await use(page.locator('#deck-wide'))
             await page.waitForFunction(({vertices,scale})=>{
               const f=window.proofScene
@@ -67,7 +73,7 @@ try{
               for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld).project(f.camera);xs.push(r.left+(1+v.x)*r.width/2);ys.push(r.top+(1-v.y)*r.height/2)}
               const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
               const box={x:Math.round(left),y:Math.round(top),w:Math.round(right-left),h:Math.round(bottom-top)}
-              const key=JSON.stringify(box)
+              const key=scale+JSON.stringify(box)
               const stable=window.frontierPose?.key===key?(window.frontierPose.stable+1):0
               const centre=document.elementFromPoint((left+right)/2,(top+bottom)/2)
               window.frontierPose={key,stable,box,centreIsCanvas:centre===f.canvas}
@@ -76,7 +82,30 @@ try{
             const {box,centreIsCanvas}=await page.evaluate(()=>window.frontierPose)
             assert.ok(centreIsCanvas && box.x>=4 && box.x+box.w<=width-4)
             assert.ok(box.w>1&&box.h>1)
-            results.push({occupied,width,scale,vertices,box,centreIsCanvas})
+            let footDepths
+            if(threeScales&&scale==='close'){
+              footDepths=await page.evaluate(async vertices=>{
+                const {Raycaster,Vector3}=await import('/world-assets/three.module.min.js')
+                const {scene}=window.proofScene
+                const sight=scene.children.find(o=>o.userData.tiles?.every(id=>id===0)&&o.geometry?.attributes.position.count===vertices)
+                const land=scene.children.find(o=>o.isGroup&&o.children.some(m=>m.userData.tiles?.includes(0)))
+                const depths=[]
+                // Each square leg starts with four side quads. Average the four
+                // lower corners and raycast against the real land and buildings.
+                for(let foot=0;foot<4;foot++){
+                  const pos=sight.geometry.attributes.position,centre=new Vector3()
+                  for(let side=0;side<4;side++)centre.add(new Vector3().fromBufferAttribute(pos,(foot*4+side)*6))
+                  sight.localToWorld(centre.multiplyScalar(.25))
+                  const ray=new Raycaster(new Vector3(centre.x,centre.y+2,centre.z),new Vector3(0,-1,0))
+                  const hit=ray.intersectObject(land,true)[0]
+                  if(!hit)throw Error('Sight leg misses the parcel')
+                  depths.push(Number((hit.point.y-centre.y).toFixed(4)))
+                }
+                return depths
+              },vertices)
+              assert.ok(footDepths.every(d=>d>=-.002&&d<.018),'Sight feet must meet exposed ground: '+footDepths)
+            }
+            results.push({occupied,width,scale,vertices,box,centreIsCanvas,footDepths})
             await page.screenshot({path:out+'/'+(occupied?'held':'open')+'-'+scale+'-'+width+'.png'})
           }
         }finally{await ctx.close()}

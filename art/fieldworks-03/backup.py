@@ -12,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-FRONTIERS = "--frontiers" in sys.argv[1:]
+EXPEDITIONS = "--expeditions" in sys.argv[1:]
+FRONTIERS = EXPEDITIONS or "--frontiers" in sys.argv[1:]
 HEADWORKS = "--headworks" in sys.argv[1:]
 WATERWORKS = HEADWORKS or "--waterworks" in sys.argv[1:]
 WAYBILLS = "--waybills" in sys.argv[1:]
@@ -33,7 +34,7 @@ FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
 OPENWATER = FRONTIERS or WATERWORKS or TRANSPORT or EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-25" if FRONTIERS else "fieldworks-24" if HEADWORKS else "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+PACK = "fieldworks-26" if EXPEDITIONS else "fieldworks-25" if FRONTIERS else "fieldworks-24" if HEADWORKS else "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -91,13 +92,13 @@ def gallery():
         if WAYBILLS:
             terms = " ".join([item["kind"], item["playerUse"], *item["tags"]])
             metadata = f'<small>{escape(item["id"])}</small><span hidden> {escape(terms)}</span>'
-        rows.append(f'<article><h2>{name}</h2><p>{pack} Â· {region}</p>'
+        rows.append(f'<article><h2>{name}</h2><p>{pack} Ã‚Â· {region}</p>'
                     f'{metadata}{portrait}<div>'
                     f'<img src="{icon}" width="24" alt=""><img src="{icon}" width="32" alt="">'
-                    f'</div><a href="{escape(item["file"])}">Open GLB</a> Â· '
+                    f'</div><a href="{escape(item["file"])}">Open GLB</a> Ã‚Â· '
                     f'<a href="{icon}">Open icon</a></article>')
     return ("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Working Waterfront Â· Crownreach</title><style>
+<title>Working Waterfront Ã‚Â· Crownreach</title><style>
 body{margin:2em auto;padding:0 1em;max-width:65em;background:#faf6ea;color:#38382e;font:1em system-ui}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:1em}
 article{border-top:2px solid #8d806a;padding:.4em}h2{font-size:1.1em}input{margin:0 0 1em;padding:.5em}a{color:#255c57}
@@ -231,7 +232,7 @@ def main(dest):
     exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (FRONTIERS or WATERWORKS or TRANSPORT or EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": export_index(), "README.md": (ART / "README.md").read_bytes()}
     if WAYBILLS:
         exports["index.html"] = (exports["index.html"].replace(b"name, pack or region", b"name, ID, region or use")
-                                  .replace("Â·".encode(), b"&middot;"))
+                                  .replace("Ã‚Â·".encode(), b"&middot;"))
     if GUILDS or HEADWATERS:
         for key in packs:
             exports["collections/"+key+".json"] = (ROOT / "art" / key / "manifest.json").read_bytes()
@@ -306,7 +307,9 @@ def main(dest):
         names = ["frontiers.png", "frontier-marks.png", "editor-390.png", "editor-desktop.png",
                  "board-desktop.png", "board-390.png", "survey-views.json"]
         names += [f"{state}-{zoom}-{width}.png" for state in ("open", "held")
-                  for zoom in ("close", "wide") for width in (1120, 390)]
+                  for zoom in (("close", "middle", "wide") if EXPEDITIONS else ("close", "wide")) for width in (1120, 390)]
+    if EXPEDITIONS:
+        names.append("diopter-comparison.png")
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     if GUILDS or EXTRACTION:
         # The private art backup needs artifact identity, not the machine's local output path.
@@ -317,7 +320,7 @@ def main(dest):
                    "members": artifact["members"]}
         evidence["package-results.json"] = (json.dumps({"candidate": payload}, indent=2) + "\n").encode()
     if FRONTIERS:
-        evidence["frontiers-gallery.html"] = shelf_gallery((PACK,), "Exploration, Diplomacy and Frontiers", len(MODELS))
+        evidence["frontiers-gallery.html"] = shelf_gallery(("fieldworks-25",PACK) if EXPEDITIONS else (PACK,), "Exploration, Diplomacy and Frontiers", 50 if EXPEDITIONS else len(MODELS), json.loads((PROOFS / "gallery-previews.json").read_bytes()) if EXPEDITIONS else None)
         evidence["README.md"] = (ART / "README.md").read_bytes()
         report = json.loads((PROOFS / "package-results.json").read_bytes())
         archive_report = report["local_comparison_archive"]
@@ -325,6 +328,9 @@ def main(dest):
         metadata = dict(worker=report["candidate"]["worker"], worker_sha256=report["candidate"]["worker_sha256"],
                         archive_bytes=archive_report["bytes"], archive_sha256=archive_report["sha256"],
                         files=archive_report["members"])
+        if EXPEDITIONS:
+            native = report["native_local_archive"]
+            metadata["native"] = {k:native[k] for k in ("bytes","sha256","files")}
         evidence["package-results.json"] = (json.dumps(metadata, indent=2) + "\n").encode()
     if BUYERS_QUAY:
         evidence["baseline.json"] = exports["baseline.json"]
