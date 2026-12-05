@@ -1,3 +1,4 @@
+import {drawCordCradle} from '/cord-cradle.js'
 import {rainward} from '/jungle-catalog.js'
 import {Surface,paintedFace,noise,rings,color,beam,corner,gridCell,hexRadius,regionalPosition} from '/coast-mesh.js'
 
@@ -708,8 +709,10 @@ export function reedWorks(m,job,tide){
 }
 export function reedCanoe(count,league=false){
   const b=new Surface()
-  rings(b,0,.022,0,[[.36,0,.048],[.53,.085,.12],[.56,.126,.12],[.48,.141,.079]],8,'#854f3d',0)
-  for(const end of [-1,1])beam(b,[end*.43,.10,0],[end*.60,.23,0],.027,'#d2a15f')
+  if(league){
+    rings(b,0,.022,0,[[.36,0,.048],[.53,.085,.12],[.56,.126,.12],[.48,.141,.079]],8,'#854f3d',0)
+    for(const end of [-1,1])beam(b,[end*.43,.10,0],[end*.60,.23,0],.027,'#d2a15f')
+  }else drawCordCradle(b)
   for(let i=0;i<count;i++)coil(b,i*.22-.04,.136,0,.091)
   rings(b,-.22,.13,0,[[.067,0],[.070,.11],[.042,.16]],7,'#57747b')
   rings(b,-.22,.28,0,[[.061,0],[.058,.065]],7,'#cb9d6d')

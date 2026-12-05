@@ -180,3 +180,7 @@ Markets use the original procedural `marketStall` mesh in `world/coast-mesh.js` 
 ## Landing vista
 
 The sign-in pages show a sunrise coast and a jewelled gold crown. Both were made for this project: the coast is a procedural render (sky, sea and terrain computed by a one-off shader, saved as a 1920×1080 JPEG) and the crown is a hand-written SVG. Neither uses a photograph or third-party artwork. They are embedded in `world/preview/accounts.css` so the served file list is unchanged.
+
+### Fieldworks 08 · Soundings Fleet
+
+The Rainward carrier uses the original shared hull and open rope saddles from `world/cord-cradle.js`. The captain’s visible voyage supplies its coil count, mooring, movement and paddler. The League retains its existing hull and pennant. Editable fleet shapes live in `art/fieldworks-08/fleet.mjs`, `workboats.mjs` and `yard.mjs` in that folder. `world/soundings-marks.js` contains the matching original inventory marks. All rights reserved by the project owner.

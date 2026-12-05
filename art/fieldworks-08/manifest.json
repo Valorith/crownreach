@@ -1,0 +1,1095 @@
+{
+  "collection": "fieldworks-08",
+  "source": "art/fieldworks-08/models.mjs",
+  "boardSource": "world/cord-cradle.js",
+  "iconSources": [
+    "world/soundings-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "three-crowns-line",
+      "name": "Three Crowns ship of the line",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "three-crowns-line",
+      "file": "models/three-crowns-line.glb",
+      "iconFile": "icons/three-crowns-line.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "ship-of-the-line",
+        "flagship",
+        "three-mast",
+        "stepped-stern"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1628,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.93,
+          0,
+          -0.402
+        ],
+        [
+          1.1,
+          1.332,
+          0.402
+        ]
+      ],
+      "bytes": 98532,
+      "sha256": "331a8107ee9d4c69800efa6570815394c7ca7ac26140c9d13b19fc9c8606f175",
+      "iconSha256": "353f6be536475cef6ed6ff920db3aabb705c93c34767bdc2b5fe2f84022e724c"
+    },
+    {
+      "id": "needle-bow-frigate",
+      "name": "Needle-bow frigate",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "needle-bow-frigate",
+      "file": "models/needle-bow-frigate.glb",
+      "iconFile": "icons/needle-bow-frigate.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "frigate",
+        "patrol",
+        "twin-mast",
+        "fine-entry"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 416,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.775,
+          0,
+          -0.219
+        ],
+        [
+          1.001,
+          0.902,
+          0.219
+        ]
+      ],
+      "bytes": 30892,
+      "sha256": "e0908da161e497e14812ea866a55965466c71fa3a05ac72847cb7f33157569ea",
+      "iconSha256": "6665ceea78481e4bef3ad6b89abc1f77c1be9635f9f143c828e4a9c1001f52b3"
+    },
+    {
+      "id": "wren-sloop",
+      "name": "Wren sloop",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "wren-sloop",
+      "file": "models/wren-sloop.glb",
+      "iconFile": "icons/wren-sloop.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "sloop",
+        "dispatch",
+        "single-mast",
+        "spritsail"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 204,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.445,
+          0,
+          -0.133
+        ],
+        [
+          0.445,
+          0.54,
+          0.133
+        ]
+      ],
+      "bytes": 17960,
+      "sha256": "4be70552d07ee0f369cca38cbd2dc1a15dd37bfdab92e0d947d8c6ee96f13476",
+      "iconSha256": "ff871138824120670f280931bf3ae74e1540828a8274a6f1cc97b66df4ca146c"
+    },
+    {
+      "id": "twin-yard-brig",
+      "name": "Twin-yard brig",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "twin-yard-brig",
+      "file": "models/twin-yard-brig.glb",
+      "iconFile": "icons/twin-yard-brig.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "brig",
+        "square-rig",
+        "convoy"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 448,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.605,
+          0,
+          -0.216
+        ],
+        [
+          0.605,
+          0.82,
+          0.216
+        ]
+      ],
+      "bytes": 34104,
+      "sha256": "15790bda926231432b5642eb3a23a40086ab036b009f38595998e96c508be79d",
+      "iconSha256": "71be80a2088714561c498523b6f849c1f3c778dc12cf2b4f3bba697b032ecca9"
+    },
+    {
+      "id": "leafblade-corvette",
+      "name": "Leafblade corvette",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "leafblade-corvette",
+      "file": "models/leafblade-corvette.glb",
+      "iconFile": "icons/leafblade-corvette.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "corvette",
+        "three-lateen",
+        "patrol"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 296,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.595,
+          0,
+          -0.165
+        ],
+        [
+          0.595,
+          0.672,
+          0.165
+        ]
+      ],
+      "bytes": 24120,
+      "sha256": "03ab126df59f79a8ceacc6786798671a4728b2ef1ab7cbfd6955cc90368459dd",
+      "iconSha256": "e7923ff52a1521dad808e87c0df0a4a3ad430a43bb8a611007771d819070b4d6"
+    },
+    {
+      "id": "sandbar-oar-galley",
+      "name": "Sandbar oar galley",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "sandbar-oar-galley",
+      "file": "models/sandbar-oar-galley.glb",
+      "iconFile": "icons/sandbar-oar-galley.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "galley",
+        "fleet",
+        "shallow",
+        "oared",
+        "benches"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 920,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.79,
+          0,
+          -0.372
+        ],
+        [
+          0.79,
+          0.386,
+          0.372
+        ]
+      ],
+      "bytes": 55756,
+      "sha256": "708becee7882d470ff18e8f712303ded7198c718fba068ea2ea7202ac6157116",
+      "iconSha256": "f290dd5c13114079bb062e5928921a9c32f89635ab778333d547f8df96675222"
+    },
+    {
+      "id": "looking-glass-tender",
+      "name": "Looking-glass tender",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "looking-glass-tender",
+      "file": "models/looking-glass-tender.glb",
+      "iconFile": "icons/looking-glass-tender.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "mirror",
+        "relay",
+        "formation",
+        "twin-hull"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 700,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.53,
+          0,
+          -0.257
+        ],
+        [
+          0.519,
+          0.611,
+          0.257
+        ]
+      ],
+      "bytes": 35736,
+      "sha256": "492fb9a82662473bcef5b1a13d1cb2861e993609dd422cc827d733bdf472227f",
+      "iconSha256": "1f474448c07121834032c28f7926ee299981d677279a43403392a644ecb5205b"
+    },
+    {
+      "id": "moonhorn-vigil",
+      "name": "Moonhorn vigil boat",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "moonhorn-vigil",
+      "file": "models/moonhorn-vigil.glb",
+      "iconFile": "icons/moonhorn-vigil.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "vigil",
+        "crescent",
+        "ceremonial",
+        "raised-stems"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 396,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.52,
+          0,
+          -0.17
+        ],
+        [
+          0.52,
+          0.584,
+          0.17
+        ]
+      ],
+      "bytes": 26620,
+      "sha256": "fcb059270c262d29baec3bab284e883fe4837aa0ab5596e99c619366b857a22f",
+      "iconSha256": "4abe920612d518c761306435f03af9311ead4601e99ed8ef950fe400cc825d6f"
+    },
+    {
+      "id": "relay-house-packet",
+      "name": "Relay-house packet",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "relay-house-packet",
+      "file": "models/relay-house-packet.glb",
+      "iconFile": "icons/relay-house-packet.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "dispatch",
+        "relay",
+        "stepped-cabins"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.61,
+          0,
+          -0.13
+        ],
+        [
+          0.62,
+          0.532,
+          0.13
+        ]
+      ],
+      "bytes": 25384,
+      "sha256": "9411cb5730aea5db19eaaf4b0ee8c2ac6777bdd5ea68786daa770cb828d5794b",
+      "iconSha256": "8044e37994b65dc0b1ecacf2485381a722c4d2978ed160821d6fa37870b64e79"
+    },
+    {
+      "id": "cairn-standard-float",
+      "name": "Cairn standard float",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "cairn-standard-float",
+      "file": "models/cairn-standard-float.glb",
+      "iconFile": "icons/cairn-standard-float.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "combat",
+        "standard",
+        "tower",
+        "muster",
+        "broad-bottom"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 584,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.495,
+          0,
+          -0.26
+        ],
+        [
+          0.495,
+          0.572,
+          0.26
+        ]
+      ],
+      "bytes": 36944,
+      "sha256": "ce8e128a616e0e93623d52f5ad52b5f31e4a626a9edb846d79e71db0a2311874",
+      "iconSha256": "13e4a073ac1f8ae5e8ca54eb871c7bb2c2a7d01267ca4815f5927039d911f5c8"
+    },
+    {
+      "id": "basket-creel-coble",
+      "name": "Basket creel coble",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "basket-creel-coble",
+      "file": "models/basket-creel-coble.glb",
+      "iconFile": "icons/basket-creel-coble.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "shellfish",
+        "paired-creels",
+        "hand-paddle"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 288,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.425,
+          0,
+          -0.22
+        ],
+        [
+          0.453,
+          0.357,
+          0.22
+        ]
+      ],
+      "bytes": 17632,
+      "sha256": "bb3673506257aa5ed1abe0dee45457450d8635e44be5ca6e9f4dbc24a5f1656f",
+      "iconSha256": "81f5b5ac5857188e8cbd309431a8d70aaf6d5c7ac6467a63aa03806fb1e75571"
+    },
+    {
+      "id": "glass-well-gatherer",
+      "name": "Glass-well gatherer",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "glass-well-gatherer",
+      "file": "models/glass-well-gatherer.glb",
+      "iconFile": "icons/glass-well-gatherer.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "shellfish",
+        "viewing-well",
+        "catamaran"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 488,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.475,
+          0,
+          -0.274
+        ],
+        [
+          0.465,
+          0.456,
+          0.274
+        ]
+      ],
+      "bytes": 35024,
+      "sha256": "c29374f088e6b4d5243235c4696e92a28f258a5b7ee6c226a850eead3c91c502",
+      "iconSha256": "c71665e7cd57f4bfcd97d665ae28daebdb83f6de7481b4fe2128ced494882bc4"
+    },
+    {
+      "id": "tubline-banker",
+      "name": "Tubline banker",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "tubline-banker",
+      "file": "models/tubline-banker.glb",
+      "iconFile": "icons/tubline-banker.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "longline",
+        "open-tubs",
+        "offshore"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 976,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.56,
+          0,
+          -0.185
+        ],
+        [
+          0.56,
+          0.518,
+          0.185
+        ]
+      ],
+      "bytes": 33852,
+      "sha256": "e4973a6eaa7045ffe606adffea7d30d754a927128bcb14b33e237a27c1b773b2",
+      "iconSha256": "549bed2730bc8de1c122591de791146be8c4672fb4a7ea04db0dd087742dbc00"
+    },
+    {
+      "id": "stockfish-rack-smack",
+      "name": "Stockfish rack smack",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "stockfish-rack-smack",
+      "file": "models/stockfish-rack-smack.glb",
+      "iconFile": "icons/stockfish-rack-smack.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "fish",
+        "drying-racks",
+        "catch"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1312,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.61,
+          0,
+          -0.188
+        ],
+        [
+          0.61,
+          0.51,
+          0.188
+        ]
+      ],
+      "bytes": 61920,
+      "sha256": "cbd0fc4631a700c8c84403ddd3b2a8da3b5dbd1ebfe072b3d98fbdec750a3d4c",
+      "iconSha256": "e4d7e3d7ce356c02556fd38115e34fd8ce9fefef7c13da1cfe60fc5d5bd0005b"
+    },
+    {
+      "id": "scallop-grading-punt",
+      "name": "Scallop grading punt",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "scallop-grading-punt",
+      "file": "models/scallop-grading-punt.glb",
+      "iconFile": "icons/scallop-grading-punt.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "scallop",
+        "sorting-chute",
+        "shellfish"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.535,
+          0,
+          -0.217
+        ],
+        [
+          0.535,
+          0.485,
+          0.217
+        ]
+      ],
+      "bytes": 23808,
+      "sha256": "d8df5c46fd71a74c6f2231bb05999c1e8f6953f6bf63df95b4c0d0672f221e95",
+      "iconSha256": "9e455a5454443a088a98703b92aae5b9087f634f689d3f6986450ce5aced03bf"
+    },
+    {
+      "id": "pollen-wing-skiff",
+      "name": "Pollen-wing skiff",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "pollen-wing-skiff",
+      "file": "models/pollen-wing-skiff.glb",
+      "iconFile": "icons/pollen-wing-skiff.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "fishing",
+        "wetland",
+        "seed",
+        "harvest",
+        "canvas-catchers"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.58,
+          0,
+          -0.313
+        ],
+        [
+          0.58,
+          0.431,
+          0.313
+        ]
+      ],
+      "bytes": 21748,
+      "sha256": "63732740025e777e220f3308c15bb08c2437cfa7d8576ee099c4002f44c8eaaa",
+      "iconSha256": "7929983155a2d856a03634ca291755f86920323026238e757c6974e25f8642b4"
+    },
+    {
+      "id": "cord-cradle-canoe",
+      "name": "Cord-cradle canoe",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "cord-cradle-canoe",
+      "file": "models/cord-cradle-canoe.glb",
+      "iconFile": "icons/cord-cradle-canoe.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "hawser",
+        "freight",
+        "open-cradle",
+        "river"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Captain-owned Rainward hawser voyage",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 156,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.57,
+          0,
+          -0.152
+        ],
+        [
+          0.58,
+          0.235,
+          0.152
+        ]
+      ],
+      "bytes": 15212,
+      "sha256": "683699ed777e5175838249affe75b76776a0377d149f9797aa0c9d6a40cfbd66",
+      "iconSha256": "80a69ea3b370bd365ac33af33dff7d71fb237849fc333fa42af038fae8672669"
+    },
+    {
+      "id": "drovers-stock-flat",
+      "name": "Drovers’ stock flat",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "drovers-stock-flat",
+      "file": "models/drovers-stock-flat.glb",
+      "iconFile": "icons/drovers-stock-flat.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "livestock",
+        "pen",
+        "roll-on",
+        "ferry"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 524,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.565,
+          0,
+          -0.25
+        ],
+        [
+          0.565,
+          0.43,
+          0.25
+        ]
+      ],
+      "bytes": 33192,
+      "sha256": "febf9032559b18f3b09ee8383e70d2e886de6b7611e072a6007d28155249771d",
+      "iconSha256": "f7a71ed390329f496effd59003a003c7c29f234c67ef8d6aa4600218a94ca712"
+    },
+    {
+      "id": "roof-tile-gabbard",
+      "name": "Roof-tile gabbard",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "roof-tile-gabbard",
+      "file": "models/roof-tile-gabbard.glb",
+      "iconFile": "icons/roof-tile-gabbard.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "tiles",
+        "ceramic",
+        "bulk",
+        "freight"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 484,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.595,
+          0,
+          -0.22
+        ],
+        [
+          0.595,
+          0.35,
+          0.22
+        ]
+      ],
+      "bytes": 33428,
+      "sha256": "8154c02f0938efbf5788954f3855f8bf13337a8c164e63d8cdb09f4299817634",
+      "iconSha256": "13f32271e76c1a932dddb1022188c8ba0604969b6180fb8272efd4ca2fbbb0b5"
+    },
+    {
+      "id": "lantern-sleeper",
+      "name": "Lantern sleeper ferry",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "lantern-sleeper",
+      "file": "models/lantern-sleeper.glb",
+      "iconFile": "icons/lantern-sleeper.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "passenger",
+        "night",
+        "cabin",
+        "ferry"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 652,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.7,
+          0,
+          -0.22
+        ],
+        [
+          0.7,
+          0.508,
+          0.22
+        ]
+      ],
+      "bytes": 41376,
+      "sha256": "7dfbbc4d71304532bbf8aa16774a0f5b061fdc2f9f755109c764c98600035465",
+      "iconSha256": "afbb25a06f4e0c4a228c7a988378a94a0b25cb187b96d6460615674441ac40c4"
+    },
+    {
+      "id": "vellum-post-yawl",
+      "name": "Vellum post yawl",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "vellum-post-yawl",
+      "file": "models/vellum-post-yawl.glb",
+      "iconFile": "icons/vellum-post-yawl.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "mail",
+        "document",
+        "tubes",
+        "packet"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.475,
+          0,
+          -0.14
+        ],
+        [
+          0.475,
+          0.57,
+          0.14
+        ]
+      ],
+      "bytes": 23812,
+      "sha256": "f3a12b3279c0ff72e2c906e3683dd2920f2c88b87d978fd42c94baad23c3547a",
+      "iconSha256": "22b45b5610f9ef2003d64f1e49c68e5f8db75a2ae89e3e5c154b4476e1d2a4cb"
+    },
+    {
+      "id": "amphora-wherry",
+      "name": "Amphora wherry",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "amphora-wherry",
+      "file": "models/amphora-wherry.glb",
+      "iconFile": "icons/amphora-wherry.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "pottery",
+        "kiln",
+        "fragile",
+        "freight"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 560,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.535,
+          0,
+          -0.205
+        ],
+        [
+          0.535,
+          0.45,
+          0.205
+        ]
+      ],
+      "bytes": 23124,
+      "sha256": "9b239f0509d70f6547f8b7353c6558d2663b9cdae739528443cde7e6b9ea004b",
+      "iconSha256": "ac2e4eae827a38a51cd023bc32989ee99823a96da78421d118d619f64d4cb359"
+    },
+    {
+      "id": "glaziers-twin-float",
+      "name": "Glaziers’ twin float",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "glaziers-twin-float",
+      "file": "models/glaziers-twin-float.glb",
+      "iconFile": "icons/glaziers-twin-float.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "glazing",
+        "easel",
+        "panes",
+        "twin-hull"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 420,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.565,
+          0,
+          -0.279
+        ],
+        [
+          0.554,
+          0.512,
+          0.279
+        ]
+      ],
+      "bytes": 31816,
+      "sha256": "95d0847ca353186891961d7c95ef6767b25ad0f7eff8400d4c082d967c7abf0f",
+      "iconSha256": "0d4f734252372ab0f50fc7c5f4aa108efac0091dacdad2c7c6963d634aee7711"
+    },
+    {
+      "id": "wayside-pilgrim-boat",
+      "name": "Wayside pilgrim boat",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Tideward Coast",
+      "kind": "vehicle",
+      "icon": "wayside-pilgrim-boat",
+      "file": "models/wayside-pilgrim-boat.glb",
+      "iconFile": "icons/wayside-pilgrim-boat.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "passenger",
+        "canopy",
+        "benches"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 760,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.62,
+          0,
+          -0.2
+        ],
+        [
+          0.62,
+          0.53,
+          0.2
+        ]
+      ],
+      "bytes": 46400,
+      "sha256": "67f80f2df969479223db03da58ee7f2f22d223ba81e4eb0b12f9be2fd4c54988",
+      "iconSha256": "0eb47d71d7cdb9abece9029295f2f71981fc3af955fec16c872e04d0d8022461"
+    },
+    {
+      "id": "bolt-spindle-lighter",
+      "name": "Bolt-spindle lighter",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "bolt-spindle-lighter",
+      "file": "models/bolt-spindle-lighter.glb",
+      "iconFile": "icons/bolt-spindle-lighter.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "cloth",
+        "vertical",
+        "reels",
+        "freight"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1472,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.475,
+          0,
+          -0.21
+        ],
+        [
+          0.475,
+          0.498,
+          0.21
+        ]
+      ],
+      "bytes": 49496,
+      "sha256": "2d78f55e4b75582ccf096cde8c9ced26f82833082dcacc11c6c3223bf292e8d9",
+      "iconSha256": "2cf7ed10bcb233bc44ea3437199b602a66fd430ff22ce03ffe0124bc7c4b5879"
+    },
+    {
+      "id": "sapling-nursery-boat",
+      "name": "Sapling nursery boat",
+      "category": "Soundings fleet",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "sapling-nursery-boat",
+      "file": "models/sapling-nursery-boat.glb",
+      "iconFile": "icons/sapling-nursery-boat.svg",
+      "version": 1,
+      "tags": [
+        "soundings",
+        "transport",
+        "orchard",
+        "live",
+        "trees",
+        "transplant"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1148,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.56,
+          0,
+          -0.2
+        ],
+        [
+          0.56,
+          0.67,
+          0.2
+        ]
+      ],
+      "bytes": 42008,
+      "sha256": "57a0de9b979887e96cf8066f9c11d58f9d1e5553da99740265cde201b1678985",
+      "iconSha256": "7463a2a03e67f509b25c37d2d9b97aa47c226146d0b2d0e315dc78fe33a588e2"
+    }
+  ]
+}

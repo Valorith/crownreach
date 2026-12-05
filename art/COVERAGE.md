@@ -5,7 +5,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Primary pack | Families to explore | Target | Produced | Verified¹ | Drive verified² |
 |---|---|---:|---:|---:|---:|
 | Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 4 | 4 | 4 |
-| Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 84 | 84 | 4 |
+| Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 4 | 4 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 4 | 4 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 0 | 0 | 0 |
@@ -26,19 +26,19 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 
 ## Naval fleet mix
 
-The editor’s **Show → Naval fleets** options match the five rows below. Searching also matches the fleet name and each vessel’s role tags. Counts cover verified Fieldworks 03 through 07 pairs. Each record has one primary fleet. A shore prop or crew member cannot fill a vessel slot. Original archives keep their earlier metadata; the catalog index classifies historical records without altering them.
+The editor’s **Show → Naval fleets** options match the five rows below. Searching also matches the fleet name and each vessel’s role tags. Counts cover verified Fieldworks 03 through 08 pairs. Each record has one primary fleet. A shore prop or crew member cannot fill a vessel slot. Original archives keep their earlier metadata; the catalog index classifies historical records without altering them.
 
 | Subfleet | Target | Verified library pairs | Counted toward 96 | Remaining | Ordinary board and next phase |
 |---|---:|---:|---:|---:|---|
-| Fictional combat ships | 26 | 16 | 16 | 10 | Escort, scout and council flagship are unarmed art specimens. First ordinary use needs a public fleet action with a known vessel position. |
-| Fishing and harvesting boats | 20 | 14 | 14 | 6 | Lift-net catamaran, pot-hauler and offshore line fisher are board specimens. A witnessed Marsh catch is a useful future moment to connect a landing boat to a real result. |
-| Cargo and passenger transports | 26 | 16 | 16 | 10 | The relief scow carries an actual packet. The sling lighter carries the existing Rose Steps barge shipment. Candidate passenger, courier and bulk-trade hulls preserve separate silhouettes. |
+| Fictional combat ships | 26 | 26 | 26 | 0 | Escort, scout and council flagship are unarmed art specimens. The line ship, frigate and sloop share the same preview mooring and measured camera distance. Fictional fleet craft are editor specimens. |
+| Fishing and harvesting boats | 20 | 20 | 20 | 0 | Lift-net catamaran, pot-hauler and offshore line fisher are board specimens. A witnessed Marsh catch is a useful future moment to connect a landing boat to a real result. |
+| Cargo and passenger transports | 26 | 26 | 26 | 0 | The relief scow carries an actual packet. The sling lighter carries the existing Rose Steps barge shipment. The cord-cradle canoe carries the captain’s own actual Rainward coils. |
 | Utility and support vessels | 12 | 12 | 12 | 0 | The boarding cutter is the captain’s actual idle harbour vessel on relief-enabled boards. The other support craft are selectable art. |
 | Harbor and navigation | 12 | 26 | 12 | 0 | Galehaven’s sector light is visible in ordinary play. The original register also contains historical crews and shore equipment. |
-| **Total** | **96** | **84** | **70** | **26** | **58 verified hulls and 12 credited harbor assets.** |
+| **Total** | **96** | **110** | **96** | **0** | **84 verified hulls and 12 credited harbor assets.** |
 
 The 14 additional harbor records remain searchable. They carry no target credit. The twelve credited functions are a spar buoy, quay capstan, fog bell, slipway cradle, tide staff, sail drying frame, pontoon stage, mooring dolphin, sheer legs, sector light, chart house and rescue station. The editor can place specimens on the actual 3D board independently of player inventory. A gallery preview does not grant a vessel or introduce combat, fishing or towing mechanics.
 
 ## Next production sequence
 
-Fieldworks 07 brings the fleet to 70 credited pairs. The remaining 26 places split into ten fictional fleet vessels, six fisheries and ten transports. Prioritize regional fisheries and passenger craft with working deck arrangements before commissioning additional patrol silhouettes. Existing harbor and utility quotas are full. Private backup credit requires a separately verified Drive receipt.
+Fieldworks 08 completes the planned Naval roster. The library retains the 14 additional historical harbor entries for searching. The next proposed pack is Farming and Husbandry, starting from the existing four pairs. Prioritize sheaves at a working threshing floor, a winnowing crew, grain storage, a field-edge cart and grazing animals. Tie the first ordinary-board specimen to an observed harvest or granary state. An unplaced editor model confers no yield. Backup credit is recorded on a separate verified Drive receipt.
