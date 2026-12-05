@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {fixture,captain,foundAndOrder,origin} from './fixtures/site-world.mjs'
 
@@ -8,7 +8,15 @@ const f=fixture(), errors=[], contexts=[]
 const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
 let browser
 try{
-  f.migrate();f.seed();f.protectLegacy()
+  f.migrate();if(!process.argv.includes('--desks'))f.seed();f.protectLegacy()
+  if(process.argv.includes('--desks')){
+    f.sql.exec(readFileSync('dist/.openai/drizzle/0004_harbour_register.sql','utf8'))
+    Object.assign(f.env,{CROWNREACH_HARBOUR_REGISTER:'enabled',CROWNREACH_DEVELOPER_SUBJECTS:'panel-maker'})
+    const developer=captain(f);await developer.login('panel-maker')
+    const html=await (await developer.request('/')).text()
+    assert.match(html.slice(html.indexOf('id="desk-account"'),html.indexOf('</dialog>')),/href="\/catalog"/)
+    assert.equal((await developer.request('/catalog')).status,200)
+  }
   const captains=[]
   for(const [i,name] of ['North','South'].entries()){
     const player=captain(f);await player.login(name);captains.push(await foundAndOrder(player,name,i+1))
@@ -57,9 +65,14 @@ try{
     assert.deepEqual(await view(),before)
     await page.getByRole('button',{name:'Show 3D world'}).click();await ready()
     await page.reload();await ready();assert.deepEqual(await view(),before)
+    if(process.argv.includes('--desks')){
+      const {checkDesks}=await import('./fixtures/viewport-desks.mjs')
+      await checkDesks(page,!!i)
+      assert.deepEqual(await view(),before)
+    }
     console.log('PASS '+name+' '+(i?'390x844':'1100x750')+': signed-out root, synthetic consent, WebGL2, 2D chart, 3D return, reload and private charter')
   }
-  assert.equal(f.sql.prepare('SELECT revision FROM crw_sea').get().revision,4)
+  if(!process.argv.includes('--desks'))assert.equal(f.sql.prepare('SELECT revision FROM crw_sea').get().revision,4)
   assert.deepEqual(errors,[])
   console.log('PASS Chrome '+browser.version()+', exact compiled Worker, no listening socket or remote traffic for the game')
 }finally{

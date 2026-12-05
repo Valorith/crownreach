@@ -77,6 +77,7 @@ export const assets = new Map([
   ['/fieldworks-glb.js',['world/fieldworks-glb.js','text/javascript']],
   ['/session.js',['world/network-session.js','text/javascript']],
   ['/', ['world/chart.html','text/html']],
+  ['/captain-desk.js',['world/captain-desk.js','text/javascript']],
   ['/paper-chart.js',['world/paper-chart.js','text/javascript']],
   ['/strategic-atlas.js',['world/strategic-atlas.js','text/javascript']],
   ['/cord-outlets.js',['world/cord-outlets.js','text/javascript']],

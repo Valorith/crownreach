@@ -1227,3 +1227,51 @@ body.world-unconfirmed :is(.salt-confirm,.booking-confirm){display:none!importan
   #voyage .hall-art svg{transition:rotate .28s cubic-bezier(.3,1.7,.55,1),scale .28s cubic-bezier(.3,1.7,.55,1)}
   #voyage #market-open svg{animation:pennant-bob 2.4s ease-in-out infinite}
 }
+
+/* The board owns the viewport. Only the open desk and the engraved chart scroll. */
+html:has(#desk-rail), body:has(#desk-rail) {height:100%; margin:0; overflow:clip; overscroll-behavior:none}
+body:has(#desk-rail) {height:100dvh; display:grid; grid-template-rows:minmax(0,1fr) auto; padding:max(0px,env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left); background:#244844}
+body > #voyage {grid-row:1; height:100%; min-height:0; min-width:0}
+#desk-rail {grid-row:2; display:flex; justify-content:center; align-items:stretch; gap:2px;
+  padding:2px 4px max(2px,env(safe-area-inset-bottom));
+  color:#fff5d9; background:#223f3c; border-top:1px solid #b29b6f}
+#desk-rail button {display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:0;
+  min-height:44px; border:0; border-radius:5px; padding:0 clamp(6px,2vw,22px); background:transparent;
+  color:inherit; font:700 .9rem var(--cr-display); touch-action:manipulation}
+#desk-rail button:hover,#desk-rail button:focus-visible {background:#395d53}
+#desk-rail svg {width:20px; height:20px; fill:none; stroke:#ecca87; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round}
+#graphics-return {position:fixed; z-index:5; inset:auto 8px calc(54px + env(safe-area-inset-bottom)) 8px; pointer-events:none}
+#graphics-return > :not([hidden]) {pointer-events:auto; background:#21423e; color:#fff5d9; padding:8px}
+body:has(#market-hall:not([hidden])) #desk-rail {visibility:hidden}
+#captain-desk {position:fixed; inset:0 0 0 auto; margin:0; padding:0; width:min(30rem,100%);
+  height:100%; max-height:100dvh; max-width:100%; overflow:hidden; border:0; border-left:2px solid #ba9e68;
+  background:#fff8e6; color:#25433f; box-shadow:-8px 0 28px #132e3433}
+#captain-desk[open] {display:flex; flex-direction:column}
+#captain-desk::backdrop {background:rgb(13 36 38 / .25)}
+.desk-bar {display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none;
+  padding:max(7px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 7px 16px;
+  background:#294d46; color:#fff5dd; border-bottom:3px solid #c49e62}
+.desk-bar h2 {margin:0; font:750 1.25rem var(--cr-display)}
+#desk-close {background:#375e55; color:inherit; border-color:#93a999; padding:3px 14px}
+#captain-desk .desk-pages {display:block; width:100%; flex:1 1 auto; min-height:0; margin:0; overflow:auto;
+  overscroll-behavior:contain; scrollbar-gutter:stable; padding:10px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.desk-pages [data-chapter] {min-width:0; overflow-wrap:anywhere}
+.desk-pages [data-chapter][hidden] {display:none}
+.desk-pages select,.desk-pages input {max-width:100%; min-width:0}
+#captain-desk header {display:flex; flex-wrap:wrap; gap:10px; padding:12px; border-radius:8px}
+#captain-desk header a {color:#fff3c6}
+#captain-desk #message {flex:none; margin:0; padding:4px 14px; background:#f4e9ce}
+#captain-desk #message:empty {display:none}
+#desk-rail :focus-visible,#captain-desk :focus-visible {outline:3px solid #b96911; outline-offset:-3px}
+@media(max-width:650px),(max-height:500px) and (pointer:coarse) {
+  #captain-desk {inset:auto 0 0; width:100%; height:min(82dvh,40rem); border:0; border-top:2px solid #b69b65; border-radius:16px 16px 0 0}
+  #desk-rail button {flex:1; padding:0 3px; gap:4px; font-size:.875rem}
+  #desk-rail svg {width:17px; height:17px}
+}
+@media(max-height:450px) {#captain-desk {height:100dvh; border-radius:0}.desk-bar {padding-block:2px}}
+
+.desk-pages .ruler {flex-wrap:wrap; justify-content:flex-start; gap:6px}
+.desk-pages .ruler button {overflow-wrap:normal}
+.desk-pages #clock {flex-basis:100%; order:1}
+.desk-pages #bearings:not([hidden]) {display:grid; grid-template-columns:30px minmax(0,1fr)}
+.desk-pages .bearing-actions {grid-column:2; flex-wrap:wrap}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234b49'/%3E%3Cpath d='m5 21 22-1-5 6H10zM15 18V4l10 14zM12 8 6 18h6z' fill='%23eed49a'/%3E%3C/svg%3E">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>
       The Shared Soundings · Crownreach
     </title>
@@ -64,101 +64,19 @@
         <button type="button" id="moor-found-open" class="moor-entry" hidden></button><button type="submit">Found charter</button></form>
       </div><output id="deck-notice" aria-live="polite"></output>
     </div>
-    <header>
-      <span id="bridge-status" role="status" tabindex="-1" hidden></span>
-      <button type="button" id="paper-fallback" hidden>Open 2D strategic chart</button>
-      <button type="button" id="back-bridge" hidden>Return to 3D coast</button>
-      <span class="seal" aria-hidden="true">
-        ♜
-      </span>
-      <b>
-        Crownreach
-      </b>
-      <span>
-        World pilot · local waters
-      </span>
-    </header>
-    <main>
-      <article>
-        <h1 id="logbook-title" tabindex="-1">
-          The Shared Soundings
-        </h1>
-        <nav id="shipment-ledger" aria-label="Your freight routes" hidden></nav>
-        <div id="entry-anchor"></div>
-        <section id="fishery-ledger" hidden aria-label="Fishworkers’ berth"></section>
-        <section id="jungle-ledger" hidden><h2>The Rainward Weald</h2><h3></h3><div></div></section>
-        <section id="winter-ledger" hidden><h2>The White Reach</h2><h3></h3><div></div></section>
-        <section id="march-ledger" hidden><h2>The Ochre March</h2><h3></h3><div></div></section>
-        <div class="ruler">
-          <button id="works-mode" hidden aria-pressed="false">Storehouses</button>
-          <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
-          <button id="scope" hidden aria-pressed="true">Pearl coast</button>
-          <span id="clock">
-          </span>
-          <button id="bearing-reopen" type="button" hidden>Read tide note</button>
-          <button id="refresh">
-            Refresh chart
-          </button>
-        </div>
-        <section id="bearings" hidden aria-label="Tide bearings">
-          <svg aria-hidden="true" viewBox="-18 -18 36 36" id="bearing-icon"></svg>
-          <div class="bearing-text"><h2 id="bearing-title"></h2><p id="bearing-note" role="status"></p></div>
-          <div class="bearing-actions"><button id="bearing-act" type="button"></button><button id="bearing-fold" type="button">Fold note</button></div>
-        </section>
-        <section id="flood-works" aria-label="Alder flood and ferry works" tabindex="-1" hidden>
-          <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M5 32V14l9-5v17m21 6V14l8-5v17M7 16l30-1M12 20l22-1"/><path class="river" d="M3 30q5-6 10 0t10 0t10 0t12 0M3 37q5-6 10 0t10 0t10 0t12 0"/></svg>
-          <div><h2 id="flood-title"></h2><p id="flood-reading"></p><small id="flood-tender"></small></div>
-          <button type="button" id="file-timber">Send timber</button>
-        </section>
-        <div id="crest-ledger" role="group" hidden></div>
-        <section id="coast-report" hidden aria-label="Coastal dispatch">
-          <h2 id="coast-status"></h2>
-          <p id="coast-detail"></p>
-          <small id="coast-raid"></small>
-        </section>
-        <section id="return-panel" class="return-dispatch" hidden aria-label="Charter dispatch">
-          <div><h2 id="return-title" tabindex="-1" aria-describedby="return-summary"></h2><button type="button" id="ack-return">Mark read</button></div>
-          <p id="return-summary"></p><small id="return-battle"></small>
-          <nav id="return-actions" aria-label="Suggested chart actions"></nav>
-        </section>
-        <section id="home-grain" hidden><div><h2>Harvest dispatch</h2><p id="home-grain-note"></p></div><button type="button" id="home-grain-open">Inspect holding</button></section>
-        <section id="works-banner" hidden><div><h2>The granary charter</h2><p id="works-banner-note"></p></div><a href="#works-desk">Inspect holding</a></section>
-        <section id="packet-banner" hidden aria-label="Relief dispatch">
-          <div><h2 id="packet-head"></h2><p id="packet-dispatch"></p></div><a id="packet-jump" href="#packet-desk">Open manifest ↓</a>
-        </section>
-        <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
-        </svg>
-        <section id="roadstead" hidden tabindex="-1" aria-label="Harbour articles">
-          <svg viewBox="-13 -14 26 28" id="roadstead-seal" aria-hidden="true"></svg>
-          <div><h2 id="roadstead-title"></h2><p id="roadstead-note"></p></div>
-          <button type="button" id="roadstead-act"></button>
-        </section>
-        <details id="passages" hidden>
-          <summary><span>Compare passages</span><small id="passage-ports"></small></summary>
-          <div class="passage-sheet">
-            <div id="passage-options" role="group" aria-label="Preview a course">
-              <button type="button" data-course="outside"><b>Outer waters</b><strong></strong><small></small></button>
-              <button type="button" data-course="sheltered"><b>Inside passage</b><strong></strong><small></small></button>
-            </div>
-            <div class="passage-foot"><span id="passage-difference"></span><a href="#packet-desk">Review manifest ↓</a></div>
-          </div>
-        </details>
-        <section id="berth-register" hidden aria-label="Commission berths">
-          <div class="berth-list"></div>
-          <p id="berth-rule" role="status"></p>
-        </section>
-        <p class="key">
-          ♜ Capital　◇ Estate　 ≋ Forecast surge　 · Free coast
-        </p>
-        <div id="front">
-        </div>
-        <h2>
-          Tide register
-        </h2>
-        <div id="register">
-        </div>
-      </article>
-      <aside>
+    <nav id="desk-rail" aria-label="Captain's tools">
+      <button type="button" data-desk="orders" aria-haspopup="dialog" aria-controls="captain-desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z M8 9h8m-8 4h8m-8 4h5"/></svg>Orders</button>
+      <button type="button" data-desk="waters" aria-haspopup="dialog" aria-controls="captain-desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3z M9 3v15m6-12v15"/></svg>Chart table</button>
+      <button type="button" data-desk="journal" aria-haspopup="dialog" aria-controls="captain-desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14"/></svg>Logbook</button>
+      <button type="button" data-desk="account" aria-haspopup="dialog" aria-controls="captain-desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a8 6 0 0 1 16 0v2z"/></svg>Account</button>
+    </nav>
+    <div id="graphics-return"><span id="bridge-status" role="status" tabindex="-1" hidden></span>
+      <button type="button" id="paper-fallback" hidden>Open 2D strategic chart</button></div>
+    <dialog id="captain-desk" aria-labelledby="desk-title">
+      <div class="desk-bar"><h2 id="desk-title" tabindex="-1">Logbook</h2><button id="desk-close" type="button" aria-label="Close panel">Close</button></div>
+      <main class="desk-pages" tabindex="-1">
+        <div id="desk-orders" data-chapter="orders" hidden>
+<div id="entry-anchor"></div>
         <section id="join" hidden>
           <h2>
             Found a kingdom
@@ -274,6 +192,66 @@
             </button>
           </form>
         </section>
+        </div>
+        <div id="desk-waters" data-chapter="waters" hidden>
+        <nav id="shipment-ledger" aria-label="Your freight routes" hidden></nav>
+        <section id="fishery-ledger" hidden aria-label="Fishworkers’ berth"></section>
+        <section id="jungle-ledger" hidden><h2>The Rainward Weald</h2><h3></h3><div></div></section>
+        <section id="winter-ledger" hidden><h2>The White Reach</h2><h3></h3><div></div></section>
+        <section id="march-ledger" hidden><h2>The Ochre March</h2><h3></h3><div></div></section>
+        <div class="ruler">
+          <button id="works-mode" hidden aria-pressed="false">Storehouses</button>
+          <button id="packet-mode" hidden aria-pressed="false">Relief chart</button>
+          <button id="scope" hidden aria-pressed="true">Pearl coast</button>
+          <span id="clock">
+          </span>
+          <button id="bearing-reopen" type="button" hidden>Read tide note</button>
+          <button id="refresh">
+            Refresh chart
+          </button>
+        </div>
+        <section id="bearings" hidden aria-label="Tide bearings">
+          <svg aria-hidden="true" viewBox="-18 -18 36 36" id="bearing-icon"></svg>
+          <div class="bearing-text"><h2 id="bearing-title"></h2><p id="bearing-note" role="status"></p></div>
+          <div class="bearing-actions"><button id="bearing-act" type="button"></button><button id="bearing-fold" type="button">Fold note</button></div>
+        </section>
+        <section id="flood-works" aria-label="Alder flood and ferry works" tabindex="-1" hidden>
+          <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M5 32V14l9-5v17m21 6V14l8-5v17M7 16l30-1M12 20l22-1"/><path class="river" d="M3 30q5-6 10 0t10 0t10 0t12 0M3 37q5-6 10 0t10 0t10 0t12 0"/></svg>
+          <div><h2 id="flood-title"></h2><p id="flood-reading"></p><small id="flood-tender"></small></div>
+          <button type="button" id="file-timber">Send timber</button>
+        </section>
+        <div id="crest-ledger" role="group" hidden></div>
+        <section id="home-grain" hidden><div><h2>Harvest dispatch</h2><p id="home-grain-note"></p></div><button type="button" id="home-grain-open">Inspect holding</button></section>
+        <section id="works-banner" hidden><div><h2>The granary charter</h2><p id="works-banner-note"></p></div><a href="#works-desk">Inspect holding</a></section>
+        <section id="packet-banner" hidden aria-label="Relief dispatch">
+          <div><h2 id="packet-head"></h2><p id="packet-dispatch"></p></div><a id="packet-jump" href="#packet-desk">Open manifest ↓</a>
+        </section>
+        <svg id="map" viewBox="0 0 1000 640" role="group" aria-label="Kingdoms of the Great Soundings">
+        </svg>
+        <section id="roadstead" hidden tabindex="-1" aria-label="Harbour articles">
+          <svg viewBox="-13 -14 26 28" id="roadstead-seal" aria-hidden="true"></svg>
+          <div><h2 id="roadstead-title"></h2><p id="roadstead-note"></p></div>
+          <button type="button" id="roadstead-act"></button>
+        </section>
+        <details id="passages" hidden>
+          <summary><span>Compare passages</span><small id="passage-ports"></small></summary>
+          <div class="passage-sheet">
+            <div id="passage-options" role="group" aria-label="Preview a course">
+              <button type="button" data-course="outside"><b>Outer waters</b><strong></strong><small></small></button>
+              <button type="button" data-course="sheltered"><b>Inside passage</b><strong></strong><small></small></button>
+            </div>
+            <div class="passage-foot"><span id="passage-difference"></span><a href="#packet-desk">Review manifest ↓</a></div>
+          </div>
+        </details>
+        <section id="berth-register" hidden aria-label="Commission berths">
+          <div class="berth-list"></div>
+          <p id="berth-rule" role="status"></p>
+        </section>
+        <p class="key">
+          ♜ Capital　◇ Estate　 ≋ Forecast surge　 · Free coast
+        </p>
+        <div id="front">
+        </div>
         <section>
           <h2 id="tile-name">
             Chart table
@@ -286,6 +264,26 @@
             Select a holding to inspect its coast.
           </p>
         </section>
+        </div>
+        <div id="desk-journal" data-chapter="journal" hidden>
+        <h1 id="logbook-title" tabindex="-1">
+          The Shared Soundings
+        </h1>
+        <section id="coast-report" hidden aria-label="Coastal dispatch">
+          <h2 id="coast-status"></h2>
+          <p id="coast-detail"></p>
+          <small id="coast-raid"></small>
+        </section>
+        <section id="return-panel" class="return-dispatch" hidden aria-label="Charter dispatch">
+          <div><h2 id="return-title" tabindex="-1" aria-describedby="return-summary"></h2><button type="button" id="ack-return">Mark read</button></div>
+          <p id="return-summary"></p><small id="return-battle"></small>
+          <nav id="return-actions" aria-label="Suggested chart actions"></nav>
+        </section>
+        <h2>
+          Tide register
+        </h2>
+        <div id="register">
+        </div>
         <details>
           <summary>
             Articles of the tide
@@ -305,10 +303,24 @@
         </h2>
         <ul id="houses">
         </ul>
-        <p id="message" role="status">
-        </p>
-      </aside>
-    </main>
+        </div>
+        <div id="desk-account" data-chapter="account" hidden>
+    <header>
+      <button type="button" id="back-bridge" hidden>Return to 3D coast</button>
+      <span class="seal" aria-hidden="true">
+        ♜
+      </span>
+      <b>
+        Crownreach
+      </b>
+      <span>
+        World pilot · local waters
+      </span>
+    </header>
+        </div>
+      </main>
+      <p id="message" role="status"></p>
+    </dialog>
     <script type="module" src="/pilot.js">
     </script>
   </body>

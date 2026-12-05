@@ -1,3 +1,4 @@
+import {openDesk,closeDesk} from '/captain-desk.js'
 import {bankSupply,showSupplyControl,showDowns,showPilotTender,showMillpool,pearlSignal,ferryMarks} from '/supply-line.js'
 import {call,connection} from '/session.js'
 import {cutOffFareNote} from '/foothold.js'
@@ -63,12 +64,12 @@ function readTile(id) {
   function inspectLanding(next,crew){
     readTile(next)
     if(crew!=null){$('target').value=String(next);$('effort').value=String(crew);quote()}
-    $('tile-name').tabIndex=-1;$('tile-name').focus()
+    $('tile-name').tabIndex=-1;openDesk($('tile-name'))
   }
   const bank=bankSupply(state,id,graph)
   showSupplyControl($('bank-log'),bank,id,tiles,{
     inspect:next=>{readTile(next);$('map').querySelector('[data-id="'+next+'"]').focus({preventScroll:true})},
-    plot:(next,crew)=>{readTile(next);$('target').value=String(next);$('effort').value=String(crew);quote();$('effort').focus()},
+    plot:(next,crew)=>{readTile(next);$('target').value=String(next);$('effort').value=String(crew);quote();openDesk($('effort'))},
     watch:async(policy,watchAt)=>{
       try{render(await call('/orders',{tide:state.tide,standing:true,policy,...(watchAt==null?{}:{watchAt})}));readTile(id)}
       catch(error){showError(error)}
@@ -248,7 +249,7 @@ $('found').onsubmit=async e=>{
     const next=await call('/found',{name:$('name').value,...course,path})
     if(path)chooseChart(next.me,next.me.mooring!=null)
     render(next);$('message').textContent='Charter granted.'
-    if(next.relief)$('bearing-act').focus({preventScroll:true})
+    if(next.relief)openDesk($('bearing-act'))
   }catch(err){$('charter-error').textContent=err.message;showError(err);await refresh()}
 }
 $('bearing-act').onclick=async()=>{
@@ -256,29 +257,29 @@ $('bearing-act').onclick=async()=>{
   const item=action.file??action.plot??action.review
   try{
     if(action.review && item.order?.type==='loft-berth'){
-      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-nav').click()}
-      else $('fishery-ledger').scrollIntoView()
+      if(!$('voyage').hidden){closeDesk();$('deck-nav').click()}
+      else openDesk($('fishery-ledger'))
       return
     }
     if(action.review && ['braid','braid-ship','sedge-fit'].includes(item.order?.type)){
       const ledger=$('voyage').hidden
-      if(ledger)$('jungle-ledger').scrollIntoView()
-      else{$('voyage').scrollIntoView();$('deck-jungle').click()}
+      if(ledger)openDesk($('jungle-ledger'))
+      else{closeDesk();$('deck-jungle').click()}
       if(item.order.type==='sedge-fit')$(ledger?'jungle-ledger':'jungle-slip').querySelector('[data-site=plait]')?.click()
       return
     }
     if(action.review && item.order?.type==='winter-run'){
-      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-winter').click()}
-      else $('winter-ledger').scrollIntoView()
+      if(!$('voyage').hidden){closeDesk();$('deck-winter').click()}
+      else openDesk($('winter-ledger'))
       return
     }
     if(action.review && ['regional-load','trade-draw','regional-factor'].includes(item.order?.type)){
-      if(!$('voyage').hidden){$('voyage').scrollIntoView();$('deck-march').click()}
-      else $('march-ledger').scrollIntoView()
+      if(!$('voyage').hidden){closeDesk();$('deck-march').click()}
+      else openDesk($('march-ledger'))
       return
     }
-    if(action.review && item.order?.type==='timber'){$('flood-works').focus();return}
-    if(action.review && item.order?.type==='articles'){$('roadstead').focus();return}
+    if(action.review && item.order?.type==='timber'){openDesk($('flood-works'));return}
+    if(action.review && item.order?.type==='articles'){openDesk($('roadstead'));return}
     if(action.file){
       const saved=await call('/orders',{tide:state.tide,policy:item.policy,order:item.order})
       render(saved);return
@@ -296,12 +297,12 @@ $('bearing-act').onclick=async()=>{
     quote()
     if(action.review){
       const id=item.order?.type==='build'?'works-site':item.order?.type==='pilot'?'pilot-window':item.kind==='packet'?'packet-desk':item.kind==='watch'?'policy':'target'
-      $(id).focus()
+      openDesk($(id))
     }
   }catch(error){showError(error);await refresh();$('bearing-note').textContent=error.message+' Review the current tide before filing.'}
 }
-$('bearing-fold').onclick=()=>{fold(state,true);render(state,false);$('bearing-reopen').focus()}
-$('bearing-reopen').onclick=()=>{fold(state,false);render(state,false);$('bearing-act').focus()}
+$('bearing-fold').onclick=()=>{fold(state,true);render(state,false);openDesk($('bearing-reopen'))}
+$('bearing-reopen').onclick=()=>{fold(state,false);render(state,false);openDesk($('bearing-act'))}
 for(const id of ['map','orders','packet-form','passage-options','works-mode','packet-mode','scope','berth-register','works-site','return-actions','pilot-form']){
   $(id).addEventListener('click',e=>{if(!e.target.closest('[data-compare-swell]')){forgetDraft();if(state)bearings(state)}},true)
   $(id).addEventListener('change',()=>{forgetDraft();if(state)bearings(state)},true)
@@ -359,12 +360,12 @@ function suggest(i) {
   }else if(action.kind==='policy'){
     $('policy').value=action.policy
   }else if(action.kind==='moor'){
-    $('shift-port').value=String(action.tile);$('confirm-moor').focus();return
+    $('shift-port').value=String(action.tile);openDesk($('confirm-moor'));return
   }else{
-    $('map').querySelector('[data-id="'+action.tile+'"]').focus();
+    openDesk($('map').querySelector('[data-id="'+action.tile+'"]'));
     $('message').textContent='Inspecting '+tiles[action.tile].name+'.';return
   }
-  quote();$('send').focus()
+  quote();openDesk($('send'))
   $('message').textContent='Draft ready. Save to file it for the next tide.'
 }
 document.addEventListener('click',e=>{
@@ -385,7 +386,7 @@ $('home-grain-open').onclick=()=>{
   if(!houseMode(state))toggleHouses()
   render(state,true)
   if(tile!=null)readTile(tile)
-  $('works-site').focus({preventScroll:true})
+  openDesk($('works-site'))
 }
 $('works-site').onchange=e=>readTile(Number(e.target.value))
 const showMillPlan=millDesk($('works-desk').querySelector('.mill-plan'),async order=>{
@@ -431,7 +432,7 @@ $('roadstead-act').onclick=async()=>{
       $('target').value=String(p.tile)
       $('effort').value=String(route.holding==null?1+Number(surgePenalty):3)
       quote()
-      $('send').focus()
+      openDesk($('send'))
     }else $('map').querySelector('[data-id="'+p.tile+'"]').focus()
     return
   }
