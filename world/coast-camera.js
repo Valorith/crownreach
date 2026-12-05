@@ -955,7 +955,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function pointOnSea(x,y){ray.setFromCamera(local(x,y),camera);return ray.ray.intersectPlane(sea,new T.Vector3())}
   // Grab the visible landscape at its actual height. Sea is the fallback between islands.
   function sceneHits(){
-    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads&&view?.interregions?.regions[0]?.wellWorks?[yardLoads]:[]),...(stairMesh?[stairMesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
+    return ray.intersectObjects([built.ground,...granaries.values(),...(mill?mill.group.children.filter(m=>m.visible):[]),...(poolModel?poolModel.group.children:[]),...(boundary?[boundary]:[]),...(daymark?[daymark]:[]),...(watchModel?[watchModel]:[]),...(village?[village]:[]),...(inland?[inland.mesh,roadArm]:[]),...(slipMarker?[slipMarker]:[]),...(dray?[dray]:[]),...(reservePiece?.visible?[reservePiece]:[]),...(yardLoads?[yardLoads]:[]),...(stairMesh?[stairMesh]:[]),...(weald?[weald.mesh,sill,rigging,loomWork.shuttle,...loomWork.hanks.filter(o=>o.visible)]:[]),...(north?[north.mesh,ice,rack,...(raft?[raft]:[]),...(company?[company]:[])]:[]),...(caravan?[caravan]:[]),...(paidSalt?.visible?[paidSalt]:[]),...(wharves.visible?[wharves]:[]),...markers.children,...motion.children.filter(o=>o.visible),...cargoScene.children.filter(o=>o.visible)],true)
   }
   function hitsAt(x,y){
     ray.setFromCamera(local(x,y),camera)
@@ -1037,7 +1037,12 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   }
   function faceTarget(hit){
     const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
-    if(!o.visible||(o===yardLoads&&id!=='well'))return
+    if(!o.visible)return
+    if(o===yardLoads&&id!=='well'){
+      const counter=o.userData.roseCounter
+      if(counter&&hit.faceIndex>=counter.firstFace&&hit.faceIndex<counter.endFace)return {region:'rose'}
+      return
+    }
     if(o.userData.regionNode)return {region:o.userData.regionNode}
     const works=o.userData.wardBuilding
     if(works&&hit.faceIndex>=works.firstFace&&hit.faceIndex<works.endFace)return {id,unit:'Reedbank works'}

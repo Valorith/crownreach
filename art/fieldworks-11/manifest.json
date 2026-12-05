@@ -1,0 +1,885 @@
+{
+  "collection": "fieldworks-11",
+  "source": "art/fieldworks-11/models.mjs",
+  "modelSources": [
+    "art/fieldworks-11/market-row.mjs",
+    "art/fieldworks-11/counting-house.mjs"
+  ],
+  "boardSource": "world/salt-counter.js",
+  "iconSources": [
+    "world/market-row-marks.js",
+    "world/counting-house-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "reed-parasol-teahouse",
+      "name": "Reed parasol tea stall",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "reed-parasol-teahouse",
+      "file": "models/reed-parasol-teahouse.glb",
+      "iconFile": "icons/reed-parasol-teahouse.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "stall",
+        "tea",
+        "refreshment",
+        "parasol",
+        "service"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1424,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.484,
+          0,
+          -0.467
+        ],
+        [
+          0.378,
+          0.82,
+          0.343
+        ]
+      ],
+      "bytes": 68276,
+      "sha256": "8c32663f3904243a2e47261f5f2bddd5aa3267272132921882e2f0f8a3f0d019",
+      "iconSha256": "c3d69ace9be710f8e88afcaab1c8fca66ab6be4fc49c595105402bbd6eb4200f"
+    },
+    {
+      "id": "indigo-dyers-alcove",
+      "name": "Indigo dyer’s alcove",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "indigo-dyers-alcove",
+      "file": "models/indigo-dyers-alcove.glb",
+      "iconFile": "icons/indigo-dyers-alcove.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "indigo",
+        "dyer",
+        "vaulted",
+        "alcove"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1060,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.318,
+          0,
+          -0.249
+        ],
+        [
+          0.318,
+          0.667,
+          0.388
+        ]
+      ],
+      "bytes": 82388,
+      "sha256": "48dfd145614537a6266a92bb31f3bca0416804be205a459d624983d0a9251ee0",
+      "iconSha256": "d3401f479683945cba7a78d47ec6ac53035ec5b492cf62cea4170cd95fbbc447"
+    },
+    {
+      "id": "ice-boot-fitter",
+      "name": "Winter boot fitter",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "ice-boot-fitter",
+      "file": "models/ice-boot-fitter.glb",
+      "iconFile": "icons/ice-boot-fitter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "outfitter",
+        "winter",
+        "boots",
+        "merchant"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1906,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.261,
+          0,
+          -0.167
+        ],
+        [
+          0.161,
+          0.543,
+          0.222
+        ]
+      ],
+      "bytes": 75392,
+      "sha256": "7630f72c8cc0600e0f7aef1b0ed3a7c5c6049e87deaa9b0dad371d9ccbcbf62c",
+      "iconSha256": "3cc92fd0442e04b0ad9b447bd1551bb8d8f2d77d528931e1b2599b7972f76a03"
+    },
+    {
+      "id": "rush-mat-weaver",
+      "name": "Rush mat weaver",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "rush-mat-weaver",
+      "file": "models/rush-mat-weaver.glb",
+      "iconFile": "icons/rush-mat-weaver.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "mat",
+        "weaving",
+        "rush",
+        "ground",
+        "loom"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2168,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.341,
+          0,
+          -0.201
+        ],
+        [
+          0.359,
+          0.479,
+          0.192
+        ]
+      ],
+      "bytes": 115216,
+      "sha256": "917ec8feca07ca64b83e73dc5ba524890ab362be7212ac7605e9de6e9affc494",
+      "iconSha256": "f1f564e6538c7c4db1028652512a7255dcd4506371603d2392a317d30573c1f3"
+    },
+    {
+      "id": "fish-auction-caller",
+      "name": "Fish auction caller",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "fish-auction-caller",
+      "file": "models/fish-auction-caller.glb",
+      "iconFile": "icons/fish-auction-caller.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "fish",
+        "market",
+        "service",
+        "auctioneer",
+        "caller",
+        "paddle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1492,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.213
+        ],
+        [
+          0.19,
+          0.774,
+          0.19
+        ]
+      ],
+      "bytes": 47460,
+      "sha256": "a9529816ce03ba6ddd97edda4eeb175f818db1afb146a93110b6703f59727261",
+      "iconSha256": "ba52bae12b75190a05454b69496252e5547490b5fd6212c61e41148707903274"
+    },
+    {
+      "id": "folding-scribe-desk",
+      "name": "Letter writer’s folding desk",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "folding-scribe-desk",
+      "file": "models/folding-scribe-desk.glb",
+      "iconFile": "icons/folding-scribe-desk.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "scribe",
+        "letters",
+        "ink",
+        "writing"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1388,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.318,
+          0,
+          -0.191
+        ],
+        [
+          0.259,
+          0.653,
+          0.315
+        ]
+      ],
+      "bytes": 97092,
+      "sha256": "0341c86480a7ee04b5c024940c38012eee7a835bb7cfb235e016f5db82c30079",
+      "iconSha256": "94680ef21928718dd0aa2e4f7e718be109da8963ca5d37402b7c92c66956e35c"
+    },
+    {
+      "id": "market-barber-chair",
+      "name": "Market barber’s chair",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "market-barber-chair",
+      "file": "models/market-barber-chair.glb",
+      "iconFile": "icons/market-barber-chair.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "barber",
+        "chair",
+        "mirror",
+        "basin"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 972,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.185,
+          0,
+          -0.201
+        ],
+        [
+          0.307,
+          0.691,
+          0.203
+        ]
+      ],
+      "bytes": 56548,
+      "sha256": "f9fa94876521ad1765d04a2b7ed2e63b0c62ef54fc252a4be4b812a69ca35ba3",
+      "iconSha256": "75ab299ccb3ce9997470ab5f54c1c67c57d8591116671a25f887709d5905ecf5"
+    },
+    {
+      "id": "treadle-grinder",
+      "name": "Itinerant grinder’s wheel",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "treadle-grinder",
+      "file": "models/treadle-grinder.glb",
+      "iconFile": "icons/treadle-grinder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "grinder",
+        "stone",
+        "treadle",
+        "repairs"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 728,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.293,
+          0,
+          -0.152
+        ],
+        [
+          0.264,
+          0.596,
+          0.157
+        ]
+      ],
+      "bytes": 45224,
+      "sha256": "a6417f16222f63e9018c2a4d71421ae7f6a1c1891786b9afc0d46f476ea6a2eb",
+      "iconSha256": "ba5456b8e4669b8ceec6ee3cc260637d04bba4855149c2316d0e6481dedb6c6c"
+    },
+    {
+      "id": "twin-market-arcade",
+      "name": "Twin market arcade",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "twin-market-arcade",
+      "file": "models/twin-market-arcade.glb",
+      "iconFile": "icons/twin-market-arcade.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "architecture",
+        "covered",
+        "arcade",
+        "twin",
+        "passage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1316,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.6,
+          0,
+          -0.235
+        ],
+        [
+          0.564,
+          0.72,
+          0.278
+        ]
+      ],
+      "bytes": 59700,
+      "sha256": "30e7f39c9799b2965eca4b78ac76d6c49645bb760232fd19b9843eacfc9e276a",
+      "iconSha256": "4b5d162f5f71db8adb00df76189ad37a899ab9a6ae56e3b70b4f96496b29623f"
+    },
+    {
+      "id": "flatbread-oven-cart",
+      "name": "Flatbread oven cart",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "flatbread-oven-cart",
+      "file": "models/flatbread-oven-cart.glb",
+      "iconFile": "icons/flatbread-oven-cart.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "market",
+        "service",
+        "baker",
+        "flatbread",
+        "oven",
+        "street",
+        "cart"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1420,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.31,
+          0,
+          -0.201
+        ],
+        [
+          0.406,
+          0.537,
+          0.201
+        ]
+      ],
+      "bytes": 67076,
+      "sha256": "2cbba3f385bdb154446ae489a67868f99a977fb2d1cc6957f9fd4ea19a09992c",
+      "iconSha256": "17ec89b1d66b58d0bc5f08e13e60c7236c747819d7d93da91454d4fba5d846d1"
+    },
+    {
+      "id": "salt-sample-counter",
+      "name": "Rose salt sample counter",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "salt-sample-counter",
+      "file": "models/salt-sample-counter.glb",
+      "iconFile": "icons/salt-sample-counter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "public",
+        "rose",
+        "salt",
+        "sample",
+        "counter",
+        "stock",
+        "trays",
+        "seller"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Public Rose Steps sample counter with current available salt lots",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 288,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.24
+        ],
+        [
+          0.41,
+          0.541,
+          0.248
+        ]
+      ],
+      "bytes": 27100,
+      "sha256": "7db31dec57819442a2a1ec7bb2e1849504930725fbe3ceca40b5d454aefbaf1a",
+      "iconSha256": "0e658e649724dd82211dfc484521f3ae6fbdedacd2a66b33ca64df351710b1d0"
+    },
+    {
+      "id": "counting-runnel",
+      "name": "Teller’s counting board",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "counting-runnel",
+      "file": "models/counting-runnel.glb",
+      "iconFile": "icons/counting-runnel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "cash",
+        "coins",
+        "counting",
+        "desk",
+        "channels",
+        "teller",
+        "abacus"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 676,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.327,
+          0,
+          -0.218
+        ],
+        [
+          0.327,
+          0.335,
+          0.218
+        ]
+      ],
+      "bytes": 37268,
+      "sha256": "b8ea31c1e48cba803f6d26bd81d64afa05756b1d14fdb784c88f300cd12fc9df",
+      "iconSha256": "c52b76961f91be14a1128a5a534832785d71c0c9b128a5235e8bd7d924b17883"
+    },
+    {
+      "id": "nested-peck-measures",
+      "name": "Graduated peck measures",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "nested-peck-measures",
+      "file": "models/nested-peck-measures.glb",
+      "iconFile": "icons/nested-peck-measures.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "graduated",
+        "peck",
+        "measure",
+        "grain",
+        "volumes",
+        "copper",
+        "cups"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1248,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.389,
+          0,
+          -0.256
+        ],
+        [
+          0.31,
+          0.367,
+          0.255
+        ]
+      ],
+      "bytes": 45292,
+      "sha256": "5770079a7d8cf47a6b88961aa505ef2497ba5f124ebf92bd3ccfac2f6fc74b89",
+      "iconSha256": "d095e0b2e46f9e6725f91bbbc52435d761a4137d3c78c115131083096d65fa2c"
+    },
+    {
+      "id": "platform-weigher",
+      "name": "Freight platform weigher",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "platform-weigher",
+      "file": "models/platform-weigher.glb",
+      "iconFile": "icons/platform-weigher.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "platform",
+        "weight",
+        "dial",
+        "freight",
+        "bulk",
+        "scales"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 392,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.365,
+          0,
+          -0.252
+        ],
+        [
+          0.43,
+          0.699,
+          0.271
+        ]
+      ],
+      "bytes": 22508,
+      "sha256": "4d1ca9b4c10861070b1f5c52d4bc4701e4080798af44ba6dcf9294d807b1e783",
+      "iconSha256": "79fd559622e056f017e0b500847b91cb1a9709d7d7352624915e3c1320a30db8"
+    },
+    {
+      "id": "tap-cask-stillage",
+      "name": "Tap cask and stillage",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "tap-cask-stillage",
+      "file": "models/tap-cask-stillage.glb",
+      "iconFile": "icons/tap-cask-stillage.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "cask",
+        "tap",
+        "stillage",
+        "basin",
+        "cooper",
+        "liquid",
+        "sample"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 764,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.235,
+          0,
+          -0.247
+        ],
+        [
+          0.235,
+          0.479,
+          0.439
+        ]
+      ],
+      "bytes": 36760,
+      "sha256": "2accda2619c24ae87a78f015034f94640f5cef429888a4098f1a134eaabf9fc7",
+      "iconSha256": "e08e2df5f2613495befde840565bc3b5119b8b2663169054e0e04da6d2c36cc9"
+    },
+    {
+      "id": "spice-carousel",
+      "name": "Six-bin spice carousel",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "spice-carousel",
+      "file": "models/spice-carousel.glb",
+      "iconFile": "icons/spice-carousel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "spices",
+        "six",
+        "compartments",
+        "samples",
+        "display",
+        "turntable"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 758,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.318,
+          0,
+          -0.322
+        ],
+        [
+          0.318,
+          0.462,
+          0.322
+        ]
+      ],
+      "bytes": 36076,
+      "sha256": "a0d1c02141add6d4cb054c8f8be355e0153f48a363bb56b5d41533890672c287",
+      "iconSha256": "a49bf1df125dcc014784c73fc1829122e8f03fda7625d91c3cdd0652c7998118"
+    },
+    {
+      "id": "ice-fish-slab",
+      "name": "Fishmonger’s ice slab",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-fish-slab",
+      "file": "models/ice-fish-slab.glb",
+      "iconFile": "icons/ice-fish-slab.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "fishmonger",
+        "fish",
+        "ice",
+        "slab",
+        "drain",
+        "seafood"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 552,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.336,
+          0,
+          -0.206
+        ],
+        [
+          0.336,
+          0.316,
+          0.211
+        ]
+      ],
+      "bytes": 29100,
+      "sha256": "49a519a7f04398f30db58133df0d7dab7df3f074a1bc8e37f9a9a27c7b3dfea2",
+      "iconSha256": "4a26b45d82ee225866ac7bbd6d997f847a2b00238d63cecad5a72f1b51144c11"
+    },
+    {
+      "id": "seal-lever",
+      "name": "Merchant’s seal press",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "seal-lever",
+      "file": "models/seal-lever.glb",
+      "iconFile": "icons/seal-lever.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "receipt",
+        "sealing",
+        "wax",
+        "letter",
+        "press",
+        "lever",
+        "dies"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 360,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.151,
+          0,
+          -0.215
+        ],
+        [
+          0.151,
+          0.632,
+          0.333
+        ]
+      ],
+      "bytes": 19316,
+      "sha256": "12bdc383413d7077becd7c1e6c10b3b999ea0d6f12b5d1b8d63c454e24698008",
+      "iconSha256": "11f4e3c22fdf2afafb10823570700c811e6e8f20878af1c0011363c99d721ce0"
+    },
+    {
+      "id": "parcel-roller-bed",
+      "name": "Parcel roller bed",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "parcel-roller-bed",
+      "file": "models/parcel-roller-bed.glb",
+      "iconFile": "icons/parcel-roller-bed.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "parcel",
+        "handling",
+        "roller",
+        "chute",
+        "brake",
+        "sorting"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 388,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.31,
+          0,
+          -0.188
+        ],
+        [
+          0.31,
+          0.408,
+          0.188
+        ]
+      ],
+      "bytes": 22096,
+      "sha256": "8b6991706cee3fe2dfa9eb431c4fb272f913f3d39fbf9615968b5cfd0a065605",
+      "iconSha256": "1ade7722af056f6f93ecfbeef437e2a1e6b2dc7c82a610fea5c063cfd08266f1"
+    },
+    {
+      "id": "bonded-bale-cage",
+      "name": "Bonded bale cage",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "bonded-bale-cage",
+      "file": "models/bonded-bale-cage.glb",
+      "iconFile": "icons/bonded-bale-cage.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-11",
+        "market-day",
+        "bonded",
+        "storage",
+        "guarded",
+        "bale",
+        "cage",
+        "lock",
+        "enclosure"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 732,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.221
+        ],
+        [
+          0.255,
+          0.58,
+          0.226
+        ]
+      ],
+      "bytes": 42168,
+      "sha256": "b7c32254e2943078c46cd1cb826e8582f08bc7a7f81ce46526187d8462237285",
+      "iconSha256": "b791c1e2dfe337bb893112ff542b9bd261d6216d1afcff3efd4dcca4fd67ad39"
+    }
+  ]
+}

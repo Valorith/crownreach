@@ -11,12 +11,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
+MARKET_DAY = "--market-day" in sys.argv[1:]
 HUSBANDRY = "--husbandry" in sys.argv[1:]
 FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
-OPENWATER = HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+OPENWATER = MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
+PACK = "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -98,15 +99,19 @@ def main(dest):
         sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/grist-hopper.js",
                    "world/croft-marks.js", "world/pasture-marks.js"]
         sources += ["art/fieldworks-10/" + name for name in ["README.md", "models.mjs", "croft.mjs", "pasture.mjs"]]
-    if ROADSTEAD or SOUNDINGS or FARMSTEAD or HUSBANDRY:
+    if MARKET_DAY:
+        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/salt-counter.js",
+                   "world/market-row-marks.js", "world/counting-house-marks.js"]
+        sources += ["art/fieldworks-11/" + name for name in ["README.md", "models.mjs", "market-row.mjs", "counting-house.mjs"]]
+    if MARKET_DAY or ROADSTEAD or SOUNDINGS or FARMSTEAD or HUSBANDRY:
         # Enough of the licensed dependency to rebuild offline, without bundling a dependency cache.
         sources += ["node_modules/three/" + name for name in
                     ["LICENSE", "package.json", "build/three.module.js", "build/three.core.js",
                      "examples/jsm/geometries/RoundedBoxGeometry.js"]]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    title = b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
-    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
+    title = b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
             name = item[path]
@@ -129,11 +134,13 @@ def main(dest):
         names = ["field-and-fold.png", "mill-idle-390.png", "mill-transfer-1120.png", "mill-transfer-390.png", "editor-390.png"]
     if HUSBANDRY:
         names = ["pasture-and-mill.png", "parish-1120.png", "mill-idle-390.png", "mill-transfer-1120.png", "mill-transfer-390.png", "editor-390.png"]
+    if MARKET_DAY:
+        names = ["market-day.png", "salt-counter-1120.png", "salt-quote-390.png", "editor-390.png", "board-desktop.png"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     dest.mkdir(parents=True, exist_ok=False)
     archive(dest / "editable-source.zip", source)
     archive(dest / "game-ready.zip", exports)
-    if SOUNDINGS or ROADSTEAD or FARMSTEAD or HUSBANDRY:
+    if MARKET_DAY or SOUNDINGS or ROADSTEAD or FARMSTEAD or HUSBANDRY:
         with TemporaryDirectory(prefix=PACK + "-restore-", dir=dest.parent) as temporary:
             restored = Path(temporary)
             with ZipFile(dest / "editable-source.zip") as editable:

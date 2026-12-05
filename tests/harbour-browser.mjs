@@ -27,7 +27,7 @@ try{
   const admin=await profile('steward',1180),player=await profile('sailor',390)
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
   assert.equal(await admin.locator('#asset-grid figure').count(),24)
-  const total=188
+  const total=208
   for(let shown=24;shown<total;shown+=24){
     const more=Math.min(24,total-shown)
     await admin.getByRole('button',{name:'Show '+more+' more assets',exact:true}).click()
@@ -46,9 +46,11 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[250,250])
-  await admin.locator('#asset-filter').selectOption('unit');assert.equal(await admin.locator('#asset-grid figure').count(),13)
-  await admin.locator('#asset-search').fill('ice');assert.equal(await admin.locator('#asset-grid figure').count(),1)
+  });assert.deepEqual(silhouettes,[270,270])
+  const curated=await admin.evaluate(async()=>await (await fetch('/catalog/miniatures')).json())
+  await admin.locator('#asset-filter').selectOption('unit')
+  assert.equal(await admin.locator('#asset-grid figure').count(),Math.min(24,curated.filter(item=>item.kind==='unit').length))
+  await admin.locator('#asset-search').fill('ice surveyor');assert.equal(await admin.locator('#asset-grid figure').count(),1)
   await admin.locator('#asset-filter').selectOption('');await admin.locator('#asset-search').fill('')
   await admin.locator('#art-cabinet').scrollIntoViewIfNeeded();await admin.locator('#art-cabinet').screenshot({path:out+'/cabinet.png'})
   await admin.locator('#import-tools summary').click()
@@ -111,7 +113,7 @@ try{
   for(const width of [1180,390]){
     await admin.setViewportSize({width,height:844})
     await admin.locator('#asset-search').fill('Commerce')
-    assert.equal(await admin.locator('#asset-grid figure').count(),4)
+    assert.equal(await admin.locator('#asset-grid figure').count(),Math.min(24,curated.filter(item=>item.primaryPack==='commerce-markets').length))
     const show=admin.getByRole('link',{name:'Preview Beam scales on board'})
     await show.focus()
     if(width===390)await admin.locator('#art-cabinet').screenshot({path:'outputs/fieldworks-03/editor-390.png'})
