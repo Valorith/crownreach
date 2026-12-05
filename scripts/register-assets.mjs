@@ -17,7 +17,7 @@ export async function registerAssets(at){
     desk[url]=[type+'; charset=utf-8',body]
   }
   const collection=[]
-  for(const folder of ['fieldworks-01','fieldworks-02','fieldworks-03','fieldworks-04','fieldworks-05','fieldworks-06','fieldworks-07','fieldworks-08','fieldworks-09','fieldworks-10','fieldworks-11','fieldworks-12','fieldworks-13','fieldworks-14','fieldworks-15','fieldworks-16','fieldworks-17','fieldworks-18','fieldworks-19','fieldworks-20','fieldworks-21','fieldworks-22','fieldworks-23','fieldworks-24','fieldworks-25','fieldworks-26','fieldworks-27','fieldworks-28','fieldworks-29','fieldworks-30','fieldworks-31','fieldworks-32','fieldworks-33','fieldworks-34','fieldworks-35']){
+  for(const folder of ['fieldworks-01','fieldworks-02','fieldworks-03','fieldworks-04','fieldworks-05','fieldworks-06','fieldworks-07','fieldworks-08','fieldworks-09','fieldworks-10','fieldworks-11','fieldworks-12','fieldworks-13','fieldworks-14','fieldworks-15','fieldworks-16','fieldworks-17','fieldworks-18','fieldworks-19','fieldworks-20','fieldworks-21','fieldworks-22','fieldworks-23','fieldworks-24','fieldworks-25','fieldworks-26','fieldworks-27','fieldworks-28','fieldworks-29','fieldworks-30','fieldworks-31','fieldworks-32','fieldworks-33','fieldworks-34','fieldworks-35','fieldworks-36']){
     const manifest=JSON.parse(await source('art/'+folder+'/manifest.json','utf8'))
     for(const model of manifest.models){
       const thumb='/catalog/miniatures/'+model.id+(model.iconFile?'.svg':'.png')

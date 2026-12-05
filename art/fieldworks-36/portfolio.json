@@ -1,0 +1,121 @@
+{
+  "baseline": "a2fda09b68581ab39a8cd3b44412cd3bb00abb89",
+  "v25": "df27f2c9a54f70f235003a82c4deddf903796295",
+  "modelIds": 824,
+  "uniqueGlbDigests": 824,
+  "oldModelsVerified": 14,
+  "inV25": 778,
+  "primaryPairs": 810,
+  "credited": 796,
+  "modelReferencedIconIds": 816,
+  "registryIconIds": 886,
+  "retainedBaselineIconIds": 76,
+  "unassignedLegacyModels": 14,
+  "categories": {
+    "land-military": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 4,
+      "fieldworks35": 20,
+      "fieldworks36": 26
+    },
+    "naval-harbors": {
+      "paired": 110,
+      "credited": 96,
+      "inV25": 110,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "farming-husbandry": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "commerce-markets": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "overland-logistics": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "civil-waterworks": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "towns-housing": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "civic-services-governance": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "crafting-industry": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "mining-quarrying-forestry": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "exploration-diplomacy-frontiers": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "terrain-landmarks": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "flora-wildlife": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "weather-recovery": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    },
+    "culture-faith-festivals": {
+      "paired": 50,
+      "credited": 50,
+      "inV25": 50,
+      "fieldworks35": 0,
+      "fieldworks36": 0
+    }
+  }
+}

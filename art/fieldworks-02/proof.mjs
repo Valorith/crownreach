@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--castleyard',36,'LAND MILITARY AND FORTIFICATIONS','castleyard-shelf'],
   ['--watchyard',35,'CAMP AND CASTLE YARD','watchyard-shelf'],
   ['--traditions',34,'CULTURE, FAITH AND FESTIVALS','traditions-shelf'],
   ['--festivals',33,'CULTURE, FAITH AND FESTIVALS','festival-shelf'],
@@ -48,11 +49,12 @@ const manifest=JSON.parse(await readFile(new URL('manifest.json',source)))
 // A completion plate renders both collections under the same camera convention.
 let models=manifest.models
 const earlierMedia=new Map()
-if(number===24){
+if(number===24||number===36){
   const previous=[]
-  for(const [dir,count] of [['fieldworks-04',2],['fieldworks-23',20]]){
+  const earlier=number===36?[['fieldworks-03',4],['fieldworks-35',20]]:[['fieldworks-04',2],['fieldworks-23',20]]
+  for(const [dir,count] of earlier){
     const from=new URL('../'+dir+'/',base)
-    const rows=JSON.parse(await readFile(new URL('manifest.json',from))).models.filter(m=>m.primaryPack==='civil-waterworks')
+    const rows=JSON.parse(await readFile(new URL('manifest.json',from))).models.filter(m=>m.primaryPack===(number===36?'land-military':'civil-waterworks'))
     assert.equal(rows.length,count)
     for(const item of rows)for(const path of [item.file,item.iconFile])earlierMedia.set(path,from)
     previous.push(...rows)

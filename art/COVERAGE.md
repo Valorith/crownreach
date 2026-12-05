@@ -4,7 +4,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 
 | Primary pack | Families to explore | Target | Produced | Verified¹ | Drive verified² |
 |---|---|---:|---:|---:|---:|
-| Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 24 | 24 | 4 |
+| Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 50 | 50 | 4 |
 | Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 50 | 50 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
@@ -103,3 +103,5 @@ Fieldworks 33 opens Culture, Faith and Festivals with five developer specimens p
 Fieldworks 34 completes the collection with 30 additional regional specimens. [Full shelf and verification](fieldworks-34/README.md).
 
 Fieldworks 35 adds 20 regional Land Military and Fortifications specimens to the four historic pairs. [Camp and castle yard gallery notes](fieldworks-35/README.md).
+
+Fieldworks 36 completes Land Military and Fortifications and the 15-category collection. The [portfolio audit and gallery notes](fieldworks-36/README.md) reconcile credits, historical models and registry icons.
