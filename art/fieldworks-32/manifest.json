@@ -1,0 +1,1302 @@
+{
+  "collection": "fieldworks-32",
+  "source": "art/fieldworks-32/models.mjs",
+  "modelSources": [
+    "art/fieldworks-32/recovery.mjs"
+  ],
+  "iconSources": [
+    "world/recovery-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shutter-cradle",
+      "name": "Storm shutter cradle",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "shutter-cradle",
+      "file": "models/shutter-cradle.glb",
+      "iconFile": "icons/shutter-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "storm",
+        "shutter",
+        "spare",
+        "boards",
+        "glazing",
+        "recovery"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 840,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.193,
+          0,
+          -0.161
+        ],
+        [
+          0.193,
+          0.401,
+          0.161
+        ]
+      ],
+      "bytes": 69352,
+      "sha256": "569171d07cf469a95e079a2beb617cf7696c202186cb289060d4b8eb762b3c89",
+      "iconSha256": "43814ee40010ceb82a9035b83ef01914db3c525f21eba2fdb3fb7f6b4190e449"
+    },
+    {
+      "id": "quayside-bailing-wheel",
+      "name": "Quayside bailing wheel",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "quayside-bailing-wheel",
+      "file": "models/quayside-bailing-wheel.glb",
+      "iconFile": "icons/quayside-bailing-wheel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "flood",
+        "bilge",
+        "bailing",
+        "drum",
+        "handwheel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.143,
+          0,
+          -0.167
+        ],
+        [
+          0.215,
+          0.421,
+          0.167
+        ]
+      ],
+      "bytes": 85380,
+      "sha256": "c81004f7868b82ef7df6800b367e3c229c505fd0c88e9375d90fe4a2d4d2617d",
+      "iconSha256": "d05345d7d575856d705fef74ef7f7a2cc49e4ce259ec30adf645ad1e9bbaa6b7"
+    },
+    {
+      "id": "storm-glass-drying-cabinet",
+      "name": "Storm-glass drying cabinet",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "storm-glass-drying-cabinet",
+      "file": "models/storm-glass-drying-cabinet.glb",
+      "iconFile": "icons/storm-glass-drying-cabinet.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "lantern",
+        "glazing",
+        "storm",
+        "drying",
+        "cabinet",
+        "louvres"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 756,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.176,
+          0,
+          -0.125
+        ],
+        [
+          0.176,
+          0.425,
+          0.125
+        ]
+      ],
+      "bytes": 69180,
+      "sha256": "8311cb0a4ebed7c0469c45f7d12a9624ea097e299b224664b4477f0f94fc1acf",
+      "iconSha256": "6999404a375c4db3be936e1df2b48d5c02284a5592ce84f8fea3961d6c6ff97d"
+    },
+    {
+      "id": "reef-line-dryer",
+      "name": "Reef-line dryer",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "reef-line-dryer",
+      "file": "models/reef-line-dryer.glb",
+      "iconFile": "icons/reef-line-dryer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "storm",
+        "rescue",
+        "line",
+        "upright",
+        "winding",
+        "swift"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1016,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.18,
+          0,
+          -0.174
+        ],
+        [
+          0.18,
+          0.421,
+          0.174
+        ]
+      ],
+      "bytes": 61780,
+      "sha256": "8e7db4afc102bebd5495eb4484ae7bdf9de9360bc514e686064bfa1c4ec8d68b",
+      "iconSha256": "1921d4e8c822d84960a367aaf8994fee56ccc2488aef9a4fd749b4d0f6335aa5"
+    },
+    {
+      "id": "beach-scour-fascine",
+      "name": "Beach scour fascine",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "beach-scour-fascine",
+      "file": "models/beach-scour-fascine.glb",
+      "iconFile": "icons/beach-scour-fascine.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "erosion",
+        "dune",
+        "brush",
+        "sand",
+        "fence",
+        "storm"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 704,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.235,
+          0,
+          -0.166
+        ],
+        [
+          0.235,
+          0.194,
+          0.112
+        ]
+      ],
+      "bytes": 37404,
+      "sha256": "67d684bcc2e32be9aebaad91df4816668648f5cd36ebe38e049591035cfa6754",
+      "iconSha256": "0b4881e398b9dfeb396527107187efa6542859a291a3bfe34e412c94a35b46de"
+    },
+    {
+      "id": "breakwater-sandbag-step",
+      "name": "Breakwater sandbag step",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "breakwater-sandbag-step",
+      "file": "models/breakwater-sandbag-step.glb",
+      "iconFile": "icons/breakwater-sandbag-step.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "temporary",
+        "seawall",
+        "breach",
+        "ballast",
+        "bag",
+        "wall"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1100,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.3,
+          0,
+          -0.108
+        ],
+        [
+          0.3,
+          0.22,
+          0.109
+        ]
+      ],
+      "bytes": 31464,
+      "sha256": "a460cb2229070196c923775a354850475bd56e593e336eb0421377bff77341ba",
+      "iconSha256": "c01cbc7be26f0940261f93581795b78cd49dc4c27f0e86ceafcc1d5c7bfcbd01"
+    },
+    {
+      "id": "saltwash-rinsing-sink",
+      "name": "Saltwash rinsing sink",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "saltwash-rinsing-sink",
+      "file": "models/saltwash-rinsing-sink.glb",
+      "iconFile": "icons/saltwash-rinsing-sink.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "spray",
+        "salt",
+        "rinse",
+        "basin",
+        "pump",
+        "salvage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 432,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.205,
+          0,
+          -0.166
+        ],
+        [
+          0.166,
+          0.325,
+          0.166
+        ]
+      ],
+      "bytes": 28432,
+      "sha256": "bf39e45fbf097b7a7cc2f57594ee62e009ff32ddb95ba3097b0edda43ee65ccf",
+      "iconSha256": "c446c1c608f6b68e9155619750855a659db94daf9b650296c65f71c9762a65e3"
+    },
+    {
+      "id": "sailcloth-roof-patch",
+      "name": "Sailcloth roof patch",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "sailcloth-roof-patch",
+      "file": "models/sailcloth-roof-patch.glb",
+      "iconFile": "icons/sailcloth-roof-patch.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "storm",
+        "repair",
+        "roof",
+        "battens",
+        "patch",
+        "ladder"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 560,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.14
+        ],
+        [
+          0.215,
+          0.233,
+          0.14
+        ]
+      ],
+      "bytes": 46620,
+      "sha256": "aeab246fc80f610114b6b18e59ae1181a5037526702d6bcdcc3d43d712913dff",
+      "iconSha256": "c7da77b28366dc47011b4ade0e3e87547022633c2e804d5ad46fc851580280ca"
+    },
+    {
+      "id": "dune-sand-ladder",
+      "name": "Dune sand ladder",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "dune-sand-ladder",
+      "file": "models/dune-sand-ladder.glb",
+      "iconFile": "icons/dune-sand-ladder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "dune",
+        "soft",
+        "ground",
+        "wheel",
+        "recovery",
+        "mat"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1056,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.28,
+          0,
+          -0.104
+        ],
+        [
+          0.244,
+          0.123,
+          0.104
+        ]
+      ],
+      "bytes": 88792,
+      "sha256": "15f207097912da0d70d4b715b108d6aa5a15397109d16d6e70ee16c3e3af5e8c",
+      "iconSha256": "b88bff207685a39040bc5feb9e4552201dd0db8eca75d9313cc9ed6b0baca18c"
+    },
+    {
+      "id": "clay-drip-tree",
+      "name": "Clay drip tree",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "clay-drip-tree",
+      "file": "models/clay-drip-tree.glb",
+      "iconFile": "icons/clay-drip-tree.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "drought",
+        "watering",
+        "tripod",
+        "hanging",
+        "clay",
+        "drippers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 472,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.178,
+          0,
+          -0.197
+        ],
+        [
+          0.178,
+          0.406,
+          0.145
+        ]
+      ],
+      "bytes": 17064,
+      "sha256": "8111288dbdb919f2877ecabd26a80d21d5a9ac993e419e8f7d5cea5a7cfbaf2c",
+      "iconSha256": "79c74454c5ab6a81c1518e84cfb63ab85d2500cbc6c0792e2b79b1ee03b583ac"
+    },
+    {
+      "id": "salt-crust-broadfork",
+      "name": "Salt-crust broadfork",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "salt-crust-broadfork",
+      "file": "models/salt-crust-broadfork.glb",
+      "iconFile": "icons/salt-crust-broadfork.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "saline",
+        "soil",
+        "drought",
+        "recovery",
+        "broadfork"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.163,
+          0,
+          -0.047
+        ],
+        [
+          0.163,
+          0.417,
+          0.057
+        ]
+      ],
+      "bytes": 14324,
+      "sha256": "8f7faaa59197265641610eb7d4d2f5d223bb26865c33a7540d170dd24519079e",
+      "iconSha256": "2f139583ce3ce7c17bbd439c12155680881571367eebc3e281943904289e3670"
+    },
+    {
+      "id": "wind-sanded-door-scoop",
+      "name": "Sand-clearance scoop",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "wind-sanded-door-scoop",
+      "file": "models/wind-sanded-door-scoop.glb",
+      "iconFile": "icons/wind-sanded-door-scoop.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "sand",
+        "removal",
+        "wide",
+        "scoop",
+        "debris",
+        "door"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 304,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.14
+        ],
+        [
+          0.299,
+          0.299,
+          0.14
+        ]
+      ],
+      "bytes": 9264,
+      "sha256": "e08892abc0d9d22712564daf7a1a4735cd908d9ca3b575d5a68a3a85859db06b",
+      "iconSha256": "b0250d2ac32c7901843da6151450cd85aac1ae1fd27a734fa163849c219ee68b"
+    },
+    {
+      "id": "shade-clay-cooler",
+      "name": "Shade-clay cooler",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shade-clay-cooler",
+      "file": "models/shade-clay-cooler.glb",
+      "iconFile": "icons/shade-clay-cooler.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "drought",
+        "evaporative",
+        "food",
+        "cooler",
+        "porous",
+        "chest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 708,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.15,
+          0,
+          -0.146
+        ],
+        [
+          0.15,
+          0.366,
+          0.146
+        ]
+      ],
+      "bytes": 25128,
+      "sha256": "02a60b694ef997aec2b52b32c52d527f34d2ae8794b2ce970b777d8f2848c2d9",
+      "iconSha256": "acc20f2dd7f41b15852dd8fde7566d45734c82bf5e2af7b4171e2ee832a5d202"
+    },
+    {
+      "id": "well-mouth-shoring",
+      "name": "Well-mouth shoring crib",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "well-mouth-shoring",
+      "file": "models/well-mouth-shoring.glb",
+      "iconFile": "icons/well-mouth-shoring.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "drought",
+        "subsidence",
+        "spare",
+        "well",
+        "curb",
+        "crib",
+        "timber"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.178
+        ],
+        [
+          0.215,
+          0.263,
+          0.175
+        ]
+      ],
+      "bytes": 127508,
+      "sha256": "af224f8c951e9a6785493273c57f6bfdae8631bc62db85eb1c7881407b27fc14",
+      "iconSha256": "d839b233a27c1f6bde61c5fbfdc0b4352e5da9a7ef83123ead2adb2df7c56254"
+    },
+    {
+      "id": "fodder-drop-cage",
+      "name": "Drought fodder cage",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "fodder-drop-cage",
+      "file": "models/fodder-drop-cage.glb",
+      "iconFile": "icons/fodder-drop-cage.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "drought",
+        "relief",
+        "livestock",
+        "forage",
+        "feed",
+        "basket"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 612,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.206,
+          0,
+          -0.134
+        ],
+        [
+          0.206,
+          0.294,
+          0.134
+        ]
+      ],
+      "bytes": 30268,
+      "sha256": "3efcfe5ff630c40d26e505495aeaadb79fc0d0717f1c07399f0e86501eb919b7",
+      "iconSha256": "e770d6107f6325a12ac4806c062fa0689b5da9d2ae7336b1c8fa5e43a05fa77e"
+    },
+    {
+      "id": "flood-loft-ladder",
+      "name": "Flood-loft landing",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "flood-loft-ladder",
+      "file": "models/flood-loft-ladder.glb",
+      "iconFile": "icons/flood-loft-ladder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "refuge",
+        "platform",
+        "flood",
+        "ladder",
+        "escape",
+        "landing"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 956,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.171,
+          0,
+          -0.135
+        ],
+        [
+          0.171,
+          0.448,
+          0.293
+        ]
+      ],
+      "bytes": 71168,
+      "sha256": "ade30892a3e6fd0e20b39343e2e811e6b2511d37d31471bffef96be608e556a6",
+      "iconSha256": "205276fc5719958055a1c432c7abf2aa3282200bd1e993eba39f21fa470dc2da"
+    },
+    {
+      "id": "mudbrick-airing-fan",
+      "name": "Mudbrick airing fan",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "mudbrick-airing-fan",
+      "file": "models/mudbrick-airing-fan.glb",
+      "iconFile": "icons/mudbrick-airing-fan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "recovery",
+        "masonry",
+        "mud",
+        "brick",
+        "drying",
+        "racks"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1200,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.236,
+          0,
+          -0.153
+        ],
+        [
+          0.236,
+          0.087,
+          0.29
+        ]
+      ],
+      "bytes": 101256,
+      "sha256": "7d692e043ec36500b630700fa61cab9092244efb6bd8c480863ebb0efffd96ff",
+      "iconSha256": "6258ac09b7235b6663b0d9b44fc8b654a82e3acc9d52714050a0096228379f0d"
+    },
+    {
+      "id": "rain-blanket-mangle",
+      "name": "Rain blanket mangle",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "rain-blanket-mangle",
+      "file": "models/rain-blanket-mangle.glb",
+      "iconFile": "icons/rain-blanket-mangle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "flood",
+        "wringer",
+        "hand",
+        "crank",
+        "textile",
+        "relief"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 484,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.18,
+          0,
+          -0.08
+        ],
+        [
+          0.265,
+          0.324,
+          0.118
+        ]
+      ],
+      "bytes": 38544,
+      "sha256": "420c31b8d0de1715d175a0c0a6443833a0baa8e936ff4158264074616bfda20b",
+      "iconSha256": "296b0d64b19662807bda2439f9048541f67a68243302d5a64c46a0bad799abe7"
+    },
+    {
+      "id": "headspring-silt-box",
+      "name": "Headspring silt box",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "headspring-silt-box",
+      "file": "models/headspring-silt-box.glb",
+      "iconFile": "icons/headspring-silt-box.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "flood",
+        "spring",
+        "cleanout",
+        "sediment",
+        "baffles"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 680,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.22,
+          0,
+          -0.114
+        ],
+        [
+          0.291,
+          0.186,
+          0.114
+        ]
+      ],
+      "bytes": 61116,
+      "sha256": "9546e6773a9efd061adc06665151e7b97bd7ac9061ba65fa5faa2a6536d1b1a3",
+      "iconSha256": "88e367eefe21b1fe2afe27b586f1cf4e6e4eb6f393beaaacbff9bb2325743ed4"
+    },
+    {
+      "id": "mud-sample-auger",
+      "name": "Mud-sample auger",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "mud-sample-auger",
+      "file": "models/mud-sample-auger.glb",
+      "iconFile": "icons/mud-sample-auger.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "landslip",
+        "monitoring",
+        "hand",
+        "auger",
+        "recovery",
+        "soil"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 576,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.14,
+          0,
+          -0.064
+        ],
+        [
+          0.14,
+          0.442,
+          0.064
+        ]
+      ],
+      "bytes": 30808,
+      "sha256": "69be1070f277d05c4f19e95ab82a634599bccabfae44d712baccb6a6c924dda4",
+      "iconSha256": "5af04cec7dad5508ba6ad4cde3b95d08af09984437c8c76eb95b0782be27061b"
+    },
+    {
+      "id": "banana-stem-litter",
+      "name": "Plantain-stem litter",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "banana-stem-litter",
+      "file": "models/banana-stem-litter.glb",
+      "iconFile": "icons/banana-stem-litter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "flood",
+        "relief",
+        "hand",
+        "carried",
+        "patient",
+        "stretcher",
+        "canopy"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 704,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.1
+        ],
+        [
+          0.29,
+          0.141,
+          0.1
+        ]
+      ],
+      "bytes": 55796,
+      "sha256": "acb0e67d0f0a2ec420e8ec8cf64c0f8c7646ba8ba7e373a5f53910c88b93e2d5",
+      "iconSha256": "b905eb617715a22dfccab97876eb31bda477a47fa8de44eac221f3872cd8c211"
+    },
+    {
+      "id": "rain-barrel-first-flush",
+      "name": "First-flush rain barrel",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "rain-barrel-first-flush",
+      "file": "models/rain-barrel-first-flush.glb",
+      "iconFile": "icons/rain-barrel-first-flush.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "storm",
+        "rain",
+        "diverter",
+        "covered",
+        "drum",
+        "overflow"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 696,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.19,
+          0,
+          -0.11
+        ],
+        [
+          0.174,
+          0.4,
+          0.11
+        ]
+      ],
+      "bytes": 20360,
+      "sha256": "10bb830fceb818495b667ff91b96330a50eeaea8f9b50b5fd4515ffac3c05152",
+      "iconSha256": "a40d8b88ddc5ae56ec824703488bb496ab5595b43a46183805906c812b6c4a0b"
+    },
+    {
+      "id": "bank-slip-gabion",
+      "name": "Bankslip stone hamper",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "bank-slip-gabion",
+      "file": "models/bank-slip-gabion.glb",
+      "iconFile": "icons/bank-slip-gabion.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "slide",
+        "recovery",
+        "woven",
+        "stone",
+        "basket",
+        "foot",
+        "restraint"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1464,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.194,
+          0,
+          -0.189
+        ],
+        [
+          0.194,
+          0.159,
+          0.189
+        ]
+      ],
+      "bytes": 45964,
+      "sha256": "51d630ed78aa5c9a6d6d9ac38e256ce4431408d8b2a6dc812c810bd2fb0feb96",
+      "iconSha256": "d6ebbd31ee02357e0edf4210d2b0658280db418561558e0df01dddee22356b8e"
+    },
+    {
+      "id": "drift-block-mould",
+      "name": "Drift-block mould",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "drift-block-mould",
+      "file": "models/drift-block-mould.glb",
+      "iconFile": "icons/drift-block-mould.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "snow",
+        "block",
+        "mould",
+        "shelter",
+        "repair",
+        "frame"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 924,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.198,
+          0,
+          -0.098
+        ],
+        [
+          0.198,
+          0.175,
+          0.098
+        ]
+      ],
+      "bytes": 58712,
+      "sha256": "ed77356d57f563d630e4d3b651d43de568225cb419201e1824e4a15e5fc4b450",
+      "iconSha256": "63f25b93a9fc002d82c49cbfaae78a2413ab7fe385b2d872ab5c617e20d43b47"
+    },
+    {
+      "id": "ice-rescue-reel",
+      "name": "Ice rescue reel",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-rescue-reel",
+      "file": "models/ice-rescue-reel.glb",
+      "iconFile": "icons/ice-rescue-reel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "ice",
+        "recovery",
+        "throw",
+        "line",
+        "rescue",
+        "drum"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 420,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.103,
+          0,
+          -0.133
+        ],
+        [
+          0.251,
+          0.274,
+          0.171
+        ]
+      ],
+      "bytes": 20372,
+      "sha256": "c062d9d09a5feff5adba8d28f13c210473c1cf0f3c55aaab68d5e4f3ef1695c0",
+      "iconSha256": "e66d6c125d1151c2f09bbbe92645c4245ad78fdbac1963fceb4990dd77b5b332"
+    },
+    {
+      "id": "thaw-drain-steamer",
+      "name": "Thaw-drain steamer",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "thaw-drain-steamer",
+      "file": "models/thaw-drain-steamer.glb",
+      "iconFile": "icons/thaw-drain-steamer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "ice",
+        "thaw",
+        "frozen",
+        "drain",
+        "kettle",
+        "hose"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 408,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.167,
+          0,
+          -0.108
+        ],
+        [
+          0.261,
+          0.284,
+          0.108
+        ]
+      ],
+      "bytes": 13472,
+      "sha256": "91a6e5039c0314e6fd995bfbe8689ad23ae6b3c73421c6bf2e7048923f65f2d4",
+      "iconSha256": "dab7eedd99f19844b0226dc5752699a52ad0ed79e9910992179464f2565eb91d"
+    },
+    {
+      "id": "snow-load-roof-prop",
+      "name": "Snow-load roof prop",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "snow-load-roof-prop",
+      "file": "models/snow-load-roof-prop.glb",
+      "iconFile": "icons/snow-load-roof-prop.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "sagging",
+        "roof",
+        "jack",
+        "snow",
+        "load",
+        "relief"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 496,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.151,
+          0,
+          -0.095
+        ],
+        [
+          0.151,
+          0.467,
+          0.095
+        ]
+      ],
+      "bytes": 43324,
+      "sha256": "b508889c4c9f16bda4f6869fad66c1ced5bb13018aac9273eba3bd1e21c06ce2",
+      "iconSha256": "ccd2521cd1415d72e3221035acb7994fab2ca368cb8ab55f215600aeaf8fade9"
+    },
+    {
+      "id": "snow-slip-beacon-basket",
+      "name": "Whiteout basket beacon",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "snow-slip-beacon-basket",
+      "file": "models/snow-slip-beacon-basket.glb",
+      "iconFile": "icons/snow-slip-beacon-basket.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "whiteout",
+        "route",
+        "recovery",
+        "marker",
+        "open",
+        "basket"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 480,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.107,
+          0,
+          -0.138
+        ],
+        [
+          0.156,
+          0.416,
+          0.138
+        ]
+      ],
+      "bytes": 20456,
+      "sha256": "19018fa6bbb9f484f2958f10244745041fa258ea592e37b4dbb5f8b157ed83c6",
+      "iconSha256": "2489e6869e46842cb65f7705879061546bbee660e031eb1c3043c941e34e66f6"
+    },
+    {
+      "id": "felt-thaw-boot",
+      "name": "Felt standpipe boot",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "felt-thaw-boot",
+      "file": "models/felt-thaw-boot.glb",
+      "iconFile": "icons/felt-thaw-boot.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "frozen",
+        "standpipe",
+        "insulated",
+        "winter",
+        "jacket"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 624,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.12,
+          0,
+          -0.12
+        ],
+        [
+          0.12,
+          0.322,
+          0.12
+        ]
+      ],
+      "bytes": 18464,
+      "sha256": "fce152b6a7debde3ad4b57c38120eb305f12e7e65580b62dcf27b021751afd48",
+      "iconSha256": "6896044d969d70124644f248dc9611bc09bec1a93025b24b9114200a8f90cf59"
+    },
+    {
+      "id": "snowblind-refuge-porch",
+      "name": "Whiteout refuge porch",
+      "category": "Weather, disasters and recovery",
+      "primaryPack": "weather-recovery",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "snowblind-refuge-porch",
+      "file": "models/snowblind-refuge-porch.glb",
+      "iconFile": "icons/snowblind-refuge-porch.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-32",
+        "weather",
+        "whiteout",
+        "shelter",
+        "dogleg",
+        "entrance",
+        "refuge",
+        "vestibule"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 756,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.22,
+          0,
+          -0.161
+        ],
+        [
+          0.22,
+          0.292,
+          0.221
+        ]
+      ],
+      "bytes": 69192,
+      "sha256": "eccc628661445b6b80f312e409a45aefd60a41fb34a35446496075733f498ea0",
+      "iconSha256": "5580db70b717e87bb74e74bb7bd2a205c05a3e7acf81b0bcfaf978ba66fee0bf"
+    }
+  ]
+}

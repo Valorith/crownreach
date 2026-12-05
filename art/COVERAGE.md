@@ -17,7 +17,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 50 | 50 | 0 |
 | Terrain and Landmarks | Coastal headlands, desert escarpments, ice leads, river bends, forest passes | 50 | 50 | 50 | 0 |
 | Flora and Wildlife | Coastal nesting sites, salt-tolerant shrubs, alpine herds, canopy plants, wetland fauna | 50 | 50 | 50 | 0 |
-| Weather, Disasters and Recovery | Flood preparedness, snow breaks, dust shelters, storm aftermath, repair crews | 50 | 20 | 20 | 0 |
+| Weather, Disasters and Recovery | Flood preparedness, snow breaks, dust shelters, storm aftermath, repair crews | 50 | 50 | 50 | 0 |
 | Culture, Faith and Festivals | Shrines, musicians, feast settings, processions, local monuments | 50 | 0 | 0 | 0 |
 
 ¹ Verified here means both deliverables were rendered, the curated editor record and bytes were checked, and the model passed the game's actual board loader. Beam scales additionally passed interactive board placement at both tested widths. The freight scow and quay barrow also render in the relief packet service. Fieldworks 03 is backed up in private Drive. Fieldworks 04 has 20 pairs staged for backup. Fieldworks 05 adds 22 Naval pairs, including ten new ship designs in response to the expanded fleet brief, the public Galehaven sector light, and its pilotage/boatyard companions. The separate size fixture does not contribute any assets. Collect human recognition results separately. The 14 earlier models remain on the shelf and the 76 earlier icons remain selectable. They have not been reclassified into this ledger.
@@ -95,3 +95,5 @@ Fieldworks 29 opens Flora and Wildlife with ten wild animals and ten habitat stu
 Fieldworks 30 completes Flora and Wildlife at 50 pairs across four regions. All are developer parcel specimens. [Collection and verification](fieldworks-30/README.md).
 
 Fieldworks 31 opens Weather, Disasters and Recovery with five pairs from each region. All 20 are developer parcel specimens with selectable item marks. [Field kit and verification](fieldworks-31/README.md).
+
+Fieldworks 32 completes Weather, Disasters and Recovery with 30 additional regional specimens. [Full shelf, verification and reproduction](fieldworks-32/README.md).

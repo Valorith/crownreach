@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--recovery',32,'WEATHER, DISASTERS AND RECOVERY','recovery-shelf'],
   ['--weather',31,'WEATHER, DISASTERS AND RECOVERY','weather-shelf'],
   ['--habitats',30,'FLORA AND WILDLIFE','habitats-shelf'],
   ['--wildlife',29,'FLORA AND WILDLIFE','wildlife-shelf'],
@@ -66,10 +67,10 @@ if(number===17){
   assert.equal(models.length,22)
   assert.equal(new Set(models.map(m=>m.id)).size,22)
 }
-if(number===16||number===18||number===20||number===26||number===28||number===30){
+if(number===16||number===18||number===20||number===26||number===28||number===30||number===32){
   const guilds=number===18
   assert.equal(models.length,guilds?28:30)
-  const previous=new URL(number===30?'../fieldworks-29/':number===28?'../fieldworks-27/':number===26?'../fieldworks-25/':number===20?'../fieldworks-19/':guilds?'../fieldworks-17/':'../fieldworks-15/',base)
+  const previous=new URL(number===32?'../fieldworks-31/':number===30?'../fieldworks-29/':number===28?'../fieldworks-27/':number===26?'../fieldworks-25/':number===20?'../fieldworks-19/':guilds?'../fieldworks-17/':'../fieldworks-15/',base)
   const commons=JSON.parse(await readFile(new URL('manifest.json',previous))).models
   assert.equal(commons.length,guilds?22:20)
   for(const item of commons){
@@ -77,7 +78,7 @@ if(number===16||number===18||number===20||number===26||number===28||number===30)
   }
   models=[...commons,...models]
   assert.equal(new Set(models.map(m=>m.id)).size,50)
-  assert.ok(models.every(m=>m.primaryPack===(number===30?'flora-wildlife':number===28?'terrain-landmarks':number===26?'exploration-diplomacy-frontiers':number===20?'mining-quarrying-forestry':guilds?'crafting-industry':'civic-services-governance')))
+  assert.ok(models.every(m=>m.primaryPack===(number===32?'weather-recovery':number===30?'flora-wildlife':number===28?'terrain-landmarks':number===26?'exploration-diplomacy-frontiers':number===20?'mining-quarrying-forestry':guilds?'crafting-industry':'civic-services-governance')))
 }
 const body=models.map(m=>'<figure><canvas data-id="'+m.id+'"></canvas><figcaption>'+m.name+'<small>'+m.region+' · '+m.kind+'</small></figcaption></figure>').join('')
 const html='<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;background:#f0ebdd;color:#24443f;padding:24px 32px;font:18px Georgia}header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #55736a}h1{font-weight:normal;margin:0 0 8px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 24px}figure{margin:0;text-align:center}canvas{width:100%;height:193px;display:block}small,header span{display:block;font:12px system-ui;color:#5c695f;letter-spacing:.06em}figcaption{padding:4px 0 12px;border-bottom:1px solid #cbc4ab}small{margin-top:3px}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><header><h1>Crownreach Fieldworks</h1><span>QUAY &amp; HINTERLAND · PLATE 02</span></header><main>'+body+'</main>'
