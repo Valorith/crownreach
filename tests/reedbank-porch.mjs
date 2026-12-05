@@ -4,7 +4,6 @@ import {mkdir} from 'node:fs/promises'
 import {moveRegionalCargo} from '../world/regional-trade.mjs'
 import {origin} from './fixtures/site-world.mjs'
 
-const output='outputs/fieldworks-13'
 const names=['Amber Dye Gardens','Amber drying floor','Reedbank salt loft']
 const tile=48
 function settleConstruction(saved){
@@ -15,12 +14,13 @@ function settleConstruction(saved){
   return copy
 }
 // Inspect the already rendered geometry. Coordinates derive from the actual projected porch faces.
-function measurePorch(){
+function measurePorch(key='wardPorch'){
   const {scene,camera,canvas}=window.proofScene
-  const mesh=scene.children.find(o=>o.visible&&o.userData.wardBuilding)
+  const mesh=scene.children.find(o=>o.visible&&o.userData.march&&Array.isArray(o.userData.wardParts))
   if(!mesh)return null
-  const porch=mesh.userData.wardPorch
-  if(!porch)return {stage:0}
+  const framing=[camera.left,camera.right,camera.top,camera.bottom,...camera.matrixWorld.elements]
+  const porch=mesh.userData[key]
+  if(!porch)return {stage:0,camera:framing,faces:0}
   const {firstFace,endFace,stage}=porch,building=mesh.userData.wardBuilding
   const box=canvas.getBoundingClientRect(),pos=mesh.geometry.attributes.position
   const corners=[Infinity,Infinity,-Infinity,-Infinity]
@@ -42,11 +42,105 @@ function measurePorch(){
   }
   // The nearest broad polygon gives a deliberate hit on a solid step or roof face.
   const target=faces.filter(f=>f.area>3).sort((a,b)=>a.depth-b.depth||b.area-a.area)[0]
-  return {stage,faces:endFace-firstFace,belongs:firstFace>=building.firstFace&&endFace<=building.endFace,
-    corners,target,building:[building.x,building.y,building.z],
-    camera:[camera.left,camera.right,camera.top,camera.bottom,...camera.matrixWorld.elements]}
+  return {stage,faces:endFace-firstFace,belongs:building&&firstFace>=building.firstFace&&endFace<=building.endFace,
+    corners,target,building:building&&[building.x,building.y,building.z],camera:framing}
 }
-export async function checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB,baseline}){
+async function stableSegment(page,key){
+  let previous,shape,stable=0
+  for(let frame=0;frame<120&&stable<4;frame++){
+    await page.evaluate(()=>new Promise(requestAnimationFrame))
+    shape=await page.evaluate(measurePorch,key)
+    if(!shape)continue
+    const signature=JSON.stringify(shape.camera)
+    stable=signature===previous?stable+1:0;previous=signature
+  }
+  assert.equal(stable,4)
+  return shape
+}
+
+export async function checkCooper({people,withChart,state,locate,snapshot,openWorker,getDB,baseline,control,worked}){
+  const output='outputs/fieldworks-14',[carrier,,reader]=people
+  if(!baseline)await mkdir(output,{recursive:true})
+  assert.equal(control.tide,worked.tide)
+  assert.equal(control.due,worked.due)
+  let commonCamera
+  for(const [lots,world] of [[0,control],[1,worked]]){
+    assert.equal(world.due,JSON.parse((await snapshot()).state).due)
+    const prior=await snapshot()
+    const saved=await getDB().prepare('UPDATE crw_sea SET state=?,revision=revision+1 WHERE id=1 AND revision=?')
+      .bind(JSON.stringify(world),prior.revision).run()
+    assert.equal(saved.meta.changes,1)
+    await openWorker()
+    const [own,observed]=await Promise.all([state(carrier),state(reader)])
+    assert.equal(own.tide,world.tide);assert.equal(observed.tide,own.tide)
+    const market=view=>view.interregions.regions.find(r=>r.id==='ochre')
+    assert.equal(market(own).riverLots,lots);assert.deepEqual(market(own),market(observed))
+    const receipt=own.interregions.own.receipt
+    if(lots){
+      assert.equal(receipt.course,'barge');assert.equal(receipt.source,'rose');assert.equal(receipt.result,'sold')
+      assert.equal(receipt.tide,own.tide);assert.equal(own.interregions.own.credit,receipt.amount)
+      assert.ok(receipt.amount>0)
+    }else assert.equal(receipt,null)
+    assert.equal(observed.interregions.own.receipt,null)
+    for(const key of ['order','receipt','credit','cargo'])assert.equal(observed.kingdoms[carrier.seat][key],undefined)
+    if(lots){
+      const writes=await withChart(carrier,390,async page=>{
+        await page.locator('#deck-detail').getByText(new RegExp('Salt sold.*'+receipt.amount+' credits','i')).waitFor()
+      })
+      assert.deepEqual(writes,[])
+    }
+    for(const width of lots?[1120,390]:[1120]){
+      const visitor=reader
+      const checkpoints=async()=>new Map((await getDB().prepare('SELECT seat,checkpoint FROM crw_charters').all()).results.map(r=>[r.seat,r.checkpoint]))
+      const priorVisit=await checkpoints(),entered=await snapshot()
+      const writes=await withChart(visitor,width,async(page,use)=>{
+        await locate(page,use,'market')
+        const terms=page.locator('#march-slip .march-terms')
+        assert.match(await terms.innerText(),lots?/Reedbank cooperage/:/Reedbank landing/)
+        await use(page.locator('#deck-close'))
+        for(let i=0;i<(width===1120?1:3);i++)await use(page.locator('#deck-plus'))
+        if(!baseline){
+          await stableSegment(page,'cooperLodging')
+          // Shift the public quay camera slightly upriver, keeping the original jetty in view.
+          const canvas=page.locator('#coast-canvas')
+          for(let i=0;i<2;i++)await canvas.press('Shift+ArrowUp')
+          const shape=await stableSegment(page,'cooperLodging')
+          if(width===1120){
+            if(!lots)commonCamera=shape.camera
+            else assert.deepEqual(shape.camera,commonCamera)
+          }
+          assert.equal(shape.faces>0,Boolean(lots))
+          if(lots){
+            const [left,top,right,bottom]=shape.corners
+            assert.ok(left>=0&&top>=0&&right<=width&&bottom<=(width===390?844:740),JSON.stringify(shape.corners))
+            assert.ok(right-left>28&&bottom-top>20)
+          }
+          const phase=lots?'after':'before'
+          await page.screenshot({path:output+'/reedbank-cooper-'+phase+'-'+width+'.png'})
+          if(lots){
+            const {x,y}=shape.target
+            assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,{x,y}),'coast-canvas')
+            if(width===390)await page.touchscreen.tap(x,y)
+            else await page.mouse.click(x,y)
+            await terms.getByText('Reedbank cooperage',{exact:false}).waitFor()
+          }
+          await use(page.locator('#deck-view'))
+          assert.equal(await page.getByLabel('Select a place on the strategic map').inputValue(),lots?'market':'')
+          console.log('Cooper',JSON.stringify({tide:world.tide,lots,width,faces:shape.faces,bounds:shape.corners?.map(Math.round),payment:receipt?.amount??0}))
+        }
+      })
+      assert.deepEqual(writes,[])
+      const exited=await snapshot(),laterVisit=await checkpoints()
+      const changes=[...laterVisit].filter(([seat,mark])=>priorVisit.get(seat)!==mark)
+      assert.equal(exited.state,entered.state)
+      assert.equal(exited.revision-entered.revision,changes.length)
+      for(const [seat,mark] of changes){
+        assert.equal(seat,visitor.seat);assert.equal(JSON.parse(mark).tide,world.tide)
+      }
+    }
+  }
+}
+export async function checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB,baseline,output='outputs/fieldworks-13'}){
   const [floorBuilder,roofer,reader]=people,views=()=>Promise.all(people.map(state))
   const market=view=>view.interregions.regions.find(r=>r.id==='ochre')
   const original=await snapshot(),due=JSON.parse(original.state).due
@@ -161,14 +255,8 @@ export async function checkReedbank({people,withChart,state,locate,snapshot,open
             await canvas.press('Shift+Arrow'+(count<0?negative:positive));await page.evaluate(()=>new Promise(requestAnimationFrame))
           }
         }
-        let previous,shape,stable=0
-        for(let frame=0;frame<120&&stable<4;frame++){
-          await page.evaluate(()=>new Promise(requestAnimationFrame))
-          shape=await page.evaluate(measurePorch)
-          const key=JSON.stringify(shape.camera)
-          stable=key===previous?stable+1:0;previous=key
-        }
-        assert.equal(stable,4);assert.equal(shape.stage,level);assert.ok(shape.belongs)
+        const shape=await stableSegment(page,'wardPorch')
+        assert.equal(shape.stage,level);assert.ok(shape.belongs)
         assert.ok(shape.target&&shape.faces>0,'Visible, selectable porch range')
         if(width===1120){
           if(level===1)priorCamera={camera:shape.camera,building:shape.building}

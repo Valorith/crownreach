@@ -12,7 +12,7 @@ import {observeBoard} from './fixtures/fleet-portraits.mjs'
 import {moveRegionalCargo} from '../world/regional-trade.mjs'
 
 const baseline=process.argv.includes('--baseline'),out='outputs/fieldworks-12'
-const reedbank=process.argv.includes('--reedbank')
+const quarters=process.argv.includes('--quarters'),reedbank=quarters||process.argv.includes('--reedbank')
 const dir=await mkdtemp(join(tmpdir(),'crw-quay-replay-')),provider=issuerFixture('https://accounts.google.com')
 const options={host:'127.0.0.1',port:0,cf:false,modules:true,compatibilityDate:'2026-06-01',scriptPath:resolve('dist/server/index.js'),
   d1Databases:{DB:'buyer-rehearsal'},d1Persist:dir,bindings:{CROWNREACH_ORIGIN:origin,GOOGLE_CLIENT_ID:'crownreach-test',
@@ -125,6 +125,7 @@ try{
     const person={user,cookie},v=await state(person);person.seat=v.me.seat;people.push(person)
   }
   const arrivals=[]
+  const preOrders=quarters?await snapshot():null
   const opening=(await state(people[2])).interregions.regions.find(m=>m.id==='ochre').price
   if(!reedbank)await publicQuay(people[2],opening,true)
   for(const [i,course] of ['barge','ridge'].entries()){
@@ -154,14 +155,24 @@ try{
     assert.equal(settled.world.kingdoms[p.seat].order,null)
   }
   assert.equal(accounts[people[2].seat]?.receipt??null,null)
+  if(quarters){
+    const {checkCooper}=await import('./reedbank-porch.mjs')
+    // Advance two detached copies through exactly the same freight steps. The first
+    // retains the ordinary unbooked opening and the other contains both UI filings.
+    const at=arrivals[0]
+    assert.ok(at<arrivals[1])
+    await checkCooper({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline,
+      control:replay(preOrders.state,[at]).world,worked:replay(stored.state,[at]).world})
+  }
   // Restore only this sandbox row, once. There is no initiated catch-up, synthetic clock or forced callback.
   const save=await db.prepare('UPDATE crw_sea SET revision=revision+1,state=? WHERE id=1 AND revision=?')
-    .bind(JSON.stringify(settled.world),stored.revision).run()
+    .bind(JSON.stringify(settled.world),quarters?(await snapshot()).revision:stored.revision).run()
   assert.equal(save.meta.changes,1)
   const restored=await snapshot()
   if(reedbank){
     const {checkReedbank}=await import('./reedbank-porch.mjs')
-    await checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline})
+    await checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline,
+      output:quarters?'outputs/fieldworks-14':'outputs/fieldworks-13'})
   }else{
   let publicBid
   for(let restart=0;restart<2;restart++){

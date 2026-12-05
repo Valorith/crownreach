@@ -1,3 +1,4 @@
+import {drawCooperLodging} from './cooper-lodging.js'
 import {drawWardPorch} from './reedbank-porch.js'
 import {drawQuayBidFan} from './quay-bid-fan.js'
 import {drawSaltCounter} from './salt-counter.js'
@@ -1767,7 +1768,10 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
     rings(b,x+.03,.14+h*.30,z,[[.055,0],[h*.40,h*.23,h*.32],[h*.33,h*.55,h*.30],[.055,h*.66]],7,'#709470',.5)
   }
   if(lots>=1){
-    home(b,-.83,.15,-1.43,.39,.33,'#577d78','#edc596')
+    const firstFace=b.tiles.length,cos=Math.cos(.33),sin=Math.sin(.33)
+    const place=([x,y,z])=>[-.83+.39*(x*cos-z*sin),.15+.39*y,-1.43+.39*(x*sin+z*cos)]
+    drawCooperLodging((a,c,d,ink)=>b.tri(place(a),place(c),place(d),ink))
+    b.cooperLodging={firstFace,endFace:b.tiles.length}
     // The cooper's bentwood sign and pale door lintel face the towpath.
     beam(b,[-1.01,.44,-1.35],[-1.10,.44,-1.25],.018,'#af885a')
     rings(b,-1.086,.325,-1.27,[[.042,0],[.051,.064],[.040,.102]],6,'#c89b54')
@@ -1836,6 +1840,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
   const district=lots>0?reedbankWardMesh(b,origin,ward,style,parts,yard):null
   const mesh=b.mesh()
+  if(b.cooperLodging)mesh.userData.cooperLodging=b.cooperLodging
   if(b.wardPorch)mesh.userData.wardPorch=b.wardPorch
   if(b.wardBuilding)mesh.userData.wardBuilding={...b.wardBuilding,endFace:b.tiles.length}
   mesh.userData.district=district;mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true

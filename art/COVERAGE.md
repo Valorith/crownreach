@@ -8,7 +8,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 50 | 50 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
-| Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 22 | 22 | 0 |
+| Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 50 | 50 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 0 | 0 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 0 | 0 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 0 | 0 | 0 |
@@ -64,4 +64,4 @@ Twenty-six new receiving-side pairs complete the first 50 Commerce and Markets m
 
 ## Towns and Housing
 
-Fieldworks 13 adds the first 22 verified housing pairs. Reedbank's public drying-floor stoop and covered loft entrance follow its settled building level. The other 20 are selectable art from four regions. Older buildings retain their historical IDs and category counts. The next 28 slots should expand multi-household forms and neighborhood functions, including shared kitchens, lodging courts, winter passages and live-work streets, where each silhouette or use adds something the first set lacks. Drive verification is recorded separately after upload.
+Fieldworks 13 adds the first 22 verified housing pairs. Reedbank's public drying-floor stoop and covered loft entrance follow its settled building level. The other 20 are selectable art from four regions. Older buildings retain their historical IDs and category counts. Fieldworks 14 fills the remaining 28 slots across all four regions. The cooper's living quarters replace the earlier generic cottage at the existing first stage of Reedbank trade growth. The remaining models supply covered lanes, craft households and garden steps, winter passages, courtyards and shared domestic workspaces in the Register. Drive verification is recorded separately after upload.
