@@ -6,6 +6,7 @@ export const assets = new Map([
   ['/river-home-marks.js',['world/river-home-marks.js','text/javascript']],
   ['/articles-pennant.js',['world/articles-pennant.js','text/javascript']],
   ['/brine-float.js',['world/brine-float.js','text/javascript']],
+  ['/headworks-marks.js',['world/headworks-marks.js','text/javascript']],
   ['/watercourse-marks.js',['world/watercourse-marks.js','text/javascript']],
   ['/dry-road-marks.js',['world/dry-road-marks.js','text/javascript']],
   ['/wet-road-marks.js',['world/wet-road-marks.js','text/javascript']],

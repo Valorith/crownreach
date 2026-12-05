@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {measureTamarisk,neighboringLanding} from './tamarisk-clearance.mjs'
+import {mkdir,writeFile} from 'node:fs/promises'
 
 export async function checkFloat({people,withChart,state,locate,snapshot,openWorker,getDB,replay}){
-  const out='outputs/fieldworks-23'
+  const detailed=process.argv.includes('--headworks'),measurements=[]
+  const out=detailed?'outputs/fieldworks-24':'outputs/fieldworks-23'
   await mkdir(out,{recursive:true})
   const [builder,hauler,witness]=people, initial=await snapshot()
   const settle=(row,t)=>replay(row.state,[t]).world
@@ -72,10 +74,28 @@ export async function checkFloat({people,withChart,state,locate,snapshot,openWor
         assert.match(await page.locator('#deck-name').innerText(),/Tamarisk/i)
         await use(page.locator('#deck-view'))
         assert.equal(await page.getByLabel('Select a place on the strategic map').inputValue(),'well')
+        if(detailed&&full){
+          const check=async zoom=>{
+            const m=await page.evaluate(measureTamarisk)
+            assert.ok(m.trackingError<1e-8&&m.boreGap>0&&m.tickGap>0&&m.rimGap>0&&m.cartGap>.5,JSON.stringify(m))
+            assert.ok(m.oldBoreGap<0&&m.widthPx>2&&m.heightPx>2)
+            measurements.push({width,zoom,...m})
+          }
+          await use(page.locator('#deck-view'));await use(page.locator('#deck-close'))
+          await check('close')
+          for(let i=0;i<4;i++)await use(page.locator('#deck-minus'))
+          await check('district')
+          await page.screenshot({path:out+'/district-'+width+'.png'})
+          const near=await page.evaluate(neighboringLanding)
+          if(width===390)await page.touchscreen.tap(near.x,near.y);else await page.mouse.click(near.x,near.y)
+          await use(page.locator('#deck-view'))
+          assert.equal(await page.getByLabel('Select a place on the strategic map').inputValue(),near.id)
+        }
       })
       assert.deepEqual(writes,[])
       assert.equal((await snapshot()).state,before.state)
     }
   }
+  if(detailed)await writeFile(out+'/clearance.json',JSON.stringify(measurements,null,2)+'\n')
   console.log('T14: undrawn public cistern reserve vs released brine; sealed construction invisible, two independent views, cold restart and matched camera on desktop/390. Both float picks returned Tamarisk. Zero browser writes.')
 }

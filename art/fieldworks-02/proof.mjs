@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--headworks',24,'CIVIL ENGINEERING AND WATERWORKS','headworks'],
   ['--waterworks',23,'CIVIL ENGINEERING AND WATERWORKS','watercourses'],
   ['--waybills',22,'OVERLAND TRANSPORT AND LOGISTICS','waybills'],
   ['--road-train',21,'OVERLAND TRANSPORT AND LOGISTICS','road-train'],
@@ -36,6 +37,19 @@ const manifest=JSON.parse(await readFile(new URL('manifest.json',source)))
 // A completion plate renders both collections under the same camera convention.
 let models=manifest.models
 const earlierMedia=new Map()
+if(number===24){
+  const previous=[]
+  for(const [dir,count] of [['fieldworks-04',2],['fieldworks-23',20]]){
+    const from=new URL('../'+dir+'/',base)
+    const rows=JSON.parse(await readFile(new URL('manifest.json',from))).models.filter(m=>m.primaryPack==='civil-waterworks')
+    assert.equal(rows.length,count)
+    for(const item of rows)for(const path of [item.file,item.iconFile])earlierMedia.set(path,from)
+    previous.push(...rows)
+  }
+  models=[...previous,...models]
+  assert.equal(models.length,50)
+  assert.equal(new Set(models.map(m=>m.id)).size,50)
+}
 if(number===22){
   assert.equal(models.length,26)
   assert.equal(new Set(models.map(m=>m.id)).size,26)

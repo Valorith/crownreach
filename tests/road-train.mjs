@@ -4,7 +4,8 @@ import {mkdir} from 'node:fs/promises'
 // Use the real packaged entry point, then replay just its regional resolver at numbered tides.
 // A read of the normal page must never issue orders or rewrite the saved simulation.
 export async function checkRoadTrain({people,withChart,state,locate,snapshot,openWorker,getDB,replay}){
-  const out=process.argv.includes('--waybills')?'outputs/fieldworks-22':'outputs/fieldworks-21'
+  const cistern=process.argv.includes('--headworks')
+  const out=cistern?'outputs/fieldworks-24':process.argv.includes('--waybills')?'outputs/fieldworks-22':'outputs/fieldworks-21'
   await mkdir(out,{recursive:true})
   const [carrier,builder,witness]=people,initial=await snapshot()
   const due=JSON.parse(initial.state).due,cameras=new Map()
@@ -92,10 +93,11 @@ export async function checkRoadTrain({people,withChart,state,locate,snapshot,ope
     assert.deepEqual(placed,['/orders'])
     assert.equal((await state(witness)).kingdoms[carrier.seat].order,undefined)
     await restore(settle(await snapshot(),8))
-    assert.equal((await builder.user.request('/orders',{policy:'harvest',tide:8,order:{type:'well-build',region:'ochre',plan:'shed'}})).status,200)
+    assert.equal((await builder.user.request('/orders',{policy:'harvest',tide:8,order:{type:'well-build',region:'ochre',plan:cistern?'cistern':'shed'}})).status,200)
     const queued=await snapshot(),ten=settle(queued,10)
     assert.deepEqual(ten,settle(queued,10));await restore(ten);await openWorker()
     const mine=await state(carrier),other=await state(witness)
+    if(cistern)assert.equal(other.interregions.regions[0].wellWorks.plan,'cistern')
     const active=route==='pans'
     assert.equal(mine.interregions.own.winterReceipt.amount,active?2:1)
     assert.equal(other.interregions.own.winterReceipt??null,null)

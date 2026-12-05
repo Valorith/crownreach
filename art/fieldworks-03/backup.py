@@ -12,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-WATERWORKS = "--waterworks" in sys.argv[1:]
+HEADWORKS = "--headworks" in sys.argv[1:]
+WATERWORKS = HEADWORKS or "--waterworks" in sys.argv[1:]
 WAYBILLS = "--waybills" in sys.argv[1:]
 TRANSPORT = WAYBILLS or "--road-train" in sys.argv[1:]
 HEADWATERS = "--headwaters" in sys.argv[1:]
@@ -31,7 +32,7 @@ FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
 OPENWATER = WATERWORKS or TRANSPORT or EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+PACK = "fieldworks-24" if HEADWORKS else "fieldworks-23" if WATERWORKS else "fieldworks-22" if WAYBILLS else "fieldworks-21" if TRANSPORT else "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -104,7 +105,7 @@ article{border-top:2px solid #8d806a;padding:.4em}h2{font-size:1.1em}input{margi
 for(const item of document.querySelectorAll('article'))item.hidden=!item.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase())}</script></html>""").encode()
 
 
-def shelf_gallery(folders, title, count, combined_portraits=None):
+def shelf_gallery(folders, title, count, combined_portraits=None, primary_pack=None):
     """Portable viewing copy with embedded specimen portraits and original marks."""
     rows = []
     seen = set()
@@ -113,6 +114,8 @@ def shelf_gallery(folders, title, count, combined_portraits=None):
         portraits = combined_portraits if combined_portraits is not None else json.loads(
             (ROOT / "outputs" / folder / "gallery-previews.json").read_bytes())
         for item in json.loads((root / "manifest.json").read_bytes())["models"]:
+            if primary_pack and item.get("primaryPack") != primary_pack:
+                continue
             assert item["id"] not in seen
             seen.add(item["id"])
             image = portraits[item["id"]]
@@ -223,7 +226,7 @@ def main(dest):
             "`art/fieldworks-22/`. The manifest in the companion game-ready ZIP "
             "is the reference for checking the regenerated files.\n"
         ).encode()
-    title = b"Watercourses" if WATERWORKS else b"Waybills" if WAYBILLS else b"Road and Relay" if TRANSPORT else b"Headwaters and Highcuts" if HEADWATERS else b"Cut and Coppice" if EXTRACTION else b"Crafting and Industry" if WORKSHOPS else b"The Civic Assembly" if ASSEMBLY else b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    title = b"Headworks" if HEADWORKS else b"Watercourses" if WATERWORKS else b"Waybills" if WAYBILLS else b"Road and Relay" if TRANSPORT else b"Headwaters and Highcuts" if HEADWATERS else b"Cut and Coppice" if EXTRACTION else b"Crafting and Industry" if WORKSHOPS else b"The Civic Assembly" if ASSEMBLY else b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
     exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (WATERWORKS or TRANSPORT or EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": export_index(), "README.md": (ART / "README.md").read_bytes()}
     if WAYBILLS:
         exports["index.html"] = (exports["index.html"].replace(b"name, pack or region", b"name, ID, region or use")
@@ -294,6 +297,10 @@ def main(dest):
     if WATERWORKS:
         names = ["watercourses.png", "waterworks-marks.png", "editor-390.png", "board-desktop.png",
                  "reserve-1120.png", "drawn-1120.png", "reserve-390.png", "drawn-390.png", "package-results.json"]
+    if HEADWORKS:
+        names[0] = "headworks.png"
+        names += ["clearance.json", "district-390.png", "district-1120.png", "pans-close-390.png",
+                  "pans-close-1120.png", "editor-desktop.png"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     if GUILDS or EXTRACTION:
         # The private art backup needs artifact identity, not the machine's local output path.
@@ -324,8 +331,13 @@ def main(dest):
             json.loads((PROOFS / "gallery-previews.json").read_bytes()))
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if WATERWORKS:
-        evidence["watercourses-gallery.html"] = shelf_gallery(packs, "Watercourses", 20)
-        evidence["tamarisk-comparison.html"] = (ART / "tamarisk-comparison.html").read_bytes()
+        if HEADWORKS:
+            portraits = json.loads((PROOFS / "gallery-previews.json").read_bytes())
+            evidence["waterworks-gallery.html"] = shelf_gallery(("fieldworks-04", "fieldworks-23", PACK),
+                "Civil Engineering and Waterworks", 50, portraits, "civil-waterworks")
+        else:
+            evidence["watercourses-gallery.html"] = shelf_gallery(packs, "Watercourses", 20)
+        evidence["tamarisk-comparison.html"] = (ROOT / "art/fieldworks-23/tamarisk-comparison.html").read_bytes()
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if WORKSHOPS:
         portraits = json.loads((PROOFS / "gallery-previews.json").read_bytes())

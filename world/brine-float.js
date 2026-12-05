@@ -26,3 +26,11 @@ export function drawBrineFloat(tri) {
     }
   }
 }
+
+// The collar and liquid share one draw. Their transform pivots about the sounding
+// rod so the bore stays concentric at every depth of the tapered tank.
+export function seatBrineReserve(mesh,well,fill){
+  const scale=.95+.05*fill
+  mesh.position.set(well.x+.51-.11*(1-scale),well.y+.075+.165*fill,well.z-.14+.01*(1-scale))
+  mesh.scale.set(scale,1,scale)
+}

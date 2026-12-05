@@ -1,4 +1,5 @@
 import {berthSignal} from '/foothold.js'
+import {seatBrineReserve} from '/brine-float.js'
 import {publicArticles} from '/articles-pennant.js'
 import {articlesArch} from '/coast-mesh.js'
 import {shellStairDry,rainward} from '/jungle-catalog.js'
@@ -235,17 +236,17 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
   function poseReserve(plan,fill){
     const p=regionalPosition(ochre.nodes.well)
     const cistern=plan==='cistern',travel=1-fill
-    reservePiece.position.set(p.x+.51,p.y+(cistern ? .075+.165*fill : .084+.061*fill),
-      p.z-.14+(cistern?0:.24+.39*travel))
-    // The skid crosses the last strip of salt pan; brine spreads inside its fixed rim.
     const fromCart=reserveLeg?.fromCart&&!cistern
-    if(fromCart){
-      const track=tamariskTrack(.40)
-      reservePiece.position.x+=travel*(track.x-reservePiece.position.x)
-      reservePiece.position.z+=travel*(track.z-reservePiece.position.z)
+    if(cistern)seatBrineReserve(reservePiece,p,fill)
+    else{
+      reservePiece.position.set(p.x+.51,p.y+.084+.061*fill,p.z+.10+.39*travel)
+      if(fromCart){
+        const track=tamariskTrack(.40)
+        reservePiece.position.x+=travel*(track.x-reservePiece.position.x)
+        reservePiece.position.z+=travel*(track.z-reservePiece.position.z)
+      }
+      reservePiece.scale.setScalar(fromCart?1:Math.min(1,fill*4))
     }
-    const arrival=fromCart?1:Math.min(1,fill*(cistern?2.4:4))
-    reservePiece.scale.set(arrival,cistern?1:arrival,arrival)
     reservePiece.visible=fromCart||fill>0
   }
   function finishReserve(){
