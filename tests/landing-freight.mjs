@@ -7,6 +7,7 @@ import {fixture,captain,origin,migration} from './fixtures/site-world.mjs'
 import {nextMoves} from '../world/homecoming.mjs'
 import {chart} from '../world/engine.mjs'
 import {movePackets} from '../world/relief.mjs'
+import {drawBoardingCutter} from '../world/boarding-cutter.js'
 import {drawShoalScow,drawQuayBarrow,packetBox} from '../world/landing-pieces.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 import {marks} from '../world/item-marks.js'
@@ -85,6 +86,11 @@ try{
       await show(record,tile)
       const geometry=vertices(drawShoalScow,phase==='loaded')
       await page.waitForFunction(n=>window.meshSizes.has(n),geometry)
+      assert.ok(!await page.evaluate(n=>window.meshSizes.has(n),vertices(drawBoardingCutter)),
+        'An active or just-delivered packet must not also show the idle boarding cutter')
+      if(process.argv.includes('--roadstead')&&width===1120&&phase==='loaded'){
+        await page.screenshot({path:'outputs/fieldworks-07/relief-loaded.png'})
+      }
       if(phase==='delivered'){
         await page.waitForFunction(([barrow,parcel])=>window.meshSizes.has(barrow)&&window.meshSizes.has(parcel),[vertices(drawQuayBarrow,false),vertices(packetBox,0,0,0)])
       }

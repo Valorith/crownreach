@@ -1,3 +1,4 @@
+import {drawBoardingCutter} from '/boarding-cutter.js'
 import {drawSaltSling} from '/openwater-freight.js'
 import {drawSectorLight} from '/pilotage-light.js'
 import {drawShoalScow,drawQuayBarrow,packetBox} from '/landing-pieces.js'
@@ -739,8 +740,12 @@ export function picket(id,ink,cutOff=false){
   rings(b,0,.687,0,[[.026,0],[0,.045]],5,'#e4bd6c')
   return b.mesh()
 }
-export function shipMesh(ink){
+export function shipMesh(ink,boarding=false){
   const b=new Surface()
+  if(boarding){
+    drawBoardingCutter(b,ink)
+    return b.mesh()
+  }
   const levels=[[-.40,.012],[-.27,.1],[-.10,.14],[.15,.13],[.32,.075],[.44,0]]
   for(let i=1;i<levels.length;i++){
     const [u,a]=levels[i-1],[v,c]=levels[i]

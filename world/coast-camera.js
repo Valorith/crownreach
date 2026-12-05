@@ -1329,7 +1329,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     if(shipAt!=null){
       if(!packet){
         const ink=seatInks[v.me.seat%6]
-        packet=appearance==='cutter'?shipMesh(ink):freightMiniature(ink,cart,!paid)
+        packet=appearance==='cutter'?shipMesh(ink,Boolean(v.relief)):freightMiniature(ink,cart,!paid)
         packet.scale.setScalar(1.18);motion.add(packet);packetKey=appearance
       }
       const end=berthPoint(shipAt)

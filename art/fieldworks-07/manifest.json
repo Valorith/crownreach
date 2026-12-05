@@ -1,0 +1,866 @@
+{
+  "collection": "fieldworks-07",
+  "source": "art/fieldworks-07/models.mjs",
+  "boardSource": "world/boarding-cutter.js",
+  "iconSources": [
+    "world/roadstead-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "boarding-cutter",
+      "name": "Boarding cutter",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "boarding-cutter",
+      "file": "models/boarding-cutter.glb",
+      "iconFile": "icons/boarding-cutter.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "pilot",
+        "boarding",
+        "steps",
+        "sprit",
+        "harbour",
+        "charter"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Owner’s Harbour cutter at its actual mooring while the relief hold is idle",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 181,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.5,
+          0,
+          -0.177
+        ],
+        [
+          0.5,
+          0.612,
+          0.236
+        ]
+      ],
+      "bytes": 17432,
+      "sha256": "416c237c8788087c1169c1186ce39f6a990cad010f115bd95ee7f6d9f91f9f2d",
+      "iconSha256": "b15bf3779af65d7b4325aae77b8c402f65aa7092b41b934891a9c4afe0e86e35"
+    },
+    {
+      "id": "messenger-line-boat",
+      "name": "Messenger line boat",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "messenger-line-boat",
+      "file": "models/messenger-line-boat.glb",
+      "iconFile": "icons/messenger-line-boat.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "tow",
+        "line",
+        "reel",
+        "hawser",
+        "low",
+        "bow"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 560,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.49,
+          0,
+          -0.205
+        ],
+        [
+          0.56,
+          0.46,
+          0.205
+        ]
+      ],
+      "bytes": 35456,
+      "sha256": "e2d56c0dcc4cb59dabd26bb885f48e8437d88e1d2b018ec85d8d3fee2cc5e1b2",
+      "iconSha256": "111fd445c4f415fee3b80d20acb9a793e3490770ac687a57532ce7d5d2063aa7"
+    },
+    {
+      "id": "bridle-tow-cat",
+      "name": "Bridle tow catamaran",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "bridle-tow-cat",
+      "file": "models/bridle-tow-cat.glb",
+      "iconFile": "icons/bridle-tow-cat.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "towage",
+        "bridle",
+        "yoke",
+        "catamaran"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 592,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.58,
+          0,
+          -0.269
+        ],
+        [
+          0.568,
+          0.508,
+          0.269
+        ]
+      ],
+      "bytes": 35276,
+      "sha256": "f05190a5b4868eae3a9235f88fbf59a220e80b7fb297827a512a2855ed8e56f8",
+      "iconSha256": "aa1f43d7f96452fe19135136706d1b119b5d96c29613dd6a62c678df060b83a8"
+    },
+    {
+      "id": "surf-rescue-doubleender",
+      "name": "Surf rescue double-ender",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "surf-rescue-doubleender",
+      "file": "models/surf-rescue-doubleender.glb",
+      "iconFile": "icons/surf-rescue-doubleender.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "surf",
+        "rescue",
+        "oars",
+        "cork",
+        "floats"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 852,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.59,
+          0,
+          -0.234
+        ],
+        [
+          0.61,
+          0.302,
+          0.234
+        ]
+      ],
+      "bytes": 35980,
+      "sha256": "0d334b8f7687a16ade309bd142c841e9175331f386a71fd639b53d1249aff6dc",
+      "iconSha256": "f165123f814036e4bf070acea6c2bf3e2a6dea8089201f59a251d8ae7d572630"
+    },
+    {
+      "id": "awning-litter-launch",
+      "name": "Awning litter launch",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "awning-litter-launch",
+      "file": "models/awning-litter-launch.glb",
+      "iconFile": "icons/awning-litter-launch.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "first",
+        "aid",
+        "litter",
+        "sheltered",
+        "rescue"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 448,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.53,
+          0,
+          -0.192
+        ],
+        [
+          0.55,
+          0.463,
+          0.192
+        ]
+      ],
+      "bytes": 30300,
+      "sha256": "779513abaee91f5baf6e8f407558b3924c0fddbd14cb1621c0e382c4e93a68d0",
+      "iconSha256": "ee9bb30479f9d8c14c56a95885b0a8626a3856c96a57411762f4faae7a89eeb3"
+    },
+    {
+      "id": "leadline-surveyor",
+      "name": "Leadline survey boat",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "leadline-surveyor",
+      "file": "models/leadline-surveyor.glb",
+      "iconFile": "icons/leadline-surveyor.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "hydrography",
+        "sounding",
+        "weight",
+        "tripod"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 380,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.58,
+          0,
+          -0.151
+        ],
+        [
+          0.59,
+          0.591,
+          0.269
+        ]
+      ],
+      "bytes": 24620,
+      "sha256": "629ec391a20905d3f4c62f556c12c7b60706180b98c5c8720d6ec1819936207e",
+      "iconSha256": "7437cc5281581a0d27e2af7a9214c05aa5a80172edf958e39e90eb87b620166f"
+    },
+    {
+      "id": "shoal-lightship",
+      "name": "Shoal lightship",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "shoal-lightship",
+      "file": "models/shoal-lightship.glb",
+      "iconFile": "icons/shoal-lightship.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "navigation",
+        "lantern",
+        "lightship",
+        "anchored"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 484,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.53,
+          0,
+          -0.213
+        ],
+        [
+          0.54,
+          0.722,
+          0.213
+        ]
+      ],
+      "bytes": 27712,
+      "sha256": "7fe07c11e561707c29ade2ae17f916d5ccb3c344d6fd034106f53af2192d6a87",
+      "iconSha256": "fa7d114782d2a17c1d978fef8b186c8fc2eb41c7b24928cb04ef769af9455297"
+    },
+    {
+      "id": "seam-caulk-punt",
+      "name": "Seam caulking punt",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "seam-caulk-punt",
+      "file": "models/seam-caulk-punt.glb",
+      "iconFile": "icons/seam-caulk-punt.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "hull",
+        "repair",
+        "caulking",
+        "kettle",
+        "workshop"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 348,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.58,
+          0,
+          -0.216
+        ],
+        [
+          0.51,
+          0.438,
+          0.216
+        ]
+      ],
+      "bytes": 22160,
+      "sha256": "b799352469dc2a6f58dcb93c2204ead15064aee764e4bbfe09a1e721557e4bd6",
+      "iconSha256": "16d9ef1c12a3ba6486b3d77d6df38dfb155ed609164811c586fbf418c76a72c1"
+    },
+    {
+      "id": "wreck-sheer-float",
+      "name": "Wreck recovery sheer float",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "wreck-sheer-float",
+      "file": "models/wreck-sheer-float.glb",
+      "iconFile": "icons/wreck-sheer-float.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "salvage",
+        "recovery",
+        "sheer",
+        "catamaran"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 876,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.62,
+          0,
+          -0.302
+        ],
+        [
+          0.608,
+          0.641,
+          0.302
+        ]
+      ],
+      "bytes": 55376,
+      "sha256": "26f21b6abff9516dfc62b8c2c1261ed4c21a1ec131589e62c178586c69154b3d",
+      "iconSha256": "0881c4b3db0120429e78ede1b3b6741293e973337ae073f89a49d840ed101b37"
+    },
+    {
+      "id": "bilge-pump-float",
+      "name": "Bilge pump float",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "utility",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "bilge-pump-float",
+      "file": "models/bilge-pump-float.glb",
+      "iconFile": "icons/bilge-pump-float.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "utility",
+        "dewatering",
+        "pump",
+        "hose",
+        "support"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 368,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.53,
+          0,
+          -0.199
+        ],
+        [
+          0.52,
+          0.404,
+          0.261
+        ]
+      ],
+      "bytes": 22952,
+      "sha256": "36f1dd89b620f407fa56023fb19d028c47ac901b310f21a1b42707104d98b5a7",
+      "iconSha256": "214fc8d2d0c89f4385e88ce075fe96af3d08ad2a014b331f02b04bef656365b6"
+    },
+    {
+      "id": "mist-veil-scout",
+      "name": "Mist veil scout",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "mist-veil-scout",
+      "file": "models/mist-veil-scout.glb",
+      "iconFile": "icons/mist-veil-scout.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "combat",
+        "low",
+        "profile",
+        "scout",
+        "canvas",
+        "ridge"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.63,
+          0,
+          -0.113
+        ],
+        [
+          0.66,
+          0.424,
+          0.113
+        ]
+      ],
+      "bytes": 20516,
+      "sha256": "86e4b63e1b6638a8c5fdee8afc240e1e5a5939ad89c4e48ffe3aa2a578dffe80",
+      "iconSha256": "cc0339153176b62992c00b4e0db9f9f29f506585c8fa6716401d1a42dd280320"
+    },
+    {
+      "id": "rookery-dispatch-boat",
+      "name": "Rookery dispatch boat",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "rookery-dispatch-boat",
+      "file": "models/rookery-dispatch-boat.glb",
+      "iconFile": "icons/rookery-dispatch-boat.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "combat",
+        "messenger",
+        "rook",
+        "roost",
+        "fleet",
+        "signals"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 532,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.56,
+          0,
+          -0.19
+        ],
+        [
+          0.58,
+          0.59,
+          0.19
+        ]
+      ],
+      "bytes": 29404,
+      "sha256": "68ecd6e447cb60a264c1bffe8e66b92c5fb8ea99e3f13c6533c951fb02d14c34",
+      "iconSha256": "9a5c51b7427b05051b7bdcd1a0554ed1125281be1688c04f04269f55c7f38477"
+    },
+    {
+      "id": "twin-pennon-screen",
+      "name": "Twin pennon screen",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "twin-pennon-screen",
+      "file": "models/twin-pennon-screen.glb",
+      "iconFile": "icons/twin-pennon-screen.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "combat",
+        "screen",
+        "scouts",
+        "twin",
+        "outward",
+        "sails"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 360,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.59,
+          0,
+          -0.303
+        ],
+        [
+          0.578,
+          0.595,
+          0.303
+        ]
+      ],
+      "bytes": 29768,
+      "sha256": "c29dc82e2d8ee020b4b7ed6cb6619f525d933a2cfe7ba18d52e76d4f1765905c",
+      "iconSha256": "dd9f32ac1b40881b0578fa54732782e17c72d80b727f9fa7df4a1abd45ce7a05"
+    },
+    {
+      "id": "bronze-bell-watch",
+      "name": "Bronze bell watch",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "bronze-bell-watch",
+      "file": "models/bronze-bell-watch.glb",
+      "iconFile": "icons/bronze-bell-watch.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "combat",
+        "fleet",
+        "alarm",
+        "suspended",
+        "bronze",
+        "bell"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 512,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.51,
+          0,
+          -0.208
+        ],
+        [
+          0.53,
+          0.622,
+          0.208
+        ]
+      ],
+      "bytes": 27740,
+      "sha256": "c5724766925573bf7053bfd3cec86de7642b9767d82e2a83133b8a4bad1ce200",
+      "iconSha256": "3412817766095a3a213be5deec68b958bd786ae46633b8f2f45b0f7c34213ab8"
+    },
+    {
+      "id": "baldachin-muster-ark",
+      "name": "Baldachin muster ark",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "combat",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "baldachin-muster-ark",
+      "file": "models/baldachin-muster-ark.glb",
+      "iconFile": "icons/baldachin-muster-ark.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "combat",
+        "muster",
+        "ceremony",
+        "curved",
+        "canopy",
+        "balconies"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1106,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.64,
+          0,
+          -0.203
+        ],
+        [
+          0.64,
+          0.599,
+          0.203
+        ]
+      ],
+      "bytes": 45168,
+      "sha256": "bd3e3d962bc2d8c97224d6682e221f639abfa4b62084d22a1314193757e4f0db",
+      "iconSha256": "590c228661475db2084016b6d93e29490c5cf4f3bb6fadae13abbe05a1912c07"
+    },
+    {
+      "id": "funnel-trap-skiff",
+      "name": "Funnel trap skiff",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "funnel-trap-skiff",
+      "file": "models/funnel-trap-skiff.glb",
+      "iconFile": "icons/funnel-trap-skiff.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "fishing",
+        "fish",
+        "trap",
+        "funnel",
+        "rack"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1148,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.54,
+          0,
+          -0.18
+        ],
+        [
+          0.53,
+          0.469,
+          0.18
+        ]
+      ],
+      "bytes": 42788,
+      "sha256": "2abe41bc90fa697423de99c68ec5e45f3d0c6ad395e410804503bf26a99dc482",
+      "iconSha256": "5f0b2b5ebf4ac412f12ceb8499d5baa413ad4e7bb7af1225ff3bc34e9598e2c1"
+    },
+    {
+      "id": "ribbonweed-rake",
+      "name": "Ribbonweed rake boat",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "ribbonweed-rake",
+      "file": "models/ribbonweed-rake.glb",
+      "iconFile": "icons/ribbonweed-rake.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "fishing",
+        "weed",
+        "harvest",
+        "rake",
+        "twin",
+        "hull"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 756,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.56,
+          0,
+          -0.255
+        ],
+        [
+          0.624,
+          0.322,
+          0.255
+        ]
+      ],
+      "bytes": 43400,
+      "sha256": "5c6c76739077d0fbe1fa32f3f475e289b353f51acde3ddd0f9d28205652d0abd",
+      "iconSha256": "8ca46052d89ae0b0b72da4b4caf6a0cebbed24f922583bc8d5132fd47e4e8588"
+    },
+    {
+      "id": "corkline-net-drifter",
+      "name": "Corkline net drifter",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "fishing",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "corkline-net-drifter",
+      "file": "models/corkline-net-drifter.glb",
+      "iconFile": "icons/corkline-net-drifter.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "fishing",
+        "drift",
+        "net",
+        "cork",
+        "headrope"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1296,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.63,
+          0,
+          -0.162
+        ],
+        [
+          0.61,
+          0.573,
+          0.162
+        ]
+      ],
+      "bytes": 58744,
+      "sha256": "08270ae2ea8af38877e5346529ba518d3820bac6263404702835fa59f1d7235a",
+      "iconSha256": "bb55ebe41e7e3d955e1aec606f14a821c600c39554f35ee774c2e532425b6e68"
+    },
+    {
+      "id": "high-quay-stair-ferry",
+      "name": "High-quay stair ferry",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Coast",
+      "kind": "vehicle",
+      "icon": "high-quay-stair-ferry",
+      "file": "models/high-quay-stair-ferry.glb",
+      "iconFile": "icons/high-quay-stair-ferry.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "transport",
+        "passenger",
+        "steps",
+        "high",
+        "quay",
+        "transfer"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 500,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.62,
+          0,
+          -0.307
+        ],
+        [
+          0.608,
+          0.475,
+          0.307
+        ]
+      ],
+      "bytes": 35768,
+      "sha256": "fa05dcce333650358de98dae6941b05f9b917e5fb1f5e4b7cef4f11db4bbc3f9",
+      "iconSha256": "749fdf3a8066becfaa402e61382f9b5f0ea2707189e00f389aa43937cb18996c"
+    },
+    {
+      "id": "orchard-hive-ferry",
+      "name": "Orchard hive ferry",
+      "category": "Roadstead flotilla",
+      "primaryPack": "naval-harbors",
+      "subfleet": "transport",
+      "region": "Rainward",
+      "kind": "vehicle",
+      "icon": "orchard-hive-ferry",
+      "file": "models/orchard-hive-ferry.glb",
+      "iconFile": "icons/orchard-hive-ferry.svg",
+      "version": 1,
+      "tags": [
+        "roadstead",
+        "transport",
+        "beekeeper",
+        "skep",
+        "beehive",
+        "orchard",
+        "ferry"
+      ],
+      "placement": "Developer water berth",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 904,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.6,
+          0,
+          -0.191
+        ],
+        [
+          0.57,
+          0.49,
+          0.191
+        ]
+      ],
+      "bytes": 35952,
+      "sha256": "cc52cbe9d755c48c5f01c78079ff2d6a978a72f9d6102ca301ece23881f61c06",
+      "iconSha256": "286d28b57935d3c378e14e192f1fbe2bccda8783e73dc47462aa7023360367be"
+    }
+  ]
+}

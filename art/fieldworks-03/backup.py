@@ -2,6 +2,7 @@
 import hashlib
 import json
 import subprocess
+from tempfile import TemporaryDirectory
 import sys
 from html import escape
 from pathlib import Path
@@ -10,8 +11,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-OPENWATER = "--openwater" in sys.argv[1:]
-PACK = "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+ROADSTEAD = "--roadstead" in sys.argv[1:]
+OPENWATER = ROADSTEAD or "--openwater" in sys.argv[1:]
+PACK = "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -76,9 +78,17 @@ def main(dest):
                    "art/fieldworks-06/README.md", "art/fieldworks-06/models.mjs", "art/fieldworks-06/combat.mjs",
                    "art/fieldworks-06/fisheries.mjs", "art/fieldworks-06/transport.mjs",
                    "world/openwater-combat-marks.js", "world/openwater-fish-marks.js", "world/openwater-transport-marks.js"]
+    if ROADSTEAD:
+        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/boarding-cutter.js",
+                   "world/roadstead-marks.js", "art/fieldworks-07/README.md", "art/fieldworks-07/models.mjs",
+                   "art/fieldworks-07/shipyard.mjs", "art/fieldworks-07/service.mjs", "art/fieldworks-07/specialists.mjs"]
+        # Enough of the licensed dependency to rebuild offline, without bundling a dependency cache.
+        sources += ["node_modules/three/" + name for name in
+                    ["LICENSE", "package.json", "build/three.module.js", "build/three.core.js",
+                     "examples/jsm/geometries/RoundedBoxGeometry.js"]]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    title = b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    title = b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
     exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if PILOTAGE or OPENWATER else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
@@ -93,10 +103,27 @@ def main(dest):
         names = ["harbour-pilotage.png", "gameplay-1120.png", "board-desktop.png", "ship-preview.png", "editor-390.png"]
     if OPENWATER:
         names = ["open-water.png", "salt-sling-voyage.png", "board-desktop.png", "editor-390.png"]
+    if ROADSTEAD:
+        names = ["roadstead-flotilla.png", "moored-cutter.png", "relief-loaded.png", "board-desktop.png", "editor-390.png"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     dest.mkdir(parents=True, exist_ok=False)
     archive(dest / "editable-source.zip", source)
     archive(dest / "game-ready.zip", exports)
+    if ROADSTEAD:
+        with TemporaryDirectory(prefix="roadstead-restore-", dir=dest.parent) as temporary:
+            restored = Path(temporary)
+            with ZipFile(dest / "editable-source.zip") as editable:
+                editable.extractall(restored)
+            subprocess.run(["node", "art/fieldworks-07/models.mjs"], cwd=restored, check=True)
+            with ZipFile(dest / "game-ready.zip") as shipped:
+                rebuilt = restored / "art" / PACK
+                if (rebuilt / "manifest.json").read_bytes() != shipped.read("manifest.json"):
+                    raise ValueError("The restored manifest differs from the export")
+                for model in MODELS:
+                    for field in ("file", "iconFile"):
+                        rel = model[field]
+                        if (rebuilt / rel).read_bytes() != shipped.read(rel):
+                            raise ValueError("Offline restore mismatch: " + rel)
     for name, data in evidence.items():
         (dest / name).write_bytes(data)
     (dest / "manifest.json").write_bytes(MANIFEST.read_bytes())

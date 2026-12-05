@@ -4,13 +4,15 @@ import {createHash} from 'node:crypto'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {fixture,captain,origin} from './fixtures/site-world.mjs'
+import {drawBoardingCutter} from '../world/boarding-cutter.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 
-const openwater=process.argv.includes('--openwater')
-const pack=openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
+const roadstead=process.argv.includes('--roadstead')
+const openwater=roadstead||process.argv.includes('--openwater')
+const pack=roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,openwater?24:22)
+const hero=models.find(model=>model.id===(roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -71,6 +73,49 @@ try{
   assert.deepEqual(player.requests.filter(path=>path.startsWith('/catalog')||path.endsWith('.glb')),[])
   assert.ok(player.requests.includes('/world-assets/landing-pieces.js'))
   assert.equal((await viewer.request('/catalog')).status,403)
+  if(roadstead){
+    const own=await (await viewer.request('/state')).json()
+    const berth=own.me.mooring??own.me.home
+    assert.ok(own.relief && !own.relief.cargo)
+    const before=f.sql.prepare('SELECT state FROM crw_sea').get().state
+    let vertices=0
+    drawBoardingCutter({tri(){vertices+=3}})
+    await player.page.addInitScript(count=>{
+      const gl=WebGL2RenderingContext.prototype,original=gl.drawArrays
+      gl.drawArrays=function(mode,start,n){
+        if(n===count&&mode===this.TRIANGLES&&this.getParameter(this.FRAMEBUFFER_BINDING)===null)window.boardingDrawn=true
+        return original.call(this,mode,start,n)
+      }
+    },vertices)
+    for(const width of [390,1120]){
+      await player.page.setViewportSize({width,height:width===390?844:740})
+      await player.page.reload()
+      await player.page.locator('.bridge-ready').waitFor()
+      await player.page.waitForFunction(()=>Number(document.querySelector('#coast-canvas')?.dataset.draws)>0)
+      const use=async locator=>width===390?locator.tap():locator.press('Enter')
+      const toggle=player.page.locator('#deck-view')
+      await use(toggle)
+      await player.page.getByLabel('Select a place on the strategic map').selectOption('tile-'+berth)
+      await use(toggle)
+      await use(player.page.locator('#deck-close'))
+      const pin=player.page.getByRole('button',{name:'Inspect harbour cutter',exact:true})
+      // On a narrow close view, the mooring can be just beyond the harbour itself.
+      for(let step=0;step<4&&!await pin.isVisible();step++){
+        await use(player.page.locator('#deck-minus'))
+        await player.page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+      }
+      await pin.waitFor({timeout:5000});await use(pin)
+      await player.page.waitForFunction(()=>window.boardingDrawn===true)
+      assert.equal(await player.page.locator('#deck-caption').textContent(),'Packet charter')
+      assert.equal(await player.page.locator('#deck-name').textContent(),'Relief sailings')
+      const sheltered=player.page.getByRole('button',{name:'Choose sheltered course'})
+      await use(sheltered)
+      assert.equal(await sheltered.getAttribute('aria-pressed'),'true')
+      if(width===1120)await player.page.screenshot({path:out+'/moored-cutter.png'})
+    }
+    assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,before)
+    console.log('Boarding cutter: actual idle hull selected at berth '+berth+', '+vertices/3+' triangles, 390px touch and desktop keyboard, zero writes.')
+  }
   await player.page.setViewportSize({width:1120,height:740})
   await player.page.locator('#deck-view').press('Enter')
   const map=player.page.getByLabel('Select a place on the strategic map')
@@ -106,9 +151,9 @@ try{
     const search=page.locator('#asset-search')
     const fleetFilter=page.locator('#asset-filter')
     const fleetIds=new Set()
-    for(const [fleet,count] of Object.entries({combat:11,fishing:11,transport:14,utility:2,harbor:26})){
+    for(const [fleet,count] of Object.entries({combat:16,fishing:14,transport:16,utility:12,harbor:26})){
       await fleetFilter.selectOption('fleet-'+fleet)
-      if(count>24)await page.getByRole('button',{name:'Show 2 more assets',exact:true}).click()
+      if(count>24)await page.getByRole('button',{name:'Show '+(count-24)+' more assets',exact:true}).click()
       const routes=await page.getByRole('link',{name:/^Preview .* on board$/}).evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
       assert.equal(routes.length,count)
       for(const id of routes){assert.ok(id&&!fleetIds.has(id),fleet+' / '+id);fleetIds.add(id)}
@@ -120,8 +165,8 @@ try{
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
     if(width===390){
       await search.fill('')
-      await fleetFilter.selectOption('fleet-transport')
-      assert.equal(await page.locator('#asset-grid figure').count(),14)
+      await fleetFilter.selectOption(roadstead?'fleet-utility':'fleet-transport')
+      assert.equal(await page.locator('#asset-grid figure').count(),roadstead?12:16)
       await page.locator('#art-cabinet').evaluate(c=>c.scrollIntoView({block:'start'}))
       await page.waitForFunction(()=>[...document.querySelectorAll('#asset-grid img')].slice(0,4).every(img=>img.naturalWidth>0))
       await page.screenshot({path:out+'/editor-390.png'})
@@ -178,7 +223,7 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=models.find(m=>m.id===id)
       await fleetFilter.selectOption('fleet-'+model.subfleet)
