@@ -16,7 +16,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 50 | 50 | 0 |
 | Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 50 | 50 | 0 |
 | Terrain and Landmarks | Coastal headlands, desert escarpments, ice leads, river bends, forest passes | 50 | 50 | 50 | 0 |
-| Flora and Wildlife | Coastal nesting sites, salt-tolerant shrubs, alpine herds, canopy plants, wetland fauna | 50 | 0 | 0 | 0 |
+| Flora and Wildlife | Coastal nesting sites, salt-tolerant shrubs, alpine herds, canopy plants, wetland fauna | 50 | 20 | 20 | 0 |
 | Weather, Disasters and Recovery | Flood preparedness, snow breaks, dust shelters, storm aftermath, repair crews | 50 | 0 | 0 | 0 |
 | Culture, Faith and Festivals | Shrines, musicians, feast settings, processions, local monuments | 50 | 0 | 0 | 0 |
 
@@ -89,3 +89,5 @@ Road and Relay adds five overland pairs per biome. The Fennec sling cart appears
 Waybills completes Overland Transport and Logistics with 26 regional pairs. Heavy haulage, last-mile handling, couriers and road facilities join the four Fieldworks 04 and 20 Fieldworks 21 pairs. These 26 are available in the Harbour Register. The public Fennec sling cart still corresponds to one settled inland delivery.
 
 Fieldworks 23 adds five Waterworks pairs per biome. The original brick arch culvert and bucket chain lift retain their IDs. The new forked float appears on the public Tamarisk cistern when its brine reserve is held. The other nineteen are catalog specimens and selectable marks.
+
+Fieldworks 29 opens Flora and Wildlife with ten wild animals and ten habitat studies. Each region has five pairs in the developer Register. [See the shelf and reproduction checks](fieldworks-29/README.md).
