@@ -1,3 +1,4 @@
+import {drawQuayBidFan} from './quay-bid-fan.js'
 import {drawSaltCounter} from './salt-counter.js'
 import {drawGristHopper} from './grist-hopper.js'
 import {drawHarvestDray} from './harvest-dray.js'
@@ -2132,12 +2133,20 @@ export function marketLoads(m,factorSite,lift){
     }
   }
   const p=regionalPosition(ochre.nodes.market);b.id='market'
+  // The salt buyer posts its current public bid. The carrier's settled receipt is private.
+  let quayBidFan=null
+  if(Number.isInteger(m.price)&&m.price>=0&&m.price<=ochre.nodes.market.scarceBid){
+    const firstFace=b.tiles.length
+    const at=([x,y,z])=>[p.x-.30+x,p.y+y,p.z+.50+z]
+    drawQuayBidFan((a,c,d,ink)=>b.tri(at(a),at(c),at(d),ink),m.price)
+    quayBidFan={firstFace,endFace:b.tiles.length,bid:m.price}
+  }
   for(let i=0;i<Math.min(4,m.cured);i++){
     const x=p.x-.12+i*.08,z=p.z+.24,y=p.y
     beam(b,[x,y+.25,z],[x,y+.20,z],.006,'#94744e')
     rings(b,x,y+.08,z,[[.009,0,.008],[.035,.06,.013],[.019,.11,.01],[.03,.13,.01]],6,'#8fa19a',.2)
   }
-  const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;mesh.userData.roseCounter=roseCounter;return mesh
+  const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;mesh.userData.roseCounter=roseCounter;mesh.userData.quayBidFan=quayBidFan;return mesh
 }
 
 export {Surface,paintedFace,noise,rings,color,beam,corner,perimeter,home,slit,beacon}

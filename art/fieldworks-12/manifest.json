@@ -1,0 +1,1141 @@
+{
+  "collection": "fieldworks-12",
+  "source": "art/fieldworks-12/models.mjs",
+  "modelSources": [
+    "art/fieldworks-12/exchange.mjs",
+    "art/fieldworks-12/receiving.mjs"
+  ],
+  "boardSource": "world/quay-bid-fan.js",
+  "iconSources": [
+    "world/exchange-marks.js",
+    "world/receiving-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shell-button-buyer",
+      "name": "Shell-button buyer",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "shell-button-buyer",
+      "file": "models/shell-button-buyer.glb",
+      "iconFile": "icons/shell-button-buyer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "buyer",
+        "shell",
+        "button",
+        "pearl",
+        "broker",
+        "coastal"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.23,
+          0,
+          -0.131
+        ],
+        [
+          0.143,
+          0.583,
+          0.116
+        ]
+      ],
+      "bytes": 96268,
+      "sha256": "93c4cceca10148cd0fc61ffe773bbd76054f96de3d1c578fb8cbb494be150b8b",
+      "iconSha256": "a743979c1cadea1f1af8d92366f700a16d558429dc2ea01dcb89848cbe73b78d"
+    },
+    {
+      "id": "upland-wool-stapler",
+      "name": "Upland wool stapler",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "upland-wool-stapler",
+      "file": "models/upland-wool-stapler.glb",
+      "iconFile": "icons/upland-wool-stapler.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "buyer",
+        "wool",
+        "fleece",
+        "stapler",
+        "upland"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1356,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.202,
+          0,
+          -0.131
+        ],
+        [
+          0.276,
+          0.595,
+          0.158
+        ]
+      ],
+      "bytes": 101776,
+      "sha256": "878989cbc7c50bce0075ab5caa3754894206ded5c22ab65899599db81c31a28c",
+      "iconSha256": "b389f4f3b79b7375e461c310a2da159d855a6199d8bfe1077676d8ae0a6a6f14"
+    },
+    {
+      "id": "wax-comb-factor",
+      "name": "Wax-comb factor",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "wax-comb-factor",
+      "file": "models/wax-comb-factor.glb",
+      "iconFile": "icons/wax-comb-factor.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "buyer",
+        "beeswax",
+        "comb",
+        "factor",
+        "bee",
+        "veil"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1152,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.149,
+          0,
+          -0.131
+        ],
+        [
+          0.221,
+          0.595,
+          0.13
+        ]
+      ],
+      "bytes": 80640,
+      "sha256": "a74c6f3535b04513b259feea9473c03698610db9ea88ca9a515ca5bc2427a911",
+      "iconSha256": "447b46667b11dd25100cfc14be8ebe4a57020e741fde229f5dd579cb7d14e76f"
+    },
+    {
+      "id": "sapling-commissioner",
+      "name": "Sapling commissioner",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "sapling-commissioner",
+      "file": "models/sapling-commissioner.glb",
+      "iconFile": "icons/sapling-commissioner.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "buyer",
+        "sapling",
+        "orchard",
+        "nursery",
+        "commissioner"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1344,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.236,
+          0,
+          -0.171
+        ],
+        [
+          0.28,
+          0.685,
+          0.182
+        ]
+      ],
+      "bytes": 101652,
+      "sha256": "747a6d425034bec5c2be24b4cb268493a36b1e15e6d66f7df18412c256008beb",
+      "iconSha256": "5953ca83e098455a3a387bd228a497022f4779e0e55a0ed8b082d02beae8c162"
+    },
+    {
+      "id": "crescent-bid-steps",
+      "name": "Crescent bidding steps",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "crescent-bid-steps",
+      "file": "models/crescent-bid-steps.glb",
+      "iconFile": "icons/crescent-bid-steps.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "auction",
+        "venue",
+        "crescent",
+        "sandstone",
+        "terraces",
+        "bidders"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 456,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.568,
+          0,
+          -0.568
+        ],
+        [
+          0.566,
+          0.252,
+          0.255
+        ]
+      ],
+      "bytes": 37572,
+      "sha256": "52942a21e8bfc32bd0482ce3f1ff1592d2a04fc37ea0450121a53712a85c7fc6",
+      "iconSha256": "1a57d006b6204bf56c0704110bd43d6110183e90e54ec6796f7a7a3cdffe2e56"
+    },
+    {
+      "id": "drovers-parley-ring",
+      "name": "Drovers’ parley ring",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "drovers-parley-ring",
+      "file": "models/drovers-parley-ring.glb",
+      "iconFile": "icons/drovers-parley-ring.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "drover",
+        "livestock",
+        "exchange",
+        "cattle",
+        "parley",
+        "ring"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 924,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.529,
+          0,
+          -0.314
+        ],
+        [
+          0.472,
+          0.422,
+          0.32
+        ]
+      ],
+      "bytes": 40636,
+      "sha256": "27c03c8633005df58194a8a033676b2602bce92e7d0226ba05f5687bfa0b5da1",
+      "iconSha256": "a5ae439c289815df4939d708b554ecef0f7a6e1db2679675c23fff7f243acafe"
+    },
+    {
+      "id": "shade-sail-bourse",
+      "name": "Shade-sail bourse",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shade-sail-bourse",
+      "file": "models/shade-sail-bourse.glb",
+      "iconFile": "icons/shade-sail-bourse.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "exchange",
+        "triangular",
+        "shade",
+        "sail",
+        "stone",
+        "bourse"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 260,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.465,
+          0,
+          -0.237
+        ],
+        [
+          0.42,
+          0.603,
+          0.337
+        ]
+      ],
+      "bytes": 12980,
+      "sha256": "8f534e4ab6f8d77de44545c3bf533bc7dfcd8ca6d237801b2f9be8712fce0bf8",
+      "iconSha256": "844cf21561a0e85a1b4a9a8e98b0e37335339902de7e5b203406c8ce8f1d3fbd"
+    },
+    {
+      "id": "trumpet-rostrum",
+      "name": "Speaking-trumpet rostrum",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "trumpet-rostrum",
+      "file": "models/trumpet-rostrum.glb",
+      "iconFile": "icons/trumpet-rostrum.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "auction",
+        "rostrum",
+        "speaking",
+        "trumpet",
+        "bidding",
+        "steps"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 340,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.31,
+          0,
+          -0.269
+        ],
+        [
+          0.19,
+          0.728,
+          0.282
+        ]
+      ],
+      "bytes": 24044,
+      "sha256": "2c8ad2a1fb0c15438095b5ffa7dbf224423d286d3c624683c8c5308294399bb0",
+      "iconSha256": "2a5290870b12ade7e37e5e7accec4007bffca687521686242d3098123e4cc3d8"
+    },
+    {
+      "id": "descending-bid-clock",
+      "name": "Descending bid clock",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "descending-bid-clock",
+      "file": "models/descending-bid-clock.glb",
+      "iconFile": "icons/descending-bid-clock.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "auction",
+        "descending",
+        "bid",
+        "clock",
+        "dial",
+        "pointer"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 480,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.166,
+          0,
+          -0.101
+        ],
+        [
+          0.166,
+          0.65,
+          0.101
+        ]
+      ],
+      "bytes": 30496,
+      "sha256": "26765912e3e6215715072dcca8ba0f282fa097fda59bdb21ba312e9058c53de1",
+      "iconSha256": "7b3a00b7e1cee59b6cae6a518c106a2d10033bfe4d279f9d23a20f824a45db5e"
+    },
+    {
+      "id": "caravan-carpet-exchange",
+      "name": "Caravan carpet exchange",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "caravan-carpet-exchange",
+      "file": "models/caravan-carpet-exchange.glb",
+      "iconFile": "icons/caravan-carpet-exchange.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "exchange",
+        "caravan",
+        "carpet",
+        "saddle",
+        "seats",
+        "negotiation"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 548,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.216
+        ],
+        [
+          0.405,
+          0.198,
+          0.258
+        ]
+      ],
+      "bytes": 42556,
+      "sha256": "cd495ed40428725e1fbbd6efd1131defd756e949769bdb8da36ed39ae726b539",
+      "iconSha256": "3dc3955df896ffded5d40069078c8c8a0d0f9dbf7e9cbf4480867cb93b3e1800"
+    },
+    {
+      "id": "runner-bourse",
+      "name": "Winter runners’ bourse",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "runner-bourse",
+      "file": "models/runner-bourse.glb",
+      "iconFile": "icons/runner-bourse.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "exchange",
+        "runner",
+        "sleigh",
+        "winter",
+        "hire",
+        "brazier"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 584,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.426,
+          0,
+          -0.206
+        ],
+        [
+          0.437,
+          0.345,
+          0.209
+        ]
+      ],
+      "bytes": 36740,
+      "sha256": "3f236eec11bcab46279cd4bd841702b712bdcd447e14e8f5454f82fba638fe30",
+      "iconSha256": "77bf859ad1bfa9ed2fd788a46c9fb205bf222d327b5e6477ece32f915f757bbd"
+    },
+    {
+      "id": "orchard-tryst-tree",
+      "name": "Orchard tryst tree",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "orchard-tryst-tree",
+      "file": "models/orchard-tryst-tree.glb",
+      "iconFile": "icons/orchard-tryst-tree.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "exchange",
+        "seasonal",
+        "orchard",
+        "tree",
+        "ribbon",
+        "meeting"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 812,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.375,
+          0,
+          -0.232
+        ],
+        [
+          0.35,
+          0.732,
+          0.225
+        ]
+      ],
+      "bytes": 62544,
+      "sha256": "318d4d5e201c8212b537df33a1267f6ea8d40bc76990070442a2ea56f6617d0e",
+      "iconSha256": "08f0db1a1f824bb72e74750b0b9a8ac4787c5129c0aa70616c8ddebe9ae4b598"
+    },
+    {
+      "id": "lot-sandglass",
+      "name": "Lot sandglass",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "lot-sandglass",
+      "file": "models/lot-sandglass.glb",
+      "iconFile": "icons/lot-sandglass.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "auction",
+        "lot",
+        "sandglass",
+        "interval",
+        "bidding",
+        "close"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 476,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.16,
+          0,
+          -0.16
+        ],
+        [
+          0.16,
+          0.463,
+          0.16
+        ]
+      ],
+      "bytes": 18108,
+      "sha256": "0e4008ef061d426669fa895909eb455de418eaa79a367edaf4db200386e5cc77",
+      "iconSha256": "5e97a141e6c3ab557dfbcb5039574f72eb5e9ecbcb284126f4202833be645c77"
+    },
+    {
+      "id": "quay-bid-fan",
+      "name": "Galehaven bid fan",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "quay-bid-fan",
+      "file": "models/quay-bid-fan.glb",
+      "iconFile": "icons/quay-bid-fan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "standard",
+        "rose",
+        "salt",
+        "posted",
+        "market",
+        "bid",
+        "copper",
+        "price",
+        "blades"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Public Galehaven standard salt spot bid",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 209,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.317,
+          0,
+          -0.13
+        ],
+        [
+          0.317,
+          0.648,
+          0.13
+        ]
+      ],
+      "bytes": 19980,
+      "sha256": "ac335e655feff50c50a03acbd54c9bceea4a674cb4d81888846f2d6eb68494cb",
+      "iconSha256": "8831479d6d19325862006aca8e34af09b72b1d2fe82c16a56035e7ddd00db8b4"
+    },
+    {
+      "id": "lot-number-drum",
+      "name": "Receiving lot drum",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "lot-number-drum",
+      "file": "models/lot-number-drum.glb",
+      "iconFile": "icons/lot-number-drum.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "receiving",
+        "lot",
+        "indexing",
+        "drum",
+        "placard",
+        "tally",
+        "crank"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 188,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.147
+        ],
+        [
+          0.304,
+          0.388,
+          0.147
+        ]
+      ],
+      "bytes": 12040,
+      "sha256": "7cc38b6a8c1096e35afe1e08243f87f920fcfee8e2807543c6b69bfa6c484b85",
+      "iconSha256": "76d24fc73f4d590236a6146b9dd08880e8494ce22e32abf4438cbca1968428fd"
+    },
+    {
+      "id": "invoice-pigeonholes",
+      "name": "Invoice pigeonholes",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "invoice-pigeonholes",
+      "file": "models/invoice-pigeonholes.glb",
+      "iconFile": "icons/invoice-pigeonholes.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "paper",
+        "delivery",
+        "invoices",
+        "docket",
+        "sorting",
+        "post"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 160,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.274,
+          0,
+          -0.161
+        ],
+        [
+          0.274,
+          0.442,
+          0.161
+        ]
+      ],
+      "bytes": 12888,
+      "sha256": "1fac81d9eff1323b47bf98be1b45270de8df768407cc0f082d35832e6ea9daff",
+      "iconSha256": "249ba8f322b64edfa22c1f12fe0eda222a1c6da708973c2279b68022d7504847"
+    },
+    {
+      "id": "cleft-tally-bundle",
+      "name": "Cleft receipt tallies",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "cleft-tally-bundle",
+      "file": "models/cleft-tally-bundle.glb",
+      "iconFile": "icons/cleft-tally-bundle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "payment",
+        "scoring",
+        "receipt",
+        "tally",
+        "split",
+        "staves",
+        "bundle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 396,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.207,
+          0,
+          -0.119
+        ],
+        [
+          0.207,
+          0.306,
+          0.169
+        ]
+      ],
+      "bytes": 24496,
+      "sha256": "f2c4bf3315dfb3cf41a95a2f7872a4c4653a7f4ffa359f2604ea2de057918ebb",
+      "iconSha256": "ca7baca1f30eee9ff5348403868def7072f3e2d1d718ae9287b6d0abc42c412e"
+    },
+    {
+      "id": "assay-streak-case",
+      "name": "Assayer’s touchstone case",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "assay-streak-case",
+      "file": "models/assay-streak-case.glb",
+      "iconFile": "icons/assay-streak-case.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "gold",
+        "assay",
+        "touchstone",
+        "streak",
+        "needles",
+        "comparison"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 204,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.242,
+          0,
+          -0.164
+        ],
+        [
+          0.242,
+          0.327,
+          0.212
+        ]
+      ],
+      "bytes": 12816,
+      "sha256": "43e52f520e082d7b38420e99331b50b326a28e50fc2ecbfa53896b60c8383532",
+      "iconSha256": "dce34bc01c478f68ab13f2edb14e16b8cd6208f713ceaa7ebf92ba6c66db73cf"
+    },
+    {
+      "id": "egg-candling-lamp",
+      "name": "Egg candling lamp",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "egg-candling-lamp",
+      "file": "models/egg-candling-lamp.glb",
+      "iconFile": "icons/egg-candling-lamp.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "egg",
+        "inspection",
+        "shell",
+        "lamp",
+        "candling",
+        "tester"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 556,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.195,
+          0,
+          -0.14
+        ],
+        [
+          0.147,
+          0.463,
+          0.246
+        ]
+      ],
+      "bytes": 17924,
+      "sha256": "4131c0925a7e2c1169a8ad255263e4323ef6e334b9806b69ce63a40de83b0fef",
+      "iconSha256": "8196831f0e72410286bb73d8d9e05c8d9491d9f6979bc8219620a7cb612a52da"
+    },
+    {
+      "id": "fleece-staple-rule",
+      "name": "Fleece staple gauge",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "fleece-staple-rule",
+      "file": "models/fleece-staple-rule.glb",
+      "iconFile": "icons/fleece-staple-rule.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "wool",
+        "fleece",
+        "staple",
+        "length",
+        "gauge",
+        "clamp",
+        "quality"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 308,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.305,
+          0,
+          -0.084
+        ],
+        [
+          0.305,
+          0.19,
+          0.088
+        ]
+      ],
+      "bytes": 15904,
+      "sha256": "74a068ab320a6385dbba7513623d4947ecc7f182a0088811b3b8ce1ab5de7e60",
+      "iconSha256": "17b072c5f78d3f2b15d81454ca8aed8b1b70045974089bd65658c2083c713da0"
+    },
+    {
+      "id": "sack-mouth-collar",
+      "name": "Packing sack collar",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "sack-mouth-collar",
+      "file": "models/sack-mouth-collar.glb",
+      "iconFile": "icons/sack-mouth-collar.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "open",
+        "sack",
+        "collar",
+        "packing",
+        "bag",
+        "loading"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 512,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.197,
+          0,
+          -0.228
+        ],
+        [
+          0.197,
+          0.46,
+          0.156
+        ]
+      ],
+      "bytes": 17012,
+      "sha256": "d38ba2b0286c2ad44ab6e74bfeae576d526fc416cf0dc80bd4c2ad0958922659",
+      "iconSha256": "3daa8fccd3760351a2529301fc5aa5c8555911ce0fe6fec07d78a531fde22882"
+    },
+    {
+      "id": "crate-skid-tongs",
+      "name": "Skid lifting tongs",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "crate-skid-tongs",
+      "file": "models/crate-skid-tongs.glb",
+      "iconFile": "icons/crate-skid-tongs.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "crate",
+        "receiving",
+        "lifting",
+        "tongs",
+        "jaw",
+        "skids"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 452,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.201,
+          0,
+          -0.128
+        ],
+        [
+          0.201,
+          0.539,
+          0.135
+        ]
+      ],
+      "bytes": 20100,
+      "sha256": "0a95975b16ea4d25f9b0d28bb6e23befab1707ca4c4deb009e1c261ee8821335",
+      "iconSha256": "2a18b7802230158f6b4dd77bcd8ff1e63091c2315e65cad6702dceb2f192b98e"
+    },
+    {
+      "id": "grain-proof-sieve",
+      "name": "Grain proof sieve",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "grain-proof-sieve",
+      "file": "models/grain-proof-sieve.glb",
+      "iconFile": "icons/grain-proof-sieve.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "grain",
+        "sample",
+        "sieve",
+        "inspection",
+        "sieve",
+        "lattice",
+        "drawer"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 276,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.267,
+          0,
+          -0.159
+        ],
+        [
+          0.267,
+          0.302,
+          0.159
+        ]
+      ],
+      "bytes": 18284,
+      "sha256": "121216ec553fa5f061c0cab0ee16ee3aed8f57e417068c4d8e1b79b97a0e7231",
+      "iconSha256": "b7653deb25e7f90b43927d3d21b8013a02acf52359bb6716eb999e6f40aa5439"
+    },
+    {
+      "id": "carpet-saddle-rack",
+      "name": "Carpet saddle rack",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "carpet-saddle-rack",
+      "file": "models/carpet-saddle-rack.glb",
+      "iconFile": "icons/carpet-saddle-rack.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "rug",
+        "carpet",
+        "saddle",
+        "draped",
+        "textile",
+        "display"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 352,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.26,
+          0,
+          -0.205
+        ],
+        [
+          0.26,
+          0.475,
+          0.205
+        ]
+      ],
+      "bytes": 21432,
+      "sha256": "373a3ad71ce34cf1e59ccc9017a6e4b96225f9b35c99bcc5fac753c4c3a14362",
+      "iconSha256": "974ea8aff0fda2d8ed80553a426d32f2dca4fa01ecf60ca2f5dec7173e1dd31d"
+    },
+    {
+      "id": "jar-divider-crate",
+      "name": "Partitioned bottle crate",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "jar-divider-crate",
+      "file": "models/jar-divider-crate.glb",
+      "iconFile": "icons/jar-divider-crate.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "bottle",
+        "packing",
+        "crate",
+        "divided",
+        "cells",
+        "goods",
+        "storage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 612,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.238,
+          0,
+          -0.204
+        ],
+        [
+          0.238,
+          0.322,
+          0.204
+        ]
+      ],
+      "bytes": 21816,
+      "sha256": "37667cb2ced2c115cb56bc94080030e6db4e6d4928a7a6f0955e9c90b37dc27b",
+      "iconSha256": "9ef78f4400ba2779e3932d7a03c8c38ff54b85ca35a18b496d88756e0222c6e1"
+    },
+    {
+      "id": "pay-window-shuttle",
+      "name": "Pay-window shuttle",
+      "category": "Commerce",
+      "primaryPack": "commerce-markets",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "pay-window-shuttle",
+      "file": "models/pay-window-shuttle.glb",
+      "iconFile": "icons/pay-window-shuttle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-12",
+        "buyers-quay",
+        "payment",
+        "exchange",
+        "cashier",
+        "grille",
+        "shuttle",
+        "drawer",
+        "hatch"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 192,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.269,
+          0,
+          -0.153
+        ],
+        [
+          0.269,
+          0.462,
+          0.243
+        ]
+      ],
+      "bytes": 13076,
+      "sha256": "9b6a165be242c12ad95a1c4249e55ef4a84867212ee1f8eb42388df1334291d7",
+      "iconSha256": "3c989641da7b0d3075924555b5b8bf714bb0dd7ce8c26418d050069f77fdeaaa"
+    }
+  ]
+}

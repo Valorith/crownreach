@@ -332,7 +332,7 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     }
     const factor=view?.interregions?.own?.factor?.source
     const lift=view.interregions.winter?.panLift
-    const signature=JSON.stringify([m.supply,m.stock,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings),m.wellWorks?.plan,m.wellWorks?.fit,m.shore?.state])
+    const signature=JSON.stringify([m.supply,m.stock,m.price,m.uplandRack,Math.min(4,m.cured),factor,lift?.primed,Boolean(lift?.landings),m.wellWorks?.plan,m.wellWorks?.fit,m.shore?.state])
     if(signature===loadSignature)return
     if(receivingSalt)poseReceiving(1)
     if(yardLoads){scene.remove(yardLoads);disposeObject(yardLoads)}
@@ -1039,8 +1039,8 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
     const o=hit.object,id=o.userData.tile??o.userData.tiles?.[hit.faceIndex]
     if(!o.visible)return
     if(o===yardLoads&&id!=='well'){
-      const counter=o.userData.roseCounter
-      if(counter&&hit.faceIndex>=counter.firstFace&&hit.faceIndex<counter.endFace)return {region:'rose'}
+      const fixture=id==='rose'?o.userData.roseCounter:id==='market'?o.userData.quayBidFan:null
+      if(fixture&&hit.faceIndex>=fixture.firstFace&&hit.faceIndex<fixture.endFace)return {region:id}
       return
     }
     if(o.userData.regionNode)return {region:o.userData.regionNode}

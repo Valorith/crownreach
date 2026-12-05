@@ -495,6 +495,8 @@
 #voyage #march-slip .salt-confirm small,#march-ledger .salt-confirm small{font:550 11px/1.2 system-ui}
 #march-slip .salt-discard svg,#march-ledger .salt-discard svg{width:18px;height:18px}
 
+/* The tide on a returned sale stays clear of the 44px dismiss target. */
+#voyage #deck-context.receiving-market.returning-freight #deck-caption{display:block;padding-inline-end:38px;text-wrap:balance}
 #march-slip[data-paid-landing=true] :is(.ward-desk:not([data-investment=true]),.river-tenders){display:none}
 #march-slip[data-paid-landing=true] .march-moving,#march-ledger [data-paid-landing=true] .march-moving{display:flex;align-items:center;gap:6px;border-block:1px solid #b5a07a;padding:5px 0;color:#315140}
 .salt-docket .salt-change{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -220,7 +220,7 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
   el.insertBefore(dispatch,courses)
   const pans=producers(ochre)
   const bidBook=document.createElement('div');bidBook.className='quay-bids';el.prepend(bidBook)
-  const openBid=add(bidBook,'Compare hauls','bid',()=>{
+  const openBid=add(bidBook,'Compare hauls','quay-bid-fan',()=>{
     const stock=lastView.interregions.regions.find(r=>r.id===ochre.id).supply
     inspectBid(pans.find(id=>stock[id]>0)??pans[0])
   })
@@ -249,7 +249,8 @@ export function regionalDesk(el,{file,pick,plot,onCourse,signalTow,follow,isFoll
     if(available){
       const prices=pans.map(id=>market.offers?.[id]?.price??market.price)
       const lo=Math.min(...prices),hi=Math.max(...prices)
-      openBid.lastChild.textContent='Compare hauls · Bid '+lo+(lo===hi?'':'–'+hi)
+      openBid.lastChild.textContent='Compare hauls · Bid now '+lo+(lo===hi?'':'–'+hi)
+      openBid.setAttribute('aria-description','Each raised vane at the quay marks one credit of the current standard salt bid. Settlement uses the arrival bid and room in your account.')
       for(const [id,b] of bids){
         b.hidden=!quaySource
         if(!quaySource)continue

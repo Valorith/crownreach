@@ -1,7 +1,7 @@
 // The exact packaged Worker runs behind a browser route with synthetic identities and disposable D1.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {fixture,captain,origin} from './fixtures/site-world.mjs'
 import {observeBoard,boardPortrait} from './fixtures/fleet-portraits.mjs'
@@ -12,12 +12,14 @@ const husbandry=process.argv.includes('--husbandry')
 const farmstead=process.argv.includes('--farmstead')
 const soundings=process.argv.includes('--soundings')
 const roadstead=process.argv.includes('--roadstead')
+const buyersQuay=process.argv.includes('--buyers-quay')
 const marketDay=process.argv.includes('--market-day')
-const openwater=marketDay||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
-const pack=marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
+const commercePack=buyersQuay||marketDay
+const openwater=commercePack||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
+const pack=buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
+const hero=models.find(model=>model.id===(buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -36,9 +38,14 @@ try{
   assert.deepEqual(actual.map(m=>m.id).sort(),models.map(m=>m.id).sort())
   const farming=list.filter(model=>model.primaryPack==='farming-husbandry')
   const commerce=list.filter(model=>model.primaryPack==='commerce-markets')
-  if(marketDay){
-    assert.equal(commerce.length,24)
-    assert.equal(new Set(commerce.map(m=>m.sha256)).size,24)
+  if(commercePack){
+    assert.equal(commerce.length,50)
+    assert.equal(new Set(commerce.map(m=>m.sha256)).size,50)
+    const baseline=JSON.parse(readFileSync('art/fieldworks-12/baseline.json'))
+    for(const pair of baseline.pairs){
+      const before=commerce.find(row=>row.id===pair.id)
+      assert.equal(before.sha256,pair.model);assert.equal(before.iconSha256,pair.icon)
+    }
   }
   if(husbandry){
     assert.equal(farming.length,50)
@@ -47,7 +54,7 @@ try{
   }
   const geometry=new Set()
   for(const m of models){
-    assert.equal(m.primaryPack,marketDay?'commerce-markets':(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
+    assert.equal(m.primaryPack,commercePack?'commerce-markets':(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
     const record=actual.find(row=>row.id===m.id)
     for(const [url,type,digest] of [[record.original,'model/gltf-binary',m.sha256],[record.thumb,'image/svg+xml',m.iconSha256]]){
       const res=await maker.request(url)
@@ -183,10 +190,16 @@ try{
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
     if(width===390){
       await search.fill('')
-      if(marketDay){
+      if(commercePack){
         await fleetFilter.selectOption('pack-commerce-markets')
+        assert.equal(await page.locator('#asset-grid figure').count(),24)
+        await page.getByRole('button',{name:'Show 24 more assets',exact:true}).tap()
+        await page.getByRole('button',{name:'Show 2 more assets',exact:true}).tap()
         const listed=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
         assert.deepEqual(listed.sort(),commerce.map(m=>m.id).sort())
+        await search.fill(pack)
+        if(models.length>24)await page.getByRole('button',{name:'Show '+(models.length-24)+' more assets',exact:true}).tap()
+        assert.equal(await page.locator('#asset-grid figure').count(),models.length)
       }else if(husbandry){
         await fleetFilter.selectOption('pack-farming-husbandry')
         assert.equal(await page.locator('#asset-grid figure').count(),24)
@@ -244,12 +257,32 @@ try{
           output.push({size,unique:fingerprints.size,shapeMasks:masks.size,leastInk})
         }
         return output
-      },(marketDay?commerce:husbandry?farming:models).map(m=>m.icon))
-      const expectedMarks=marketDay?24:husbandry?50:models.length
+      },(commercePack?commerce:husbandry?farming:models).map(m=>m.icon))
+      const expectedMarks=commercePack?50:husbandry?50:models.length
       assert.deepEqual(sizes.map(sample=>sample.unique),[expectedMarks,expectedMarks])
       if(openwater){
         assert.ok(sizes.every(sample=>sample.shapeMasks===expectedMarks),'Check for duplicate mark silhouettes')
         console.log('Icon raster results',JSON.stringify(sizes))
+        if(buyersQuay){
+          const sheet=await page.evaluate(async rows=>{
+            const {markSvg}=await import('/world-assets/item-marks.js')
+            const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=686
+            const g=canvas.getContext('2d')
+            g.fillStyle='#f0ebdd';g.fillRect(0,0,canvas.width,canvas.height)
+            g.fillStyle='#24443f';g.font='27px Georgia';g.fillText('Crownreach  /  Commerce and Markets',22,36)
+            g.font='14px system-ui';g.fillText('50 original marks at inventory size, 24 and 32 pixels',22,61)
+            for(const [i,m] of rows.entries()){
+              const x=22+(i%5)*214,y=80+Math.floor(i/5)*60
+              const image=new Image()
+              image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markSvg(m.icon).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))
+              await image.decode()
+              g.drawImage(image,x,y+8,24,24);g.drawImage(image,x+34,y,32,32)
+              g.font='14px Georgia';g.fillText(m.name,x,y+49)
+            }
+            return canvas.toDataURL('image/png').split(',')[1]
+          },commerce.map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)))
+          writeFileSync(out+'/commerce-marks.png',Buffer.from(sheet,'base64'))
+        }
       }
     }
     await fleetFilter.selectOption('')
@@ -262,8 +295,8 @@ try{
     const mesh=JSON.parse(await annotation.getAttribute('data-preview'))
     assert.equal(mesh.meshes,1)
     assert.equal(mesh.scale,1)
-    assert.equal(mesh.parcel,openwater&&!farmstead&&!husbandry&&!marketDay?8:35)
-    assert.equal(mesh.afloat,openwater&&!farmstead&&!husbandry&&!marketDay)
+    assert.equal(mesh.parcel,openwater&&!farmstead&&!husbandry&&!commercePack?8:35)
+    assert.equal(mesh.afloat,openwater&&!farmstead&&!husbandry&&!commercePack)
     assert.ok(page.url().endsWith('?original='+hero.id))
     assert.deepEqual(requests.filter(path=>path.startsWith('/catalog/originals/')),['/catalog/originals/'+hero.id+'.glb'])
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -271,10 +304,10 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=models.find(m=>m.id===id)
-      if(!marketDay&&!farmstead&&!husbandry)await fleetFilter.selectOption('fleet-'+model.subfleet)
+      if(!commercePack&&!farmstead&&!husbandry)await fleetFilter.selectOption('fleet-'+model.subfleet)
       const hullClass=soundings&&({'wren-sloop':'sloop','needle-bow-frigate':'frigate'})[id]
       await search.fill(hullClass||model.name)
       const preview=page.getByRole('link',{name:'Preview '+model.name+' on board',exact:true})

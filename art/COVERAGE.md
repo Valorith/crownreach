@@ -7,7 +7,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Land Military and Fortifications | Lookouts, command signals, camp services, watch posts, fortified gates | 50 | 4 | 4 | 4 |
 | Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 50 | 50 | 4 |
-| Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 24 | 24 | 4 |
+| Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 0 | 0 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 0 | 0 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 0 | 0 | 0 |
@@ -57,3 +57,7 @@ In ordinary play the grist hopper marks a completed packet-mill refit. The grain
 Four earlier Commerce pairs (jar hawker, beam scales, cloth bolt stall and toll chest) plus 20 Market Day pairs bring the primary-category count to 24 of 50. The Rose Steps sample counter appears in the ordinary world. Its two dishes reflect the public salt inventory. The other 19 are developer-previewable models with item-selectable marks. Local backup verification and private Drive receipt are tracked separately.
 
 The remaining 26 slots are best spent on four functions missing from this edition: covered auction and exchange spaces (6), regional buyers and brokers (7), receiving, inspection and disputed deliveries (7), and temporary market setups for outlying settlements (6). Use different physical jobs and silhouettes, and count a new structure only once across Commerce, Civic and Logistics.
+
+## Fieldworks 12 | Buyers' Quay
+
+Twenty-six new receiving-side pairs complete the first 50 Commerce and Markets models and marks. The earlier 24 stable IDs and their digests are in `art/fieldworks-12/baseline.json`. New subjects include regional buyers, covered exchanges, auction furniture, grading equipment, receiving fixtures and a cashier window. Galehaven displays the public standard salt bid using the same copper fan as the developer's specimen. The other 25 are available in the Register. Local archive restoration and the private Drive backup are verified separately.
