@@ -28,7 +28,7 @@ try{
   const admin=await profile('steward',1180),player=await profile('sailor',390)
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
   assert.equal(await admin.locator('#asset-grid figure').count(),24)
-  const total=404
+  const total=434
   for(let shown=24;shown<total;shown+=24){
     const more=Math.min(24,total-shown)
     await admin.getByRole('button',{name:'Show '+more+' more assets',exact:true}).click()
@@ -47,7 +47,7 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[466,466])
+  });assert.deepEqual(silhouettes,[496,496])
   const curated=await admin.evaluate(async()=>await (await fetch('/catalog/miniatures')).json())
   await admin.locator('#asset-filter').selectOption('unit')
   assert.equal(await admin.locator('#asset-grid figure').count(),Math.min(24,curated.filter(item=>item.kind==='unit').length))

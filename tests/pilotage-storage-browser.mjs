@@ -18,7 +18,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'out
 await mkdir(out,{recursive:true})
 const provider=issuerFixture('https://accounts.google.com')
 const {script,entries,edition,readBytes}=await prototypeBundle()
-if(commons||hearths)assert.equal(entries.length,808)
+if(commons||hearths)assert.equal(entries.length,868)
 const scratch=await mkdtemp(path.join(out,'cold-'))
 let mf,browser
 const dispatch=req=>mf.dispatchFetch(req.url,{method:req.method,headers:req.headers,body:req.body??undefined,duplex:'half',redirect:'manual'})

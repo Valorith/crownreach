@@ -97,3 +97,33 @@ export function compactCatalogModels(desk){
       bytes.length,digest,indices,useCoordinates?spans:[],jsonChunk]
   }
 }
+
+// Only private GLB bodies share a page. The response decoder still reconstructs and
+// checks one model. Numeric page keys cannot match an HTTP pathname.
+export function groupCatalogBodies(desk){
+  let group=[],size=0,page=0
+  function finish(){
+    if(group.length>1){
+      const zipped=gzipSync(Buffer.concat(group.map(row=>row.bytes)),{level:9})
+      if(zipped.length+48*group.length<group.reduce((sum,row)=>sum+row.zipped,0)){
+        desk[page]=zipped.toString('base64')
+        let at=0
+        for(const {entry,bytes} of group){
+          entry[1]=page;entry[2]='vertex-page-gzip'
+          entry.push(at,bytes.length,size)
+          at+=bytes.length
+        }
+        page++
+      }
+    }
+    group=[];size=0
+  }
+  for(const entry of Object.values(desk)){
+    if(entry[2]!=='vertex-body-gzip')continue
+    const zipped=Buffer.from(entry[1],'base64'),bytes=gunzipSync(zipped)
+    if(size+bytes.length>131072)finish()
+    if(bytes.length>131072)continue
+    group.push({entry,bytes,zipped:zipped.length});size+=bytes.length
+  }
+  finish()
+}

@@ -1,0 +1,1299 @@
+{
+  "collection": "fieldworks-20",
+  "source": "art/fieldworks-20/models.mjs",
+  "modelSources": [
+    "art/fieldworks-20/headwaters.mjs",
+    "art/fieldworks-20/terrain-tools.mjs"
+  ],
+  "boardSource": "world/plait-bast-comb.js",
+  "iconSources": [
+    "world/headwater-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "plait-bast-comb",
+      "name": "Plait bast comb",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "plait-bast-comb",
+      "file": "models/plait-bast-comb.glb",
+      "iconFile": "icons/plait-bast-comb.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "raw",
+        "bast",
+        "comb",
+        "hanging",
+        "rack",
+        "Sedge",
+        "House"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Sedge House gather comb displays settled public bast stock",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 604,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.46,
+          0,
+          -0.075
+        ],
+        [
+          0.46,
+          0.503,
+          0.16
+        ]
+      ],
+      "bytes": 55504,
+      "sha256": "5d23f4e34f5fa647777b9edb814f0d9f002b2a975ef89eb6d6b860469c795212",
+      "iconSha256": "ca22f25b5491fab90f5b1f571ea1f05edb7d4ee966283a61e7938a03e179e4fe"
+    },
+    {
+      "id": "laterite-pillar",
+      "name": "Laterite pillar",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "laterite-pillar",
+      "file": "models/laterite-pillar.glb",
+      "iconFile": "icons/laterite-pillar.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "exposed",
+        "ferric",
+        "laterite",
+        "shelf",
+        "stone"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 200,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.414,
+          0,
+          -0.234
+        ],
+        [
+          0.54,
+          0.456,
+          0.211
+        ]
+      ],
+      "bytes": 18232,
+      "sha256": "30e733914e3342e1eaa542436f570d5cd9c123db3a81dfd969bc3a85d35733e4",
+      "iconSha256": "ec834c310d29ae7d7a4ce3968f0fd7bc36ce8533b502a0348e1ef9c456d924b5"
+    },
+    {
+      "id": "liana-haul-loop",
+      "name": "Liana haul loop",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "liana-haul-loop",
+      "file": "models/liana-haul-loop.glb",
+      "iconFile": "icons/liana-haul-loop.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "canopy",
+        "vine",
+        "climbing",
+        "rope",
+        "harvest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 504,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.33,
+          0,
+          -0.19
+        ],
+        [
+          0.344,
+          0.646,
+          0.19
+        ]
+      ],
+      "bytes": 15188,
+      "sha256": "01b52869810f853bda9dd54af92abb7b8de58ca3ffca16d8b54fbee94fca202d",
+      "iconSha256": "0fda8468195a401988a56b4ccffb2425ef898a844260d1e466aa3cc1457ee577"
+    },
+    {
+      "id": "reedbed-mud-shoes",
+      "name": "Reedbed mud shoes",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "reedbed-mud-shoes",
+      "file": "models/reedbed-mud-shoes.glb",
+      "iconFile": "icons/reedbed-mud-shoes.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "wetland",
+        "worker",
+        "woven",
+        "mud",
+        "pattens"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1056,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.345,
+          0,
+          -0.373
+        ],
+        [
+          0.317,
+          0.182,
+          0.361
+        ]
+      ],
+      "bytes": 45504,
+      "sha256": "fff757213fa9c21ead19b7fbb50558bf1d829ccd64e075f893fb4020f20509d3",
+      "iconSha256": "ee75f6ddf9156c111b568144f35b5ca59851ecaae6a0db69b7eb33eacdfca6a3"
+    },
+    {
+      "id": "bamboo-cutting-clump",
+      "name": "Bamboo cutting clump",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "bamboo-cutting-clump",
+      "file": "models/bamboo-cutting-clump.glb",
+      "iconFile": "icons/bamboo-cutting-clump.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "harvest",
+        "bamboo",
+        "culms",
+        "stump",
+        "grove"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 518,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.215
+        ],
+        [
+          0.32,
+          0.732,
+          0.193
+        ]
+      ],
+      "bytes": 30736,
+      "sha256": "1e8107d31f4b47f10ea6922ec48d105a6e842a98a7d6b5737e8a6edf36235ade",
+      "iconSha256": "8a5b60f2254e0994f6f895909684cf09236404f654dd0a29b534ebfb3ae665b2"
+    },
+    {
+      "id": "forest-log-chute",
+      "name": "Forest log chute",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "forest-log-chute",
+      "file": "models/forest-log-chute.glb",
+      "iconFile": "icons/forest-log-chute.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "sloping",
+        "skid",
+        "trough",
+        "timber"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 348,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.246,
+          0,
+          -0.386
+        ],
+        [
+          0.246,
+          0.528,
+          0.426
+        ]
+      ],
+      "bytes": 19408,
+      "sha256": "c87a9802d9ff93e1d97175da747497ceeafacfb7d2d897564544881c21a14f79",
+      "iconSha256": "f5b3ba1ca64213544ffe8672405ebdbb876ef45a651146e8d956a4de04f14b3c"
+    },
+    {
+      "id": "bark-peeler",
+      "name": "Bark peeler",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "bark-peeler",
+      "file": "models/bark-peeler.glb",
+      "iconFile": "icons/bark-peeler.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "forest",
+        "harvester",
+        "bark",
+        "stripping",
+        "worker"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.288,
+          0,
+          -0.174
+        ],
+        [
+          0.32,
+          0.58,
+          0.151
+        ]
+      ],
+      "bytes": 11640,
+      "sha256": "bcc87c9c84cccd5748c2e9cf4274305adbfb0fe1469923287aa5d5e5040f1c34",
+      "iconSha256": "2a1d3d1ba0c7b5a5593420a85eed7fc021e6df73ec68179416cf18f663a388fd"
+    },
+    {
+      "id": "stream-gravel-cradle",
+      "name": "Stream gravel cradle",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "stream-gravel-cradle",
+      "file": "models/stream-gravel-cradle.glb",
+      "iconFile": "icons/stream-gravel-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "river",
+        "prospector",
+        "gravel",
+        "rocker",
+        "cradle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 164,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.155
+        ],
+        [
+          0.378,
+          0.595,
+          0.187
+        ]
+      ],
+      "bytes": 13328,
+      "sha256": "817081acc6ba8ea27dbeff3ad63bee9bcfda9bd91fc381e153f1f5dd48f62ba8",
+      "iconSha256": "8462b8bbe676adf1e6f04fb2f40fc5dec4a9e6a6cba8c51c15de8e53c597e5fa"
+    },
+    {
+      "id": "peat-bank",
+      "name": "Peat bank",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "peat-bank",
+      "file": "models/peat-bank.glb",
+      "iconFile": "icons/peat-bank.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "cut",
+        "peat",
+        "turf",
+        "beds",
+        "bog",
+        "fuel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 108,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.405,
+          0,
+          -0.235
+        ],
+        [
+          0.345,
+          0.212,
+          0.29
+        ]
+      ],
+      "bytes": 7824,
+      "sha256": "d7e66d98f69aefa11ce46649c09bcb78526ec9fd33b0e1dda01ad5a3e29816c5",
+      "iconSha256": "0e873ed828667535afd59d0585ffef017b43a6305cab2f7d91fec4a7e7eb073b"
+    },
+    {
+      "id": "osier-cutter",
+      "name": "Osier cutter",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "osier-cutter",
+      "file": "models/osier-cutter.glb",
+      "iconFile": "icons/osier-cutter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "coppice",
+        "willow",
+        "hand",
+        "cutter",
+        "rods"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 380,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.388,
+          0,
+          -0.089
+        ],
+        [
+          0.208,
+          0.664,
+          0.151
+        ]
+      ],
+      "bytes": 18032,
+      "sha256": "ad827328501f779612696ecdc866df091604d29c67f1ca877e8f8233408377ae",
+      "iconSha256": "f4eb8e73a492c23d071cfbfaa316c7da5d77dd9b45052833e726d6b3a135292d"
+    },
+    {
+      "id": "chalk-overhang",
+      "name": "Flint chalk overhang",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "chalk-overhang",
+      "file": "models/chalk-overhang.glb",
+      "iconFile": "icons/chalk-overhang.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "chalk",
+        "bluff",
+        "dark",
+        "flint",
+        "nodules",
+        "coast"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 222,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.44,
+          0,
+          -0.21
+        ],
+        [
+          0.44,
+          0.45,
+          0.359
+        ]
+      ],
+      "bytes": 21116,
+      "sha256": "a933d3030462c3b04632a8af09dc13fea5a4e6788e0c101044286243c691a8c9",
+      "iconSha256": "0a246942788ba7948adfdf7d598311ee199cd0d4d67f20cbb1793fe16bcd1269"
+    },
+    {
+      "id": "timber-rafting-boom",
+      "name": "Timber rafting boom",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "timber-rafting-boom",
+      "file": "models/timber-rafting-boom.glb",
+      "iconFile": "icons/timber-rafting-boom.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "floating",
+        "boom",
+        "holding",
+        "logs",
+        "estuary"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 260,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.438,
+          0,
+          -0.277
+        ],
+        [
+          0.409,
+          0.29,
+          0.3
+        ]
+      ],
+      "bytes": 12780,
+      "sha256": "293bbdcc6fd451a3ca96c6ff2797da43136d5ed64ff1dd405748065b5c8dc70a",
+      "iconSha256": "d87c48e95a78cdc531a26e7561f47b479a905bcc086e88d539326162c45f9a75"
+    },
+    {
+      "id": "stone-lewis-key",
+      "name": "Lewis lifting key",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "stone-lewis-key",
+      "file": "models/stone-lewis-key.glb",
+      "iconFile": "icons/stone-lewis-key.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "quarry",
+        "recessed",
+        "lewis",
+        "lifting",
+        "key",
+        "and",
+        "eye"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 290,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.248,
+          0,
+          -0.176
+        ],
+        [
+          0.25,
+          0.412,
+          0.158
+        ]
+      ],
+      "bytes": 12524,
+      "sha256": "e4a8b0c4dcbb87acb0a280c0733ae72689a42774c512603bdd22c9777adfc1df",
+      "iconSha256": "d03d9e268cd67d20ea759af4919955e58e5c6641a548886227d5eaff51471167"
+    },
+    {
+      "id": "quarry-face-ladder",
+      "name": "Quarry face ladder",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "quarry-face-ladder",
+      "file": "models/quarry-face-ladder.glb",
+      "iconFile": "icons/quarry-face-ladder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "portable",
+        "hooked",
+        "face",
+        "ladder",
+        "raw",
+        "stone"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 302,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.228,
+          0,
+          -0.215
+        ],
+        [
+          0.231,
+          0.61,
+          0.209
+        ]
+      ],
+      "bytes": 18464,
+      "sha256": "8b1e67f601f27de07c517f4b5070983c171a071b9eeef16972810b9341968630",
+      "iconSha256": "8e90d861d2d3ac5132e585ad97f4d96375bf281125dd683f6fa09fe51b517111"
+    },
+    {
+      "id": "split-log-arch",
+      "name": "Split-log arch",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "split-log-arch",
+      "file": "models/split-log-arch.glb",
+      "iconFile": "icons/split-log-arch.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "two",
+        "wheel",
+        "arch",
+        "lift",
+        "suspended",
+        "bole"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.35,
+          0,
+          -0.242
+        ],
+        [
+          0.393,
+          0.441,
+          0.242
+        ]
+      ],
+      "bytes": 27792,
+      "sha256": "49f4b08158ea0ea453a1886404b4280007b31454c66baf6e2c108a8db363f694",
+      "iconSha256": "ae7926893b880aa71934d98f897aad56e77034a109a3b33dbddacc03ffdcee24"
+    },
+    {
+      "id": "ochre-stripe-bank",
+      "name": "Ochre stripe bank",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "ochre-stripe-bank",
+      "file": "models/ochre-stripe-bank.glb",
+      "iconFile": "icons/ochre-stripe-bank.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "yellow",
+        "pigment",
+        "oxide",
+        "banded",
+        "open",
+        "face"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 70,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.43,
+          0,
+          -0.18
+        ],
+        [
+          0.4,
+          0.35,
+          0.292
+        ]
+      ],
+      "bytes": 7428,
+      "sha256": "17c22c77b7dba397bfc2c584cf5dab05a8ed30a126aa9b4d55a600c799f4c0aa",
+      "iconSha256": "88dc969a194ae903a282ce49a5a0dbd6fb6e7a8073226bcc53ea04f9718437ba"
+    },
+    {
+      "id": "wadi-bucket-run",
+      "name": "Wadi counterpoise",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "wadi-bucket-run",
+      "file": "models/wadi-bucket-run.glb",
+      "iconFile": "icons/wadi-bucket-run.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "quarry",
+        "well",
+        "bag",
+        "lift",
+        "counterpoise",
+        "shaduf"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 196,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.449,
+          0,
+          -0.156
+        ],
+        [
+          0.416,
+          0.642,
+          0.141
+        ]
+      ],
+      "bytes": 13056,
+      "sha256": "cbcf3b055ab60473e174e0bca04059deaf205f50bf1f1517e55b9c95a681c062",
+      "iconSha256": "be56740261d8a3e672c5fcbf271fee566cc4dd11bc90add464ff5d912bc0d1fd"
+    },
+    {
+      "id": "silica-sand-cone",
+      "name": "Silica sand cone",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "silica-sand-cone",
+      "file": "models/silica-sand-cone.glb",
+      "iconFile": "icons/silica-sand-cone.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "glass",
+        "sand",
+        "silica",
+        "hummock",
+        "sample",
+        "face"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 188,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.329
+        ],
+        [
+          0.347,
+          0.413,
+          0.35
+        ]
+      ],
+      "bytes": 11056,
+      "sha256": "5843fc35375d2594c7758ff560aa2ce83da77806d66da1f4b0541cb348c1385f",
+      "iconSha256": "98d780642c2d6d5b216d5e89e21d4ca7145ea95c63749d237d7f019299109386"
+    },
+    {
+      "id": "stone-splitter",
+      "name": "Stone splitter",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "stone-splitter",
+      "file": "models/stone-splitter.glb",
+      "iconFile": "icons/stone-splitter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "stone",
+        "worker",
+        "wedges",
+        "mallet",
+        "dividing",
+        "ledge"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 294,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.248,
+          0,
+          -0.18
+        ],
+        [
+          0.395,
+          0.65,
+          0.261
+        ]
+      ],
+      "bytes": 15496,
+      "sha256": "b8fef33980b06c8f1224583655e590afcbd041e850b9e6178e1cb14422146009",
+      "iconSha256": "0d9c4ec5a493b5c7e8671d89dbab1e219f62278c25c207cd48eae50ad6cddecc"
+    },
+    {
+      "id": "winze-collar",
+      "name": "Winze collar",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "winze-collar",
+      "file": "models/winze-collar.glb",
+      "iconFile": "icons/winze-collar.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "shallow",
+        "mine",
+        "shaft",
+        "collar",
+        "ladder",
+        "head",
+        "ring"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 228,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.281,
+          0,
+          -0.232
+        ],
+        [
+          0.281,
+          0.498,
+          0.232
+        ]
+      ],
+      "bytes": 13692,
+      "sha256": "248296d589c9d50719e0d166f6b2a945ec5de367ae35067b048a0892fe22a3a0",
+      "iconSha256": "ffb3948ddfb55418b6608c24ba4f149f03894bae60b5cf77ff00656a3bd68991"
+    },
+    {
+      "id": "drywash-sample-fan",
+      "name": "Drywash sample fan",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "drywash-sample-fan",
+      "file": "models/drywash-sample-fan.glb",
+      "iconFile": "icons/drywash-sample-fan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "screened",
+        "sediment",
+        "trays",
+        "gravel",
+        "grade",
+        "sample"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 564,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.351,
+          0,
+          -0.19
+        ],
+        [
+          0.331,
+          0.092,
+          0.272
+        ]
+      ],
+      "bytes": 48212,
+      "sha256": "780889d8a4eea3c16d8bfab402b74c4306ceed401aa598edfc80b0afdc91a008",
+      "iconSha256": "e4713029549a01823a672ed4a84511a9fbc647fc5fa5bc22bfec1b529ddcc9df"
+    },
+    {
+      "id": "alabaster-window",
+      "name": "Alabaster window",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "alabaster-window",
+      "file": "models/alabaster-window.glb",
+      "iconFile": "icons/alabaster-window.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "translucent",
+        "alabaster",
+        "quarry",
+        "exposed",
+        "stone",
+        "rib"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 116,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.389,
+          0,
+          -0.138
+        ],
+        [
+          0.406,
+          0.53,
+          0.178
+        ]
+      ],
+      "bytes": 11572,
+      "sha256": "0978b23a9f3e3029f3e731807c93d60d3f896d810254448d364e268b88645858",
+      "iconSha256": "eb4203c9411ea37d7003b4b82e1d7c65d1d75e51eeacf345e456ef104e7d1c81"
+    },
+    {
+      "id": "moraine-boulder-train",
+      "name": "Moraine boulder train",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "moraine-boulder-train",
+      "file": "models/moraine-boulder-train.glb",
+      "iconFile": "icons/moraine-boulder-train.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "glacial",
+        "erratics",
+        "exposed",
+        "stone",
+        "source",
+        "ice"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 304,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.455,
+          0,
+          -0.283
+        ],
+        [
+          0.415,
+          0.308,
+          0.214
+        ]
+      ],
+      "bytes": 28508,
+      "sha256": "fa74c4d3570aa3d5699c85fa12b55eca753a721559d7906ff5b47c18dd907759",
+      "iconSha256": "f915afc11afa25f6ae558e666b441c1877c8088ff893ba6f56b75ae354b73ec3"
+    },
+    {
+      "id": "ice-block-tongs",
+      "name": "Ice-block tongs",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-block-tongs",
+      "file": "models/ice-block-tongs.glb",
+      "iconFile": "icons/ice-block-tongs.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "pierced",
+        "ice",
+        "hauling",
+        "tongs",
+        "ring"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 326,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.234,
+          0,
+          -0.186
+        ],
+        [
+          0.234,
+          0.58,
+          0.167
+        ]
+      ],
+      "bytes": 14088,
+      "sha256": "b8d20cf6b4e8fa41c28a730e7d6a52e7300f0540b4080e08b349223918cdd5c8",
+      "iconSha256": "12546628f2bb5f614a48fe26571b56516c8b1e381ef314b5ba535347cbe72a62"
+    },
+    {
+      "id": "outcrop-survey-beacon",
+      "name": "Outcrop survey beacon",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "outcrop-survey-beacon",
+      "file": "models/outcrop-survey-beacon.glb",
+      "iconFile": "icons/outcrop-survey-beacon.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "survey",
+        "sighting",
+        "poles",
+        "crossed",
+        "timber",
+        "slat",
+        "target"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 222,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.288,
+          0,
+          -0.249
+        ],
+        [
+          0.28,
+          0.738,
+          0.213
+        ]
+      ],
+      "bytes": 17428,
+      "sha256": "a6dea06aae77bce342aa26ff7a8c7486e681022c8ada6c442d88afed497cdac1",
+      "iconSha256": "d1efbc51f360f4145155e87d12ba03c10ad1770e3fba17dcd5eed49c3b374ccb"
+    },
+    {
+      "id": "drift-core-sampler",
+      "name": "Drift-core sampler",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "drift-core-sampler",
+      "file": "models/drift-core-sampler.glb",
+      "iconFile": "icons/drift-core-sampler.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "glacial",
+        "moraine",
+        "measuring",
+        "sampler",
+        "worker"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 298,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.198,
+          0,
+          -0.148
+        ],
+        [
+          0.282,
+          0.563,
+          0.156
+        ]
+      ],
+      "bytes": 13220,
+      "sha256": "df4c510f3297592a6262695172a82ec8117e91afff701241ef6f77b8eeff6796",
+      "iconSha256": "1dcf5f2c1e0d7970d595be5bdbb6999e65b162d811944e9aad3506a9ee192d53"
+    },
+    {
+      "id": "mica-fan-cut",
+      "name": "Mica fan cut",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "mica-fan-cut",
+      "file": "models/mica-fan-cut.glb",
+      "iconFile": "icons/mica-fan-cut.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "mica",
+        "plates",
+        "exposed",
+        "crystalline",
+        "sheet",
+        "face"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 118,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.372,
+          0,
+          -0.195
+        ],
+        [
+          0.419,
+          0.484,
+          0.176
+        ]
+      ],
+      "bytes": 11744,
+      "sha256": "beb6eba78eda71fd03263c31ac795fface42d10eedd7c23499a0e8ddc31b73f2",
+      "iconSha256": "0c316a5ac0b25cd4f6eae607c6ad39d10a23111b6e9f680bdfadd9935a60edd1"
+    },
+    {
+      "id": "ice-saw-pit",
+      "name": "Ice saw pit",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "ice-saw-pit",
+      "file": "models/ice-saw-pit.glb",
+      "iconFile": "icons/ice-saw-pit.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "ice",
+        "harvest",
+        "saw",
+        "pit",
+        "blocks",
+        "cut",
+        "channel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 96,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.23
+        ],
+        [
+          0.35,
+          0.532,
+          0.23
+        ]
+      ],
+      "bytes": 6964,
+      "sha256": "7af4305b48809b3dc741db34938bb001229598115efdda995ef3a9cf0fd36a9d",
+      "iconSha256": "a3941df074b07e5ff587d38b8c4bcc84f6b64f28293ea7479f24d44b80225fcf"
+    },
+    {
+      "id": "stone-boat-sledge",
+      "name": "Stone boat sledge",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "stone-boat-sledge",
+      "file": "models/stone-boat-sledge.glb",
+      "iconFile": "icons/stone-boat-sledge.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "low",
+        "drag",
+        "platform",
+        "slab",
+        "haul",
+        "winter",
+        "quarry"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 182,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.43,
+          0,
+          -0.205
+        ],
+        [
+          0.475,
+          0.277,
+          0.208
+        ]
+      ],
+      "bytes": 14380,
+      "sha256": "02b4702997ad279ddd1adad1eb0d200a08563b5a8c32d019d6990f28441a9c28",
+      "iconSha256": "2b30b9bd55e943e293dc0f1e1d79e9a070342d1a69076122b70d0e377b6afe06"
+    },
+    {
+      "id": "spruce-bough-drag",
+      "name": "Spruce bough drag",
+      "category": "Mining, quarrying and forestry",
+      "primaryPack": "mining-quarrying-forestry",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "spruce-bough-drag",
+      "file": "models/spruce-bough-drag.glb",
+      "iconFile": "icons/spruce-bough-drag.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-20",
+        "extraction",
+        "forestry",
+        "sledge",
+        "brush",
+        "haul",
+        "conifer",
+        "boughs"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 264,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.4,
+          0,
+          -0.177
+        ],
+        [
+          0.365,
+          0.251,
+          0.187
+        ]
+      ],
+      "bytes": 18628,
+      "sha256": "a220823ba121cb1c93e33d068e3723c007e84f0896e658b60e589f00bc727027",
+      "iconSha256": "351edff035bfaf88f1370028a2bab7cb0d1a3b5e5aeeec2bef4aba9bf50df04e"
+    }
+  ]
+}

@@ -508,9 +508,9 @@ export function makeCoast(canvas,{select,onCamera,onLost,onRestored,onPan}){
       const last=prior.interregions?.own?.braid,p=regionalPosition(rainward.nodes.plait)
       if((last?.ready!==job.ready||v.tide===job.ready)&&!isWide()&&Math.hypot(focus.x-p.x,focus.y-p.z)<span&&seen&&!document.hidden&&!reduced.matches)wheelStart=performance.now()
     }
-    const signature=[m.rack,m.used,m.sedgeFit,m.fiber.loom,job?.site,job?.coils,job?.ready,job&&v.tide>=job.ready].join('/')
+    const signature=[m.rack,m.used,m.sedgeFit,m.fiber.loom,m.fiber.plait,job?.site,job?.coils,job?.ready,job&&v.tide>=job.ready].join('/')
     if(signature!==cordState){if(rigging){scene.remove(rigging);disposeObject(rigging)}
-      rigging=reedWorks(m,job,v.tide);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
+      rigging=reedWorks(m,job,v.tide,weald.combGround);scene.add(rigging);cordState=signature;renderer.shadowMap.needsUpdate=true;canvas.dataset.raincord=String(m.rack);canvas.dataset.loomState=job?(v.tide<job.ready?'weaving':'coiled'):'empty'}
   }
   function riverLanding(id,course){
     if(id==='plait'&&rainward.courses[course]?.stops.includes('bend')){const {x,y,z}=sedgeFerryBerth();return new T.Vector3(x,y,z)}

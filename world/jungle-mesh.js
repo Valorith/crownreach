@@ -1,3 +1,4 @@
+import {drawBastComb,publicBastBundles} from '/plait-bast-comb.js'
 import {drawCordCradle} from '/cord-cradle.js'
 import {drawFlakingHorse,publicRackLoads} from '/alder-flaking-horse.js'
 import {rainward} from '/jungle-catalog.js'
@@ -365,7 +366,9 @@ function sedgeHouse(b,x,z){
     rings(b,u,.49+h+.001,v,[[.037,0]],9,'#594538')
   }
 }
+const combOffset={x:-.02,z:.66}
 export function buildRainward(){
+  let combGround
   const b=new Surface(),points=[],cells=new Set(),rimHeights=new Map(),sites=Object.entries(rainward.nodes).filter(([,n])=>n.col!=null)
   const rimKey=p=>[Math.round(p[0]*1000),Math.round(p[1]*1000)].join()
   for(const r of rainward.rows)for(let i=0;i<r.shape.length;i++){
@@ -440,6 +443,7 @@ export function buildRainward(){
         fanPalm(b,x+.37,floor(.37,-.61),z-.61,.60,.4)
         for(let j=0;j<3;j++)fern(b,x-.74+.12*j,floor(-.74+.12*j,.16-j*.08),z+.16-j*.08,.22+j*.02,seed+j)
       }else if(id==='plait'){
+        combGround=floor(combOffset.x,combOffset.z)-.018
         sedgeHouse(b,x,z)
         const berth=sedgeFerryBerth(),end=berth.x-.18
         // Follow the terrace to its lip before stepping down over the drying bank.
@@ -496,7 +500,7 @@ export function buildRainward(){
   for(let i=0;i<8;i++){const u=p.x-.43+.106*i;b.quad([u,p.y,p.z-.27],[u+.103,p.y,p.z-.27],[u+.103,p.y,p.z+.30],[u,p.y,p.z+.30],'#ac936d')}
   rings(b,p.x+.20,p.y,p.z,[[.14,0],[.11,.09],[.09,.27],[.15,.30]],8,'#775946')
   beam(b,[p.x-.06,p.y+.28,p.z],[p.x+.46,p.y+.28,p.z],.021,'#c39a60')
-  const mesh=b.mesh();mesh.userData.march=true;return {mesh,points}
+  const mesh=b.mesh();mesh.userData.march=true;return {mesh,points,combGround}
 }
 // Coordinates shared by the gravel steps, the porter, and the two mooring piles.
 export function sillWalk(){
@@ -674,7 +678,7 @@ function sedgeAnnex(b,fit){
     beam(b,[x-.36,1.49,z-.02],[x+.39,1.49,z-.02],.030,'#92643f')
   }
 }
-export function reedWorks(m,job,tide){
+export function reedWorks(m,job,tide,combGround){
   const b=new Surface(),p=regionalPosition(rainward.nodes.winch);b.id='winch'
   const loads=publicRackLoads(m.rack)
   let horse
@@ -693,6 +697,15 @@ export function reedWorks(m,job,tide){
     const u=loom.x-.56+i*.078
     for(let j=0;j<3;j++)beam(b,[u+j*.017,.70,loom.z+.28],[u-.044+j*.018,1.06,loom.z+.255],.019,j%2?'#d7ba74':'#b99759')
     beam(b,[u-.027,.86,loom.z+.286],[u+.052,.86,loom.z+.286],.018,'#767953')
+  }
+  const bundles=publicBastBundles(m.fiber.plait)
+  let comb
+  if(bundles!==null&&Number.isFinite(combGround)){
+    const yard=regionalPosition(rainward.nodes.plait),firstFace=b.tiles.length
+    b.id='plait'
+    const at=([x,y,z])=>[yard.x+combOffset.x+.90*x,combGround+.90*y,yard.z+combOffset.z+.90*z]
+    drawBastComb((a,c,d,ink)=>b.tri(at(a),at(c),at(d),ink),bundles)
+    comb={firstFace,endFace:b.tiles.length,loads:bundles}
   }
   const fitted=m.sedgeFit==='wheel'||m.sedgeFit==='loft'
   const rotor=fitted?sedgeAnnex(b,m.sedgeFit):null
@@ -715,6 +728,7 @@ export function reedWorks(m,job,tide){
   }
   const mesh=b.mesh();mesh.userData.march=true
   if(horse)mesh.userData.flakingHorse=horse
+  if(comb)mesh.userData.bastComb=comb
   if(rotor){mesh.add(rotor);mesh.userData.rotor=rotor}
   return mesh
 }

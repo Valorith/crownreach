@@ -71,7 +71,7 @@ export default {
           const row=await db.prepare('SELECT mesh FROM crownreach_harbour_mesh WHERE digest=?').bind(meshFile[1]).first()
           return row?new Response(new Uint8Array(row.mesh),{headers:{...headers,'Content-Type':'model/gltf-binary'}}):json(404,'Unknown model version.')
         }
-        return await catalogFile(desk[path],headers,env,path)
+        return await catalogFile(desk[path],headers,env,path,desk)
       }
       if(path==='/'){
         const admin=operator(env,user.subject),mesh=url.searchParams.get('specimen')??''

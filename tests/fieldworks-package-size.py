@@ -117,30 +117,44 @@ def measure(root):
     js = files["server/index.js"]
     media = {}
     # Inspect the compiled byte literals, then decode and compare with actual exports.
-    pattern = rb'"/catalog/(originals|miniatures)/([^"]+\.(?:glb|png))"\s*:\s*\[\s*"[^"]+"\s*,\s*"([A-Za-z0-9+/=]+)"'
+    pattern = rb'"/catalog/(originals|miniatures)/([^"]+\.(?:glb|png))"\s*:\s*\[\s*"[^"]+"\s*,\s*(?:"([A-Za-z0-9+/=]+)"|(\d+))'
     removed = []
+    pages = {}
+    page_chars = 0
+    for match in re.finditer(rb'(?<=[{,])\s*"?(\d+)"?\s*:\s*"(H4sI[A-Za-z0-9+/=]+)"', js):
+        key, encoded = match.groups()
+        assert key not in pages
+        pages[key] = gzip.decompress(base64.b64decode(encoded, validate=True))
+        assert len(pages[key]) <= 131072
+        removed.append(match.span(2))
+        page_chars += len(encoded)
     inline_glb_json = 0
     for match in re.finditer(pattern, js):
-        branch, raw_name, encoded = match.groups()
+        branch, raw_name, encoded, page = match.groups()
         name = raw_name.decode()
-        data = base64.b64decode(encoded, validate=True)
+        data = pages[page] if page is not None else base64.b64decode(encoded, validate=True)
         if branch == b"originals":
-            data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-            codec = re.match(rb'\s*,\s*"(index-delta-gzip|vertex-reuse-gzip|vertex-body-gzip)"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
+            data = gzip.decompress(data) if page is None and data[:2] == b"\x1f\x8b" else data
+            codec = re.match(rb'\s*,\s*"(index-delta-gzip|vertex-reuse-gzip|vertex-body-gzip|vertex-page-gzip)"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
             if codec:
                 kind, length, digest, encoded_ranges = codec.groups()
                 length = json.loads(length)
                 assert int(length) == length and 32 <= length <= 384*1024
-                if kind in (b'vertex-reuse-gzip', b'vertex-body-gzip'):
+                if kind in (b'vertex-reuse-gzip', b'vertex-body-gzip', b'vertex-page-gzip'):
                     at = match.end() + codec.end()
                     coords = re.match(rb'\s*,\s*(\[[\d,\s.eE+-]*\])', js[at:at+1024])
-                    assert coords and len(data) <= length
+                    assert coords and (page is not None or len(data) <= length)
                     spans = json.loads(coords[1])
-                    if kind == b'vertex-body-gzip':
+                    if kind in (b'vertex-body-gzip', b'vertex-page-gzip'):
                         at += coords.end()
                         # esbuild quotes these UTF-8 glTF JSON strings as JS literals.
                         header = re.match(rb"""\s*,\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')""", js[at:at+4*65536+16])
                         assert header, name
+                        if kind == b'vertex-page-gzip':
+                            offsets = re.match(rb',\s*([\d.eE+-]+),\s*([\d.eE+-]+),\s*([\d.eE+-]+)\s*\]',js[at+header.end():at+header.end()+100])
+                            start, span, total_len = [int(float(x)) for x in offsets.groups()]
+                            assert page is not None and 0 <= start < start+span <= total_len == len(data)
+                            data = data[start:start+span]
                         chunk = ast.literal_eval(header[1].decode('ascii')).encode('utf-16', 'surrogatepass').decode('utf-16').encode('utf-8')
                         assert 0 < len(chunk) <= min(65536, length-28) and len(chunk) % 4 == 0
                         data = (struct.pack('<5I', 0x46546c67, 2, int(length), len(chunk), 0x4e4f534a)
@@ -168,8 +182,9 @@ def measure(root):
         else:
             candidates = [root / "art/fieldworks-02/previews" / name]
         assert len(candidates) == 1 and data == candidates[0].read_bytes(), name
-        media[name] = len(encoded)
-        removed.append(match.span(3))
+        media[name] = len(encoded or b"")
+        if encoded:
+            removed.append(match.span(3))
     expected = len(list((root / "art").glob("fieldworks-*/models/*.glb")))
     assert sum(name.endswith(".glb") for name in media) == expected
     assert sum(name.endswith(".png") for name in media) == 14
@@ -179,7 +194,7 @@ def measure(root):
     total = archive_size(files)
     return {"worker": len(js), "worker_sha256": hashlib.sha256(js).hexdigest(),
             "deployment_tgz": total, "deployment_files": len(files), "GLBs":expected, "PNGs":14,
-            "inline_binary_chars":sum(media.values()), "inline_glb_json_bytes":inline_glb_json,
+            "inline_binary_chars":page_chars+sum(media.values()), "inline_glb_json_bytes":inline_glb_json,
             "tgz_attributable_to_GLB_and_PNG": total-archive_size({**files,"server/index.js":bytes(stripped)})}
 
 

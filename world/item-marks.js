@@ -1,3 +1,4 @@
+import {headwaterMarks} from './headwater-marks.js'
 import {extractionMarks} from './extraction-marks.js'
 import {uplandGuildMarks} from './upland-guild-marks.js'
 import {watersideGuildMarks} from './waterside-guild-marks.js'
@@ -55,7 +56,7 @@ export const marks = {
   awning: {name:"Market stall", group:"Buildings & stages", art:'<path fill="#ca8c61" d="M3 9l3-5h12l3 5-1 3-3-1-3 1-3-1-3 1-3-1z"/><path d="M5 12v8h14v-8M4 16h16M9 5 8 9m6-4v4"/><path fill="#ebce91" d="M7 16h4v3H7z"/>'},
 }
 Object.assign(marks,workshopMarks,prints,waterfrontMarks,landingMarks,pilotageMarks,combatMarks,fishMarks,transportMarks,roadsteadMarks,soundingsMarks,farmsteadMarks,pastureMarks,croftMarks,marketRowMarks,countingHouseMarks,exchangeMarks,receivingMarks,inlandHomeMarks,riverHomeMarks,wardHomeMarks,uplandLaneMarks,watersideLaneMarks,uplandCivicMarks,watersideCivicMarks,uplandAssemblyMarks,watersideAssemblyMarks,serviceAssemblyMarks,uplandWorkshopMarks,watersideWorkshopMarks,finishingWorkshopMarks)
-Object.assign(marks,extractionMarks,uplandGuildMarks,watersideGuildMarks,finishingGuildMarks)
+Object.assign(marks,headwaterMarks,extractionMarks,uplandGuildMarks,watersideGuildMarks,finishingGuildMarks)
 export const markIds=Object.keys(marks)
 export function readEditionMarks(art){
   for(const [id,recipe] of Object.entries(art??{}))if(recipe.kind==='icon'&&!Object.hasOwn(marks,id))marks[id]=importedMark(id,recipe)

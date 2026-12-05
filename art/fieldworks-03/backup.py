@@ -12,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-EXTRACTION = "--extraction" in sys.argv[1:]
+HEADWATERS = "--headwaters" in sys.argv[1:]
+EXTRACTION = HEADWATERS or "--extraction" in sys.argv[1:]
 GUILDS = "--guilds" in sys.argv[1:]
 WORKSHOPS = GUILDS or "--workshops" in sys.argv[1:]
 ASSEMBLY = "--assembly" in sys.argv[1:]
@@ -27,11 +28,11 @@ FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
 OPENWATER = EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+PACK = "fieldworks-20" if HEADWATERS else "fieldworks-19" if EXTRACTION else "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
-packs = ("fieldworks-17", PACK) if GUILDS else (PACK,)
+packs = ("fieldworks-19", PACK) if HEADWATERS else ("fieldworks-17", PACK) if GUILDS else (PACK,)
 collections = {key: json.loads((ROOT / "art" / key / "manifest.json").read_bytes()) for key in packs}
 models_by_pack = {key: data["models"] for key, data in collections.items()}
 MODELS = [row for rows in models_by_pack.values() for row in rows]
@@ -39,9 +40,9 @@ model_folder = {row["id"]: ROOT / "art" / key for key, rows in models_by_pack.it
 assert len(model_folder) == len(MODELS)
 
 def export_index():
-    if not GUILDS:
+    if not (GUILDS or HEADWATERS):
         return MANIFEST.read_bytes()
-    shelf = {"collection": "crafting-industry", "provenance": collections[PACK]["provenance"],
+    shelf = {"collection": "mining-quarrying-forestry" if HEADWATERS else "crafting-industry", "provenance": collections[PACK]["provenance"],
              "collections": list(packs),
              "models": [{**row, "collection": key} for key, rows in models_by_pack.items() for row in rows]}
     return (json.dumps(shelf, indent=2, ensure_ascii=False) + "\n").encode("utf8")
@@ -198,9 +199,9 @@ def main(dest):
                      "examples/jsm/geometries/RoundedBoxGeometry.js"]]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    title = b"Cut and Coppice" if EXTRACTION else b"Crafting and Industry" if WORKSHOPS else b"The Civic Assembly" if ASSEMBLY else b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    title = b"Headwaters and Highcuts" if HEADWATERS else b"Cut and Coppice" if EXTRACTION else b"Crafting and Industry" if WORKSHOPS else b"The Civic Assembly" if ASSEMBLY else b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
     exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (EXTRACTION or WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": export_index(), "README.md": (ART / "README.md").read_bytes()}
-    if GUILDS:
+    if GUILDS or HEADWATERS:
         for key in packs:
             exports["collections/"+key+".json"] = (ROOT / "art" / key / "manifest.json").read_bytes()
     for item in MODELS:
@@ -254,6 +255,9 @@ def main(dest):
     if EXTRACTION:
         names = ["cut-and-coppice.png", "extraction-marks.png", "editor-390.png", "board-desktop.png",
                  "fennec-held-1120.png", "fennec-loaded-1120.png", "fennec-loaded-390.png", "package-results.json"]
+    if HEADWATERS:
+        names = ["headwaters-and-highcuts.png","extraction-marks.png","editor-390.png","board-desktop.png",
+                 "plait-held-1120.png","plait-worked-1120.png","plait-worked-390.png","package-results.json","page-profile.json"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     if GUILDS or EXTRACTION:
         # The private art backup needs artifact identity, not the machine's local output path.
@@ -276,7 +280,7 @@ def main(dest):
         evidence["civic-gallery.html"] = shelf_gallery(("fieldworks-15", PACK), "Civic Services and Governance", 50, portraits)
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if EXTRACTION:
-        evidence["extraction-gallery.html"] = shelf_gallery(packs, "Mining, Quarrying and Forestry", len(MODELS))
+        evidence["extraction-gallery.html"] = shelf_gallery(packs, "Mining, Quarrying and Forestry", len(MODELS), json.loads((PROOFS / "gallery-previews.json").read_bytes()))
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if WORKSHOPS:
         portraits = json.loads((PROOFS / "gallery-previews.json").read_bytes())
@@ -301,7 +305,7 @@ def main(dest):
                 for key in packs:
                     subprocess.run(["node", "art/" + key + "/models.mjs"], cwd=restored, check=True)
                     rebuilt = restored / "art" / key
-                    index = "collections/"+key+".json" if GUILDS else "manifest.json"
+                    index = "collections/"+key+".json" if GUILDS or HEADWATERS else "manifest.json"
                     if (rebuilt / "manifest.json").read_bytes() != shipped.read(index):
                         raise ValueError("Restored manifest differs from export: " + key)
                     for model in models_by_pack[key]:

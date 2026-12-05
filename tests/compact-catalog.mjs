@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile,readdir} from 'node:fs/promises'
 import {gzipSync,gunzipSync} from 'node:zlib'
-import {compactCatalogModels} from '../scripts/compact-catalog-models.mjs'
+import {compactCatalogModels,groupCatalogBodies} from '../scripts/compact-catalog-models.mjs'
 import {catalogFile} from '../worker/catalog-file.js'
 
 // Isolate the representation under test from all inventory, publication and authorization state.
@@ -92,3 +92,25 @@ for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16
   assert.deepEqual(await response.json(),{error:'Catalog artwork unavailable.'})
 }
 console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); both previous codecs preserved; all 22 corruption cases failed closed.')
+
+// Enforce bounded, independent private pages and verify every final response.
+groupCatalogBodies(desk)
+const inPages=Object.values(desk).filter(e=>e[2]==='vertex-page-gzip')
+assert.ok(inPages.length>0)
+let maxPage=0
+for(const [path,original] of originals){
+  const entry=desk[path]
+  const response=await catalogFile(entry,headers,undefined,path,desk)
+  assert.equal(response.status,200,path)
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),original)
+  if(entry[2]==='vertex-page-gzip')maxPage=Math.max(maxPage,entry[10])
+}
+const pageEntry=inPages.find(e=>e[8]>0)
+for(const [index,value] of [[1,'/catalog/miniatures'],[1,-1],[1,99999],[8,-1],[8,pageEntry[10]],[9,0],[9,pageEntry[3]+1],[10,131073],[10,pageEntry[10]-1],[4,'f'.repeat(64)]]){
+  const bad=pageEntry.slice();bad[index]=value
+  assert.equal((await catalogFile(bad,headers,null,null,desk)).status,503)
+}
+for(const bytes of ['',gzipSync(Buffer.alloc(131073)).toString('base64')]){
+  assert.equal((await catalogFile(pageEntry,headers,null,null,{[pageEntry[1]]:bytes})).status,503)
+}
+console.log('PASS',inPages.length,'grouped GLBs, largest private page',maxPage,'bytes;',originals.size,'whole-model hashes exact; invalid page keys, offsets, integrity and oversized streams rejected.')
