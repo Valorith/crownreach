@@ -72,6 +72,44 @@ def export_candidate(target, measured):
     return {'path':str(target),'bytes':len(package),'sha256':hashlib.sha256(package).hexdigest(),'members':sorted(files)}
 
 
+def restore_coordinates(packed, length, spans):
+    """Independent verifier for the vertex-reuse representation in the bundled Worker."""
+    assert 0 < len(spans) <= 64 and len(spans) % 2 == 0
+    out = bytearray(length)
+    source = target = 0
+    for start, count in zip(spans[::2], spans[1::2]):
+        assert int(start) == start and int(count) == count
+        start, count = int(start), int(count)
+        assert target <= start and start % 4 == 0 and count > 0 and start + 12 * count <= length
+        prefix = start - target
+        assert source + prefix <= len(packed)
+        out[target:start] = packed[source:source + prefix]
+        source += prefix
+        for axis in range(3):
+            words, = struct.unpack_from('<I', packed, source)
+            source += 4
+            refs = source + 4 * words
+            assert 0 < words <= count and refs + 2 * count <= len(packed)
+            literal = 0
+            for i in range(count):
+                distance = packed[refs+i] + 256 * packed[refs+count+i]
+                at = start + 12*i + 4*axis
+                assert distance <= i
+                if distance:
+                    prior = at - 12 * distance
+                    out[at:at+4] = out[prior:prior+4]
+                else:
+                    assert literal < words
+                    out[at:at+4] = bytes(packed[source+p*words+literal] for p in range(4))
+                    literal += 1
+            assert literal == words
+            source = refs + 2 * count
+        target = start + 12 * count
+    assert len(packed)-source == length-target
+    out[target:] = packed[source:]
+    return out
+
+
 def measure(root):
     dist = root / "dist"
     files = {p.relative_to(dist).as_posix(): p.read_bytes() for p in dist.rglob("*") if p.is_file()}
@@ -86,10 +124,16 @@ def measure(root):
         data = base64.b64decode(encoded, validate=True)
         if branch == b"originals":
             data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-            codec = re.match(rb'\s*,\s*"index-delta-gzip"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
+            codec = re.match(rb'\s*,\s*"(index-delta-gzip|vertex-reuse-gzip)"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
             if codec:
-                length, digest, encoded_ranges = codec.groups()
-                assert len(data) == json.loads(length) and len(data) <= 384*1024
+                kind, length, digest, encoded_ranges = codec.groups()
+                length = json.loads(length)
+                assert int(length) == length and 32 <= length <= 384*1024
+                if kind == b'vertex-reuse-gzip':
+                    coords = re.match(rb'\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end()+codec.end():match.end()+codec.end()+1024])
+                    assert coords and len(data) <= length
+                    data = restore_coordinates(data, int(length), json.loads(coords[1]))
+                assert len(data) == length
                 numbers = json.loads(encoded_ranges)
                 assert all(isinstance(n, (int, float)) and n == int(n) for n in numbers)
                 ranges = [int(n) for n in numbers]

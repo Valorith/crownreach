@@ -12,6 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
+COMMONS = "--commons" in sys.argv[1:]
 QUARTERS = "--quarters" in sys.argv[1:]
 HEARTHS = "--hearths" in sys.argv[1:]
 BUYERS_QUAY = "--buyers-quay" in sys.argv[1:]
@@ -20,8 +21,8 @@ HUSBANDRY = "--husbandry" in sys.argv[1:]
 FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
-OPENWATER = QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+OPENWATER = COMMONS or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
+PACK = "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
@@ -71,10 +72,10 @@ article{border-top:2px solid #8d806a;padding:.4em}h2{font-size:1.1em}input{margi
 for(const item of document.querySelectorAll('article'))item.hidden=!item.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase())}</script></html>""").encode()
 
 
-def housing_gallery():
-    """Single-file viewing copy for the two complete housing shelves."""
+def shelf_gallery(folders, title, count):
+    """Portable viewing copy with embedded specimen portraits and original marks."""
     rows = []
-    for folder in ("fieldworks-13", "fieldworks-14"):
+    for folder in folders:
         root = ROOT / "art" / folder
         portraits = json.loads((ROOT / "outputs" / folder / "gallery-previews.json").read_bytes())
         for item in json.loads((root / "manifest.json").read_bytes())["models"]:
@@ -85,7 +86,7 @@ def housing_gallery():
             icon = (root / item["iconFile"]).read_text(encoding="utf8").strip()
             rows.append((region, name, f'<article><img src="{image}" alt="{name} miniature"><h2>{icon}{name}</h2>'
                          f'<p>{region}</p><small>{escape(item["id"])}</small></article>'))
-    assert len(rows) == 50
+    assert len(rows) == count
     page = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crownreach | Towns and Housing</title><style>body{margin:auto;padding:1.5rem;max-width:65rem;background:#f4f0e4;color:#29423c;font:1rem system-ui}
 h1,h2{font-family:Georgia,serif}h1{font-weight:500;margin:.25rem 0 1rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12.2rem,100%),1fr));gap:1rem}
@@ -97,7 +98,7 @@ label{display:block;margin-bottom:1rem}input{font:inherit;padding:.55rem;width:m
 const cards=[...document.querySelectorAll('article')], search=document.querySelector('input'), result=document.querySelector('output');
 search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();let count=0;
 for(const card of cards){card.hidden=!card.textContent.toLowerCase().includes(q);if(!card.hidden)count++}result.textContent=count+' models'});</script></html>"""
-    return page.encode("utf8")
+    return page.replace("Towns and Housing", title).replace("Find a home or region","Find a model or region").replace("50 models",f"{count} models").encode("utf8")
 
 
 def main(dest):
@@ -148,15 +149,19 @@ def main(dest):
         sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/cooper-lodging.js",
                    "world/upland-lane-marks.js", "world/waterside-lane-marks.js"]
         sources += ["art/fieldworks-14/" + name for name in ["README.md", "DELIVERY.md", "models.mjs", "upland.mjs", "waterside.mjs", "cooper.mjs"]]
-    if QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or ROADSTEAD or SOUNDINGS or FARMSTEAD or HUSBANDRY:
+    if COMMONS:
+        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", "world/towpath-bell.js",
+                   "world/upland-civic-marks.js", "world/waterside-civic-marks.js"]
+        sources += ["art/fieldworks-15/" + name for name in ["README.md", "DELIVERY.md", "models.mjs", "upland.mjs", "waterside.mjs", "bell.mjs"]]
+    if COMMONS or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or ROADSTEAD or SOUNDINGS or FARMSTEAD or HUSBANDRY:
         # Enough of the licensed dependency to rebuild offline, without bundling a dependency cache.
         sources += ["node_modules/three/" + name for name in
                     ["LICENSE", "package.json", "build/three.module.js", "build/three.core.js",
                      "examples/jsm/geometries/RoundedBoxGeometry.js"]]
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
-    title = b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
-    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
+    title = b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
+    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (COMMONS or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
             name = item[path]
@@ -192,11 +197,17 @@ def main(dest):
                  "reedbank-cooper-before-1120.png", "reedbank-cooper-after-1120.png", "reedbank-cooper-after-390.png",
                  "reedbank-floor-1120.png", "reedbank-loft-1120.png", "reedbank-loft-390.png",
                  "local-prototype-results.json"]
+    if COMMONS:
+        names = ["civic-commons.png", "civic-marks.png", "board-desktop.png", "editor-390.png",
+                 "bell-quiet-1120.png", "bell-raised-1120.png", "bell-raised-390.png", "local-prototype-results.json"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
     if BUYERS_QUAY:
         evidence["baseline.json"] = exports["baseline.json"]
     if QUARTERS:
-        evidence["housing-gallery.html"] = housing_gallery()
+        evidence["housing-gallery.html"] = shelf_gallery(("fieldworks-13", "fieldworks-14"), "Towns and Housing", 50)
+    if COMMONS:
+        evidence["civic-gallery.html"] = shelf_gallery((PACK,), "The Civic Commons", 20)
+    if COMMONS or QUARTERS:
         evidence["DELIVERY.md"] = (ART / "DELIVERY.md").read_bytes()
         report = json.loads(evidence["local-prototype-results.json"])
         worker = (ROOT / "dist/server/index.js").read_bytes()
@@ -206,7 +217,7 @@ def main(dest):
     dest.mkdir(parents=True, exist_ok=False)
     archive(dest / "editable-source.zip", source)
     archive(dest / "game-ready.zip", exports)
-    if QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or SOUNDINGS or ROADSTEAD or FARMSTEAD or HUSBANDRY:
+    if COMMONS or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or SOUNDINGS or ROADSTEAD or FARMSTEAD or HUSBANDRY:
         with TemporaryDirectory(prefix=PACK + "-restore-", dir=dest.parent) as temporary:
             restored = Path(temporary)
             with ZipFile(dest / "editable-source.zip") as editable:

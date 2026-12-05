@@ -1,13 +1,56 @@
+// Reconstruct only the requested private GLB. All offsets are relative to its
+// own stream; earlier models and any shared dictionary are never required.
+function restoreCoordinates(packed,length,spans){
+  if(!Array.isArray(spans)||!spans.length||spans.length%2||spans.length>64)throw Error()
+  const bytes=new Uint8Array(length)
+  const input=new DataView(packed.buffer,packed.byteOffset,packed.byteLength)
+  let source=0,target=0
+  for(let r=0;r<spans.length;r+=2){
+    const start=spans[r],count=spans[r+1]
+    if(!Number.isSafeInteger(start)||start<target||start%4||
+      !Number.isSafeInteger(count)||count<1||count>(length-start)/12)throw Error()
+    const prefix=start-target
+    if(prefix>packed.length-source)throw Error()
+    bytes.set(packed.subarray(source,source+prefix),target)
+    source+=prefix
+    for(let axis=0;axis<3;axis++){
+      const words=input.getUint32(source,true)
+      source+=4
+      if(!words||words>count||words*4+2*count>packed.length-source)throw Error()
+      const refs=source+words*4
+      let literal=0
+      for(let i=0;i<count;i++){
+        const distance=packed[refs+i]+256*packed[refs+count+i]
+        const at=start+12*i+4*axis
+        if(distance>i)throw Error()
+        if(distance){
+          const previous=at-12*distance
+          for(let p=0;p<4;p++)bytes[at+p]=bytes[previous+p]
+        }else{
+          if(literal>=words)throw Error()
+          for(let p=0;p<4;p++)bytes[at+p]=packed[source+p*words+literal]
+          literal++
+        }
+      }
+      if(literal!==words)throw Error()
+      source=refs+2*count
+    }
+    target=start+12*count
+  }
+  if(packed.length-source!==length-target)throw Error()
+  bytes.set(packed.subarray(source),target)
+  return bytes
+}
 // Called by the existing authenticated developer branch for a curated original only.
 async function originalModel(entry,headers){
-  const [type,body,,length,digest,ranges]=entry
+  const [type,body,encoding,length,digest,ranges,spans]=entry
   try{
     if(type!=='model/gltf-binary'||!Number.isSafeInteger(length)||length<32||length>384*1024||
       typeof body!=='string'||body.length>540000||!/^[a-f0-9]{64}$/.test(digest)||
       !Array.isArray(ranges)||!ranges.length||ranges.length%2||ranges.length>32)throw Error()
     const zipped=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
     const reader=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
-    const bytes=new Uint8Array(length)
+    let bytes=new Uint8Array(length)
     let offset=0
     while(true){
       const {value,done}=await reader.read()
@@ -15,7 +58,8 @@ async function originalModel(entry,headers){
       if(value.length>length-offset){await reader.cancel();throw Error()}
       bytes.set(value,offset);offset+=value.length
     }
-    if(offset!==length)throw Error()
+    if(encoding==='vertex-reuse-gzip')bytes=restoreCoordinates(bytes.subarray(0,offset),length,spans)
+    else if(offset!==length)throw Error()
     const data=new DataView(bytes.buffer)
     let end=0
     for(let range=0;range<ranges.length;range+=2){
@@ -31,7 +75,7 @@ async function originalModel(entry,headers){
 }
 export function catalogFile(entry,headers){
   const [type,body,encoding]=entry
-  if(encoding==='index-delta-gzip')return originalModel(entry,headers)
+  if(encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip')return originalModel(entry,headers)
   if(encoding==='gzip'){
     const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})

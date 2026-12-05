@@ -11,13 +11,14 @@ import {prototypeBundle} from './pilotage-prototype-build.mjs'
 import {installPrototypeSchema,operatorStore} from './immutable-media/staging.mjs'
 import {mediaKey} from './immutable-media/delivery.mjs'
 
+const commons=process.argv.includes('--commons')
 const quarters=process.argv.includes('--quarters')
 const hearths=quarters||process.argv.includes('--hearths')
-const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'outputs',quarters?'fieldworks-14':hearths?'fieldworks-13':'fieldworks-05')
+const root=fileURLToPath(new URL('../',import.meta.url)),out=path.join(root,'outputs',commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':'fieldworks-05')
 await mkdir(out,{recursive:true})
 const provider=issuerFixture('https://accounts.google.com')
 const {script,entries,edition,readBytes}=await prototypeBundle()
-if(hearths)assert.equal(entries.length,568)
+if(commons||hearths)assert.equal(entries.length,608)
 const scratch=await mkdtemp(path.join(out,'cold-'))
 let mf,browser
 const dispatch=req=>mf.dispatchFetch(req.url,{method:req.method,headers:req.headers,body:req.body??undefined,duplex:'half',redirect:'manual'})
@@ -30,7 +31,7 @@ async function boot(){
   await mf.ready
   return mf.getD1Database('DB')
 }
-const model=quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':'sector-light'
+const model=commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':'sector-light'
 const hero='/catalog/originals/'+model+'.glb'
 const thumb='/catalog/miniatures/'+model+'.svg'
 const clients=()=>captain({dispatch,provider})
@@ -109,7 +110,7 @@ try{
   await mf.dispose();mf=undefined
   const workerPath=path.join(scratch,'worker.mjs')
   await writeFile(workerPath,script)
-  const sizing=spawnSync('python',['tests/fieldworks-package-size.py','--base',quarters?'987e622':hearths?'f090712':'d267e4e','--prototype',workerPath],{cwd:root,encoding:'utf8'})
+  const sizing=spawnSync('python',['tests/fieldworks-package-size.py','--base',commons?'8253c66':quarters?'987e622':hearths?'f090712':'d267e4e','--prototype',workerPath],{cwd:root,encoding:'utf8'})
   assert.equal(sizing.status,0,sizing.stderr)
   const measured=JSON.parse(sizing.stdout.slice(sizing.stdout.indexOf('{')))
   const facts={edition,verifiedObjects:entries.length,mediaBytes:entries.reduce((n,r)=>n+r.bytes,0),

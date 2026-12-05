@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile,readdir} from 'node:fs/promises'
-import {gzipSync} from 'node:zlib'
+import {gzipSync,gunzipSync} from 'node:zlib'
 import {compactCatalogModels} from '../scripts/compact-catalog-models.mjs'
 import {catalogFile} from '../worker/catalog-file.js'
 
@@ -24,7 +24,7 @@ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 let decoded=0
 for(const [path,source] of originals){
   const entry=desk[path],response=await catalogFile(entry,headers)
-  assert.equal(entry[2],'index-delta-gzip')
+  assert.ok(['vertex-reuse-gzip','index-delta-gzip'].includes(entry[2]))
   assert.equal(entry[4],createHash('sha256').update(source).digest('hex'))
   assert.equal(response.status,200,path)
   assert.equal(response.headers.get('Content-Type'),'model/gltf-binary')
@@ -32,12 +32,30 @@ for(const [path,source] of originals){
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),source,path)
   decoded+=source.length
 }
-const entry=desk[cards[0].original]
-for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16)],[2,'unknown'],[3,entry[3]-1],[3,entry[3]+4],[3,3900000],[4,'0'.repeat(64)],[5,[2,0]],[5,[1,5]],[5,[entry[3],8]]]){
+// A historical index-delta response is still readable, including unsigned wrap.
+const legacy=Buffer.from([71,76,66, ...new Array(29).fill(0)])
+legacy.writeUInt16LE(65530,24);legacy.writeUInt16LE(3,26)
+const delta=Buffer.from(legacy);delta.writeUInt16LE(9,26)
+const legacyEntry=['model/gltf-binary',gzipSync(delta).toString('base64'),'index-delta-gzip',legacy.length,createHash('sha256').update(legacy).digest('hex'),[24,2]]
+assert.deepEqual(Buffer.from(await (await catalogFile(legacyEntry,headers)).arrayBuffer()),legacy)
+const entry=Object.values(desk).find(e=>e[2]==='vertex-reuse-gzip')
+assert.ok(entry)
+const packed=gunzipSync(Buffer.from(entry[1],'base64'))
+const first=entry[6][0]
+const corrupt=(edit)=>{
+  const b=Buffer.from(packed);edit(b);return gzipSync(b).toString('base64')
+}
+const invalidSpans=[[6,[]],[6,[1,2]],[6,[0,entry[3]]],[6,[first,1,first,1]]]
+const invalidWords=[
+  [1,corrupt(b=>b.writeUInt32LE(0xffffffff,first))],
+  [1,corrupt(b=>{const words=b.readUInt32LE(first);b[first+4+words*4]=1})],
+  [1,gzipSync(Buffer.alloc(entry[3]+1)).toString('base64')]
+]
+for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16)],[2,'unknown'],[3,entry[3]-1],[3,entry[3]+4],[3,3900000],[4,'0'.repeat(64)],[5,[2,0]],[5,[1,5]],[5,[entry[3],8]],...invalidSpans,...invalidWords]){
   const damaged=entry.slice();damaged[index]=invalid
   const response=await catalogFile(damaged,headers)
   assert.equal(response.status,503)
   assert.equal(response.headers.get('Cache-Control'),'no-store')
   assert.deepEqual(await response.json(),{error:'Catalog artwork unavailable.'})
 }
-console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); all 11 corruption cases failed closed.')
+console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); legacy index deltas preserved; all 18 corruption cases failed closed.')

@@ -12,17 +12,18 @@ const husbandry=process.argv.includes('--husbandry')
 const farmstead=process.argv.includes('--farmstead')
 const soundings=process.argv.includes('--soundings')
 const roadstead=process.argv.includes('--roadstead')
+const commons=process.argv.includes('--commons')
 const quarters=process.argv.includes('--quarters')
 const hearths=quarters||process.argv.includes('--hearths')
 const buyersQuay=process.argv.includes('--buyers-quay')
 const marketDay=process.argv.includes('--market-day')
 const commercePack=buyersQuay||marketDay
-const landPack=hearths||commercePack||husbandry||farmstead
-const openwater=hearths||commercePack||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
-const pack=quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
+const landPack=commons||hearths||commercePack||husbandry||farmstead
+const openwater=commons||hearths||commercePack||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
+const pack=commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,quarters?28:hearths?22:buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
+const hero=models.find(model=>model.id===(commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,commons?20:quarters?28:hearths?22:buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -67,7 +68,7 @@ try{
   const geometry=new Set()
   const checkedModels=quarters?housing:models
   for(const m of checkedModels){
-    assert.equal(m.primaryPack,hearths?'towns-housing':commercePack?'commerce-markets':(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
+    assert.equal(m.primaryPack,commons?'civic-services-governance':hearths?'towns-housing':commercePack?'commerce-markets':(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
     const record=list.find(row=>row.id===m.id)
     for(const [url,type,digest] of [[record.original,'model/gltf-binary',m.sha256],[record.thumb,'image/svg+xml',m.iconSha256]]){
       const res=await maker.request(url)
@@ -203,7 +204,11 @@ try{
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
     if(width===390){
       await search.fill('')
-      if(hearths){
+      if(commons){
+        await fleetFilter.selectOption('pack-civic-services-governance')
+        const paths=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
+        assert.deepEqual(paths.sort(),models.map(row=>row.id).sort())
+      }else if(hearths){
         await fleetFilter.selectOption('pack-towns-housing')
         for(const count of [24,2])await page.getByRole('button',{name:'Show '+count+' more assets',exact:true}).tap()
         const paths=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
@@ -282,7 +287,7 @@ try{
       if(openwater){
         assert.ok(sizes.every(sample=>sample.shapeMasks===expectedMarks),'Check for duplicate mark silhouettes')
         console.log('Icon raster results',JSON.stringify(sizes))
-        if(buyersQuay||hearths){
+        if(commons||buyersQuay||hearths){
           const sheet=await page.evaluate(async ({rows,title})=>{
             const {markSvg}=await import('/world-assets/item-marks.js')
             const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=86+60*Math.ceil(rows.length/5)
@@ -299,8 +304,8 @@ try{
               g.font='14px Georgia';g.fillText(m.name,x,y+49)
             }
             return canvas.toDataURL('image/png').split(',')[1]
-          },{rows:(hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:hearths?'Towns and Housing':'Commerce and Markets'})
-          writeFileSync(out+(hearths?'/housing-marks.png':'/commerce-marks.png'),Buffer.from(sheet,'base64'))
+          },{rows:(commons?models:hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:commons?'Civic services and governance':hearths?'Towns and Housing':'Commerce and Markets'})
+          writeFileSync(out+(commons?'/civic-marks.png':hearths?'/housing-marks.png':'/commerce-marks.png'),Buffer.from(sheet,'base64'))
         }
       }
     }
@@ -323,7 +328,7 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=commons?['reed-slate-school','water-share-clepsydra']:quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=models.find(m=>m.id===id)
       if(!landPack)await fleetFilter.selectOption('fleet-'+model.subfleet)

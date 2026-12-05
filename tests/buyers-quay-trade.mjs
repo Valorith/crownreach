@@ -12,7 +12,8 @@ import {observeBoard} from './fixtures/fleet-portraits.mjs'
 import {moveRegionalCargo} from '../world/regional-trade.mjs'
 
 const baseline=process.argv.includes('--baseline'),out='outputs/fieldworks-12'
-const quarters=process.argv.includes('--quarters'),reedbank=quarters||process.argv.includes('--reedbank')
+const civic=process.argv.includes('--civic')
+const quarters=process.argv.includes('--quarters'),reedbank=civic||quarters||process.argv.includes('--reedbank')
 const dir=await mkdtemp(join(tmpdir(),'crw-quay-replay-')),provider=issuerFixture('https://accounts.google.com')
 const options={host:'127.0.0.1',port:0,cf:false,modules:true,compatibilityDate:'2026-06-01',scriptPath:resolve('dist/server/index.js'),
   d1Databases:{DB:'buyer-rehearsal'},d1Persist:dir,bindings:{CROWNREACH_ORIGIN:origin,GOOGLE_CLIENT_ID:'crownreach-test',
@@ -169,7 +170,10 @@ try{
     .bind(JSON.stringify(settled.world),quarters?(await snapshot()).revision:stored.revision).run()
   assert.equal(save.meta.changes,1)
   const restored=await snapshot()
-  if(reedbank){
+  if(civic){
+    const {checkCivicBell}=await import('./civic-bell.mjs')
+    await checkCivicBell({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,replay})
+  }else if(reedbank){
     const {checkReedbank}=await import('./reedbank-porch.mjs')
     await checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline,
       output:quarters?'outputs/fieldworks-14':'outputs/fieldworks-13'})

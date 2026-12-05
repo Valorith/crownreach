@@ -1,8 +1,36 @@
-// Build-time only. Triangle indices in the authored GLBs are adjacent far more often than random.
+// Build-time only. Preserve every exported bit while compressing repeated geometry.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {gunzipSync,gzipSync} from 'node:zlib'
 import {readMiniature} from '../world/fieldworks-glb.js'
+
+function packCoordinates(bytes,start,count){
+  const axes=[]
+  for(let axis=0;axis<3;axis++){
+    const last=new Map(),literals=[],low=Buffer.alloc(count),high=Buffer.alloc(count)
+    for(let i=0;i<count;i++){
+      const bits=bytes.readUInt32LE(start+12*i+4*axis)
+      const previous=last.get(bits)
+      if(previous===undefined)literals.push(bits)
+      else{
+        const distance=i-previous
+        low[i]=distance&255
+        high[i]=distance>>>8
+      }
+      last.set(bits,i)
+    }
+    // A zero distance introduces one exact IEEE-754 word. Byte planes keep
+    // unrelated exponent and mantissa bytes out of each other's gzip history.
+    const words=Buffer.alloc(4+4*literals.length)
+    words.writeUInt32LE(literals.length)
+    for(let plane=0;plane<4;plane++){
+      for(let i=0;i<literals.length;i++)words[4+plane*literals.length+i]=(literals[i]>>>(8*plane))&255
+    }
+    axes.push(words,low,high)
+  }
+  return Buffer.concat(axes)
+}
+
 export function compactCatalogModels(desk){
   const cards=JSON.parse(desk['/catalog/miniatures'][1])
   for(const card of cards){
@@ -26,14 +54,33 @@ export function compactCatalogModels(desk){
     let previousEnd=jsonEnd+8
     for(const {start,count} of ranges){
       assert.ok(start>=previousEnd&&start%2===0&&start+2*count<=bytes.length)
-      // Work backwards so the previous index is still the exact original unsigned word.
       for(let i=count-1;i>0;i--){
         const at=start+2*i
         bytes.writeUInt16LE((bytes.readUInt16LE(at)-bytes.readUInt16LE(at-2))&65535,at)
       }
       previousEnd=start+2*count
     }
-    const packed=gzipSync(bytes,{level:9})
-    desk[card.original]=[type,packed.toString('base64'),'index-delta-gzip',bytes.length,digest,ranges.flatMap(({start,count})=>[start,count])]
+    const indices=ranges.flatMap(({start,count})=>[start,count])
+    const coordinates=gltf.accessors.filter(a=>a.componentType===5126&&a.type==='VEC3')
+      .map(a=>({a,v:gltf.bufferViews[a.bufferView]}))
+      .filter(({a,v})=>(v.byteStride??12)===12&&a.count<=65535)
+      .map(({a,v})=>({start:jsonEnd+8+(v.byteOffset??0)+(a.byteOffset??0),count:a.count}))
+      .sort((a,b)=>a.start-b.start)
+    const spans=[],parts=[]
+    let end=0
+    for(const {start,count} of coordinates){
+      assert.ok(start>=end&&start%4===0&&start+12*count<=bytes.length)
+      const packed=packCoordinates(bytes,start,count)
+      if(packed.length>=12*count)continue
+      parts.push(bytes.subarray(end,start),packed)
+      spans.push(start,count)
+      end=start+12*count
+    }
+    parts.push(bytes.subarray(end))
+    const old=gzipSync(bytes,{level:9})
+    const compact=gzipSync(Buffer.concat(parts),{level:9})
+    desk[card.original]=spans.length&&compact.length<old.length
+      ?[type,compact.toString('base64'),'vertex-reuse-gzip',bytes.length,digest,indices,spans]
+      :[type,old.toString('base64'),'index-delta-gzip',bytes.length,digest,indices]
   }
 }

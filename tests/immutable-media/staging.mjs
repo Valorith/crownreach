@@ -53,6 +53,13 @@ function validateSource(type,bytes){
     !view.getUint32(16)||!view.getUint32(20)||view.getUint32(16)>1024||view.getUint32(20)>1024||
     view.getUint32(bytes.length-12)!==0||view.getUint32(bytes.length-8)!==0x49454e44)throw Error('Unsupported PNG thumbnail.')
 }
+// The caller selects the record from its approved manifest; uploaders provide bytes alone.
+export async function stageObject(bucket,r,source){
+  if(!(source instanceof Uint8Array)||source.byteLength!==r.bytes||await sha256(source)!==r.sha256)throw Error('Source differs from approved manifest.')
+  try{validateSource(r.type,source)}catch(error){throw Error(r.path+': '+error.message,{cause:error})}
+  await bucket.put(mediaKey(r),source,{onlyIf:{etagDoesNotMatch:'*'},sha256:r.sha256,httpMetadata:{contentType:r.type}})
+  await verifiedBytes(bucket,r)
+}
 // Kept separate for the browser rehearsal: inputs are operator-controlled, allowlisted build artifacts.
 export function operatorStore(mf,cookie){
   async function bindings(){
@@ -66,10 +73,7 @@ export function operatorStore(mf,cookie){
     const records=canonicalEdition(entries),edition=await mediaEditionId(records)
     for(const r of records){
       const source=await readBytes(r)
-      if(!(source instanceof Uint8Array)||source.byteLength!==r.bytes||await sha256(source)!==r.sha256)throw Error('Source differs from approved manifest.')
-      try{validateSource(r.type,source)}catch(error){throw Error(r.path+': '+error.message,{cause:error})}
-      await bucket.put(mediaKey(r),source,{onlyIf:{etagDoesNotMatch:'*'},sha256:r.sha256,httpMetadata:{contentType:r.type}})
-      await verifiedBytes(bucket,r)
+      await stageObject(bucket,r,source)
     }
     // Entries have no read visibility until their verified edition appears in the publication ledger.
     for(let i=0;i<records.length;i+=40)await db.batch(records.slice(i,i+40).map(r=>db.prepare(

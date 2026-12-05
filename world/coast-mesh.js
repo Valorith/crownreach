@@ -1,3 +1,4 @@
+import {drawTowpathBell} from './towpath-bell.js'
 import {drawCooperLodging} from './cooper-lodging.js'
 import {drawWardPorch} from './reedbank-porch.js'
 import {drawQuayBidFan} from './quay-bid-fan.js'
@@ -1804,16 +1805,13 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
     beam(b,[x,.04,z],[x-.04,.64,z],.036,'#715339')
     if(phase==='warning'||phase==='broken'){
       b.tri([x-.04,.62,z],[x-.32,.55,z-.02],[x-.04,.44,z],'#e1a24f')
-      if(towSignal&&phase==='broken'){
-        // A slung, open diamond of pale timber is visible edge-on as well as from above.
-        const top=[x-.40,1.31,z+.06],left=[x-.64,1.03,z+.09],bottom=[x-.40,.74,z+.06],right=[x-.16,1.03,z+.03]
-        beam(b,[x,.17,z],[x,1.53,z],.045,'#76533d')
-        beam(b,[x+.04,1.52,z],[x-.43,1.47,z+.06],.033,'#9d754c')
-        beam(b,[x-.40,1.48,z+.06],top,.013,'#594b3b')
-        for(const [a,c] of [[top,left],[left,bottom],[bottom,right],[right,top]])beam(b,a,c,.050,'#f1cd85')
-        beam(b,[x-.51,1.03,z+.08],[x-.29,1.03,z+.04],.033,'#73472f')
-      }
       if(phase==='broken'){
+        // The bell's two feet rest on a sill across the existing jetty piles.
+        beam(b,[-1.72,.202,-.973],[-1.18,.202,-.973],.045,'#876744')
+        const firstFace=b.tiles.length
+        const onJetty=([px,py,pz])=>[-1.45+px*.72,.24+py*.72,-.973+pz*.72]
+        drawTowpathBell((a,c,d,ink)=>b.tri(onJetty(a),onJetty(c),onJetty(d),ink),towSignal)
+        b.civicBell={raised:Boolean(towSignal),firstFace,endFace:b.tiles.length}
         beam(b,[x-.02,.31,z],[x+.56,.10,z-.20],.051,'#8b5040')
         for(const t of [.17,.50,.80]){
           const a=[x+.56*t,.31-.21*t,z-.20*t]
@@ -1840,6 +1838,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
   const district=lots>0?reedbankWardMesh(b,origin,ward,style,parts,yard):null
   const mesh=b.mesh()
+  if(b.civicBell)mesh.userData.civicBell=b.civicBell
   if(b.cooperLodging)mesh.userData.cooperLodging=b.cooperLodging
   if(b.wardPorch)mesh.userData.wardPorch=b.wardPorch
   if(b.wardBuilding)mesh.userData.wardBuilding={...b.wardBuilding,endFace:b.tiles.length}
@@ -2287,7 +2286,7 @@ function millCartway(b,site,dispatched){
   const dx=depot.x-ground.x-plot.x*hexRadius,dz=depot.z-ground.z-plot.z*hexRadius
   const bearing=Math.atan2(dz*c+dx*s,dx*c-dz*s)
   const forward=[Math.cos(bearing),Math.sin(bearing)],normal=[-forward[1],forward[0]]
-  // Run a siding along the façade. Its inbound end serves the stone yard and
+  // Run a siding along the faÃ§ade. Its inbound end serves the stone yard and
   // its outbound end faces the depot; neither traffic nor sacks sit on the door.
   const side=normal[1]>=0?1:-1
   const origin=[normal[0]*.51*side,normal[1]*.51*side]
