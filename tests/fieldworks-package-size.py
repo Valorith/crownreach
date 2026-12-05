@@ -8,15 +8,17 @@ import json
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE = "d920e1eebece08adcd5e58f37f38982782267120"
+V12_ENVELOPE = 2760228  # Rebuilt normalized v12 package (72df488), not a Sites vendor quota.
 
 
-def archive_size(files):
+def archive_bytes(files):
     tar = io.BytesIO()
     with tarfile.open(fileobj=tar, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for name, data in sorted(files.items()):
@@ -24,7 +26,50 @@ def archive_size(files):
             entry.size = len(data)
             entry.mtime = 0
             archive.addfile(entry, io.BytesIO(data))
-    return len(gzip.compress(tar.getvalue(), compresslevel=6, mtime=0))
+    return gzip.compress(tar.getvalue(), compresslevel=6, mtime=0)
+
+
+def archive_size(files):
+    return len(archive_bytes(files))
+
+
+def enforce_v12(size):
+    headroom = V12_ENVELOPE - size
+    if headroom < 0:
+        raise SystemExit(f'FAIL: normalized candidate exceeds the successful v12 envelope by {-headroom:,} bytes.')
+    return headroom
+
+
+def export_candidate(target, measured):
+    # Read once, validate exact contents, then materialize those same verified bytes.
+    target = target.resolve()
+    if not target.is_relative_to((ROOT / 'outputs').resolve()) or not target.name.endswith(('.tar.gz', '.tgz')):
+        raise SystemExit('Choose a new .tar.gz or .tgz file under the project outputs directory.')
+    files = {p.relative_to(ROOT/'dist').as_posix():p.read_bytes() for p in (ROOT/'dist').rglob('*') if p.is_file()}
+    tracked = subprocess.check_output(['git','ls-files','drizzle'],cwd=ROOT,text=True).splitlines()
+    expected = {'.openai/'+name:(ROOT/name).read_bytes() for name in tracked}
+    expected['.openai/hosting.json'] = (ROOT/'.openai/hosting.json').read_bytes()
+    if set(files) != set(expected) | {'server/index.js'} or any(files[key] != data for key,data in expected.items()):
+        raise SystemExit('Deployment tree differs from the registered source manifest or migration files.')
+    if hashlib.sha256(files['server/index.js']).hexdigest() != measured['worker_sha256']:
+        raise SystemExit('Worker changed during measurement. Rebuild and repeat the gate.')
+    package = archive_bytes(files)
+    enforce_v12(len(package))
+    if len(package) != measured['deployment_tgz']:
+        raise SystemExit('Deployment inputs changed during measurement.')
+    with tarfile.open(fileobj=io.BytesIO(package), mode='r:gz') as archive:
+        if archive.getnames() != sorted(files) or any(
+            not member.isfile() or archive.extractfile(member).read() != files[member.name] for member in archive
+        ):
+            raise SystemExit('Archive member verification failed.')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        if not target.is_file() or target.read_bytes() != package:
+            raise SystemExit('Existing archive differs. Use a distinct output name.')
+    else:
+        with target.open('xb') as output:
+            output.write(package)
+    return {'path':str(target),'bytes':len(package),'sha256':hashlib.sha256(package).hexdigest(),'members':sorted(files)}
 
 
 def measure(root):
@@ -41,6 +86,22 @@ def measure(root):
         data = base64.b64decode(encoded, validate=True)
         if branch == b"originals":
             data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+            codec = re.match(rb'\s*,\s*"index-delta-gzip"\s*,\s*(\d+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s]+\])', js[match.end():match.end()+1024])
+            if codec:
+                length, digest, encoded_ranges = codec.groups()
+                assert len(data) == int(length) and len(data) <= 384*1024
+                ranges = json.loads(encoded_ranges)
+                assert 0 < len(ranges) <= 32 and len(ranges) % 2 == 0
+                data = bytearray(data)
+                last = 0
+                for start, count in zip(ranges[::2], ranges[1::2]):
+                    end = start + 2 * count
+                    assert start >= last and start % 2 == 0 and count > 0 and end <= len(data)
+                    for at in range(start+2, end, 2):
+                        prev, delta = struct.unpack_from("<HH", data, at-2)
+                        struct.pack_into("<H", data, at, (prev+delta) & 65535)
+                    last = end
+                assert hashlib.sha256(data).hexdigest() == digest.decode()
             candidates = list((root / "art").glob("fieldworks-*/models/" + name))
         else:
             candidates = [root / "art/fieldworks-02/previews" / name]
@@ -63,6 +124,8 @@ def measure(root):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', default=DEFAULT_BASE)
+    parser.add_argument('--gate-v12', action='store_true', help='Require the exact candidate to fit the observed successful v12 normalized archive size.')
+    parser.add_argument('--write-archive', type=Path, help='Write the verified local dist tar.gz under outputs; always applies the v12 gate.')
     parser.add_argument('--prototype', type=Path, help='Measure a separate local prototype Worker with the same 12 non-Worker deployment files.')
     args = parser.parse_args()
     base = subprocess.check_output(['git','rev-parse','--verify',args.base+'^{commit}'], cwd=ROOT, text=True).strip()
@@ -95,6 +158,10 @@ def main():
         files['server/index.js'] = js
         result['prototype_comparable_envelope'] = {'worker':len(js),'deployment_tgz':archive_size(files),
                                                    'worker_sha256':hashlib.sha256(js).hexdigest()}
+    if args.gate_v12 or args.write_archive:
+        result['v12_headroom'] = enforce_v12(new['deployment_tgz'])
+    if args.write_archive:
+        result['verified_local_archive'] = export_candidate(args.write_archive,new)
     print(json.dumps(result,indent=2))
 
 

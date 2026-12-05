@@ -1,3 +1,4 @@
+import {drawGristHopper} from './grist-hopper.js'
 import {drawHarvestDray} from './harvest-dray.js'
 import {drawBoardingCutter} from '/boarding-cutter.js'
 import {drawSaltSling} from '/openwater-freight.js'
@@ -2302,10 +2303,12 @@ function millCartway(b,site,dispatched){
   }
   strip(-inbound,outbound,-.16,.16,.038,'#b8a37c')
   for(const w of [-.125,.107])strip(-inbound+.05,outbound-.04,w,w+.022,.041,'#8e805f')
-  // Spare paired millstones and the unloading ledge stay put between tides.
-  const [mx,my,mz]=pt(-inbound+.12,.04,-side*.18)
-  rings(b,mx,my,mz,[[.14,0],[.14,.062],[.125,.068],[.129,.133],[.119,.145],[.033,.145]],10,'#a9a89b')
-  rings(b,mx,my+.143,mz,[[.031,0],[.031,.003]],8,'#615e53')
+  // The permanent fitting stands alongside the yard even between public issues.
+  const [mx,my,mz]=pt(-inbound+.13,.002,-side*.23)
+  const millScale=.47
+  const atMill=([x,y,z])=>[mx+side*(forward[0]*x+normal[0]*z)*millScale,my+y*millScale,
+    mz+side*(forward[1]*x+normal[1]*z)*millScale]
+  drawGristHopper((a,c,d,ink)=>b.tri(atMill(a),atMill(c),atMill(d),ink))
   if(site.keeper==null)return
   const stop=outbound-.09
   beam(b,pt(stop,-.10,-.21),pt(stop,.43,-.21),.029,'#836449')

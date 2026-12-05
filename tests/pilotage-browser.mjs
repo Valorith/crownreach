@@ -8,14 +8,15 @@ import {observeBoard,boardPortrait} from './fixtures/fleet-portraits.mjs'
 import {drawBoardingCutter} from '../world/boarding-cutter.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 
+const husbandry=process.argv.includes('--husbandry')
 const farmstead=process.argv.includes('--farmstead')
 const soundings=process.argv.includes('--soundings')
 const roadstead=process.argv.includes('--roadstead')
-const openwater=farmstead||soundings||roadstead||process.argv.includes('--openwater')
-const pack=farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
+const openwater=husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
+const pack=husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out='outputs/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,farmstead?19:soundings?26:roadstead?20:openwater?24:22)
+const hero=models.find(model=>model.id===(husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -32,9 +33,15 @@ try{
   const list=await (await maker.request('/catalog/miniatures')).json()
   const actual=list.filter(model=>model.collection===pack)
   assert.deepEqual(actual.map(m=>m.id).sort(),models.map(m=>m.id).sort())
+  const farming=list.filter(model=>model.primaryPack==='farming-husbandry')
+  if(husbandry){
+    assert.equal(farming.length,50)
+    assert.equal(new Set(farming.map(model=>model.icon)).size,50)
+    assert.equal(new Set(farming.map(model=>model.sha256)).size,50)
+  }
   const geometry=new Set()
   for(const m of models){
-    assert.equal(m.primaryPack,farmstead?'farming-husbandry':'naval-harbors')
+    assert.equal(m.primaryPack,(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
     const record=actual.find(row=>row.id===m.id)
     for(const [url,type,digest] of [[record.original,'model/gltf-binary',m.sha256],[record.thumb,'image/svg+xml',m.iconSha256]]){
       const res=await maker.request(url)
@@ -170,7 +177,19 @@ try{
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
     if(width===390){
       await search.fill('')
-      if(farmstead){
+      if(husbandry){
+        await fleetFilter.selectOption('pack-farming-husbandry')
+        assert.equal(await page.locator('#asset-grid figure').count(),24)
+        await page.getByRole('button',{name:'Show 24 more assets',exact:true}).tap()
+        await page.getByRole('button',{name:'Show 2 more assets',exact:true}).tap()
+        const listed=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
+        assert.deepEqual(listed.sort(),farming.map(model=>model.id).sort())
+        await search.fill('fieldworks-10')
+        assert.equal(await page.locator('#asset-grid figure').count(),24)
+        await page.getByRole('button',{name:'Show 3 more assets',exact:true}).tap()
+        assert.equal(await page.locator('#asset-grid figure').count(),27)
+      }else if(farmstead){
+        await search.fill('farmstead')
         await fleetFilter.selectOption('animal')
         assert.equal(await page.locator('#asset-grid figure').count(),3)
         await fleetFilter.selectOption('')
@@ -215,10 +234,11 @@ try{
           output.push({size,unique:fingerprints.size,shapeMasks:masks.size,leastInk})
         }
         return output
-      },models.map(m=>m.icon))
-      assert.deepEqual(sizes.map(sample=>sample.unique),[models.length,models.length])
+      },(husbandry?farming:models).map(m=>m.icon))
+      const expectedMarks=husbandry?50:models.length
+      assert.deepEqual(sizes.map(sample=>sample.unique),[expectedMarks,expectedMarks])
       if(openwater){
-        assert.ok(sizes.every(sample=>sample.shapeMasks===models.length),'Check for lookalike hull icons')
+        assert.ok(sizes.every(sample=>sample.shapeMasks===expectedMarks),'Check for duplicate mark silhouettes')
         console.log('Icon raster results',JSON.stringify(sizes))
       }
     }
@@ -232,8 +252,8 @@ try{
     const mesh=JSON.parse(await annotation.getAttribute('data-preview'))
     assert.equal(mesh.meshes,1)
     assert.equal(mesh.scale,1)
-    assert.equal(mesh.parcel,openwater&&!farmstead?8:35)
-    assert.equal(mesh.afloat,openwater&&!farmstead)
+    assert.equal(mesh.parcel,openwater&&!farmstead&&!husbandry?8:35)
+    assert.equal(mesh.afloat,openwater&&!farmstead&&!husbandry)
     assert.ok(page.url().endsWith('?original='+hero.id))
     assert.deepEqual(requests.filter(path=>path.startsWith('/catalog/originals/')),['/catalog/originals/'+hero.id+'.glb'])
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -241,10 +261,10 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=models.find(m=>m.id===id)
-      if(!farmstead)await fleetFilter.selectOption('fleet-'+model.subfleet)
+      if(!farmstead&&!husbandry)await fleetFilter.selectOption('fleet-'+model.subfleet)
       const hullClass=soundings&&({'wren-sloop':'sloop','needle-bow-frigate':'frigate'})[id]
       await search.fill(hullClass||model.name)
       const preview=page.getByRole('link',{name:'Preview '+model.name+' on board',exact:true})

@@ -1,4 +1,7 @@
 export const assets = new Map([
+  ['/pasture-marks.js',['world/pasture-marks.js','text/javascript']],
+  ['/croft-marks.js',['world/croft-marks.js','text/javascript']],
+  ['/grist-hopper.js',['world/grist-hopper.js','text/javascript']],
   ['/harvest-dray.js',['world/harvest-dray.js','text/javascript']],
   ['/farmstead-marks.js',['world/farmstead-marks.js','text/javascript']],
   ['/boarding-cutter.js',['world/boarding-cutter.js','text/javascript']],

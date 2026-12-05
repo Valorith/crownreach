@@ -8,7 +8,7 @@ import {build,distribute} from '../world/storehouses.mjs'
 import {movePackets} from '../world/relief.mjs'
 import {drawHarvestDray} from '../world/harvest-dray.js'
 
-const f=fixture({legacy:false}),out='outputs/fieldworks-09'
+const f=fixture({legacy:false}),out=process.argv.includes('--husbandry')?'outputs/fieldworks-10':'outputs/fieldworks-09'
 mkdirSync(out,{recursive:true})
 let browser
 try{
@@ -31,6 +31,7 @@ try{
   await submit(keeper,world.tide,fitting)
   assert.equal((await view(carrier)).houses.sites[0].stock,undefined)
   assert.equal((await view(carrier)).houses.sites[0].mill,undefined)
+  const beforeFitting=stored()
   const copy=stored(),crown=copy.kingdoms[owner],t=copy.tide+1,events=[],link=new Set((await view(keeper)).me.supplied)
   assert.ok(link.has(field))
   build(copy,crown,crown.order,crown.mooring,link,t,events)
@@ -64,7 +65,7 @@ try{
       const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message))
       const act=loc=>width===390?loc.tap():loc.press('Enter')
       const samples=[]
-      for(const state of [unserved,copy]){
+      for(const state of (process.argv.includes('--husbandry')?[beforeFitting,unserved,copy]:[unserved,copy])){
         stage(state)
         const local=await view(user)
         assert.equal(local.houses.sites[0].stock,user===keeper?state.storehouses[field].stock:undefined)
@@ -83,12 +84,14 @@ try{
           return {triangles:mesh.geometry.attributes.position.count/3,visible:mesh.visible}
         })
         assert.ok(info.visible);samples.push(info.triangles)
-        await page.screenshot({path:out+'/'+(state===copy?'mill-transfer-':'mill-idle-')+width+'.png'})
+        const phase=state===beforeFitting?'parish-':state===copy?'mill-transfer-':'mill-idle-'
+        await page.screenshot({path:out+'/'+phase+width+'.png'})
       }
       // The keeper also sees their one private stock measure in the unserved comparison.
-      if(user===carrier)assert.equal(samples[1]-samples[0],count(true)-count(false))
+      if(user===carrier)assert.equal(samples.at(-1)-samples.at(-2),count(true)-count(false))
+      if(samples.length===3)assert.ok(samples[1]>samples[0],'Commissioned mill fitting must appear only after resolution')
       assert.deepEqual(errors,[]);assert.deepEqual(requests.filter(p=>p.startsWith('/catalog')||p.endsWith('.glb')),[])
-      console.log(width,'px mill triangles, idle / dispatched:',samples)
+      console.log(width,'px granary triangles in tested phase order:',samples)
     }finally{await ctx.close()}
   }
   const q=(await view(carrier)).relief.quotes.find(q=>q.from===depot&&!q.barred)

@@ -17,7 +17,7 @@ export async function registerAssets(at){
     desk[url]=[type+'; charset=utf-8',body]
   }
   const collection=[]
-  for(const folder of ['fieldworks-01','fieldworks-02','fieldworks-03','fieldworks-04','fieldworks-05','fieldworks-06','fieldworks-07','fieldworks-08','fieldworks-09']){
+  for(const folder of ['fieldworks-01','fieldworks-02','fieldworks-03','fieldworks-04','fieldworks-05','fieldworks-06','fieldworks-07','fieldworks-08','fieldworks-09','fieldworks-10']){
     const manifest=JSON.parse(await source('art/'+folder+'/manifest.json','utf8'))
     for(const model of manifest.models){
       const thumb='/catalog/miniatures/'+model.id+(model.iconFile?'.svg':'.png')

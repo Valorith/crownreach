@@ -1,0 +1,1171 @@
+{
+  "collection": "fieldworks-10",
+  "source": "art/fieldworks-10/models.mjs",
+  "boardSource": "world/grist-hopper.js",
+  "iconSources": [
+    "world/pasture-marks.js",
+    "world/croft-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "fell-ram",
+      "name": "Fell wool ram",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "fell-ram",
+      "file": "models/fell-ram.glb",
+      "iconFile": "icons/fell-ram.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "pasture",
+        "upland",
+        "wool",
+        "ram",
+        "flock"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2828,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.402,
+          0,
+          -0.215
+        ],
+        [
+          0.444,
+          0.638,
+          0.215
+        ]
+      ],
+      "bytes": 96904,
+      "sha256": "1ae99549ca9c11020c1ab78a4493a599973c4a82a9a8f3de2d6c35b8a447375a",
+      "iconSha256": "3200381d98c7bec667179387344994ef4907ba7d0bdd7c9bff4b15e3a9e6089c"
+    },
+    {
+      "id": "reedbed-sow",
+      "name": "Reedbed sow and piglet",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "reedbed-sow",
+      "file": "models/reedbed-sow.glb",
+      "iconFile": "icons/reedbed-sow.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "pasture",
+        "pig",
+        "sow",
+        "piglet",
+        "litter",
+        "reeds"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2044,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.419,
+          0,
+          -0.16
+        ],
+        [
+          0.423,
+          0.426,
+          0.281
+        ]
+      ],
+      "bytes": 65912,
+      "sha256": "03e9fae0a95fe13928fe2356c97e91a7236ce70acfd25dea261ad6af36402136",
+      "iconSha256": "4dcb84a5810a20e199ff72a730aabcd17f33e497a4d2fafe055d7a4278d0d766"
+    },
+    {
+      "id": "bell-donkey",
+      "name": "Long-ear bell donkey",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "bell-donkey",
+      "file": "models/bell-donkey.glb",
+      "iconFile": "icons/bell-donkey.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "ranch",
+        "livestock",
+        "donkey",
+        "long",
+        "ears",
+        "bell"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1856,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.415,
+          0,
+          -0.132
+        ],
+        [
+          0.431,
+          0.825,
+          0.148
+        ]
+      ],
+      "bytes": 59828,
+      "sha256": "7884a051aab39cb942dcfbc81095e21297d7d6f8dfc78b773bf9ac14b156a258",
+      "iconSha256": "372aff1de559a5deb8692fe23017ccb60a52dd7ce72edcca26814fd875b8e408"
+    },
+    {
+      "id": "fold-collie",
+      "name": "Fold collie",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "fold-collie",
+      "file": "models/fold-collie.glb",
+      "iconFile": "icons/fold-collie.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "ranch",
+        "collie",
+        "working",
+        "sheepdog",
+        "herd"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1740,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.465,
+          0,
+          -0.107
+        ],
+        [
+          0.406,
+          0.435,
+          0.113
+        ]
+      ],
+      "bytes": 55604,
+      "sha256": "e0d39a188f4b6e93b435a0b03a5a0f1f79456040ae1b50c8d4bdfc804654934c",
+      "iconSha256": "0ea2cf5cd63e5e6acf5b9f63034a56f6d6cb63b98c83513d07c79f620e323702"
+    },
+    {
+      "id": "broody-hen",
+      "name": "Broody nest hen",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "broody-hen",
+      "file": "models/broody-hen.glb",
+      "iconFile": "icons/broody-hen.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "pasture",
+        "poultry",
+        "hen",
+        "eggs",
+        "nesting"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1818,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.249,
+          0,
+          -0.229
+        ],
+        [
+          0.225,
+          0.39,
+          0.239
+        ]
+      ],
+      "bytes": 51424,
+      "sha256": "b777e134768ac07c77f65253f0c388d435354371c73f09fb52961f7f63cc4fca",
+      "iconSha256": "7410692e49c8d5cdd0910ef4d8ad8e46f1c461465085373099dec98950a83b01"
+    },
+    {
+      "id": "shearing-bench",
+      "name": "Fleece shearing bench",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "shearing-bench",
+      "file": "models/shearing-bench.glb",
+      "iconFile": "icons/shearing-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "ranch",
+        "shearing",
+        "wool",
+        "fleece",
+        "shears",
+        "bench"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1036,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.355,
+          0,
+          -0.158
+        ],
+        [
+          0.355,
+          0.407,
+          0.197
+        ]
+      ],
+      "bytes": 39904,
+      "sha256": "4c483a63340c124fe8a6a307edf446a0be130441c3918602915b623021d3e73e",
+      "iconSha256": "d1cb896483ff9fecac2bf8055b262a2dabcc9b0e96e0d8ed7220f0caf5846784"
+    },
+    {
+      "id": "pasture-trough",
+      "name": "Stone pasture trough",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "pasture-trough",
+      "file": "models/pasture-trough.glb",
+      "iconFile": "icons/pasture-trough.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "pasture",
+        "stock",
+        "trough",
+        "water",
+        "stone"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 440,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.46,
+          0,
+          -0.257
+        ],
+        [
+          0.445,
+          0.353,
+          0.192
+        ]
+      ],
+      "bytes": 38648,
+      "sha256": "a26f83e4f3da681c308f1ad5519450e57c7c49163748dfdc00e864b59dc38aa8",
+      "iconSha256": "039f96644de5f38a3086eec10ad677c098b71ae3d536a96723c3dfcff4e83adb"
+    },
+    {
+      "id": "windbreak-byre",
+      "name": "Open windbreak byre",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "windbreak-byre",
+      "file": "models/windbreak-byre.glb",
+      "iconFile": "icons/windbreak-byre.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "ranch",
+        "pasture",
+        "open",
+        "shelter",
+        "byre",
+        "stock"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1444,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.415,
+          0,
+          -0.3
+        ],
+        [
+          0.421,
+          0.681,
+          0.302
+        ]
+      ],
+      "bytes": 115320,
+      "sha256": "e5bd0ffa0cba94df39de75e35e0018e776682613d7cc31ac5640e3f1a072a0a4",
+      "iconSha256": "dfc9935a1757aede6ccbbeacf027212bc19e1f9d0c6837e74e3180aba94f1d56"
+    },
+    {
+      "id": "goblet-vine",
+      "name": "Goblet vineyard vine",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "goblet-vine",
+      "file": "models/goblet-vine.glb",
+      "iconFile": "icons/goblet-vine.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "vineyard",
+        "crop",
+        "grapes",
+        "bush",
+        "vine"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2296,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.363,
+          0,
+          -0.279
+        ],
+        [
+          0.323,
+          0.553,
+          0.241
+        ]
+      ],
+      "bytes": 101640,
+      "sha256": "21f64c9eff08254a699cc37f66a3a43133a157d98dfba9c86b06cba3929a8ba3",
+      "iconSha256": "640212b9cc762c354ef2edeaba34249d8eabbfbfbba0249d8433936fa3fa7258"
+    },
+    {
+      "id": "grape-hod",
+      "name": "Vintage grape hod",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "grape-hod",
+      "file": "models/grape-hod.glb",
+      "iconFile": "icons/grape-hod.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "vineyard",
+        "vintage",
+        "harvest",
+        "carrying",
+        "hod"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1248,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.182,
+          0,
+          -0.187
+        ],
+        [
+          0.186,
+          0.496,
+          0.129
+        ]
+      ],
+      "bytes": 41924,
+      "sha256": "322c30471c66f4f23b7be4e36232360d963896f7fe995a100cabc2cbb2154201",
+      "iconSha256": "e6f2cc52ba5f80b2abbe3e952d95a9fe167a241f73939fc8f05e6886580eefb4"
+    },
+    {
+      "id": "orchard-tripod-ladder",
+      "name": "Orchard tripod ladder",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "orchard-tripod-ladder",
+      "file": "models/orchard-tripod-ladder.glb",
+      "iconFile": "icons/orchard-tripod-ladder.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "orchard",
+        "picking",
+        "steps",
+        "ladder",
+        "pail"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 590,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.298,
+          0,
+          -0.388
+        ],
+        [
+          0.298,
+          0.867,
+          0.172
+        ]
+      ],
+      "bytes": 23900,
+      "sha256": "01f01f469c8267c67e0c213b951e3827d3dd93e0b9edcf80897e73e09ae51eff",
+      "iconSha256": "588e1cdde7e87d075ee3d18c168fe662c969b7e883247436354db7f8f17fc89d"
+    },
+    {
+      "id": "grafting-bench",
+      "name": "Rootstock grafting bench",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "grafting-bench",
+      "file": "models/grafting-bench.glb",
+      "iconFile": "icons/grafting-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "orchard",
+        "nursery",
+        "scions",
+        "grafting",
+        "rootstock"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1180,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.35,
+          0,
+          -0.147
+        ],
+        [
+          0.35,
+          0.685,
+          0.147
+        ]
+      ],
+      "bytes": 62464,
+      "sha256": "fd4ee4c54d5376033f5fdb97282f000ad7620d77acc5c365bcc8cc0ab0522011",
+      "iconSha256": "af059462cceb1d4161f4bab4b7fa5779b348cea6d6a62470f41a5701c4e597c1"
+    },
+    {
+      "id": "citrus-cloche",
+      "name": "Sheltered dwarf citrus",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "citrus-cloche",
+      "file": "models/citrus-cloche.glb",
+      "iconFile": "icons/citrus-cloche.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "orchard",
+        "dwarf",
+        "citrus",
+        "shelter",
+        "wind",
+        "screen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1372,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.285,
+          0,
+          -0.303
+        ],
+        [
+          0.269,
+          0.552,
+          0.191
+        ]
+      ],
+      "bytes": 59136,
+      "sha256": "c320836bd2d3014a9d697ea2d89ee03a564a1d731498d585a48bcaf397eb7d95",
+      "iconSha256": "9037285002b8ef216cd60a0e78a43a139d97db3fc7c96b0b101a937fd5fb86b5"
+    },
+    {
+      "id": "nut-windrower",
+      "name": "Orchard nut gatherer",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "nut-windrower",
+      "file": "models/nut-windrower.glb",
+      "iconFile": "icons/nut-windrower.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "orchard",
+        "nut",
+        "gathering",
+        "roller",
+        "windfall"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1848,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.408,
+          0,
+          -0.176
+        ],
+        [
+          0.345,
+          0.581,
+          0.176
+        ]
+      ],
+      "bytes": 89912,
+      "sha256": "c893fdb690bbe325daad170642b71633ee1cc393feb0a66848454a15fb21ca6d",
+      "iconSha256": "6c684e0d7e0d35f279dd32ead4e75994307a76b514cd08b996d50ee0a250bae6"
+    },
+    {
+      "id": "grist-hopper",
+      "name": "Mill grist hopper",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "grist-hopper",
+      "file": "models/grist-hopper.glb",
+      "iconFile": "icons/grist-hopper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "mill",
+        "receiving",
+        "grain",
+        "grist",
+        "taper",
+        "chute",
+        "gate"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Public commissioned packet-mill fitting",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 270,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.342,
+          0,
+          -0.268
+        ],
+        [
+          0.342,
+          0.8,
+          0.324
+        ]
+      ],
+      "bytes": 25468,
+      "sha256": "62a1363433006592c5d7889757b8085cdc15e0686f6629cb44c6869631ebf009",
+      "iconSha256": "d223e9c7fc7df57bf507896f7220d9b5f981aec0f2862827caeeb575f3b07bcc"
+    },
+    {
+      "id": "peg-quern",
+      "name": "Turning-peg quern",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "peg-quern",
+      "file": "models/peg-quern.glb",
+      "iconFile": "icons/peg-quern.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "rotary",
+        "grain",
+        "hand",
+        "quern",
+        "millstone",
+        "turning",
+        "peg"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.275,
+          0,
+          -0.223
+        ],
+        [
+          0.386,
+          0.601,
+          0.251
+        ]
+      ],
+      "bytes": 27300,
+      "sha256": "f770ee9f2a02da81ee644f48411e9f281dcb7218e1dfb82d4ae9e424768689d6",
+      "iconSha256": "81e0ac66bbb69aa26b1dd3714f33f9eb63c6a59e31fe6d4f70339ed35a182117"
+    },
+    {
+      "id": "cowl-oast",
+      "name": "Turning-cowl hop oast",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "cowl-oast",
+      "file": "models/cowl-oast.glb",
+      "iconFile": "icons/cowl-oast.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "hop",
+        "oast",
+        "drying",
+        "kiln",
+        "chimney",
+        "cowl"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 402,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.32,
+          0,
+          -0.313
+        ],
+        [
+          0.32,
+          0.971,
+          0.322
+        ]
+      ],
+      "bytes": 17324,
+      "sha256": "5fdf3997f6ed04a9a665fd8a1d59f7456af46fa1ecd4f4ef11790cd01c2954d7",
+      "iconSha256": "32ff0e836a2acffd7e0e39211a9ae0669de5c328c8b3bd94107f6f179479175f"
+    },
+    {
+      "id": "flax-ripple",
+      "name": "Flax rippling comb",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "flax-ripple",
+      "file": "models/flax-ripple.glb",
+      "iconFile": "icons/flax-ripple.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "flax",
+        "comb",
+        "ripple",
+        "seed",
+        "separation",
+        "fibre",
+        "bench"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 944,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.365,
+          0,
+          -0.155
+        ],
+        [
+          0.322,
+          0.577,
+          0.155
+        ]
+      ],
+      "bytes": 36856,
+      "sha256": "2be1a3952a374cafe09b066c324bb7998858a0bd06a1a92f7b99c256f61ac2a9",
+      "iconSha256": "8ad7198a3731c76e715f06c7a6a99512a46e1c3921c41dbaef71d445eb34f26b"
+    },
+    {
+      "id": "saffron-bed",
+      "name": "Saffron crocus bed",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "saffron-bed",
+      "file": "models/saffron-bed.glb",
+      "iconFile": "icons/saffron-bed.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "crocus",
+        "saffron",
+        "flower",
+        "stigma",
+        "spice",
+        "planting"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1544,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.394,
+          0,
+          -0.394
+        ],
+        [
+          0.394,
+          0.371,
+          0.394
+        ]
+      ],
+      "bytes": 72740,
+      "sha256": "0fa05fa561a7d2477962f02682efc4e3882eabb32a03d82946ebd297267558ae",
+      "iconSha256": "bb599c0014f7ac0171f8cd0dd617377ebe03bbba0456d2c1516319eb428d6daf"
+    },
+    {
+      "id": "cranberry-boom",
+      "name": "Floating cranberry boom",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "cranberry-boom",
+      "file": "models/cranberry-boom.glb",
+      "iconFile": "icons/cranberry-boom.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "berry",
+        "bog",
+        "cranberry",
+        "floating",
+        "boom",
+        "harvest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.292
+        ],
+        [
+          0.42,
+          0.173,
+          0.292
+        ]
+      ],
+      "bytes": 48412,
+      "sha256": "fc37620f135ec0e3e7cb6c3257201673be7cac0394a7ceacc2a0fbdb61e14952",
+      "iconSha256": "10fcd39b4ae2a1edda4f777b0881b6c48f488ddf3e2c8beffaada4a0928d7d7b"
+    },
+    {
+      "id": "sap-yoke-maple",
+      "name": "Maple sap buckets",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "sap-yoke-maple",
+      "file": "models/sap-yoke-maple.glb",
+      "iconFile": "icons/sap-yoke-maple.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "maple",
+        "sap",
+        "spile",
+        "bucket",
+        "spring",
+        "sugar"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1128,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.354,
+          0,
+          -0.249
+        ],
+        [
+          0.301,
+          0.9,
+          0.293
+        ]
+      ],
+      "bytes": 34736,
+      "sha256": "ecd93b3b6ad4f31e65eed652fcbfd6488468927b5fd71eed515bda5fbf33be77",
+      "iconSha256": "d638cc5ed171e3f306dd336ebd96570c25e90ccbbfd44103690147653ff69962"
+    },
+    {
+      "id": "earth-root-cellar",
+      "name": "Turf-bank root cellar",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "earth-root-cellar",
+      "file": "models/earth-root-cellar.glb",
+      "iconFile": "icons/earth-root-cellar.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "root",
+        "cellar",
+        "winter",
+        "turf",
+        "bank",
+        "stone",
+        "portal"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 340,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.469,
+          0,
+          -0.406
+        ],
+        [
+          0.469,
+          0.43,
+          0.453
+        ]
+      ],
+      "bytes": 25276,
+      "sha256": "f2ed9a0fe2990952c4c1d0ec4a16dcdcd36be1748a02f129284be44732f17f3a",
+      "iconSha256": "220da973e48a0308c1b3aff9b65bd5c173c1367b14cb03a8e2d1341e90cb6bc0"
+    },
+    {
+      "id": "husk-braid",
+      "name": "Hanging maize braids",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "husk-braid",
+      "file": "models/husk-braid.glb",
+      "iconFile": "icons/husk-braid.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "maize",
+        "drying",
+        "husks",
+        "braids",
+        "rafters",
+        "ears"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 788,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.325,
+          0,
+          -0.137
+        ],
+        [
+          0.325,
+          0.623,
+          0.137
+        ]
+      ],
+      "bytes": 29756,
+      "sha256": "775328460bca5b395dcb4fca2d856fb303613fc2e57340134046138746ae0c78",
+      "iconSha256": "acf9b64f166d4bb8abeb3c96fb66de374cb1ee66f297e223bd40864fd03f6294"
+    },
+    {
+      "id": "millet-pockets",
+      "name": "Dryland millet pockets",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "millet-pockets",
+      "file": "models/millet-pockets.glb",
+      "iconFile": "icons/millet-pockets.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "dryland",
+        "millet",
+        "rain",
+        "catchments",
+        "earth",
+        "bund",
+        "pockets"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 932,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.422,
+          0,
+          -0.321
+        ],
+        [
+          0.422,
+          0.366,
+          0.321
+        ]
+      ],
+      "bytes": 44964,
+      "sha256": "d1f4935a80bb26998b977194ef0f38c77787eb3376d6b46e325a34dec4228701",
+      "iconSha256": "aa255e7e8c820f54e196d29da53e84947f26403a93220932e9d63d8d08c74a61"
+    },
+    {
+      "id": "clay-seed-bank",
+      "name": "Sealed seed-jar bank",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "clay-seed-bank",
+      "file": "models/clay-seed-bank.glb",
+      "iconFile": "icons/clay-seed-bank.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "seed",
+        "bank",
+        "clay",
+        "jars",
+        "sealed",
+        "alcove",
+        "storage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 586,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.211
+        ],
+        [
+          0.42,
+          0.452,
+          0.215
+        ]
+      ],
+      "bytes": 22328,
+      "sha256": "c16aa7375926cca932accbb36dbb18884b54c62f0cf705d0662a367aa4ca3924",
+      "iconSha256": "0858eca0dd1787ef0a8a03e7739f4163d88af6f2adc16f25a330b21edd467c99"
+    },
+    {
+      "id": "taro-ridge",
+      "name": "Taro leaf ridge",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "taro-ridge",
+      "file": "models/taro-ridge.glb",
+      "iconFile": "icons/taro-ridge.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "taro",
+        "tubers",
+        "arrowhead",
+        "leaves",
+        "shaded",
+        "damp",
+        "ridge"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 736,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.419,
+          0,
+          -0.226
+        ],
+        [
+          0.419,
+          0.417,
+          0.226
+        ]
+      ],
+      "bytes": 51452,
+      "sha256": "5654255083bdcfc08cba39d70e1974621a4466924fa707c07b29f521d8ebcbe7",
+      "iconSha256": "35dcd74b6d8d880fa7e3f3d20c00e8d144a27c2e8edc00dcc7c2c862c94f252a"
+    },
+    {
+      "id": "cassava-grater",
+      "name": "Cassava rasp and basin",
+      "category": "Farming",
+      "primaryPack": "farming-husbandry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "cassava-grater",
+      "file": "models/cassava-grater.glb",
+      "iconFile": "icons/cassava-grater.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-10",
+        "husbandry",
+        "cassava",
+        "root",
+        "rasp",
+        "collecting",
+        "dish",
+        "processing"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 388,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.136,
+          0,
+          -0.209
+        ],
+        [
+          0.136,
+          0.409,
+          0.373
+        ]
+      ],
+      "bytes": 16744,
+      "sha256": "2a3225e50b93d2dd6ded7f4d031083d3f1e2d49d80a527cfe50d16a16dffc200",
+      "iconSha256": "174ae80ce2395d46c8da7c622c5a3fd159765aba164c0676af20e2292326f6ab"
+    }
+  ]
+}

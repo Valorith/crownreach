@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { assets as clientFiles } from '../world/assets.mjs'
 import {workerInputs,compileWorker} from './site-worker-bundle.mjs'
+import {compactCatalogModels} from './compact-catalog-models.mjs'
 import { target } from '../worker/site-target.js'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
@@ -12,6 +13,7 @@ const manifest=JSON.parse(await readFile(at('.openai/hosting.json'),'utf8'))
 assert.deepEqual(manifest,{d1:target.binding,r2:null,project_id:target.project})
 const inputs=await workerInputs(root)
 const {assets,deskFiles}=inputs
+compactCatalogModels(inputs.desk)
 const bundled=await compileWorker(root,inputs)
 // A contaminated output directory could add files to a native upload. Require an empty or exact prior tree.
 const expected=new Set(['.openai/hosting.json','server/index.js'])
@@ -34,7 +36,7 @@ const names=new Set(['.openai/hosting.json','package.json','package-lock.json','
   'scripts/build-site-world.mjs','scripts/unified-assets.mjs','world/assets.mjs','public/mark.svg','world/preview/accounts.css',
   'tests/fixtures/site-world.mjs','tests/fixtures/issuer.mjs','tests/site-world-release.mjs','tests/site-world-d1.mjs','tests/site-world-browser.mjs',
   'SITE-WORLD-RELEASE.md'])
-for(const file of [...deskFiles,'scripts/register-assets.mjs','scripts/naval-fleets.mjs','scripts/site-worker-bundle.mjs'])names.add(file)
+for(const file of [...deskFiles,'scripts/register-assets.mjs','scripts/naval-fleets.mjs','scripts/site-worker-bundle.mjs','scripts/compact-catalog-models.mjs'])names.add(file)
 for(const [source] of clientFiles.values())if(!source.startsWith('node_modules/'))names.add(source)
 for(const name of Object.keys(bundled.metafile.inputs)){
   const source=name.replaceAll('\\','/')
