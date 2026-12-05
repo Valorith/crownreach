@@ -1,6 +1,6 @@
 // Local experiment only. The shipping builder has no storage switch and imports none of this module.
 import {createHash} from 'node:crypto'
-import {gunzipSync} from 'node:zlib'
+import {catalogFile} from '../worker/catalog-file.js'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 import {workerInputs,compileWorker} from '../scripts/site-worker-bundle.mjs'
@@ -9,11 +9,12 @@ import {mediaEditionId} from './immutable-media/delivery.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 export async function prototypeBundle(){
   const inputs=await workerInputs(root),entries=[],media=new Map()
-  for(const [url,[mime,body,encoding]] of Object.entries(inputs.desk)){
+  for(const [url,entry] of Object.entries(inputs.desk)){
     if(!/^\/catalog\/(originals|miniatures)\//.test(url))continue
-    const type=mime.split(';')[0]
-    const data=type==='image/svg+xml'?Buffer.from(body):
-      encoding==='gzip'?gunzipSync(Buffer.from(body,'base64')):Buffer.from(body,'base64')
+    const type=entry[0].split(';')[0]
+    const decoded=await catalogFile(entry,{})
+    if(!decoded.ok)throw Error('Unusable embedded artwork: '+url)
+    const data=Buffer.from(await decoded.arrayBuffer())
     entries.push({path:url,type,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')})
     media.set(url,data)
     inputs.desk[url]=null // Presence preserves the existing private route and placement allowlist.

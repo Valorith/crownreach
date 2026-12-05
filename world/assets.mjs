@@ -1,6 +1,10 @@
 export const assets = new Map([
   ['/exchange-marks.js',['world/exchange-marks.js','text/javascript']],
   ['/receiving-marks.js',['world/receiving-marks.js','text/javascript']],
+  ['/reedbank-porch.js',['world/reedbank-porch.js','text/javascript']],
+  ['/inland-home-marks.js',['world/inland-home-marks.js','text/javascript']],
+  ['/river-home-marks.js',['world/river-home-marks.js','text/javascript']],
+  ['/ward-home-marks.js',['world/ward-home-marks.js','text/javascript']],
   ['/quay-bid-fan.js',['world/quay-bid-fan.js','text/javascript']],
   ['/market-row-marks.js',['world/market-row-marks.js','text/javascript']],
   ['/counting-house-marks.js',['world/counting-house-marks.js','text/javascript']],

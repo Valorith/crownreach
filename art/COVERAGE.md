@@ -8,7 +8,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Naval and Harbors | Fictional fleet vessels, fishing, cargo and passengers, utility hulls, harbor infrastructure | 96 | 110 | 110 | 4 |
 | Farming and Husbandry | Orchards, field crops, pollinators, shepherds and herds, barns | 50 | 50 | 50 | 4 |
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
-| Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 0 | 0 | 0 |
+| Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 22 | 22 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 0 | 0 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 0 | 0 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 0 | 0 | 0 |
@@ -61,3 +61,7 @@ The remaining 26 slots are best spent on four functions missing from this editio
 ## Fieldworks 12 | Buyers' Quay
 
 Twenty-six new receiving-side pairs complete the first 50 Commerce and Markets models and marks. The earlier 24 stable IDs and their digests are in `art/fieldworks-12/baseline.json`. New subjects include regional buyers, covered exchanges, auction furniture, grading equipment, receiving fixtures and a cashier window. Galehaven displays the public standard salt bid using the same copper fan as the developer's specimen. The other 25 are available in the Register. Local archive restoration and the private Drive backup are verified separately.
+
+## Towns and Housing
+
+Fieldworks 13 adds the first 22 verified housing pairs. Reedbank's public drying-floor stoop and covered loft entrance follow its settled building level. The other 20 are selectable art from four regions. Older buildings retain their historical IDs and category counts. The next 28 slots should expand multi-household forms and neighborhood functions, including shared kitchens, lodging courts, winter passages and live-work streets, where each silhouette or use adds something the first set lacks. Drive verification is recorded separately after upload.

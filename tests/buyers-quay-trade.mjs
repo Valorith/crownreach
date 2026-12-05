@@ -12,6 +12,7 @@ import {observeBoard} from './fixtures/fleet-portraits.mjs'
 import {moveRegionalCargo} from '../world/regional-trade.mjs'
 
 const baseline=process.argv.includes('--baseline'),out='outputs/fieldworks-12'
+const reedbank=process.argv.includes('--reedbank')
 const dir=await mkdtemp(join(tmpdir(),'crw-quay-replay-')),provider=issuerFixture('https://accounts.google.com')
 const options={host:'127.0.0.1',port:0,cf:false,modules:true,compatibilityDate:'2026-06-01',scriptPath:resolve('dist/server/index.js'),
   d1Databases:{DB:'buyer-rehearsal'},d1Persist:dir,bindings:{CROWNREACH_ORIGIN:origin,GOOGLE_CLIENT_ID:'crownreach-test',
@@ -113,7 +114,7 @@ try{
   for(const filename of ['0003_shared_world.sql','0004_harbour_register.sql']){
     await db.batch(migration(filename).split('--> statement-breakpoint').map(sql=>db.prepare(sql.trim())))
   }
-  if(!baseline)await mkdir(out,{recursive:true})
+  if(!baseline&&!reedbank)await mkdir(out,{recursive:true})
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args:['--disable-background-networking','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   const people=[]
@@ -125,7 +126,7 @@ try{
   }
   const arrivals=[]
   const opening=(await state(people[2])).interregions.regions.find(m=>m.id==='ochre').price
-  await publicQuay(people[2],opening,true)
+  if(!reedbank)await publicQuay(people[2],opening,true)
   for(const [i,course] of ['barge','ridge'].entries()){
     const p=people[i],before=await state(p),m=before.interregions.regions.find(r=>r.id==='ochre')
     const eta=m.courses[course].tide,bid=m.offers?.rose?.price??m.price
@@ -158,6 +159,10 @@ try{
     .bind(JSON.stringify(settled.world),stored.revision).run()
   assert.equal(save.meta.changes,1)
   const restored=await snapshot()
+  if(reedbank){
+    const {checkReedbank}=await import('./reedbank-porch.mjs')
+    await checkReedbank({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db,baseline})
+  }else{
   let publicBid
   for(let restart=0;restart<2;restart++){
     await openWorker()
@@ -211,6 +216,7 @@ try{
     assert.deepEqual(await snapshot(),restored)
   }
   console.log(JSON.stringify({expectedArrival:arrivals,finalTide:settled.world.tide,publicBid,sales:people.slice(0,2).map(p=>accounts[p.seat].receipt),coldWorkerRestarts:2}))
+  }
 }finally{
   try{await browser?.close()}finally{try{await worker?.dispose()}finally{await rm(dir,{recursive:true,force:true,maxRetries:4})}}
 }

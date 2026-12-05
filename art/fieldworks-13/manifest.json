@@ -1,0 +1,979 @@
+{
+  "collection": "fieldworks-13",
+  "source": "art/fieldworks-13/models.mjs",
+  "modelSources": [
+    "art/fieldworks-13/inland.mjs",
+    "art/fieldworks-13/riverhomes.mjs",
+    "art/fieldworks-13/porches.mjs"
+  ],
+  "boardSource": "world/reedbank-porch.js",
+  "iconSources": [
+    "world/inland-home-marks.js",
+    "world/river-home-marks.js",
+    "world/ward-home-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "turf-door-dugout",
+      "name": "Turf-door dugout",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "turf-door-dugout",
+      "file": "models/turf-door-dugout.glb",
+      "iconFile": "icons/turf-door-dugout.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "winter",
+        "shelter",
+        "turf",
+        "dugout",
+        "snow",
+        "timber",
+        "portal"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 244,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.432,
+          0,
+          -0.256
+        ],
+        [
+          0.436,
+          0.345,
+          0.41
+        ]
+      ],
+      "bytes": 22124,
+      "sha256": "f419bd7ec15c2087b3609448c1895d29cec201fff115864cb33525ca5ea16670",
+      "iconSha256": "126e8f934e987b029a3003942b04967102bca1b939098d26d83d938ade1cdce7"
+    },
+    {
+      "id": "high-gable-loft",
+      "name": "High-gable loft",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "high-gable-loft",
+      "file": "models/high-gable-loft.glb",
+      "iconFile": "icons/high-gable-loft.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "loft",
+        "gable",
+        "ladder",
+        "piers",
+        "elevated"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 520,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.269,
+          0,
+          -0.261
+        ],
+        [
+          0.282,
+          0.787,
+          0.344
+        ]
+      ],
+      "bytes": 29272,
+      "sha256": "1ab3fe73dbcdb9a7bf14e1c34d311f1a3c08392620e6a3d8c2f7aa20ead6753e",
+      "iconSha256": "edd6cbe7648800503d76676a91fa1dd45d0f5d44af470913d08b81710844ad65"
+    },
+    {
+      "id": "whaleback-hearth-hall",
+      "name": "Whaleback hearth hall",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "whaleback-hearth-hall",
+      "file": "models/whaleback-hearth-hall.glb",
+      "iconFile": "icons/whaleback-hearth-hall.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "communal",
+        "hall",
+        "bowed",
+        "roof",
+        "ribs",
+        "smoke",
+        "louvre"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.301,
+          0,
+          -0.416
+        ],
+        [
+          0.303,
+          0.51,
+          0.415
+        ]
+      ],
+      "bytes": 47840,
+      "sha256": "f0eb36f55f127692e90989b2b75ae2647dfc2281478561428b28da70336cbffa",
+      "iconSha256": "38ced1427c3416607a59354446cd4e7bcf3291a127bec3489cf1831339bc5115"
+    },
+    {
+      "id": "snowbridge-tenements",
+      "name": "Snowbridge tenements",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "snowbridge-tenements",
+      "file": "models/snowbridge-tenements.glb",
+      "iconFile": "icons/snowbridge-tenements.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "dense",
+        "tenements",
+        "paired",
+        "enclosed",
+        "homes",
+        "footbridge"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 456,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.45,
+          0,
+          -0.233
+        ],
+        [
+          0.392,
+          0.783,
+          0.189
+        ]
+      ],
+      "bytes": 35056,
+      "sha256": "cd21eaf9bf718cbbd6c1b79b1e51c55e4d11052afa80815a4664bb89192f62aa",
+      "iconSha256": "c0e5e906cdcc52bb1640d454387c0e0855d74122b851670bb26a81add20b3212"
+    },
+    {
+      "id": "snowshoe-porch",
+      "name": "Snowshoe porch",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "snowshoe-porch",
+      "file": "models/snowshoe-porch.glb",
+      "iconFile": "icons/snowshoe-porch.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "streetscape",
+        "snowshoe",
+        "porch",
+        "winter",
+        "entry"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 536,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.248,
+          0,
+          -0.144
+        ],
+        [
+          0.247,
+          0.435,
+          0.169
+        ]
+      ],
+      "bytes": 31832,
+      "sha256": "36d6db09d53630fcd773c4e06a71aa8a89f7a0c455639c40b52bd8c346853b82",
+      "iconSha256": "f92f2980220d44f1f0a1098d5c006585f085078447b12ec631c335e549435d6b"
+    },
+    {
+      "id": "sunclay-cone-home",
+      "name": "Sunclay cone home",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "sunclay-cone-home",
+      "file": "models/sunclay-cone-home.glb",
+      "iconFile": "icons/sunclay-cone-home.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "clay",
+        "conical",
+        "dome",
+        "cottage",
+        "portal"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 432,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.329,
+          0,
+          -0.325
+        ],
+        [
+          0.265,
+          0.618,
+          0.378
+        ]
+      ],
+      "bytes": 15948,
+      "sha256": "89d4089588eba9da59e24133855c2542feb79e1ccba79d989a3e49d02dbe1753",
+      "iconSha256": "8942b51b5f38217f367d4da82089fa8655547b4e3e7c2d5e237faf7a505ffb6d"
+    },
+    {
+      "id": "split-windcatcher-house",
+      "name": "Split-windcatcher house",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "split-windcatcher-house",
+      "file": "models/split-windcatcher-house.glb",
+      "iconFile": "icons/split-windcatcher-house.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "windcatcher",
+        "split",
+        "tower",
+        "terrace",
+        "court"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 204,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.243,
+          0,
+          -0.221
+        ],
+        [
+          0.217,
+          0.703,
+          0.2
+        ]
+      ],
+      "bytes": 15508,
+      "sha256": "ecd286fe8dea33faa6efd0a038fa2a93f9aaf0b901144c639cedaf96d98677c1",
+      "iconSha256": "779ab7d3f8f3a29c6722cd03bd3b7dcc8315ae67806822f0fa9d16547be9eaf3"
+    },
+    {
+      "id": "shaded-family-court",
+      "name": "Shaded family court",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shaded-family-court",
+      "file": "models/shaded-family-court.glb",
+      "iconFile": "icons/shaded-family-court.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "family",
+        "compound",
+        "courtyard",
+        "colonnade",
+        "basin"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 392,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.354,
+          0,
+          -0.28
+        ],
+        [
+          0.358,
+          0.342,
+          0.28
+        ]
+      ],
+      "bytes": 24612,
+      "sha256": "8663fc71a783fb81e03a3aaa439be14d4791d55411b25ff4b9e6ed6547db9b15",
+      "iconSha256": "01d525a51d8fa67a650381d8c7b9c43b40f7de630bfb5b6651dd59939ba16232"
+    },
+    {
+      "id": "stairlane-terrace",
+      "name": "Stairlane terrace",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "stairlane-terrace",
+      "file": "models/stairlane-terrace.glb",
+      "iconFile": "icons/stairlane-terrace.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "stepped",
+        "apartments",
+        "terrace",
+        "external",
+        "stair",
+        "lane"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 292,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.309,
+          0,
+          -0.249
+        ],
+        [
+          0.261,
+          0.613,
+          0.264
+        ]
+      ],
+      "bytes": 22076,
+      "sha256": "70d6c9f75611f0f22fea3cbb4510aa27b551fbaa2bef69680ddfe5b97719030e",
+      "iconSha256": "34b90580ce38dd9ca1abe2f18a3202d06317eef9f08909543d9fc5b25df230f2"
+    },
+    {
+      "id": "lattice-lane-seat",
+      "name": "Lattice lane seat",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "lattice-lane-seat",
+      "file": "models/lattice-lane-seat.glb",
+      "iconFile": "icons/lattice-lane-seat.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "housing",
+        "streetscape",
+        "lattice",
+        "shaded",
+        "public",
+        "seat",
+        "screen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 392,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.125
+        ],
+        [
+          0.24,
+          0.456,
+          0.144
+        ]
+      ],
+      "bytes": 25688,
+      "sha256": "893abacf308288b1db2b10adbf1499c27cc5f64221df411ba596b8e543038afa",
+      "iconSha256": "c059c6afc996e4eb70334c7480fd51c8e2643ecf51ac9c977ff5b36df8e3146a"
+    },
+    {
+      "id": "bedroll-windbreak",
+      "name": "Bedroll windbreak",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "bedroll-windbreak",
+      "file": "models/bedroll-windbreak.glb",
+      "iconFile": "icons/bedroll-windbreak.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "camp",
+        "rough",
+        "sleeping",
+        "stones",
+        "bedroll",
+        "shelter"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 336,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.509,
+          0,
+          -0.36
+        ],
+        [
+          0.496,
+          0.158,
+          0.3
+        ]
+      ],
+      "bytes": 29680,
+      "sha256": "9920b6d64ee5fce8e08d028b8b1d59eaaa53d15894acc93963ca4d6ab1eb084a",
+      "iconSha256": "2651d0159bdd56084c5a4c6af952b38bad1aee11675c63a516e83c59858648b3"
+    },
+    {
+      "id": "keel-roof-bothy",
+      "name": "Keel-roof bothy",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "keel-roof-bothy",
+      "file": "models/keel-roof-bothy.glb",
+      "iconFile": "icons/keel-roof-bothy.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "settled",
+        "coast",
+        "hut",
+        "fisherman",
+        "overturned",
+        "retired",
+        "hull",
+        "roof"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 366,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.345,
+          0,
+          -0.42
+        ],
+        [
+          0.345,
+          0.657,
+          0.413
+        ]
+      ],
+      "bytes": 23696,
+      "sha256": "199d2ab3489dd88e270d355b6f93f8ee07c4086017b0b6898d635d156a1ed89f",
+      "iconSha256": "6f96506469315f665b4f964ff3910627d35e7a29d2a2b11c8e3677284fdffb60"
+    },
+    {
+      "id": "catslide-saltbox",
+      "name": "Catslide saltbox",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "catslide-saltbox",
+      "file": "models/catslide-saltbox.glb",
+      "iconFile": "icons/catslide-saltbox.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "house",
+        "asymmetric",
+        "roof",
+        "chimney",
+        "weatherboard",
+        "family"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 144,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.41,
+          0,
+          -0.337
+        ],
+        [
+          0.396,
+          0.691,
+          0.361
+        ]
+      ],
+      "bytes": 11104,
+      "sha256": "b02cb7efc0ef544b8f637b8a4d9eae775ab9a16c1e8f7a09d4b0d14c99a88252",
+      "iconSha256": "0924fab58523c0364cc9ea5c8ba9e93a11dac2203d0a5898bc1cc4cb1d01205f"
+    },
+    {
+      "id": "netters-bunk-row",
+      "name": "Netters’ bunk row",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "netters-bunk-row",
+      "file": "models/netters-bunk-row.glb",
+      "iconFile": "icons/netters-bunk-row.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "terrace",
+        "dense",
+        "housing",
+        "gables",
+        "shore",
+        "workers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 312,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.45,
+          0,
+          -0.265
+        ],
+        [
+          0.45,
+          0.55,
+          0.359
+        ]
+      ],
+      "bytes": 23544,
+      "sha256": "15c4e947bb65f13429437fe08753bee8da2451c80737b07d6fdcdf7b580b4405",
+      "iconSha256": "3a21dbeb1bcf416b978c0ba31af38e336d790601f73c2f11ee2b47956190a835"
+    },
+    {
+      "id": "pulley-clothes-green",
+      "name": "Pulley clothes green",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "pulley-clothes-green",
+      "file": "models/pulley-clothes-green.glb",
+      "iconFile": "icons/pulley-clothes-green.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "neighborhood",
+        "shared",
+        "laundry",
+        "washing",
+        "drying",
+        "line",
+        "domestic"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 348,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.501,
+          0,
+          -0.165
+        ],
+        [
+          0.495,
+          0.6,
+          0.28
+        ]
+      ],
+      "bytes": 20092,
+      "sha256": "23b44ae4f2b18ba1fec6864668f7535015aab6e976c44037cfee6c70df86b919",
+      "iconSha256": "007258214d5f5ec3579ea8af9254533afb5282a82ece7641d24845e091c52466"
+    },
+    {
+      "id": "palm-bend-bivouac",
+      "name": "Palm-bend bivouac",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "palm-bend-bivouac",
+      "file": "models/palm-bend-bivouac.glb",
+      "iconFile": "icons/palm-bend-bivouac.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "camp",
+        "leaf",
+        "roof",
+        "sleeping",
+        "shelter",
+        "open",
+        "palm"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 216,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.361,
+          0,
+          -0.257
+        ],
+        [
+          0.323,
+          0.472,
+          0.234
+        ]
+      ],
+      "bytes": 15572,
+      "sha256": "50ef1f2ebe5ef97bb2c08860dac6ecb738f18a146d90dddcbd66025c26e42ad1",
+      "iconSha256": "56ff7cce752b8d9f511639edd7e1b15985ed730648a144b5b0664264f353cdf0"
+    },
+    {
+      "id": "floodstep-stilt-home",
+      "name": "Floodstep stilt home",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "floodstep-stilt-home",
+      "file": "models/floodstep-stilt-home.glb",
+      "iconFile": "icons/floodstep-stilt-home.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "stilt",
+        "dwelling",
+        "steps",
+        "flood",
+        "raised",
+        "house"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 332,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.276,
+          0,
+          -0.23
+        ],
+        [
+          0.276,
+          0.699,
+          0.435
+        ]
+      ],
+      "bytes": 21088,
+      "sha256": "ca7a2ddcda696f875dd966e8e9df601b7e6a80bf67dcbf654bd2030a963ec20d",
+      "iconSha256": "1d28b795f58871057939071860cc665689b2377f2d76d1bae873026f31dabab2"
+    },
+    {
+      "id": "raised-mat-longhouse",
+      "name": "Raised-mat longhouse",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "raised-mat-longhouse",
+      "file": "models/raised-mat-longhouse.glb",
+      "iconFile": "icons/raised-mat-longhouse.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "communal",
+        "house",
+        "woven",
+        "verandah",
+        "saddle",
+        "roof"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 300,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.491,
+          0,
+          -0.299
+        ],
+        [
+          0.488,
+          0.761,
+          0.357
+        ]
+      ],
+      "bytes": 20000,
+      "sha256": "30689a9e155429a4e4d5ee780c921938ae899a0138b55e927245fdd9c18f4af6",
+      "iconSha256": "9a1dd20c4e14620b26c58d5ffca75b84c48313d3dec53cf02224c91a0fda1b88"
+    },
+    {
+      "id": "sisters-gallery",
+      "name": "Sisters’ gallery",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "sisters-gallery",
+      "file": "models/sisters-gallery.glb",
+      "iconFile": "icons/sisters-gallery.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "dense",
+        "houses",
+        "paired",
+        "high",
+        "footbridge",
+        "gallery",
+        "passage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 480,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.488,
+          0,
+          -0.209
+        ],
+        [
+          0.475,
+          0.747,
+          0.204
+        ]
+      ],
+      "bytes": 30152,
+      "sha256": "e1f548a849b4e837fdd22578d2477b32f2bafc0302ad15adbdc7881a52e5ac77",
+      "iconSha256": "ead32d7578e27b93d718243028fa07ac012fb50cc10d99feb035c29ae3fa9715"
+    },
+    {
+      "id": "rainchain-wash-court",
+      "name": "Rainchain wash court",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "rainchain-wash-court",
+      "file": "models/rainchain-wash-court.glb",
+      "iconFile": "icons/rainchain-wash-court.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "domestic",
+        "neighborhood",
+        "wash",
+        "basin",
+        "dipping",
+        "stone",
+        "rain",
+        "chain"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Selectable item icon",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 464,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.32,
+          0,
+          -0.218
+        ],
+        [
+          0.376,
+          0.564,
+          0.264
+        ]
+      ],
+      "bytes": 16840,
+      "sha256": "66437d4967ef80b1d8b4f49cffd2dc22ace1bbb30707a70195513445fd2e49b7",
+      "iconSha256": "3da9134a32a2810bab79d725a0484a8bbd50ef2fe3b3311431be44b57f46c599"
+    },
+    {
+      "id": "ward-doorstone",
+      "name": "Reedbank doorstone",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "ward-doorstone",
+      "file": "models/ward-doorstone.glb",
+      "iconFile": "icons/ward-doorstone.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "threshold",
+        "rowan",
+        "reedbank",
+        "public",
+        "floor",
+        "steps"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Settled Reedbank floor entrance",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 120,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.29,
+          0,
+          -0.138
+        ],
+        [
+          0.29,
+          0.16,
+          0.225
+        ]
+      ],
+      "bytes": 11972,
+      "sha256": "1a337a1218ccfa368fa57f5a022c10d2f5d273a58b6b5127ba43b0da5946f8d1",
+      "iconSha256": "851e5411e889e78aa8eeca87cb0ec9590fbb70e740916ba3dc749c1fae04b14a"
+    },
+    {
+      "id": "ward-street-gallery",
+      "name": "Reedbank street gallery",
+      "category": "Housing",
+      "primaryPack": "towns-housing",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "ward-street-gallery",
+      "file": "models/ward-street-gallery.glb",
+      "iconFile": "icons/ward-street-gallery.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-13",
+        "hearths-and-lanes",
+        "stoop",
+        "gallery",
+        "covered",
+        "street",
+        "bench",
+        "reedbank",
+        "loft"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Settled Reedbank loft entrance",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 456,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.338,
+          0,
+          -0.221
+        ],
+        [
+          0.338,
+          0.419,
+          0.225
+        ]
+      ],
+      "bytes": 42220,
+      "sha256": "abef8e5f570be4e288e28f823e4d4ae7a8fcaf342142543e46ec3e0c2fafa9e8",
+      "iconSha256": "d22091953626e6d599f1c06e2eaba37fc6547bd56c0fac231b5721d95e5e7a4e"
+    }
+  ]
+}

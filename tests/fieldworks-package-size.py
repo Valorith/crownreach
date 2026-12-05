@@ -86,11 +86,13 @@ def measure(root):
         data = base64.b64decode(encoded, validate=True)
         if branch == b"originals":
             data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-            codec = re.match(rb'\s*,\s*"index-delta-gzip"\s*,\s*(\d+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s]+\])', js[match.end():match.end()+1024])
+            codec = re.match(rb'\s*,\s*"index-delta-gzip"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
             if codec:
                 length, digest, encoded_ranges = codec.groups()
-                assert len(data) == int(length) and len(data) <= 384*1024
-                ranges = json.loads(encoded_ranges)
+                assert len(data) == json.loads(length) and len(data) <= 384*1024
+                numbers = json.loads(encoded_ranges)
+                assert all(isinstance(n, (int, float)) and n == int(n) for n in numbers)
+                ranges = [int(n) for n in numbers]
                 assert 0 < len(ranges) <= 32 and len(ranges) % 2 == 0
                 data = bytearray(data)
                 last = 0
@@ -127,6 +129,7 @@ def main():
     parser.add_argument('--gate-v12', action='store_true', help='Require the exact candidate to fit the observed successful v12 normalized archive size.')
     parser.add_argument('--write-archive', type=Path, help='Write the verified local dist tar.gz under outputs; always applies the v12 gate.')
     parser.add_argument('--prototype', type=Path, help='Measure a separate local prototype Worker with the same 12 non-Worker deployment files.')
+    parser.add_argument('--rejoin-v14', action='store_true', help='Open a v14 save with both Workers on the same synthetic database.')
     args = parser.parse_args()
     base = subprocess.check_output(['git','rev-parse','--verify',args.base+'^{commit}'], cwd=ROOT, text=True).strip()
     # Restore just the tracked build inputs belonging to the comparison revision.
@@ -148,6 +151,9 @@ def main():
             shutil.copyfile(ROOT / "node_modules" / rel, dest)
         subprocess.run(["node","scripts/build-site-world.mjs"],cwd=prior,check=True)
         old = measure(prior)
+        if args.rejoin_v14:
+            assert base == "f0907120681ce78477965477ab4dd05593f9b62b"
+            subprocess.run(["node","tests/hearths-rejoin.mjs",str(prior / "dist/server/index.js")],cwd=ROOT,check=True)
     new = measure(ROOT)
     result = {"baseline_revision":base, "baseline":old, "candidate":new,
               "delta":{k:new[k]-old[k] for k in new if isinstance(new[k],int)}}

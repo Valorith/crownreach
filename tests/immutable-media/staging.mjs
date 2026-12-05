@@ -12,7 +12,7 @@ export async function installPrototypeSchema(db){
 }
 const allowedAttrs={
   svg:{xmlns:/^http:\/\/www\.w3\.org\/2000\/svg$/,viewBox:/^0 0 24 24$/,role:/^img$/},
-  title:{},g:{},path:{d:/^[MmLlHhVvCcSsQqTtAaZz\d\s.,+\-]+$/},
+  title:{},g:{},path:{'fill-rule':/^(?:nonzero|evenodd)$/,d:/^[MmLlHhVvCcSsQqTtAaZz\d\s.,+\-]+$/},
   circle:{cx:null,cy:null,r:null},ellipse:{cx:null,cy:null,rx:null,ry:null},
   rect:{x:null,y:null,width:null,height:null,rx:null,ry:null}
 }
@@ -67,7 +67,7 @@ export function operatorStore(mf,cookie){
     for(const r of records){
       const source=await readBytes(r)
       if(!(source instanceof Uint8Array)||source.byteLength!==r.bytes||await sha256(source)!==r.sha256)throw Error('Source differs from approved manifest.')
-      validateSource(r.type,source)
+      try{validateSource(r.type,source)}catch(error){throw Error(r.path+': '+error.message,{cause:error})}
       await bucket.put(mediaKey(r),source,{onlyIf:{etagDoesNotMatch:'*'},sha256:r.sha256,httpMetadata:{contentType:r.type}})
       await verifiedBytes(bucket,r)
     }

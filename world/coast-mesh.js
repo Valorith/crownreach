@@ -1,3 +1,4 @@
+import {drawWardPorch} from './reedbank-porch.js'
 import {drawQuayBidFan} from './quay-bid-fan.js'
 import {drawSaltCounter} from './salt-counter.js'
 import {drawGristHopper} from './grist-hopper.js'
@@ -1580,6 +1581,11 @@ function reedbankWardMesh(b,origin,level,style,parts,yard){
   dryingYard(b,x,z,surface,level===2)
   // The lane, cart and shade awning retain their land address. Only the built sill upward is the works.
   b.wardBuilding={firstFace:b.tiles.length,x:origin.x+x,y,z:origin.z+z}
+  // Both entrances start at the same doorstep on the public street, inside the works' pick span.
+  const firstFace=b.tiles.length
+  const place=([u,h,v])=>[x+u,y+h,z+.34+v]
+  drawWardPorch((a,c,d,color)=>b.tri(place(a),place(c),place(d),color),level)
+  b.wardPorch={stage:level,firstFace,endFace:b.tiles.length}
   // A public drying floor on staddle stones. The same sill and posts support the upgraded roof.
   for(const dx of [-.29,.29])for(const dz of [-.18,.18]){
     const base=surface(x+dx,z+dz).y-.035
@@ -1830,6 +1836,7 @@ export function reedbank(lots,phase='clear',timberUse=null,towSignal=false,ward=
   const yard=hasTimberYard(lots,ward)?(!timberUse&&(phase==='warning'||phase==='broken')?'loaded':'empty'):null
   const district=lots>0?reedbankWardMesh(b,origin,ward,style,parts,yard):null
   const mesh=b.mesh()
+  if(b.wardPorch)mesh.userData.wardPorch=b.wardPorch
   if(b.wardBuilding)mesh.userData.wardBuilding={...b.wardBuilding,endFace:b.tiles.length}
   mesh.userData.district=district;mesh.userData.wardParts=parts;mesh.position.set(origin.x,0,origin.z);mesh.userData.march=true
   return mesh
