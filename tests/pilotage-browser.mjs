@@ -39,13 +39,14 @@ const traditions=process.argv.includes('--traditions')
 const completeShelf=traditions||recovery||habitats
 const weather=recovery||process.argv.includes('--weather')
 const festivals=traditions||process.argv.includes('--festivals')
-const parcelSpecimens=festivals||weather||wildlife
-const specimenCategory=festivals?'culture-faith-festivals':weather?'weather-recovery':'flora-wildlife'
+const watchyard=process.argv.includes('--watchyard')
+const parcelSpecimens=watchyard||festivals||weather||wildlife
+const specimenCategory=watchyard?'land-military':festivals?'culture-faith-festivals':weather?'weather-recovery':'flora-wildlife'
 const landPack=parcelSpecimens||landforms||frontiers||waterworks||overland||extraction||workshops||commons||hearths||commercePack||husbandry||farmstead
 const openwater=parcelSpecimens||landforms||frontiers||waterworks||overland||extraction||workshops||commons||hearths||commercePack||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
-const pack=traditions?'fieldworks-34':festivals?'fieldworks-33':recovery?'fieldworks-32':weather?'fieldworks-31':habitats?'fieldworks-30':wildlife?'fieldworks-29':reliefs?'fieldworks-28':landforms?'fieldworks-27':expeditions?'fieldworks-26':frontiers?'fieldworks-25':headworks?'fieldworks-24':waterworks?'fieldworks-23':waybills?'fieldworks-22':overland?'fieldworks-21':headwaters?'fieldworks-20':extraction?'fieldworks-19':guilds?'fieldworks-18':workshops?'fieldworks-17':assembly?'fieldworks-16':commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out=(process.env.CROWNREACH_TEST_OUTPUT??'outputs')+'/'+pack
+const pack=watchyard?'fieldworks-35':traditions?'fieldworks-34':festivals?'fieldworks-33':recovery?'fieldworks-32':weather?'fieldworks-31':habitats?'fieldworks-30':wildlife?'fieldworks-29':reliefs?'fieldworks-28':landforms?'fieldworks-27':expeditions?'fieldworks-26':frontiers?'fieldworks-25':headworks?'fieldworks-24':waterworks?'fieldworks-23':waybills?'fieldworks-22':overland?'fieldworks-21':headwaters?'fieldworks-20':extraction?'fieldworks-19':guilds?'fieldworks-18':workshops?'fieldworks-17':assembly?'fieldworks-16':commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out=(process.env.CROWNREACH_TEST_OUTPUT??'outputs')+'/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(traditions?'shoal-roundabout':festivals?'harbour-lyre':recovery?'quayside-bailing-wheel':weather?'double-cone-hoist':habitats?'spearbill-heron':wildlife?'cliff-puffin':reliefs?'twins-tombolo':landforms?'kingshollow-saddle':expeditions?'coast-mapping-wheel':frontiers?'harbour-diopter':headworks?'balance-beam-footbridge':waterworks?'forked-brine-float':waybills?'dune-sail-trike':overland?'salt-litter-cart':headwaters?'plait-bast-comb':extraction?'fennec-salt-hods':guilds?'kickwheel-potter':workshops?'alder-flaking-horse':assembly?'articles-pennant':commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+const hero=models.find(model=>model.id===(watchyard?'shell-crown-turret':traditions?'shoal-roundabout':festivals?'harbour-lyre':recovery?'quayside-bailing-wheel':weather?'double-cone-hoist':habitats?'spearbill-heron':wildlife?'cliff-puffin':reliefs?'twins-tombolo':landforms?'kingshollow-saddle':expeditions?'coast-mapping-wheel':frontiers?'harbour-diopter':headworks?'balance-beam-footbridge':waterworks?'forked-brine-float':waybills?'dune-sail-trike':overland?'salt-litter-cart':headwaters?'plait-bast-comb':extraction?'fennec-salt-hods':guilds?'kickwheel-potter':workshops?'alder-flaking-horse':assembly?'articles-pennant':commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
 assert.equal(models.length,completeShelf?30:parcelSpecimens?20:reliefs?30:landforms?20:expeditions?30:frontiers?20:headworks?28:waterworks?20:waybills?26:overland?20:headwaters?30:extraction?20:guilds?28:workshops?22:assembly?30:commons?20:quarters?28:hearths?22:buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
@@ -488,8 +489,8 @@ try{
               g.font='14px Georgia';g.fillText(m.name,x,y+49)
             }
             return canvas.toDataURL('image/png').split(',')[1]
-          },{rows:(completeShelf?parcelShelf:reliefs?terrainShelf:expeditions?frontierShelf:headworks?engineering:waybills?logistics:(parcelSpecimens||landforms||frontiers||waterworks||overland)?models:headwaters?woods:extraction?models:guilds?crafts:workshops?models:assembly?civic:commons?models:hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:festivals?'Culture, faith and festivals':weather?'Weather, disasters and recovery':wildlife?'Flora and wildlife':landforms?'Terrain and landmarks':frontiers?'Exploration, diplomacy and frontiers':waterworks?'Civil engineering and waterworks':overland?'Overland transport and logistics':extraction?'Mining, quarrying and forestry':workshops?'Crafting and industry':commons?'Civic services and governance':hearths?'Towns and Housing':'Commerce and Markets'})
-          writeFileSync(out+(festivals?'/festival-marks.png':weather?'/weather-marks.png':wildlife?'/wildlife-marks.png':landforms?'/landform-marks.png':frontiers?'/frontier-marks.png':waterworks?'/waterworks-marks.png':overland?'/logistics-marks.png':extraction?'/extraction-marks.png':workshops?'/workshop-marks.png':commons?'/civic-marks.png':hearths?'/housing-marks.png':'/commerce-marks.png'),Buffer.from(sheet,'base64'))
+          },{rows:(completeShelf?parcelShelf:reliefs?terrainShelf:expeditions?frontierShelf:headworks?engineering:waybills?logistics:(parcelSpecimens||landforms||frontiers||waterworks||overland)?models:headwaters?woods:extraction?models:guilds?crafts:workshops?models:assembly?civic:commons?models:hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:watchyard?'Land military and fortifications':festivals?'Culture, faith and festivals':weather?'Weather, disasters and recovery':wildlife?'Flora and wildlife':landforms?'Terrain and landmarks':frontiers?'Exploration, diplomacy and frontiers':waterworks?'Civil engineering and waterworks':overland?'Overland transport and logistics':extraction?'Mining, quarrying and forestry':workshops?'Crafting and industry':commons?'Civic services and governance':hearths?'Towns and Housing':'Commerce and Markets'})
+          writeFileSync(out+(watchyard?'/watchyard-marks.png':festivals?'/festival-marks.png':weather?'/weather-marks.png':wildlife?'/wildlife-marks.png':landforms?'/landform-marks.png':frontiers?'/frontier-marks.png':waterworks?'/waterworks-marks.png':overland?'/logistics-marks.png':extraction?'/extraction-marks.png':workshops?'/workshop-marks.png':commons?'/civic-marks.png':hearths?'/housing-marks.png':'/commerce-marks.png'),Buffer.from(sheet,'base64'))
         }
       }
     }
@@ -512,9 +513,40 @@ try{
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
     if((parcelSpecimens||frontiers||waybills||waterworks)&&width===390)await page.screenshot({path:out+'/board-390.png'})
     if(parcelSpecimens)await checkWildlifeParcel(page,hero,width)
+    if(watchyard){
+      await page.locator('#deck-close').press('Enter')
+      const neighbor=await page.evaluate(async()=>{
+        const {geography,hexRadius}=await import('/world-assets/coast-mesh.js')
+        const {Vector3,Raycaster}=await import('/world-assets/three.module.min.js')
+        const {camera,canvas,scene}=window.proofScene
+        const rect=canvas.getBoundingClientRect(),ray=new Raycaster()
+        const parcel=Number(JSON.parse(document.querySelector('#catalog-proof').dataset.preview).parcel)
+        const center=geography[parcel]
+        for(const [id,p] of geography.entries()){
+          const distance=Math.hypot(center.x-p.x,center.z-p.z)
+          if(id===parcel||distance>hexRadius*1.8)continue
+          for(const offset of [-.23,0,.23]){
+            const point=new Vector3(p.x+offset,p.y,p.z+.2).project(camera)
+            const x=rect.left+(point.x+1)*rect.width/2,y=rect.top+(1-point.y)*rect.height/2
+            if(document.elementFromPoint(x,y)!==canvas)continue
+            ray.setFromCamera(point,camera)
+            const hits=ray.intersectObjects(scene.children,true)
+            const first=hits.find(h=>h.object.isMesh&&h.object.visible&&h.object.material?.depthWrite)
+            if(first?.object.userData.tiles?.[first.faceIndex]===id)return {id,x,y}
+          }
+        }
+      })
+      assert.ok(neighbor,'A neighboring ground tile must be visible beside the turret')
+      if(width===390)await page.touchscreen.tap(neighbor.x,neighbor.y)
+      else await page.mouse.click(neighbor.x,neighbor.y)
+      await page.locator('#deck-view').press('Enter')
+      assert.equal(await page.getByLabel('Select a place on the strategic map').inputValue(),'tile-'+neighbor.id)
+      await page.locator('#deck-view').press('Enter')
+      console.log('Selected adjacent parcel',width,neighbor.id)
+    }
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=traditions?['shadow-disc-theatre','stilt-dancer','midnight-lantern-house']:festivals?['split-sun-door','vine-swing-portal','ice-light-window']:recovery?['clay-drip-tree','flood-loft-ladder','snowblind-refuge-porch']:weather?['sirocco-veil-bench','raft-seed-vault','snow-crust-roller']:habitats?['scimitar-oryx','stiltroot-mangrove','ice-edge-walrus']:wildlife?['dune-jerboa','rainbell-pitchers','tundra-muskox']:reliefs?['star-dune','travertine-ladder','dark-nunatak']:landforms?['wind-table','karst-needles','windlip-cornice']:expeditions?['dune-gradient-frame','rain-story-screen','winter-treaty-pair']:frontiers?['window-cairn','river-knot-chart','polar-sky-fan']:headworks?['dew-mesh-trap','twin-float-boardwalk','raised-thaw-tank']:waterworks?['tide-flap-outfall','canopy-rainhead','snowmelt-butterfly']:waybills?['quay-barrow','salt-litter-cart','yoked-marsh-buffalo','wagon-axle-jack','blizzard-handline-guide']:overland?['gorge-transfer-chair','jar-train-camel','stove-cabin-sleigh']:headwaters?['mica-fan-cut','peat-bank','stone-splitter']:extraction?['pollard-stool','frost-vein-adit','rattan-gatherer']:guilds?['alder-flaking-horse','treadle-spinning-wheel','organ-pipe-voicing-chest']:workshops?['snowshoe-lacer','papermakers-deckle-vat']:assembly?['charter-handpress','borough-poll-booth']:commons?['reed-slate-school','water-share-clepsydra']:quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=watchyard?['sunstep-yard-gate','sling-cot-bay','owl-gate-finial']:traditions?['shadow-disc-theatre','stilt-dancer','midnight-lantern-house']:festivals?['split-sun-door','vine-swing-portal','ice-light-window']:recovery?['clay-drip-tree','flood-loft-ladder','snowblind-refuge-porch']:weather?['sirocco-veil-bench','raft-seed-vault','snow-crust-roller']:habitats?['scimitar-oryx','stiltroot-mangrove','ice-edge-walrus']:wildlife?['dune-jerboa','rainbell-pitchers','tundra-muskox']:reliefs?['star-dune','travertine-ladder','dark-nunatak']:landforms?['wind-table','karst-needles','windlip-cornice']:expeditions?['dune-gradient-frame','rain-story-screen','winter-treaty-pair']:frontiers?['window-cairn','river-knot-chart','polar-sky-fan']:headworks?['dew-mesh-trap','twin-float-boardwalk','raised-thaw-tank']:waterworks?['tide-flap-outfall','canopy-rainhead','snowmelt-butterfly']:waybills?['quay-barrow','salt-litter-cart','yoked-marsh-buffalo','wagon-axle-jack','blizzard-handline-guide']:overland?['gorge-transfer-chair','jar-train-camel','stove-cabin-sleigh']:headwaters?['mica-fan-cut','peat-bank','stone-splitter']:extraction?['pollard-stool','frost-vein-adit','rattan-gatherer']:guilds?['alder-flaking-horse','treadle-spinning-wheel','organ-pipe-voicing-chest']:workshops?['snowshoe-lacer','papermakers-deckle-vat']:assembly?['charter-handpress','borough-poll-booth']:commons?['reed-slate-school','water-share-clepsydra']:quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=checkedModels.find(m=>m.id===id)
       if(!landPack)await fleetFilter.selectOption('fleet-'+model.subfleet)
@@ -529,7 +561,7 @@ try{
       const afloat=model.kind==='vehicle'&&model.primaryPack==='naval-harbors'
       assert.equal(specimen.afloat,afloat)
       assert.equal(specimen.parcel,afloat?8:35)
-      if(festivals||weather||(habitats&&id==='stiltroot-mangrove')){
+      if(watchyard||festivals||weather||(habitats&&id==='stiltroot-mangrove')){
         // The specimen loads before its camera finishes approaching the parcel.
         // Establish the close bound using normal controls, then compare actual spans.
         const activate = id => width===390 ? page.locator(id).tap() : page.locator(id).press('Enter')
@@ -539,7 +571,7 @@ try{
         await activate('#deck-minus')
         await activate('#deck-minus')
         await page.waitForFunction(()=>Math.abs(window.proofScene.camera.top-1.6*1.42**3)<.01)
-        await page.screenshot({path:out+'/district-'+((festivals||weather)?id+'-':'')+width+'.png'})
+        await page.screenshot({path:out+'/district-'+((watchyard||festivals||weather)?id+'-':'')+width+'.png'})
         await checkWildlifeParcel(page,model,width)
       }
       if(soundings&&width===1180&&['needle-bow-frigate','wren-sloop'].includes(id))portraits.push(await boardPortrait(page,model,out))

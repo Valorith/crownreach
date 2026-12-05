@@ -1,0 +1,854 @@
+{
+  "collection": "fieldworks-35",
+  "source": "art/fieldworks-35/models.mjs",
+  "modelSources": [
+    "art/fieldworks-35/watchyard.mjs"
+  ],
+  "iconSources": [
+    "world/watchyard-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shell-crown-turret",
+      "name": "Shell-crown turret",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "shell-crown-turret",
+      "file": "models/shell-crown-turret.glb",
+      "iconFile": "icons/shell-crown-turret.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "castle",
+        "scenery",
+        "crown",
+        "scallop"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1120,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.21,
+          0,
+          -0.21
+        ],
+        [
+          0.21,
+          0.44,
+          0.21
+        ]
+      ],
+      "bytes": 38360,
+      "sha256": "1c8510a05f7196c325331891d34b1b49b546fe68a365aaf82f0dd62007dba764",
+      "iconSha256": "23bbe467b2f626563ec48907a9940226e4766d361aea0ee0955a26e75c3feccd"
+    },
+    {
+      "id": "gull-lantern-warden",
+      "name": "Gull lantern warden",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "gull-lantern-warden",
+      "file": "models/gull-lantern-warden.glb",
+      "iconFile": "icons/gull-lantern-warden.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "sentinel",
+        "unarmed",
+        "hand",
+        "lantern"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1020,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.13,
+          0,
+          -0.13
+        ],
+        [
+          0.225,
+          0.51,
+          0.13
+        ]
+      ],
+      "bytes": 42520,
+      "sha256": "75cb94cf4e0974a46a8348394d35e1fc20dd77d5be9c84f32dcb198ec6a2378a",
+      "iconSha256": "e054755fbc342c90db1ba1be164cb867067793dccb0ae7479f0beefc46ac1c0a"
+    },
+    {
+      "id": "tabard-folding-chest",
+      "name": "Tabard folding chest",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "tabard-folding-chest",
+      "file": "models/tabard-folding-chest.glb",
+      "iconFile": "icons/tabard-folding-chest.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "camp",
+        "uniform",
+        "linen",
+        "kit",
+        "open",
+        "chest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 864,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.205,
+          0,
+          -0.132
+        ],
+        [
+          0.205,
+          0.31,
+          0.145
+        ]
+      ],
+      "bytes": 78908,
+      "sha256": "601af0f54a04fc0b7c5543a093b7096f155e2370b5b07bf358228be367d8de9e",
+      "iconSha256": "07862fc98593d22ab98611cca162eca6af9aade9b0892dc59ef61343190b0a14"
+    },
+    {
+      "id": "castle-curve-return",
+      "name": "Curved shell-wall return",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "castle-curve-return",
+      "file": "models/castle-curve-return.glb",
+      "iconFile": "icons/castle-curve-return.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "scalloped",
+        "wall",
+        "curved",
+        "masonry",
+        "corner"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 884,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.21
+        ],
+        [
+          0.18,
+          0.32,
+          0.21
+        ]
+      ],
+      "bytes": 43744,
+      "sha256": "43754d4749e7136a7a40dc193991fef472779a9e508ce1b963bda75c98df3934",
+      "iconSha256": "c90395daac8eea4f41a66505c21c82ba0e699de56f59ed38a24c34d2608f5f84"
+    },
+    {
+      "id": "muster-boot-scraper",
+      "name": "Muster boot scraper",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "muster-boot-scraper",
+      "file": "models/muster-boot-scraper.glb",
+      "iconFile": "icons/muster-boot-scraper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "yard",
+        "threshold",
+        "brush",
+        "boots"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1260,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.21,
+          0,
+          -0.1
+        ],
+        [
+          0.22,
+          0.22,
+          0.127
+        ]
+      ],
+      "bytes": 92120,
+      "sha256": "60bc7498bb4089def37a3f92457c24d5d5b1af83b3656aff2c19261b822186a9",
+      "iconSha256": "8f0639f225bd50ef6d89c1e951f8ac73e5f489919c93f918cd554a80fae51df0"
+    },
+    {
+      "id": "sunstep-yard-gate",
+      "name": "Sunstep yard gate",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "sunstep-yard-gate",
+      "file": "models/sunstep-yard-gate.glb",
+      "iconFile": "icons/sunstep-yard-gate.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "sandstone",
+        "arch",
+        "entry",
+        "stepped",
+        "gate"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1072,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.285,
+          0,
+          -0.105
+        ],
+        [
+          0.285,
+          0.53,
+          0.116
+        ]
+      ],
+      "bytes": 91380,
+      "sha256": "67a6102063df569bcee6cc6cc408f1872bee2f4ab365818fc2d5b5a1ce388b38",
+      "iconSha256": "51b2bfc3735067eb1d6f10c32b34eb224d0edb9bd761d919a859e04d4171277a"
+    },
+    {
+      "id": "sun-mask-rollkeeper",
+      "name": "Sun-mask rollkeeper",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "sun-mask-rollkeeper",
+      "file": "models/sun-mask-rollkeeper.glb",
+      "iconFile": "icons/sun-mask-rollkeeper.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "ceremonial",
+        "clerk",
+        "tablet",
+        "sun",
+        "mask"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 912,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.166,
+          0,
+          -0.14
+        ],
+        [
+          0.133,
+          0.44,
+          0.14
+        ]
+      ],
+      "bytes": 53072,
+      "sha256": "0033307aab38225656a8aa61f7d793de967532eb2b508c7da01471c58327270e",
+      "iconSha256": "30530bf19ce5c52c11f867c4dcaa4fbbb5336a86afa913e9727ff411c3aa29fe"
+    },
+    {
+      "id": "shade-jar-arcade",
+      "name": "Shade-jar arcade",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shade-jar-arcade",
+      "file": "models/shade-jar-arcade.glb",
+      "iconFile": "icons/shade-jar-arcade.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "camp",
+        "water",
+        "jars",
+        "shade",
+        "scallop"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 812,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.14
+        ],
+        [
+          0.24,
+          0.356,
+          0.146
+        ]
+      ],
+      "bytes": 30936,
+      "sha256": "82ae28637be0ccc050891a197f25e03253a1e35db9b14239f20fcb9107845d87",
+      "iconSha256": "cde2fd51c90f729a191d206761eb3c1206313ada958819705efd21866dbb0b02"
+    },
+    {
+      "id": "bobbin-practice-doll",
+      "name": "Bobbin practice doll",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "bobbin-practice-doll",
+      "file": "models/bobbin-practice-doll.glb",
+      "iconFile": "icons/bobbin-practice-doll.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "padded",
+        "practice",
+        "doll",
+        "rounded",
+        "bobbin"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 548,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.171,
+          0,
+          -0.124
+        ],
+        [
+          0.171,
+          0.51,
+          0.124
+        ]
+      ],
+      "bytes": 30504,
+      "sha256": "dc4d1d0467181ffc95f048f856f6d695f4a03a51388633bd4163efa4d534cc02",
+      "iconSha256": "602d7f79d49d575ac7553aa2eab769a9d7011cefef12687b9bed857e252ac784"
+    },
+    {
+      "id": "crescent-kit-corral",
+      "name": "Crescent saddle corral",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "crescent-kit-corral",
+      "file": "models/crescent-kit-corral.glb",
+      "iconFile": "icons/crescent-kit-corral.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "yard",
+        "leather",
+        "saddle",
+        "cloth",
+        "camp",
+        "rack"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 676,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.2,
+          0,
+          -0.104
+        ],
+        [
+          0.2,
+          0.336,
+          0.104
+        ]
+      ],
+      "bytes": 37092,
+      "sha256": "abe1e0ef5c3093b06b42d0d7e768fc22ce7f60159259414f0d130967ffe83413",
+      "iconSha256": "4cf82366ddedffede24f8ec6faace98f1dc3bffd10277c14d296e027b715963a"
+    },
+    {
+      "id": "frog-eave-watchbox",
+      "name": "Frog-eave watchbox",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "frog-eave-watchbox",
+      "file": "models/frog-eave-watchbox.glb",
+      "iconFile": "icons/frog-eave-watchbox.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "watch",
+        "kiosk",
+        "frog",
+        "eye",
+        "eaves"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 952,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.22,
+          0,
+          -0.171
+        ],
+        [
+          0.22,
+          0.43,
+          0.171
+        ]
+      ],
+      "bytes": 50680,
+      "sha256": "91a2dd2aa66081ea14fa193dca4827a02b3783d8c0abbc636188c7e4625ab2fe",
+      "iconSha256": "130175826907af90d921817544fc3c7febf868afcd79c6fb017602cc7326a7c0"
+    },
+    {
+      "id": "turtle-mantle-page",
+      "name": "Turtle-mantle page",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "turtle-mantle-page",
+      "file": "models/turtle-mantle-page.glb",
+      "iconFile": "icons/turtle-mantle-page.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "fantasy",
+        "page",
+        "cloak",
+        "turtle",
+        "mantle",
+        "unarmed"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1008,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.156,
+          0,
+          -0.126
+        ],
+        [
+          0.156,
+          0.5,
+          0.096
+        ]
+      ],
+      "bytes": 35652,
+      "sha256": "b7ed26a6faf362eefe6241350146dcc6565d5e4c1f413970ad75a18a1bb6e5a7",
+      "iconSha256": "341277f360b0f2e1db47eb217f41b5b91fedd1f47ff8925327c235b4b73161d9"
+    },
+    {
+      "id": "sling-cot-bay",
+      "name": "Sling-cot bay",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "sling-cot-bay",
+      "file": "models/sling-cot-bay.glb",
+      "iconFile": "icons/sling-cot-bay.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "camp",
+        "sling",
+        "cot",
+        "hammock",
+        "dry",
+        "rest"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 832,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.236,
+          0,
+          -0.115
+        ],
+        [
+          0.236,
+          0.291,
+          0.115
+        ]
+      ],
+      "bytes": 62384,
+      "sha256": "d6028648d32a9be1003bdc63741cc358c07931ba16b0efda2d2bce46e91c6144",
+      "iconSha256": "1ac35916b303bb1942e8f6c7e213cd59ec135a73cb13ade74681c8ecd4db1e58"
+    },
+    {
+      "id": "reed-pace-hoops",
+      "name": "Reed pace hoops",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "reed-pace-hoops",
+      "file": "models/reed-pace-hoops.glb",
+      "iconFile": "icons/reed-pace-hoops.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "parade",
+        "green",
+        "exercise",
+        "hoops"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 900,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.22,
+          0,
+          -0.13
+        ],
+        [
+          0.26,
+          0.26,
+          0.13
+        ]
+      ],
+      "bytes": 43756,
+      "sha256": "48ba1375c8c66b88f650ab550a6eae599e9df5e668c0ca31eeaf8eaea1b13fb4",
+      "iconSha256": "7ab4f32addb13d332724a35372e74b54dc332098b2f95ad2374571272d29ad94"
+    },
+    {
+      "id": "cloak-drying-heron",
+      "name": "Heron cloak stand",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "cloak-drying-heron",
+      "file": "models/cloak-drying-heron.glb",
+      "iconFile": "icons/cloak-drying-heron.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "camp",
+        "tabard",
+        "drying",
+        "stand",
+        "heron",
+        "carving"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 520,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.154,
+          0,
+          -0.095
+        ],
+        [
+          0.161,
+          0.45,
+          0.095
+        ]
+      ],
+      "bytes": 38008,
+      "sha256": "53ec56c307c663b98e200b65e3810c85418ab03a551955fb513e918d2a94e6e2",
+      "iconSha256": "a491deb72094bef8688b54eac46e4249bba3866c66c8eace0657689d6f42e1ae"
+    },
+    {
+      "id": "snowhood-wall-elbow",
+      "name": "Snowhood wall elbow",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "snowhood-wall-elbow",
+      "file": "models/snowhood-wall-elbow.glb",
+      "iconFile": "icons/snowhood-wall-elbow.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "castle",
+        "scenery",
+        "elbow",
+        "snow",
+        "stepped",
+        "parapet"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1056,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.2,
+          0,
+          -0.16
+        ],
+        [
+          0.195,
+          0.33,
+          0.177
+        ]
+      ],
+      "bytes": 77452,
+      "sha256": "a8c8c8be58559e3a34beb85041ee18b2eeccd7b7471b2797aae8d1f67b900de6",
+      "iconSha256": "0ec9ca4bad8293957b7e2b2f49af6c866cdfdcdb2faab300137bb112501a55db"
+    },
+    {
+      "id": "owl-gate-finial",
+      "name": "Owl gate finial",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "owl-gate-finial",
+      "file": "models/owl-gate-finial.glb",
+      "iconFile": "icons/owl-gate-finial.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "owl",
+        "gate",
+        "carving",
+        "plinth"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 916,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.13,
+          0,
+          -0.115
+        ],
+        [
+          0.13,
+          0.518,
+          0.115
+        ]
+      ],
+      "bytes": 39876,
+      "sha256": "d6e892696d79bb0a29580ab98c26eef013aef7fe9de84a37e57ed351aa98cd45",
+      "iconSha256": "1f618736501cf0bb2c201a1c657371c903d4e9b84042e6ecf58fcef32bce9654"
+    },
+    {
+      "id": "felt-muster-bear",
+      "name": "Felt muster bear",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "felt-muster-bear",
+      "file": "models/felt-muster-bear.glb",
+      "iconFile": "icons/felt-muster-bear.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "unarmed",
+        "mascot",
+        "bear",
+        "felt",
+        "cap",
+        "sash"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1216,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.19,
+          0,
+          -0.114
+        ],
+        [
+          0.19,
+          0.49,
+          0.13
+        ]
+      ],
+      "bytes": 48148,
+      "sha256": "3cb7bc00cc840f443d28239e36f8021370e8943586821f169171ffebfe1edba6",
+      "iconSha256": "61c99854984b02b44498a839a6c647b3e04f6b2078cc4bd3df92241dd652cfcf"
+    },
+    {
+      "id": "winter-rollcall-board",
+      "name": "Winter rollcall board",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "winter-rollcall-board",
+      "file": "models/winter-rollcall-board.glb",
+      "iconFile": "icons/winter-rollcall-board.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "yard",
+        "attendance",
+        "pegs",
+        "folding",
+        "board"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 740,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.195,
+          0,
+          -0.119
+        ],
+        [
+          0.195,
+          0.377,
+          0.114
+        ]
+      ],
+      "bytes": 40388,
+      "sha256": "da3fe4da9743895c34817932f269a134eb1c999ae3611f79a34abdf139e9766c",
+      "iconSha256": "19a68a7af56abfab8e15a69a67b291079f10c159f36b1b842066baed57f52be3"
+    },
+    {
+      "id": "mitten-warming-wheel",
+      "name": "Mitten warming wheel",
+      "category": "Land military and fortifications",
+      "primaryPack": "land-military",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "mitten-warming-wheel",
+      "file": "models/mitten-warming-wheel.glb",
+      "iconFile": "icons/mitten-warming-wheel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-35",
+        "military",
+        "camp",
+        "quartermaster",
+        "mitten",
+        "rack"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1372,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.183,
+          0,
+          -0.154
+        ],
+        [
+          0.192,
+          0.39,
+          0.184
+        ]
+      ],
+      "bytes": 43372,
+      "sha256": "d99971e8f62a92991d28f27539c2e8992498b5f5011f55bfd34fdc723c80bdbc",
+      "iconSha256": "89699ac12be9691035ae05c80b8571e9a7e29017534648ee39bb772e0f0197e9"
+    }
+  ]
+}

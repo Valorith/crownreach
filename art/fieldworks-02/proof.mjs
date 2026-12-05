@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--watchyard',35,'CAMP AND CASTLE YARD','watchyard-shelf'],
   ['--traditions',34,'CULTURE, FAITH AND FESTIVALS','traditions-shelf'],
   ['--festivals',33,'CULTURE, FAITH AND FESTIVALS','festival-shelf'],
   ['--recovery',32,'WEATHER, DISASTERS AND RECOVERY','recovery-shelf'],
