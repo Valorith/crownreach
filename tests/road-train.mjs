@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises'
 // Use the real packaged entry point, then replay just its regional resolver at numbered tides.
 // A read of the normal page must never issue orders or rewrite the saved simulation.
 export async function checkRoadTrain({people,withChart,state,locate,snapshot,openWorker,getDB,replay}){
-  const out='outputs/fieldworks-21'
+  const out=process.argv.includes('--waybills')?'outputs/fieldworks-22':'outputs/fieldworks-21'
   await mkdir(out,{recursive:true})
   const [carrier,builder,witness]=people,initial=await snapshot()
   const due=JSON.parse(initial.state).due,cameras=new Map()

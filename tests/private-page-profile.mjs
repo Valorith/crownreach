@@ -47,10 +47,10 @@ if(process.argv[2]==='--sample'){
   const scratch=await mkdtemp(resolve('outputs','page-profile-'))
   try{
     const inputs=await workerInputs(resolve('.'))
-    compactCatalogModels(inputs.desk)
+    const pageCuts=compactCatalogModels(inputs.desk)
     const separate=await compileWorker(resolve('.'),inputs)
     await writeFile(join(scratch,'separate.mjs'),separate.outputFiles[0].contents)
-    groupCatalogBodies(inputs.desk)
+    groupCatalogBodies(inputs.desk,pageCuts)
     const result=await compileWorker(resolve('.'),inputs)
     assert.deepEqual(Buffer.from(result.outputFiles[0].contents),await readFile('dist/server/index.js'))
     await writeFile(join(scratch,'grouped.mjs'),result.outputFiles[0].contents)
@@ -67,10 +67,11 @@ if(process.argv[2]==='--sample'){
       report[variant]=Object.fromEntries(Object.keys(rows[0]).map(k=>[k,median(rows.map(r=>r[k]))]))
     }
     const pages=Object.entries(inputs.desk).filter(([key])=>/^\d+$/.test(key))
-    const entries=Object.values(inputs.desk).filter(e=>e[2]==='vertex-page-gzip')
-    report.pages={count:pages.length,models:entries.length,maxInflated:Math.max(...entries.map(e=>e[10])),
+    const entries=Object.values(inputs.desk).filter(e=>e[2]==='vertex-page-gzip'||e[2]==='vertex-layers-gzip')
+    report.pages={count:pages.length,models:entries.length,layered:entries.filter(e=>e[2]==='vertex-layers-gzip').length,maxInflated:Math.max(...entries.map(e=>e[10])),
       maxCompressed:Math.max(...pages.map(([,body])=>Buffer.byteLength(body,'base64')))}
-    await writeFile('outputs/fieldworks-20/page-profile.json',JSON.stringify(report,null,2)+'\n')
+    const outputPack=process.argv.includes('--waybills')?'fieldworks-22':'fieldworks-20'
+    await writeFile('outputs/'+outputPack+'/page-profile.json',JSON.stringify(report,null,2)+'\n')
     console.log(JSON.stringify({separate:report.separate,grouped:report.grouped,pages:report.pages}))
   }finally{await rm(scratch,{recursive:true,force:true})}
 }

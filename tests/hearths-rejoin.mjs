@@ -25,5 +25,5 @@ try{
     assert.deepEqual(view.me.order,order);assert.equal(other.kingdoms[seat].order,undefined)
     assert.deepEqual(view.interregions,prior.interregions);assert.deepEqual(stored(),original)
   }
-  console.log('PASS v14 saved charter and private order read by the housing Worker and v14 again; unchanged revision, regional stock and serialized world.')
+  console.log('PASS saved charter and private order across '+(process.argv[3]??'previous Worker')+', candidate, and rollback; unchanged revision, regional stock and serialized world.')
 }finally{f.close()}

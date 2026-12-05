@@ -60,7 +60,7 @@ function writeGlbHeader(bytes,jsonChunk){
 // Called by the existing authenticated developer branch for a curated original only.
 async function originalModel(entry,headers,pages){
   const [type,key,encoding,length,digest,ranges,spans]=entry
-  const paged=encoding==='vertex-page-gzip'
+  const layered=encoding==='vertex-layers-gzip',paged=layered||encoding==='vertex-page-gzip'
   const body=paged&&Number.isSafeInteger(key)&&key>=0&&pages&&Object.hasOwn(pages,key)?pages[key]:key
   try{
     if(type!=='model/gltf-binary'||!Number.isSafeInteger(length)||length<32||length>384*1024||
@@ -70,10 +70,20 @@ async function originalModel(entry,headers,pages){
     const split=paged||encoding==='vertex-body-gzip'
     let offset=split?writeGlbHeader(bytes,entry[7]):0
     if(split&&!Array.isArray(spans))throw Error()
-    const [start,span,total]=paged?entry.slice(8):[0,null,null]
-    if(paged&&(!Number.isSafeInteger(key)||key<0||!Number.isSafeInteger(total)||total<=0||total>131072||
-      !Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(span)||span<=0||span>length-offset||
-      start+span>total||body.length>180000))throw Error()
+    const [start,span,total]=paged?entry.slice(8):[]
+    const slices=layered?start:[start,span]
+    if(paged){
+      if(!Number.isSafeInteger(key)||key<0||!Number.isSafeInteger(total)||total<=0||total>131072||
+        !Number.isSafeInteger(span)||span<=0||span>length-offset||body.length>180000||
+        !Array.isArray(slices)||!slices.length||slices.length>6||slices.length%2)throw Error()
+      let end=0,sum=0
+      for(let i=0;i<slices.length;i+=2){
+        const pos=slices[i],count=slices[i+1]
+        if(!Number.isSafeInteger(pos)||pos<end||!Number.isSafeInteger(count)||count<=0||count>total-pos)throw Error()
+        end=pos+count;sum+=count
+      }
+      if(sum!==span)throw Error()
+    }
     const binary=atob(body),zipped=new Uint8Array(binary.length)
     for(let i=0;i<binary.length;i++)zipped[i]=binary.charCodeAt(i)
     const reader=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
@@ -81,15 +91,21 @@ async function originalModel(entry,headers,pages){
     while(true){
       const {value,done}=await reader.read()
       if(done)break
-      let part=value
       if(paged){
         const next=received+value.length
         if(next>total){await reader.cancel();throw Error()}
-        part=value.subarray(Math.max(0,start-received),Math.max(0,Math.min(value.length,start+span-received)))
+        for(let i=0;i<slices.length;i+=2){
+          const from=Math.max(received,slices[i]),to=Math.min(next,slices[i]+slices[i+1])
+          if(to>from){
+            bytes.set(value.subarray(from-received,to-received),offset)
+            offset+=to-from
+          }
+        }
         received=next
+      }else{
+        if(value.length>length-offset){await reader.cancel();throw Error()}
+        bytes.set(value,offset);offset+=value.length
       }
-      if(part.length>length-offset){await reader.cancel();throw Error()}
-      bytes.set(part,offset);offset+=part.length
     }
     if(paged&&received!==total)throw Error()
     if(encoding==='vertex-reuse-gzip'||(split&&spans.length))bytes=restoreCoordinates(bytes.subarray(0,offset),length,spans)
@@ -109,7 +125,7 @@ async function originalModel(entry,headers,pages){
 }
 export function catalogFile(entry,headers,env,path,pages){
   const [type,body,encoding]=entry
-  if(encoding==='vertex-page-gzip'||encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip'||encoding==='vertex-body-gzip')return originalModel(entry,headers,pages)
+  if(encoding==='vertex-layers-gzip'||encoding==='vertex-page-gzip'||encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip'||encoding==='vertex-body-gzip')return originalModel(entry,headers,pages)
   if(encoding==='registered-svg'){
     if(type!=='image/svg+xml'||!Object.hasOwn(marks,body)||typeof entry[3]!=='string')
       return Response.json({error:'Catalog artwork unavailable.'},{status:503,headers})

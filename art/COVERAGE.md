@@ -12,7 +12,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 50 | 50 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 50 | 50 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 50 | 50 | 0 |
-| Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 24 | 24 | 0 |
+| Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 50 | 50 | 0 |
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 2 | 2 | 0 |
 | Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 0 | 0 | 0 |
 | Terrain and Landmarks | Coastal headlands, desert escarpments, ice leads, river bends, forest passes | 50 | 0 | 0 | 0 |
@@ -83,3 +83,7 @@ A further 28 pairs complete the 50-piece Crafting and Industry collection. Each 
 ## Fieldworks 21
 
 Road and Relay adds five overland pairs per biome. The Fennec sling cart appears during an actual public salt transfer to Tamarisk. The other 19 are editor specimens with selectable marks. With the four Fieldworks 04 pairs the category has 24. The next 26 slots should emphasize missing roles such as heavy haulage, long-distance pack trains, road maintenance crews and cargo interchange.
+
+## Fieldworks 22
+
+Waybills completes Overland Transport and Logistics with 26 regional pairs. Heavy haulage, last-mile handling, couriers and road facilities join the four Fieldworks 04 and 20 Fieldworks 21 pairs. These 26 are available in the Harbour Register. The public Fennec sling cart still corresponds to one settled inland delivery.

@@ -8,7 +8,8 @@ import {observeBoard,boardPortrait} from './fixtures/fleet-portraits.mjs'
 import {drawBoardingCutter} from '../world/boarding-cutter.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 
-const overland=process.argv.includes('--road-train')
+const waybills=process.argv.includes('--waybills')
+const overland=waybills||process.argv.includes('--road-train')
 const husbandry=process.argv.includes('--husbandry')
 const farmstead=process.argv.includes('--farmstead')
 const soundings=process.argv.includes('--soundings')
@@ -26,10 +27,10 @@ const marketDay=process.argv.includes('--market-day')
 const commercePack=buyersQuay||marketDay
 const landPack=overland||extraction||workshops||commons||hearths||commercePack||husbandry||farmstead
 const openwater=overland||extraction||workshops||commons||hearths||commercePack||husbandry||farmstead||soundings||roadstead||process.argv.includes('--openwater')
-const pack=overland?'fieldworks-21':headwaters?'fieldworks-20':extraction?'fieldworks-19':guilds?'fieldworks-18':workshops?'fieldworks-17':assembly?'fieldworks-16':commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out=(process.env.CROWNREACH_TEST_OUTPUT??'outputs')+'/'+pack
+const pack=waybills?'fieldworks-22':overland?'fieldworks-21':headwaters?'fieldworks-20':extraction?'fieldworks-19':guilds?'fieldworks-18':workshops?'fieldworks-17':assembly?'fieldworks-16':commons?'fieldworks-15':quarters?'fieldworks-14':hearths?'fieldworks-13':buyersQuay?'fieldworks-12':marketDay?'fieldworks-11':husbandry?'fieldworks-10':farmstead?'fieldworks-09':soundings?'fieldworks-08':roadstead?'fieldworks-07':openwater?'fieldworks-06':'fieldworks-05',out=(process.env.CROWNREACH_TEST_OUTPUT??'outputs')+'/'+pack
 const {models}=JSON.parse(readFileSync('art/'+pack+'/manifest.json'))
-const hero=models.find(model=>model.id===(overland?'salt-litter-cart':headwaters?'plait-bast-comb':extraction?'fennec-salt-hods':guilds?'kickwheel-potter':workshops?'alder-flaking-horse':assembly?'articles-pennant':commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
-assert.equal(models.length,overland?20:headwaters?30:extraction?20:guilds?28:workshops?22:assembly?30:commons?20:quarters?28:hearths?22:buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
+const hero=models.find(model=>model.id===(waybills?'dune-sail-trike':overland?'salt-litter-cart':headwaters?'plait-bast-comb':extraction?'fennec-salt-hods':guilds?'kickwheel-potter':workshops?'alder-flaking-horse':assembly?'articles-pennant':commons?'towpath-call-bell':quarters?'cooper-yard-lodging':hearths?'ward-street-gallery':buyersQuay?'quay-bid-fan':marketDay?'salt-sample-counter':husbandry?'grist-hopper':farmstead?'winnowing-team':soundings?'three-crowns-line':roadstead?'boarding-cutter':openwater?'astrolabe-command-barge':'sector-light'))
+assert.equal(models.length,waybills?26:overland?20:headwaters?30:extraction?20:guilds?28:workshops?22:assembly?30:commons?20:quarters?28:hearths?22:buyersQuay?26:marketDay?20:husbandry?27:farmstead?19:soundings?26:roadstead?20:openwater?24:22)
 assert.ok(hero)
 mkdirSync(out,{recursive:true})
 
@@ -97,7 +98,27 @@ try{
   }
   const woods=list.filter(m=>m.primaryPack==='mining-quarrying-forestry')
   if(headwaters)assert.equal(woods.length,50)
-  const checkedModels=headwaters?woods:guilds?crafts:assembly?civic:quarters?housing:models
+  const logistics=list.filter(m=>m.primaryPack==='overland-logistics')
+  if(waybills){
+    const prior=[]
+    for(const [source,count] of [['fieldworks-04',4],['fieldworks-21',20]]){
+      const retained=JSON.parse(readFileSync('art/'+source+'/manifest.json')).models.filter(m=>m.primaryPack==='overland-logistics')
+      assert.equal(retained.length,count)
+      prior.push(...retained)
+    }
+    assert.equal(logistics.length,50)
+    const expected=[...prior,...models]
+    assert.deepEqual(logistics.map(m=>m.id).sort(),expected.map(m=>m.id).sort())
+    for(const m of expected){
+      const row=logistics.find(item=>item.id===m.id)
+      assert.equal(row.sha256,m.sha256)
+      assert.equal(row.iconSha256,m.iconSha256)
+    }
+    const unsigned=captain(f)
+    const pick=actual.find(m=>m.id===hero.id)
+    for(const path of ['/catalog','/catalog/miniatures',pick.original,pick.thumb])assert.equal((await unsigned.request(path)).status,401)
+  }
+  const checkedModels=waybills?logistics:headwaters?woods:guilds?crafts:assembly?civic:quarters?housing:models
   for(const m of checkedModels){
     assert.equal(m.primaryPack,overland?'overland-logistics':extraction?'mining-quarrying-forestry':workshops?'crafting-industry':commons?'civic-services-governance':hearths?'towns-housing':commercePack?'commerce-markets':(farmstead||husbandry)?'farming-husbandry':'naval-harbors')
     const record=list.find(row=>row.id===m.id)
@@ -221,10 +242,10 @@ try{
     const search=page.locator('#asset-search')
     const portraits=[]
     const fleetFilter=page.locator('#asset-filter')
-    if(guilds){
+    if(waybills||guilds){
       // Each expansion is deliberate. The final two rows stay off the page
       // until requested, including their private thumbnail fetches.
-      await fleetFilter.selectOption('pack-crafting-industry')
+      await fleetFilter.selectOption(waybills?'pack-overland-logistics':'pack-crafting-industry')
       assert.equal(await page.locator('#asset-grid figure').count(),24)
       const grid=page.locator('#asset-grid')
       await grid.locator('figure').first().scrollIntoViewIfNeeded()
@@ -232,7 +253,7 @@ try{
       if(width===390){
         const offscreen=await grid.locator('img:not([src])').count()
         assert.ok(offscreen>0&&offscreen<24,'The first page should request only visible thumbnails')
-        console.log('390px workshop first page: '+(24-offscreen)+' thumbnails requested, '+offscreen+' deferred')
+        console.log('390px '+(waybills?'logistics':'workshop')+' first page: '+(24-offscreen)+' thumbnails requested, '+offscreen+' deferred')
       }
       const more=n=>page.getByRole('button',{name:'Show '+n+' more assets',exact:true})
       for(const [next,shown] of [[24,48],[2,50]]){
@@ -241,7 +262,7 @@ try{
         assert.equal(await page.locator('#asset-grid figure').count(),shown)
       }
       const ids=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(a=>new URL(a.href).searchParams.get('original')))
-      assert.deepEqual(ids.sort(),crafts.map(m=>m.id).sort())
+      assert.deepEqual(ids.sort(),(waybills?logistics:crafts).map(m=>m.id).sort())
       await fleetFilter.selectOption('')
     }
     const fleetIds=new Set()
@@ -257,11 +278,17 @@ try{
     assert.equal(await page.locator('#asset-grid figure').count(),1)
     await page.locator('#art-cabinet').evaluate(c=>c.scrollIntoView({block:'start'}))
     await page.waitForFunction(()=>document.querySelector('#asset-grid img')?.naturalWidth>0)
+    if(waybills && width===1180){
+      await fleetFilter.selectOption('pack-overland-logistics')
+      await search.fill(pack)
+      await page.waitForFunction(()=>[...document.querySelectorAll('#asset-grid img')].slice(0,4).every(img=>img.naturalWidth>0))
+      await page.screenshot({path:out+'/editor-desktop.png'})
+    }
     if(width===390){
       await search.fill('')
       if(overland||workshops||extraction){
         await fleetFilter.selectOption(overland?'pack-overland-logistics':extraction?'pack-mining-quarrying-forestry':'pack-crafting-industry')
-        if(overland){
+        if(overland&&!waybills){
           const linked=await page.locator('#asset-grid a[aria-label^="Preview"]').evaluateAll(links=>links.map(link=>new URL(link.href).searchParams.get('original')))
           const prior=['quay-barrow','hamper-yoke','runner-sledge','parcel-sling']
           assert.deepEqual(linked.sort(),[...models.map(row=>row.id),...prior].sort())
@@ -350,8 +377,8 @@ try{
           output.push({size,unique:fingerprints.size,shapeMasks:masks.size,leastInk})
         }
         return output
-      },(headwaters?woods:guilds?crafts:assembly?civic:hearths?housing:commercePack?commerce:husbandry?farming:models).map(m=>m.icon))
-      const expectedMarks=headwaters?50:guilds?50:assembly?50:hearths?50:commercePack?50:husbandry?50:models.length
+      },(waybills?logistics:headwaters?woods:guilds?crafts:assembly?civic:hearths?housing:commercePack?commerce:husbandry?farming:models).map(m=>m.icon))
+      const expectedMarks=waybills?50:headwaters?50:guilds?50:assembly?50:hearths?50:commercePack?50:husbandry?50:models.length
       assert.deepEqual(sizes.map(sample=>sample.unique),[expectedMarks,expectedMarks])
       if(openwater){
         assert.ok(sizes.every(sample=>sample.shapeMasks===expectedMarks),'Check for duplicate mark silhouettes')
@@ -373,7 +400,7 @@ try{
               g.font='14px Georgia';g.fillText(m.name,x,y+49)
             }
             return canvas.toDataURL('image/png').split(',')[1]
-          },{rows:(overland?models:headwaters?woods:extraction?models:guilds?crafts:workshops?models:assembly?civic:commons?models:hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:overland?'Overland transport and logistics':extraction?'Mining, quarrying and forestry':workshops?'Crafting and industry':commons?'Civic services and governance':hearths?'Towns and Housing':'Commerce and Markets'})
+          },{rows:(waybills?logistics:overland?models:headwaters?woods:extraction?models:guilds?crafts:workshops?models:assembly?civic:commons?models:hearths?housing:commerce).map(({name,icon})=>({name,icon})).sort((a,b)=>a.name.localeCompare(b.name)),title:overland?'Overland transport and logistics':extraction?'Mining, quarrying and forestry':workshops?'Crafting and industry':commons?'Civic services and governance':hearths?'Towns and Housing':'Commerce and Markets'})
           writeFileSync(out+(overland?'/logistics-marks.png':extraction?'/extraction-marks.png':workshops?'/workshop-marks.png':commons?'/civic-marks.png':hearths?'/housing-marks.png':'/commerce-marks.png'),Buffer.from(sheet,'base64'))
         }
       }
@@ -395,9 +422,10 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     if(soundings&&width===1180)portraits.push(await boardPortrait(page,hero,out))
     if(width===1180)await page.screenshot({path:out+'/board-desktop.png'})
+    if(waybills&&width===390)await page.screenshot({path:out+'/board-390.png'})
     await annotation.click()
     await page.locator('#art-cabinet').waitFor()
-    const samples=overland?['gorge-transfer-chair','jar-train-camel','stove-cabin-sleigh']:headwaters?['mica-fan-cut','peat-bank','stone-splitter']:extraction?['pollard-stool','frost-vein-adit','rattan-gatherer']:guilds?['alder-flaking-horse','treadle-spinning-wheel','organ-pipe-voicing-chest']:workshops?['snowshoe-lacer','papermakers-deckle-vat']:assembly?['charter-handpress','borough-poll-booth']:commons?['reed-slate-school','water-share-clepsydra']:quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
+    const samples=waybills?['quay-barrow','salt-litter-cart','yoked-marsh-buffalo','wagon-axle-jack','blizzard-handline-guide']:overland?['gorge-transfer-chair','jar-train-camel','stove-cabin-sleigh']:headwaters?['mica-fan-cut','peat-bank','stone-splitter']:extraction?['pollard-stool','frost-vein-adit','rattan-gatherer']:guilds?['alder-flaking-horse','treadle-spinning-wheel','organ-pipe-voicing-chest']:workshops?['snowshoe-lacer','papermakers-deckle-vat']:assembly?['charter-handpress','borough-poll-booth']:commons?['reed-slate-school','water-share-clepsydra']:quarters?['sledwright-through-house','cliff-pocket-village']:hearths?['snowbridge-tenements','floodstep-stilt-home','ward-doorstone']:buyersQuay?['crescent-bid-steps','egg-candling-lamp']:marketDay?['fish-auction-caller','ice-fish-slab']:husbandry?['fell-ram','goblet-vine']:farmstead?['threshing-ring','grain-sidecart','crag-goat']:soundings?(width===390?['wren-sloop','cord-cradle-canoe']:['needle-bow-frigate','wren-sloop','stockfish-rack-smack','cord-cradle-canoe']):roadstead?(width===390?['leadline-surveyor']:['baldachin-muster-ark','ribbonweed-rake','high-quay-stair-ferry']):openwater?(width===390?['salt-sling-lighter']:['fanwing-coastguard','reed-fishwheel','salt-sling-lighter']):width===390?['awning-ferry']:['tideward-escort','lift-net-catamaran','awning-ferry','paddle-tug','channel-buoy']
     for(const id of samples){
       const model=checkedModels.find(m=>m.id===id)
       if(!landPack)await fleetFilter.selectOption('fleet-'+model.subfleet)

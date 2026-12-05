@@ -13,8 +13,8 @@ const manifest=JSON.parse(await readFile(at('.openai/hosting.json'),'utf8'))
 assert.deepEqual(manifest,{d1:target.binding,r2:null,project_id:target.project})
 const inputs=await workerInputs(root)
 const {assets,deskFiles}=inputs
-compactCatalogModels(inputs.desk)
-groupCatalogBodies(inputs.desk)
+const pageCuts=compactCatalogModels(inputs.desk)
+groupCatalogBodies(inputs.desk,pageCuts)
 const bundled=await compileWorker(root,inputs)
 // A contaminated output directory could add files to a native upload. Require an empty or exact prior tree.
 const expected=new Set(['.openai/hosting.json','server/index.js'])

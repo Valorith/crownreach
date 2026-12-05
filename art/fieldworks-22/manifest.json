@@ -1,0 +1,1145 @@
+{
+  "collection": "fieldworks-22",
+  "source": "art/fieldworks-22/models.mjs",
+  "modelSources": [
+    "art/fieldworks-22/dry-roads.mjs",
+    "art/fieldworks-22/wet-roads.mjs",
+    "art/fieldworks-20/terrain-tools.mjs"
+  ],
+  "iconSources": [
+    "world/dry-road-marks.js",
+    "world/wet-road-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "pass-slab-lowboy",
+      "name": "Pass slab lowboy",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "pass-slab-lowboy",
+      "file": "models/pass-slab-lowboy.glb",
+      "iconFile": "icons/pass-slab-lowboy.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "heavy",
+        "stone",
+        "low",
+        "bed",
+        "freight",
+        "bogie"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1308,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.48,
+          0,
+          -0.191
+        ],
+        [
+          0.382,
+          0.45,
+          0.191
+        ]
+      ],
+      "bytes": 92320,
+      "sha256": "3cf86dee7146c1a4dea808ac9354d4245b2970835f19c2c47e6c040bb87c2b4a",
+      "iconSha256": "8fd32be7cf5ad0c5d006e97f397a3bbf887f9b5010070ea2a412602845aa7e94"
+    },
+    {
+      "id": "dune-sail-trike",
+      "name": "Dune sail trike",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "vehicle",
+      "icon": "dune-sail-trike",
+      "file": "models/dune-sail-trike.glb",
+      "iconFile": "icons/dune-sail-trike.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "wind",
+        "mail",
+        "sail",
+        "triangular",
+        "sand",
+        "tricycle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 900,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.383,
+          0,
+          -0.267
+        ],
+        [
+          0.293,
+          0.724,
+          0.267
+        ]
+      ],
+      "bytes": 63380,
+      "sha256": "7df5d93c5f17b40ba32261ab5cf99e6ad75dd9200f6e5ee38e69346d9fe73551",
+      "iconSha256": "8d66811977b34c1e01497e3eb10b5ea5873cb5adb1a33679a72f9b44096b7de8"
+    },
+    {
+      "id": "dispatch-rhea",
+      "name": "Dispatch rhea",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "dispatch-rhea",
+      "file": "models/dispatch-rhea.glb",
+      "iconFile": "icons/dispatch-rhea.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "overland",
+        "swift",
+        "dispatch",
+        "bird",
+        "letter",
+        "satchels"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 724,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.263,
+          0,
+          -0.152
+        ],
+        [
+          0.228,
+          0.644,
+          0.152
+        ]
+      ],
+      "bytes": 29784,
+      "sha256": "f36a651b966e249d0b2cf1920ff63d7f836451f1c235c8e45e7676cfde26efe2",
+      "iconSha256": "5b125a930c48785b07d524013b75acba70397bc3de53670f41f779bb7b56a5dc"
+    },
+    {
+      "id": "amphora-shipping-crate",
+      "name": "Amphora shipping crate",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "amphora-shipping-crate",
+      "file": "models/amphora-shipping-crate.glb",
+      "iconFile": "icons/amphora-shipping-crate.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "fragile",
+        "pottery",
+        "road",
+        "stillage",
+        "collar",
+        "dunnage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1644,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.152
+        ],
+        [
+          0.27,
+          0.402,
+          0.152
+        ]
+      ],
+      "bytes": 46120,
+      "sha256": "0a0bc98f1eff7ef491c34ffb79a13cd41d385b8cc245b84713bf4bda368c0c15",
+      "iconSha256": "0907f1110d2ca06c2d08231aea7eba837c16dae2f466691a1afc3969736351d0"
+    },
+    {
+      "id": "star-road-bivouac",
+      "name": "Star-road bivouac",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "star-road-bivouac",
+      "file": "models/star-road-bivouac.glb",
+      "iconFile": "icons/star-road-bivouac.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "overnight",
+        "caravan",
+        "camp",
+        "ground",
+        "awning"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 448,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.451,
+          0,
+          -0.271
+        ],
+        [
+          0.465,
+          0.515,
+          0.3
+        ]
+      ],
+      "bytes": 32168,
+      "sha256": "6e29d7e921307c5f63b6a2835680ad7aad028ce466e267b74a4f6c40b1f5155f",
+      "iconSha256": "3e2256d4dc4c10ac704e1bce41943fe43cbeaac9e2e430c53299207c1d2fe0bf"
+    },
+    {
+      "id": "caravan-mounting-steps",
+      "name": "Caravan mounting steps",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "caravan-mounting-steps",
+      "file": "models/caravan-mounting-steps.glb",
+      "iconFile": "icons/caravan-mounting-steps.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "boarding",
+        "passenger",
+        "steps",
+        "saddle",
+        "transfer"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 288,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.251,
+          0,
+          -0.19
+        ],
+        [
+          0.253,
+          0.486,
+          0.158
+        ]
+      ],
+      "bytes": 11580,
+      "sha256": "387659aaab9730b6df085be860c7ab3514b4332e08209af509b298bc5c9617f3",
+      "iconSha256": "e8c433540381b01113265d3e0db1e2e27890f8e9cd8aefd041a999ad4ea85f31"
+    },
+    {
+      "id": "nosebag-tender",
+      "name": "Relay nosebag tender",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "nosebag-tender",
+      "file": "models/nosebag-tender.glb",
+      "iconFile": "icons/nosebag-tender.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "relay",
+        "feed",
+        "crew",
+        "grain",
+        "scoop",
+        "tack"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 574,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.295,
+          0,
+          -0.164
+        ],
+        [
+          0.245,
+          0.521,
+          0.2
+        ]
+      ],
+      "bytes": 21548,
+      "sha256": "b94539ca040def45a4b0f742e57950c3bad3bd8d6ea15e4119ec80a461a17f6b",
+      "iconSha256": "ea31e4af226dfa8475e16ce43a1d8d400b7f5c5b35b33624e709a3f2f6d05691"
+    },
+    {
+      "id": "mast-pole-jinker",
+      "name": "Mast pole jinker",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "mast-pole-jinker",
+      "file": "models/mast-pole-jinker.glb",
+      "iconFile": "icons/mast-pole-jinker.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "long",
+        "timber",
+        "spar",
+        "heavy",
+        "axle",
+        "jinker"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 776,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.477,
+          0,
+          -0.211
+        ],
+        [
+          0.438,
+          0.419,
+          0.211
+        ]
+      ],
+      "bytes": 51092,
+      "sha256": "1ece299c4e07b7e712b183846caf46d500cb1ea7a613c444c310df76b18a422a",
+      "iconSha256": "12a033d3819e994700d92f2671fde08a4ef53f2d7d73a0eb4c77f8b51f225cce"
+    },
+    {
+      "id": "cliff-incline-truck",
+      "name": "Cliff incline truck",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "cliff-incline-truck",
+      "file": "models/cliff-incline-truck.glb",
+      "iconFile": "icons/cliff-incline-truck.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "gradient",
+        "cable",
+        "rail",
+        "freight",
+        "trolley"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 486,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.321,
+          0,
+          -0.175
+        ],
+        [
+          0.396,
+          0.525,
+          0.175
+        ]
+      ],
+      "bytes": 28424,
+      "sha256": "d51e96ece5f373a2ac532a617ee97c3b7ad170c71dbd8a5b20e1c7380bb386ba",
+      "iconSha256": "afc80ea376e41aca1b2e1280efc51a328c856025aba320031d453654c00f514a"
+    },
+    {
+      "id": "parcel-turnstile",
+      "name": "Parcel turnstile",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "parcel-turnstile",
+      "file": "models/parcel-turnstile.glb",
+      "iconFile": "icons/parcel-turnstile.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "depot",
+        "collection",
+        "pedestrian",
+        "turnstile"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 252,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.35,
+          0,
+          -0.221
+        ],
+        [
+          0.35,
+          0.398,
+          0.185
+        ]
+      ],
+      "bytes": 12248,
+      "sha256": "2900384f2f0fbadd4fbcba08483cb2061ec9bd4ac494f805b3e5ec8c98a8de01",
+      "iconSha256": "455eb15093d0beaf7103b70d526d13d0e960570cd74daecf8e8b0ce746643b74"
+    },
+    {
+      "id": "coast-postilion",
+      "name": "Coast postilion",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "coast-postilion",
+      "file": "models/coast-postilion.glb",
+      "iconFile": "icons/coast-postilion.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "mounted",
+        "courier",
+        "dispatch",
+        "rider",
+        "road",
+        "post"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1004,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.267,
+          0,
+          -0.131
+        ],
+        [
+          0.255,
+          0.581,
+          0.131
+        ]
+      ],
+      "bytes": 48384,
+      "sha256": "3c4a6361ec7f04cd44639111ab14924c7709e976f2db551467442966eeeee788",
+      "iconSha256": "ae59f0e23fef4b37c59bcf7de3057e13ce881e5ca9a3fe6569c92cdbc68616de"
+    },
+    {
+      "id": "sailcloth-removal-van",
+      "name": "Sailcloth removal van",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "vehicle",
+      "icon": "sailcloth-removal-van",
+      "file": "models/sailcloth-removal-van.glb",
+      "iconFile": "icons/sailcloth-removal-van.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "canopy",
+        "household",
+        "goods",
+        "removals",
+        "freight",
+        "van"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1516,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.433,
+          0,
+          -0.212
+        ],
+        [
+          0.328,
+          0.554,
+          0.212
+        ]
+      ],
+      "bytes": 102200,
+      "sha256": "ff81883e8316bae56fd2bae19b7c55a2829845ad2a622fcc36f0745bcc8573a9",
+      "iconSha256": "5271ae53377ded55ca3be0a5f8b6bcfd93db9d4f3e65ad40490e9b78144f9f7a"
+    },
+    {
+      "id": "lane-loading-gauge",
+      "name": "Covered lane loading gauge",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "lane-loading-gauge",
+      "file": "models/lane-loading-gauge.glb",
+      "iconFile": "icons/lane-loading-gauge.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "freight",
+        "height",
+        "check",
+        "clearance",
+        "gauge",
+        "hanging",
+        "comb"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 336,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.322,
+          0,
+          -0.145
+        ],
+        [
+          0.322,
+          0.592,
+          0.145
+        ]
+      ],
+      "bytes": 19504,
+      "sha256": "0968bd808dc365a55bb58492e86a44d7b4f70289c1ddc343203711b7c9505b9b",
+      "iconSha256": "947ad02c1482845b24752a918b975cb205580639b4285b69bfa8f40ec4548bac"
+    },
+    {
+      "id": "bale-howdah-elephant",
+      "name": "Bale-howdah elephant",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "bale-howdah-elephant",
+      "file": "models/bale-howdah-elephant.glb",
+      "iconFile": "icons/bale-howdah-elephant.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "pack",
+        "train",
+        "elephant",
+        "raised",
+        "cargo",
+        "howdah",
+        "strapped",
+        "bales"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1088,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.407,
+          0,
+          -0.145
+        ],
+        [
+          0.311,
+          0.58,
+          0.145
+        ]
+      ],
+      "bytes": 41552,
+      "sha256": "e16b89034bc15c7cffa152e5bf4cb8d1584c68fd0dd2032f60d513e96f3d8d30",
+      "iconSha256": "6cd1963c110605b29b7bfa7e4c61886d2c4cf79dfb0f4b8cb1a9005f7a93dd45"
+    },
+    {
+      "id": "parasol-wheelbarrow",
+      "name": "Monsoon parcel barrow",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "vehicle",
+      "icon": "parasol-wheelbarrow",
+      "file": "models/parasol-wheelbarrow.glb",
+      "iconFile": "icons/parasol-wheelbarrow.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "single",
+        "wheel",
+        "balanced",
+        "parcels",
+        "shade",
+        "canopy"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 352,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.408,
+          0,
+          -0.219
+        ],
+        [
+          0.402,
+          0.607,
+          0.219
+        ]
+      ],
+      "bytes": 18392,
+      "sha256": "29db09e8be41e38a47f6878376b3d290cb00edc366ecb7d96babc17be059c211",
+      "iconSha256": "fc469d98d1987c6cc2eb568d92aefcef07788e5ad8bcd26dacff8084bd9b1c17"
+    },
+    {
+      "id": "portage-yoke-team",
+      "name": "Canoe portage team",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "portage-yoke-team",
+      "file": "models/portage-yoke-team.glb",
+      "iconFile": "icons/portage-yoke-team.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "overland",
+        "canoe",
+        "carry",
+        "inverted",
+        "hull",
+        "two",
+        "bearers",
+        "portage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 544,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.46,
+          0,
+          -0.135
+        ],
+        [
+          0.454,
+          0.663,
+          0.135
+        ]
+      ],
+      "bytes": 26132,
+      "sha256": "b1934e8a67a8359568afdb8842259ce91e5f505c486c8846e4b710f0665d8b1c",
+      "iconSha256": "74cc01e3ed6cd4e992bc0263aca8f5908e4875f059efdadad755ae288ab45c7f"
+    },
+    {
+      "id": "yoked-marsh-buffalo",
+      "name": "Marsh buffalo team",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "yoked-marsh-buffalo",
+      "file": "models/yoked-marsh-buffalo.glb",
+      "iconFile": "icons/yoked-marsh-buffalo.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "draught",
+        "buffalo",
+        "yoked",
+        "team",
+        "pack",
+        "freight",
+        "broad",
+        "horns"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1568,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.319,
+          0,
+          -0.318
+        ],
+        [
+          0.4,
+          0.36,
+          0.318
+        ]
+      ],
+      "bytes": 72240,
+      "sha256": "c983448eb0177f5486902c84e247a5e23030febf1ae75cb66afc136277c7781b",
+      "iconSha256": "e34060581a3c1dce21e52dc8eadbea1e446043435cea9c07d0f62861b73c787d"
+    },
+    {
+      "id": "corduroy-mat-reel",
+      "name": "Corduroy mat reel",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "corduroy-mat-reel",
+      "file": "models/corduroy-mat-reel.glb",
+      "iconFile": "icons/corduroy-mat-reel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "portable",
+        "road",
+        "roll",
+        "timber",
+        "slats",
+        "mud",
+        "traction"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 648,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.391,
+          0,
+          -0.197
+        ],
+        [
+          0.318,
+          0.381,
+          0.257
+        ]
+      ],
+      "bytes": 35940,
+      "sha256": "92ac3767c533f7846b5648b4ed4d5b7cc7e12f5ce2b068f460cad37a926e1ec1",
+      "iconSha256": "2097789265ca2870582074d93f1d260f2f903e18921f13743ee2ef6ee503528c"
+    },
+    {
+      "id": "folding-ladder-guide",
+      "name": "Folding ladder guide",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "folding-ladder-guide",
+      "file": "models/folding-ladder-guide.glb",
+      "iconFile": "icons/folding-ladder-guide.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "porters",
+        "hinged",
+        "ladder",
+        "trail",
+        "guide",
+        "cargo",
+        "access"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 532,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.143,
+          0,
+          -0.124
+        ],
+        [
+          0.367,
+          0.643,
+          0.141
+        ]
+      ],
+      "bytes": 26280,
+      "sha256": "0f0461a7eb109d4bc129c29846561edb238ff5b855509f4211d98192012cd6a0",
+      "iconSha256": "27d63a9063312fbfbd92e4ce70eaf495d4741143577c06b67ab3237ee1b4f4c7"
+    },
+    {
+      "id": "wagon-axle-jack",
+      "name": "Wagon axle jack",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "wagon-axle-jack",
+      "file": "models/wagon-axle-jack.glb",
+      "iconFile": "icons/wagon-axle-jack.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "roadside",
+        "wheel",
+        "change",
+        "jack",
+        "lifting",
+        "saddle",
+        "and",
+        "chock"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 180,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.224,
+          0,
+          -0.115
+        ],
+        [
+          0.331,
+          0.552,
+          0.205
+        ]
+      ],
+      "bytes": 13304,
+      "sha256": "bffcc40580c02eaee23acf12250d1c729633760a1dcaff618622d69860636bbb",
+      "iconSha256": "26a0a67ffa836c84e3a0066f6d523191c6cf849a2b3b687337dd6393f125e61f"
+    },
+    {
+      "id": "antler-pannier-deer",
+      "name": "Pannier reindeer",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "antler-pannier-deer",
+      "file": "models/antler-pannier-deer.glb",
+      "iconFile": "icons/antler-pannier-deer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "reindeer",
+        "antlers",
+        "saddle",
+        "panniers",
+        "herd",
+        "winter",
+        "trail"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 796,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.314,
+          0,
+          -0.171
+        ],
+        [
+          0.241,
+          0.617,
+          0.171
+        ]
+      ],
+      "bytes": 35156,
+      "sha256": "41712352a01328b55fd4e9ee4ddda1dcf91a031176440f55d75eff0df1eb8162",
+      "iconSha256": "1038bbf338f1325ee528d5d26a96bd3e35eb7c1563a0f4585f35327c7306962c"
+    },
+    {
+      "id": "ice-sail-freighter",
+      "name": "Freight ice yacht",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "ice-sail-freighter",
+      "file": "models/ice-sail-freighter.glb",
+      "iconFile": "icons/ice-sail-freighter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "three",
+        "ice",
+        "runners",
+        "sail",
+        "wind",
+        "freight"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.38,
+          0,
+          -0.236
+        ],
+        [
+          0.275,
+          0.596,
+          0.236
+        ]
+      ],
+      "bytes": 17588,
+      "sha256": "2681d8369a88151c1947ec568b0d085149819b6b58bd3971f0639daea153bee7",
+      "iconSha256": "25364ba5634541ef1ab444f6213643bf5661c318f7071297cec4caf3b9532f15"
+    },
+    {
+      "id": "hide-pole-travois",
+      "name": "Hide pole travois",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "vehicle",
+      "icon": "hide-pole-travois",
+      "file": "models/hide-pole-travois.glb",
+      "iconFile": "icons/hide-pole-travois.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "lashed",
+        "poles",
+        "hide",
+        "bed",
+        "tapered",
+        "hauling",
+        "drag"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 372,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.438,
+          0,
+          -0.232
+        ],
+        [
+          0.393,
+          0.323,
+          0.232
+        ]
+      ],
+      "bytes": 19416,
+      "sha256": "af804ab9754dbfb6831122a625e1233f0ff6fd335a0610500103f52881d3febd",
+      "iconSha256": "5c0b8976d9cddda4155c1ce1f9cb264f0731f3633554fee5ba8299803a7e4e57"
+    },
+    {
+      "id": "drift-door-depot",
+      "name": "Drift-door depot",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "drift-door-depot",
+      "file": "models/drift-door-depot.glb",
+      "iconFile": "icons/drift-door-depot.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "half",
+        "buried",
+        "cache",
+        "depot",
+        "twin",
+        "marker",
+        "flags"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 236,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.282,
+          0,
+          -0.329
+        ],
+        [
+          0.381,
+          0.408,
+          0.264
+        ]
+      ],
+      "bytes": 12352,
+      "sha256": "258de2e219bde89f46321441d078bfb8d108c2a394dee4066584ccc4ee06b51c",
+      "iconSha256": "94828080d3202fe22e93aa35da9e64e1533a120b3a25fc58e190af52c2416e51"
+    },
+    {
+      "id": "ice-haul-windlass",
+      "name": "Ice haul windlass",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-haul-windlass",
+      "file": "models/ice-haul-windlass.glb",
+      "iconFile": "icons/ice-haul-windlass.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "portable",
+        "low",
+        "winch",
+        "rope",
+        "drum",
+        "anchored",
+        "haul"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 544,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.398,
+          0,
+          -0.194
+        ],
+        [
+          0.295,
+          0.487,
+          0.274
+        ]
+      ],
+      "bytes": 29268,
+      "sha256": "38ce1989df6f5218d8288d80c728a4749654185492b4b36645af7520cb037599",
+      "iconSha256": "27a0765310f5ff5b39d36b3793e7e226f90543a27c1049be330a53a5a293ff81"
+    },
+    {
+      "id": "blizzard-handline-guide",
+      "name": "Blizzard handline guide",
+      "category": "Overland Logistics",
+      "primaryPack": "overland-logistics",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "blizzard-handline-guide",
+      "file": "models/blizzard-handline-guide.glb",
+      "iconFile": "icons/blizzard-handline-guide.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-22",
+        "logistics",
+        "parka",
+        "mitt",
+        "guide",
+        "marked",
+        "handline",
+        "freight",
+        "trail"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 796,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.382,
+          0,
+          -0.091
+        ],
+        [
+          0.382,
+          0.508,
+          0.207
+        ]
+      ],
+      "bytes": 28208,
+      "sha256": "7e5debcdf2581c57b0c7816d73fc662d2c4b1452dffb103c122308b22fab3dbb",
+      "iconSha256": "4b95bc5599f86bf6b24c044fea364c1dc299e36744c5ae7ba2ae467529134add"
+    }
+  ]
+}

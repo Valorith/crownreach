@@ -24,7 +24,7 @@ for(const dir of (await readdir(art)).filter(dir=>/^fieldworks-\d+$/.test(dir)).
 }
 desk['/catalog/miniatures']=['application/json',JSON.stringify(cards)]
 const shelfBefore=desk['/catalog/miniatures']
-compactCatalogModels(desk)
+const pageCuts=compactCatalogModels(desk)
 assert.equal(desk['/catalog/miniatures'],shelfBefore)
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 let reused=0
@@ -94,8 +94,9 @@ for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16
 console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); both previous codecs preserved; all 22 corruption cases failed closed.')
 
 // Enforce bounded, independent private pages and verify every final response.
-groupCatalogBodies(desk)
-const inPages=Object.values(desk).filter(e=>e[2]==='vertex-page-gzip')
+groupCatalogBodies(desk,pageCuts)
+const isPaged=e=>['vertex-page-gzip','vertex-layers-gzip'].includes(e[2])
+const inPages=Object.values(desk).filter(isPaged)
 assert.ok(inPages.length>0)
 let maxPage=0
 for(const [path,original] of originals){
@@ -103,9 +104,18 @@ for(const [path,original] of originals){
   const response=await catalogFile(entry,headers,undefined,path,desk)
   assert.equal(response.status,200,path)
   assert.deepEqual(Buffer.from(await response.arrayBuffer()),original)
-  if(entry[2]==='vertex-page-gzip')maxPage=Math.max(maxPage,entry[10])
+  if(isPaged(entry))maxPage=Math.max(maxPage,entry[10])
 }
-const pageEntry=inPages.find(e=>e[8]>0)
+const pageEntry=inPages.find(e=>e[2]==='vertex-layers-gzip'&&e[8].length===6)
+assert.ok(pageEntry)
+for(const slices of [[],[0,1,2],[-1,2],[0,2,1,2],[0,2,4,0],[0,1,2,1,4,1,6,1],[.5,1],[0,pageEntry[10]+1]]){
+  const invalid=pageEntry.slice();invalid[8]=slices
+  assert.equal((await catalogFile(invalid,headers,null,null,desk)).status,503)
+}
+// Historical contiguous page records still return their exact original.
+const oldPage=entry.slice();oldPage[1]=0;oldPage[2]='vertex-page-gzip'
+oldPage.push(0,packed.length,packed.length)
+assert.deepEqual(Buffer.from(await (await catalogFile(oldPage,headers,null,null,{0:entry[1]})).arrayBuffer()),sample)
 for(const [index,value] of [[1,'/catalog/miniatures'],[1,-1],[1,99999],[8,-1],[8,pageEntry[10]],[9,0],[9,pageEntry[3]+1],[10,131073],[10,pageEntry[10]-1],[4,'f'.repeat(64)]]){
   const bad=pageEntry.slice();bad[index]=value
   assert.equal((await catalogFile(bad,headers,null,null,desk)).status,503)
