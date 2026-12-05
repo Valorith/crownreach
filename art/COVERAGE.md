@@ -11,7 +11,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 50 | 50 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 50 | 50 | 0 |
 | Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 50 | 50 | 0 |
-| Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 0 | 0 | 0 |
+| Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 20 | 20 | 0 |
 | Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 4 | 4 | 0 |
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 2 | 2 | 0 |
 | Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 0 | 0 | 0 |

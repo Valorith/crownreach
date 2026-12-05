@@ -1,3 +1,4 @@
+import {drawSaltHods,fennecSaltLots} from './fennec-salt-hods.js'
 import {drawTowpathBell} from './towpath-bell.js'
 import {articlesTile,drawArticlesPennant} from './articles-pennant.js'
 import {drawCooperLodging} from './cooper-lodging.js'
@@ -2089,12 +2090,19 @@ export function wellSaltCart(){
 }
 export function marketLoads(m,factorSite,lift){
   const b=new Surface()
-  let saltRange=null,roseCounter=null
+  let saltRange=null,roseCounter=null,fennecHods=null
   if(m.shoreBed&&m.uplandRack>=1)shoreBed(b,m.shore?.state??(m.uplandRack===2?'covered':'clear'))
   if(lift?.landings)brineLift(b,lift.primed)
   if(m.wellWorks)tamariskWorks(b,m.wellWorks)
   for(const [id,count] of Object.entries({...m.supply,market:m.stock})){
     const p=regionalPosition(ochre.nodes[id]);b.id=id
+    if(id==='fennec'&&fennecSaltLots(m)!==null){
+      const x=p.x-.31,z=p.z-.15,y=marchGround(x,z),firstFace=b.tiles.length
+      const at=([u,h,v])=>[x+u,y+h,z+v]
+      drawSaltHods((a,c,d,ink)=>b.tri(at(a),at(c),at(d),ink),count)
+      fennecHods={firstFace,endFace:b.tiles.length,loads:count}
+      continue
+    }
     if(id==='rose'){
       // Stock is already public. Replace the generic source sacks, so each available lot is shown once.
       const x=p.x+.43,z=p.z+.45,y=marchGround(x,z),firstFace=b.tiles.length
@@ -2158,7 +2166,7 @@ export function marketLoads(m,factorSite,lift){
     beam(b,[x,y+.25,z],[x,y+.20,z],.006,'#94744e')
     rings(b,x,y+.08,z,[[.009,0,.008],[.035,.06,.013],[.019,.11,.01],[.03,.13,.01]],6,'#8fa19a',.2)
   }
-  const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;mesh.userData.roseCounter=roseCounter;mesh.userData.quayBidFan=quayBidFan;return mesh
+  const mesh=b.mesh();mesh.userData.march=true;mesh.userData.rowanSalt=saltRange;mesh.userData.roseCounter=roseCounter;mesh.userData.fennecHods=fennecHods;mesh.userData.quayBidFan=quayBidFan;return mesh
 }
 
 export {Surface,paintedFace,noise,rings,color,beam,corner,perimeter,home,slit,beacon}
