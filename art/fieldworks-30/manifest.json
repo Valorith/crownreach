@@ -1,0 +1,1255 @@
+{
+  "collection": "fieldworks-30",
+  "source": "art/fieldworks-30/models.mjs",
+  "modelSources": [
+    "art/fieldworks-30/habitats.mjs",
+    "art/fieldworks-29/wildlife.mjs"
+  ],
+  "iconSources": [
+    "world/habitat-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "harbour-seal",
+      "name": "Harbour seal",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "harbour-seal",
+      "file": "models/harbour-seal.glb",
+      "iconFile": "icons/harbour-seal.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "haul",
+        "out",
+        "marine",
+        "mammal",
+        "flippers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 752,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.351,
+          0,
+          -0.238
+        ],
+        [
+          0.295,
+          0.316,
+          0.238
+        ]
+      ],
+      "bytes": 55544,
+      "sha256": "3f734819468a392f62027cf104060bbbd726f57d3aeea473f0dd046117551438",
+      "iconSha256": "01c2d310afbf0c24fe8049381200ed48dce49029a4fe8c67f099862baf12fcfc"
+    },
+    {
+      "id": "spearbill-heron",
+      "name": "Spearbill heron",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "spearbill-heron",
+      "file": "models/spearbill-heron.glb",
+      "iconFile": "icons/spearbill-heron.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "wader",
+        "estuary",
+        "folded",
+        "neck"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 652,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.179,
+          0,
+          -0.092
+        ],
+        [
+          0.316,
+          0.511,
+          0.092
+        ]
+      ],
+      "bytes": 48064,
+      "sha256": "f6c5f3f420ae951bfd3d6d58d23222922ddc3ee92e7e0ac9c3044d8b7eeca56c",
+      "iconSha256": "09231c1cefb7816588bda90bf11d8baf5cec837a5bd79bab69dcf65a65ef6499"
+    },
+    {
+      "id": "ribbed-mussel-bed",
+      "name": "Ribbed mussel bed",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "ribbed-mussel-bed",
+      "file": "models/ribbed-mussel-bed.glb",
+      "iconFile": "icons/ribbed-mussel-bed.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "intertidal",
+        "shellfish",
+        "colony"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.229,
+          0,
+          -0.165
+        ],
+        [
+          0.229,
+          0.216,
+          0.165
+        ]
+      ],
+      "bytes": 47828,
+      "sha256": "6dd1ede2b39030d807eb9dc4c7e9cae105496b9f5df0f2f8e8dde7ba07968eb8",
+      "iconSha256": "a04db42b1a2358d9b058fcec061f2df2042beca80f051eb527ec43b7f6bb7e48"
+    },
+    {
+      "id": "sunstar-pool",
+      "name": "Rockpool sunstar",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "sunstar-pool",
+      "file": "models/sunstar-pool.glb",
+      "iconFile": "icons/sunstar-pool.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "rock",
+        "pool",
+        "sea",
+        "star",
+        "radial",
+        "arms"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1004,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.224,
+          0,
+          -0.232
+        ],
+        [
+          0.232,
+          0.09,
+          0.23
+        ]
+      ],
+      "bytes": 66408,
+      "sha256": "dcf962b51dd1580894acc3e66955963ed9451def060df9c67448a6400a297f04",
+      "iconSha256": "cb1611723d48d99c500e2bb698efdcd9a6070ae06bbf147e939b3a9af9011dba"
+    },
+    {
+      "id": "beadlet-anemone",
+      "name": "Beadlet anemone",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "animal",
+      "icon": "beadlet-anemone",
+      "file": "models/beadlet-anemone.glb",
+      "iconFile": "icons/beadlet-anemone.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "intertidal",
+        "attached",
+        "tentacle",
+        "crown"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 732,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.145,
+          0,
+          -0.146
+        ],
+        [
+          0.145,
+          0.267,
+          0.146
+        ]
+      ],
+      "bytes": 22664,
+      "sha256": "084d33b23de4ebfb67afdb24c7d1c7a456b1bfabcbddddc854d5e8ba75697cb1",
+      "iconSha256": "b4c80118cb9695e8a185e8bde05d076419a11ed46aac83cc59c61abecde191da"
+    },
+    {
+      "id": "marsh-glasswort",
+      "name": "Marsh glasswort",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "marsh-glasswort",
+      "file": "models/marsh-glasswort.glb",
+      "iconFile": "icons/marsh-glasswort.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "salt",
+        "marsh",
+        "jointed",
+        "succulent"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1920,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.204,
+          0,
+          -0.077
+        ],
+        [
+          0.197,
+          0.328,
+          0.086
+        ]
+      ],
+      "bytes": 173944,
+      "sha256": "e04c14c17aa2766ec3a25615bd4a5297b7d22be952b649b7b26874ace8bec4cd",
+      "iconSha256": "8b5548caadd69ef79a42388d3ed36a256214cc331b2018c16e13a5a4d54b0fab"
+    },
+    {
+      "id": "ribbon-eelgrass",
+      "name": "Ribbon eelgrass",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "ribbon-eelgrass",
+      "file": "models/ribbon-eelgrass.glb",
+      "iconFile": "icons/ribbon-eelgrass.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "estuary",
+        "seagrass",
+        "underwater",
+        "meadow"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 324,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.149,
+          0,
+          -0.063
+        ],
+        [
+          0.204,
+          0.379,
+          0.131
+        ]
+      ],
+      "bytes": 8116,
+      "sha256": "bb49fdeac3b435130b6f33787c2bdf6a3eaecdd46f25b0c136ffab700a05f74d",
+      "iconSha256": "e03f24b2a06bf4384f57588e35039eee6f5c3540c1c482b94a79ceab2a2c9bfa"
+    },
+    {
+      "id": "saltwind-pine",
+      "name": "Saltwind pine",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "saltwind-pine",
+      "file": "models/saltwind-pine.glb",
+      "iconFile": "icons/saltwind-pine.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "wind",
+        "pruned",
+        "coastal",
+        "evergreen"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 452,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.2,
+          0,
+          -0.15
+        ],
+        [
+          0.322,
+          0.391,
+          0.152
+        ]
+      ],
+      "bytes": 32856,
+      "sha256": "7dc21e7cead69a0771c0b9e792fca05622a9a78792175db70963832f60056bc4",
+      "iconSha256": "e7aaf1ceff9f7f2a80a7a163834bd7997fd2127d093557d21d1f749fda773d21"
+    },
+    {
+      "id": "dusk-fennec",
+      "name": "Dusk fennec",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "dusk-fennec",
+      "file": "models/dusk-fennec.glb",
+      "iconFile": "icons/dusk-fennec.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "fox",
+        "oversized",
+        "ears",
+        "dunes"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 944,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.329,
+          0,
+          -0.1
+        ],
+        [
+          0.235,
+          0.413,
+          0.127
+        ]
+      ],
+      "bytes": 65268,
+      "sha256": "67f79b64f66479f52f6a7669189f8d1bd9fd27dda43709f58b27f6900efa6d1c",
+      "iconSha256": "cabfaed511ef33474481ad302842dd24a8d6bcf363624da8dc556be84d7fc9d6"
+    },
+    {
+      "id": "scimitar-oryx",
+      "name": "Scimitar oryx",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "scimitar-oryx",
+      "file": "models/scimitar-oryx.glb",
+      "iconFile": "icons/scimitar-oryx.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "long",
+        "horned",
+        "antelope",
+        "open",
+        "steppe"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 934,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.203,
+          0,
+          -0.107
+        ],
+        [
+          0.241,
+          0.571,
+          0.107
+        ]
+      ],
+      "bytes": 65012,
+      "sha256": "e37cf436d1188cf65be3bce454a1620802d9b2b4081227762140e2393e588d62",
+      "iconSha256": "9e4371980491e01c12d515e20f2393eb5e2807d4bf10e4d6842efe7c9ac12bb2"
+    },
+    {
+      "id": "frillneck-lizard",
+      "name": "Frillneck lizard",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "frillneck-lizard",
+      "file": "models/frillneck-lizard.glb",
+      "iconFile": "icons/frillneck-lizard.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "sand",
+        "lizard",
+        "spread",
+        "collar"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 490,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.329,
+          0,
+          -0.135
+        ],
+        [
+          0.265,
+          0.253,
+          0.135
+        ]
+      ],
+      "bytes": 28080,
+      "sha256": "83e8bdbadd4cda46db6ebde926b7d5517a22f38ffa1fb66d9e768131c5d08c0b",
+      "iconSha256": "b8214de42ff46b1f316df6ace8b146b8766ae0763c98ad42c9e08e0f3ef9089c"
+    },
+    {
+      "id": "dung-roller",
+      "name": "Dung roller",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "animal",
+      "icon": "dung-roller",
+      "file": "models/dung-roller.glb",
+      "iconFile": "icons/dung-roller.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "dune",
+        "beetle",
+        "nutrient",
+        "cycling"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 452,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.22,
+          0,
+          -0.134
+        ],
+        [
+          0.26,
+          0.238,
+          0.134
+        ]
+      ],
+      "bytes": 27368,
+      "sha256": "cc2f2dc34fe3ff7f0d3d89c6843ba33e402747efbda6e1f1b2fcec258735d233",
+      "iconSha256": "201b909f48594804e67117327bfd8875703f38da505d3f35d4ab971fd5cc6e3a"
+    },
+    {
+      "id": "prickly-pear-clump",
+      "name": "Prickly pear clump",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "prickly-pear-clump",
+      "file": "models/prickly-pear-clump.glb",
+      "iconFile": "icons/prickly-pear-clump.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "flat",
+        "pad",
+        "cactus",
+        "fruit"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1280,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.179,
+          0,
+          -0.05
+        ],
+        [
+          0.173,
+          0.465,
+          0.043
+        ]
+      ],
+      "bytes": 116348,
+      "sha256": "c50b86f86f85089a00f0f5d0c5aa7cb66819c5fd9050725adf63c4f1203d2e9a",
+      "iconSha256": "91bc691d8085e40ad008ec43f19e50693a6611efcd206f46eac19082c0b47d65"
+    },
+    {
+      "id": "sand-morels",
+      "name": "Sand morels",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "sand-morels",
+      "file": "models/sand-morels.glb",
+      "iconFile": "icons/sand-morels.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "dryland",
+        "fungi",
+        "honeycomb",
+        "cap"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1824,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.156,
+          0,
+          -0.124
+        ],
+        [
+          0.142,
+          0.288,
+          0.11
+        ]
+      ],
+      "bytes": 89112,
+      "sha256": "1fa536f1d2abcd3cc8be35c5f147e3c362eaa6bb10ced039ec64fdf1e6f53c5f",
+      "iconSha256": "a6e7f811f0bb009befda3fe7280f45b5d94401777ceaf806296b845dca6ef886"
+    },
+    {
+      "id": "tumbleweed-snare",
+      "name": "Tumbleweed snare",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "tumbleweed-snare",
+      "file": "models/tumbleweed-snare.glb",
+      "iconFile": "icons/tumbleweed-snare.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "wind",
+        "dispersed",
+        "dry",
+        "seed",
+        "skeleton"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 952,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.2,
+          0,
+          -0.2
+        ],
+        [
+          0.197,
+          0.295,
+          0.199
+        ]
+      ],
+      "bytes": 21464,
+      "sha256": "ad665e2761231215bbd77f17bde61b41cc0f2fb094dbd3eb90227d47809bae23",
+      "iconSha256": "8871bc0ec4e74d701499938ce5cb68ff62389977c32ebb46dbc1a3d6fccb49c8"
+    },
+    {
+      "id": "oasis-date-palm",
+      "name": "Oasis date palm",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "oasis-date-palm",
+      "file": "models/oasis-date-palm.glb",
+      "iconFile": "icons/oasis-date-palm.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "oasis",
+        "palm",
+        "arching",
+        "fronds"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2854,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.252,
+          0,
+          -0.251
+        ],
+        [
+          0.252,
+          0.464,
+          0.251
+        ]
+      ],
+      "bytes": 73512,
+      "sha256": "67e9328027f9c8063ee026c505f003553aa2e764d457483024ef9de07aee4e07",
+      "iconSha256": "20ebea323d1fa3b86efefd20652096396ba9932cdf41ea8753650bbf65b1e1a0"
+    },
+    {
+      "id": "armoured-pangolin",
+      "name": "Armoured pangolin",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "armoured-pangolin",
+      "file": "models/armoured-pangolin.glb",
+      "iconFile": "icons/armoured-pangolin.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "forest",
+        "floor",
+        "scaled",
+        "insect",
+        "eater"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 2556,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.322,
+          0,
+          -0.129
+        ],
+        [
+          0.238,
+          0.308,
+          0.129
+        ]
+      ],
+      "bytes": 88104,
+      "sha256": "62fb2da1115ee35d43f9ea36c3988c64398e4ed195295d772c2a7acd7a644b09",
+      "iconSha256": "523c9b57d2c476b4ad93688d186661ffb29a18527ae8b54cd81dbac2e3807e07"
+    },
+    {
+      "id": "saddleback-tapir",
+      "name": "Saddleback tapir",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "saddleback-tapir",
+      "file": "models/saddleback-tapir.glb",
+      "iconFile": "icons/saddleback-tapir.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "forest",
+        "browser",
+        "prehensile",
+        "snout"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1070,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.228,
+          0,
+          -0.117
+        ],
+        [
+          0.254,
+          0.347,
+          0.117
+        ]
+      ],
+      "bytes": 84420,
+      "sha256": "d73599f64dca7590e83b5c8f246f7beedb0f8f521d526216e45282f1f6322272",
+      "iconSha256": "ff2e615393cca52ee951b9dd4fb06fe9db116990f33d50390c4caaaec532deee"
+    },
+    {
+      "id": "glasswing-morpho",
+      "name": "Glasswing morpho",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "glasswing-morpho",
+      "file": "models/glasswing-morpho.glb",
+      "iconFile": "icons/glasswing-morpho.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "canopy",
+        "butterfly",
+        "resting",
+        "wings"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.161,
+          0,
+          -0.212
+        ],
+        [
+          0.16,
+          0.223,
+          0.216
+        ]
+      ],
+      "bytes": 61072,
+      "sha256": "4d06f51dc45d629ac80a50d74a6fcffa9f19f8e8b6eba39ff9f7539c1f4de934",
+      "iconSha256": "e0e04f1761c73f27040a8437b7ca84f057042615c6ff3f2729c27dac0b642c3c"
+    },
+    {
+      "id": "stiltroot-mangrove",
+      "name": "Stiltroot mangrove",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "stiltroot-mangrove",
+      "file": "models/stiltroot-mangrove.glb",
+      "iconFile": "icons/stiltroot-mangrove.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "estuaries",
+        "aerial",
+        "roots",
+        "nursery"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 524,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.193
+        ],
+        [
+          0.207,
+          0.471,
+          0.187
+        ]
+      ],
+      "bytes": 28980,
+      "sha256": "59df965ae733af03890cb7ace3da0e3c3166acf299bc77762e8ee3b6bba9eb7e",
+      "iconSha256": "6e697672971171bec444623e1e29f81649a4a335a95d5293426b8b22e45ad197"
+    },
+    {
+      "id": "nest-cup-fern",
+      "name": "Nest-cup fern",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "nest-cup-fern",
+      "file": "models/nest-cup-fern.glb",
+      "iconFile": "icons/nest-cup-fern.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "epiphyte",
+        "broad",
+        "undivided",
+        "frond",
+        "cup"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 696,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.244,
+          0,
+          -0.253
+        ],
+        [
+          0.207,
+          0.361,
+          0.232
+        ]
+      ],
+      "bytes": 21268,
+      "sha256": "5c40113b091f9bc416ea3c21a290e5b3c307781b9b8cefadac40ad4b1ea70b3e",
+      "iconSha256": "aec1e1423ef69f2c3b0cfbeca26edf5186f534c6cbef0dc5743100c5a2fb216a"
+    },
+    {
+      "id": "lagoon-lily",
+      "name": "Lagoon lily",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "lagoon-lily",
+      "file": "models/lagoon-lily.glb",
+      "iconFile": "icons/lagoon-lily.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "floating",
+        "pad",
+        "white",
+        "water",
+        "flower"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 908,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.227,
+          0,
+          -0.139
+        ],
+        [
+          0.221,
+          0.166,
+          0.144
+        ]
+      ],
+      "bytes": 30436,
+      "sha256": "da3a36efa649f090d4e17e7930e8c3bef28d79f56df3368d76c5af3cf1c220d3",
+      "iconSha256": "39bd6fd6a347ce31a813c65f406eb2b799e8fb992fbadda5a22d0e189ac5d73e"
+    },
+    {
+      "id": "rainband-land-snail",
+      "name": "Rainband land snail",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "Rainward Weald",
+      "kind": "animal",
+      "icon": "rainband-land-snail",
+      "file": "models/rainband-land-snail.glb",
+      "iconFile": "icons/rainband-land-snail.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "leaf",
+        "litter",
+        "gastropod",
+        "spiral",
+        "shell"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 688,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.219,
+          0,
+          -0.095
+        ],
+        [
+          0.22,
+          0.297,
+          0.105
+        ]
+      ],
+      "bytes": 43068,
+      "sha256": "31fc4b5be862573b63fd6d0085e5a08a99d4d5abf0bd76f75c2c7a3e9ec88cfb",
+      "iconSha256": "b448057d1ef964ebc6507bf5ed93669ab9f763e8d0a8d2393271752a89f25de2"
+    },
+    {
+      "id": "ice-edge-walrus",
+      "name": "Ice-edge walrus",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "ice-edge-walrus",
+      "file": "models/ice-edge-walrus.glb",
+      "iconFile": "icons/ice-edge-walrus.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "pinniped",
+        "tusks",
+        "haulout"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 876,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.292,
+          0,
+          -0.197
+        ],
+        [
+          0.278,
+          0.348,
+          0.197
+        ]
+      ],
+      "bytes": 74776,
+      "sha256": "f84db668ef88361b3cbe05ba568300ffd7e78b01af0bfc7a55de5a80e6785730",
+      "iconSha256": "4c7b9b9be5de5f952685865e3525da79a1bc0d5ec8ba569ad2bbeec6a4069a56"
+    },
+    {
+      "id": "snowy-owl",
+      "name": "Snowy owl",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "snowy-owl",
+      "file": "models/snowy-owl.glb",
+      "iconFile": "icons/snowy-owl.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "tundra",
+        "raptor",
+        "facial",
+        "discs"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 984,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.133,
+          0,
+          -0.137
+        ],
+        [
+          0.179,
+          0.442,
+          0.137
+        ]
+      ],
+      "bytes": 88072,
+      "sha256": "b6d43f3a6be0354f620477cd7198c4fe5e9ff3d18e5b13e2ee718f79a8d619f9",
+      "iconSha256": "355902fb0ce93e74da4e01da4a3b93ce7244f149732505a8b0390d469326f9b6"
+    },
+    {
+      "id": "lichenland-caribou",
+      "name": "Lichenland caribou",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "lichenland-caribou",
+      "file": "models/lichenland-caribou.glb",
+      "iconFile": "icons/lichenland-caribou.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "migratory",
+        "grazer",
+        "branched",
+        "antlers"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1062,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.201,
+          0,
+          -0.143
+        ],
+        [
+          0.241,
+          0.543,
+          0.143
+        ]
+      ],
+      "bytes": 67912,
+      "sha256": "c19d770b2a81bdeeb71e35dbbe3fd8ed1f1760109b3c98607b62eb6d2e9b07fc",
+      "iconSha256": "e17dfb0c1795034ef258d820c90371536e212a7383991ca91e277a70a3d0e71b"
+    },
+    {
+      "id": "gravel-redd-char",
+      "name": "Gravel-redd char",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "animal",
+      "icon": "gravel-redd-char",
+      "file": "models/gravel-redd-char.glb",
+      "iconFile": "icons/gravel-redd-char.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "cold",
+        "stream",
+        "fish",
+        "spawning",
+        "gravel",
+        "cutaway"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 622,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.243,
+          0,
+          -0.102
+        ],
+        [
+          0.235,
+          0.249,
+          0.102
+        ]
+      ],
+      "bytes": 47348,
+      "sha256": "2553233a6ce1324a28e8f5c7c80373d7948a7efae1c6a0552f45dcaf4d3e3c6e",
+      "iconSha256": "e9b2bd205e5ecd22e0aef5c9dba8a73c6c329ac560086e248908e3b924fbcd50"
+    },
+    {
+      "id": "prostrate-willow",
+      "name": "Prostrate willow",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "prostrate-willow",
+      "file": "models/prostrate-willow.glb",
+      "iconFile": "icons/prostrate-willow.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "tundra",
+        "creeping",
+        "shrub",
+        "catkins"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 880,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.246,
+          0,
+          -0.215
+        ],
+        [
+          0.224,
+          0.155,
+          0.182
+        ]
+      ],
+      "bytes": 42040,
+      "sha256": "3112f136f7588355429634be4d3a1e3ef80c0981f672a289388007a04819c824",
+      "iconSha256": "832f251699bf4a593cae51075413ab3659a00902863f56c7d936824ada1ca671"
+    },
+    {
+      "id": "antler-lichen",
+      "name": "Antler lichen",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "antler-lichen",
+      "file": "models/antler-lichen.glb",
+      "iconFile": "icons/antler-lichen.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "tundra",
+        "branched",
+        "lichen",
+        "forage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 816,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.148,
+          0,
+          -0.145
+        ],
+        [
+          0.148,
+          0.266,
+          0.145
+        ]
+      ],
+      "bytes": 19124,
+      "sha256": "cf93cd7e73744b7942b9716ef19672251aed382000652b9bb31fef8e2ecdd00a",
+      "iconSha256": "75586caaf6be85a0a0a46552aac91fa8205af353d07aa6a1b5909c89f39a72e5"
+    },
+    {
+      "id": "polar-poppy",
+      "name": "Polar poppy",
+      "category": "Flora and wildlife",
+      "primaryPack": "flora-wildlife",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "polar-poppy",
+      "file": "models/polar-poppy.glb",
+      "iconFile": "icons/polar-poppy.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-30",
+        "wildlife",
+        "rocky",
+        "tundra",
+        "cup",
+        "flowers",
+        "seed",
+        "pod"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 936,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.143,
+          0,
+          -0.12
+        ],
+        [
+          0.139,
+          0.365,
+          0.116
+        ]
+      ],
+      "bytes": 37780,
+      "sha256": "1ff4fe00fb44cce9f3deb485e63f3c2d69a2612ecf837540f9757fa4ca1155c2",
+      "iconSha256": "a2ef5e8722ac25276bb76eea23ee381772aacfbecc921e3f3d39f9710949f9ec"
+    }
+  ]
+}

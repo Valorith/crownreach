@@ -193,3 +193,5 @@ export const pieces=[
   }
 }]
 ]
+
+export {egg, stroke, stem, leaf, pair, eye, birdFeet}
