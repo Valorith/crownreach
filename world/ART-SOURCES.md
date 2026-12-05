@@ -97,7 +97,7 @@ The original private watch beacon in `world/coast-mesh.js` is a timber tripod wi
 
 ### Free-port mooring ring
 
-The brass hoop, crossed slats and two timber uprights are original procedural geometry in `world/coast-mesh.js` (`harbourRing`). `world/coast-camera.js` places the marker on the selected port’s shoreline and removes it when the survey closes. The anchor pictogram and port dial use `world/deck.js`, `world/chart.html` and `world/deck.css`. The readings come from `world/engine.mjs`. No external model, image or texture is needed for this addition.
+The original Fieldworks 25 harbour diopter in `world/mooring-sight.js` supplies the brass aperture, timber legs and crossed slats for both the catalogue and the selected port. `harbourRing` seats it on the terrain beside the port. `world/coast-camera.js` removes it when the survey closes. The anchor pictogram and port dial use `world/deck.js`, `world/chart.html` and `world/deck.css`. The readings come from `world/engine.mjs`. No external model, image or texture is needed for this addition.
 
 On the 390 px capture the crossed slats sit in silhouette against the water beyond the tower. The compact dial leaves both the tower and landing pier visible, using the object-side feedback previously reviewed in [ThinMatrix’s HomeGrown at 8:34](https://youtu.be/WTUB5HXJs94?t=514).
 

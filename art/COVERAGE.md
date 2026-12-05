@@ -14,7 +14,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 50 | 50 | 0 |
 | Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 50 | 50 | 0 |
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 50 | 50 | 0 |
-| Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 0 | 0 | 0 |
+| Exploration, Diplomacy and Frontiers | Surveyors, envoys, expedition stores, boundary posts, field stations | 50 | 20 | 20 | 0 |
 | Terrain and Landmarks | Coastal headlands, desert escarpments, ice leads, river bends, forest passes | 50 | 0 | 0 | 0 |
 | Flora and Wildlife | Coastal nesting sites, salt-tolerant shrubs, alpine herds, canopy plants, wetland fauna | 50 | 0 | 0 | 0 |
 | Weather, Disasters and Recovery | Flood preparedness, snow breaks, dust shelters, storm aftermath, repair crews | 50 | 0 | 0 | 0 |

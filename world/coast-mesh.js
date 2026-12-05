@@ -1,3 +1,4 @@
+import {drawMooringSight} from './mooring-sight.js'
 import {drawBrineFloat} from '/brine-float.js'
 import {drawSaltLitterCart} from './salt-litter-cart.js'
 import {drawSaltHods,fennecSaltLots} from './fennec-salt-hods.js'
@@ -2301,7 +2302,7 @@ function millCartway(b,site,dispatched){
   const dx=depot.x-ground.x-plot.x*hexRadius,dz=depot.z-ground.z-plot.z*hexRadius
   const bearing=Math.atan2(dz*c+dx*s,dx*c-dz*s)
   const forward=[Math.cos(bearing),Math.sin(bearing)],normal=[-forward[1],forward[0]]
-  // Run a siding along the faÃ§ade. Its inbound end serves the stone yard and
+  // Run a siding along the faÃƒÆ’Ã‚Â§ade. Its inbound end serves the stone yard and
   // its outbound end faces the depot; neither traffic nor sacks sit on the door.
   const side=normal[1]>=0?1:-1
   const origin=[normal[0]*.51*side,normal[1]*.51*side]
@@ -2506,19 +2507,16 @@ export function coastalWatch(tile){
 }
 
 export function harbourRing(id,occupied){
-  const b=new Surface(),p=geography[id],side=shoreSide(id)??[.6,.1]
-  const x=p.x+side[0]*.86,z=p.z+side[1]*.86,y=p.y,at=(u,h,v)=>[x+u,y+h,z+v]
+  const b=new Surface(),p=geography[id],{edge,mid}=landProfile(p),ground=walkGround(p,edge,mid)
+  // The former stake shared the pier centreline, behind the survey controls.
+  // Stand on the grassy shoulder outside the ring of cottages. On west-facing
+  // piers use the southern shoulder so the telescope never sits on the stairs.
+  const westPier=(shoreSide(id)?.[0]??0)<-.8
+  const x=westPier?-.24:-.85,z=westPier?1.04:.36,scale=.67
+  const base=ground(x,z,0)[1]
+  const at=([u,h,v])=>h===0?ground(x+u*scale,z+v*scale,-.003):
+    [p.x+x+u*scale,base+h*scale,p.z+z+v*scale]
   b.id=id
-  // A portable harbor survey mark: an open brass ring, or two slats across its opening.
-  for(const dx of [-.18,.18]){
-    beam(b,at(dx,-.03,.06),at(dx,.48,.02),.040,'#7f5d42')
-    beam(b,at(dx,.04,-.16),at(dx,.30,.02),.026,'#957351')
-  }
-  beam(b,at(-.26,.42,.02),at(.26,.42,.02),.05,'#4b7976')
-  const rim=i=>{const a=i*Math.PI/6;return at(Math.cos(a)*.21,.67+Math.sin(a)*.21,.035)}
-  for(let i=0;i<12;i++)beam(b,rim(i),rim(i+1),.038,i<6?'#efc47c':'#b7894d')
-  if(occupied){
-    for(const d of [-1,1])beam(b,at(-.15,.67-d*.13,.052),at(.15,.67+d*.13,.052),.028,'#8b5544')
-  }
+  drawMooringSight((a,c,r,ink)=>beam(b,at(a),at(c),r*scale,ink),occupied)
   return b.mesh()
 }

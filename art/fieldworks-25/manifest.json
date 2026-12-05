@@ -1,0 +1,834 @@
+{
+  "collection": "fieldworks-25",
+  "source": "art/fieldworks-25/models.mjs",
+  "boardSource": "world/mooring-sight.js",
+  "modelSources": [
+    "art/fieldworks-25/frontiers.mjs",
+    "art/fieldworks-20/terrain-tools.mjs"
+  ],
+  "iconSources": [
+    "world/frontier-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "harbour-diopter",
+      "name": "Harbour diopter",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "harbour-diopter",
+      "file": "models/harbour-diopter.glb",
+      "iconFile": "icons/harbour-diopter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "charter",
+        "mooring",
+        "aperture",
+        "survey"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Mooring comparison sight on the ordinary board; open catalogue pose",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.253
+        ],
+        [
+          0.255,
+          0.879,
+          0.262
+        ]
+      ],
+      "bytes": 34104,
+      "sha256": "43c7a719922acee6a8e5f8bc9d6b21a9de6c0d1b9c866289a6a541193265403e",
+      "iconSha256": "2060b5bae6a1f97e1726ffe591b6798e08309937e3e27ca4c5730ab48668472b"
+    },
+    {
+      "id": "tide-chart-drafter",
+      "name": "Tide chart drafter",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "tide-chart-drafter",
+      "file": "models/tide-chart-drafter.glb",
+      "iconFile": "icons/tide-chart-drafter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "chartist",
+        "parchment",
+        "plane",
+        "table"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 588,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.278,
+          0,
+          -0.212
+        ],
+        [
+          0.32,
+          0.508,
+          0.181
+        ]
+      ],
+      "bytes": 37040,
+      "sha256": "ceaf47e9ac5b18070f36902601c4743a8e5372ad0abb492dc7808f1d50d2644e",
+      "iconSha256": "6498173c20f99ead65796a27d43e1ae4bfcad4300474087f29cf4b9377b8ae5d"
+    },
+    {
+      "id": "parley-fly",
+      "name": "Parley fly",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "parley-fly",
+      "file": "models/parley-fly.glb",
+      "iconFile": "icons/parley-fly.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "meeting",
+        "awning",
+        "audience",
+        "stools"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 720,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.401,
+          0,
+          -0.248
+        ],
+        [
+          0.401,
+          0.527,
+          0.329
+        ]
+      ],
+      "bytes": 54852,
+      "sha256": "0eaf23dc6c332dfa9d86431c14d22af8cf0a8d3667358d43b855cdb665bcc52c",
+      "iconSha256": "a1f75327dcfe46adf3cf4815944569a3abf0cb26879dfa54b31ee514cce66f60"
+    },
+    {
+      "id": "leadline-field-case",
+      "name": "Leadline field case",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "leadline-field-case",
+      "file": "models/leadline-field-case.glb",
+      "iconFile": "icons/leadline-field-case.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "case",
+        "sampling",
+        "coast",
+        "sounding"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1248,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.275,
+          0,
+          -0.152
+        ],
+        [
+          0.275,
+          0.379,
+          0.187
+        ]
+      ],
+      "bytes": 59256,
+      "sha256": "6d55e47d182344928577af2e05baeac2bc6bf5ae36170d2ecdcf18c8ebe4f965",
+      "iconSha256": "68c103cc9c9649e51f87042900582653d4f68f19360dd75eff33f8a9792a1438"
+    },
+    {
+      "id": "horizon-armillary",
+      "name": "Horizon armillary",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "horizon-armillary",
+      "file": "models/horizon-armillary.glb",
+      "iconFile": "icons/horizon-armillary.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "survey",
+        "celestial",
+        "rings",
+        "meridian"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 512,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.167
+        ],
+        [
+          0.27,
+          0.704,
+          0.167
+        ]
+      ],
+      "bytes": 16700,
+      "sha256": "7361b2b4d0394392ebe1ea2fd1a3ac09c3465e6f40a3e29674c67c8393c1d3a2",
+      "iconSha256": "0fdc6b794be12432f3f1611a9734cac111d3746a35dac70185e87ab74f0d4676"
+    },
+    {
+      "id": "shadow-fan-dial",
+      "name": "Shadow fan dial",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "shadow-fan-dial",
+      "file": "models/shadow-fan-dial.glb",
+      "iconFile": "icons/shadow-fan-dial.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "sun",
+        "azimuth",
+        "index",
+        "stations"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 328,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.36
+        ],
+        [
+          0.36,
+          0.44,
+          0.36
+        ]
+      ],
+      "bytes": 15792,
+      "sha256": "039705293f54b2fbbe5a66653a9c1d55cc0c28c0e7f43d224295c13b27a190c3",
+      "iconSha256": "fc62aabd415fc66b04bed1960d6851d17e8e4dd1a96562cb2005732ed073782e"
+    },
+    {
+      "id": "wadi-flash-mirror",
+      "name": "Wadi flash mirror",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "wadi-flash-mirror",
+      "file": "models/wadi-flash-mirror.glb",
+      "iconFile": "icons/wadi-flash-mirror.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "mirror",
+        "rendezvous",
+        "tripod",
+        "sighting"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 160,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.232,
+          0,
+          -0.281
+        ],
+        [
+          0.252,
+          0.757,
+          0.203
+        ]
+      ],
+      "bytes": 10600,
+      "sha256": "1a7c0e7cd3cf6a5c6a23919a86479415e7435caad246ccafb1665c735789d287",
+      "iconSha256": "037c7da2ba92e2500f566d16e6125218d884bb78532d80e4d9aad0c63ff2d267"
+    },
+    {
+      "id": "guest-water-carpet",
+      "name": "Guest water carpet",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "guest-water-carpet",
+      "file": "models/guest-water-carpet.glb",
+      "iconFile": "icons/guest-water-carpet.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "hospitality",
+        "audience",
+        "jug",
+        "cushions"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 812,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.353,
+          0,
+          -0.225
+        ],
+        [
+          0.353,
+          0.263,
+          0.225
+        ]
+      ],
+      "bytes": 42700,
+      "sha256": "1cc1441395d27d52c5e774f6fec044400bb639fce61244dec9b7dea0d777c391",
+      "iconSha256": "114cab95932cfd2d810209266d3c58bec9acc98946c3a35daeab10c7e171358c"
+    },
+    {
+      "id": "shale-ledge-bivouac",
+      "name": "Shale ledge bivouac",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "shale-ledge-bivouac",
+      "file": "models/shale-ledge-bivouac.glb",
+      "iconFile": "icons/shale-ledge-bivouac.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "expedition",
+        "shelter",
+        "awning",
+        "rock"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 356,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.379,
+          0,
+          -0.287
+        ],
+        [
+          0.324,
+          0.349,
+          0.272
+        ]
+      ],
+      "bytes": 30720,
+      "sha256": "1018dd7702fd5de711d0c71f027b9b9e6da88b9ebc3bf025d05a2a3c168c9f9a",
+      "iconSha256": "31e257dc3da8f9fca0f02fd1e2526ea9b699eaa432d0797e49acaedbafee28d3"
+    },
+    {
+      "id": "window-cairn",
+      "name": "Window cairn",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Ochre March",
+      "kind": "scenery",
+      "icon": "window-cairn",
+      "file": "models/window-cairn.glb",
+      "iconFile": "icons/window-cairn.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "sightline",
+        "notch",
+        "desert",
+        "marker"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 260,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.265,
+          0,
+          -0.176
+        ],
+        [
+          0.267,
+          0.563,
+          0.158
+        ]
+      ],
+      "bytes": 24532,
+      "sha256": "cc725c87e6e652487186fc9f6e8c10c8d6fc70e7cead808c1bd5c7d30efa94e8",
+      "iconSha256": "0941417eb6d974091bd301140895a0ffdc56e4ecb63934cd50f643094c05691e"
+    },
+    {
+      "id": "canopy-listening-hide",
+      "name": "Canopy listening hide",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "canopy-listening-hide",
+      "file": "models/canopy-listening-hide.glb",
+      "iconFile": "icons/canopy-listening-hide.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "wildlife",
+        "field",
+        "blind",
+        "observation"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 640,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.32,
+          0,
+          -0.165
+        ],
+        [
+          0.32,
+          0.55,
+          0.195
+        ]
+      ],
+      "bytes": 55048,
+      "sha256": "cbc859a2a3d6e8b0c474f9a70e3181497a146bd249a916d2070d8455b634fd96",
+      "iconSha256": "013c75d02dddcaff2c6fc791346c7b1ee3b364628609fdd21bb3f76f3c071117"
+    },
+    {
+      "id": "botanist-field-press",
+      "name": "Botanist field press",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "botanist-field-press",
+      "file": "models/botanist-field-press.glb",
+      "iconFile": "icons/botanist-field-press.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "specimen",
+        "botanical",
+        "leaves",
+        "press"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 712,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.24,
+          0,
+          -0.145
+        ],
+        [
+          0.32,
+          0.542,
+          0.145
+        ]
+      ],
+      "bytes": 59064,
+      "sha256": "8f6c0cb90ddb2c71b7d829b6524ab52e038e9fdf710780b2977b493a964f16af",
+      "iconSha256": "676859cb56e38b4d85d1c2ccc0a5342c89f5d78a9cfe743c13f4070a14b85250"
+    },
+    {
+      "id": "river-knot-chart",
+      "name": "River knot chart",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "river-knot-chart",
+      "file": "models/river-knot-chart.glb",
+      "iconFile": "icons/river-knot-chart.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "wayfinding",
+        "cord",
+        "map",
+        "bends"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 652,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.302,
+          0,
+          -0.032
+        ],
+        [
+          0.302,
+          0.58,
+          0.052
+        ]
+      ],
+      "bytes": 27536,
+      "sha256": "1b0c0686dab28bc98f9b9b18180d38d2d4fe5132e4cb95a52e0c80efa59b5b6c",
+      "iconSha256": "201f7594b7cd51f971d557bcc132700f7e959d31a0472341d9dd64a237033ce1"
+    },
+    {
+      "id": "rainfly-hammock",
+      "name": "Rainfly hammock",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "rainfly-hammock",
+      "file": "models/rainfly-hammock.glb",
+      "iconFile": "icons/rainfly-hammock.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "field",
+        "camp",
+        "suspended",
+        "berth"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 324,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.375,
+          0,
+          -0.17
+        ],
+        [
+          0.375,
+          0.594,
+          0.17
+        ]
+      ],
+      "bytes": 22888,
+      "sha256": "d0df16ee0e6530dc7e3420aaa00055bbf4c7ed72dc5e4e67026db55ee91f8487",
+      "iconSha256": "b14b47b18492b2e0c9e0ef591e1a23e8846480ff2209199ec2df88ce0ae330b9"
+    },
+    {
+      "id": "shell-token-envoy",
+      "name": "Shell-token envoy",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "shell-token-envoy",
+      "file": "models/shell-token-envoy.glb",
+      "iconFile": "icons/shell-token-envoy.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "diplomacy",
+        "token",
+        "messenger"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 780,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.302,
+          0,
+          -0.119
+        ],
+        [
+          0.187,
+          0.533,
+          0.125
+        ]
+      ],
+      "bytes": 35584,
+      "sha256": "84adcdb0a804a5e1eaa2720a8ea09d833395c6d2569bd0ae06bcc845b48457f8",
+      "iconSha256": "ad18b51fbe3635ef0dd018024f2827006a18c4f851e62b4d5b937fea9511bdad"
+    },
+    {
+      "id": "crescent-snow-bivvy",
+      "name": "Crescent snow bivvy",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "crescent-snow-bivvy",
+      "file": "models/crescent-snow-bivvy.glb",
+      "iconFile": "icons/crescent-snow-bivvy.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "expedition",
+        "shelter",
+        "windbreak"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1504,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.342,
+          0,
+          -0.294
+        ],
+        [
+          0.341,
+          0.393,
+          0.199
+        ]
+      ],
+      "bytes": 130268,
+      "sha256": "43b0a4e2653856233fc7fc3ebf76f159426c99f534fe896a40594d60bba5e729",
+      "iconSha256": "9f89e02075e96d56f9ef4e4f721b6185801565ba9cce1d662067c9f832582455"
+    },
+    {
+      "id": "ice-core-cradle",
+      "name": "Ice-core cradle",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "ice-core-cradle",
+      "file": "models/ice-core-cradle.glb",
+      "iconFile": "icons/ice-core-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "research",
+        "samples",
+        "strata",
+        "field"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 484,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.31,
+          0,
+          -0.165
+        ],
+        [
+          0.277,
+          0.36,
+          0.165
+        ]
+      ],
+      "bytes": 38544,
+      "sha256": "793ecab84caa4cce3b8645fe4cac54d13444450d6142eedeff2b00814fd77b57",
+      "iconSha256": "ac3499744528c3f1f80fed5f833f4588ef8d75f0a186f35187123ca89bf534fe"
+    },
+    {
+      "id": "polar-sky-fan",
+      "name": "Polar sky fan",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "polar-sky-fan",
+      "file": "models/polar-sky-fan.glb",
+      "iconFile": "icons/polar-sky-fan.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "observation",
+        "survey",
+        "quadrant",
+        "sky"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 518,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.282,
+          0,
+          -0.156
+        ],
+        [
+          0.282,
+          0.643,
+          0.141
+        ]
+      ],
+      "bytes": 29272,
+      "sha256": "89e53204263230da65f82bca58bd00701d63efb5ca07517c6be27272c9b6307d",
+      "iconSha256": "18ad545066d0b78e4caa024fc9e7a02850ef777fd35c22c2df1b330c7934abb0"
+    },
+    {
+      "id": "paired-fog-pennons",
+      "name": "Paired fog pennons",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "paired-fog-pennons",
+      "file": "models/paired-fog-pennons.glb",
+      "iconFile": "icons/paired-fog-pennons.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "boundary",
+        "flags",
+        "winter",
+        "visibility"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 172,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.273,
+          0,
+          -0.098
+        ],
+        [
+          0.308,
+          0.67,
+          0.088
+        ]
+      ],
+      "bytes": 14152,
+      "sha256": "7bfdcd7d6061f9f7b0f0d282cbaf5d764ea3b98083caa2850c4a35aaa0f2b242",
+      "iconSha256": "3997fbfc3f795b0552b8fa12d7d756dd1f1c45cfe038b423cb0d4e44df322a67"
+    },
+    {
+      "id": "snow-profile-trench",
+      "name": "Snow profile trench",
+      "category": "Frontiers",
+      "primaryPack": "exploration-diplomacy-frontiers",
+      "region": "White Reach",
+      "kind": "scenery",
+      "icon": "snow-profile-trench",
+      "file": "models/snow-profile-trench.glb",
+      "iconFile": "icons/snow-profile-trench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-25",
+        "frontiers",
+        "research",
+        "snowpack",
+        "sample",
+        "section",
+        "ladder"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 732,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.215
+        ],
+        [
+          0.112,
+          0.385,
+          0.243
+        ]
+      ],
+      "bytes": 59636,
+      "sha256": "81ae185baa5db17e7574eaf17aad3280b2629ef934fb401c32bc161426f65cf6",
+      "iconSha256": "1d224cb53058b209b292c51d820bc9d1fc185c746d0e31dc11d626e7cc9a59c5"
+    }
+  ]
+}
