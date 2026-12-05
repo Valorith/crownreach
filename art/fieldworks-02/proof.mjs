@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--waterworks',23,'CIVIL ENGINEERING AND WATERWORKS','watercourses'],
   ['--waybills',22,'OVERLAND TRANSPORT AND LOGISTICS','waybills'],
   ['--road-train',21,'OVERLAND TRANSPORT AND LOGISTICS','road-train'],
   ['--headwaters',20,'MINING, QUARRYING AND FORESTRY','headwaters-and-highcuts'],

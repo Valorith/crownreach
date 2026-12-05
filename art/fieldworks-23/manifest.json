@@ -1,0 +1,803 @@
+{
+  "collection": "fieldworks-23",
+  "source": "art/fieldworks-23/models.mjs",
+  "modelSources": [
+    "art/fieldworks-23/waterworks.mjs",
+    "art/fieldworks-20/terrain-tools.mjs"
+  ],
+  "boardSource": "world/brine-float.js",
+  "iconSources": [
+    "world/watercourse-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "tide-flap-outfall",
+      "name": "Tide flap outfall",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "tide-flap-outfall",
+      "file": "models/tide-flap-outfall.glb",
+      "iconFile": "icons/tide-flap-outfall.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "tide",
+        "drainage",
+        "flap"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 116,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.38,
+          0,
+          -0.31
+        ],
+        [
+          0.37,
+          0.439,
+          0.31
+        ]
+      ],
+      "bytes": 9000,
+      "sha256": "1e345794e69c405039f2d7f4960127fda5976dcd7c7632a133a8b034afbe7e1c",
+      "iconSha256": "e9e55ed5176aeada0259052b20dde07cb40f64e7724438d736c0b4b08bcd9f3f"
+    },
+    {
+      "id": "oak-stoplog-gate",
+      "name": "Oak stoplog gate",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "oak-stoplog-gate",
+      "file": "models/oak-stoplog-gate.glb",
+      "iconFile": "icons/oak-stoplog-gate.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "sluice",
+        "stoplogs"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.093
+        ],
+        [
+          0.36,
+          0.73,
+          0.083
+        ]
+      ],
+      "bytes": 18132,
+      "sha256": "090ecd91dca69572e71cf12b4f9d38765b617ccfda6b2f67ed31bdbc3f62a7c7",
+      "iconSha256": "83a2dc030306ee5a71c749914fb9724cb03f71cfb53368b3545ab7f0230f18cf"
+    },
+    {
+      "id": "turf-dike-section",
+      "name": "Turf dike",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Tern March",
+      "kind": "scenery",
+      "icon": "turf-dike-section",
+      "file": "models/turf-dike-section.glb",
+      "iconFile": "icons/turf-dike-section.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "dike",
+        "embankment"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 278,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.46,
+          0,
+          -0.17
+        ],
+        [
+          0.46,
+          0.401,
+          0.256
+        ]
+      ],
+      "bytes": 23472,
+      "sha256": "bd3b9336e68b35c5b81c3243eafde6e39e5ca9169ee7b7f4e488a06395e9c65d",
+      "iconSha256": "d816292831c2c5a9321b4cbcc832e9f17c201f0ed05bf23e78938cc1792c4b81"
+    },
+    {
+      "id": "wrack-interceptor",
+      "name": "Wrack interceptor",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "wrack-interceptor",
+      "file": "models/wrack-interceptor.glb",
+      "iconFile": "icons/wrack-interceptor.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "wrack",
+        "screen",
+        "debris"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 216,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.37,
+          0,
+          -0.244
+        ],
+        [
+          0.34,
+          0.354,
+          0.244
+        ]
+      ],
+      "bytes": 13408,
+      "sha256": "7b0116c1384be3d2812f44c956e51fcb53f7ba2e4a11599a2017b7ee80ff2f23",
+      "iconSha256": "7df399ce21c905e8875cdbc36731e96930dabb1480048b7ce2100db9233f9e0d"
+    },
+    {
+      "id": "pivot-walk",
+      "name": "Pivot walk",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Tern March",
+      "kind": "structure",
+      "icon": "pivot-walk",
+      "file": "models/pivot-walk.glb",
+      "iconFile": "icons/pivot-walk.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "footbridge",
+        "swing"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 236,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.42,
+          0,
+          -0.15
+        ],
+        [
+          0.416,
+          0.438,
+          0.15
+        ]
+      ],
+      "bytes": 14052,
+      "sha256": "469e103575df1f21673c7cfa7ec7cb7083c813b996c2cf297d0a49751dbedf68",
+      "iconSha256": "314f03dd4c1c8a3008d9bc63374c82d1f4ec568341549c90a550d98d28747d4f"
+    },
+    {
+      "id": "siphon-saddle",
+      "name": "Siphon saddle",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "siphon-saddle",
+      "file": "models/siphon-saddle.glb",
+      "iconFile": "icons/siphon-saddle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "aqueduct",
+        "pipe"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 256,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.43,
+          0,
+          -0.13
+        ],
+        [
+          0.43,
+          0.476,
+          0.13
+        ]
+      ],
+      "bytes": 14876,
+      "sha256": "7d9818347df2b6274616a5661d5ad2f9ea02325d0159dc34ada106d3ad1120f8",
+      "iconSha256": "7a7e6751d663d6ef808294bb30e749e9d6dd7e41684c0d25ce45cb13541b3c7f"
+    },
+    {
+      "id": "stair-spillway",
+      "name": "Stair spillway",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "stair-spillway",
+      "file": "models/stair-spillway.glb",
+      "iconFile": "icons/stair-spillway.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "stepped",
+        "overflow"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.4,
+          0,
+          -0.185
+        ],
+        [
+          0.4,
+          0.484,
+          0.185
+        ]
+      ],
+      "bytes": 16012,
+      "sha256": "d28903aab9d4fe98543fc721dbcc247d9e34ef7d2b879cc2bba71d2ada6d45a3",
+      "iconSha256": "057514d15688796c50489168ae0857da19826cf261d8a925de1a2ed0faccf2e3"
+    },
+    {
+      "id": "qanat-airshaft",
+      "name": "Qanat airshaft",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "structure",
+      "icon": "qanat-airshaft",
+      "file": "models/qanat-airshaft.glb",
+      "iconFile": "icons/qanat-airshaft.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "well",
+        "access",
+        "ventilation"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 180,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.3,
+          0,
+          -0.3
+        ],
+        [
+          0.34,
+          0.514,
+          0.3
+        ]
+      ],
+      "bytes": 8008,
+      "sha256": "f3e42bb12b460a62702612837f76cbc51dcec3f84620967e75b3bad75847da67",
+      "iconSha256": "209bc86277ef111ac2aa6bd4f37e5937938cef11c2c113755bda57e86e3bada9"
+    },
+    {
+      "id": "three-way-water-divider",
+      "name": "Three-way water divider",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "three-way-water-divider",
+      "file": "models/three-way-water-divider.glb",
+      "iconFile": "icons/three-way-water-divider.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "distribution",
+        "irrigation"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 320,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.268,
+          0,
+          -0.382
+        ],
+        [
+          0.406,
+          0.24,
+          0.384
+        ]
+      ],
+      "bytes": 13084,
+      "sha256": "2a2d5c74d1fbacd7f406f2587e431baf6642f9d5807b6bb8af2ac0743f841615",
+      "iconSha256": "02689d5fa4d7dfcc056cd9b3cb02aca7900ef683df23aa31b4451f758429008c"
+    },
+    {
+      "id": "forked-brine-float",
+      "name": "Forked brine float",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "forked-brine-float",
+      "file": "models/forked-brine-float.glb",
+      "iconFile": "icons/forked-brine-float.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "Tamarisk",
+        "cistern",
+        "reserve"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Public float on a settled Tamarisk cistern with a brine reserve",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 152,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.27,
+          0,
+          -0.27
+        ],
+        [
+          0.27,
+          0.49,
+          0.27
+        ]
+      ],
+      "bytes": 14812,
+      "sha256": "c5cfa28856f27bbf176e89bcf104f610f799d41ecf9827e9779cdfdd4a745399",
+      "iconSha256": "0d8d3e68427c85fa246d427f00b69a024244a7478391201f2149fab037e2b7c7"
+    },
+    {
+      "id": "split-log-flume",
+      "name": "Split-log flume",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "split-log-flume",
+      "file": "models/split-log-flume.glb",
+      "iconFile": "icons/split-log-flume.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "raised",
+        "timber",
+        "channel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 216,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.44,
+          0,
+          -0.17
+        ],
+        [
+          0.44,
+          0.406,
+          0.17
+        ]
+      ],
+      "bytes": 15196,
+      "sha256": "46d6441411bc279ba57c28a3c37b3e14b7bee3c5fffb7630b4013b4357bcb88d",
+      "iconSha256": "2ac1754fbfe45ae590d5b2d47e35054a46d3097f14c00f7727d8e1b259f5bb58"
+    },
+    {
+      "id": "chevron-brush-weir",
+      "name": "Chevron brush weir",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "chevron-brush-weir",
+      "file": "models/chevron-brush-weir.glb",
+      "iconFile": "icons/chevron-brush-weir.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "brush",
+        "piles",
+        "flow"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.372,
+          0,
+          -0.271
+        ],
+        [
+          0.29,
+          0.274,
+          0.271
+        ]
+      ],
+      "bytes": 21364,
+      "sha256": "3a05c37f0544ac0285fd3b39f69df0d3a31b224d7badff7768dd959ca8b11ff7",
+      "iconSha256": "10e5f3164feebc9531ec6d39312956b93bf0e467b865d8f2dcfa512bb0ad91c2"
+    },
+    {
+      "id": "rope-saddle-crossing",
+      "name": "Rope saddle crossing",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "rope-saddle-crossing",
+      "file": "models/rope-saddle-crossing.glb",
+      "iconFile": "icons/rope-saddle-crossing.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "pedestrian",
+        "suspension"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 716,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.407,
+          0,
+          -0.134
+        ],
+        [
+          0.407,
+          0.451,
+          0.134
+        ]
+      ],
+      "bytes": 39272,
+      "sha256": "0c07b2b0b156c45cf73df897c53749ff5a2e29df12a6150f1eb7211e49ad1e7f",
+      "iconSha256": "9e05760f01e8bf51efdc21fb510ab05d3ebf07e1586e704a081c469b71887a23"
+    },
+    {
+      "id": "reed-soakaway",
+      "name": "Reed soakaway",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward Weald",
+      "kind": "scenery",
+      "icon": "reed-soakaway",
+      "file": "models/reed-soakaway.glb",
+      "iconFile": "icons/reed-soakaway.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "filtration",
+        "drainage"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 384,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.339,
+          0,
+          -0.242
+        ],
+        [
+          0.42,
+          0.487,
+          0.233
+        ]
+      ],
+      "bytes": 32676,
+      "sha256": "2b0c2d1b170e4261ff5702cefe95758b03cc4fb50b9ae89756c3b8fe188c3409",
+      "iconSha256": "61ec3b5436fc406393513ad392cf0b2da680bb9cfbb69b10767776ecebbe928d"
+    },
+    {
+      "id": "canopy-rainhead",
+      "name": "Canopy rainhead",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "canopy-rainhead",
+      "file": "models/canopy-rainhead.glb",
+      "iconFile": "icons/canopy-rainhead.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "catchment",
+        "funnel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 316,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.271,
+          0,
+          -0.285
+        ],
+        [
+          0.271,
+          0.568,
+          0.285
+        ]
+      ],
+      "bytes": 10780,
+      "sha256": "1a1294248daffd48f0b12aaa3b53dff4ad59b970f8a7d49ce46b894c9c6b4e33",
+      "iconSha256": "c256fedca83b84da55c6e8237de9d6320fb4bd2a32a415061a0e887fb4986c2b"
+    },
+    {
+      "id": "drift-comb",
+      "name": "Drift comb",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "drift-comb",
+      "file": "models/drift-comb.glb",
+      "iconFile": "icons/drift-comb.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "snow",
+        "fence",
+        "drift"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 240,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.36,
+          0,
+          -0.12
+        ],
+        [
+          0.34,
+          0.455,
+          0.24
+        ]
+      ],
+      "bytes": 13768,
+      "sha256": "8673a48acbe235f96e042a2ade63427603304a59ad7c527108e5c26e1ad0bd43",
+      "iconSha256": "d6f22d67ca9b167df9e2c0ae66c2c9fbc88dd44a6c16db86b397065d19031476"
+    },
+    {
+      "id": "snowmelt-butterfly",
+      "name": "Butterfly melt collector",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "snowmelt-butterfly",
+      "file": "models/snowmelt-butterfly.glb",
+      "iconFile": "icons/snowmelt-butterfly.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "catchment",
+        "thaw"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 212,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.391,
+          0,
+          -0.26
+        ],
+        [
+          0.459,
+          0.32,
+          0.26
+        ]
+      ],
+      "bytes": 15956,
+      "sha256": "d065d4fb8fd9a287c33ad42e7382b1d8052d7ccd4c263b75cbcef52347db9a98",
+      "iconSha256": "5cfc903d8e9c84633a20e7143c99aa11f67c6a5f3baf513ee5a4c1d15ecf1c6f"
+    },
+    {
+      "id": "splayed-ice-trestle",
+      "name": "Splayed ice trestle",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "splayed-ice-trestle",
+      "file": "models/splayed-ice-trestle.glb",
+      "iconFile": "icons/splayed-ice-trestle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "bridge",
+        "trestle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 192,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.43,
+          0,
+          -0.224
+        ],
+        [
+          0.43,
+          0.434,
+          0.224
+        ]
+      ],
+      "bytes": 11692,
+      "sha256": "8222d2c69868785031fbd4c1482faab1067fb04c895d8b335432a72b4d2f1655",
+      "iconSha256": "abec03f2ec5c13b16a59f80694cb3e01c52a9b7c2c4de2393b29c59180e3eeaa"
+    },
+    {
+      "id": "cutwater-nose",
+      "name": "Cutwater nose",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "White Reach",
+      "kind": "structure",
+      "icon": "cutwater-nose",
+      "file": "models/cutwater-nose.glb",
+      "iconFile": "icons/cutwater-nose.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "ice",
+        "pier",
+        "masonry"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 36,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.37,
+          0,
+          -0.19
+        ],
+        [
+          0.31,
+          0.345,
+          0.19
+        ]
+      ],
+      "bytes": 4372,
+      "sha256": "935c24b2daa1a0799dff4d4d7cfc47e1c760892ce3363267c386b423438d5e84",
+      "iconSha256": "835703d5bf80d6474bb1bbb2ab4779f3aff17e9950d6bb50d263c64f6f47fc64"
+    },
+    {
+      "id": "frost-drain-bellmouth",
+      "name": "Frost drain bellmouth",
+      "category": "Waterworks",
+      "primaryPack": "civil-waterworks",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "frost-drain-bellmouth",
+      "file": "models/frost-drain-bellmouth.glb",
+      "iconFile": "icons/frost-drain-bellmouth.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-23",
+        "waterworks",
+        "drain",
+        "outlet"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 300,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.276,
+          0,
+          -0.24
+        ],
+        [
+          0.3,
+          0.491,
+          0.24
+        ]
+      ],
+      "bytes": 12768,
+      "sha256": "8a7f3526eadbdc0da01c7feb7cb5162affd8f72b6b481f071ef618dc967f0c17",
+      "iconSha256": "66471f3afabe815b89000313c3bbda43bb6dfb8bb9a7679e78c01c0df8f5abc6"
+    }
+  ]
+}

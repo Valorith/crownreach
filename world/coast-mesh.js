@@ -1,3 +1,4 @@
+import {drawBrineFloat} from '/brine-float.js'
 import {drawSaltLitterCart} from './salt-litter-cart.js'
 import {drawSaltHods,fennecSaltLots} from './fennec-salt-hods.js'
 import {drawTowpathBell} from './towpath-bell.js'
@@ -2054,7 +2055,8 @@ export function tamariskReserve(plan){
   const b=new Surface()
   if(plan==='cistern'){
     rings(b,0,0,0,[[.30,0,.22],[.303,.014,.222]],12,'#559d95',.10)
-    rings(b,-.11,.012,.01,[[.079,0,.065],[.074,.045,.06],[.044,.058,.039,0,0,'#ebc96b']],8,'#d6994d')
+    const onBrine=([x,y,z])=>[-.11+x*.48,.014+y*.48,.01+z*.48]
+    drawBrineFloat((a,c,d,ink)=>b.tri(onBrine(a),onBrine(c),onBrine(d),ink))
   }else{
     for(const dx of [-.13,.13])beam(b,[dx,.015,-.10],[dx,.015,.13],.027,'#8b563b')
     saltBales(b,0,.044,0,1.32)
