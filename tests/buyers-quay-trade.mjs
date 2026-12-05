@@ -134,6 +134,9 @@ try{
   }else if(process.argv.includes('--scene-berth')){
     const {checkBerth}=await import('./scene-berth.mjs')
     await checkBerth({people,withChart,locate,state,snapshot,getDB:()=>db})
+  }else if(process.argv.includes('--shoreline')){
+    const {checkShoreline}=await import('./shoreline.mjs')
+    await checkShoreline({person:people[2],withChart,snapshot})
   }else if(process.argv.includes('--scene-placement')){
     const {checkPlacement}=await import('./scene-placement.mjs')
     await checkPlacement({person:people[2],withChart,snapshot})
