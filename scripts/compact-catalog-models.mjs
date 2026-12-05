@@ -52,7 +52,8 @@ export function compactCatalogModels(desk){
     const digest=createHash('sha256').update(bytes).digest('hex')
     if(card.sha256!==undefined)assert.equal(card.sha256,digest,card.id)
     const jsonEnd=20+bytes.readUInt32LE(12)
-    const gltf=JSON.parse(bytes.toString('utf8',20,jsonEnd))
+    const jsonChunk=bytes.toString('utf8',20,jsonEnd)
+    const gltf=JSON.parse(jsonChunk)
     const ranges=[]
     for(const {primitives} of gltf.meshes){
       const a=gltf.accessors[primitives[0].indices],v=gltf.bufferViews[a.bufferView]
@@ -87,10 +88,12 @@ export function compactCatalogModels(desk){
       end=start+12*count
     }
     parts.push(bytes.subarray(end))
-    const old=gzipSync(bytes,{level:9})
-    const compact=gzipSync(Buffer.concat(parts),{level:9})
-    desk[card.original]=spans.length&&compact.length<old.length
-      ?[type,compact.toString('base64'),'vertex-reuse-gzip',bytes.length,digest,indices,spans]
-      :[type,old.toString('base64'),'index-delta-gzip',bytes.length,digest,indices]
+    // Only the transformed BIN chunk needs an independent gzip stream. The
+    // outer deployment archive can now compress repeating glTF JSON vocabulary.
+    const compact=gzipSync(Buffer.concat(parts).subarray(jsonEnd+8),{level:9})
+    const plain=gzipSync(bytes.subarray(jsonEnd+8),{level:9})
+    const useCoordinates=spans.length>0&&compact.length<plain.length
+    desk[card.original]=[type,(useCoordinates?compact:plain).toString('base64'),'vertex-body-gzip',
+      bytes.length,digest,indices,useCoordinates?spans:[],jsonChunk]
   }
 }

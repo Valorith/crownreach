@@ -6,7 +6,7 @@ import {settleFerry} from '../world/freshet.mjs'
 import {openWinterRoads} from '../world/regional-trade.mjs'
 import {stablePiece} from './fixtures/board-piece.mjs'
 import {origin} from './fixtures/site-world.mjs'
-const out='outputs/fieldworks-17'
+const out=process.argv.includes('--guilds')?'outputs/fieldworks-18':'outputs/fieldworks-17'
 function replay(saved,end){
   const w=JSON.parse(saved.state),due=w.due,crowns=w.kingdoms.filter(Boolean)
   for(let t=w.tide+1;t<=end;t++){

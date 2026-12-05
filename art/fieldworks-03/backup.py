@@ -12,7 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = "--landing" in sys.argv[1:]
 PILOTAGE = "--pilotage" in sys.argv[1:]
-WORKSHOPS = "--workshops" in sys.argv[1:]
+GUILDS = "--guilds" in sys.argv[1:]
+WORKSHOPS = GUILDS or "--workshops" in sys.argv[1:]
 ASSEMBLY = "--assembly" in sys.argv[1:]
 COMMONS = "--commons" in sys.argv[1:]
 CIVIC = ASSEMBLY or COMMONS
@@ -25,11 +26,24 @@ FARMSTEAD = "--farmstead" in sys.argv[1:]
 SOUNDINGS = "--soundings" in sys.argv[1:]
 ROADSTEAD = "--roadstead" in sys.argv[1:]
 OPENWATER = WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or HUSBANDRY or FARMSTEAD or SOUNDINGS or ROADSTEAD or "--openwater" in sys.argv[1:]
-PACK = "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
+PACK = "fieldworks-18" if GUILDS else "fieldworks-17" if WORKSHOPS else "fieldworks-16" if ASSEMBLY else "fieldworks-15" if COMMONS else "fieldworks-14" if QUARTERS else "fieldworks-13" if HEARTHS else "fieldworks-12" if BUYERS_QUAY else "fieldworks-11" if MARKET_DAY else "fieldworks-10" if HUSBANDRY else "fieldworks-09" if FARMSTEAD else "fieldworks-08" if SOUNDINGS else "fieldworks-07" if ROADSTEAD else "fieldworks-06" if OPENWATER else "fieldworks-05" if PILOTAGE else "fieldworks-04" if LANDING else "fieldworks-03"
 ART = ROOT / "art" / PACK
 MANIFEST = ART / "manifest.json"
 PROOFS = ROOT / "outputs" / PACK
-MODELS = json.loads(MANIFEST.read_bytes())["models"]
+packs = ("fieldworks-17", PACK) if GUILDS else (PACK,)
+collections = {key: json.loads((ROOT / "art" / key / "manifest.json").read_bytes()) for key in packs}
+models_by_pack = {key: data["models"] for key, data in collections.items()}
+MODELS = [row for rows in models_by_pack.values() for row in rows]
+model_folder = {row["id"]: ROOT / "art" / key for key, rows in models_by_pack.items() for row in rows}
+assert len(model_folder) == len(MODELS)
+
+def export_index():
+    if not GUILDS:
+        return MANIFEST.read_bytes()
+    shelf = {"collection": "crafting-industry", "provenance": collections[PACK]["provenance"],
+             "collections": list(packs),
+             "models": [{**row, "collection": key} for key, rows in models_by_pack.items() for row in rows]}
+    return (json.dumps(shelf, indent=2, ensure_ascii=False) + "\n").encode("utf8")
 
 
 def digest(data):
@@ -168,13 +182,14 @@ def main(dest):
         sources += ["art/fieldworks-16/" + name for name in
                     ["README.md", "models.mjs", "upland.mjs", "waterside.mjs", "service.mjs", "pennant.mjs"]]
     if WORKSHOPS:
-        board_source = Path(json.loads(MANIFEST.read_bytes())["boardSource"])
-        if board_source.parent != Path("world") or board_source.suffix != ".js":
-            raise ValueError("Expected a registered board module under world/")
-        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md", board_source.as_posix(),
-                   "world/upland-workshop-marks.js", "world/waterside-workshop-marks.js", "world/finishing-workshop-marks.js"]
-        sources += ["art/fieldworks-17/" + name for name in
-                    ["README.md", "models.mjs", "upland.mjs", "waterside.mjs", "finishing.mjs", "workpiece.mjs"]]
+        sources = ["art/fieldworks-01/workshop.mjs", "art/COVERAGE.md"]
+        for key, data in collections.items():
+            if "boardSource" in data:
+                board_source = Path(data["boardSource"])
+                if board_source.parent != Path("world") or board_source.suffix != ".js":
+                    raise ValueError("Expected a registered board module under world/")
+                sources.append(board_source.as_posix())
+            sources += ["art/"+key+"/README.md", data["source"], *data["modelSources"], *data["iconSources"]]
     if WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or ROADSTEAD or SOUNDINGS or FARMSTEAD or HUSBANDRY:
         # Enough of the licensed dependency to rebuild offline, without bundling a dependency cache.
         sources += ["node_modules/three/" + name for name in
@@ -183,11 +198,14 @@ def main(dest):
     source = {s: (ROOT / s).read_bytes() for s in sources}
     source["package.json"] = b'{"private":true,"type":"module","dependencies":{"three":"0.180.0"}}\n'
     title = b"Crafting and Industry" if WORKSHOPS else b"The Civic Assembly" if ASSEMBLY else b"The Civic Commons" if COMMONS else b"Courts and Quarters" if QUARTERS else b"Hearths and Lanes" if HEARTHS else b"Buyers' Quay" if BUYERS_QUAY else b"Market Day" if MARKET_DAY else b"Pasture and Mill" if HUSBANDRY else b"Field and Fold" if FARMSTEAD else b"Soundings Fleet" if SOUNDINGS else b"Roadstead Flotilla" if ROADSTEAD else b"Open Water Fleet" if OPENWATER else b"Pilotage and Boatyard" if PILOTAGE else b"Freight Landing" if LANDING else b"Working Waterfront"
-    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": MANIFEST.read_bytes(), "README.md": (ART / "README.md").read_bytes()}
+    exports = {"index.html": gallery().replace(b"Working Waterfront", title).replace(b"name, pack or region", b"name, fleet or region" if (PILOTAGE or OPENWATER) and not (WORKSHOPS or CIVIC or QUARTERS or HEARTHS or BUYERS_QUAY or MARKET_DAY or FARMSTEAD or HUSBANDRY) else b"name, pack or region"), "manifest.json": export_index(), "README.md": (ART / "README.md").read_bytes()}
+    if GUILDS:
+        for key in packs:
+            exports["collections/"+key+".json"] = (ROOT / "art" / key / "manifest.json").read_bytes()
     for item in MODELS:
         for path, sha in [("file", "sha256"), ("iconFile", "iconSha256")]:
             name = item[path]
-            data = (ART / name).read_bytes()
+            data = (model_folder[item["id"]] / name).read_bytes()
             if digest(data) != item[sha]:
                 raise ValueError(name + " differs from the manifest")
             exports[name] = data
@@ -228,11 +246,19 @@ def main(dest):
                  "articles-unsigned-1120.png", "articles-ratified-1120.png", "articles-ratified-390.png",
                  "package-results.json"]
     if WORKSHOPS:
-        assert len(MODELS) == 22
-        names = ["workshops.png", "workshop-marks.png", "editor-390.png", "board-desktop.png",
+        assert len(MODELS) == (50 if GUILDS else 22)
+        names = ["guild-workshops.png" if GUILDS else "workshops.png", "workshop-marks.png", "editor-390.png", "board-desktop.png",
                  "workshop-before-1120.png", "workshop-after-1120.png", "workshop-after-390.png",
                  "package-results.json"]
     evidence = {name: (PROOFS / name).read_bytes() for name in names}
+    if GUILDS:
+        # The private art backup needs artifact identity, not the machine's local output path.
+        report = json.loads(evidence["package-results.json"])
+        artifact = report["verified_local_archive"]
+        payload = {"worker": report["candidate"]["worker"], "worker_sha256": report["candidate"]["worker_sha256"],
+                   "archive_bytes": artifact["bytes"], "archive_sha256": artifact["sha256"],
+                   "members": artifact["members"]}
+        evidence["package-results.json"] = (json.dumps({"candidate": payload}, indent=2) + "\n").encode()
     if BUYERS_QUAY:
         evidence["baseline.json"] = exports["baseline.json"]
     if QUARTERS:
@@ -247,7 +273,7 @@ def main(dest):
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if WORKSHOPS:
         portraits = json.loads((PROOFS / "gallery-previews.json").read_bytes())
-        evidence["workshop-gallery.html"] = shelf_gallery((PACK,), "Crafting and Industry", 22, portraits)
+        evidence["workshop-gallery.html"] = shelf_gallery(packs, "Crafting and Industry", len(MODELS), portraits)
         evidence["README.md"] = (ART / "README.md").read_bytes()
     if WORKSHOPS or CIVIC or QUARTERS:
         report = json.loads(evidence["package-results.json" if WORKSHOPS or ASSEMBLY else "local-prototype-results.json"])
@@ -264,19 +290,21 @@ def main(dest):
             restored = Path(temporary)
             with ZipFile(dest / "editable-source.zip") as editable:
                 editable.extractall(restored)
-            subprocess.run(["node", "art/" + PACK + "/models.mjs"], cwd=restored, check=True)
             with ZipFile(dest / "game-ready.zip") as shipped:
-                rebuilt = restored / "art" / PACK
-                if (rebuilt / "manifest.json").read_bytes() != shipped.read("manifest.json"):
-                    raise ValueError("The restored manifest differs from the export")
-                for model in MODELS:
-                    for field in ("file", "iconFile"):
-                        rel = model[field]
-                        if (rebuilt / rel).read_bytes() != shipped.read(rel):
-                            raise ValueError("Offline restore mismatch: " + rel)
+                for key in packs:
+                    subprocess.run(["node", "art/" + key + "/models.mjs"], cwd=restored, check=True)
+                    rebuilt = restored / "art" / key
+                    index = "collections/"+key+".json" if GUILDS else "manifest.json"
+                    if (rebuilt / "manifest.json").read_bytes() != shipped.read(index):
+                        raise ValueError("Restored manifest differs from export: " + key)
+                    for model in models_by_pack[key]:
+                        for field in ("file", "iconFile"):
+                            rel = model[field]
+                            if (rebuilt / rel).read_bytes() != shipped.read(rel):
+                                raise ValueError("Offline restore mismatch: " + rel)
     for name, data in evidence.items():
         (dest / name).write_bytes(data)
-    (dest / "manifest.json").write_bytes(MANIFEST.read_bytes())
+    (dest / "manifest.json").write_bytes(export_index())
     record = {p.name: {"bytes": p.stat().st_size, "sha256": digest(p.read_bytes())} for p in sorted(dest.iterdir())}
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     (dest / "CHECKPOINT.json").write_text(json.dumps({"revision": head, "files": record}, indent=2) + "\n", encoding="utf-8")

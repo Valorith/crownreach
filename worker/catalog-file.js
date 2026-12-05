@@ -42,6 +42,21 @@ function restoreCoordinates(packed,length,spans){
   bytes.set(packed.subarray(source),target)
   return bytes
 }
+// The curated profile has exactly one UTF-8 JSON chunk and one BIN chunk.
+function writeGlbHeader(bytes,jsonChunk){
+  if(typeof jsonChunk!=='string'||!jsonChunk.length||jsonChunk.length>65536)throw Error()
+  const {read,written}=new TextEncoder().encodeInto(jsonChunk,bytes.subarray(20,Math.min(20+65536,bytes.length-8)))
+  if(read!==jsonChunk.length||written%4)throw Error()
+  const data=new DataView(bytes.buffer)
+  data.setUint32(0,0x46546c67,true)
+  data.setUint32(4,2,true)
+  data.setUint32(8,bytes.length,true)
+  data.setUint32(12,written,true)
+  data.setUint32(16,0x4e4f534a,true)
+  data.setUint32(20+written,bytes.length-written-28,true)
+  data.setUint32(24+written,0x004e4942,true)
+  return written+28
+}
 // Called by the existing authenticated developer branch for a curated original only.
 async function originalModel(entry,headers){
   const [type,body,encoding,length,digest,ranges,spans]=entry
@@ -49,17 +64,19 @@ async function originalModel(entry,headers){
     if(type!=='model/gltf-binary'||!Number.isSafeInteger(length)||length<32||length>384*1024||
       typeof body!=='string'||body.length>540000||!/^[a-f0-9]{64}$/.test(digest)||
       !Array.isArray(ranges)||!ranges.length||ranges.length%2||ranges.length>32)throw Error()
+    let bytes=new Uint8Array(length)
+    const split=encoding==='vertex-body-gzip'
+    let offset=split?writeGlbHeader(bytes,entry[7]):0
+    if(split&&!Array.isArray(spans))throw Error()
     const zipped=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
     const reader=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
-    let bytes=new Uint8Array(length)
-    let offset=0
     while(true){
       const {value,done}=await reader.read()
       if(done)break
       if(value.length>length-offset){await reader.cancel();throw Error()}
       bytes.set(value,offset);offset+=value.length
     }
-    if(encoding==='vertex-reuse-gzip')bytes=restoreCoordinates(bytes.subarray(0,offset),length,spans)
+    if(encoding==='vertex-reuse-gzip'||(split&&spans.length))bytes=restoreCoordinates(bytes.subarray(0,offset),length,spans)
     else if(offset!==length)throw Error()
     const data=new DataView(bytes.buffer)
     let end=0
@@ -76,7 +93,7 @@ async function originalModel(entry,headers){
 }
 export function catalogFile(entry,headers){
   const [type,body,encoding]=entry
-  if(encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip')return originalModel(entry,headers)
+  if(encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip'||encoding==='vertex-body-gzip')return originalModel(entry,headers)
   if(encoding==='registered-svg'){
     if(type!=='image/svg+xml'||!Object.hasOwn(marks,body)||typeof entry[3]!=='string')
       return Response.json({error:'Catalog artwork unavailable.'},{status:503,headers})

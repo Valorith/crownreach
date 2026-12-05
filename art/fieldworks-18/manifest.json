@@ -1,0 +1,1258 @@
+{
+  "collection": "fieldworks-18",
+  "source": "art/fieldworks-18/models.mjs",
+  "modelSources": [
+    "art/fieldworks-18/upland.mjs",
+    "art/fieldworks-18/waterside.mjs",
+    "art/fieldworks-18/finishing.mjs"
+  ],
+  "iconSources": [
+    "world/upland-guild-marks.js",
+    "world/waterside-guild-marks.js",
+    "world/finishing-guild-marks.js"
+  ],
+  "provenance": "Original Crownreach geometry and marks. All rights reserved by the project owner.",
+  "models": [
+    {
+      "id": "shell-button-borer",
+      "name": "Shell-button borer",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "shell-button-borer",
+      "file": "models/shell-button-borer.glb",
+      "iconFile": "icons/shell-button-borer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "button",
+        "maker",
+        "nacre",
+        "shell",
+        "blank",
+        "hand",
+        "pump",
+        "drill",
+        "weighted",
+        "spindle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 528,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.187,
+          0,
+          -0.145
+        ],
+        [
+          0.232,
+          0.617,
+          0.17
+        ]
+      ],
+      "bytes": 23776,
+      "sha256": "8d384a66ad38b3c984e618b96dd88966158430c5ba8c922b5ec8019483885b5c",
+      "iconSha256": "7f954e861f4c54ef84c7b27b50f9eb1fbea4f706aaefb9b8e5024fced0bd4c22"
+    },
+    {
+      "id": "cork-float-netter",
+      "name": "Cork-float netter",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "unit",
+      "icon": "cork-float-netter",
+      "file": "models/cork-float-netter.glb",
+      "iconFile": "icons/cork-float-netter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "net",
+        "maker",
+        "working",
+        "craftsperson",
+        "cork",
+        "headline",
+        "shuttle",
+        "mesh"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 878,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.287,
+          0,
+          -0.143
+        ],
+        [
+          0.282,
+          0.577,
+          0.235
+        ]
+      ],
+      "bytes": 42736,
+      "sha256": "77176d3aef56d59f539920975bac2cf519a33f6c662dcbfcebbf47cbb0e294e1",
+      "iconSha256": "c156f1c6488b1e65440cb0d3fd4f0e106cd8d8cbf4ed75c054239f17a77d6168"
+    },
+    {
+      "id": "pewter-spoon-mould",
+      "name": "Pewter spoon mould",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "pewter-spoon-mould",
+      "file": "models/pewter-spoon-mould.glb",
+      "iconFile": "icons/pewter-spoon-mould.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "casting",
+        "pewter",
+        "spoon",
+        "mould",
+        "hinged",
+        "die",
+        "ladle",
+        "foundry"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 458,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.253,
+          0,
+          -0.155
+        ],
+        [
+          0.335,
+          0.354,
+          0.143
+        ]
+      ],
+      "bytes": 18116,
+      "sha256": "ea58868f007ab5f6daddc3fc2baeca17ae1a013b821fe8852352d9546aba8ff5",
+      "iconSha256": "da0e4253ffd9655b377486a9f3f140130d5298a5fc385d13e93d7c2ba118a44d"
+    },
+    {
+      "id": "wheelwright-dishing-bed",
+      "name": "Wheelwright’s dishing bed",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "wheelwright-dishing-bed",
+      "file": "models/wheelwright-dishing-bed.glb",
+      "iconFile": "icons/wheelwright-dishing-bed.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "wheelwright",
+        "hub",
+        "spokes",
+        "felloe",
+        "assembly",
+        "dishing",
+        "wheel",
+        "bed"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 470,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.255
+        ],
+        [
+          0.327,
+          0.337,
+          0.302
+        ]
+      ],
+      "bytes": 25840,
+      "sha256": "325c05d14388a682557345e463a444f6084005fdfa043028aea037d28e290ac1",
+      "iconSha256": "943c5a750eb353ffd5e7d81a92e0a7aff1162d23062091643a01fea43efb1c8e"
+    },
+    {
+      "id": "hide-scraping-beam",
+      "name": "Hide-scraping beam",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "hide-scraping-beam",
+      "file": "models/hide-scraping-beam.glb",
+      "iconFile": "icons/hide-scraping-beam.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "tanner",
+        "leather",
+        "hide",
+        "fleshing",
+        "beam",
+        "two",
+        "handled",
+        "scraper"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 308,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.177,
+          0,
+          -0.246
+        ],
+        [
+          0.179,
+          0.516,
+          0.272
+        ]
+      ],
+      "bytes": 22900,
+      "sha256": "ade12b139e08f364091112fd0d0ceb779b534593aaeda362f85877b7a993418d",
+      "iconSha256": "263c586278f74c12c9578907c2a1e44403e7c213f0d10cf3de475ef8fcc1290c"
+    },
+    {
+      "id": "lacquer-curing-cupboard",
+      "name": "Lacquer curing cupboard",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "structure",
+      "icon": "lacquer-curing-cupboard",
+      "file": "models/lacquer-curing-cupboard.glb",
+      "iconFile": "icons/lacquer-curing-cupboard.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "lacquer",
+        "bowls",
+        "humid",
+        "shaded",
+        "chamber",
+        "curing",
+        "shutter",
+        "workshop"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 828,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.351,
+          0,
+          -0.199
+        ],
+        [
+          0.262,
+          0.549,
+          0.333
+        ]
+      ],
+      "bytes": 29952,
+      "sha256": "a9b1f86339f59c1fda239aa99e6f31020241bf595581b7974ed5b42b33b70810",
+      "iconSha256": "58541115f6df13923022a1ea0e6a589fc152f88a706c6495b8e9ae7c24bd86bf"
+    },
+    {
+      "id": "parasol-rib-stringer",
+      "name": "Parasol rib stringer",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "parasol-rib-stringer",
+      "file": "models/parasol-rib-stringer.glb",
+      "iconFile": "icons/parasol-rib-stringer.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "parasol",
+        "maker",
+        "radial",
+        "bamboo",
+        "ribs",
+        "stretchers",
+        "partial",
+        "canopy"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 752,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.253,
+          0,
+          -0.241
+        ],
+        [
+          0.253,
+          0.538,
+          0.241
+        ]
+      ],
+      "bytes": 45344,
+      "sha256": "5a21087ec37fe9932f05e9d1bfa6b83f71b63c9d99a6b5219c77747d3106e376",
+      "iconSha256": "c129b330a634e968a7a44ac9ff33a262e21abc3eefa9067b9e35aed66de3960e"
+    },
+    {
+      "id": "calabash-engraver",
+      "name": "Calabash engraver",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "unit",
+      "icon": "calabash-engraver",
+      "file": "models/calabash-engraver.glb",
+      "iconFile": "icons/calabash-engraver.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "gourd",
+        "engraver",
+        "seated",
+        "artisan",
+        "calabash",
+        "carved",
+        "zigzag",
+        "stylus"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 610,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.212,
+          0,
+          -0.157
+        ],
+        [
+          0.185,
+          0.455,
+          0.157
+        ]
+      ],
+      "bytes": 30096,
+      "sha256": "dab32fe3e82f059bcc098b03f977671e69fa88a3a29512430c49e21f056a3472",
+      "iconSha256": "ae83447502f57c75f3e2c304630a36ceedee22ff1561740e0f61e65529573d0b"
+    },
+    {
+      "id": "silk-reeling-basin",
+      "name": "Silk reeling basin",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "silk-reeling-basin",
+      "file": "models/silk-reeling-basin.glb",
+      "iconFile": "icons/silk-reeling-basin.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "silk",
+        "reeler",
+        "cocoon",
+        "basin",
+        "skein",
+        "rails",
+        "thread"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 864,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.243,
+          0,
+          -0.246
+        ],
+        [
+          0.272,
+          0.487,
+          0.22
+        ]
+      ],
+      "bytes": 39744,
+      "sha256": "5deab5ae56716d4a4a3300d1a7dac1de0bb64e1ae5dd125ccdadd92f19d68e22",
+      "iconSha256": "adf9bb1215a0d2e9b1664c1c42f4f313004cef90443028a90919d909248b0146"
+    },
+    {
+      "id": "bead-winders-firepit",
+      "name": "Glass bead-winder’s hearth",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "bead-winders-firepit",
+      "file": "models/bead-winders-firepit.glb",
+      "iconFile": "icons/bead-winders-firepit.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "glass",
+        "bead",
+        "winder",
+        "hearth",
+        "bellows",
+        "mandrels",
+        "cooling"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 656,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.205,
+          0,
+          -0.166
+        ],
+        [
+          0.296,
+          0.21,
+          0.233
+        ]
+      ],
+      "bytes": 30544,
+      "sha256": "d0588326c06f78f360f19f5b9bfe34b13328f1cb52c7f69dd8c6927357a9e5c7",
+      "iconSha256": "ce68ef599dfd89eb0e78d4489502084f3ad1591f7d6b9c26e9894c8943089fd9"
+    },
+    {
+      "id": "treadle-spinning-wheel",
+      "name": "Treadle spinning wheel",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "treadle-spinning-wheel",
+      "file": "models/treadle-spinning-wheel.glb",
+      "iconFile": "icons/treadle-spinning-wheel.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "spinning",
+        "wool",
+        "treadle",
+        "wheel",
+        "bobbin",
+        "artisan"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 832,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.318,
+          0,
+          -0.085
+        ],
+        [
+          0.2,
+          0.471,
+          0.117
+        ]
+      ],
+      "bytes": 44988,
+      "sha256": "e5d7b6d0d0166779da89c2753529886b43c187a561f8c780cbccb5a0260b04e4",
+      "iconSha256": "160f5503ec5f7849089645a3d5ebf4f751a814c8089f7357dca58ef9db0d7d5c"
+    },
+    {
+      "id": "mitten-blocking-tree",
+      "name": "Mitten blocking tree",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "mitten-blocking-tree",
+      "file": "models/mitten-blocking-tree.glb",
+      "iconFile": "icons/mitten-blocking-tree.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "wool",
+        "glove",
+        "mitten",
+        "blocker",
+        "winter",
+        "sizing"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 324,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.194,
+          0,
+          -0.093
+        ],
+        [
+          0.218,
+          0.465,
+          0.112
+        ]
+      ],
+      "bytes": 23728,
+      "sha256": "e5d986f06ca23c0f0f42f0ba510a11eae5b06d7e1404958fd4502ad124f962a2",
+      "iconSha256": "ecfcc320449e9e43612a13d256960dd80dc1d82f8c6d308f10ed14e3594dc458"
+    },
+    {
+      "id": "pelt-stretching-frame",
+      "name": "Pelt stretching frame",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "pelt-stretching-frame",
+      "file": "models/pelt-stretching-frame.glb",
+      "iconFile": "icons/pelt-stretching-frame.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "leather",
+        "pelt",
+        "stretcher",
+        "frame",
+        "laces"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 336,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.25,
+          0,
+          -0.094
+        ],
+        [
+          0.25,
+          0.411,
+          0.094
+        ]
+      ],
+      "bytes": 22796,
+      "sha256": "75f247e274231e140c4107e483cc1d9a551c3223b0af4a744ae292aa12228e5b",
+      "iconSha256": "16562405b17edf0bda7d6b3e0395485146232717d1d8fc0cba1852d23798c569"
+    },
+    {
+      "id": "bellows-mender",
+      "name": "Bellows mender",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "unit",
+      "icon": "bellows-mender",
+      "file": "models/bellows-mender.glb",
+      "iconFile": "icons/bellows-mender.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "leather",
+        "repair",
+        "bellows",
+        "mender",
+        "artisan"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 904,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.255,
+          0,
+          -0.135
+        ],
+        [
+          0.183,
+          0.454,
+          0.153
+        ]
+      ],
+      "bytes": 46896,
+      "sha256": "db4a5611444fa8a47e8ed161aa8cbbc9be15528d95dad1a8ab5d162448d92801",
+      "iconSha256": "e6bfcc47c5411a9c6e8f3f00b64964818a244362bd7ec389f2c74f60e18f669d"
+    },
+    {
+      "id": "clog-carvers-bench",
+      "name": "Clog carver’s bench",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "clog-carvers-bench",
+      "file": "models/clog-carvers-bench.glb",
+      "iconFile": "icons/clog-carvers-bench.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "woodworking",
+        "clog",
+        "hollow",
+        "shoe",
+        "carving",
+        "bench"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 392,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.216,
+          0,
+          -0.107
+        ],
+        [
+          0.216,
+          0.31,
+          0.18
+        ]
+      ],
+      "bytes": 29740,
+      "sha256": "13e31c18df1689daa76ec7f3af432a2c828db657ff7eb4335e2bae694655508c",
+      "iconSha256": "a823c1aeae1005647660dc62e44ffd2dc6cf4409bc6744ab2a099874661f06cb"
+    },
+    {
+      "id": "kickwheel-potter",
+      "name": "Kickwheel potter",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "kickwheel-potter",
+      "file": "models/kickwheel-potter.glb",
+      "iconFile": "icons/kickwheel-potter.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "pottery",
+        "clay",
+        "potter",
+        "seated",
+        "kickwheel"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 1016,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.233,
+          0,
+          -0.167
+        ],
+        [
+          0.26,
+          0.452,
+          0.227
+        ]
+      ],
+      "bytes": 39676,
+      "sha256": "75f7b98d68c620068d413e90ad64377c56e31df78cac8a0b1c8d381bbdd57c39",
+      "iconSha256": "cfba6216a2e7ce9d73ceadb404e4eae7279bf15624338932a31c1f9d2ac30c57"
+    },
+    {
+      "id": "mosaic-setters-tray",
+      "name": "Mosaic setter’s tray",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "mosaic-setters-tray",
+      "file": "models/mosaic-setters-tray.glb",
+      "iconFile": "icons/mosaic-setters-tray.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "stone",
+        "mosaic",
+        "tessera",
+        "setting",
+        "pattern"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 552,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.227,
+          0,
+          -0.131
+        ],
+        [
+          0.187,
+          0.205,
+          0.208
+        ]
+      ],
+      "bytes": 34512,
+      "sha256": "1fbfadc4f896bad6cb2ad85b45ef234abc3a0baeee061a8f0daffa1c43328538",
+      "iconSha256": "a2483d709e0748972ad9a20f65a2197e24d82158796d69661ad6290b91a86a5e"
+    },
+    {
+      "id": "bookbinders-sewing-frame",
+      "name": "Bookbinder’s sewing frame",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "bookbinders-sewing-frame",
+      "file": "models/bookbinders-sewing-frame.glb",
+      "iconFile": "icons/bookbinders-sewing-frame.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "bookbinder",
+        "stitched",
+        "signatures",
+        "sewing",
+        "cords"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 404,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.199,
+          0,
+          -0.101
+        ],
+        [
+          0.199,
+          0.416,
+          0.162
+        ]
+      ],
+      "bytes": 19792,
+      "sha256": "5838aada835086cb81772b6a031829ad56d04fafbf365b3f45de97e36bb8a413",
+      "iconSha256": "b13d738dd633c0760d58ed435acbbe9aece9f5979e7a69d572e7c2c4a5e9bedb"
+    },
+    {
+      "id": "waterskin-seam-worker",
+      "name": "Waterskin seam worker",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "unit",
+      "icon": "waterskin-seam-worker",
+      "file": "models/waterskin-seam-worker.glb",
+      "iconFile": "icons/waterskin-seam-worker.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "leather",
+        "waterskin",
+        "flask",
+        "sewing",
+        "stitching",
+        "artisan"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 848,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.217,
+          0,
+          -0.134
+        ],
+        [
+          0.143,
+          0.441,
+          0.147
+        ]
+      ],
+      "bytes": 40572,
+      "sha256": "0b9f5ad2673b166c748d2573424c8bc42210eaa4426a1010d41a7bf3ef5c4bd8",
+      "iconSha256": "3aa9a766232654c030fe5eaba7654995c2fffb1160967f9ffe7237120d404931"
+    },
+    {
+      "id": "terracotta-pipe-mould",
+      "name": "Terracotta pipe mould",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "terracotta-pipe-mould",
+      "file": "models/terracotta-pipe-mould.glb",
+      "iconFile": "icons/terracotta-pipe-mould.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "crafting",
+        "ceramic",
+        "terracotta",
+        "pipe",
+        "socket",
+        "mould",
+        "core"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 416,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.247,
+          0,
+          -0.18
+        ],
+        [
+          0.231,
+          0.168,
+          0.201
+        ]
+      ],
+      "bytes": 35380,
+      "sha256": "3bd74515ce38fc1a0885f67cae4dd1b4b46e1723364dbf4e67d0cb2f472c682d",
+      "iconSha256": "a05bec84f65f1a84b33019eed2d8761f1726574f080590bd406cc3e484bb0bd0"
+    },
+    {
+      "id": "hatters-brim-block",
+      "name": "Hatter's brim block",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "hatters-brim-block",
+      "file": "models/hatters-brim-block.glb",
+      "iconFile": "icons/hatters-brim-block.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "millinery",
+        "hat",
+        "crown",
+        "brim",
+        "block",
+        "wool",
+        "clamping",
+        "cord"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 500,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.2,
+          0,
+          -0.196
+        ],
+        [
+          0.232,
+          0.35,
+          0.214
+        ]
+      ],
+      "bytes": 28512,
+      "sha256": "153997107cb9c15affd615bcec8195968ccde8f7a791c7d4cc4816e82d5b2eac",
+      "iconSha256": "5a947984e784c8df7f46e5fc1a8b8c824f6c442741961bfb02099b5439a90aad"
+    },
+    {
+      "id": "organ-pipe-voicing-chest",
+      "name": "Organ pipe voicing chest",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Tern March",
+      "kind": "prop",
+      "icon": "organ-pipe-voicing-chest",
+      "file": "models/organ-pipe-voicing-chest.glb",
+      "iconFile": "icons/organ-pipe-voicing-chest.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "music",
+        "pipe",
+        "organ",
+        "voicing",
+        "wind",
+        "chest",
+        "bellows",
+        "keys"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 744,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.206,
+          0,
+          -0.138
+        ],
+        [
+          0.237,
+          0.48,
+          0.164
+        ]
+      ],
+      "bytes": 28804,
+      "sha256": "27fde93e9aeadb76d18afd012f19ba51cfc9b4b4b332f3b77b3fc37f717bb7ba",
+      "iconSha256": "455af56ab7b609a7cf73a83726a7b3ef5ec39af365eed60dd183128a73e526e2"
+    },
+    {
+      "id": "carpet-knotters-upright",
+      "name": "Carpet knotter's upright",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "carpet-knotters-upright",
+      "file": "models/carpet-knotters-upright.glb",
+      "iconFile": "icons/carpet-knotters-upright.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "textile",
+        "carpet",
+        "rug",
+        "knot",
+        "warp",
+        "pattern",
+        "yarn",
+        "frame"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 664,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.236,
+          0,
+          -0.1
+        ],
+        [
+          0.236,
+          0.416,
+          0.141
+        ]
+      ],
+      "bytes": 40340,
+      "sha256": "37f3d4497a6e3c0a6815687f86c544a434dd378bee13bb40075261c081a40623",
+      "iconSha256": "50af97c4226eefdb11e1bb07f0004e1296a160529191c68032d886dd5b4b6181"
+    },
+    {
+      "id": "astrolabe-engravers-yoke",
+      "name": "Astrolabe engraver's yoke",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Ochre March",
+      "kind": "prop",
+      "icon": "astrolabe-engravers-yoke",
+      "file": "models/astrolabe-engravers-yoke.glb",
+      "iconFile": "icons/astrolabe-engravers-yoke.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "instrument",
+        "astrolabe",
+        "brass",
+        "engraving",
+        "openwork",
+        "yoke"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 900,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.175,
+          0,
+          -0.143
+        ],
+        [
+          0.175,
+          0.424,
+          0.191
+        ]
+      ],
+      "bytes": 64660,
+      "sha256": "4e4f52c2e9bdfa5681f698379d0202aea038cf484ad3557af4fd2f9f3e0ee820",
+      "iconSha256": "aa507f979294103c36316d5a88d58799928e43045e536cd35208e36c8c2e5ca1"
+    },
+    {
+      "id": "antler-comb-rasping-clamp",
+      "name": "Antler comb rasping clamp",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "antler-comb-rasping-clamp",
+      "file": "models/antler-comb-rasping-clamp.glb",
+      "iconFile": "icons/antler-comb-rasping-clamp.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "antler",
+        "comb",
+        "teeth",
+        "rasp",
+        "clamp",
+        "shed",
+        "horn"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 376,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.178,
+          0,
+          -0.074
+        ],
+        [
+          0.212,
+          0.349,
+          0.168
+        ]
+      ],
+      "bytes": 28868,
+      "sha256": "dee15a317110c25b879a63757036a2c0d6a1efed5409402fc355766c5b1af186",
+      "iconSha256": "98b4ed9c8892a543960db85d2a4919caf78461eeb3049b694d9d40d72e39d49b"
+    },
+    {
+      "id": "frame-drum-lacing-cradle",
+      "name": "Frame drum lacing cradle",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "White Reach",
+      "kind": "prop",
+      "icon": "frame-drum-lacing-cradle",
+      "file": "models/frame-drum-lacing-cradle.glb",
+      "iconFile": "icons/frame-drum-lacing-cradle.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "music",
+        "drum",
+        "drumhead",
+        "lacing",
+        "tension",
+        "hide",
+        "percussion",
+        "cradle"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 736,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.161,
+          0,
+          -0.102
+        ],
+        [
+          0.258,
+          0.366,
+          0.118
+        ]
+      ],
+      "bytes": 40324,
+      "sha256": "77ec94831f708b94690dcedd4887680fb44f519599dd847527b23aa15cf980c8",
+      "iconSha256": "47e677d678d6670fa4dd40d85054e582397387b2d50d2e2ec76b1d261fa56aaf"
+    },
+    {
+      "id": "shadow-puppet-piercing-board",
+      "name": "Shadow-puppet piercing board",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "shadow-puppet-piercing-board",
+      "file": "models/shadow-puppet-piercing-board.glb",
+      "iconFile": "icons/shadow-puppet-piercing-board.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "theatre",
+        "shadow",
+        "puppet",
+        "hornbill",
+        "pierced",
+        "hide",
+        "mounting",
+        "frame"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 344,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.218,
+          0,
+          -0.086
+        ],
+        [
+          0.218,
+          0.339,
+          0.086
+        ]
+      ],
+      "bytes": 24248,
+      "sha256": "b9760fd23fe58dafd3ef778bd1eccc4e290a36b28bf7f5c4267e9404f20f5442",
+      "iconSha256": "21588a0b153ffd7929643ffe92900471585836aeac89e7734697cd6e32b751ff"
+    },
+    {
+      "id": "incense-cone-mould-press",
+      "name": "Incense cone mould press",
+      "category": "Crafting and industry",
+      "primaryPack": "crafting-industry",
+      "region": "Rainward Weald",
+      "kind": "prop",
+      "icon": "incense-cone-mould-press",
+      "file": "models/incense-cone-mould-press.glb",
+      "iconFile": "icons/incense-cone-mould-press.svg",
+      "version": 1,
+      "tags": [
+        "fieldworks-18",
+        "workshop-yard",
+        "incense",
+        "resin",
+        "perfumery",
+        "cone",
+        "mould",
+        "press",
+        "terracotta"
+      ],
+      "placement": "Developer land parcel",
+      "playerUse": "Developer parcel preview and selectable item mark",
+      "footprint": 1,
+      "variants": [],
+      "triangles": 732,
+      "draws": 1,
+      "bounds": [
+        [
+          -0.198,
+          0,
+          -0.116
+        ],
+        [
+          0.193,
+          0.255,
+          0.156
+        ]
+      ],
+      "bytes": 39352,
+      "sha256": "8fe4daf85d1cbcb62cf5d49b78974b07e00c2d46777ec0d665478a66ed3e98af",
+      "iconSha256": "4dc245e7bd69d27c2847e56759fb9369bf32a0669d29a92eef8e23e790d26700"
+    }
+  ]
+}

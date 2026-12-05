@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {fixture,captain,origin} from './fixtures/site-world.mjs'
-const out='outputs/harbour-register-03'
+const outputRoot=process.env.CROWNREACH_TEST_OUTPUT??'outputs'
+const out=outputRoot+'/harbour-register-03'
 mkdirSync(out,{recursive:true})
 const f=fixture({legacy:false})
 let browser
@@ -27,7 +28,7 @@ try{
   const admin=await profile('steward',1180),player=await profile('sailor',390)
   await admin.goto(origin+'/catalog');await admin.locator('#asset-grid figure').first().waitFor()
   assert.equal(await admin.locator('#asset-grid figure').count(),24)
-  const total=356
+  const total=384
   for(let shown=24;shown<total;shown+=24){
     const more=Math.min(24,total-shown)
     await admin.getByRole('button',{name:'Show '+more+' more assets',exact:true}).click()
@@ -46,7 +47,7 @@ try{
       counts.push(images.size)
     }
     return counts
-  });assert.deepEqual(silhouettes,[418,418])
+  });assert.deepEqual(silhouettes,[446,446])
   const curated=await admin.evaluate(async()=>await (await fetch('/catalog/miniatures')).json())
   await admin.locator('#asset-filter').selectOption('unit')
   assert.equal(await admin.locator('#asset-grid figure').count(),Math.min(24,curated.filter(item=>item.kind==='unit').length))
@@ -109,14 +110,14 @@ try{
   })
   assert.equal(idle,0);console.log('Quay ward: 1376 triangles, one mesh, original scale 1; reduced-motion preview idle frames over 600 ms: '+idle)
   await admin.locator('#catalog-proof').click();await admin.locator('#art-cabinet').waitFor()
-  mkdirSync('outputs/fieldworks-03',{recursive:true})
+  mkdirSync(outputRoot+'/fieldworks-03',{recursive:true})
   for(const width of [1180,390]){
     await admin.setViewportSize({width,height:844})
     await admin.locator('#asset-search').fill('Commerce')
     assert.equal(await admin.locator('#asset-grid figure').count(),Math.min(24,curated.filter(item=>item.primaryPack==='commerce-markets').length))
     const show=admin.getByRole('link',{name:'Preview Beam scales on board'})
     await show.focus()
-    if(width===390)await admin.locator('#art-cabinet').screenshot({path:'outputs/fieldworks-03/editor-390.png'})
+    if(width===390)await admin.locator('#art-cabinet').screenshot({path:outputRoot+'/fieldworks-03/editor-390.png'})
     const loads=[]
     const track=req=>{if(req.url().includes('/catalog/originals/'))loads.push(new URL(req.url()).pathname)}
     admin.on('request',track)
@@ -126,15 +127,15 @@ try{
     assert.equal(model.meshes,1);assert.equal(model.scale,1);assert.equal(model.parcel,35)
     assert.deepEqual(loads,['/catalog/originals/beam-scales.glb'])
     assert.equal(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
-    if(width===1180)await admin.screenshot({path:'outputs/fieldworks-03/board-desktop.png'})
+    if(width===1180)await admin.screenshot({path:outputRoot+'/fieldworks-03/board-desktop.png'})
     admin.off('request',track)
     await admin.locator('#catalog-proof').click();await admin.locator('#art-cabinet').waitFor()
   }
   assert.equal(f.sql.prepare('SELECT state FROM crw_sea').get().state,before)
-  mkdirSync('outputs/fieldworks-04',{recursive:true})
+  mkdirSync(outputRoot+'/fieldworks-04',{recursive:true})
   await admin.locator('#asset-search').fill('Overland Logistics')
   assert.equal(await admin.locator('#asset-grid figure').count(),4)
-  await admin.locator('#art-cabinet').screenshot({path:'outputs/fieldworks-04/editor-390.png'})
+  await admin.locator('#art-cabinet').screenshot({path:outputRoot+'/fieldworks-04/editor-390.png'})
   await admin.getByRole('link',{name:'Preview Two-wheel quay barrow on board'}).tap()
   await admin.locator('#catalog-proof[data-preview]').waitFor()
   assert.equal(JSON.parse(await admin.locator('#catalog-proof').getAttribute('data-preview')).meshes,1)

@@ -52,7 +52,7 @@ console.log('PASS '+icons.size+' original SVGs exact, '+reused+' reused the curr
 let decoded=0
 for(const [path,source] of originals){
   const entry=desk[path],response=await catalogFile(entry,headers)
-  assert.ok(['vertex-reuse-gzip','index-delta-gzip'].includes(entry[2]))
+  assert.equal(entry[2],'vertex-body-gzip')
   assert.equal(entry[4],createHash('sha256').update(source).digest('hex'))
   assert.equal(response.status,200,path)
   assert.equal(response.headers.get('Content-Type'),'model/gltf-binary')
@@ -66,24 +66,29 @@ legacy.writeUInt16LE(65530,24);legacy.writeUInt16LE(3,26)
 const delta=Buffer.from(legacy);delta.writeUInt16LE(9,26)
 const legacyEntry=['model/gltf-binary',gzipSync(delta).toString('base64'),'index-delta-gzip',legacy.length,createHash('sha256').update(legacy).digest('hex'),[24,2]]
 assert.deepEqual(Buffer.from(await (await catalogFile(legacyEntry,headers)).arrayBuffer()),legacy)
-const entry=Object.values(desk).find(e=>e[2]==='vertex-reuse-gzip')
-assert.ok(entry)
+const [samplePath,entry]=Object.entries(desk).find(([,e])=>e[2]==='vertex-body-gzip'&&e[6].length)
+const sample=originals.get(samplePath),headerEnd=28+sample.readUInt32LE(12)
 const packed=gunzipSync(Buffer.from(entry[1],'base64'))
-const first=entry[6][0]
+const priorVertex=entry.slice(0,7)
+priorVertex[1]=gzipSync(Buffer.concat([sample.subarray(0,headerEnd),packed])).toString('base64')
+priorVertex[2]='vertex-reuse-gzip'
+assert.deepEqual(Buffer.from(await (await catalogFile(priorVertex,headers)).arrayBuffer()),sample)
+const first=entry[6][0]-headerEnd
 const corrupt=(edit)=>{
   const b=Buffer.from(packed);edit(b);return gzipSync(b).toString('base64')
 }
 const invalidSpans=[[6,[]],[6,[1,2]],[6,[0,entry[3]]],[6,[first,1,first,1]]]
+const invalidHeader=[[7,null],[7,' '],[7,'x'.repeat(65537)],[7,entry[7].replace('{','[')]]
 const invalidWords=[
   [1,corrupt(b=>b.writeUInt32LE(0xffffffff,first))],
   [1,corrupt(b=>{const words=b.readUInt32LE(first);b[first+4+words*4]=1})],
   [1,gzipSync(Buffer.alloc(entry[3]+1)).toString('base64')]
 ]
-for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16)],[2,'unknown'],[3,entry[3]-1],[3,entry[3]+4],[3,3900000],[4,'0'.repeat(64)],[5,[2,0]],[5,[1,5]],[5,[entry[3],8]],...invalidSpans,...invalidWords]){
+for(const [index,invalid] of [[0,'text/plain'],[1,'bad'],[1,entry[1].slice(0,-16)],[2,'unknown'],[3,entry[3]-1],[3,entry[3]+4],[3,3900000],[4,'0'.repeat(64)],[5,[2,0]],[5,[1,5]],[5,[entry[3],8]],...invalidSpans,...invalidWords,...invalidHeader]){
   const damaged=entry.slice();damaged[index]=invalid
   const response=await catalogFile(damaged,headers)
   assert.equal(response.status,503)
   assert.equal(response.headers.get('Cache-Control'),'no-store')
   assert.deepEqual(await response.json(),{error:'Catalog artwork unavailable.'})
 }
-console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); legacy index deltas preserved; all 18 corruption cases failed closed.')
+console.log('PASS '+originals.size+' private curated models restored byte-for-byte ('+decoded+' bytes); both previous codecs preserved; all 22 corruption cases failed closed.')

@@ -1,5 +1,6 @@
 """Compare exact local Worker builds with equivalent reproducible deployment tar.gz files."""
 import argparse
+import ast
 import base64
 import gzip
 import hashlib
@@ -118,21 +119,36 @@ def measure(root):
     # Inspect the compiled byte literals, then decode and compare with actual exports.
     pattern = rb'"/catalog/(originals|miniatures)/([^"]+\.(?:glb|png))"\s*:\s*\[\s*"[^"]+"\s*,\s*"([A-Za-z0-9+/=]+)"'
     removed = []
+    inline_glb_json = 0
     for match in re.finditer(pattern, js):
         branch, raw_name, encoded = match.groups()
         name = raw_name.decode()
         data = base64.b64decode(encoded, validate=True)
         if branch == b"originals":
             data = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-            codec = re.match(rb'\s*,\s*"(index-delta-gzip|vertex-reuse-gzip)"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
+            codec = re.match(rb'\s*,\s*"(index-delta-gzip|vertex-reuse-gzip|vertex-body-gzip)"\s*,\s*([\d.eE+-]+)\s*,\s*"([a-f0-9]{64})"\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end():match.end()+1024])
             if codec:
                 kind, length, digest, encoded_ranges = codec.groups()
                 length = json.loads(length)
                 assert int(length) == length and 32 <= length <= 384*1024
-                if kind == b'vertex-reuse-gzip':
-                    coords = re.match(rb'\s*,\s*(\[[\d,\s.eE+-]+\])', js[match.end()+codec.end():match.end()+codec.end()+1024])
+                if kind in (b'vertex-reuse-gzip', b'vertex-body-gzip'):
+                    at = match.end() + codec.end()
+                    coords = re.match(rb'\s*,\s*(\[[\d,\s.eE+-]*\])', js[at:at+1024])
                     assert coords and len(data) <= length
-                    data = restore_coordinates(data, int(length), json.loads(coords[1]))
+                    spans = json.loads(coords[1])
+                    if kind == b'vertex-body-gzip':
+                        at += coords.end()
+                        # esbuild quotes these UTF-8 glTF JSON strings as JS literals.
+                        header = re.match(rb"""\s*,\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')""", js[at:at+4*65536+16])
+                        assert header, name
+                        chunk = ast.literal_eval(header[1].decode('ascii')).encode('utf-16', 'surrogatepass').decode('utf-16').encode('utf-8')
+                        assert 0 < len(chunk) <= min(65536, length-28) and len(chunk) % 4 == 0
+                        data = (struct.pack('<5I', 0x46546c67, 2, int(length), len(chunk), 0x4e4f534a)
+                                + chunk + struct.pack('<2I', int(length)-28-len(chunk), 0x004e4942) + data)
+                        removed.append((at+header.start(1)+1, at+header.end(1)-1))
+                        inline_glb_json += len(chunk)
+                    if spans or kind == b'vertex-reuse-gzip':
+                        data = restore_coordinates(data, int(length), spans)
                 assert len(data) == length
                 numbers = json.loads(encoded_ranges)
                 assert all(isinstance(n, (int, float)) and n == int(n) for n in numbers)
@@ -158,12 +174,12 @@ def measure(root):
     assert sum(name.endswith(".glb") for name in media) == expected
     assert sum(name.endswith(".png") for name in media) == 14
     stripped = bytearray(js)
-    for a,b in reversed(removed):
+    for a,b in sorted(removed,reverse=True):
         del stripped[a:b]
     total = archive_size(files)
     return {"worker": len(js), "worker_sha256": hashlib.sha256(js).hexdigest(),
             "deployment_tgz": total, "deployment_files": len(files), "GLBs":expected, "PNGs":14,
-            "inline_binary_chars":sum(media.values()),
+            "inline_binary_chars":sum(media.values()), "inline_glb_json_bytes":inline_glb_json,
             "tgz_attributable_to_GLB_and_PNG": total-archive_size({**files,"server/index.js":bytes(stripped)})}
 
 
