@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {gunzipSync,gzipSync} from 'node:zlib'
+import {marks} from '../world/item-marks.js'
 import {readMiniature} from '../world/fieldworks-glb.js'
 
 function packCoordinates(bytes,start,count){
@@ -34,6 +35,15 @@ function packCoordinates(bytes,start,count){
 export function compactCatalogModels(desk){
   const cards=JSON.parse(desk['/catalog/miniatures'][1])
   for(const card of cards){
+    // Reuse an existing registered mark only when it reconstructs the exact exported SVG.
+    // An older illustration with different artwork stays embedded in full.
+    const thumb=desk[card.thumb],mark=marks[card.icon]
+    if(thumb?.[0]==='image/svg+xml'&&mark?.art){
+      const svg=thumb[1],start=svg.indexOf(mark.art)
+      if(start!==-1 && svg.slice(start+mark.art.length)==='</svg>\n'){
+        desk[card.thumb]=[thumb[0],card.icon,'registered-svg',svg.slice(0,start)]
+      }
+    }
     const [type,body,encoding]=desk[card.original]
     assert.equal(type,'model/gltf-binary')
     assert.equal(encoding,'gzip')

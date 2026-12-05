@@ -180,11 +180,13 @@ def main():
     inputs = json.loads((ROOT / ".crownreach/site-source-files.json").read_bytes())
     tracked = set(subprocess.check_output(["git","ls-tree","-r","--name-only",base],cwd=ROOT,text=True).splitlines())
     names = sorted(set(inputs) & tracked)
-    archive = subprocess.check_output(["git","archive","--format=tar",base,"--",*names],cwd=ROOT)
     with tempfile.TemporaryDirectory(dir=ROOT / "outputs", prefix="fieldworks-size-") as name:
         prior = Path(name)
-        with tarfile.open(fileobj=io.BytesIO(archive)) as source:
-            source.extractall(prior, filter="data")
+        # The full art manifest exceeds the Windows command-line length limit.
+        for start in range(0, len(names), 128):
+            archive = subprocess.check_output(["git", "archive", "--format=tar", base, "--", *names[start:start+128]], cwd=ROOT)
+            with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+                source.extractall(prior, filter="data")
         # Reproduce the package paths emitted in esbuild's module comments as well as the runtime bytes.
         dependency_files = ["three/LICENSE", "three/build/three.module.min.js", "three/build/three.core.min.js",
                             "oauth4webapi/package.json", "oauth4webapi/build/index.js",

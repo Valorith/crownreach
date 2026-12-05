@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 const base=new URL('./',import.meta.url),root=new URL('../../node_modules/three/',base)
 const plates=[
+  ['--workshops',17,'CRAFTING AND INDUSTRY','workshops'],
   ['--assembly',16,'CIVIC SERVICES AND GOVERNANCE','civic-assembly'],
   ['--commons',15,'THE CIVIC COMMONS','civic-commons'],
   ['--quarters',14,'COURTS AND QUARTERS','courts-and-quarters'],
@@ -29,6 +30,10 @@ const manifest=JSON.parse(await readFile(new URL('manifest.json',source)))
 // The completion plate includes the earlier civic originals at the same camera convention.
 let models=manifest.models
 const earlierMedia=new Map()
+if(number===17){
+  assert.equal(models.length,22)
+  assert.equal(new Set(models.map(m=>m.id)).size,22)
+}
 if(number===16){
   assert.equal(models.length,30)
   const previous=new URL('../fieldworks-15/',base)

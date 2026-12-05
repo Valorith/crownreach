@@ -1,4 +1,5 @@
 import {drawCordCradle} from '/cord-cradle.js'
+import {drawFlakingHorse,publicRackLoads} from '/alder-flaking-horse.js'
 import {rainward} from '/jungle-catalog.js'
 import {Surface,paintedFace,noise,rings,color,beam,corner,gridCell,hexRadius,regionalPosition} from '/coast-mesh.js'
 
@@ -675,7 +676,16 @@ function sedgeAnnex(b,fit){
 }
 export function reedWorks(m,job,tide){
   const b=new Surface(),p=regionalPosition(rainward.nodes.winch);b.id='winch'
-  for(let i=0;i<m.rack;i++)coil(b,p.x-.20+i*.18,p.y,p.z+.09,.090)
+  const loads=publicRackLoads(m.rack)
+  let horse
+  if(loads!==null){
+    const firstFace=b.tiles.length
+    // The old capstan keeps the back of the quay. Hang the actual public coils
+    // on its front flaking rail, with both trestles grounded on the dock boards.
+    const at=([x,y,z])=>[p.x-.045+.57*x,p.y+.57*y,p.z+.175+.57*z]
+    drawFlakingHorse((a,c,d,ink)=>b.tri(at(a),at(c),at(d),ink),loads)
+    horse={firstFace,endFace:b.tiles.length,loads}
+  }
   if(m.used)beam(b,[p.x+.18,p.y+.18,p.z],[p.x+.56,p.y+.17,p.z-.32],.018,'#d49a53')
   // Public unworked bast sits under its own drying rail, away from private freight.
   const loom=regionalPosition(rainward.nodes.loom);b.id='loom'
@@ -704,6 +714,7 @@ export function reedWorks(m,job,tide){
     }else for(let i=0;i<job.coils;i++)coil(b,n.x-.12+i*.24,.69,n.z+.26,.13)
   }
   const mesh=b.mesh();mesh.userData.march=true
+  if(horse)mesh.userData.flakingHorse=horse
   if(rotor){mesh.add(rotor);mesh.userData.rotor=rotor}
   return mesh
 }

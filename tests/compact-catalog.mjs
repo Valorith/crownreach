@@ -6,13 +6,19 @@ import {compactCatalogModels} from '../scripts/compact-catalog-models.mjs'
 import {catalogFile} from '../worker/catalog-file.js'
 
 // Isolate the representation under test from all inventory, publication and authorization state.
-const art=new URL('../art/',import.meta.url),cards=[],desk={},originals=new Map()
+const art=new URL('../art/',import.meta.url),cards=[],desk={},originals=new Map(),icons=new Map()
 for(const dir of (await readdir(art)).filter(dir=>/^fieldworks-\d+$/.test(dir)).sort()){
   const manifest=new URL(dir+'/manifest.json',art)
   for(const model of JSON.parse(await readFile(manifest,'utf8')).models){
     const path='/catalog/originals/'+model.id+'.glb',source=await readFile(new URL(model.file,manifest))
     assert.ok(!originals.has(path))
-    cards.push({...model,original:path});originals.set(path,source)
+    let thumb
+    if(model.iconFile){
+      thumb='/catalog/miniatures/'+model.id+'.svg'
+      const svg=await readFile(new URL(model.iconFile,manifest),'utf8')
+      icons.set(thumb,svg);desk[thumb]=['image/svg+xml',svg]
+    }
+    cards.push({...model,original:path,thumb});originals.set(path,source)
     desk[path]=['model/gltf-binary',gzipSync(source).toString('base64'),'gzip']
   }
 }
@@ -21,6 +27,28 @@ const shelfBefore=desk['/catalog/miniatures']
 compactCatalogModels(desk)
 assert.equal(desk['/catalog/miniatures'],shelfBefore)
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
+let reused=0
+for(const [path,svg] of icons){
+  const entry=desk[path],response=await catalogFile(entry,headers)
+  assert.equal(response.headers.get('Content-Type'),'image/svg+xml')
+  assert.equal(await response.text(),svg,path)
+  if(entry[2]==='registered-svg')reused++
+}
+assert.ok(reused>0)
+const stamp=Object.values(desk).find(entry=>entry[2]==='registered-svg')
+for(const [index,value] of [[0,'text/plain'],[1,'missing-workshop-icon'],[1,'toString'],[3,null]]){
+  const damaged=stamp.slice()
+  damaged[index]=value
+  assert.equal((await catalogFile(damaged,headers)).status,503)
+}
+const historical={...cards.find(c=>c.thumb),thumb:'/catalog/miniatures/old-proof.svg'}
+const oldSvg='<svg><title>Earlier drawing</title><circle r="5"/></svg>'
+const oldDesk={'/catalog/miniatures':['application/json',JSON.stringify([historical])],
+  [historical.thumb]:['image/svg+xml',oldSvg],
+  [historical.original]:['model/gltf-binary',gzipSync(originals.get(historical.original)).toString('base64'),'gzip']}
+compactCatalogModels(oldDesk)
+assert.deepEqual(oldDesk[historical.thumb],['image/svg+xml',oldSvg])
+console.log('PASS '+icons.size+' original SVGs exact, '+reused+' reused the current mark, earlier artwork preserved.')
 let decoded=0
 for(const [path,source] of originals){
   const entry=desk[path],response=await catalogFile(entry,headers)

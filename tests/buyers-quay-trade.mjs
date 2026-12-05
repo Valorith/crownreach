@@ -125,7 +125,10 @@ try{
     assert.equal((await user.request('/found',{name,mooring:i?4:0,path:'merchant'})).status,201)
     const person={user,cookie},v=await state(person);person.seat=v.me.seat;people.push(person)
   }
-  if(process.argv.includes('--articles')){
+  if(process.argv.includes('--workshop')){
+    const {checkWorkshop}=await import('./alder-flaking.mjs')
+    await checkWorkshop({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db})
+  }else if(process.argv.includes('--articles')){
     const {checkArticles}=await import('./articles-pennant.mjs')
     await checkArticles({people,withChart,state,locate,snapshot,openWorker,getDB:()=>db})
   }else{

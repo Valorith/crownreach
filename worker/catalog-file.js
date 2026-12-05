@@ -1,3 +1,4 @@
+import {marks} from '../world/item-marks.js'
 // Reconstruct only the requested private GLB. All offsets are relative to its
 // own stream; earlier models and any shared dictionary are never required.
 function restoreCoordinates(packed,length,spans){
@@ -76,6 +77,11 @@ async function originalModel(entry,headers){
 export function catalogFile(entry,headers){
   const [type,body,encoding]=entry
   if(encoding==='index-delta-gzip'||encoding==='vertex-reuse-gzip')return originalModel(entry,headers)
+  if(encoding==='registered-svg'){
+    if(type!=='image/svg+xml'||!Object.hasOwn(marks,body)||typeof entry[3]!=='string')
+      return Response.json({error:'Catalog artwork unavailable.'},{status:503,headers})
+    return new Response(entry[3]+marks[body].art+'</svg>\n',{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})
+  }
   if(encoding==='gzip'){
     const bytes=Uint8Array.from(atob(body),c=>c.charCodeAt(0))
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),{headers:{...headers,'Content-Type':type,'X-Frame-Options':'DENY'}})

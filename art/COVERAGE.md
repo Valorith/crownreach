@@ -10,7 +10,7 @@ Each accepted pair has one original world silhouette, one matching icon usable a
 | Commerce and Markets | Market traders, weighing, portable displays, shopfronts, tolls and exchange | 50 | 50 | 50 | 4 |
 | Towns and Housing | Quayside cottages, desert courtyards, snow lodges, canopy homes, adjoining yards | 50 | 50 | 50 | 0 |
 | Civic Services and Governance | Councils, healing houses, schools, sanitation, public gathering places | 50 | 50 | 50 | 0 |
-| Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 0 | 0 | 0 |
+| Crafting and Industry | Ropewalks, smithies, textile shops, potters, processing sheds | 50 | 22 | 22 | 0 |
 | Mining, Quarrying and Forestry | Resource faces, quarry crews, foresters, extraction camps, sorting yards | 50 | 0 | 0 | 0 |
 | Overland Transport and Logistics | Pack trains, handcarts, winter sleds, depot crews, transfer stations | 50 | 4 | 4 | 0 |
 | Civil Engineering and Waterworks | Footbridges, towpaths, sluices, cisterns, millraces | 50 | 2 | 2 | 0 |
@@ -71,3 +71,7 @@ Fieldworks 15 adds the first 20 Civic Services and Governance pairs, five per re
 ## Fieldworks 16 | Public Assembly
 
 Thirty new pairs complete the 50-pair Civic Services and Governance shelf. The articles pennant at the roadstead signals ratified passage only while that station is open. The earlier Reedbank call bell still marks a public request for a tow. The other 48 civic specimens are available in the developer Register. [Public Assembly models, gameplay and reproduction](fieldworks-16/README.md)
+
+## Fieldworks 17 | Workshop Yards
+
+The first 22 Crafting and Industry pairs cover tools, working makers and buildings across four regions. Alder Rope Stage displays only the repair hawser stock available on its public rack. The other 21 are Register specimens with selectable item marks. [Workshop Yards models and verification](fieldworks-17/README.md)
